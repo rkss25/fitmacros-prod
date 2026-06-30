@@ -1,6 +1,6 @@
 # fitmacros redesign status
 
-Updated: 2026-06-28
+Updated: 2026-06-30
 
 ## Current status
 
@@ -17,6 +17,14 @@ fitmacros is in incremental shared-UI refinement, not a broad redesign reset. Th
 ## Not a current broad-redesign pass
 
 Do not start full-screen redesign work from historical docs. For UI changes, verify current components first and prefer shared layers.
+
+
+## Shared icon ownership
+
+- App icon usage should continue to route through `src/components/ui/appIcons.js` instead of direct per-screen Lucide imports.
+- Reused icons are acceptable when the product meaning is the same or closely related.
+- Unused icon aliases should not be kept as placeholders unless the user explicitly asks to preserve a future semantic slot.
+- Current semantic decisions: error feedback uses `AlertCircle`, More navigation uses `Menu`, template action menus use `Ellipsis`, curated/system quick-log items use `Package`, Install App uses `Blocks`, Simulator uses `Columns3Cog`, and BMR uses `Gauge`.
 
 ## Future redesign approach
 

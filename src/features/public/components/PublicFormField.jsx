@@ -1,4 +1,4 @@
-import { ChevronDown, UploadCloud } from 'lucide-react';
+import { appIcons } from '../../../components/ui/appIcons';
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 import { preparePublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
 
@@ -130,7 +130,7 @@ export default function PublicFormField({
               </option>
             ))}
           </SelectEntryControl>
-          <ChevronDown className="fm-public-form-field__select-icon" size={18} strokeWidth={2} aria-hidden="true" />
+          <appIcons.forms.selectExpand className="fm-public-form-field__select-icon" size={18} strokeWidth={2} aria-hidden="true" />
         </span>
       ) : (
         <TextEntryControl
@@ -154,7 +154,7 @@ export default function PublicFormField({
         <div className="fm-public-form-field__attachments">
           <div className="fm-public-form-field__attachment-box">
             <label className="fm-public-form-field__attachment-button">
-              <UploadCloud className="fm-public-form-field__attachment-icon" size={30} strokeWidth={2} aria-hidden="true" />
+              <appIcons.forms.uploadAttachment className="fm-public-form-field__attachment-icon" size={30} strokeWidth={2} aria-hidden="true" />
               <span className="fm-public-form-field__attachment-copy">
                 <strong>{attachmentLabel}</strong>
                 {attachmentHelp ? <span>{attachmentHelp}</span> : null}

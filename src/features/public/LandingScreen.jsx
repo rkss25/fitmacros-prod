@@ -13,7 +13,7 @@ const landingIcons = {
   learn: appIcons.navigation.insights,
   quickLog: appIcons.navigation.quickLog,
   repeat: appIcons.quickLog.templates,
-  meals: appIcons.navigation.meals,
+  meals: appIcons.navigation.templates,
   history: appIcons.navigation.history,
   adjust: appIcons.quickLog.templates,
 };

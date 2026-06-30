@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
 import Button from './Button';
 import { appIcons } from './appIcons';
 
@@ -108,7 +107,7 @@ function getIcon(variant) {
   }
 
   if (variant === 'error') {
-    return <X size={14} strokeWidth={2.55} />;
+    return <appIcons.feedback.error size={14} strokeWidth={2.35} />;
   }
 
   if (variant === 'warning') {

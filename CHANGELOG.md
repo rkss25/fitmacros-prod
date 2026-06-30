@@ -4,6 +4,15 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 
 For current implementation ownership, use `docs/README.md` first.
 
+## 2026-06-30 — Shared icon semantics cleanup
+
+- kept the centralized `src/components/ui/appIcons.js` icon ownership model and removed verified unused icon aliases after checking actual repo references
+- centralized the remaining direct Lucide imports from toast feedback, public form fields, and the admin screen through semantic `appIcons` aliases
+- corrected the public landing icon lookup for `meals` so it points to the existing Meals/Templates navigation icon instead of a missing `appIcons.navigation.meals` alias
+- changed actual error toast feedback to use `AlertCircle`, kept the More navigation icon on `Menu`, changed template action menus to `Ellipsis`, changed Install App to `Blocks`, and changed Simulator to `Columns3Cog`
+- verified `onboarding.plan.bmr`, `actions.edit`, and `templates.edit` are still live references, while `dashboard.hero.*`, `profile.bmr`, and `history.edit` were stale aliases and were removed
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native auth behavior, Capacitor config, billing, ads, analytics, onboarding flow logic, simulator math, food logging, profile data logic, routing, or app shell behavior
+
 ## 2026-06-30 — Start-of-session local artifact cleanup
 
 - performed the required start-of-session repo hygiene pass after reading `docs/dev-rule/development-session-rules.md` and auditing the uploaded source ZIP

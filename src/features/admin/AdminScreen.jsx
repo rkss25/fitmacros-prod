@@ -1,22 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Activity,
-  Blocks,
-  BriefcaseBusiness,
-  CalendarDays,
-  Cloud,
-  CreditCard,
-  Crown,
-  Download,
-  Percent,
-  RefreshCcw,
-  Server,
-  ShieldCheck,
-  TrendingUp,
-  UserRound,
-  Users,
-} from 'lucide-react';
-
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import LogSectionCard from '../../components/ui/LogSectionCard';
@@ -559,10 +541,10 @@ function getSystemHealthItems({ overview, adminError }) {
   });
 
   return [
-    { key: 'database', icon: Cloud, label: 'Database', value: getHealthStatusLabel(databaseStatus), status: databaseStatus },
-    { key: 'billing', icon: CreditCard, label: 'Billing', value: getHealthStatusLabel(billingStatus), status: billingStatus },
-    { key: 'admin-api', icon: Server, label: 'API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
-    { key: 'server-jobs', icon: BriefcaseBusiness, label: 'Server Jobs', value: getHealthStatusLabel(serverJobsStatus), status: serverJobsStatus },
+    { key: 'database', icon: appIcons.admin.database, label: 'Database', value: getHealthStatusLabel(databaseStatus), status: databaseStatus },
+    { key: 'billing', icon: appIcons.admin.billing, label: 'Billing', value: getHealthStatusLabel(billingStatus), status: billingStatus },
+    { key: 'admin-api', icon: appIcons.admin.api, label: 'API', value: getHealthStatusLabel(adminApiStatus), status: adminApiStatus },
+    { key: 'server-jobs', icon: appIcons.admin.serverJobs, label: 'Server Jobs', value: getHealthStatusLabel(serverJobsStatus), status: serverJobsStatus },
   ];
 }
 
@@ -598,7 +580,7 @@ function formatServerJobSchedule(schedule = '') {
 function RefreshIconButton({ refreshing, onClick, title = 'Refresh' }) {
   return (
     <IconButton
-      icon={RefreshCcw}
+      icon={appIcons.admin.refresh}
       onClick={onClick}
       title={title}
       aria-label={title}
@@ -681,7 +663,7 @@ function JobRunsTable({ jobs = [], onDownload }) {
       <div className={styles.jobLogHeader}>
         <h2 id="admin-server-job-log-title" className={styles.subsectionTitle}>Logs</h2>
         <IconButton
-          icon={Download}
+          icon={appIcons.admin.download}
           onClick={onDownload}
           title="Download job logs CSV"
           aria-label="Download job logs CSV"
@@ -895,7 +877,7 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
     <main className={styles.screen} aria-label="Admin">
       <section className={`${styles.accessCard} ${status === 'denied' ? styles.accessDenied : ''}`}>
         <div className={styles.accessIcon} aria-hidden="true">
-          <ShieldCheck size={18} strokeWidth={2.35} />
+          <appIcons.admin.access size={18} strokeWidth={2.35} />
         </div>
         <div className={styles.accessCopy}>
           <p className={styles.eyebrow}>Admin</p>
@@ -1289,17 +1271,17 @@ export default function AdminScreen() {
   const selectedJobRuns = getCachedJobRunsForType(adminData, selectedServerJobOption.type);
 
   const userMetricItems = [
-    { key: 'total-users', icon: Users, label: 'Total Users', value: formatNumber(summary.totalUsers) },
-    { key: 'total-premium', icon: Crown, label: 'Total Premium', value: formatNumber(summary.premiumUsers) },
-    { key: 'total-free', icon: UserRound, label: 'Total Free', value: formatNumber(summary.freeUsers) },
-    { key: 'active-users', icon: Activity, label: 'Active Users (7d)', value: formatNumber(summary.activeUsers) },
+    { key: 'total-users', icon: appIcons.admin.totalUsers, label: 'Total Users', value: formatNumber(summary.totalUsers) },
+    { key: 'total-premium', icon: appIcons.admin.premiumUsers, label: 'Total Premium', value: formatNumber(summary.premiumUsers) },
+    { key: 'total-free', icon: appIcons.admin.freeUsers, label: 'Total Free', value: formatNumber(summary.freeUsers) },
+    { key: 'active-users', icon: appIcons.admin.activeUsers, label: 'Active Users (7d)', value: formatNumber(summary.activeUsers) },
   ];
 
   const growthKpiItems = [
-    { key: 'conversion-rate', icon: Percent, label: 'Conversion Rate', value: formatPercent(summary.conversionRate) },
-    { key: 'new-users', icon: TrendingUp, label: 'New Users (7d)', value: formatNumber(summary.newUsers7d) },
-    { key: 'premium-starts-7d', icon: Crown, label: 'Premium Starts (7d)', value: formatNumber(summary.rangePremiumStarts) },
-    { key: 'premium-ends-7d', icon: UserRound, label: 'Premium Ends (7d)', value: formatNumber(summary.rangePremiumEnds) },
+    { key: 'conversion-rate', icon: appIcons.admin.conversionRate, label: 'Conversion Rate', value: formatPercent(summary.conversionRate) },
+    { key: 'new-users', icon: appIcons.admin.newUsers, label: 'New Users (7d)', value: formatNumber(summary.newUsers7d) },
+    { key: 'premium-starts-7d', icon: appIcons.admin.premiumStarts, label: 'Premium Starts (7d)', value: formatNumber(summary.rangePremiumStarts) },
+    { key: 'premium-ends-7d', icon: appIcons.admin.premiumEnds, label: 'Premium Ends (7d)', value: formatNumber(summary.rangePremiumEnds) },
   ];
 
   const chartFooterItems = [
@@ -1356,7 +1338,7 @@ export default function AdminScreen() {
         }]
       : [{
           key: 'rebuild-metrics',
-          icon: Blocks,
+          icon: appIcons.admin.rebuildMetrics,
           title: 'Rebuild metrics',
           onClick: handleRebuildMetricsPrompt,
           disabled: overviewRefreshing,
@@ -1366,7 +1348,7 @@ export default function AdminScreen() {
     ...rebuildMetricsActions,
     {
       key: 'refresh-overview',
-      icon: RefreshCcw,
+      icon: appIcons.admin.refresh,
       title: 'Refresh overview',
       onClick: handleOverviewRefresh,
       disabled: overviewRefreshing || metricsRebuilding,
@@ -1450,7 +1432,7 @@ export default function AdminScreen() {
           <div className={styles.chartActions}>
             <RefreshIconButton refreshing={chartRefreshing} onClick={handleChartRefresh} title="Refresh daily user movement" />
             <IconButton
-              icon={CalendarDays}
+              icon={appIcons.controls.calendar}
               onClick={handleCustomRangeClick}
               title="Choose custom range"
               aria-label="Choose custom range"
@@ -1487,7 +1469,7 @@ export default function AdminScreen() {
       </ChartCardFrame>
 
       <LogSectionCard
-        icon={BriefcaseBusiness}
+        icon={appIcons.admin.serverJobs}
         iconColor="var(--accent)"
         title="Server Jobs"
         topRightMeta={<span className={styles.sectionRefreshStamp}>{serverJobsRefreshText}</span>}
@@ -1495,7 +1477,7 @@ export default function AdminScreen() {
         onToggle={() => setJobsExpanded((current) => !current)}
         headerActions={[{
           key: 'refresh-backfill',
-          icon: RefreshCcw,
+          icon: appIcons.admin.refresh,
           title: 'Refresh server jobs',
           onClick: handleBackfillRefresh,
           disabled: jobsRefreshing,
