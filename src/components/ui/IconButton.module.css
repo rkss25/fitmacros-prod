@@ -9,12 +9,12 @@
   --icon-button-plain-pressed-background: var(--icon-button-pressed-background, var(--button-background));
   --icon-button-secondary-background: var(--icon-button-surface-background, color-mix(in srgb, var(--main-background) 80%, transparent));
   --icon-button-secondary-border: color-mix(in srgb, var(--border) 86%, transparent);
-  --icon-button-secondary-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
-  --icon-button-secondary-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
+  --icon-button-secondary-hover-background: var(--icon-button-secondary-background);
+  --icon-button-secondary-pressed-background: var(--icon-button-secondary-background);
   --icon-button-bordered-background: var(--icon-button-surface-background, var(--button-background, var(--main-background)));
   --icon-button-bordered-border: var(--icon-button-border-color, transparent);
-  --icon-button-bordered-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
-  --icon-button-bordered-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
+  --icon-button-bordered-hover-background: var(--icon-button-bordered-background);
+  --icon-button-bordered-pressed-background: var(--icon-button-bordered-background);
   --icon-button-primary-background: var(--icon-button-surface-background, var(--primary-button-background));
   --icon-button-primary-color: var(--icon-button-primary-foreground, var(--primary-button-foreground));
   --icon-button-primary-hover-background: var(--icon-button-hover-background, var(--icon-button-primary-background));
@@ -49,8 +49,7 @@
     border-color 160ms ease,
     color 160ms ease,
     box-shadow 160ms ease,
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity 160ms ease;
 }
 
 .button[data-variant='plain'] {
@@ -164,9 +163,6 @@
     inset 0 0 0 1px var(--icon-button-highlight-color);
 }
 
-.button[data-pressed='true']:not([data-no-press='true']) {
-  transform: translateY(0.5px);
-}
 
 .button:focus-visible {
   border-color: var(--icon-button-interaction-border);

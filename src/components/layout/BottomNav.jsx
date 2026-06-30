@@ -4,6 +4,7 @@ import {
   useSetActiveTabAction,
 } from '../../stores/uiStore.selectors';
 import { appTabs } from '../../app/navigation';
+import TapFeedbackButton from '../ui/TapFeedbackButton';
 
 import styles from './BottomNav.module.css';
 
@@ -60,7 +61,7 @@ export default function BottomNav() {
           const active = activeTab === tab.key;
 
           return (
-            <button
+            <TapFeedbackButton
               key={tab.key}
               ref={(el) => {
                 tabRefs.current[tab.key] = el;
@@ -79,7 +80,7 @@ export default function BottomNav() {
               <span className={[styles.label, active ? styles.labelActive : ''].filter(Boolean).join(' ')}>
                 {tab.label}
               </span>
-            </button>
+            </TapFeedbackButton>
           );
         })}
       </div>

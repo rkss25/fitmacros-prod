@@ -1,4 +1,5 @@
 import { appIcons } from '../../../components/ui/appIcons';
+import TapFeedbackButton from '../../../components/ui/TapFeedbackButton';
 import { FileEntryControl, SelectEntryControl, TextareaEntryControl, TextEntryControl } from '../../../components/ui/SharedFormControls';
 import { preparePublicSubmissionAttachmentDrafts } from '../lib/publicSubmissionAttachments';
 
@@ -101,9 +102,9 @@ export default function PublicFormField({
             className={locked ? 'input-control fm-public-form-field__control fm-public-form-field__control--locked fm-public-form-field__textarea' : 'input-control fm-public-form-field__control fm-public-form-field__textarea'}
           />
           {onToggleExpanded ? (
-            <button type="button" className="fm-public-form-field__expand" onClick={onToggleExpanded} disabled={disabled}>
+            <TapFeedbackButton className="fm-public-form-field__expand" onClick={onToggleExpanded} disabled={disabled}>
               {expanded ? 'Collapse' : 'Expand'}
-            </button>
+            </TapFeedbackButton>
           ) : null}
         </div>
       ) : isSelect ? (
@@ -174,15 +175,14 @@ export default function PublicFormField({
                 {attachments.map((file, index) => (
                   <span key={`${file.name}-${index}`} className="fm-public-form-field__attachment-chip">
                     <span>{file.name}</span>
-                    <button
-                      type="button"
+                    <TapFeedbackButton
                       className="fm-public-form-field__attachment-remove"
                       onClick={() => effectiveOnAttachmentRemove(index)}
                       aria-label={`Remove ${file.name}`}
                       disabled={disabled}
                     >
                       ×
-                    </button>
+                    </TapFeedbackButton>
                   </span>
                 ))}
               </div>

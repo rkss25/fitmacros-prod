@@ -5,6 +5,7 @@ import AnalyticsSectionFrame from './AnalyticsSectionFrame';
 import AnalysisStateChip from './AnalysisStateChip';
 import GuidanceSummaryCard from './GuidanceSummaryCard';
 import { appIcons } from './appIcons';
+import TapFeedbackButton from './TapFeedbackButton';
 import styles from './EngineSmartInsightsList.module.css';
 
 export default function EngineSmartInsightsList({
@@ -75,14 +76,13 @@ export default function EngineSmartInsightsList({
               return (
                 <Card key={insight.id} variant="subtle" padding="12px" className={styles.itemCard}>
                   {collapsible ? (
-                    <button
-                      type="button"
+                    <TapFeedbackButton
                       className={styles.toggleButton}
                       onClick={() => toggleItem(insight.id)}
                       aria-expanded={expanded}
                     >
                       <InsightHeader insight={insight} />
-                    </button>
+                    </TapFeedbackButton>
                   ) : (
                     <InsightHeader insight={insight} />
                   )}

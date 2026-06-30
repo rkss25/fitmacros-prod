@@ -17,6 +17,7 @@ import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { trackEvent } from '../../../lib/observability/analytics';
 import { analyticsEvents } from '../../../lib/observability/eventCatalog';
 
+import Button from '../../../components/ui/Button';
 import styles from './ProfileSubscriptionSection.module.css';
 
 function toDate(value) {
@@ -194,23 +195,27 @@ function buildSubscriptionFields({
       key: 'manage',
       label: 'Manage Subscription',
       value: hasManagedPremiumPlan ? (
-        <button
-          type="button"
+        <Button
+          variant="plain"
+          size="small"
+          shape="rounded"
           className={styles.inlineLink}
           onClick={onManageSubscription}
           disabled={busy || billingLoading}
         >
           Open Subscription Settings
-        </button>
+        </Button>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="plain"
+          size="small"
+          shape="rounded"
           className={styles.inlineLink}
           onClick={onGoPremium}
           disabled={billingLoading}
         >
           View Plans
-        </button>
+        </Button>
       ),
     },
   ];

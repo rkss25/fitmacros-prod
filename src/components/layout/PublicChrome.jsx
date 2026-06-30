@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FitmacrosBrand from '../brand/FitmacrosBrand';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
+import TapFeedbackButton from '../ui/TapFeedbackButton';
 import { appIcons } from '../ui/appIcons';
 import { useAuthStore } from '../../stores/authStore';
 import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
@@ -216,14 +217,14 @@ export default function PublicChrome({ children, onNavigate, currentPath: resolv
         <div className="fm-public-overlay fm-public-overlay--open">
           <nav className="fm-public-overlay__inner" aria-label="Mobile navigation">
             {mobileNavLinks.map((link) => (
-              <button
+              <TapFeedbackButton
                 key={link.href}
                 className={isActive(link.href) ? 'fm-public-mobile-link fm-public-mobile-link--active' : 'fm-public-mobile-link'}
                 onClick={() => navigate(link.href)}
               >
                 <span>{link.label}</span>
                 <span className="fm-public-mobile-link__arrow">→</span>
-              </button>
+              </TapFeedbackButton>
             ))}
           </nav>
         </div>

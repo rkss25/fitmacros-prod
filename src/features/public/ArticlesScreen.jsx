@@ -16,7 +16,7 @@ export default function ArticlesScreen({ onNavigateToArticle = null }) {
       <PublicSection divider density="tight">
         <div className="fm-articles-grid">
           {articleRegistry.map((article) => (
-            <button key={article.slug} type="button" className="fm-articles-card" onClick={() => handleArticleClick(article.slug)}>
+            <TapFeedbackButton key={article.slug} className="fm-articles-card" onClick={() => handleArticleClick(article.slug)}>
               <div className="fm-articles-card__meta">
                 <span className="fm-articles-card__eyebrow">{article.category}</span>
                 <span className="fm-articles-card__time">{article.readTime}</span>
@@ -24,7 +24,7 @@ export default function ArticlesScreen({ onNavigateToArticle = null }) {
               <h2 className="fm-articles-card__title">{article.title}</h2>
               <p className="fm-articles-card__body">{article.excerpt}</p>
               <span className="fm-articles-card__link">Read article →</span>
-            </button>
+            </TapFeedbackButton>
           ))}
         </div>
       </PublicSection>

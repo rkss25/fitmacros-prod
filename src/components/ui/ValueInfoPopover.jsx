@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import TapFeedbackButton from './TapFeedbackButton';
 import styles from './ValueInfoPopover.module.css';
 
 const POPUP_GAP = 6;
@@ -120,16 +121,15 @@ export default function ValueInfoPopover({
 
   return (
     <>
-      <button
+      <TapFeedbackButton
         ref={triggerRef}
-        type="button"
         className={[className, styles.trigger].filter(Boolean).join(' ')}
         onClick={() => setOpen((current) => !current)}
         aria-label={`${label}: ${value}`}
         title={`${label}: ${value}`}
       >
         {children}
-      </button>
+      </TapFeedbackButton>
       {open
         ? createPortal(
             <div

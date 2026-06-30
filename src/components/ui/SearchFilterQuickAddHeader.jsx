@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import ActionMenu from './ActionMenu';
 import Button from './Button';
+import TapFeedbackButton from './TapFeedbackButton';
 import Card from './Card';
 import IconButton from './IconButton';
 import SearchField from './SearchField';
@@ -100,7 +101,7 @@ export default function SearchFilterQuickAddHeader({
             const active = activeFilter === option.key;
 
             return (
-              <button
+              <TapFeedbackButton
                 key={option.key}
                 type="button"
                 data-no-press="true"
@@ -111,7 +112,7 @@ export default function SearchFilterQuickAddHeader({
                 ].filter(Boolean).join(' ')}
               >
                 {option.label}
-              </button>
+              </TapFeedbackButton>
             );
           })}
         </div>

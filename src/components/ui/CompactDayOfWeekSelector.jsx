@@ -4,6 +4,7 @@ import {
   optionButtonDisabledStyle,
   optionButtonStyle,
 } from './sharedButtonStyles';
+import TapFeedbackButton from './TapFeedbackButton';
 
 export default function CompactDayOfWeekSelector({
   options = [],
@@ -19,7 +20,7 @@ export default function CompactDayOfWeekSelector({
         const active = selectedValues.includes(option.value);
 
         return (
-          <button
+          <TapFeedbackButton
             key={option.value}
             type="button"
             data-no-press="true"
@@ -37,7 +38,7 @@ export default function CompactDayOfWeekSelector({
             }}
           >
             {option.label}
-          </button>
+          </TapFeedbackButton>
         );
       })}
     </div>

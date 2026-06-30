@@ -3,6 +3,7 @@ import { formatNumber, formatValueWithUnit } from '../../lib/utils/format';
 import FavoriteToggleButton from './FavoriteToggleButton';
 import FoodEntryDetailsPopup from './FoodEntryDetailsPopup';
 import FoodIconBadge from './FoodIconBadge';
+import TapFeedbackButton from './TapFeedbackButton';
 import styles from './FoodEntryRow.module.css';
 
 const ACTION_LANE_RIGHT = 8;
@@ -209,7 +210,7 @@ export default function FoodEntryRow({
         action={resolvedDetailAction}
         triggerClassName={styles.detailsTriggerWrap}
       >
-        <button
+        <TapFeedbackButton
           ref={nameButtonRef}
           type="button"
           className={detailsTriggerClassName}
@@ -248,7 +249,7 @@ export default function FoodEntryRow({
               </span>
             </span>
           </span>
-        </button>
+        </TapFeedbackButton>
       </FoodEntryDetailsPopup>
       {hasTrailingIndicator ? <div className={styles.trailingIndicatorWrap}>{resolvedTrailingIndicator}</div> : null}
       {hasAction ? <div className={styles.actionWrap}>{action}</div> : null}

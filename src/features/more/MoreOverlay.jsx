@@ -5,6 +5,7 @@ import ConsentPreferencesSheet from '../../components/consent/ConsentPreferences
 import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
 import EdgeDragHandle from '../../components/ui/EdgeDragHandle';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
+import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
 import UserAvatar from '../../components/ui/UserAvatar';
 import PremiumLockBadge from '../../components/premium/PremiumLockBadge';
 import usePremiumPrompt from '../../components/premium/usePremiumPrompt';
@@ -566,9 +567,8 @@ export default function MoreOverlay() {
                   const selected = theme === option.key;
 
                   return (
-                    <button
+                    <TapFeedbackButton
                       key={option.key}
-                      type="button"
                       className={styles.preferenceOption}
                       data-selected={selected ? 'true' : 'false'}
                       aria-pressed={selected}
@@ -578,7 +578,7 @@ export default function MoreOverlay() {
                       data-no-press="true"
                     >
                       <Icon {...preferenceIconProps} aria-hidden="true" />
-                    </button>
+                    </TapFeedbackButton>
                   );
                 })}
               </PreferenceMenuRow>
@@ -606,9 +606,8 @@ export default function MoreOverlay() {
                       const selected = accent === option.key;
 
                       return (
-                        <button
+                        <TapFeedbackButton
                           key={option.key}
-                          type="button"
                           className={styles.accentOption}
                           data-accent-option={option.key}
                           data-selected={selected ? 'true' : 'false'}
@@ -619,7 +618,7 @@ export default function MoreOverlay() {
                           data-no-press="true"
                         >
                           <span className={styles.accentSwatch} aria-hidden="true" />
-                        </button>
+                        </TapFeedbackButton>
                       );
                     })}
                   </div>
@@ -656,8 +655,7 @@ function SpecialMenuItem({ title, subtitle, onClick, visual = null, titleIcon = 
   const hasVisual = Boolean(visual);
 
   return (
-    <button
-      type="button"
+    <TapFeedbackButton
       data-no-press="true"
       data-has-visual={hasVisual ? 'true' : 'false'}
       data-premium={premium ? 'true' : 'false'}
@@ -672,7 +670,7 @@ function SpecialMenuItem({ title, subtitle, onClick, visual = null, titleIcon = 
         </span>
         <span className={styles.specialMenuHint}>{subtitle}</span>
       </span>
-    </button>
+    </TapFeedbackButton>
   );
 }
 
@@ -687,8 +685,7 @@ function MenuSection({ label, children }) {
 
 function MenuRow({ icon, label, onClick, locked = false, danger = false, premium = false }) {
   return (
-    <button
-      type="button"
+    <TapFeedbackButton
       onClick={onClick}
       data-no-press="true"
       className={[styles.row, locked ? styles.rowLocked : '', premium ? styles.rowPremium : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
@@ -699,7 +696,7 @@ function MenuRow({ icon, label, onClick, locked = false, danger = false, premium
         <span className={styles.label}>{label}</span>
       </span>
       {locked ? <PremiumLockBadge className={styles.rowLockBadge} /> : <span className={styles.rowMetaPlaceholder} aria-hidden="true" />}
-    </button>
+    </TapFeedbackButton>
   );
 }
 

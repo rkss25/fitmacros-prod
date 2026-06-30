@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import styles from './AppCrashScreen.module.css';
 
 export default function AppCrashScreen({
@@ -38,35 +39,41 @@ export default function AppCrashScreen({
         {hasActions ? (
           <div className={`${styles.actions}${actionsAlign === 'end' ? ` ${styles.actionsEnd}` : ''}`}>
             {typeof onRetry === 'function' ? (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="normal"
+                shape="rounded"
                 onClick={onRetry}
-                className={`${styles.button} ${styles.primaryButton}`}
+                className={styles.button}
                 disabled={primaryActionDisabled}
                 aria-disabled={primaryActionDisabled ? 'true' : undefined}
               >
                 {primaryActionLabel}
-              </button>
+              </Button>
             ) : null}
 
             {typeof onSecondaryAction === 'function' && secondaryActionLabel ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="normal"
+                shape="rounded"
                 onClick={onSecondaryAction}
-                className={`${styles.button} ${styles.secondaryButton}`}
+                className={styles.button}
               >
                 {secondaryActionLabel}
-              </button>
+              </Button>
             ) : null}
 
             {typeof onTertiaryAction === 'function' && tertiaryActionLabel ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="normal"
+                shape="rounded"
                 onClick={onTertiaryAction}
-                className={`${styles.button} ${styles.secondaryButton}`}
+                className={styles.button}
               >
                 {tertiaryActionLabel}
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}

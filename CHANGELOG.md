@@ -6,6 +6,16 @@ For current implementation ownership, use `docs/README.md` first.
 
 
 
+## 2026-06-30 — App-wide shared button tap feedback and raw button migration
+
+- added a shared tap/bounce feedback primitive so `Button`, `IconButton`, bottom nav tabs, and specialized custom button controls now use the same modern tap response instead of the old global pressed transform
+- removed the global `button:active` pressed transform/brightness rule so button feedback is now owned by the shared button/tap-feedback layer
+- corrected the shared `secondary` and `bordered` contracts so their backgrounds stay stable on hover/focus/press; only the border/accent line changes, while `primary` remains the distinct accent-filled variant
+- added `TapFeedbackButton` for specialized controls that should remain custom for semantics/layout, then migrated remaining runtime raw `<button>` usage outside `Button`, `IconButton`, and `TapFeedbackButton`
+- strengthened `npm run button:validate` so app code cannot reintroduce runtime raw `<button>` elements outside the shared button primitives and cannot restore global pressed transforms or bordered hover background drift
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
+
 ## 2026-06-30 — Bordered button resting-state correction
 
 - corrected the shared `bordered` Button/IconButton contract so bordered controls show their surface/background at rest without a visible border line by default

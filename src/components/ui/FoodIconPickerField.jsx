@@ -22,6 +22,7 @@ import FoodIconBadge from './FoodIconBadge';
 import ConfirmActionSheet from './ConfirmActionSheet';
 import ImageActionMenu from './ImageActionMenu';
 import SearchField from './SearchField';
+import TapFeedbackButton from './TapFeedbackButton';
 import { FileEntryControl } from './SharedFormControls';
 
 import styles from './FoodIconPickerField.module.css';
@@ -529,8 +530,7 @@ export default function FoodIconPickerField({
   return (
     <section className={styles.field} aria-labelledby="food-icon-field-label">
       <span id="food-icon-field-label" className={styles.visuallyHidden}>Meal image</span>
-      <button
-        type="button"
+      <TapFeedbackButton
         className={joinClassNames(
           styles.triggerButton,
           selectedValue || selectedImage ? styles.triggerButtonSelected : styles.triggerButtonEmpty,
@@ -555,7 +555,7 @@ export default function FoodIconPickerField({
             <appIcons.composer.foodImage size={24} strokeWidth={2.1} />
           </span>
         )}
-      </button>
+      </TapFeedbackButton>
 
       <FileEntryControl
         ref={imageInputRef}
@@ -655,9 +655,8 @@ export default function FoodIconPickerField({
                 {renderedIcons.map((icon) => {
                   const active = selectedValue === icon.id && !selectedImage;
                   return (
-                    <button
+                    <TapFeedbackButton
                       key={icon.id}
-                      type="button"
                       className={joinClassNames(styles.optionButton, active ? styles.optionButtonActive : '')}
                       onClick={() => handleSelect(icon.id)}
                       disabled={disabled || imageProcessing}
@@ -668,7 +667,7 @@ export default function FoodIconPickerField({
                     >
                       <FoodIconBadge foodIconId={icon.id} label={icon.label} size="md" presentation="bare" />
                       <span className={styles.optionLabel}>{icon.label}</span>
-                    </button>
+                    </TapFeedbackButton>
                   );
                 })}
               </div>

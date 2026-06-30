@@ -1,6 +1,8 @@
 import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
+import useTapFeedback from '../../lib/hooks/useTapFeedback';
 
 import styles from './Button.module.css';
+import tapStyles from './tapFeedback.module.css';
 
 const VARIANT_ALIASES = {
   ghost: 'plain',
@@ -74,6 +76,7 @@ export default function Button({
   const resolvedSize = normalizeSize(compact ? 'small' : size);
   const resolvedShape = normalizeShape(shape);
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
 
   const stateClassName = getStateClassName({
     disabled,
@@ -84,6 +87,7 @@ export default function Button({
   });
   const buttonClassName = [
     styles.button,
+    tapStyles.tapFeedbackSurface,
     VARIANT_CLASSES[resolvedVariant] || styles.primary,
     SIZE_CLASSES[resolvedSize] || '',
     SHAPE_CLASSES[resolvedShape] || '',
@@ -100,6 +104,7 @@ export default function Button({
       return;
     }
 
+    triggerTapFeedback();
     onClick?.(event);
     event.currentTarget?.blur?.();
   }
@@ -114,6 +119,8 @@ export default function Button({
         aria-disabled={disabled ? 'true' : undefined}
         tabIndex={disabled ? -1 : tabIndex}
         data-no-press={noPressEffect ? 'true' : 'false'}
+        data-tap-feedback="true"
+        data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
         data-button-size={resolvedSize}
         data-button-shape={resolvedShape}
         data-button-variant={resolvedVariant}
@@ -136,6 +143,8 @@ export default function Button({
       onClick={handleClick}
       disabled={disabled}
       data-no-press={noPressEffect ? 'true' : 'false'}
+      data-tap-feedback="true"
+      data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
       data-button-size={resolvedSize}
       data-button-shape={resolvedShape}
       data-button-variant={resolvedVariant}

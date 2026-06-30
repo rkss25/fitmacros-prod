@@ -1,0 +1,32 @@
+.tapFeedbackSurface {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.tapFeedbackSurface[data-tap-feedback-active='true']:not(:disabled) {
+  animation: fmTapBounce 320ms cubic-bezier(0.2, 0.85, 0.22, 1.25);
+}
+
+@keyframes fmTapBounce {
+  0% {
+    transform: scale(1);
+  }
+
+  38% {
+    transform: scale(0.965);
+  }
+
+  68% {
+    transform: scale(1.035);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tapFeedbackSurface[data-tap-feedback-active='true']:not(:disabled) {
+    animation: none;
+  }
+}

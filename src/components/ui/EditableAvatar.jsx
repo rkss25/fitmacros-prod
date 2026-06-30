@@ -14,6 +14,7 @@ import {
   runCameraCaptureFlash,
 } from './cameraHardwareControls';
 import UserAvatar from './UserAvatar';
+import TapFeedbackButton from './TapFeedbackButton';
 import { PROFILE_AVATAR_OPTIONS } from './profileAvatarOptions';
 import styles from './EditableAvatar.module.css';
 
@@ -342,8 +343,7 @@ export default function EditableAvatar({
 
   return (
     <div className={styles.avatarEditor}>
-      <button
-        type="button"
+      <TapFeedbackButton
         className={styles.avatarTrigger}
         onClick={openComposer}
         disabled={disabled}
@@ -358,7 +358,7 @@ export default function EditableAvatar({
           iconSize={46}
           imageFocus={imageFocus}
         />
-      </button>
+      </TapFeedbackButton>
 
       {mode === 'camera' ? (
         <CameraPanel
@@ -431,9 +431,8 @@ export default function EditableAvatar({
               <h3 id="profile-image-avatars-heading" className={styles.sectionTitle}>Avatars</h3>
               <div className={styles.avatarGrid} role="list" aria-labelledby="profile-image-avatars-heading">
                 {PROFILE_AVATAR_OPTIONS.map((option) => (
-                  <button
+                  <TapFeedbackButton
                     key={option.id}
-                    type="button"
                     className={styles.pictureOption}
                     onClick={() => handleAvatarSelect(option)}
                     disabled={disabled}
@@ -443,7 +442,7 @@ export default function EditableAvatar({
                     data-selected={imageSrc === option.src ? 'true' : 'false'}
                   >
                     <img src={option.displaySrc} alt="" className={styles.avatarOptionImage} loading="lazy" />
-                  </button>
+                  </TapFeedbackButton>
                 ))}
               </div>
             </section>

@@ -277,10 +277,6 @@ textarea:not(:disabled):focus-visible {
   box-shadow: var(--interactive-press-ring);
 }
 
-button:not(:disabled):active:not([data-no-press='true']) {
-  transform: translateY(1px) scale(0.988);
-  filter: brightness(0.985);
-}
 
 input::placeholder,
 textarea::placeholder {

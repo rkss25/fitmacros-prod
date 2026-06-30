@@ -1,4 +1,5 @@
 import QuestionFrame from '../components/QuestionFrame';
+import TapFeedbackButton from '../../../../components/ui/TapFeedbackButton';
 import PrecisionSlider from '../components/PrecisionSlider';
 import styles from '../components/OnboardingShared.module.css';
 import {
@@ -25,15 +26,14 @@ export default function WeightStep({
     <QuestionFrame title={title} description={helper}>
       <div className={styles.unitToggle} role="group" aria-label="Weight unit">
         {['kg', 'lb'].map((option) => (
-          <button
+          <TapFeedbackButton
             key={option}
-            type="button"
             className={[styles.unitButton, unit === option ? styles.unitButtonActive : ''].filter(Boolean).join(' ')}
             onClick={() => updateWeightUnit(unitKey, option)}
             aria-pressed={unit === option}
           >
             {option}
-          </button>
+          </TapFeedbackButton>
         ))}
       </div>
       <PrecisionSlider

@@ -1,3 +1,4 @@
+import TapFeedbackButton from './TapFeedbackButton';
 import styles from './ChoiceCard.module.css';
 
 function joinClassNames(...values) {
@@ -18,8 +19,7 @@ export default function ChoiceCard({
   const isGrid = variant === 'grid';
 
   return (
-    <button
-      type="button"
+    <TapFeedbackButton
       className={joinClassNames(
         isGrid ? styles.gridCard : styles.listCard,
         active ? styles.active : '',
@@ -44,6 +44,6 @@ export default function ChoiceCard({
         ) : null}
         <span className={styles.label}>{label}</span>
       </span>
-    </button>
+    </TapFeedbackButton>
   );
 }

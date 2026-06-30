@@ -1,4 +1,5 @@
 import QuestionFrame from '../components/QuestionFrame';
+import TapFeedbackButton from '../../../../components/ui/TapFeedbackButton';
 import PrecisionSlider from '../components/PrecisionSlider';
 import styles from '../components/OnboardingShared.module.css';
 import {
@@ -38,15 +39,14 @@ export default function SliderQuestionStep({
       {isHeightStep ? (
         <div className={styles.unitToggle} role="group" aria-label="Height unit">
           {['cm', 'ft'].map((option) => (
-            <button
+            <TapFeedbackButton
               key={option}
-              type="button"
               className={[styles.unitButton, activeHeightUnit === option ? styles.unitButtonActive : ''].filter(Boolean).join(' ')}
               onClick={() => updateHeightUnit(option)}
               aria-pressed={activeHeightUnit === option}
             >
               {option}
-            </button>
+            </TapFeedbackButton>
           ))}
         </div>
       ) : null}

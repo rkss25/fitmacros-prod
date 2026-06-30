@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
 
 import { DATE_REEL_ITEM_HEIGHT, clampNumber } from '../utils';
+import TapFeedbackButton from '../../../../components/ui/TapFeedbackButton';
 import styles from './OnboardingShared.module.css';
 
 const VISIBLE_OFFSETS = [-2, -1, 0, 1, 2];
@@ -177,10 +178,9 @@ export default function DateSelectField({ label, value, options, onChange }) {
 
           const isActive = offset === 0;
           return (
-            <button
+            <TapFeedbackButton
               key={key}
               id={`${controlId}-option-${index}`}
-              type="button"
               className={[styles.dateReelItem, distanceClass, isActive ? styles.dateReelItemActive : ''].filter(Boolean).join(' ')}
               style={{ '--date-reel-translate-y': translateY }}
               role="option"
@@ -188,7 +188,7 @@ export default function DateSelectField({ label, value, options, onChange }) {
               onClick={(event) => handleOptionClick(event, option.value)}
             >
               {option.label}
-            </button>
+            </TapFeedbackButton>
           );
         })}
       </div>

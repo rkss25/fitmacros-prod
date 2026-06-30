@@ -8,6 +8,11 @@ const LEGACY_BUTTON_SIZES = new Set(['md', 'compact']);
 const LEGACY_ICON_VARIANTS = new Set(['subtle', 'round']);
 const INVALID_ICON_SURFACES = new Set(['subtle']);
 const ALLOWED_EXTENSIONS = new Set(['.jsx']);
+const SHARED_BUTTON_PRIMITIVE_FILES = new Set([
+  'src/components/ui/Button.jsx',
+  'src/components/ui/IconButton.jsx',
+  'src/components/ui/TapFeedbackButton.jsx',
+]);
 
 const failures = [];
 
@@ -17,6 +22,8 @@ for (const file of walk(SRC_DIR)) {
 
   const source = readFileSync(file, 'utf8');
   const rel = relative(ROOT, file);
+
+  validateRawButtons({ source, rel });
 
   validateTags({ source, rel, component: 'Button', checks: [
     {
@@ -57,11 +64,29 @@ if (failures.length) {
 
 console.log('Button contract validation passed.');
 
+
+function validateRawButtons({ source, rel }) {
+  if (SHARED_BUTTON_PRIMITIVE_FILES.has(rel)) {
+    return;
+  }
+
+  const rawButtonPattern = /<button\b/g;
+  const rawMatches = [...source.matchAll(rawButtonPattern)];
+  for (const match of rawMatches) {
+    const line = source.slice(0, match.index).split('\n').length;
+    failures.push(`${rel}:${line} uses a raw <button>. Use Button, IconButton, or TapFeedbackButton so app-wide tap feedback and shared button behavior stay consistent.`);
+  }
+}
+
 function validateCssContract() {
   const buttonCssPath = join(ROOT, 'src/components/ui/Button.module.css');
   const iconButtonCssPath = join(ROOT, 'src/components/ui/IconButton.module.css');
+  const globalsCssPath = join(ROOT, 'src/styles/globals.css');
+  const tapFeedbackCssPath = join(ROOT, 'src/components/ui/tapFeedback.module.css');
   const buttonCss = readFileSync(buttonCssPath, 'utf8');
   const iconButtonCss = readFileSync(iconButtonCssPath, 'utf8');
+  const globalsCss = readFileSync(globalsCssPath, 'utf8');
+  const tapFeedbackCss = readFileSync(tapFeedbackCssPath, 'utf8');
 
   const borderedButtonBlock = readCssBlock(buttonCss, '.bordered');
   if (!/border-color:\s*transparent\s*;/.test(borderedButtonBlock)) {
@@ -75,6 +100,30 @@ function validateCssContract() {
 
   if (!/--icon-button-bordered-border:\s*var\(--icon-button-border-color,\s*transparent\)\s*;/.test(iconButtonCss)) {
     failures.push('src/components/ui/IconButton.module.css bordered default border must resolve to transparent unless explicitly overridden.');
+  }
+
+  const borderedHoveredBlock = readCssBlock(buttonCss, '.borderedHovered');
+  const borderedPressedBlock = readCssBlock(buttonCss, '.borderedPressed');
+  if (!/background:\s*var\(--main-background\)\s*;/.test(borderedHoveredBlock)) {
+    failures.push('src/components/ui/Button.module.css .borderedHovered must keep the same background as bordered; only the border/accent line should change.');
+  }
+  if (!/background:\s*var\(--main-background\)\s*;/.test(borderedPressedBlock)) {
+    failures.push('src/components/ui/Button.module.css .borderedPressed must keep the same background as bordered; only the border/accent line should change.');
+  }
+
+  if (!/--icon-button-bordered-hover-background:\s*var\(--icon-button-bordered-background\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css bordered hover background must stay equal to the bordered resting background.');
+  }
+  if (!/--icon-button-bordered-pressed-background:\s*var\(--icon-button-bordered-background\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css bordered pressed background must stay equal to the bordered resting background.');
+  }
+
+  if (/button:not\(:disabled\):active/.test(globalsCss)) {
+    failures.push('src/styles/globals.css must not reintroduce a global pressed transform for buttons; shared tap bounce owns button feedback.');
+  }
+
+  if (!/fmTapBounce/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap bounce animation and reduced-motion guardrail.');
   }
 }
 

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
+import TapFeedbackButton from './TapFeedbackButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
 
@@ -259,7 +260,7 @@ export default function ActionMenu({
                 const ActiveIcon = item.activeIndicatorIcon || appIcons.actions.clear;
 
                 return (
-                  <button
+                  <TapFeedbackButton
                     key={item.key || item.label}
                     ref={(el) => {
                       itemRefs.current[index] = el;
@@ -308,7 +309,7 @@ export default function ActionMenu({
                     ) : (
                       <span className={styles.itemMetaPlaceholder} aria-hidden="true" />
                     )}
-                  </button>
+                  </TapFeedbackButton>
                 );
               })}
               </div>

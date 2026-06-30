@@ -34,8 +34,10 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - `secondary` means a transparent/blurred background with a visible border at rest and accent border feedback on hover/focus/press.
 - `bordered` means a more tactile surfaced control with its surface/background visible at rest, but its border remains transparent/quiet until hover, focus, press, active, or async highlight feedback.
 - `primary` means the main accent-forward action, used sparingly for confirm/save/continue style actions.
+- `bordered` and `secondary` must keep their resting background stable on hover/focus/press; only the border/accent line should change. Do not reintroduce hover darkening for these variants.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
+- Shared tap/bounce feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. All normal button elements should use `Button`, `IconButton`, or `TapFeedbackButton` so the app does not fall back to static/raw button behavior.
 - Legacy route/style aliases such as `publicPrimary`, `publicSecondary`, `compactUtility`, `ghost`, `subtle`, and `round` should not be introduced in new app code; run `npm run button:validate` to catch them.
 
 ## Future redesign approach

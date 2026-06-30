@@ -1,4 +1,5 @@
 import Card from './Card';
+import TapFeedbackButton from './TapFeedbackButton';
 import { appIcons } from './appIcons';
 
 import styles from './RangeQuickFilterBar.module.css';
@@ -50,7 +51,7 @@ export default function RangeQuickFilterBar({
           }
 
           return (
-            <button
+            <TapFeedbackButton
               key={option.value}
               type="button"
               data-no-press="true"
@@ -73,7 +74,7 @@ export default function RangeQuickFilterBar({
                   <PremiumLockIcon size={10} strokeWidth={3} />
                 </span>
               ) : null}
-            </button>
+            </TapFeedbackButton>
           );
         })}
       </div>

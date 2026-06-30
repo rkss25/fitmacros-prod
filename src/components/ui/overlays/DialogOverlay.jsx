@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import useFocusTrap from '../../../lib/hooks/useFocusTrap';
 import useOverlayScrollLock from '../../../lib/hooks/useOverlayScrollLock';
+import TapFeedbackButton from '../TapFeedbackButton';
 
 import styles from './DialogOverlay.module.css';
 
@@ -72,8 +73,7 @@ export default function DialogOverlay({
   const handleBackdropPress = closeOnBackdrop ? onClose : undefined;
   const backdrop =
     backdropAs === 'button' ? (
-      <button
-        type="button"
+      <TapFeedbackButton
         aria-label={backdropAriaLabel}
         data-no-press="true"
         className={cx(styles.backdrop, backdropClassName)}

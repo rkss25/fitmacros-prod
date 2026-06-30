@@ -4,6 +4,7 @@ import { appIcons } from './appIcons';
 import BottomComposer from './BottomComposer';
 import ComposerActionBar from './ComposerActionBar';
 import InAppCameraPanel from './InAppCameraPanel';
+import TapFeedbackButton from './TapFeedbackButton';
 import styles from './CameraComposerView.module.css';
 
 const TAP_FOCUS_VISIBLE_MS = 620;
@@ -405,8 +406,7 @@ function buildCameraControls({
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
       <div className={styles.sideControlsStart}>
         {shouldShowFlash ? (
-          <button
-            type="button"
+          <TapFeedbackButton
             className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
             {...buildControlSurfaceInteractionProps?.('flash', onToggleFlash)}
             aria-label={flashTitle}
@@ -416,7 +416,7 @@ function buildCameraControls({
             data-camera-control="true"
           >
             <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
-          </button>
+          </TapFeedbackButton>
         ) : null}
       </div>
 
@@ -429,9 +429,8 @@ function buildCameraControls({
             {...buildControlSurfaceInteractionProps?.('zoom')}
           >
             {visibleZoomPresets.map((preset) => (
-              <button
+              <TapFeedbackButton
                 key={preset.label}
-                type="button"
                 className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
                 onClick={() => {
                   buildControlSurfaceInteractionProps?.('zoom')?.onClick?.();
@@ -442,15 +441,14 @@ function buildCameraControls({
                 data-camera-control="true"
               >
                 {preset.label}
-              </button>
+              </TapFeedbackButton>
             ))}
           </div>
         ) : null}
 
         <div className={styles.captureControlCenter}>
           {shouldShowRetake ? (
-            <button
-              type="button"
+            <TapFeedbackButton
               className={styles.retakeButton}
               onClick={onRetake}
               aria-label={retakeTitle}
@@ -459,12 +457,11 @@ function buildCameraControls({
               data-camera-control="true"
             >
               <RetakeIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
+            </TapFeedbackButton>
           ) : null}
 
           {shouldShowCapture ? (
-            <button
-              type="button"
+            <TapFeedbackButton
               className={styles.captureButton}
               onClick={onCapture}
               aria-label={captureTitle}
@@ -478,8 +475,7 @@ function buildCameraControls({
 
       <div className={styles.sideControlsEnd}>
         {shouldShowSwitch ? (
-          <button
-            type="button"
+          <TapFeedbackButton
             className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
             {...buildControlSurfaceInteractionProps?.('switch', onSwitchCamera)}
             aria-label={switchCameraTitle}
@@ -488,7 +484,7 @@ function buildCameraControls({
             data-camera-control="true"
           >
             <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-          </button>
+          </TapFeedbackButton>
         ) : null}
       </div>
     </div>
@@ -511,10 +507,10 @@ function buildFallbackAction({ fallbackActionLabel, onFallbackAction }) {
   const FallbackIcon = appIcons.projection.reset;
 
   return (
-    <button type="button" className={styles.fallbackButton} onClick={onFallbackAction} data-camera-control="true">
+    <TapFeedbackButton className={styles.fallbackButton} onClick={onFallbackAction} data-camera-control="true">
       <FallbackIcon size={18} strokeWidth={2.2} aria-hidden="true" />
       <span>{fallbackActionLabel}</span>
-    </button>
+    </TapFeedbackButton>
   );
 }
 

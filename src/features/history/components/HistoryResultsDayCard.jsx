@@ -7,6 +7,7 @@ import ActionMenu from '../../../components/ui/ActionMenu';
 import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
 import CountPill from '../../../components/ui/CountPill';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
+import TapFeedbackButton from '../../../components/ui/TapFeedbackButton';
 import FoodEntryListItem from '../../../components/ui/FoodEntryList';
 import {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
@@ -60,8 +61,7 @@ export default function HistoryResultsDayCard({
         .filter(Boolean)
         .join(' ')}
     >
-      <button
-        type="button"
+      <TapFeedbackButton
         data-no-press="true"
         onClick={() => onToggle(dayId)}
         className={styles.header}
@@ -81,7 +81,7 @@ export default function HistoryResultsDayCard({
         <span className={styles.expandIcon} aria-hidden="true">
           <ToggleIcon size={16} strokeWidth={2.25} />
         </span>
-      </button>
+      </TapFeedbackButton>
 
       {isExpanded ? (
         <div className={styles.expanded}>

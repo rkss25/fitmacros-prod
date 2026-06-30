@@ -1,4 +1,5 @@
 import { appIcons } from './appIcons';
+import TapFeedbackButton from './TapFeedbackButton';
 
 import styles from './ScrollDownIndicator.module.css';
 
@@ -27,8 +28,7 @@ export default function ScrollDownIndicator({
 
   if (typeof onClick === 'function') {
     return (
-      <button
-        type="button"
+      <TapFeedbackButton
         className={classes}
         onClick={onClick}
         aria-label={label}
@@ -37,7 +37,7 @@ export default function ScrollDownIndicator({
         tabIndex={tabIndex}
       >
         {icon}
-      </button>
+      </TapFeedbackButton>
     );
   }
 

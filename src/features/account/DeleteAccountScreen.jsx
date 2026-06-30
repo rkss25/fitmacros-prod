@@ -4,6 +4,7 @@ import { useAuthUser } from '../../stores/authStore.selectors';
 import PublicPageHeader from '../../components/layout/public/PublicPageHeader';
 import PublicSection from '../../components/layout/public/PublicSection';
 import Button from '../../components/ui/Button';
+import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
 import { requestAccountDeletion } from './lib/accountDeletionApi';
 import { reportError } from '../../lib/observability/errorReporter';
 
@@ -91,14 +92,14 @@ export default function DeleteAccountScreen() {
 
           {step === STEPS.CHOOSE && (
             <div className={styles.choiceGrid}>
-              <button type="button" className={styles.choiceCard} onClick={() => setStep(STEPS.CONFIRM_GRACE)}>
+              <TapFeedbackButton className={styles.choiceCard} onClick={() => setStep(STEPS.CONFIRM_GRACE)}>
                 <strong>7-day grace period</strong>
                 <span className={styles.choiceMeta}>Hide the account now and keep a restore window before deletion completes.</span>
-              </button>
-              <button type="button" className={styles.choiceCard} onClick={() => setStep(STEPS.CONFIRM_IMMEDIATE)}>
+              </TapFeedbackButton>
+              <TapFeedbackButton className={styles.choiceCard} onClick={() => setStep(STEPS.CONFIRM_IMMEDIATE)}>
                 <strong>Delete immediately</strong>
                 <span className={styles.choiceMeta}>Permanently remove the account right away. This cannot be undone.</span>
-              </button>
+              </TapFeedbackButton>
             </div>
           )}
 

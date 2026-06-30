@@ -1,6 +1,7 @@
 import { cloneElement, useCallback, useEffect, useRef, useState } from 'react';
 
 import CarouselHoverNavOverlay from '../../../components/ui/CarouselHoverNavOverlay';
+import TapFeedbackButton from '../../../components/ui/TapFeedbackButton';
 import styles from './InsightsTrendSlideDeck.module.css';
 
 const MOBILE_BREAKPOINT_PX = 768;
@@ -136,9 +137,8 @@ export default function InsightsTrendSlideDeck({ slides }) {
       </div>
       <div className={styles.bulletRow}>
         {slides.map((slide, index) => (
-          <button
+          <TapFeedbackButton
             key={slide.key}
-            type="button"
             aria-label={`Go to trend ${index + 1}`}
             aria-pressed={index === activeIndex}
             onClick={() => {

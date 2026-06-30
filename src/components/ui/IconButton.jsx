@@ -1,6 +1,8 @@
 import useInteractiveSurfaceState from '../../lib/hooks/useInteractiveSurfaceState';
+import useTapFeedback from '../../lib/hooks/useTapFeedback';
 import { compactActionIconConfig } from './sharedButtonStyles';
 import styles from './IconButton.module.css';
+import tapStyles from './tapFeedback.module.css';
 
 const DEFAULT_ICON_SIZE = `${compactActionIconConfig.iconSize}px`;
 const VALID_VARIANTS = new Set(['plain', 'secondary', 'bordered', 'primary']);
@@ -66,6 +68,7 @@ export default function IconButton({
 }) {
   const { hovered, focused, pressed, interactionHandlers } =
     useInteractiveSurfaceState({ disabled, preventPointerFocus });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
 
   const resolvedVariant = normalizeVariant(variant);
   const resolvedIconSize = allowCustomSize
@@ -88,6 +91,7 @@ export default function IconButton({
   };
 
   function handleClick(event) {
+    triggerTapFeedback();
     onClick?.(event);
     event.currentTarget.blur();
   }
@@ -107,11 +111,13 @@ export default function IconButton({
       data-highlighted={showHighlight ? 'true' : 'false'}
       data-interactive={showInteractiveState ? 'true' : 'false'}
       data-no-press={noPressEffect ? 'true' : 'false'}
+      data-tap-feedback="true"
+      data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
       data-preserve-disabled-visual={preserveDisabledVisual ? 'true' : 'false'}
       data-pressed={showPressedState ? 'true' : 'false'}
       data-surface={resolvedSurface}
       data-variant={resolvedVariant}
-      className={[styles.button, className].filter(Boolean).join(' ')}
+      className={[styles.button, tapStyles.tapFeedbackSurface, className].filter(Boolean).join(' ')}
       {...buttonProps}
       {...interactionHandlers}
       style={styleVars}
