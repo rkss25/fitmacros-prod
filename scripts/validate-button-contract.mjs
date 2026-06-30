@@ -45,6 +45,8 @@ for (const file of walk(SRC_DIR)) {
   ] });
 }
 
+validateCssContract();
+
 if (failures.length) {
   console.error('Button contract validation failed:');
   for (const failure of failures) {
@@ -54,6 +56,35 @@ if (failures.length) {
 }
 
 console.log('Button contract validation passed.');
+
+function validateCssContract() {
+  const buttonCssPath = join(ROOT, 'src/components/ui/Button.module.css');
+  const iconButtonCssPath = join(ROOT, 'src/components/ui/IconButton.module.css');
+  const buttonCss = readFileSync(buttonCssPath, 'utf8');
+  const iconButtonCss = readFileSync(iconButtonCssPath, 'utf8');
+
+  const borderedButtonBlock = readCssBlock(buttonCss, '.bordered');
+  if (!/border-color:\s*transparent\s*;/.test(borderedButtonBlock)) {
+    failures.push('src/components/ui/Button.module.css .bordered must keep its default border transparent; bordered should show surface at rest and accent border only on interaction.');
+  }
+
+  const accentInteractiveBlock = readCssBlock(buttonCss, '.accentInteractiveBorder');
+  if (!/border-color:\s*transparent\s*;/.test(accentInteractiveBlock)) {
+    failures.push('src/components/ui/Button.module.css .accentInteractiveBorder must keep its default border transparent; accent border should appear only on interaction/focus.');
+  }
+
+  if (!/--icon-button-bordered-border:\s*var\(--icon-button-border-color,\s*transparent\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css bordered default border must resolve to transparent unless explicitly overridden.');
+  }
+}
+
+function readCssBlock(source, selector) {
+  const start = source.indexOf(`${selector} {`);
+  if (start === -1) return '';
+  const open = source.indexOf('{', start);
+  const close = source.indexOf('}', open);
+  return close === -1 ? '' : source.slice(open + 1, close);
+}
 
 function validateTags({ source, rel, component, checks }) {
   const tagPattern = new RegExp(`<${component}\\b[\\s\\S]*?>`, 'g');

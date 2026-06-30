@@ -12,7 +12,7 @@
   --icon-button-secondary-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
   --icon-button-secondary-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
   --icon-button-bordered-background: var(--icon-button-surface-background, var(--button-background, var(--main-background)));
-  --icon-button-bordered-border: var(--icon-button-border-color, var(--border));
+  --icon-button-bordered-border: var(--icon-button-border-color, transparent);
   --icon-button-bordered-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--main-background) 92%, var(--text) 5%));
   --icon-button-bordered-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--main-background) 88%, var(--text) 8%));
   --icon-button-primary-background: var(--icon-button-surface-background, var(--primary-button-background));

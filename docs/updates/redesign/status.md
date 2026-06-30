@@ -32,7 +32,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Shared button language is centralized in `src/components/ui/Button.jsx` and `src/components/ui/IconButton.jsx`.
 - Base visual intent variants should be `plain`, `secondary`, `bordered`, and `primary` for both Button and IconButton.
 - `secondary` means a transparent/blurred background with a visible border at rest and accent border feedback on hover/focus/press.
-- `bordered` means a more tactile surfaced control with a visible boundary at rest.
+- `bordered` means a more tactile surfaced control with its surface/background visible at rest, but its border remains transparent/quiet until hover, focus, press, active, or async highlight feedback.
 - `primary` means the main accent-forward action, used sparingly for confirm/save/continue style actions.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.

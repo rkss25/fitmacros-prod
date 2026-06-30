@@ -5,6 +5,14 @@ This file now tracks only current, review-worthy changes. The previous multi-tho
 For current implementation ownership, use `docs/README.md` first.
 
 
+
+## 2026-06-30 — Bordered button resting-state correction
+
+- corrected the shared `bordered` Button/IconButton contract so bordered controls show their surface/background at rest without a visible border line by default
+- kept accent border feedback for hover, focus, press, active, and async highlight states so row/template action controls still communicate interaction clearly
+- extended `npm run button:validate` to guard the bordered resting-state contract and prevent the default border from drifting back to a visible line
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen layouts
+
 ## 2026-06-30 — Shared Button and IconButton variant contract
 
 - implemented the shared Button/IconButton variant language as `plain`, `secondary`, `bordered`, and `primary`, with `secondary` owning the transparent blurred bordered treatment and accent border interaction state

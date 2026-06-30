@@ -109,7 +109,7 @@
   background: var(--main-background);
   color: var(--type-color-button);
   -webkit-text-fill-color: var(--type-color-button);
-  border-color: var(--border);
+  border-color: transparent;
   box-shadow: var(--shadow-xs);
 }
 
@@ -126,7 +126,7 @@
 }
 
 .accentInteractiveBorder {
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 .accentInteractiveHovered,
