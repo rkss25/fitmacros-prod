@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const DEFAULT_TAP_FEEDBACK_MS = 560;
+const DEFAULT_TAP_FEEDBACK_MS = 420;
 
 function scheduleFrame(callback) {
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {

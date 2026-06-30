@@ -10,11 +10,14 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   children,
   className = '',
   disabled = false,
+  enableTapFeedback = false,
   onClick,
   type = 'button',
   ...props
 }, ref) {
-  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({
+    disabled: disabled || !enableTapFeedback,
+  });
 
   function handleClick(event) {
     if (disabled) {
@@ -22,7 +25,9 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
       return;
     }
 
-    triggerTapFeedback();
+    if (enableTapFeedback) {
+      triggerTapFeedback();
+    }
     onClick?.(event);
   }
 
@@ -33,9 +38,9 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
       type={type}
       disabled={disabled}
       onClick={handleClick}
-      data-tap-feedback="true"
+      data-tap-feedback={enableTapFeedback ? 'true' : 'false'}
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
-      className={joinClassNames(tapStyles.tapFeedbackSurface, className)}
+      className={joinClassNames(enableTapFeedback ? tapStyles.tapFeedbackSurface : '', className)}
     >
       {children}
     </button>

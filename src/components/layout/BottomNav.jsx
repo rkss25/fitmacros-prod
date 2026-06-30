@@ -72,6 +72,7 @@ export default function BottomNav() {
               tabIndex={active ? 0 : -1}
               onClick={() => handleTab(tab.key)}
               onKeyDown={handleKeyDown}
+              enableTapFeedback
               data-no-press="true"
               className={[styles.item, active ? styles.itemActive : ''].filter(Boolean).join(' ')}
               title={tab.label}

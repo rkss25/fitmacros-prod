@@ -7,6 +7,15 @@ For current implementation ownership, use `docs/README.md` first.
 
 
 
+## 2026-06-30 — Scoped button bounce and Quick Add correction
+
+- scoped tap/bounce feedback to shared `Button`, shared `IconButton`, Quick Text/filter buttons, and the authenticated bottom nav only, so row expanders, food detail triggers, menus, camera controls, date reels, article cards, and More overlay rows no longer bounce
+- normalized the bounce curve to a smaller, smoother full-surface scale so large controls no longer feel aggressively oversized while still giving buttons a modern tap response
+- kept the Quick Add menu trigger on the centralized Lucide Plus `IconButton` primary action and added validator coverage so it does not drift back to a text/menu button
+- removed background blur from the authenticated More overlay backdrop while preserving the overlay close behavior and panel positioning
+- strengthened `npm run button:validate` so `TapFeedbackButton` bounce remains opt-in and only approved scoped controls can enable it
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
 ## 2026-06-30 — Shared button bounce and action menu polish follow-up
 
 - made the shared tap/bounce feedback smoother and more visible while keeping it transform-only so buttons can visually pop without changing card or layout dimensions

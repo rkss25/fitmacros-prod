@@ -102,6 +102,7 @@ export default function SearchFilterQuickAddHeader({
                 type="button"
                 data-no-press="true"
                 onClick={() => onFilterChange?.(option.key)}
+                enableTapFeedback
                 className={[
                   styles.filterButton,
                   active ? styles.filterButtonActive : '',

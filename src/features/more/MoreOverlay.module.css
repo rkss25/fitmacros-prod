@@ -20,8 +20,8 @@
   border: 0;
   padding: 0;
   background: var(--overlay-backdrop-background);
-  backdrop-filter: var(--overlay-backdrop-filter);
-  -webkit-backdrop-filter: var(--overlay-backdrop-webkit-filter);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   cursor: default;
   appearance: none;
   -webkit-appearance: none;

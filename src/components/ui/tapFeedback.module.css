@@ -4,7 +4,7 @@
 }
 
 .tapFeedbackSurface[data-tap-feedback-active='true'] {
-  animation: fmTapBounce 560ms cubic-bezier(0.2, 0.82, 0.18, 1);
+  animation: fmTapBounce 420ms cubic-bezier(0.22, 0.78, 0.22, 1);
 }
 
 @keyframes fmTapBounce {
@@ -12,20 +12,20 @@
     transform: scale(1);
   }
 
-  18% {
-    transform: scale(0.9);
-  }
-
-  44% {
-    transform: scale(1.105);
-  }
-
-  66% {
+  20% {
     transform: scale(0.975);
   }
 
-  84% {
+  50% {
     transform: scale(1.025);
+  }
+
+  72% {
+    transform: scale(0.995);
+  }
+
+  88% {
+    transform: scale(1.006);
   }
 
   100% {

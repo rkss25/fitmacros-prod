@@ -14,6 +14,12 @@ const SHARED_BUTTON_PRIMITIVE_FILES = new Set([
   'src/components/ui/TapFeedbackButton.jsx',
 ]);
 
+const TAP_FEEDBACK_BUTTON_ALLOWED_FILES = new Set([
+  'src/components/layout/BottomNav.jsx',
+  'src/components/ui/RangeQuickFilterBar.jsx',
+  'src/components/ui/SearchFilterQuickAddHeader.jsx',
+]);
+
 const failures = [];
 
 for (const file of walk(SRC_DIR)) {
@@ -52,7 +58,9 @@ for (const file of walk(SRC_DIR)) {
   ] });
 
   validateActionMenuUsage({ source, rel });
+  validateTapFeedbackScope({ source, rel });
 }
+
 
 validateCssContract();
 
@@ -76,7 +84,7 @@ function validateRawButtons({ source, rel }) {
   const rawMatches = [...source.matchAll(rawButtonPattern)];
   for (const match of rawMatches) {
     const line = source.slice(0, match.index).split('\n').length;
-    failures.push(`${rel}:${line} uses a raw <button>. Use Button, IconButton, or TapFeedbackButton so app-wide tap feedback and shared button behavior stay consistent.`);
+    failures.push(`${rel}:${line} uses a raw <button>. Use Button, IconButton, or TapFeedbackButton so shared button semantics stay centralized.`);
   }
 }
 
@@ -138,8 +146,24 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must not block programmatic async confirmation bounce on disabled success/error buttons.');
   }
 
-  if (!/560ms/.test(tapFeedbackCss) || !/scale\(1\.105\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep the smoother/stronger shared button bounce timing.');
+  if (!/420ms/.test(tapFeedbackCss) || !/scale\(1\.025\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep the scoped, normalized shared button bounce timing.');
+  }
+
+  const tapFeedbackButtonSource = readFileSync(join(ROOT, 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
+  if (!/enableTapFeedback = false/.test(tapFeedbackButtonSource)) {
+    failures.push('src/components/ui/TapFeedbackButton.jsx must keep tap feedback opt-in so specialized rows/menus do not bounce by default.');
+  }
+
+  const moreOverlayCss = readFileSync(join(ROOT, 'src/features/more/MoreOverlay.module.css'), 'utf8');
+  const moreBackdropBlock = readCssBlock(moreOverlayCss, '.backdrop');
+  if (!/backdrop-filter:\s*none\s*;/.test(moreBackdropBlock) || !/-webkit-backdrop-filter:\s*none\s*;/.test(moreBackdropBlock)) {
+    failures.push('src/features/more/MoreOverlay.module.css .backdrop must not blur the background.');
+  }
+
+  const searchHeaderSource = readFileSync(join(ROOT, 'src/components/ui/SearchFilterQuickAddHeader.jsx'), 'utf8');
+  if (!/const PlusIcon = appIcons\.actions\.add;/.test(searchHeaderSource) || !/variant="primary"/.test(searchHeaderSource)) {
+    failures.push('src/components/ui/SearchFilterQuickAddHeader.jsx Quick Add trigger must use the shared Plus IconButton primary contract.');
   }
 
   if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
@@ -188,6 +212,22 @@ function validateTags({ source, rel, component, checks }) {
       if (literal && check.invalidValues.has(literal)) {
         failures.push(`${rel}:${line} <${component}> ${check.prop}=\"${literal}\" is deprecated. ${check.message}`);
       }
+    }
+  }
+}
+
+
+function validateTapFeedbackScope({ source, rel }) {
+  const tapFeedbackPattern = /<TapFeedbackButton\b[\s\S]*?>/g;
+  for (const match of source.matchAll(tapFeedbackPattern)) {
+    const tag = match[0];
+    if (!/\senableTapFeedback\b/.test(tag)) {
+      continue;
+    }
+
+    if (!TAP_FEEDBACK_BUTTON_ALLOWED_FILES.has(rel)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      failures.push(`${rel}:${line} enables TapFeedbackButton bounce outside the approved scoped controls. Keep bounce on Button, IconButton, quick text filters, and BottomNav only.`);
     }
   }
 }
