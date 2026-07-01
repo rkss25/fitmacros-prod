@@ -98,6 +98,20 @@ describe('BottomComposer mobile smoke automation', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+
+  it('uses plain shared motion without the menu bounce contract', () => {
+    render(
+      <BottomComposer open title="Quick Log" onClose={vi.fn()}>
+        <p>Composer content</p>
+      </BottomComposer>
+    );
+
+    const motionSheet = document.querySelector('.fm-menu-panel-motion');
+    expect(motionSheet).toBeInTheDocument();
+    expect(motionSheet.className).toContain('fm-menu-panel-plain');
+  });
+
+
   it('keeps composer open across keyboard-sized visual viewport changes without shrinking the stable sheet height', () => {
     render(
       <BottomComposer open title="Meals" onClose={vi.fn()}>

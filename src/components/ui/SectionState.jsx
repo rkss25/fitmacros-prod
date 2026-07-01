@@ -1,10 +1,11 @@
 import Card from './Card';
 import EmptyState from './EmptyState';
+import { SkeletonSection } from './Skeleton';
 
 import styles from './SectionState.module.css';
 
-export function SectionLoadingState() {
-  return null;
+export function SectionLoadingState({ rows = 3 }) {
+  return <SkeletonSection rows={rows} className={styles.loadingSkeleton} />;
 }
 
 export function SectionEmptyState({ title, description }) {

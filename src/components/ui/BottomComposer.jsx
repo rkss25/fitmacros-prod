@@ -536,7 +536,7 @@ export default function BottomComposer({
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
             isContentHeight ? styles.sheetContentHeight : '',
             !hasHeader ? styles.sheetNoHeader : '',
-            getMenuPanelMotionClassName({ isExiting }),
+            getMenuPanelMotionClassName({ isExiting, motion: 'plain' }),
             dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{

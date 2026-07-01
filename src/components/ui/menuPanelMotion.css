@@ -62,6 +62,43 @@
   }
 }
 
+
+.fm-menu-panel-motion.fm-menu-panel-plain.fm-menu-panel-entering {
+  animation-name: fmSharedPanelPlainEnter;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fm-menu-panel-motion.fm-menu-panel-plain.fm-menu-panel-exiting {
+  animation-name: fmSharedPanelPlainExit;
+  animation-duration: var(--fm-menu-panel-exit-duration);
+  animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+@keyframes fmSharedPanelPlainEnter {
+  0% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
+  }
+
+  100% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+}
+
+@keyframes fmSharedPanelPlainExit {
+  0% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scale(var(--fm-menu-panel-exit-scale));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fm-menu-panel-motion.fm-menu-panel-entering,
   .fm-menu-panel-motion.fm-menu-panel-exiting {

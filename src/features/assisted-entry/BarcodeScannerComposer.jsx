@@ -337,9 +337,6 @@ export default function BarcodeScannerComposer({
     }
   }
 
-  if (!open) {
-    return null;
-  }
 
   return (
     <CameraComposerView

@@ -12,7 +12,7 @@
       color-mix(in srgb, var(--main-background) 88%, var(--text) 12%) 78%
     );
   background-size: 240% 100%;
-  opacity: 0.72;
+  opacity: 0.58;
   animation: fmSkeletonBreathe 2.25s ease-in-out infinite;
 }
 
@@ -32,7 +32,7 @@
   gap: var(--space-3);
   min-width: 0;
   border-radius: var(--radius-app-card, var(--radius-lg));
-  background: color-mix(in srgb, var(--main-background) 90%, var(--text) 10%);
+  background: color-mix(in srgb, var(--main-background) 94%, var(--text) 6%);
   padding: var(--card-padding, var(--card-padding-lg));
   box-shadow: none;
 }
@@ -94,17 +94,17 @@
 @keyframes fmSkeletonBreathe {
   0% {
     background-position: 115% 50%;
-    opacity: 0.56;
+    opacity: 0.46;
   }
 
   45% {
     background-position: 15% 50%;
-    opacity: 0.78;
+    opacity: 0.66;
   }
 
   100% {
     background-position: -85% 50%;
-    opacity: 0.56;
+    opacity: 0.46;
   }
 }
 

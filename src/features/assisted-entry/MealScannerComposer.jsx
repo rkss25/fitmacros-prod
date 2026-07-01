@@ -474,9 +474,6 @@ export default function MealScannerComposer({
     };
   }, [open, startCamera, stopCamera]);
 
-  if (!open) {
-    return null;
-  }
 
   const previewStyle = visualZoom > 1
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }

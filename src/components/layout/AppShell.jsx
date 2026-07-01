@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useMemo } from 'react';
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
+import AppScreenSkeleton from '../ui/ScreenSkeletons';
 import MoreOverlay from '../../features/more/MoreOverlay';
 import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
@@ -177,7 +178,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
         </a>
         <ContentFrame routeKey={pathname || resolvedTab}>
           <TopNav />
-          <Suspense fallback={null}>
+          <Suspense fallback={<AppScreenSkeleton screen={resolvedTab} />}>
             <ActiveScreen key={resolvedTab} />
           </Suspense>
         </ContentFrame>

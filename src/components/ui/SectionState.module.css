@@ -2,3 +2,7 @@
   display: block;
 }
 
+
+.loadingSkeleton {
+  box-shadow: none;
+}

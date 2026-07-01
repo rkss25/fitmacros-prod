@@ -148,3 +148,8 @@
   color: var(--chart-type-muted-color);
   margin-top: 3px;
 }
+
+.tooltipMotion {
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}

@@ -3,10 +3,12 @@ import './menuPanelMotion.css';
 export const MENU_PANEL_MOTION_BASE_CLASS = 'fm-menu-panel-motion';
 export const MENU_PANEL_MOTION_ENTER_CLASS = 'fm-menu-panel-entering';
 export const MENU_PANEL_MOTION_EXIT_CLASS = 'fm-menu-panel-exiting';
+export const MENU_PANEL_MOTION_PLAIN_CLASS = 'fm-menu-panel-plain';
 
-export function getMenuPanelMotionClassName({ isExiting = false } = {}) {
+export function getMenuPanelMotionClassName({ isExiting = false, motion = 'menu' } = {}) {
   return [
     MENU_PANEL_MOTION_BASE_CLASS,
+    motion === 'plain' ? MENU_PANEL_MOTION_PLAIN_CLASS : '',
     isExiting ? MENU_PANEL_MOTION_EXIT_CLASS : MENU_PANEL_MOTION_ENTER_CLASS,
-  ].join(' ');
+  ].filter(Boolean).join(' ');
 }

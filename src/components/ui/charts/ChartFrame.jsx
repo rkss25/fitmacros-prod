@@ -1,3 +1,5 @@
+import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
+
 import {
   Area,
   AreaChart,
@@ -20,6 +22,8 @@ import {
   chartAxisTickStyle,
   chartXAxisTickStyle,
 } from '../chartMetricConfig';
+import { getMenuPanelMotionClassName } from '../menuPanelMotion';
+import useMenuPresence from '../useMenuPresence';
 import styles from './ChartCardFrame.module.css';
 
 export default function ChartFrame({
@@ -73,7 +77,12 @@ export default function ChartFrame({
             tick={chartAxisTickStyle}
             width={yAxisWidth}
           />
-          {tooltip ? <Tooltip content={tooltip} cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }} /> : null}
+          {tooltip ? (
+            <Tooltip
+              content={<ChartTooltipMotionContent tooltip={tooltip} />}
+              cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }}
+            />
+          ) : null}
           {children}
         </ChartComponent>
       </ResponsiveContainer>
@@ -177,5 +186,64 @@ export function ChartLinearGradients({ items = [], animationKey = 0 }) {
         </linearGradient>
       ))}
     </defs>
+  );
+}
+
+
+function ChartTooltipMotionContent({ tooltip, active, payload, label, ...rest }) {
+  const hasActiveTooltip = Boolean(active && Array.isArray(payload) && payload.length > 0);
+  const activeTooltipProps = useMemo(() => ({
+    active: true,
+    payload,
+    label,
+    ...rest,
+  }), [label, payload, rest]);
+  const [lastActiveProps, setLastActiveProps] = useState(null);
+
+  useEffect(() => {
+    if (hasActiveTooltip) {
+      setLastActiveProps(activeTooltipProps);
+    }
+  }, [activeTooltipProps, hasActiveTooltip]);
+
+  const { isPresent, isExiting } = useMenuPresence(hasActiveTooltip);
+
+  if (!isPresent) {
+    return null;
+  }
+
+  const tooltipProps = hasActiveTooltip ? activeTooltipProps : lastActiveProps;
+
+  if (!tooltipProps) {
+    return null;
+  }
+
+  const content = isValidElement(tooltip)
+    ? cloneElement(tooltip, tooltipProps)
+    : typeof tooltip === 'function'
+      ? tooltip(tooltipProps)
+      : null;
+
+  if (!content) {
+    return null;
+  }
+
+  return (
+    <div
+      className={[
+        styles.tooltipMotion,
+        getMenuPanelMotionClassName({ isExiting }),
+      ].join(' ')}
+      style={{
+        '--fm-menu-panel-enter-y': '-4px',
+        '--fm-menu-panel-exit-y': '-4px',
+        '--fm-menu-panel-start-scale': '0.9',
+        '--fm-menu-panel-exit-scale': '0.9',
+        '--fm-menu-panel-bounce-scale': '1.01',
+        '--fm-menu-panel-settle-scale': '0.998',
+      }}
+    >
+      {content}
+    </div>
   );
 }
