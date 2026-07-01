@@ -389,3 +389,12 @@ For current implementation ownership, use `docs/README.md` first.
 - changed Admin Onboarding Simulator Save and Don’t Save controls to shared secondary Buttons with the selected state represented by the shared secondary button pressed/hover visual semantics instead of custom dot indicators
 - made admin-initiated onboarding cover the normal app shell like real onboarding and added a shared bordered X IconButton to return to Admin
 - preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, simulator math, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior
+
+## 2026-07-01 — Native Phase 3 UI shell hardening
+
+- added Phase 3 native/mobile shell hardening so trusted Capacitor sessions enable the shared viewport hardening layer even when emulator/WebView touch hints are incomplete
+- added shared root native shell attributes for Capacitor state and native platform so future native UI fixes can target shared shell state instead of screen-specific hacks
+- updated the shared authenticated TopNav and BottomNav CSS so app chrome hides while the virtual keyboard is open and while a mobile BottomComposer bottom sheet is present
+- added `native:phase3:validate`, updated local native sync/restore guidance, and documented the Phase 3 native UI/safe-area/keyboard/mobile-shell checkpoint
+- preserved Phase 2 native Google auth behavior, browser/PWA auth, Firebase backend/rules, billing, ads, analytics, onboarding persistence, simulator math, food logging logic, profile data logic, skeletons, composers, More menu backdrop behavior, chart popovers, toast/spinner behavior, and Button/IconButton contracts
+- deferred the Blueberries image/WebP issue as a separate food icon/image-display follow-up rather than mixing it into native shell hardening
