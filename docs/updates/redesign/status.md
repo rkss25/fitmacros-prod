@@ -103,3 +103,9 @@ Admin-initiated onboarding simulation continues to reuse the real `OnboardingFlo
 
 Shared panel motion remains centralized through `src/components/ui/menuPanelMotion.js`, `src/components/ui/menuPanelMotion.css`, and `src/components/ui/useMenuPresence.js`. The opening settle now starts early during the growth phase and ends at full size, while the existing close transition stays intact. More overlay should not visibly animate from fallback CSS geometry on mobile: it must compute trigger-based top/left/max-height/origin variables before applying the shared enter motion, keeping the panel anchored to the actual More trigger without snap-correction.
 
+
+### 2026-07-01 — Subtle skeleton foundation and composer motion split
+
+Loading protection now uses shared skeleton primitives in `src/components/ui/Skeleton.jsx` and `src/components/ui/Skeleton.module.css`. Page-shaped authenticated lazy-load fallbacks live in `src/components/ui/ScreenSkeletons.jsx` and are composed from shared blocks/cards/rows rather than one-off screen CSS. Skeletons should remain subtle and breathing, without hard borderlines or noisy striped treatments. Existing real section loading states should use `SectionLoadingState`, which now renders a shared skeleton section instead of returning null.
+
+BottomComposer uses the shared panel motion system with `motion: 'plain'`, so composer open/close transitions remain smooth but do not bounce. Menu-like panels, custom range, and chart value tooltips continue using the shared menu-style motion with the soft early settle. Do not add local keyframes for these surfaces unless a new shared motion variant is created first.

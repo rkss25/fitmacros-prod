@@ -1,0 +1,116 @@
+.block {
+  display: block;
+  width: var(--skeleton-width, 100%);
+  height: var(--skeleton-height, 12px);
+  max-width: 100%;
+  border-radius: var(--skeleton-radius, var(--radius-md));
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--main-background) 88%, var(--text) 12%) 0%,
+      color-mix(in srgb, var(--main-background) 82%, var(--text) 18%) 42%,
+      color-mix(in srgb, var(--main-background) 88%, var(--text) 12%) 78%
+    );
+  background-size: 240% 100%;
+  opacity: 0.72;
+  animation: fmSkeletonBreathe 2.25s ease-in-out infinite;
+}
+
+.inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.textStack {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: color-mix(in srgb, var(--main-background) 90%, var(--text) 10%);
+  padding: var(--card-padding, var(--card-padding-lg));
+  box-shadow: none;
+}
+
+.cardCompact {
+  padding: 12px;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.rowCopy {
+  display: grid;
+  min-width: 0;
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.metricCard {
+  min-height: 76px;
+  align-content: center;
+}
+
+.section {
+  gap: 12px;
+}
+
+.sectionHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sectionHeaderCopy {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sectionRows {
+  display: grid;
+  gap: 4px;
+}
+
+@keyframes fmSkeletonBreathe {
+  0% {
+    background-position: 115% 50%;
+    opacity: 0.56;
+  }
+
+  45% {
+    background-position: 15% 50%;
+    opacity: 0.78;
+  }
+
+  100% {
+    background-position: -85% 50%;
+    opacity: 0.56;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}

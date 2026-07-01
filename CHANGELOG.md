@@ -1,4 +1,4 @@
-# fitmacros changelog
+## fitmacros changelog
 
 ## 2026-07-01 — Shared panel motion early settle and mobile More layout readiness
 
@@ -319,3 +319,13 @@ For current implementation ownership, use `docs/README.md` first.
 - changed Admin Onboarding Simulator Save and Don’t Save controls to shared secondary Buttons with the selected state represented by the shared secondary button pressed/hover visual semantics instead of custom dot indicators
 - made admin-initiated onboarding cover the normal app shell like real onboarding and added a shared bordered X IconButton to return to Admin
 - preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, simulator math, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior
+
+## 2026-07-01 — Composer non-bounce motion and subtle skeleton foundation
+
+- kept shared menu/tooltip/custom-range panel motion centralized while changing BottomComposer to use the shared plain panel motion: smooth open and close without bounce
+- ensured scanner-based composers stay mounted through the shared BottomComposer close presence instead of returning null immediately when their open prop turns false
+- added subtle breathing shared skeleton primitives and page-shaped app-shell fallbacks for protected screens so slow lazy-loads show clean UI structure instead of unformatted partial content
+- replaced the previously empty section loading state with a shared skeleton section for existing real loading boundaries in History, Quick Log, Meals, and expanded log sections
+- applied shared panel motion to chart value tooltips so chart pop-ups use the same reduced-motion-safe open and close presence system
+- tightened Custom Range modal sizing with a little internal breathing room and dynamic shrinkable date fields so it stays inside app side margins on small/mobile viewports
+- preserved Firebase rules/functions, native/auth files, billing, ads, analytics, onboarding logic, route behavior, shared spinner behavior, async success/delete transitions, More overlay geometry, and the approved menu/action-panel motion

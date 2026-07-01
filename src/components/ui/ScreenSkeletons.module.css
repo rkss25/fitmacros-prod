@@ -1,0 +1,72 @@
+.stack {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+
+.heroCard {
+  min-height: 168px;
+  align-content: center;
+}
+
+.todayHero {
+  min-height: 236px;
+}
+
+.heroTop,
+.headerLine,
+.profileHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.profileHeader {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.toolbarCard {
+  gap: var(--space-3);
+}
+
+.pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.twoColumnGrid,
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  min-width: 0;
+}
+
+.chartCard {
+  min-height: 226px;
+}
+
+.chartBody {
+  min-height: 118px;
+}
+
+.chartBodyTall {
+  min-height: 176px;
+}
+
+@media (max-width: 720px) {
+  .twoColumnGrid,
+  .chartGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroTop {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
