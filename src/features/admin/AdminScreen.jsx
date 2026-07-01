@@ -663,27 +663,20 @@ function OnboardingSimulator({ value, onChange, onInitiate }) {
       </Button>
       {ONBOARDING_SIMULATOR_OPTIONS.map((option) => {
         const selected = value === option.value;
-        const optionId = `admin-onboarding-simulator-${option.value}`;
 
         return (
-          <label
+          <Button
             key={option.value}
-            htmlFor={optionId}
-            className={styles.onboardingSimulatorOption}
-            data-selected={selected ? 'true' : 'false'}
+            type="button"
+            variant="secondary"
+            size="small"
+            fullWidth
+            className={styles.planButton}
+            aria-pressed={selected}
+            onClick={() => onChange(option.value)}
           >
-            <input
-              id={optionId}
-              className={styles.onboardingSimulatorInput}
-              type="radio"
-              name="admin-onboarding-simulator-mode"
-              value={option.value}
-              checked={selected}
-              onChange={() => onChange(option.value)}
-            />
-            <span className={styles.onboardingSimulatorCheck} aria-hidden="true" />
-            <span className={styles.onboardingSimulatorLabel}>{option.label}</span>
-          </label>
+            {option.label}
+          </Button>
         );
       })}
     </div>
@@ -1310,10 +1303,22 @@ export default function AdminScreen() {
 
   if (onboardingSimulatorActive) {
     return (
-      <OnboardingFlowScreen
-        adminSimulationMode={onboardingSimulatorMode}
-        onAdminSimulationExit={() => setOnboardingSimulatorActive(false)}
-      />
+      <div className={styles.onboardingSimulatorShell} role="presentation">
+        <IconButton
+          icon={appIcons.actions.close}
+          variant="bordered"
+          className={styles.onboardingSimulatorExit}
+          aria-label="Exit onboarding simulator"
+          title="Exit onboarding simulator"
+          size={18}
+          strokeWidth={2.2}
+          onClick={() => setOnboardingSimulatorActive(false)}
+        />
+        <OnboardingFlowScreen
+          adminSimulationMode={onboardingSimulatorMode}
+          onAdminSimulationExit={() => setOnboardingSimulatorActive(false)}
+        />
+      </div>
     );
   }
 

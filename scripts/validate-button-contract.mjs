@@ -189,8 +189,14 @@ function validateCssContract() {
     failures.push('src/components/ui/menuPanelGeometry.js must keep the shared 12px trigger-to-panel gap so menu spacing is consistent.');
   }
 
-  if (!/useMenuPresence/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8')) || !/fmMoreMenuEnter/.test(moreOverlayCss) || !/fmMoreMenuExit/.test(moreOverlayCss) || !/prefers-reduced-motion:\s*reduce/.test(moreOverlayCss)) {
-    failures.push('src/features/more/MoreOverlay must keep reduced-motion-safe open and close menu panel transitions.');
+  const sharedMenuMotionCss = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.css'), 'utf8');
+  const sharedMenuMotionSource = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.js'), 'utf8');
+  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/62%[\s\S]*scale\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
+    failures.push('src/components/ui/menuPanelMotion must keep the shared reduced-motion-safe panel open/close motion, with bounce only after full size.');
+  }
+
+  if (!/useMenuPresence/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8')) || !/getMenuPanelMotionClassName/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8'))) {
+    failures.push('src/features/more/MoreOverlay must use the shared menu panel presence and motion primitive.');
   }
 
   if (/\.button\[data-variant='plain'\]\[data-active='true'\]/.test(iconButtonCss)) {
@@ -258,8 +264,17 @@ function validateCssContract() {
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
   }
-  if (!/MENU_PANEL_TRIGGER_GAP_PX/.test(actionMenuSource) || !/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/fmActionMenuEnter/.test(actionMenuCss) || !/fmActionMenuExit/.test(actionMenuCss) || !/prefers-reduced-motion:\s*reduce/.test(actionMenuCss)) {
-    failures.push('src/components/ui/ActionMenu must keep the shared menu gap plus reduced-motion-safe open and close panel transitions.');
+  if (!/MENU_PANEL_TRIGGER_GAP_PX/.test(actionMenuSource) || !/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu must keep the shared menu gap plus the shared open/close panel motion primitive.');
+  }
+
+  const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');
+  const customRangeSource = readFileSync(join(ROOT, 'src/components/ui/CustomRangeModal.jsx'), 'utf8');
+  if (!/getMenuPanelMotionClassName/.test(bottomComposerSource) || !/useMenuPresence/.test(bottomComposerSource)) {
+    failures.push('src/components/ui/BottomComposer must use the shared open/close panel motion primitive.');
+  }
+  if (!/getMenuPanelMotionClassName/.test(customRangeSource) || !/useMenuPresence/.test(customRangeSource)) {
+    failures.push('src/components/ui/CustomRangeModal must use the shared open/close panel motion primitive.');
   }
 
   const toastNoticeSource = readFileSync(join(ROOT, 'src/components/ui/ToastNotice.jsx'), 'utf8');

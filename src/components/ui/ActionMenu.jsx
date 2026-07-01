@@ -5,6 +5,7 @@ import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
 import TapFeedbackButton from './TapFeedbackButton';
 import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
+import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import useMenuPresence from './useMenuPresence';
 import styles from './ActionMenu.module.css';
@@ -254,7 +255,7 @@ export default function ActionMenu({
               className={[
                 styles.panel,
                 panelPosition ? styles.panelReady : '',
-                isExiting ? styles.panelExiting : styles.panelEntering,
+                getMenuPanelMotionClassName({ isExiting }),
               ].filter(Boolean).join(' ')}
               data-menu-motion={motionState}
               style={{
@@ -265,6 +266,8 @@ export default function ActionMenu({
                 '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
                 '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${panelPosition?.placement === 'top' ? '100%' : '0'}`,
                 '--action-menu-motion-y': panelPosition?.placement === 'top' ? '4px' : '-4px',
+                '--fm-menu-panel-enter-y': panelPosition?.placement === 'top' ? '4px' : '-4px',
+                '--fm-menu-panel-exit-y': panelPosition?.placement === 'top' ? '4px' : '-4px',
               }}
             >
               <div className={styles.list}>

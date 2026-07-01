@@ -18,11 +18,13 @@
   max-height: min(var(--custom-range-modal-max-height, 999px), calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
   pointer-events: auto;
   overflow: auto;
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border: 1px solid var(--divider);
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--main-background);
   box-shadow: var(--shadow-lg);
   padding: 12px;
+  box-sizing: border-box;
+  transform-origin: var(--custom-range-modal-transform-origin, top right);
 }
 
 .header {
@@ -57,6 +59,7 @@
 
 .fields {
   display: grid;
+  min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
@@ -86,14 +89,6 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
-}
-
-@media (max-width: 520px) {
-  .panel {
-    right: max(10px, env(safe-area-inset-right, 0px));
-    left: max(10px, env(safe-area-inset-left, 0px));
-    width: auto;
-  }
 }
 
 @media (max-width: 360px) {

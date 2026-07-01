@@ -6,6 +6,8 @@ import FormattedDateField from './FormattedDateField';
 import { SharedFieldBlock } from './SharedFormControls';
 import { appIcons } from './appIcons';
 import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
+import { getMenuPanelMotionClassName } from './menuPanelMotion';
+import useMenuPresence from './useMenuPresence';
 
 import styles from './CustomRangeModal.module.css';
 
@@ -26,6 +28,7 @@ export default function CustomRangeModal({
 }) {
   const CalendarIcon = appIcons.controls.calendar;
   const panelRef = useRef(null);
+  const { isPresent: modalPresent, isExiting } = useMenuPresence(open);
   const [draft, setDraft] = useState(() => ({
     startDate: range.startDate || '',
     endDate: range.endDate || '',
@@ -89,7 +92,8 @@ export default function CustomRangeModal({
     const aboveTop = anchorRect.top - PANEL_GAP - PANEL_ESTIMATED_HEIGHT;
     const hasRoomBelow = belowTop + PANEL_ESTIMATED_HEIGHT <= bounds.bottom;
     const hasMoreRoomAbove = anchorRect.top - bounds.top > bounds.bottom - anchorRect.bottom;
-    const preferredTop = hasRoomBelow || !hasMoreRoomAbove ? belowTop : aboveTop;
+    const placement = hasRoomBelow || !hasMoreRoomAbove ? 'bottom' : 'top';
+    const preferredTop = placement === 'bottom' ? belowTop : aboveTop;
     const top = clamp(
       preferredTop,
       bounds.top,
@@ -102,10 +106,12 @@ export default function CustomRangeModal({
       '--custom-range-modal-left': `${left}px`,
       '--custom-range-modal-width': `${resolvedPanelWidth}px`,
       '--custom-range-modal-max-height': `${maxHeight}px`,
+      '--fm-menu-panel-enter-y': placement === 'top' ? '4px' : '-4px',
+      '--fm-menu-panel-exit-y': placement === 'top' ? '4px' : '-4px',
     };
   }, [anchorRect]);
 
-  if (!open) return null;
+  if (!modalPresent) return null;
 
   function handleStartDateChange(value) {
     setDraft((current) => ({
@@ -133,18 +139,18 @@ export default function CustomRangeModal({
 
   return (
     <DialogOverlay
-      open={open}
+      open={modalPresent}
       onClose={onClose}
       className={styles.overlayRoot}
       backdropClassName={styles.backdrop}
       panelLayerClassName={styles.panelLayer}
-      panelClassName={styles.panel}
+      panelClassName={[styles.panel, getMenuPanelMotionClassName({ isExiting })].join(' ')}
       panelStyle={panelStyle}
       panelRef={panelRef}
       ariaLabel={ariaLabel}
       backdropAs="div"
-      closeOnBackdrop
-      closeOnEscape
+      closeOnBackdrop={open}
+      closeOnEscape={open}
     >
         <div className={styles.header}>
           <div className={styles.titleWrap}>

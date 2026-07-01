@@ -99,6 +99,13 @@
   box-shadow: none;
 }
 
+.secondary[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--main-background) 80%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--border));
+  box-shadow: none;
+}
+
+
 .secondaryPressed {
   background: color-mix(in srgb, var(--main-background) 80%, transparent);
   border-color: color-mix(in srgb, var(--accent) 52%, var(--border));

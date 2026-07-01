@@ -312,8 +312,8 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Onboarding Simulator' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Initiate' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Save')).toBeInTheDocument();
-    expect(screen.getByLabelText("Don't Save")).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: "Don't Save" })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getByText('Description')).toBeInTheDocument();
@@ -449,9 +449,10 @@ describe('AdminScreen', () => {
       expect(screen.getByRole('heading', { name: 'Onboarding Simulator' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByLabelText('Save'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     fireEvent.click(screen.getByRole('button', { name: 'Initiate' }));
 
+    expect(screen.getByRole('button', { name: 'Exit onboarding simulator' })).toBeInTheDocument();
     expect(screen.getByRole('main', { name: 'Onboarding simulator flow' })).toBeInTheDocument();
     expect(screen.getByText('Onboarding simulator mode: save')).toBeInTheDocument();
   });

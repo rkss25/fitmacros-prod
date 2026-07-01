@@ -1,5 +1,6 @@
 import { appIcons } from '../../components/ui/appIcons';
 import { MENU_PANEL_TRIGGER_GAP_PX } from '../../components/ui/menuPanelGeometry';
+import { getMenuPanelMotionClassName } from '../../components/ui/menuPanelMotion';
 import useMenuPresence from '../../components/ui/useMenuPresence';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -635,10 +636,12 @@ export default function MoreOverlay() {
       backdropClassName={styles.backdrop}
       panelClassName={[
         styles.panel,
-        isExiting ? styles.panelExiting : styles.panelEntering,
+        getMenuPanelMotionClassName({ isExiting }),
         dragOffset > 0 ? styles.panelDragging : '',
       ].filter(Boolean).join(' ')}
-      panelStyle={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
+      panelStyle={dragOffset > 0
+        ? { transform: `translateX(-${dragOffset}px)`, '--fm-menu-panel-enter-y': '-5px', '--fm-menu-panel-exit-y': '-5px' }
+        : { '--fm-menu-panel-enter-y': '-5px', '--fm-menu-panel-exit-y': '-5px' }}
       panelRef={panelRef}
       panelAs="aside"
       panelRole="dialog"

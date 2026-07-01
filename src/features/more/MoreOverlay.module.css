@@ -40,74 +40,17 @@
     var(--more-overlay-max-height),
     calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap))
   );
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border: 1px solid var(--divider);
   border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--main-background);
-  background-clip: padding-box;
+  background-clip: border-box;
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
   overflow: visible;
   pointer-events: auto;
   transform-origin: var(--more-overlay-origin-x) 0;
-  transition: transform 180ms ease;
 }
 
-.panelEntering {
-  animation: fmMoreMenuEnter 460ms cubic-bezier(0.18, 0.92, 0.2, 1) both;
-}
-
-.panelExiting {
-  pointer-events: none;
-  animation: fmMoreMenuExit 240ms cubic-bezier(0.32, 0, 0.67, 0) both;
-}
-
-@keyframes fmMoreMenuEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(-5px) scale(0.84);
-  }
-
-  58% {
-    opacity: 1;
-    transform: translateY(0) scale(1.026);
-  }
-
-  76% {
-    opacity: 1;
-    transform: translateY(0) scale(0.992);
-  }
-
-  90% {
-    opacity: 1;
-    transform: translateY(0) scale(1.005);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes fmMoreMenuExit {
-  0% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-5px) scale(0.86);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .panelEntering,
-  .panelExiting {
-    animation: none;
-  }
-}
-
-
-.panelDragging {
+.panelDragging.panelDragging {
   transition: none;
   animation: none;
 }
@@ -132,7 +75,7 @@
 .specialMenuItem {
   border-radius: var(--more-overlay-inner-radius);
   background: var(--subtle-dark-background);
-  background-clip: padding-box;
+  background-clip: border-box;
   width: 100%;
   min-height: 58px;
   display: grid;

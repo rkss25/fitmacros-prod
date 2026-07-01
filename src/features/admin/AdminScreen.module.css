@@ -69,91 +69,22 @@
   min-width: 0;
 }
 
-.onboardingSimulatorOption {
-  position: relative;
-  min-width: 0;
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 8px;
-  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
-  border-radius: var(--radius-button);
-  background: var(--button-background-secondary);
-  color: var(--type-color-button);
-  font-size: var(--type-size-control);
-  line-height: var(--line-height-tight);
-  font-weight: var(--type-weight-control);
-  cursor: pointer;
-  user-select: none;
-  transition:
-    background 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.onboardingSimulatorOption[data-selected='true'] {
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--divider));
-  background: var(--button-background);
-  color: var(--type-color-button);
-}
-
-.onboardingSimulatorOption:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--accent) 46%, transparent);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .onboardingSimulatorOption:hover {
-    background: var(--button-background);
-    border-color: color-mix(in srgb, var(--accent) 34%, var(--divider));
-  }
-}
-
-.onboardingSimulatorInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.onboardingSimulatorCheck {
-  width: 11px;
-  height: 11px;
-  flex: 0 0 11px;
-  display: inline-grid;
-  place-items: center;
-  border: 1.4px solid currentColor;
-  border-radius: 999px;
-  opacity: 0.72;
-}
-
-.onboardingSimulatorCheck::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0;
-  transform: scale(0.72);
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease;
-}
-
-.onboardingSimulatorOption[data-selected='true'] .onboardingSimulatorCheck::after {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.onboardingSimulatorLabel {
-  min-width: 0;
+.onboardingSimulatorShell {
+  position: fixed;
+  inset: 0;
+  z-index: 1305;
+  background: var(--system-background);
+  color: var(--color-app-text, var(--text));
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.onboardingSimulatorExit {
+  position: fixed;
+  top: max(12px, var(--safe-area-top));
+  left: max(14px, var(--safe-area-left));
+  z-index: 2;
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
 }
 
 .refreshButton {

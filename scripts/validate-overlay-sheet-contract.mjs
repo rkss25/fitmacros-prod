@@ -32,7 +32,7 @@ assert(existsSync(resolve(root, 'docs/updates/mobile/pwa-installability-and-offl
 assert(existsSync(resolve(root, 'src/components/ui/cameraHardwareControls.js')), 'shared camera hardware controls helper exists');
 
 includes('src/components/ui/overlays/DialogOverlay.jsx', 'useOverlayScrollLock(Boolean(open && lockBodyScroll))', 'DialogOverlay uses shared scroll lock hook');
-includes('src/components/ui/BottomComposer.jsx', 'useOverlayScrollLock(open)', 'BottomComposer uses shared scroll lock hook');
+assert(/useOverlayScrollLock\((open|composerPresent)\)/.test(read('src/components/ui/BottomComposer.jsx')), 'BottomComposer uses shared scroll lock hook');
 includes('src/lib/hooks/useOverlayScrollLock.js', 'activeOverlayScrollLocks', 'shared scroll lock is reference counted for nested overlays');
 includes('src/lib/hooks/useOverlayScrollLock.js', "body.style.touchAction = 'none'", 'shared scroll lock prevents touch-scroll leakage');
 includes('src/lib/hooks/useOverlayScrollLock.js', "documentElement.style.overscrollBehavior = 'none'", 'shared scroll lock clamps root overscroll');

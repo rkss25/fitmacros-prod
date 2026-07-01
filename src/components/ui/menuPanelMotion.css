@@ -1,0 +1,70 @@
+/* Shared panel motion for menu-like surfaces.
+   The panel reaches full size first, then performs a subtle settle bounce. */
+
+.fm-menu-panel-motion {
+  --fm-menu-panel-enter-duration: 620ms;
+  --fm-menu-panel-exit-duration: 240ms;
+  --fm-menu-panel-enter-y: -5px;
+  --fm-menu-panel-exit-y: var(--fm-menu-panel-enter-y);
+  --fm-menu-panel-start-scale: 0.86;
+  --fm-menu-panel-exit-scale: 0.86;
+  --fm-menu-panel-bounce-scale: 1.018;
+  --fm-menu-panel-settle-scale: 0.997;
+  --fm-menu-panel-transform-prefix: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.fm-menu-panel-motion.fm-menu-panel-entering {
+  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) cubic-bezier(0.2, 0.88, 0.2, 1) both;
+}
+
+.fm-menu-panel-motion.fm-menu-panel-exiting {
+  pointer-events: none;
+  animation: fmSharedMenuPanelExit var(--fm-menu-panel-exit-duration) cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+@keyframes fmSharedMenuPanelEnter {
+  0% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
+  }
+
+  62% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+
+  76% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-bounce-scale));
+  }
+
+  90% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-settle-scale));
+  }
+
+  100% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+}
+
+@keyframes fmSharedMenuPanelExit {
+  0% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scale(var(--fm-menu-panel-exit-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-menu-panel-motion.fm-menu-panel-entering,
+  .fm-menu-panel-motion.fm-menu-panel-exiting {
+    animation: none;
+  }
+}

@@ -8,6 +8,8 @@ import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import useOverlayScrollLock from '../../lib/hooks/useOverlayScrollLock';
 import { armMobileInteractionGuard } from '../../lib/ui/mobileInteractionGuard';
 import ScrollDownIndicator from './ScrollDownIndicator';
+import { getMenuPanelMotionClassName } from './menuPanelMotion';
+import useMenuPresence from './useMenuPresence';
 import styles from './BottomComposer.module.css';
 
 const MOBILE_BREAKPOINT_PX = 768;
@@ -68,11 +70,12 @@ export default function BottomComposer({
   const resolvedDialogLabel = ariaLabel || title || 'Dialog';
   const hasHeader = Boolean(showHeader);
   const isFlushBody = bodyPadding === 'none';
+  const { isPresent: composerPresent, isExiting } = useMenuPresence(open);
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
   useLayoutEffect(() => {
-    if (!open || typeof window === 'undefined') {
+    if (!composerPresent || typeof window === 'undefined') {
       dragStateRef.current = null;
       dragMovedRef.current = false;
       setDragging(false);
@@ -80,6 +83,10 @@ export default function BottomComposer({
       setSheetHeight(null);
       setSessionMinSheetHeight(null);
       sessionMinSheetHeightRef.current = null;
+      return undefined;
+    }
+
+    if (!open) {
       return undefined;
     }
 
@@ -137,13 +144,17 @@ export default function BottomComposer({
       window.removeEventListener('resize', syncSheetHeight);
       viewport?.removeEventListener('resize', syncSheetHeight);
     };
-  }, [hasFooter, heightRatio, isBottomSheet, minHeightRatio, open, variant]);
+  }, [composerPresent, hasFooter, heightRatio, isBottomSheet, minHeightRatio, open, variant]);
 
 
   useLayoutEffect(() => {
-    if (!open || typeof window === 'undefined') {
+    if (!composerPresent || typeof window === 'undefined') {
       sessionMinSheetHeightRef.current = null;
       setSessionMinSheetHeight(null);
+      return undefined;
+    }
+
+    if (!open) {
       return undefined;
     }
 
@@ -193,7 +204,7 @@ export default function BottomComposer({
       window.cancelAnimationFrame(secondFrameId);
       if (resizeObserver) resizeObserver.disconnect();
     };
-  }, [heightRatio, isBottomSheet, minHeightRatio, open]);
+  }, [composerPresent, heightRatio, isBottomSheet, minHeightRatio, open]);
 
 
   function scrollBodyToBottom() {
@@ -304,7 +315,7 @@ export default function BottomComposer({
   }
 
   useLayoutEffect(() => {
-    if (!open || !isBottomSheet || typeof document === 'undefined') {
+    if (!composerPresent || !isBottomSheet || typeof document === 'undefined') {
       return undefined;
     }
 
@@ -321,7 +332,7 @@ export default function BottomComposer({
 
       documentElement.setAttribute('data-bottom-composer-open', previousComposerOpen);
     };
-  }, [isBottomSheet, open]);
+  }, [composerPresent, isBottomSheet]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -484,9 +495,9 @@ export default function BottomComposer({
     };
   }, [open]);
 
-  useOverlayScrollLock(open);
+  useOverlayScrollLock(composerPresent);
 
-  if (!open) return null;
+  if (!composerPresent) return null;
 
   const surfaceClassName = surface === 'foodEntry'
     ? styles.sheetFoodEntry
@@ -501,7 +512,7 @@ export default function BottomComposer({
   const resolvedSheetMinHeight = Math.max(sheetGeometry.min, sessionMinSheetHeight || 0);
   return (
     <SheetOverlay
-      open={open}
+      open={composerPresent}
       onClose={requestClose}
       className={styles.viewport}
       rootStyle={{
@@ -512,7 +523,7 @@ export default function BottomComposer({
       panelLayerClassName={[styles.rail, isBottomSheet ? styles.railBottom : styles.railCentered].join(' ')}
       ariaLabelledBy={titleId}
       backdropAs="div"
-      closeOnBackdrop={dismissOnBackdrop}
+      closeOnBackdrop={dismissOnBackdrop && open}
       closeOnEscape={false}
     >
         <Card
@@ -525,6 +536,7 @@ export default function BottomComposer({
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
             isContentHeight ? styles.sheetContentHeight : '',
             !hasHeader ? styles.sheetNoHeader : '',
+            getMenuPanelMotionClassName({ isExiting }),
             dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{
@@ -536,6 +548,11 @@ export default function BottomComposer({
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
             '--bottom-composer-sheet-drag-y': `${dragOffsetY}px`,
+            '--fm-menu-panel-transform-prefix': 'translateX(-50%)',
+            '--fm-menu-panel-enter-y': isBottomSheet ? '18px' : '8px',
+            '--fm-menu-panel-exit-y': isBottomSheet ? '18px' : '8px',
+            '--fm-menu-panel-start-scale': isBottomSheet ? '0.94' : '0.88',
+            '--fm-menu-panel-exit-scale': isBottomSheet ? '0.94' : '0.88',
             '--bottom-composer-session-min-height': sessionMinSheetHeight != null
               ? `${sessionMinSheetHeight}px`
               : undefined,

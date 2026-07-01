@@ -63,6 +63,7 @@
     calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px)
   );
   transition: height 120ms ease;
+  transform-origin: center bottom;
 }
 
 .sheetBottom {
@@ -91,8 +92,9 @@
 }
 
 
-.sheetDragging {
+.sheetDragging.sheetDragging {
   transition: none;
+  animation: none;
 }
 
 

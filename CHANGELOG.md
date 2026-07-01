@@ -290,3 +290,14 @@ For current implementation ownership, use `docs/README.md` first.
 - added an admin-only Onboarding Simulator section below Plan Simulator with Initiate first, followed by Save and Don’t Save option controls
 - Save mode launches the real onboarding flow and writes the admin profile/active target/onboarding-completed data while preserving the original immutable onboarding date record; Don’t Save mode previews the flow without writing profile/target/onboarding data
 - preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, profile store architecture, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior
+
+## 2026-07-01 — Shared panel motion and onboarding simulator polish
+
+- introduced a shared menu/panel motion primitive so More overlay, ActionMenu, Custom Range, and BottomComposer panels all use the same reduced-motion-safe open/close animation contract
+- corrected the opening sequence so panels grow to full size first, then play the subtle settle bounce instead of bouncing during the growth phase
+- preserved the approved full-to-gone closing motion and extended it to Custom Range and BottomComposer without adding row/item bounce
+- made More overlay border treatment solid on dark backgrounds and aligned it with the ActionMenu-style panel surface without adding blur, dimming, or backdrop treatment
+- fixed Custom Range small/mobile width by keeping the panel inside measured app bounds, using border-box sizing, and allowing its date fields to shrink dynamically
+- changed Admin Onboarding Simulator Save and Don’t Save controls to shared secondary Buttons with the selected state represented by the shared secondary button pressed/hover visual semantics instead of custom dot indicators
+- made admin-initiated onboarding cover the normal app shell like real onboarding and added a shared bordered X IconButton to return to Admin
+- preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, simulator math, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior
