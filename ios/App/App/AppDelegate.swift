@@ -14,7 +14,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     private func configureNativeFirebaseAppIfNeeded() {
-        if FirebaseApp.app() != nil {
+        if let configuredApps = FirebaseApp.allApps, !configuredApps.isEmpty {
             return
         }
 

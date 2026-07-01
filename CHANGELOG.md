@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+
+## 2026-07-01 — Native Phase 2 iOS retest correction
+
+- tightened the iOS native Firebase initialization guard to avoid calling `FirebaseApp.app()` before configuration, because that nil-check can itself emit the Firebase Core "default app has not yet been configured" warning during native startup logs
+- kept the existing explicit `GoogleService-Info.plist` → `FirebaseOptions` configuration path and standard `FirebaseApp.configure()` fallback
+- made the local native sync helper's iOS DerivedData cleanup non-fatal so an Xcode/Simulator-held DerivedData directory does not stop an otherwise successful build/sync handoff
+- updated the Phase 2 validator and mobile auth documentation to guard the corrected iOS startup behavior and local retest guidance
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator math, food logging, profile logic, routing, shared UI, skeletons, composers, chart popovers, toast, spinner, Button, or IconButton behavior
+
 ## 2026-07-01 — Native Phase 2 auth hardening
 
 - implemented the audit Phase 2 native auth hardening checkpoint as a focused Google/native startup pass

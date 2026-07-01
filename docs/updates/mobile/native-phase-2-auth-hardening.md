@@ -33,7 +33,8 @@ The owner is `ios/App/App/AppDelegate.swift`.
 
 The app delegate now keeps Firebase native initialization explicit and idempotent:
 
-- it does nothing when a default native Firebase app already exists
+- it checks `FirebaseApp.allApps` instead of calling `FirebaseApp.app()` before configuration, so the guard itself does not produce Firebase Core's "default app has not yet been configured" warning
+- it does nothing when a native Firebase app already exists
 - it first loads `GoogleService-Info.plist` from the app bundle and builds `FirebaseOptions`
 - it configures native Firebase with those explicit options when available
 - it keeps the standard `FirebaseApp.configure()` fallback
@@ -86,6 +87,8 @@ Then retest in Xcode and Android Studio:
 npx cap open ios
 npx cap open android
 ```
+
+If the local sync helper reports an iOS DerivedData cleanup warning, close Xcode and the iOS simulator, run the sync again, then use Product → Clean Build Folder in Xcode before pressing Run. That warning is a local cleanup issue, not an Android/Capacitor build failure.
 
 ## Local native retest checklist
 

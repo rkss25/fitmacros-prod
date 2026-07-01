@@ -69,9 +69,12 @@ clean_ios_build_state() {
   fi
 
   echo "Cleaning iOS build state using: xcodebuild clean $project_arg -scheme App"
-  rm -rf ~/Library/Developer/Xcode/DerivedData/App-*
 
-  # Keep cleanup non-fatal. Native sync/build already passed, and Xcode project layouts can vary by local machine.
+  # Keep DerivedData cleanup non-fatal. Xcode, Swift Package Manager, or a running simulator can hold files open
+  # briefly and make rm report "Directory not empty" even after native validation and Capacitor sync passed.
+  rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/App-* 2>/dev/null || echo "Warning: iOS DerivedData cleanup did not finish. Close Xcode/simulators and clean manually if stale iOS logs continue."
+
+  # Keep xcodebuild cleanup non-fatal. Native sync/build already passed, and Xcode project layouts can vary by local machine.
   (cd ios/App && xcodebuild clean $project_arg -scheme App) || echo "Warning: iOS clean did not finish, but repo sync and Capacitor sync completed. Open Xcode and clean manually if needed."
 }
 

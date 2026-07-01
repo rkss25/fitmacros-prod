@@ -111,7 +111,7 @@ assert(firebaseClient.includes('if (getIsCapacitorNativeContext())'), 'Firebase 
 assert(firebaseClient.includes('popupRedirectResolver: browserPopupRedirectResolver'), 'Firebase client must keep browser popup/redirect resolver for web/PWA only.');
 
 assert(iosAppDelegate.includes('configureNativeFirebaseAppIfNeeded()'), 'iOS AppDelegate must call the shared native Firebase configure helper.');
-assert(iosAppDelegate.includes('FirebaseApp.app() != nil'), 'iOS AppDelegate must avoid double-configuring Firebase.');
+assert(iosAppDelegate.includes('FirebaseApp.allApps') && !iosAppDelegate.includes('FirebaseApp.app() != nil'), 'iOS AppDelegate must avoid the FirebaseApp.app() nil-check warning while still preventing double configuration.');
 assert(iosAppDelegate.includes('Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist")'), 'iOS AppDelegate must explicitly resolve GoogleService-Info.plist from the app bundle.');
 assert(iosAppDelegate.includes('FirebaseOptions(contentsOfFile: filePath)'), 'iOS AppDelegate must create FirebaseOptions from the bundled GoogleService-Info.plist.');
 assert(iosAppDelegate.includes('FirebaseApp.configure(options: options)'), 'iOS AppDelegate must configure Firebase with explicit options when the bundled plist is available.');
@@ -128,6 +128,7 @@ assert(androidVariables.includes('rgcfaIncludeGoogle = true'), 'Android native G
 assert(androidClient?.client_info?.android_client_info?.package_name === 'app.fitmacros.app', 'Android google-services.json must keep package name app.fitmacros.app.');
 
 assert(syncScript.includes('npm run native:phase2:validate'), 'Local native sync helper must run native:phase2:validate.');
+assert(syncScript.includes('DerivedData cleanup did not finish'), 'Local native sync helper must keep iOS DerivedData cleanup non-fatal.');
 assert(restoreScript.includes('npm run native:phase2:validate'), 'Local native restore helper must recommend native:phase2:validate.');
 assert(nativeReadinessScript.includes('native:phase2:validate'), 'Native readiness validator must guard the Phase 2 script contract.');
 assert(nativeReadinessScript.includes('skips Firebase Web redirect resolution inside Capacitor native sessions'), 'Native readiness validator must guard the Phase 2 redirect-skip test.');
