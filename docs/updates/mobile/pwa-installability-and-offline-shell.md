@@ -77,3 +77,10 @@ npm run mobile:validate
 npm run capacitor:validate
 npm run pwa:screen-access
 ```
+
+
+## 2026-07-01 Phase 3 native shell addendum
+
+Capacitor native sessions are now treated as first-class mobile viewport hardening targets even if emulator/WebView touch hints are incomplete. The shared hook publishes `data-capacitor-native` and `data-native-platform` on the root document, and shared nav CSS responds to keyboard-open and mobile-composer-open root state.
+
+This keeps safe-area, keyboard, and composer chrome behavior in shared shell primitives instead of screen-specific native fixes.

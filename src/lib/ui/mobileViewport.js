@@ -1,3 +1,5 @@
+import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
+
 const MOBILE_KEYBOARD_MIN_INSET_PX = 120;
 const FOCUSABLE_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
@@ -38,7 +40,9 @@ export function isLikelyTouchDevice(environment = globalThis) {
 }
 
 export function shouldEnableMobileViewportHardening(environment = globalThis) {
-  return Boolean(getWindow(environment)) && isLikelyTouchDevice(environment);
+  return Boolean(getWindow(environment)) && (
+    getIsCapacitorNativeContext(environment) || isLikelyTouchDevice(environment)
+  );
 }
 
 export function calculateMobileViewportState({

@@ -1,6 +1,6 @@
 # fitmacros native auth provider readiness
 
-Updated: 2026-06-30
+Updated: 2026-07-01
 
 ## Purpose
 
@@ -12,7 +12,7 @@ It intentionally separates verified behavior from repo-side availability so futu
 
 | Provider | Browser / PWA | iOS native | Android native |
 | --- | --- | --- | --- |
-| Google | Verified pending latest Phase 2 retest | Verified pending latest Phase 2 retest | Verified pending latest Phase 2 retest |
+| Google | Browser/PWA popup path preserved; retest recommended before web deploy | Simulator/emulator verified after Phase 2B; real-device QA still required | Simulator/emulator verified after Phase 2B; real-device QA still required |
 | Facebook | Browser path exists; external config still needs production validation | Enabled for testing; not verified | Enabled for testing; not verified |
 | Email magic link | Browser path exists; deployment validation still required | Enabled for testing; return-to-app not implemented | Enabled for testing; return-to-app not implemented |
 
@@ -20,7 +20,7 @@ It intentionally separates verified behavior from repo-side availability so futu
 
 Native app sign-in keeps all visible providers available during the pre-release testing phase so Facebook and email magic-link behavior can be exercised later on iOS and Android.
 
-This is intentionally not a release-ready claim. Google is the only native auth provider with prior simulator/emulator verification, and it must be retested on the latest Phase 2 ZIP before the next phase. Facebook and email magic link are enabled for exploratory testing and must still pass provider-specific setup and device QA before any native release.
+This is intentionally not a release-ready claim. Google is the only native auth provider with simulator/emulator verification after Phase 2B. Facebook and email magic link are enabled for exploratory testing and must still pass provider-specific setup and device QA before any native release.
 
 Browser/PWA behavior remains unchanged: browser Facebook and browser email magic-link actions still use the existing shared Firebase auth functions.
 
@@ -32,7 +32,7 @@ Google native sign-in had prior verification for:
 - Android emulator Google login after the Android debug SHA fingerprints were added to Firebase and `android/app/google-services.json` was refreshed locally
 - Firebase JS Auth handoff after the native Google provider returns Google credentials
 
-Google native sign-in now needs the latest Phase 2 ZIP retested, then still needs real-device QA before store release:
+Google native sign-in still needs real-device QA before store release:
 
 - real iPhone install and login
 - real Android install and login
@@ -87,3 +87,10 @@ Facebook remains testing-only in native sessions. Email magic link remains testi
 The latest iOS retest confirmed the native Google sign-in call reaches the Capacitor Firebase Authentication plugin and returns Google credential data to JavaScript. The provider remains in retest status until the app confirms Firebase JS Auth accepts the returned credential, session restoration survives relaunch, and sign-out/login-again pass on simulator and real devices.
 
 Phase 2B is limited to iOS native Firebase initialization cleanup. It does not promote Facebook or email magic link to release-ready status.
+
+
+## 2026-07-01 Phase 3 auth status carry-forward
+
+After Phase 2B local testing, iOS simulator and Android emulator Google sign-in/sign-out flows were confirmed by manual native testing. Phase 3 preserves that auth behavior and only changes shared native/mobile shell handling.
+
+Google is functionally verified for simulator/emulator development, but real-device QA is still required before any TestFlight, Play internal testing, or public release claim.

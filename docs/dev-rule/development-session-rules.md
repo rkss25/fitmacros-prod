@@ -115,7 +115,7 @@ scripts/sync-local-native-repo-from-zip.sh
 scripts/restore-local-native-repo-backup.sh
 ```
 
-Native Phase 2 auth hardening adds `npm run native:phase2:validate`. Keep it in local native sync/restore validation whenever native auth files or bundled Capacitor assets are touched.
+Native Phase 2 auth hardening adds `npm run native:phase2:validate`. Native Phase 3 UI shell hardening adds `npm run native:phase3:validate`. Keep these in local native sync/restore validation whenever native auth, shell, safe-area, keyboard, or bundled Capacitor assets are touched.
 
 The sync helper must:
 
@@ -191,6 +191,7 @@ npm run lint:typography:contrast
 npm run baseline:validate
 npm run native:phase01:validate
 npm run native:phase2:validate
+npm run native:phase3:validate
 npm run native:validate
 npm run capacitor:validate
 npm run build

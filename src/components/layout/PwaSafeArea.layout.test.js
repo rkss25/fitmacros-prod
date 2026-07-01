@@ -36,6 +36,22 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain('window.screen?.height || 0');
   });
 
+  it('records Capacitor native shell state and hides app chrome around native keyboard/composers', () => {
+    expect(viewportHook).toContain('data-capacitor-native');
+    expect(viewportHook).toContain('data-native-platform');
+    expect(viewportHook).toContain('data-native-input-focused');
+    expect(viewportHook).toContain('isFocusableTextInput(document.activeElement)');
+    expect(viewportHook).toContain('setRootNativeViewportAttributes(root)');
+    expect(viewportHook).toContain('resetRootNativeViewportAttributes(root)');
+    expect(topNavCss).toContain("data-virtual-keyboard-open='true'");
+    expect(topNavCss).toContain("data-native-input-focused='true'");
+    expect(topNavCss).toContain("data-bottom-composer-open='true'");
+    expect(bottomNavCss).toContain("data-virtual-keyboard-open='true'");
+    expect(bottomNavCss).toContain("data-native-input-focused='true'");
+    expect(bottomNavCss).toContain("data-bottom-composer-open='true'");
+    expect(bottomNavCss).toContain('translateY(calc(100% + max(12px, var(--safe-area-bottom))))');
+  });
+
   it('keeps the visible top and bottom nav inside the workable viewport', () => {
     expect(topNavCss).toContain('position: sticky;');
     expect(topNavCss).toContain('padding-top: var(--top-nav-safe-padding-top);');

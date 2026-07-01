@@ -46,6 +46,10 @@ includes('src/components/ui/BottomComposer.module.css', 'var(--bottom-composer-s
 includes('src/components/ui/ToastNotice.module.css', 'z-index', 'ToastNotice owns layering through CSS');
 includes('src/components/system/AppCrashScreen.module.css', '100dvh', 'Runtime fallback/recovery uses dynamic viewport height');
 includes('src/lib/hooks/useMobileViewportHardening.js', 'visualViewport', 'mobile viewport hardening observes visualViewport');
+includes('src/lib/hooks/useMobileViewportHardening.js', 'data-capacitor-native', 'mobile viewport hardening records Capacitor native shell state');
+includes('src/lib/ui/mobileViewport.js', 'getIsCapacitorNativeContext(environment) || isLikelyTouchDevice(environment)', 'mobile viewport hardening runs for native shells even when emulator touch hints are incomplete');
+includes('src/components/layout/TopNav.module.css', "data-virtual-keyboard-open='true'", 'TopNav hides during mobile/native keyboard sessions');
+includes('src/components/layout/BottomNav.module.css', "data-bottom-composer-open='true'", 'BottomNav hides behind shared mobile bottom composers');
 
 const doc = read('docs/updates/mobile/pwa-installability-and-offline-shell.md');
 for (const phrase of [

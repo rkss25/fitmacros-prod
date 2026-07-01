@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
+import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 import {
   calculateMobileViewportState,
   shouldEnableMobileViewportHardening,
+  isFocusableTextInput,
   shouldRecenterFocusedField,
   supportsVisualViewport,
 } from '../ui/mobileViewport';
 
 const ROOT_KEYBOARD_OPEN_ATTRIBUTE = 'data-virtual-keyboard-open';
+const ROOT_CAPACITOR_NATIVE_ATTRIBUTE = 'data-capacitor-native';
+const ROOT_NATIVE_PLATFORM_ATTRIBUTE = 'data-native-platform';
+const ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE = 'data-native-input-focused';
 const ROOT_STANDALONE_PWA_ATTRIBUTE = 'data-standalone-pwa';
 const ROOT_IOS_STANDALONE_PWA_ATTRIBUTE = 'data-ios-standalone-pwa';
 const FALLBACK_APP_HEIGHT = '100dvh';
@@ -30,6 +35,52 @@ function isStandaloneDisplayMode() {
   }
 
   return false;
+}
+
+function readCapacitorNativePlatform() {
+  if (!getIsCapacitorNativeContext()) {
+    return '';
+  }
+
+  const capacitor = window.Capacitor || null;
+
+  try {
+    const platform = String(capacitor?.getPlatform?.() || '').trim().toLowerCase();
+    return platform || 'native';
+  } catch {
+    return 'native';
+  }
+}
+
+function setRootNativeViewportAttributes(root) {
+  const platform = readCapacitorNativePlatform();
+
+  if (!platform) {
+    root.removeAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE);
+    root.removeAttribute(ROOT_NATIVE_PLATFORM_ATTRIBUTE);
+    return;
+  }
+
+  root.setAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE, 'true');
+  root.setAttribute(ROOT_NATIVE_PLATFORM_ATTRIBUTE, platform);
+}
+
+function resetRootNativeViewportAttributes(root) {
+  root.removeAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE);
+  root.removeAttribute(ROOT_NATIVE_PLATFORM_ATTRIBUTE);
+}
+
+function setRootNativeInputFocusedAttribute(root, focused) {
+  if (focused && root.getAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE) === 'true') {
+    root.setAttribute(ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE, 'true');
+    return;
+  }
+
+  root.removeAttribute(ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE);
+}
+
+function resetRootNativeInputFocusedAttribute(root) {
+  root.removeAttribute(ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE);
 }
 
 function setRootPwaViewportAttributes(root) {
@@ -148,6 +199,7 @@ export default function useMobileViewportHardening() {
     const root = document.documentElement;
     const viewport = supportsVisualViewport() ? window.visualViewport : null;
     setRootPwaViewportAttributes(root);
+    setRootNativeViewportAttributes(root);
     let scrollTimeoutId = 0;
     let frameId = 0;
     const viewportSettleTimeoutIds = [];
@@ -202,6 +254,7 @@ export default function useMobileViewportHardening() {
         viewportSettleTimeoutIds.push(
           window.setTimeout(() => {
             setRootPwaViewportAttributes(root);
+            setRootNativeViewportAttributes(root);
             updateViewportVariables();
           }, delay)
         );
@@ -210,6 +263,7 @@ export default function useMobileViewportHardening() {
 
     const handleViewportResize = () => {
       setRootPwaViewportAttributes(root);
+      setRootNativeViewportAttributes(root);
       scheduleViewportUpdate();
     };
 
@@ -220,13 +274,22 @@ export default function useMobileViewportHardening() {
       scheduleViewportUpdate();
     };
 
+    const syncNativeInputFocusState = () => {
+      setRootNativeInputFocusedAttribute(
+        root,
+        isFocusableTextInput(document.activeElement)
+      );
+    };
+
     const handleFocusIn = () => {
+      syncNativeInputFocusState();
       recenterFocusedField();
     };
 
     const handleFocusOut = () => {
       window.setTimeout(() => {
         updateViewportVariables();
+        syncNativeInputFocusState();
       }, 60);
     };
 
@@ -250,6 +313,8 @@ export default function useMobileViewportHardening() {
       document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('focusout', handleFocusOut);
       resetRootPwaViewportAttributes(root);
+      resetRootNativeInputFocusedAttribute(root);
+      resetRootNativeViewportAttributes(root);
       resetRootViewportVariables(root);
     };
   }, []);

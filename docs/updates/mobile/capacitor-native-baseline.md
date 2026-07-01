@@ -247,3 +247,12 @@ See `native-phase-0-1-foundation.md` for the exact manual validation sequence an
 Native auth hardening now includes `npm run native:phase2:validate`. Capacitor native sessions skip Firebase Web redirect-result resolution and iOS native Firebase initialization explicitly reads the bundled `GoogleService-Info.plist` before falling back to standard configuration.
 
 This does not change the baseline release blocker list: native provider/device QA and store readiness are still required before TestFlight or Google Play release tracks.
+
+
+## 2026-07-01 Phase 3 native UI shell checkpoint
+
+Phase 3 native UI shell hardening is implemented as a shared-shell pass. Capacitor native sessions now enable the mobile viewport hardening layer even when emulator touch hints are incomplete, and the root document records `data-capacitor-native` plus `data-native-platform` for native-safe shell behavior.
+
+The authenticated top and bottom navs now hide from shared CSS while the virtual keyboard is open and while a mobile BottomComposer bottom sheet is present. This keeps keyboard/composer behavior in the shared layout layer instead of adding screen-specific native hacks.
+
+Native release remains blocked until full provider/device QA, app store assets, billing policy, and store metadata are completed.

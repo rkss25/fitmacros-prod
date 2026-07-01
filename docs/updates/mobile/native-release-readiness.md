@@ -132,3 +132,10 @@ Before any release track, retest Google sign-in on the newest synced native buil
 ## 2026-07-01 Phase 2B iOS native Firebase init correction
 
 Phase 2B narrows the iOS native Firebase startup guard so the app delegate configures Firebase without querying Firebase app state before configuration. This is a native-auth hardening correction only. It does not make the native app store-release-ready and does not change billing, ads, analytics, backend rules, or provider release policy.
+
+
+## 2026-07-01 Phase 3 native UI shell checkpoint
+
+Phase 3 adds shared native/mobile shell hardening only. It does not change auth, Firebase backend, billing, ads, analytics, food logging, simulator math, or profile data logic.
+
+The implemented shell work is safe to carry into internal native testing, but it does not make the app store-ready. Continue to treat billing policy, deep links, native email magic-link return, Facebook native verification, app icons/splash, store privacy details, and real-device QA as release blockers.

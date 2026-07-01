@@ -11,6 +11,7 @@ describe('mobileViewport', () => {
     maxTouchPoints = 0,
     coarsePointer = false,
     withVisualViewport = false,
+    capacitorNative = false,
   } = {}) {
     return {
       navigator: {
@@ -20,6 +21,14 @@ describe('mobileViewport', () => {
         matchMedia: (query) => ({
           matches: query === '(pointer: coarse)' ? coarsePointer : false,
         }),
+        ...(capacitorNative
+          ? {
+              Capacitor: {
+                isNativePlatform: () => true,
+                getPlatform: () => 'ios',
+              },
+            }
+          : null),
         ...(withVisualViewport
           ? {
               visualViewport: {
@@ -46,6 +55,12 @@ describe('mobileViewport', () => {
     ).toBe(true);
 
     expect(shouldEnableMobileViewportHardening(createEnvironment())).toBe(false);
+
+    expect(
+      shouldEnableMobileViewportHardening(
+        createEnvironment({ capacitorNative: true })
+      )
+    ).toBe(true);
   });
 
   it('detects visual viewport support', () => {

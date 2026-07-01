@@ -177,6 +177,7 @@ npm run button:validate
 npm run baseline:validate
 npm run native:phase01:validate
 npm run native:phase2:validate
+npm run native:phase3:validate
 npm run native:validate
 
 echo "Building and validating app..."
@@ -193,6 +194,7 @@ rm -rf dist
 npm run baseline:validate
 npm run native:phase01:validate
 npm run native:phase2:validate
+npm run native:phase3:validate
 npm run native:validate
 
 clean_ios_build_state
@@ -202,7 +204,7 @@ echo "Done. Backup available at: $BACKUP_DIR"
 echo ""
 echo "Useful next commands:"
 echo "cd \"$LOCAL_REPO\""
-echo "npm run native:phase2:validate"
+echo "npm run native:phase3:validate"
 echo "npm run native:validate"
 echo "npx cap open ios"
 echo "npx cap open android"

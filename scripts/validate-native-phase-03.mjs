@@ -69,6 +69,16 @@ includes(
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
+  "const ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE = 'data-native-input-focused';",
+  'mobile viewport hardening must publish native focused-input fallback state for hardware-keyboard simulator sessions.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  'isFocusableTextInput(document.activeElement)',
+  'mobile viewport hardening must derive native focused-input fallback state from shared focusable-field detection.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
   'function setRootNativeViewportAttributes(root)',
   'mobile viewport hardening must own native root attributes in the shared hook.'
 );
@@ -95,6 +105,11 @@ includes(
 );
 includes(
   'src/components/layout/TopNav.module.css',
+  ":global(html[data-native-input-focused='true']) .header",
+  'TopNav must hide during native focused-input sessions where the simulator/hardware keyboard does not resize the visual viewport.'
+);
+includes(
+  'src/components/layout/TopNav.module.css',
   ":global(html[data-bottom-composer-open='true']) .header",
   'TopNav must hide behind mobile bottom composers through the shared composer-open root attribute.'
 );
@@ -102,6 +117,11 @@ includes(
   'src/components/layout/BottomNav.module.css',
   ":global(html[data-virtual-keyboard-open='true']) .shell",
   'BottomNav must hide from the shared native/mobile shell when the virtual keyboard is open.'
+);
+includes(
+  'src/components/layout/BottomNav.module.css',
+  ":global(html[data-native-input-focused='true']) .shell",
+  'BottomNav must hide during native focused-input sessions where the simulator/hardware keyboard does not resize the visual viewport.'
 );
 includes(
   'src/components/layout/BottomNav.module.css',
@@ -136,6 +156,11 @@ includes(
 );
 includes(
   'src/components/layout/PwaSafeArea.layout.test.js',
+  "data-native-input-focused",
+  'PWA/native safe-area layout test must guard the native focused-input root fallback.'
+);
+includes(
+  'src/components/layout/PwaSafeArea.layout.test.js',
   "data-virtual-keyboard-open='true'",
   'PWA/native safe-area layout test must guard keyboard-open chrome hiding.'
 );
@@ -150,6 +175,7 @@ for (const phrase of [
   'Phase 3 native UI shell hardening is implemented',
   'No auth, billing, ads, analytics, Firebase rules, simulator math, food logging, or profile data logic changed',
   'Blueberries image issue remains deferred',
+  'native focused-input fallback for simulator/hardware-keyboard sessions',
   'native:phase3:validate',
 ]) {
   assert(phaseThreeDoc.includes(phrase), `Phase 3 doc must record: ${phrase}`);

@@ -1,6 +1,13 @@
 # fitmacros changelog
 
 
+## 2026-07-01 — Native Phase 3 focused-input shell fallback
+
+- added a Capacitor-native focused-input root fallback so iOS Simulator, Android Emulator, and hardware-keyboard sessions still move the top/bottom app chrome away even when the software keyboard does not resize `visualViewport`
+- wired `data-native-input-focused="true"` through the existing shared mobile viewport hardening hook and shared TopNav/BottomNav CSS, avoiding screen-specific input or Quick Log hacks
+- updated Phase 3 validation and documentation to record the emulator/hardware-keyboard behavior and preserve the shared-shell ownership
+- did not change auth, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator math, food logging logic, profile logic, route behavior, skeletons, composers, More menu, chart popovers, toast, spinner, Button, or IconButton behavior
+
 ## 2026-07-01 — Native Phase 2B iOS Firebase init guard
 
 - narrowed the iOS native Firebase startup guard so `AppDelegate.swift` uses its own static `didConfigureNativeFirebaseApp` flag instead of querying Firebase app state before configuration

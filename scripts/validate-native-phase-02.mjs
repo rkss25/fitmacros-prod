@@ -141,7 +141,7 @@ assert(phaseTwoDoc.includes('Firebase Web redirect resolution is skipped inside 
 assert(phaseTwoDoc.includes('Facebook remains testing-only'), 'Phase 2 native auth doc must keep Facebook release status honest.');
 assert(phaseTwoDoc.includes('Email magic link remains testing-only'), 'Phase 2 native auth doc must keep email magic-link release status honest.');
 assert(authFoundationDoc.includes('2026-07-01 native auth hardening checkpoint'), 'Auth foundation doc must record the Phase 2 checkpoint.');
-assert(nativeProviderDoc.includes('Google | Verified pending latest Phase 2 retest'), 'Native provider readiness doc must require post-ZIP retest instead of claiming final release readiness.');
+assert(nativeProviderDoc.includes('Simulator/emulator verified after Phase 2B; real-device QA still required'), 'Native provider readiness doc must record Phase 2B simulator/emulator verification while preserving real-device QA as a blocker.');
 assert(nativeReleaseDoc.includes('Phase 2 native auth hardening checkpoint'), 'Native release doc must record Phase 2 checkpoint.');
 
 warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');

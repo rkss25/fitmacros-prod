@@ -6,7 +6,7 @@ Updated: 2026-06-28
 
 The browser/PWA auth layer is still popup-first for Google sign-in in normal browser and installed PWA sessions.
 
-The Capacitor native auth foundation is now implemented for Google sign-in. Firebase iOS and Android app registration files are present in the repo, but native auth remains blocked for release until the native sign-in result is verified on local iOS/Android builds and real devices.
+The Capacitor native auth foundation is implemented for Google sign-in. Firebase iOS and Android app registration files are present in the repo, and local iOS simulator / Android emulator Google sign-in has been verified after Phase 2B. Native auth remains blocked for release until real-device QA and store-release checks pass.
 
 ## Current implemented providers
 
@@ -54,7 +54,7 @@ Do not assume the native bridge is store-ready just because the repo-side code a
 3. iOS `Info.plist` includes the Google reversed client ID URL scheme from `GoogleService-Info.plist`.
 4. Google sign-in provider must remain enabled in Firebase Authentication.
 5. Android SHA-1 and SHA-256 fingerprints still need to be verified for the actual debug/release signing keys.
-6. Sign-in and sign-out still need local iOS/Android QA, then real-device QA before TestFlight or Google Play internal testing.
+6. Sign-in and sign-out have local iOS simulator / Android emulator verification after Phase 2B, but still need real-device QA before TestFlight or Google Play internal testing.
 
 Native auth remains blocked for release until those validation items pass.
 
@@ -140,3 +140,8 @@ Local iOS retesting confirmed that native Google sign-in reaches the Capacitor F
 The app delegate now uses its own static `didConfigureNativeFirebaseApp` guard instead of querying Firebase native app state before configuration. This keeps native Firebase initialization explicit while avoiding lookup calls that can emit startup warnings before configuration has run.
 
 Browser/PWA Google sign-in remains popup-first and unchanged. Android auth behavior is unchanged. Facebook and email magic link remain testing-only in native sessions.
+
+
+## 2026-07-01 Phase 3 native shell carry-forward
+
+Phase 3 preserves the Phase 2B native Google auth flow and adds only shared shell hardening for safe-area, keyboard, and mobile composer chrome behavior. Browser/PWA Google sign-in remains popup-first. Facebook and email magic link remain testing-only on native.
