@@ -85,3 +85,7 @@ Menu triggers now stay on ordinary shared IconButton hover, focus, and click fee
 
 Menu-like panels now share a 12px trigger-to-panel gap through `src/components/ui/menuPanelGeometry.js`. The authenticated More overlay, shared contextual `ActionMenu`, and anchored custom range modal all use that spacing so panels keep consistent clearance from their trigger whether they open upward or downward. More overlay and `ActionMenu` use `src/components/ui/useMenuPresence.js` so they animate both opening and closing; the motion is panel-only, slower on the small-to-full phase, and still respects reduced motion. Custom range modal fields are allowed to shrink inside the constrained panel and stack earlier on very narrow screens so the mobile panel stays inside the app side margins.
 
+
+### 2026-07-01 — Menu geometry and admin onboarding simulator follow-up
+
+Contextual menu panels now measure the actual trigger button shape before placement, so the shared menu gap is based on the full circular IconButton hit area whether its visual backer is currently visible or hidden. The opening motion is back to the earlier panel-only bounce feel with a smoother small-to-full growth, while the approved close motion remains. Go Premium is a normal APP menu row below Simulator. Admin users now have an Onboarding Simulator section below Plan Simulator with Initiate first, then Save and Don’t Save options; Save is for testing persistence against the admin account while keeping the original onboarding date record immutable.

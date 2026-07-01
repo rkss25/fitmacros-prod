@@ -676,20 +676,6 @@ export default function MoreOverlay() {
             )}
           />
 
-          {showGoPremium ? (
-            <SpecialMenuItem
-              title="Go Premium"
-              subtitle="View Plans"
-              onClick={handleGoPremium}
-              premium
-              visual={(
-                <span className={styles.specialMenuPremiumVisual} aria-hidden="true">
-                  <appIcons.more.premium size={24} strokeWidth={2.05} />
-                </span>
-              )}
-            />
-          ) : null}
-
           <div className={styles.list}>
             <MenuSection label="APP">
               {isAdmin ? (
@@ -701,6 +687,13 @@ export default function MoreOverlay() {
                 locked={!hasSimulatorAccess}
                 onClick={handleSimulator}
               />
+              {showGoPremium ? (
+                <MenuRow
+                  icon={<appIcons.more.premium {...rowIconProps} />}
+                  label="Go Premium"
+                  onClick={handleGoPremium}
+                />
+              ) : null}
             </MenuSection>
             <MenuSection label="HELP & SUPPORT">
               {installEntryVisible ? (

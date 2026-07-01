@@ -89,7 +89,7 @@ export default function ActionMenu({
     }
 
     function updatePosition() {
-      const rect = triggerRef.current?.getBoundingClientRect();
+      const rect = getTriggerShapeRect(triggerRef.current);
       if (!rect) {
         return;
       }
@@ -97,21 +97,20 @@ export default function ActionMenu({
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
-      const panelHeight =
-        panelRef.current?.getBoundingClientRect().height ||
-        panelRef.current?.offsetHeight ||
-        estimatePanelHeight(items.length);
-      const nextBelowTop = rect.bottom + MENU_PANEL_TRIGGER_GAP_PX;
-      const nextAboveTop = rect.top - panelHeight - MENU_PANEL_TRIGGER_GAP_PX;
-      const shouldOpenAbove =
-        nextBelowTop + panelHeight > lowerViewportBoundary;
-
-      const top = shouldOpenAbove
-        ? Math.max(VIEWPORT_PADDING, nextAboveTop)
-        : Math.min(
-            nextBelowTop,
-            Math.max(VIEWPORT_PADDING, lowerViewportBoundary - panelHeight)
-          );
+      const panelHeight = getPanelNaturalHeight(panelRef.current, items.length);
+      const spaceBelow = Math.max(0, lowerViewportBoundary - rect.bottom - MENU_PANEL_TRIGGER_GAP_PX);
+      const spaceAbove = Math.max(0, rect.top - VIEWPORT_PADDING - MENU_PANEL_TRIGGER_GAP_PX);
+      const placement = resolvePanelPlacement({
+        panelHeight,
+        spaceAbove,
+        spaceBelow,
+      });
+      const availableHeight = placement === 'top' ? spaceAbove : spaceBelow;
+      const maxHeight = Math.max(1, availableHeight);
+      const visiblePanelHeight = Math.min(panelHeight, maxHeight);
+      const top = placement === 'top'
+        ? rect.top - MENU_PANEL_TRIGGER_GAP_PX - visiblePanelHeight
+        : rect.bottom + MENU_PANEL_TRIGGER_GAP_PX;
 
       const preferredLeft =
         align === 'center'
@@ -127,11 +126,18 @@ export default function ActionMenu({
           viewportWidth - ACTION_MENU_PANEL_WIDTH - VIEWPORT_PADDING
         )
       );
+      const originX = clamp(
+        rect.left + rect.width / 2 - clampedLeft,
+        16,
+        ACTION_MENU_PANEL_WIDTH - 16
+      );
 
       setPanelPosition({
         top,
         left: clampedLeft,
-        placement: shouldOpenAbove ? 'top' : 'bottom',
+        maxHeight,
+        originX,
+        placement,
       });
     }
 
@@ -256,9 +262,8 @@ export default function ActionMenu({
                 '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
                 '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
                 '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
-                '--action-menu-transform-origin': align === 'center'
-                  ? panelPosition?.placement === 'top' ? 'bottom center' : 'top center'
-                  : panelPosition?.placement === 'top' ? 'bottom right' : 'top right',
+                '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
+                '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${panelPosition?.placement === 'top' ? '100%' : '0'}`,
                 '--action-menu-motion-y': panelPosition?.placement === 'top' ? '4px' : '-4px',
               }}
             >
@@ -327,6 +332,48 @@ export default function ActionMenu({
         : null}
     </div>
   );
+}
+
+function getTriggerShapeRect(triggerNode) {
+  const button = triggerNode?.querySelector?.('button');
+  const rect = button?.getBoundingClientRect?.() || triggerNode?.getBoundingClientRect?.();
+
+  if (!rect || !Number.isFinite(rect.top) || !Number.isFinite(rect.bottom)) {
+    return null;
+  }
+
+  return rect;
+}
+
+function getPanelNaturalHeight(panelNode, itemCount) {
+  const scrollHeight = Number(panelNode?.scrollHeight || 0);
+  if (Number.isFinite(scrollHeight) && scrollHeight > 0) {
+    return scrollHeight;
+  }
+
+  const rectHeight = Number(panelNode?.getBoundingClientRect?.().height || 0);
+  if (Number.isFinite(rectHeight) && rectHeight > 0) {
+    return rectHeight;
+  }
+
+  const offsetHeight = Number(panelNode?.offsetHeight || 0);
+  if (Number.isFinite(offsetHeight) && offsetHeight > 0) {
+    return offsetHeight;
+  }
+
+  return estimatePanelHeight(itemCount);
+}
+
+function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
+  if (spaceBelow >= panelHeight) {
+    return 'bottom';
+  }
+
+  if (spaceAbove >= panelHeight) {
+    return 'top';
+  }
+
+  return spaceAbove > spaceBelow ? 'top' : 'bottom';
 }
 
 function estimatePanelHeight(itemCount) {

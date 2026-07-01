@@ -281,3 +281,12 @@ For current implementation ownership, use `docs/README.md` first.
 - nudged More menu Theme and Accent controls left so the settings-row hover/focus background covers the right-side hidden-count indicator such as `+3`
 - confirmed Quick Log category menus already use the same centralized meal-category icons as the Today meal sections
 - preserved Firebase, native/auth, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and the neutral More backdrop
+
+## 2026-07-01 — Menu geometry correction and admin onboarding simulator
+
+- corrected shared contextual menu positioning to measure the full trigger button shape before placing the panel, so upward/downward menus keep the shared gap from the IconButton hit area rather than overlapping the glyph or hover backer
+- restored the prior nicer menu-panel bounce feel while smoothing the small-to-full opening phase and preserving the approved full-to-gone close transition
+- kept Go Premium as a normal APP row under Simulator in the authenticated More menu instead of a special profile-card item
+- added an admin-only Onboarding Simulator section below Plan Simulator with Initiate first, followed by Save and Don’t Save option controls
+- Save mode launches the real onboarding flow and writes the admin profile/active target/onboarding-completed data while preserving the original immutable onboarding date record; Don’t Save mode previews the flow without writing profile/target/onboarding data
+- preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, profile store architecture, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior

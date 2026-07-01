@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockCloseMoreOverlay = vi.fn();
@@ -162,9 +162,11 @@ describe('MoreOverlay premium visibility', () => {
 
     render(<MoreOverlay />);
 
-    expect(screen.getByText('Go Premium')).toBeInTheDocument();
-    expect(screen.getByText('View Plans')).toBeInTheDocument();
-    expect(screen.getByText('Simulator')).toBeInTheDocument();
+    const appSection = screen.getByLabelText('APP');
+
+    expect(within(appSection).getByText('Simulator')).toBeInTheDocument();
+    expect(within(appSection).getByText('Go Premium')).toBeInTheDocument();
+    expect(screen.queryByText('View Plans')).not.toBeInTheDocument();
     expect(screen.getByText('Locked')).toBeInTheDocument();
   });
 
@@ -173,8 +175,10 @@ describe('MoreOverlay premium visibility', () => {
 
     render(<MoreOverlay />);
 
-    expect(screen.getByText('Go Premium')).toBeInTheDocument();
-    expect(screen.getByText('View Plans')).toBeInTheDocument();
+    const appSection = screen.getByLabelText('APP');
+
+    expect(within(appSection).getByText('Go Premium')).toBeInTheDocument();
+    expect(screen.queryByText('View Plans')).not.toBeInTheDocument();
     expect(screen.queryByText('Locked')).not.toBeInTheDocument();
   });
 

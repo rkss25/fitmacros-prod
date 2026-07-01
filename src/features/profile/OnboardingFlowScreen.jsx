@@ -43,6 +43,10 @@ import {
   inferGoalFromWeights,
   parseNumber,
 } from './onboarding/utils';
+import {
+  ADMIN_ONBOARDING_SIMULATION_MODES,
+  isAdminOnboardingSimulationMode,
+} from './onboarding/adminOnboardingSimulation';
 
 const SHARED_ONBOARDING_STEPS = [
   { key: 'name', kind: 'name' },
@@ -63,7 +67,11 @@ const RECOMMENDED_ONBOARDING_STEPS = [
   { key: 'welcome', kind: 'welcome' },
 ];
 
-export default function OnboardingFlowScreen() {
+
+export default function OnboardingFlowScreen({
+  adminSimulationMode = '',
+  onAdminSimulationExit = null,
+} = {}) {
   const user = useAuthUser();
   const savedProfile = useSavedProfile();
   const saveProfile = useSaveProfileAction();
@@ -76,6 +84,8 @@ export default function OnboardingFlowScreen() {
   const showFeedbackToast = useShowFeedbackToastAction();
   const resolveFeedback = useResolveFeedbackAction();
   const setActiveTab = useUiStore((state) => state.setActiveTab);
+  const isAdminOnboardingSimulation = isAdminOnboardingSimulationMode(adminSimulationMode);
+  const shouldSaveAdminSimulation = adminSimulationMode === ADMIN_ONBOARDING_SIMULATION_MODES.SAVE;
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [weightUnits, setWeightUnits] = useState({ current: 'kg', target: 'kg' });
@@ -108,7 +118,7 @@ export default function OnboardingFlowScreen() {
   }, [activeTarget]);
 
   useEffect(() => {
-    if (!user?.uid || typeof window === 'undefined') return;
+    if (isAdminOnboardingSimulation || !user?.uid || typeof window === 'undefined') return;
 
     try {
       const raw = window.localStorage.getItem(buildStorageKey(user.uid));
@@ -126,10 +136,10 @@ export default function OnboardingFlowScreen() {
     } catch {
       // ignore stale drafts
     }
-  }, [user?.uid]);
+  }, [isAdminOnboardingSimulation, user?.uid]);
 
   useEffect(() => {
-    if (!user?.uid || typeof window === 'undefined') return;
+    if (isAdminOnboardingSimulation || !user?.uid || typeof window === 'undefined') return;
     window.localStorage.setItem(
       buildStorageKey(user.uid),
       JSON.stringify({
@@ -144,7 +154,7 @@ export default function OnboardingFlowScreen() {
         calorieTarget,
       })
     );
-  }, [user?.uid, currentStepIndex, weightUnits, heightUnit, planSaved, name, infoForm, macroForm, calorieTarget]);
+  }, [isAdminOnboardingSimulation, user?.uid, currentStepIndex, weightUnits, heightUnit, planSaved, name, infoForm, macroForm, calorieTarget]);
 
   const derived = useMemo(() => getProfileDerivedData(infoForm), [infoForm]);
   const estimatedKcal = useMemo(
@@ -262,6 +272,22 @@ export default function OnboardingFlowScreen() {
     return buildRecommendedMacroForm(derived, { useDefaults: true });
   }
 
+  function buildSimulatedCompletedProfile(profilePayload, targetPayload) {
+    return {
+      ...(savedProfile || {}),
+      uid: user?.uid || savedProfile?.uid || '',
+      onboardingCompleted: true,
+      profile: {
+        ...(savedProfile?.profile || {}),
+        ...profilePayload,
+      },
+      activeTarget: {
+        ...(savedProfile?.activeTarget || {}),
+        ...targetPayload,
+      },
+    };
+  }
+
   function validateCurrentStep() {
     switch (activeStep?.key) {
       case 'name':
@@ -343,6 +369,15 @@ export default function OnboardingFlowScreen() {
 
     try {
       if (!user?.uid) throw new Error('Sign in again before saving onboarding.');
+
+      if (isAdminOnboardingSimulation && !shouldSaveAdminSimulation) {
+        const simulatedCompletedProfile = buildSimulatedCompletedProfile(profilePayload, targetPayload);
+        setCompletedProfileRecord(simulatedCompletedProfile);
+        setPlanSaved(true);
+        clearFeedback();
+        return simulatedCompletedProfile;
+      }
+
       try {
         await ensureUserProfile(user);
       } catch {
@@ -389,7 +424,9 @@ export default function OnboardingFlowScreen() {
       );
       if (!completedProfile) throw new Error('Onboarding could not be completed.');
 
-      void requestWelcomeEmailAfterOnboarding();
+      if (!isAdminOnboardingSimulation) {
+        void requestWelcomeEmailAfterOnboarding();
+      }
 
       setCompletedProfileRecord(completedProfile);
       setPlanSaved(true);
@@ -422,6 +459,19 @@ export default function OnboardingFlowScreen() {
       const targetDraft = getRecommendedTargetDraft();
       profileToHydrate = await saveOnboardingPlan(targetDraft);
       if (!profileToHydrate) return;
+    }
+
+    if (isAdminOnboardingSimulation) {
+      if (shouldSaveAdminSimulation && profileToHydrate) {
+        setProfileLocal(profileToHydrate);
+      }
+
+      onAdminSimulationExit?.({ saved: shouldSaveAdminSimulation });
+      resolveFeedback({
+        variant: 'success',
+        message: shouldSaveAdminSimulation ? 'Onboarding simulator saved.' : 'Onboarding simulator closed.',
+      });
+      return;
     }
 
     setEnteringApp(true);

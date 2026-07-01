@@ -37,7 +37,7 @@ beforeEach(() => {
       };
     }
 
-    if (this.tagName === 'SPAN') {
+    if (this.tagName === 'SPAN' || this.tagName === 'BUTTON') {
       return {
         top: 650,
         right: 360,
@@ -84,7 +84,8 @@ describe('ActionMenu', () => {
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
     expect(panel.style.getPropertyValue('--action-menu-top')).toBe('448px');
-    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('bottom right');
+    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('630px');
+    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 100%');
     expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('4px');
   });
 

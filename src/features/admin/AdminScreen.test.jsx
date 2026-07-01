@@ -196,6 +196,24 @@ vi.mock('./adminApi', () => ({
   adminRebuildMetricsAggregates: (...args) => adminRebuildMetricsAggregates(...args),
 }));
 
+vi.mock('../profile/OnboardingFlowScreen', () => ({
+  default: ({ adminSimulationMode, onAdminSimulationExit }) => (
+    <div role="main" aria-label="Onboarding simulator flow">
+      <span>Onboarding simulator mode: {adminSimulationMode}</span>
+      <button type="button" onClick={() => onAdminSimulationExit?.({ saved: adminSimulationMode === 'save' })}>
+        Exit simulator
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('../profile/onboarding/adminOnboardingSimulation', () => ({
+  ADMIN_ONBOARDING_SIMULATION_MODES: {
+    PREVIEW: 'preview',
+    SAVE: 'save',
+  },
+}));
+
 import { useAuthStore } from '../../stores/authStore';
 import { useBillingStore } from '../../stores/billingStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -292,6 +310,10 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: 'Choose custom range' })).toBeInTheDocument();
     expect(screen.getAllByText('New Users').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Onboarding Simulator' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Initiate' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Save')).toBeInTheDocument();
+    expect(screen.getByLabelText("Don't Save")).toBeChecked();
     await waitFor(() => {
       expect(screen.getAllByText('Online').length).toBeGreaterThanOrEqual(4);
       expect(screen.getByText('Description')).toBeInTheDocument();
@@ -411,6 +433,27 @@ describe('AdminScreen', () => {
     await waitFor(() => {
       expect(adminRebuildMetricsAggregates).toHaveBeenCalledTimes(1);
     });
+  });
+
+
+  it('launches the onboarding simulator with the selected save mode', async () => {
+    resetStores({
+      user: { uid: 'owner-1', email: 'owner@example.com' },
+      adminClaims: { admin: true, adminRole: 'owner', adminScopes: {} },
+      adminClaimsStatus: 'loaded',
+    });
+
+    render(React.createElement(AdminScreen));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Onboarding Simulator' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByLabelText('Save'));
+    fireEvent.click(screen.getByRole('button', { name: 'Initiate' }));
+
+    expect(screen.getByRole('main', { name: 'Onboarding simulator flow' })).toBeInTheDocument();
+    expect(screen.getByText('Onboarding simulator mode: save')).toBeInTheDocument();
   });
 
   it('changes the admin plan simulator from the overview section', async () => {

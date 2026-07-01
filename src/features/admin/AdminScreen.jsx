@@ -7,6 +7,8 @@ import MiniStatCard from '../../components/ui/MiniStatCard';
 import { SummaryFieldCard } from '../../components/ui/SummaryFieldSection';
 import { SelectEntryControl, SharedFieldBlock } from '../../components/ui/SharedFormControls';
 import CustomRangeModal from '../../components/ui/CustomRangeModal';
+import OnboardingFlowScreen from '../profile/OnboardingFlowScreen';
+import { ADMIN_ONBOARDING_SIMULATION_MODES } from '../profile/onboarding/adminOnboardingSimulation';
 import ChartCardFrame, {
   ChartTooltip,
   ChartTooltipLabel,
@@ -76,6 +78,11 @@ const SERVER_JOB_OPTIONS = [
   { key: 'autoBackfill', label: 'Auto-log Backfill', type: 'auto_backfill', logLimit: 48 },
   { key: 'premiumBillingReconciliation', label: 'Premium Billing Reconciliation', type: 'premium_billing_reconciliation', logLimit: 10 },
   { key: 'templateAccessReconciliation', label: 'Template Access Reconciliation', type: 'template_access_reconciliation', logLimit: 10 },
+];
+
+const ONBOARDING_SIMULATOR_OPTIONS = [
+  { value: ADMIN_ONBOARDING_SIMULATION_MODES.SAVE, label: 'Save' },
+  { value: ADMIN_ONBOARDING_SIMULATION_MODES.PREVIEW, label: "Don't Save" },
 ];
 
 function getServerJobType(jobKeyOrType) {
@@ -641,6 +648,48 @@ function PlanSimulator({ value, onChange }) {
   );
 }
 
+function OnboardingSimulator({ value, onChange, onInitiate }) {
+  return (
+    <div className={styles.onboardingSimulator} role="group" aria-label="Onboarding simulator">
+      <Button
+        type="button"
+        variant="primary"
+        size="small"
+        fullWidth
+        className={styles.planButton}
+        onClick={onInitiate}
+      >
+        Initiate
+      </Button>
+      {ONBOARDING_SIMULATOR_OPTIONS.map((option) => {
+        const selected = value === option.value;
+        const optionId = `admin-onboarding-simulator-${option.value}`;
+
+        return (
+          <label
+            key={option.value}
+            htmlFor={optionId}
+            className={styles.onboardingSimulatorOption}
+            data-selected={selected ? 'true' : 'false'}
+          >
+            <input
+              id={optionId}
+              className={styles.onboardingSimulatorInput}
+              type="radio"
+              name="admin-onboarding-simulator-mode"
+              value={option.value}
+              checked={selected}
+              onChange={() => onChange(option.value)}
+            />
+            <span className={styles.onboardingSimulatorCheck} aria-hidden="true" />
+            <span className={styles.onboardingSimulatorLabel}>{option.label}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
 function AdminUsersTooltip({ active, payload }) {
   if (!active || !payload?.length) {
     return null;
@@ -933,6 +982,8 @@ export default function AdminScreen() {
   const [jobsRefreshing, setJobsRefreshing] = useState(false);
   const [jobActionRunning, setJobActionRunning] = useState('');
   const [selectedServerJobKey, setSelectedServerJobKey] = useState('autoBackfill');
+  const [onboardingSimulatorMode, setOnboardingSimulatorMode] = useState(ADMIN_ONBOARDING_SIMULATION_MODES.PREVIEW);
+  const [onboardingSimulatorActive, setOnboardingSimulatorActive] = useState(false);
 
   const updateAdminData = useCallback((updater) => {
     setAdminData((current) => {
@@ -1257,6 +1308,15 @@ export default function AdminScreen() {
     );
   }
 
+  if (onboardingSimulatorActive) {
+    return (
+      <OnboardingFlowScreen
+        adminSimulationMode={onboardingSimulatorMode}
+        onAdminSimulationExit={() => setOnboardingSimulatorActive(false)}
+      />
+    );
+  }
+
   const overview = adminData.overview;
   const summary = overview?.metrics?.summary || {};
   const systemHealthItems = getSystemHealthItems({
@@ -1421,6 +1481,15 @@ export default function AdminScreen() {
         <section className={styles.overviewSubsection} aria-labelledby="admin-plan-simulator-title">
           <h2 id="admin-plan-simulator-title" className={styles.subsectionTitle}>Plan Simulator</h2>
           <PlanSimulator value={adminPlanSimulationMode} onChange={setAdminPlanSimulationMode} />
+        </section>
+
+        <section className={styles.overviewSubsection} aria-labelledby="admin-onboarding-simulator-title">
+          <h2 id="admin-onboarding-simulator-title" className={styles.subsectionTitle}>Onboarding Simulator</h2>
+          <OnboardingSimulator
+            value={onboardingSimulatorMode}
+            onChange={setOnboardingSimulatorMode}
+            onInitiate={() => setOnboardingSimulatorActive(true)}
+          />
         </section>
       </LogSectionCard>
 
