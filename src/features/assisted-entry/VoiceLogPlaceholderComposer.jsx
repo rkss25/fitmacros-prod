@@ -6,10 +6,6 @@ export default function VoiceLogPlaceholderComposer({
   open = false,
   onClose,
 }) {
-  if (!open) {
-    return null;
-  }
-
   const VoiceIcon = appIcons.quickLog.voice;
 
   return (

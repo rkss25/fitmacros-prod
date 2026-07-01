@@ -56,6 +56,8 @@ describe('useDeferredRemovalAction', () => {
       <DeferredRemovalHarness items={[initialItems[1]]} onAction={handleAction} />
     );
 
+    expect(screen.getByTestId('item-entry-1')).toHaveAttribute('data-removing', 'false');
+
     act(() => {
       action.succeed();
     });

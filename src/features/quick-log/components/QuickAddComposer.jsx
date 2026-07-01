@@ -360,10 +360,6 @@ export default function QuickAddComposer({
     }, 340);
   }
 
-  if (!open) {
-    return null;
-  }
-
   return (
     <BottomComposer
       open={open}

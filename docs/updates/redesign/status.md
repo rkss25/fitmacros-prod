@@ -93,3 +93,8 @@ Contextual menu panels now measure the actual trigger button shape before placem
 ### 2026-07-01 — Shared panel motion primitive and admin onboarding simulator polish
 
 Menu-like panels should use `src/components/ui/menuPanelMotion.js`, `src/components/ui/menuPanelMotion.css`, and `src/components/ui/useMenuPresence.js` for panel-only motion instead of local per-screen keyframes. The shared opening sequence is small-to-full first, followed by the subtle settle bounce only after full size is reached; closing remains a smooth full-to-gone transition. More overlay, ActionMenu, Custom Range, and BottomComposer now opt into this shared motion while keeping their own layout/placement rules. Custom Range panels must stay inside measured app-side bounds with dynamic shrinkable date fields. Admin Onboarding Simulator options now use shared secondary `Button` controls with `aria-pressed` using the shared secondary interaction visual, and admin-initiated onboarding appears as a full app-shell-covering simulator with a shared bordered X exit button.
+
+### 2026-07-01 — Onboarding simulator shell and shared composer close correction
+
+Admin-initiated onboarding simulation continues to reuse the real `OnboardingFlowScreen`; it must not be duplicated. The simulator is now rendered through a portal so it covers authenticated top/bottom chrome, with a shared bordered X button placed in the upper-right workable app space while the onboarding flow owns its normal back button area. Shared bottom composers need to remain mounted through close presence, so caller-level early returns should not bypass the close motion. Deferred delete rows are held even when the backing store updates during loading so the success/check and removal-collapse sequence does not flicker.
+

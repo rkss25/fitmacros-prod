@@ -72,16 +72,21 @@
 .onboardingSimulatorShell {
   position: fixed;
   inset: 0;
-  z-index: 1305;
+  z-index: 5000;
+  isolation: isolate;
   background: var(--system-background);
   color: var(--color-app-text, var(--text));
   overflow: hidden;
 }
 
 .onboardingSimulatorExit {
+  --admin-onboarding-exit-inline-offset: max(
+    max(14px, var(--safe-area-right)),
+    calc((100vw - var(--content-max-width)) / 2 + 14px)
+  );
   position: fixed;
   top: max(12px, var(--safe-area-top));
-  left: max(14px, var(--safe-area-left));
+  right: var(--admin-onboarding-exit-inline-offset);
   z-index: 2;
   --icon-button-size: 38px;
   --icon-button-icon-size: 18px;

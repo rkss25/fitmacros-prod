@@ -66,6 +66,38 @@ describe('BottomComposer mobile smoke automation', () => {
     expect(document.body.style.overscrollBehavior).toBe('none');
   });
 
+
+
+  it('keeps the shared composer mounted long enough to play the close motion', () => {
+    const { rerender } = render(
+      <BottomComposer open title="Quick Log" onClose={vi.fn()}>
+        <p>Composer content</p>
+      </BottomComposer>
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    rerender(
+      <BottomComposer open={false} title="Quick Log" onClose={vi.fn()}>
+        <p>Composer content</p>
+      </BottomComposer>
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(239);
+    });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('keeps composer open across keyboard-sized visual viewport changes without shrinking the stable sheet height', () => {
     render(
       <BottomComposer open title="Meals" onClose={vi.fn()}>

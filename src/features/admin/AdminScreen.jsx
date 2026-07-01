@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import Spinner from '../../components/ui/Spinner';
@@ -683,6 +684,33 @@ function OnboardingSimulator({ value, onChange, onInitiate }) {
   );
 }
 
+function AdminOnboardingSimulatorShell({ mode, onExit }) {
+  const content = (
+    <div className={styles.onboardingSimulatorShell} role="presentation">
+      <IconButton
+        icon={appIcons.actions.close}
+        variant="bordered"
+        className={styles.onboardingSimulatorExit}
+        aria-label="Exit onboarding simulator"
+        title="Exit onboarding simulator"
+        size={18}
+        strokeWidth={2.2}
+        onClick={onExit}
+      />
+      <OnboardingFlowScreen
+        adminSimulationMode={mode}
+        onAdminSimulationExit={onExit}
+      />
+    </div>
+  );
+
+  if (typeof document === 'undefined') {
+    return content;
+  }
+
+  return createPortal(content, document.body);
+}
+
 function AdminUsersTooltip({ active, payload }) {
   if (!active || !payload?.length) {
     return null;
@@ -1303,22 +1331,10 @@ export default function AdminScreen() {
 
   if (onboardingSimulatorActive) {
     return (
-      <div className={styles.onboardingSimulatorShell} role="presentation">
-        <IconButton
-          icon={appIcons.actions.close}
-          variant="bordered"
-          className={styles.onboardingSimulatorExit}
-          aria-label="Exit onboarding simulator"
-          title="Exit onboarding simulator"
-          size={18}
-          strokeWidth={2.2}
-          onClick={() => setOnboardingSimulatorActive(false)}
-        />
-        <OnboardingFlowScreen
-          adminSimulationMode={onboardingSimulatorMode}
-          onAdminSimulationExit={() => setOnboardingSimulatorActive(false)}
-        />
-      </div>
+      <AdminOnboardingSimulatorShell
+        mode={onboardingSimulatorMode}
+        onExit={() => setOnboardingSimulatorActive(false)}
+      />
     );
   }
 

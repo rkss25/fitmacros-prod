@@ -30,7 +30,7 @@ export default function useDeferredRemovalAction({
   useEffect(() => clearAllTimers, [clearAllTimers]);
 
   const visibleItems = useMemo(() => {
-    if (!snapshot || !activeKey || !['success', 'removing'].includes(state)) {
+    if (!snapshot || !activeKey || !['loading', 'success', 'removing'].includes(state)) {
       return items;
     }
 

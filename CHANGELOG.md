@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+## 2026-07-01 — Onboarding simulator shell and composer delete stabilization
+
+- corrected the admin Onboarding Simulator shell so it renders the existing `OnboardingFlowScreen` through a portal above the authenticated app chrome instead of duplicating the onboarding flow or sitting underneath the bottom nav
+- moved the admin simulator exit control to the upper-right workable app space as the shared bordered `IconButton`, leaving the onboarding flow’s own back button area untouched
+- kept `Save` and `Don’t Save` as shared secondary buttons with `aria-pressed` using the shared secondary hover/focus/pressed visual language; no radio/dot indicator or custom option styling was added
+- kept bottom composers mounted long enough for the shared close transition by removing premature caller-level unmounts in Quick Add, Voice Log, and template composer paths
+- stabilized deferred delete visibility during the loading-to-success edge so Today rows remain present until the success/check state and removal collapse can play without section flicker
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow duplication, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, or toast behavior was intentionally changed
+
 ## 2026-07-01 — Shared menu gap, close motion, and mobile custom range fit
 
 - added a shared 12px trigger-to-panel menu gap and reused it for the authenticated More overlay, shared `ActionMenu`, and anchored custom range modal placement so menus do not overlap their trigger buttons and spacing stays consistent when panels open upward or downward

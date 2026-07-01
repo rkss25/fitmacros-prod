@@ -935,62 +935,59 @@ export default function FoodLibraryScreen() {
         }}
       />
 
-      {recurringTemplateId ? (
-        <BottomComposer
-          open={Boolean(recurringTemplateId)}
-          onClose={closeRecurringSettings}
-          title="Auto-log"
-          subtitle="Store a recurring schedule for this template."
-          width="460px"
-          variant="config"
-          surface="card"
-          showCloseButton={false}
-          initialFocusTarget="container"
-          footer={
-            <ComposerActionBar
-              onCancel={closeRecurringSettings}
-              onConfirm={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
-              cancelTitle="Cancel"
-              confirmTitle="Save setup"
-              loadingTitle="Saving…"
-              successTitle="Saved"
-              disabled={templateSaving}
-              confirmState={recurringSubmitState}
-            />
-          }
-        >
+      <BottomComposer
+        open={Boolean(recurringTemplateId)}
+        onClose={closeRecurringSettings}
+        title="Auto-log"
+        subtitle="Store a recurring schedule for this template."
+        width="460px"
+        variant="config"
+        surface="card"
+        showCloseButton={false}
+        initialFocusTarget="container"
+        footer={
+          <ComposerActionBar
+            onCancel={closeRecurringSettings}
+            onConfirm={() => handleRecurringSave(templates.find((template) => template.id === recurringTemplateId))}
+            cancelTitle="Cancel"
+            confirmTitle="Save setup"
+            loadingTitle="Saving…"
+            successTitle="Saved"
+            disabled={templateSaving}
+            confirmState={recurringSubmitState}
+          />
+        }
+      >
           <RecurringTemplateSettingsCard
             template={templates.find((template) => template.id === recurringTemplateId) || { name: 'template' }}
             form={recurringForm}
             onFieldChange={updateRecurringField}
             disabled={templateSaving}
           />
-        </BottomComposer>
-      ) : null}
+      </BottomComposer>
 
-      {builderOpen ? (
-        <BottomComposer
-          open={builderOpen}
-          onClose={closeBuilder}
-          title={editingTemplateId ? 'Edit template' : builderTitleOverride || 'Quick add'}
-          subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
-          width="460px"
-          surface="card"
-          showCloseButton={false}
-          closeOnBackdrop={false}
-          footer={
-            <ComposerActionBar
-              onCancel={closeBuilder}
-              onConfirm={handleCreateOrUpdate}
-              cancelTitle="Cancel"
-              confirmTitle={editingTemplateId ? 'Save changes' : 'Save template'}
-              loadingTitle="Saving…"
-              successTitle="Saved"
-              disabled={isBuilderBusy}
-              confirmState={builderSubmitState}
-            />
-          }
-        >
+      <BottomComposer
+        open={builderOpen}
+        onClose={closeBuilder}
+        title={editingTemplateId ? 'Edit template' : builderTitleOverride || 'Quick add'}
+        subtitle={editingTemplateId ? 'Update this reusable template.' : 'Quick add creates a reusable template. Turn on Log this now to add it today too.'}
+        width="460px"
+        surface="card"
+        showCloseButton={false}
+        closeOnBackdrop={false}
+        footer={
+          <ComposerActionBar
+            onCancel={closeBuilder}
+            onConfirm={handleCreateOrUpdate}
+            cancelTitle="Cancel"
+            confirmTitle={editingTemplateId ? 'Save changes' : 'Save template'}
+            loadingTitle="Saving…"
+            successTitle="Saved"
+            disabled={isBuilderBusy}
+            confirmState={builderSubmitState}
+          />
+        }
+      >
           <MealComposerForm
             form={form}
             onFieldChange={updateField}
@@ -1011,8 +1008,7 @@ export default function FoodLibraryScreen() {
             showActionBar={false}
             onBeforeFoodImagePhotoAction={checkMealPhotoEditQuota}
           />
-        </BottomComposer>
-      ) : null}
+      </BottomComposer>
     </section>
   );
 }
