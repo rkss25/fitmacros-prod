@@ -720,7 +720,7 @@ export default function MoreOverlay() {
 
 
             <MenuSection label="SETTINGS">
-              <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme">
+              <PreferenceMenuRow icon={<appIcons.more.theme {...rowIconProps} />} label="Theme" controlsClassName={styles.themeControls}>
                 {themeOptions.map((option) => {
                   const Icon = option.icon;
                   const selected = theme === option.key;

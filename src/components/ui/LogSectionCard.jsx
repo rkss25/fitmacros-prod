@@ -83,7 +83,7 @@ export default function LogSectionCard({
                 return {
                   ...option,
                   active,
-                  hideIcon: true,
+                  hideIcon: !option.icon,
                   onSelect: () => {
                     if (active && typeof onFilterClear === 'function') {
                       onFilterClear();
@@ -104,7 +104,6 @@ export default function LogSectionCard({
                   icon={FilterIcon}
                   onClick={toggle}
                   disabled={triggerDisabled}
-                  active={menuOpen}
                   title={title}
                   aria-label={title}
                   aria-haspopup="menu"

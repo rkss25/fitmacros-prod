@@ -64,7 +64,6 @@ export default function SearchFilterQuickAddHeader({
                 icon={PlusIcon}
                 onClick={toggle}
                 disabled={disabled}
-                active={menuOpen}
                 title={title}
                 aria-label={title}
                 aria-haspopup="menu"

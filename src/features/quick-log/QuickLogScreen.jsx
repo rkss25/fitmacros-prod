@@ -86,10 +86,10 @@ const sourceFilterOptions = [
 ];
 
 const categoryOptions = [
-  { key: 'breakfast', label: 'Breakfast' },
-  { key: 'lunch', label: 'Lunch' },
-  { key: 'dinner', label: 'Dinner' },
-  { key: 'snack', label: 'Snack' },
+  { key: 'breakfast', label: 'Breakfast', icon: appIcons.meals.breakfast },
+  { key: 'lunch', label: 'Lunch', icon: appIcons.meals.lunch },
+  { key: 'dinner', label: 'Dinner', icon: appIcons.meals.dinner },
+  { key: 'snack', label: 'Snack', icon: appIcons.meals.snack },
 ];
 
 export default function QuickLogScreen() {

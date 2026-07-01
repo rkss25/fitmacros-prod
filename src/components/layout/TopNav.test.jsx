@@ -23,13 +23,16 @@ afterEach(() => {
 });
 
 describe('TopNav More trigger', () => {
-  it('keeps the open More trigger on the shared plain IconButton active state', () => {
+  it('keeps the open More trigger on the shared plain IconButton interaction contract without a separate active visual state', () => {
     render(<TopNav />);
 
     const moreButton = screen.getByRole('button', { name: /close more/i });
     expect(moreButton).toHaveAttribute('data-more-overlay-trigger', 'true');
     expect(moreButton).toHaveAttribute('data-variant', 'plain');
-    expect(moreButton).toHaveAttribute('data-active', 'true');
+    expect(moreButton).toHaveAttribute('data-surface', 'hover');
+    expect(moreButton).toHaveAttribute('aria-expanded', 'true');
+    expect(moreButton).not.toHaveAttribute('aria-pressed');
+    expect(moreButton).toHaveAttribute('data-active', 'false');
   });
 
   it('keeps the closed More trigger on the same shared IconButton contract', () => {
@@ -40,6 +43,9 @@ describe('TopNav More trigger', () => {
     const moreButton = screen.getByRole('button', { name: /open more/i });
     expect(moreButton).toHaveAttribute('data-more-overlay-trigger', 'true');
     expect(moreButton).toHaveAttribute('data-variant', 'plain');
+    expect(moreButton).toHaveAttribute('data-surface', 'hover');
+    expect(moreButton).toHaveAttribute('aria-expanded', 'false');
+    expect(moreButton).not.toHaveAttribute('aria-pressed');
     expect(moreButton).toHaveAttribute('data-active', 'false');
   });
 });

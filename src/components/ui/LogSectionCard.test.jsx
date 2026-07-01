@@ -1,10 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import LogSectionCard from './LogSectionCard';
 
 function TestIcon() {
   return <svg aria-hidden="true" />;
+}
+
+function BreakfastIcon(props) {
+  return <svg data-testid="breakfast-menu-icon" aria-hidden="true" {...props} />;
 }
 
 const categoryOptions = [
@@ -13,6 +17,10 @@ const categoryOptions = [
   { key: 'dinner', label: 'Dinner' },
   { key: 'snack', label: 'Snack' },
 ];
+
+afterEach(() => {
+  cleanup();
+});
 
 describe('LogSectionCard', () => {
   it('toggles the selected category off by clicking the selected menu row', () => {
@@ -60,4 +68,26 @@ describe('LogSectionCard', () => {
 
     expect(onFilterSelect).toHaveBeenCalledWith('lunch');
   });
+
+  it('shows category icons in the filter menu when a category option provides one', () => {
+    render(
+      <LogSectionCard
+        icon={TestIcon}
+        title="Recent"
+        statusText="10 items"
+        filterTitle="Filter recent category"
+        filterOptions={[
+          { key: 'breakfast', label: 'Breakfast', icon: BreakfastIcon },
+          { key: 'lunch', label: 'Lunch' },
+        ]}
+        onFilterSelect={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Filter recent category' }));
+
+    expect(screen.getByTestId('breakfast-menu-icon')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Breakfast' })).toBeInTheDocument();
+  });
+
 });

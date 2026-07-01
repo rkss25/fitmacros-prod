@@ -1,0 +1,88 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+
+import ActionMenu from './ActionMenu';
+
+function MenuIcon(props) {
+  return <svg aria-hidden="true" {...props} />;
+}
+
+const originalRequestAnimationFrame = window.requestAnimationFrame;
+const originalCancelAnimationFrame = window.cancelAnimationFrame;
+const originalGetBoundingClientRect = Element.prototype.getBoundingClientRect;
+
+beforeEach(() => {
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true, writable: true });
+  Object.defineProperty(window, 'innerHeight', { value: 760, configurable: true, writable: true });
+
+  window.requestAnimationFrame = vi.fn((callback) => {
+    callback();
+    return 1;
+  });
+  window.cancelAnimationFrame = vi.fn();
+
+  Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+    if (this.getAttribute?.('role') === 'menu') {
+      return {
+        top: 0,
+        right: 196,
+        bottom: 190,
+        left: 0,
+        width: 196,
+        height: 190,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      };
+    }
+
+    if (this.tagName === 'SPAN') {
+      return {
+        top: 650,
+        right: 360,
+        bottom: 688,
+        left: 322,
+        width: 38,
+        height: 38,
+        x: 322,
+        y: 650,
+        toJSON: () => {},
+      };
+    }
+
+    return originalGetBoundingClientRect.call(this);
+  };
+});
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = '';
+  window.requestAnimationFrame = originalRequestAnimationFrame;
+  window.cancelAnimationFrame = originalCancelAnimationFrame;
+  Element.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+});
+
+describe('ActionMenu', () => {
+  it('opens upward with shared trigger clearance so the panel does not overlap the trigger icon', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Template actions"
+        items={[
+          { key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'edit', label: 'Edit', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'favorite', label: 'Favorite', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'auto-log', label: 'Auto-log', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'delete', label: 'Delete', icon: MenuIcon, onSelect: vi.fn() },
+        ]}
+      />
+    );
+
+    const panel = screen.getByRole('menu', { name: 'Template actions' });
+
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('446px');
+    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('bottom right');
+  });
+});

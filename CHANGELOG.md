@@ -256,8 +256,19 @@ For current implementation ownership, use `docs/README.md` first.
 ## 2026-06-30 — More menu neutral backdrop and shared menu transitions
 
 - kept the authenticated More menu as its own overlay while removing all visual background treatment behind it: no blur and no darkening
-- kept the More trigger icon active while the More menu is open and preserved panel positioning beneath the top More icon with bottom-nav clearance for long lists
+- kept the More trigger as a shared plain circular `IconButton` while preserving panel positioning beneath the top More icon with bottom-nav clearance for long lists
 - added reduced-motion-safe entrance transitions to the More menu panel and shared ActionMenu panel without adding bounce to menu rows or final async success states
 - changed error toasts to use the centralized Lucide CircleAlert icon with a larger, thicker white glyph inside the red accent chip
 - tightened shared button guardrails so plain button hover/press highlights use the shared `--button-background` semantic and menu/toast behavior does not drift back
 - preserved auth, Firebase, native files, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, routing behavior, and the approved button tap-bounce timing
+
+
+## 2026-06-30 — Menu trigger active-state correction and smooth panel bounce
+
+- removed separate open-state visuals from menu trigger `IconButton`s so More, Quick Add, filter, and template action triggers stay on normal shared hover/focus/click semantics instead of turning green or gaining a custom active backer
+- removed the plain `IconButton` CSS active visual rule; selected/favorite semantics can still use their own explicit styling, but plain IconButton feedback is owned by hover, focus, and pressed states
+- updated More overlay and shared ActionMenu panel entrance motion to grow from the trigger into a subtle smooth bounce settle while keeping reduced-motion protection and no row/item bounce
+- increased shared ActionMenu trigger clearance so upward-opening template menus do not overlap the row three-dot trigger
+- nudged More menu Theme and Accent controls left so the settings-row hover/focus background covers the right-side hidden-count indicator such as `+3`
+- confirmed Quick Log category menus already use the same centralized meal-category icons as the Today meal sections
+- preserved Firebase, native/auth, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and the neutral More backdrop

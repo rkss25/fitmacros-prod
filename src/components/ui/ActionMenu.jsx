@@ -7,7 +7,7 @@ import TapFeedbackButton from './TapFeedbackButton';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import styles from './ActionMenu.module.css';
 
-const MENU_GAP = 6;
+const MENU_GAP = 14;
 const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
 const ACTION_MENU_PANEL_WIDTH = 196;
@@ -223,7 +223,6 @@ export default function ActionMenu({
             icon={TriggerIcon}
             onClick={() => onOpenChange?.(!open)}
             disabled={disabled}
-            active={open}
             title={triggerTitle}
             aria-haspopup="menu"
             aria-expanded={open}

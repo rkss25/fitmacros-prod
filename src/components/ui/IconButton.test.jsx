@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { appIcons } from './appIcons';
@@ -184,6 +185,15 @@ describe('IconButton', () => {
 
     expect(button).toHaveAttribute('data-interactive', 'false');
     expect(button).toHaveAttribute('data-highlighted', 'false');
+  });
+
+
+  it('keeps plain IconButton open/selected styling out of a separate active visual state', () => {
+    const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
+
+    expect(source).not.toContain(".button[data-variant='plain'][data-active='true']");
+    expect(source).toContain(".button[data-variant='plain'][data-interactive='true'][data-surface='hover']");
+    expect(source).toContain(".button[data-variant='plain'][data-pressed='true']:not([data-no-press='true'])");
   });
 
 });

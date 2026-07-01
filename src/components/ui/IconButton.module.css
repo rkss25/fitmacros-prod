@@ -3,7 +3,6 @@
   --icon-button-radius: 999px;
   --icon-button-color-resolved: var(--icon-button-color, var(--text-secondary, var(--text)));
   --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--icon-button-color-resolved));
-  --icon-button-active-color-resolved: var(--icon-button-active-color, var(--color-brand-accent));
   --icon-button-plain-background: transparent;
   --icon-button-plain-hover-background: var(--icon-button-hover-background, var(--button-background));
   --icon-button-plain-pressed-background: var(--icon-button-pressed-background, var(--button-background));
@@ -91,10 +90,6 @@
   background: transparent;
 }
 
-.button[data-variant='plain'][data-active='true'] {
-  background: var(--icon-button-plain-hover-background);
-  color: var(--icon-button-active-color-resolved);
-}
 
 .button[data-variant='secondary'][data-surface='none'],
 .button[data-variant='bordered'][data-surface='none'] {

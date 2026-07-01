@@ -233,7 +233,6 @@ function AdjustmentEntryRow({
               <IconButton
                 icon={appIcons.actions.menu}
                 onClick={toggle}
-                active={open}
                 title={title}
                 size={18}
                 strokeWidth={2.15}

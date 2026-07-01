@@ -24,9 +24,9 @@ export default function TopNav() {
           onClick={toggleMoreOverlay}
           title={moreOverlayOpen ? 'Close more' : 'Open more'}
           aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
-          aria-pressed={moreOverlayOpen}
+          aria-haspopup="dialog"
+          aria-expanded={moreOverlayOpen}
           data-more-overlay-trigger="true"
-          active={moreOverlayOpen}
           size={22}
           strokeWidth={2.25}
           allowCustomSize

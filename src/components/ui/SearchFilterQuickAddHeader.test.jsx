@@ -1,12 +1,16 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import SearchFilterQuickAddHeader from './SearchFilterQuickAddHeader';
 
 function TestIcon() {
   return <svg aria-hidden="true" />;
 }
+
+afterEach(() => {
+  cleanup();
+});
 
 describe('SearchFilterQuickAddHeader', () => {
   it('renders the shared Add button beside the search field', () => {

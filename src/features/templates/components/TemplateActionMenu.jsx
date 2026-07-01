@@ -35,12 +35,10 @@ export default function TemplateActionMenu({
             icon={appIcons.templates.menu}
             onClick={toggle}
             disabled={disabled}
-            active={open}
             title={title}
             size={16}
             strokeWidth={2.15}
             variant="bordered"
-            highlight={open ? 'active' : 'none'}
             noPressEffect
           />
         ) : (

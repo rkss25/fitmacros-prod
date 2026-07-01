@@ -188,9 +188,24 @@ function validateCssContract() {
     failures.push('src/features/more/MoreOverlay.module.css must keep the simple reduced-motion-safe More menu entrance transition.');
   }
 
-  const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
-  if (!/active=\{moreOverlayOpen\}/.test(topNavSource)) {
-    failures.push('src/components/layout/TopNav.jsx must keep the More IconButton active while the More menu is open.');
+  if (/\.button\[data-variant='plain'\]\[data-active='true'\]/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must not define a separate plain IconButton active visual state; hover, focus, and pressed own active feedback.');
+  }
+
+  const menuTriggerActiveGuards = [
+    ['src/components/layout/TopNav.jsx', /active=\{moreOverlayOpen\}|aria-pressed=\{moreOverlayOpen\}/],
+    ['src/components/ui/ActionMenu.jsx', /active=\{open\}/],
+    ['src/components/ui/LogSectionCard.jsx', /active=\{menuOpen\}/],
+    ['src/components/ui/SearchFilterQuickAddHeader.jsx', /active=\{menuOpen\}/],
+    ['src/features/templates/components/TemplateActionMenu.jsx', /active=\{open\}|highlight=\{open \? 'active' : 'none'\}/],
+    ['src/features/history/components/HistoryResultsDayCard.jsx', /active=\{open\}/],
+  ];
+
+  for (const [relativePath, pattern] of menuTriggerActiveGuards) {
+    const source = readFileSync(join(ROOT, relativePath), 'utf8');
+    if (pattern.test(source)) {
+      failures.push(`${relativePath} menu trigger must not use a separate open active/pressed visual state; keep trigger feedback on shared IconButton hover/focus/click semantics.`);
+    }
   }
 
   const searchHeaderSource = readFileSync(join(ROOT, 'src/components/ui/SearchFilterQuickAddHeader.jsx'), 'utf8');
