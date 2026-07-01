@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-01 — Shared chart tooltip motion visibility correction
+
+- corrected the shared chart value pop-up path so Recharts no longer hides the tooltip wrapper before the fitmacros shared panel enter/exit motion can run
+- kept tooltip motion owned by `ChartFrame`/`ChartTooltip` and the existing shared `menuPanelMotion` primitive instead of adding screen-specific chart tooltip implementations
+- stabilized the last-active tooltip payload so closing can reuse the last value without triggering render churn during tooltip presence
+- added focused coverage proving chart tooltips keep the Recharts wrapper visible while the shared motion layer owns the visible pop-up content
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
 ## 2026-07-01 — Initial screen skeleton refinement and drag-close motion correction
 
 - refined the shared initial screen skeleton system so priority authenticated screens have page-shaped placeholders for Today, History, Quick Log, Insights, Meals, Simulator, Go Premium, Admin, Contact, and Feedback, while non-priority screens use the shared generic skeleton

@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
+import { cloneElement, isValidElement, useEffect, useState } from 'react';
 
 import {
   Area,
@@ -81,6 +81,7 @@ export default function ChartFrame({
             <Tooltip
               content={<ChartTooltipMotionContent tooltip={tooltip} />}
               cursor={{ stroke: CHART_CURSOR_STROKE, strokeWidth: 1 }}
+              wrapperStyle={{ visibility: 'visible' }}
             />
           ) : null}
           {children}
@@ -192,19 +193,25 @@ export function ChartLinearGradients({ items = [], animationKey = 0 }) {
 
 function ChartTooltipMotionContent({ tooltip, active, payload, label, ...rest }) {
   const hasActiveTooltip = Boolean(active && Array.isArray(payload) && payload.length > 0);
-  const activeTooltipProps = useMemo(() => ({
-    active: true,
-    payload,
-    label,
-    ...rest,
-  }), [label, payload, rest]);
+  const activeTooltipProps = hasActiveTooltip
+    ? {
+        active: true,
+        payload,
+        label,
+        ...rest,
+      }
+    : null;
   const [lastActiveProps, setLastActiveProps] = useState(null);
 
   useEffect(() => {
     if (hasActiveTooltip) {
-      setLastActiveProps(activeTooltipProps);
+      setLastActiveProps({
+        active: true,
+        payload,
+        label,
+      });
     }
-  }, [activeTooltipProps, hasActiveTooltip]);
+  }, [hasActiveTooltip, label, payload]);
 
   const { isPresent, isExiting } = useMenuPresence(hasActiveTooltip);
 
@@ -212,7 +219,7 @@ function ChartTooltipMotionContent({ tooltip, active, payload, label, ...rest })
     return null;
   }
 
-  const tooltipProps = hasActiveTooltip ? activeTooltipProps : lastActiveProps;
+  const tooltipProps = activeTooltipProps || lastActiveProps;
 
   if (!tooltipProps) {
     return null;

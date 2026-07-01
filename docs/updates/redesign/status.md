@@ -1,6 +1,6 @@
 # fitmacros redesign status
 
-Updated: 2026-06-30
+Updated: 2026-07-01
 
 ## Current status
 
@@ -108,3 +108,8 @@ Shared panel motion remains centralized through `src/components/ui/menuPanelMoti
 ### 2026-07-01 — Composer recovery and subtle skeleton safety follow-up
 
 BottomComposer remains the single owner of composer sizing and close presence. Composer panels opt into the shared plain panel motion variant: smooth open and smooth close, but no bounce. Scanner composers must not return `null` immediately on close because that bypasses the shared composer close transition. Initial screen skeletons use shared subtle breathing primitives from `src/components/ui/Skeleton.jsx`; page-shaped skeletons can be composed per priority screen, but they must avoid hard borderlines/dividers and should stay attached to initial screen loading boundaries rather than replacing every in-page loading state. Drag-to-close for BottomComposer and More overlay should let the exit animation begin from the current dragged position, not snap back first. Chart value popups should use the existing ChartFrame/ChartTooltip path with shared panel motion rather than a separate tooltip implementation.
+
+
+### 2026-07-01 — Shared chart tooltip motion visibility correction
+
+Shared chart value popups remain owned by `src/components/ui/charts/ChartFrame.jsx` and the `ChartTooltip` primitives. Recharts tooltip wrapper visibility must not hide the popup before shared `menuPanelMotion` enter/exit can run; the shared chart path should keep wrapper visibility available while the inner fitmacros tooltip content owns the visible opening/closing motion. Do not add per-screen tooltip motion or duplicate chart tooltip systems for Today, Insights, Admin, or Simulator charts.
