@@ -12,6 +12,7 @@ const mockRecordPwaInstallSurfaceShown = vi.fn();
 
 let mockFeatureAllowed = false;
 let mockIsAdmin = false;
+let mockMoreOverlayOpen = true;
 
 function MockIcon(props) {
   return <svg aria-hidden="true" {...props} />;
@@ -121,7 +122,7 @@ vi.mock('../../stores/profileStore.selectors', () => ({
 vi.mock('../../stores/uiStore.selectors', () => ({
   useAccent: () => 'green',
   useCloseMoreOverlayAction: () => mockCloseMoreOverlay,
-  useMoreOverlayOpen: () => true,
+  useMoreOverlayOpen: () => mockMoreOverlayOpen,
   useOpenMoreContextScreenAction: () => mockOpenMoreContextScreen,
   useSetAccentAction: () => mockSetAccent,
   useSetActiveTabAction: () => mockSetActiveTab,
@@ -135,6 +136,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockFeatureAllowed = false;
   mockIsAdmin = false;
+  mockMoreOverlayOpen = true;
 
   window.requestAnimationFrame = vi.fn((callback) => {
     callback();
@@ -246,6 +248,38 @@ describe('MoreOverlay layout behavior', () => {
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).toContain('fm-menu-panel-entering');
   });
+
+  it('starts drag-close exit motion from the released menu position', () => {
+    const trigger = document.createElement('button');
+    trigger.setAttribute('data-more-overlay-trigger', 'true');
+    trigger.getBoundingClientRect = vi.fn(() => ({
+      top: 12,
+      right: 52,
+      bottom: 50,
+      left: 14,
+      width: 38,
+      height: 38,
+      x: 14,
+      y: 12,
+      toJSON: () => {},
+    }));
+    document.body.appendChild(trigger);
+
+    const { rerender } = render(<MoreOverlay />);
+
+    const handle = screen.getByLabelText('Drag left to close more menu');
+    fireEvent.pointerDown(handle, { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 80 });
+    fireEvent.pointerMove(handle, { pointerId: 1, pointerType: 'touch', clientX: 70, clientY: 80 });
+    fireEvent.pointerUp(handle, { pointerId: 1, pointerType: 'touch', clientX: 70, clientY: 80 });
+
+    mockMoreOverlayOpen = false;
+    rerender(<MoreOverlay />);
+
+    const panel = screen.getByTestId('more-panel');
+    expect(panel.className).toContain('fm-menu-panel-exiting');
+    expect(panel.style.getPropertyValue('--fm-menu-panel-transform-prefix')).toBe('translateX(-130px)');
+  });
+
 });
 
 describe('MoreOverlay authenticated access sections', () => {

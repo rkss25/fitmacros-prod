@@ -4,18 +4,24 @@
   min-width: 0;
 }
 
-.heroCard {
-  min-height: 168px;
+.genericHero,
+.todayHero,
+.historyHero,
+.premiumHero,
+.simulatorHero,
+.formIntroCard {
+  min-height: 164px;
   align-content: center;
 }
 
 .todayHero {
-  min-height: 236px;
+  min-height: 250px;
 }
 
-.heroTop,
-.headerLine,
-.profileHeader {
+.todayHeroTop,
+.cardHeadingRow,
+.searchRow,
+.compactHeader {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -23,12 +29,37 @@
   min-width: 0;
 }
 
-.profileHeader {
-  grid-template-columns: auto minmax(0, 1fr);
+.todayHeroCopy,
+.contentRows,
+.formGrid {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 
-.toolbarCard {
-  gap: var(--space-3);
+.macroGrid,
+.heroMetricGrid,
+.adminControlsGrid,
+.twoColumnGrid,
+.chartGrid,
+.templateGrid,
+.planGrid,
+.simulatorGrid,
+.mealGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mealGrid,
+.templateGrid,
+.planGrid,
+.simulatorGrid,
+.chartGrid,
+.twoColumnGrid,
+.adminControlsGrid {
+  gap: var(--section-gap);
 }
 
 .pillRow {
@@ -38,35 +69,99 @@
   min-width: 0;
 }
 
-.twoColumnGrid,
-.chartGrid {
+.stickyToolbar,
+.searchToolbar,
+.mealsToolbar {
+  gap: var(--space-3);
+}
+
+.guidanceCard,
+.contentCard,
+.foodListCard,
+.mealCard,
+.templateCard,
+.planCard,
+.adminControlCard,
+.formCard,
+.resultsCard {
+  align-content: start;
+}
+
+.quickLogSections {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--section-gap);
   min-width: 0;
 }
 
+.dayLogGroup {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.templateMetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.miniMetricCard {
+  min-height: 74px;
+  align-content: center;
+}
+
 .chartCard {
-  min-height: 226px;
+  min-height: 232px;
+  align-content: start;
 }
 
 .chartBody {
-  min-height: 118px;
+  min-height: 120px;
+  display: flex;
+  align-items: end;
+  min-width: 0;
 }
 
 .chartBodyTall {
-  min-height: 176px;
+  min-height: 190px;
+}
+
+.chartBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(12px, 1fr));
+  align-items: end;
+  gap: 8px;
+  width: 100%;
+  min-height: inherit;
+}
+
+.formCard {
+  max-width: 680px;
 }
 
 @media (max-width: 720px) {
+  .macroGrid,
+  .heroMetricGrid,
+  .adminControlsGrid,
   .twoColumnGrid,
-  .chartGrid {
+  .chartGrid,
+  .templateGrid,
+  .planGrid,
+  .simulatorGrid,
+  .mealGrid {
     grid-template-columns: 1fr;
   }
 
-  .heroTop {
+  .todayHeroTop {
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
+  }
+
+  .searchRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .templateMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

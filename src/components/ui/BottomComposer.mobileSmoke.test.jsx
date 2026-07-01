@@ -1,4 +1,5 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import React from 'react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BottomComposer from './BottomComposer';
@@ -109,6 +110,30 @@ describe('BottomComposer mobile smoke automation', () => {
     const motionSheet = document.querySelector('.fm-menu-panel-motion');
     expect(motionSheet).toBeInTheDocument();
     expect(motionSheet.className).toContain('fm-menu-panel-plain');
+  });
+
+
+  it('starts drag-close exit motion from the released sheet position', () => {
+    function Harness() {
+      const [open, setOpen] = React.useState(true);
+      return (
+        <BottomComposer open={open} title="Quick Log" onClose={() => setOpen(false)}>
+          <p>Composer content</p>
+        </BottomComposer>
+      );
+    }
+
+    render(<Harness />);
+
+    const handle = screen.getByLabelText('Drag to resize or drag down to close');
+    fireEvent.pointerDown(handle, { pointerId: 1, pointerType: 'touch', clientY: 0 });
+    fireEvent.pointerMove(handle, { pointerId: 1, pointerType: 'touch', clientY: 160 });
+    fireEvent.pointerUp(handle, { pointerId: 1, pointerType: 'touch', clientY: 160 });
+
+    const motionSheet = document.querySelector('.fm-menu-panel-motion');
+    expect(motionSheet).toBeInTheDocument();
+    expect(motionSheet.className).toContain('fm-menu-panel-exiting');
+    expect(motionSheet.style.getPropertyValue('--fm-menu-panel-transform-prefix')).toBe('translateX(-50%) translateY(160px)');
   });
 
 

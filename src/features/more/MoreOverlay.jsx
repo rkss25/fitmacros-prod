@@ -182,6 +182,7 @@ export default function MoreOverlay() {
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
+  const [exitDragOffset, setExitDragOffset] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [layoutVars, setLayoutVars] = useState(null);
   const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
@@ -290,6 +291,13 @@ export default function MoreOverlay() {
     installSurfaceRecordedRef.current = true;
     recordPwaInstallSurfaceShown('more_menu_install_row');
   }, [installEntryVisible, open, recordPwaInstallSurfaceShown]);
+
+
+  useEffect(() => {
+    if (open) {
+      setExitDragOffset(0);
+    }
+  }, [open]);
 
   const updateScrollHint = useCallback(() => {
     const node = scrollBodyRef.current;
@@ -446,6 +454,13 @@ export default function MoreOverlay() {
   const panelMotionClassName = panelLayoutReady || isExiting
     ? getMenuPanelMotionClassName({ isExiting })
     : '';
+  const panelMotionStyle = {
+    '--fm-menu-panel-enter-y': '-5px',
+    '--fm-menu-panel-exit-y': '-5px',
+    ...(isExiting && exitDragOffset > 0
+      ? { '--fm-menu-panel-transform-prefix': `translateX(-${exitDragOffset}px)` }
+      : {}),
+  };
 
   function navigateToTab(tabKey) {
     closeMoreOverlay();
@@ -532,12 +547,14 @@ export default function MoreOverlay() {
     const threshold = Math.min(Math.max(state.panelWidth * 0.34, 96), 150);
 
     if (finalOffset >= threshold || velocity > 0.75) {
+      setExitDragOffset(Math.round(finalOffset));
       closeMoreOverlay();
       dragOffsetRef.current = 0;
       setDragOffset(0);
       return;
     }
 
+    setExitDragOffset(0);
     dragOffsetRef.current = 0;
     setDragOffset(0);
   }
@@ -647,8 +664,8 @@ export default function MoreOverlay() {
         dragOffset > 0 ? styles.panelDragging : '',
       ].filter(Boolean).join(' ')}
       panelStyle={dragOffset > 0
-        ? { transform: `translateX(-${dragOffset}px)`, '--fm-menu-panel-enter-y': '-5px', '--fm-menu-panel-exit-y': '-5px' }
-        : { '--fm-menu-panel-enter-y': '-5px', '--fm-menu-panel-exit-y': '-5px' }}
+        ? { ...panelMotionStyle, transform: `translateX(-${dragOffset}px)` }
+        : panelMotionStyle}
       panelRef={panelRef}
       panelAs="aside"
       panelRole="dialog"

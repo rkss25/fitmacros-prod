@@ -1,11 +1,20 @@
 # fitmacros changelog
 
+## 2026-07-01 — Initial screen skeleton refinement and drag-close motion correction
+
+- refined the shared initial screen skeleton system so priority authenticated screens have page-shaped placeholders for Today, History, Quick Log, Insights, Meals, Simulator, Go Premium, Admin, Contact, and Feedback, while non-priority screens use the shared generic skeleton
+- limited skeleton usage back to initial screen loading boundaries by removing the in-page `SectionLoadingState` skeleton replacement; section loading can continue using existing screen behavior without turning every fetch into a skeleton state
+- kept skeleton visuals subtle and breathing through the shared `Skeleton` primitives, without adding hard borderlines, dividers, or screen-specific one-off loading components
+- corrected shared BottomComposer drag-to-close behavior so the close transition starts from the released sheet position instead of snapping back to the original position first; composer motion remains plain open/close without bounce
+- corrected More menu drag-to-close behavior so the shared menu close transition starts from the current dragged position instead of snapping back before closing
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
 ## 2026-07-01 — Composer recovery, subtle skeleton safety, and chart tooltip motion
 
 - restored the clean shared-composer contract from the last approved mobile More state and changed BottomComposer to use shared plain panel motion: smooth open/close remains, but composer bounce is removed
 - kept BottomComposer sizing owned by the shared composer layer; no screen-specific composer height or meal-composer sizing override was introduced
 - removed scanner-composer early returns that bypassed the shared close lifecycle, allowing scanner composers to close through BottomComposer presence instead of disappearing immediately
-- added subtle shared skeleton primitives and page-shaped authenticated screen skeleton fallbacks for slow lazy-screen loads, plus shared SectionLoadingState skeletons for existing section loading boundaries; the skeletons use soft breathing fills without hard divider/border lines
+- added subtle shared skeleton primitives and page-shaped authenticated screen skeleton fallbacks for slow lazy-screen loads; later follow-up work limits skeleton usage to initial screen boundaries instead of using SectionLoadingState as a general in-page loading replacement
 - wired existing chart value popups through the existing ChartFrame/ChartTooltip path so they use shared panel motion and can close through a short presence window without adding a separate chart tooltip system
 - preserved the approved More/ActionMenu/mobile readiness motion and did not change Button/IconButton active-state semantics
 - no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed

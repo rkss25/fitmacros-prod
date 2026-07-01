@@ -55,6 +55,7 @@ export default function BottomComposer({
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [exitDragOffsetY, setExitDragOffsetY] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(null);
   const [stableViewportHeight, setStableViewportHeight] = useState(() => getLayoutViewportHeight());
   const [sessionMinSheetHeight, setSessionMinSheetHeight] = useState(null);
@@ -80,6 +81,7 @@ export default function BottomComposer({
       dragMovedRef.current = false;
       setDragging(false);
       setDragOffsetY(0);
+      setExitDragOffsetY(0);
       setSheetHeight(null);
       setSessionMinSheetHeight(null);
       sessionMinSheetHeightRef.current = null;
@@ -283,18 +285,25 @@ export default function BottomComposer({
       (dragState.velocity >= DRAG_CLOSE_VELOCITY_PX_PER_MS && finalDownDistance > 48);
 
     const didMove = dragMovedRef.current;
+    const closingOffsetY = Math.max(0, Math.round(dragState.currentOffsetY || finalDownDistance || 0));
     dragStateRef.current = null;
     dragMovedRef.current = false;
-    setDragging(false);
-    setDragOffsetY(0);
 
     if (didMove) {
       armMobileInteractionGuard({ durationMs: 560, blurActiveElement: false });
     }
 
     if (shouldClose) {
+      setExitDragOffsetY(closingOffsetY);
+      setDragging(false);
+      setDragOffsetY(0);
       requestClose();
+      return;
     }
+
+    setExitDragOffsetY(0);
+    setDragging(false);
+    setDragOffsetY(0);
   }
 
   function handleDragCancel(event) {
@@ -495,6 +504,12 @@ export default function BottomComposer({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (open) {
+      setExitDragOffsetY(0);
+    }
+  }, [open]);
+
   useOverlayScrollLock(composerPresent);
 
   if (!composerPresent) return null;
@@ -504,6 +519,9 @@ export default function BottomComposer({
     : surface === 'card'
       ? styles.sheetCard
       : '';
+  const exitTransformPrefix = isExiting && exitDragOffsetY > 0
+    ? `translateX(-50%) translateY(${exitDragOffsetY}px)`
+    : 'translateX(-50%)';
   const sheetGeometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
   const resolvedSheetHeight = Math.max(
     sheetHeight || sheetGeometry.defaultHeight,
@@ -548,7 +566,7 @@ export default function BottomComposer({
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
             '--bottom-composer-sheet-drag-y': `${dragOffsetY}px`,
-            '--fm-menu-panel-transform-prefix': 'translateX(-50%)',
+            '--fm-menu-panel-transform-prefix': exitTransformPrefix,
             '--fm-menu-panel-enter-y': isBottomSheet ? '18px' : '8px',
             '--fm-menu-panel-exit-y': isBottomSheet ? '18px' : '8px',
             '--fm-menu-panel-start-scale': isBottomSheet ? '0.94' : '0.88',

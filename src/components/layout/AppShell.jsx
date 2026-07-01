@@ -11,6 +11,7 @@ import { reportError } from '../../lib/observability/errorReporter';
 import { getConnectionProfile, shouldRunPwaHeavyPreload } from '../../lib/pwa/pwaRuntime';
 import {
   useActiveTab,
+  useMoreContextScreen,
 } from '../../stores/uiStore.selectors';
 
 function lazyWithPreload(factory) {
@@ -127,11 +128,16 @@ function scheduleBackgroundPreload(task, delay = 0) {
 
 export default function AppShell({ forcedTab = null, pathname = null }) {
   const activeTab = useActiveTab();
+  const moreContextScreen = useMoreContextScreen();
   const resolvedTab = forcedTab ?? activeTab;
 
   const ActiveScreen = useMemo(() => {
     return screenByTab[resolvedTab] || DashboardScreen;
   }, [resolvedTab]);
+
+  const skeletonScreen = resolvedTab === 'more' && moreContextScreen
+    ? moreContextScreen
+    : resolvedTab;
 
   useEffect(() => {
     const connectionProfile = getConnectionProfile();
@@ -178,7 +184,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
         </a>
         <ContentFrame routeKey={pathname || resolvedTab}>
           <TopNav />
-          <Suspense fallback={<AppScreenSkeleton screen={resolvedTab} />}>
+          <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
             <ActiveScreen key={resolvedTab} />
           </Suspense>
         </ContentFrame>
