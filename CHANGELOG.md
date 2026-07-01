@@ -1,6 +1,13 @@
 # fitmacros changelog
 
 
+## 2026-07-01 — Native Phase 2B iOS Firebase init guard
+
+- narrowed the iOS native Firebase startup guard so `AppDelegate.swift` uses its own static `didConfigureNativeFirebaseApp` flag instead of querying Firebase app state before configuration
+- avoided pre-configuration Firebase native lookup calls that can emit the `No app has been configured yet` startup warning while preserving the explicit `GoogleService-Info.plist` → `FirebaseOptions` configuration path and the standard fallback
+- updated Phase 2 validation and native auth documentation to guard the Phase 2B iOS retest correction
+- did not change native Google credential handoff, Android auth, browser/PWA auth, Facebook, email magic link, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator math, food logging, profile logic, routing, shared UI, skeletons, composers, chart popovers, toast, spinner, Button, or IconButton behavior
+
 ## 2026-07-01 — Native Phase 2 iOS retest correction
 
 - tightened the iOS native Firebase initialization guard to avoid calling `FirebaseApp.app()` before configuration, because that nil-check can itself emit the Firebase Core "default app has not yet been configured" warning during native startup logs

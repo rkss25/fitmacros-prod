@@ -33,13 +33,21 @@ The owner is `ios/App/App/AppDelegate.swift`.
 
 The app delegate now keeps Firebase native initialization explicit and idempotent:
 
-- it checks `FirebaseApp.allApps` instead of calling `FirebaseApp.app()` before configuration, so the guard itself does not produce Firebase Core's "default app has not yet been configured" warning
-- it does nothing when a native Firebase app already exists
+- it uses a local static `didConfigureNativeFirebaseApp` guard owned by the app delegate
+- it does not call Firebase native lookup APIs before configuration, because those checks can emit Firebase Core startup warnings when no native app has been configured yet
 - it first loads `GoogleService-Info.plist` from the app bundle and builds `FirebaseOptions`
 - it configures native Firebase with those explicit options when available
 - it keeps the standard `FirebaseApp.configure()` fallback
 
 This is still scoped to the native Firebase Authentication plugin path. Firebase JS Auth remains the source of truth for the React app session after native Google returns a token.
+
+## 2026-07-01 Phase 2B iOS retest correction
+
+Local iOS retesting showed Google native sign-in now reaches the Capacitor Firebase Authentication plugin and returns a Google credential payload to JavaScript. The old `resolve_initial_auth_result` / `auth/argument-error` log no longer appears.
+
+The remaining iOS log was the native Firebase Core message `No app has been configured yet`, which could still be triggered by asking Firebase whether an app exists before the app delegate performs configuration. Phase 2B changes the native Firebase initialization guard to avoid those lookup APIs entirely before configuration. The guard is now local to the app delegate and marks itself configured immediately after the explicit options path or the standard fallback path runs.
+
+This correction does not change native Google credential handoff, browser/PWA auth, Android auth, Facebook, email magic link, Firebase backend files, or app UI behavior.
 
 ## Provider release policy after this phase
 

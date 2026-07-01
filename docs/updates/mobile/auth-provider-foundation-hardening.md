@@ -132,3 +132,11 @@ Implemented checkpoint:
 - `native:phase2:validate` guards the Phase 2 native auth checkpoint.
 
 Facebook remains testing-only in native sessions. Email magic link remains testing-only in native sessions. Google native auth must be retested from the new ZIP on iOS simulator/device and Android emulator/device before moving to the next native phase.
+
+## 2026-07-01 Phase 2B iOS native Firebase init correction
+
+Local iOS retesting confirmed that native Google sign-in reaches the Capacitor Firebase Authentication plugin and returns a Google credential payload to JavaScript. The remaining native-auth startup issue was the Firebase Core `No app has been configured yet` message during iOS startup.
+
+The app delegate now uses its own static `didConfigureNativeFirebaseApp` guard instead of querying Firebase native app state before configuration. This keeps native Firebase initialization explicit while avoiding lookup calls that can emit startup warnings before configuration has run.
+
+Browser/PWA Google sign-in remains popup-first and unchanged. Android auth behavior is unchanged. Facebook and email magic link remain testing-only in native sessions.

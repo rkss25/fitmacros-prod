@@ -127,3 +127,8 @@ Deployment status for this checkpoint:
 Phase 2 adds a native-auth startup guardrail and strengthens iOS native Firebase initialization without changing release-sensitive provider policy. The native app is still not store-release-ready.
 
 Before any release track, retest Google sign-in on the newest synced native build, then keep Facebook and email magic link marked testing-only until their native setup and return flows are completed.
+
+
+## 2026-07-01 Phase 2B iOS native Firebase init correction
+
+Phase 2B narrows the iOS native Firebase startup guard so the app delegate configures Firebase without querying Firebase app state before configuration. This is a native-auth hardening correction only. It does not make the native app store-release-ready and does not change billing, ads, analytics, backend rules, or provider release policy.

@@ -81,3 +81,9 @@ A pre-release internal native test build may show all providers so failures can 
 Phase 2 hardens native startup and Google auth plumbing after local iOS logs showed browser redirect-result resolution running inside the Capacitor shell. The provider matrix is intentionally conservative until the newest ZIP is synced locally and retested on iOS and Android.
 
 Facebook remains testing-only in native sessions. Email magic link remains testing-only in native sessions because direct return-to-app is still not implemented.
+
+## 2026-07-01 Phase 2B iOS auth retest note
+
+The latest iOS retest confirmed the native Google sign-in call reaches the Capacitor Firebase Authentication plugin and returns Google credential data to JavaScript. The provider remains in retest status until the app confirms Firebase JS Auth accepts the returned credential, session restoration survives relaunch, and sign-out/login-again pass on simulator and real devices.
+
+Phase 2B is limited to iOS native Firebase initialization cleanup. It does not promote Facebook or email magic link to release-ready status.

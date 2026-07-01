@@ -111,7 +111,10 @@ assert(firebaseClient.includes('if (getIsCapacitorNativeContext())'), 'Firebase 
 assert(firebaseClient.includes('popupRedirectResolver: browserPopupRedirectResolver'), 'Firebase client must keep browser popup/redirect resolver for web/PWA only.');
 
 assert(iosAppDelegate.includes('configureNativeFirebaseAppIfNeeded()'), 'iOS AppDelegate must call the shared native Firebase configure helper.');
-assert(iosAppDelegate.includes('FirebaseApp.allApps') && !iosAppDelegate.includes('FirebaseApp.app() != nil'), 'iOS AppDelegate must avoid the FirebaseApp.app() nil-check warning while still preventing double configuration.');
+assert(iosAppDelegate.includes('private static var didConfigureNativeFirebaseApp = false'), 'iOS AppDelegate must use its own static Firebase configure guard.');
+assert(!iosAppDelegate.includes('FirebaseApp.allApps'), 'iOS AppDelegate must not call FirebaseApp.allApps before configuration because it can emit Firebase Core startup warnings.');
+assert(!iosAppDelegate.includes('FirebaseApp.app()'), 'iOS AppDelegate must not call FirebaseApp.app() before configuration because it can emit Firebase Core startup warnings.');
+assert(iosAppDelegate.includes('Self.didConfigureNativeFirebaseApp = true'), 'iOS AppDelegate must mark native Firebase configured after successful configure calls.');
 assert(iosAppDelegate.includes('Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist")'), 'iOS AppDelegate must explicitly resolve GoogleService-Info.plist from the app bundle.');
 assert(iosAppDelegate.includes('FirebaseOptions(contentsOfFile: filePath)'), 'iOS AppDelegate must create FirebaseOptions from the bundled GoogleService-Info.plist.');
 assert(iosAppDelegate.includes('FirebaseApp.configure(options: options)'), 'iOS AppDelegate must configure Firebase with explicit options when the bundled plist is available.');

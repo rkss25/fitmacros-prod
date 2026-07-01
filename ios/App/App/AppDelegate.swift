@@ -13,18 +13,24 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
+    private static var didConfigureNativeFirebaseApp = false
+
     private func configureNativeFirebaseAppIfNeeded() {
-        if let configuredApps = FirebaseApp.allApps, !configuredApps.isEmpty {
+        if Self.didConfigureNativeFirebaseApp {
             return
         }
 
+        // Do not ask Firebase whether an app exists before configuration.
+        // On iOS, those lookup APIs can emit startup warnings when no app has been configured yet.
         if let filePath = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
            let options = FirebaseOptions(contentsOfFile: filePath) {
             FirebaseApp.configure(options: options)
+            Self.didConfigureNativeFirebaseApp = true
             return
         }
 
         FirebaseApp.configure()
+        Self.didConfigureNativeFirebaseApp = true
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
