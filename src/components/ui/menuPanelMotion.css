@@ -1,21 +1,21 @@
 /* Shared panel motion for menu-like surfaces.
-   The panel reaches full size first, then performs a subtle settle bounce. */
+   The panel starts its soft settle early so growth and bounce feel like one smooth motion. */
 
 .fm-menu-panel-motion {
-  --fm-menu-panel-enter-duration: 620ms;
+  --fm-menu-panel-enter-duration: 540ms;
   --fm-menu-panel-exit-duration: 240ms;
   --fm-menu-panel-enter-y: -5px;
   --fm-menu-panel-exit-y: var(--fm-menu-panel-enter-y);
-  --fm-menu-panel-start-scale: 0.86;
+  --fm-menu-panel-start-scale: 0.88;
   --fm-menu-panel-exit-scale: 0.86;
-  --fm-menu-panel-bounce-scale: 1.018;
-  --fm-menu-panel-settle-scale: 0.997;
+  --fm-menu-panel-bounce-scale: 1.014;
+  --fm-menu-panel-settle-scale: 0.998;
   --fm-menu-panel-transform-prefix: translateZ(0);
   will-change: transform, opacity;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-entering {
-  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) cubic-bezier(0.2, 0.88, 0.2, 1) both;
+  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) cubic-bezier(0.18, 0.9, 0.22, 1) both;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-exiting {
@@ -29,19 +29,19 @@
     transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
   }
 
-  62% {
-    opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
-  }
-
-  76% {
+  38% {
     opacity: 1;
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-bounce-scale));
   }
 
-  90% {
+  58% {
     opacity: 1;
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-settle-scale));
+  }
+
+  76% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1.004);
   }
 
   100% {

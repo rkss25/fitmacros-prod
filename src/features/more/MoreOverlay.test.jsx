@@ -195,6 +195,14 @@ describe('MoreOverlay premium visibility', () => {
 });
 
 describe('MoreOverlay layout behavior', () => {
+  it('keeps the panel hidden from motion until the More trigger has measured layout', () => {
+    render(<MoreOverlay />);
+
+    const panel = screen.getByTestId('more-panel');
+    expect(panel.className).toContain('panelMeasuring');
+    expect(panel.className).not.toContain('fm-menu-panel-entering');
+  });
+
   it('positions the panel from the measured More trigger and keeps it above the bottom nav', () => {
     const trigger = document.createElement('button');
     trigger.setAttribute('data-more-overlay-trigger', 'true');
@@ -229,10 +237,14 @@ describe('MoreOverlay layout behavior', () => {
     render(<MoreOverlay />);
 
     const overlay = screen.getByTestId('more-overlay');
+    const panel = screen.getByTestId('more-panel');
+
     expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('62px');
     expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
     expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('646px');
     expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
+    expect(panel.className).not.toContain('panelMeasuring');
+    expect(panel.className).toContain('fm-menu-panel-entering');
   });
 });
 

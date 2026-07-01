@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const MENU_PANEL_ENTER_MS = 620;
+export const MENU_PANEL_ENTER_MS = 540;
 export const MENU_PANEL_EXIT_MS = 240;
 
 export default function useMenuPresence(open, exitMs = MENU_PANEL_EXIT_MS) {

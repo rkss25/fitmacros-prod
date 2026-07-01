@@ -95,7 +95,7 @@ function getBottomBoundary(viewportHeight) {
   );
 }
 
-function getMoreOverlayLayoutVars(panelNode) {
+function getMoreOverlayLayoutVars() {
   if (typeof document === 'undefined' || typeof window === 'undefined') {
     return null;
   }
@@ -106,10 +106,11 @@ function getMoreOverlayLayoutVars(panelNode) {
   }
 
   const { width: viewportWidth, height: viewportHeight } = getViewportSize();
-  const measuredPanelWidth = getElementRect(panelNode)?.width;
-  const panelWidth = Number.isFinite(measuredPanelWidth) && measuredPanelWidth > 0
-    ? measuredPanelWidth
-    : estimatePanelWidth(viewportWidth, triggerRect.left);
+  // Use deterministic width estimation instead of measuring a panel that may
+  // still be sitting on fallback CSS coordinates. This prevents real mobile
+  // from animating at the fallback left/top and then snapping after layout
+  // observers report the final panel size.
+  const panelWidth = estimatePanelWidth(viewportWidth, triggerRect.left);
   const maxLeft = Math.max(
     MORE_OVERLAY_VIEWPORT_PADDING_PX,
     viewportWidth - panelWidth - MORE_OVERLAY_VIEWPORT_PADDING_PX
@@ -246,7 +247,7 @@ export default function MoreOverlay() {
     let frame = 0;
 
     function updateLayoutVars() {
-      const nextVars = getMoreOverlayLayoutVars(panelRef.current);
+      const nextVars = getMoreOverlayLayoutVars();
       setLayoutVars((currentVars) => sameLayoutVars(currentVars, nextVars) ? currentVars : nextVars);
     }
 
@@ -440,6 +441,11 @@ export default function MoreOverlay() {
   if (!overlayPresent) {
     return null;
   }
+
+  const panelLayoutReady = Boolean(layoutVars);
+  const panelMotionClassName = panelLayoutReady || isExiting
+    ? getMenuPanelMotionClassName({ isExiting })
+    : '';
 
   function navigateToTab(tabKey) {
     closeMoreOverlay();
@@ -636,7 +642,8 @@ export default function MoreOverlay() {
       backdropClassName={styles.backdrop}
       panelClassName={[
         styles.panel,
-        getMenuPanelMotionClassName({ isExiting }),
+        !panelLayoutReady && !isExiting ? styles.panelMeasuring : '',
+        panelMotionClassName,
         dragOffset > 0 ? styles.panelDragging : '',
       ].filter(Boolean).join(' ')}
       panelStyle={dragOffset > 0

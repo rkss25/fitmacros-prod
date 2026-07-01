@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+## 2026-07-01 — Shared panel motion early settle and mobile More layout readiness
+
+- updated the shared menu/panel motion primitive so More, ActionMenu, Custom Range, and BottomComposer panels start their soft settle earlier during the growth phase instead of bouncing late after the panel is already full size
+- preserved the approved shared close transition and reduced-motion handling; this remains panel/container-only motion with no menu-row or item bounce
+- changed More overlay layout to calculate deterministic trigger-based geometry before the panel is allowed to animate, preventing actual mobile from briefly opening at fallback top/left values and then snapping into its measured position
+- kept More overlay visually as a larger ActionMenu-style panel: no backdrop blur, no dimming, no IconButton active/open state changes, and no ActionMenu behavior/width changes
+- updated focused More overlay tests and button-contract validation for the early shared panel settle motion and layout-readiness guard
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
 ## 2026-07-01 — Onboarding simulator shell and composer delete stabilization
 
 - corrected the admin Onboarding Simulator shell so it renders the existing `OnboardingFlowScreen` through a portal above the authenticated app chrome instead of duplicating the onboarding flow or sitting underneath the bottom nav

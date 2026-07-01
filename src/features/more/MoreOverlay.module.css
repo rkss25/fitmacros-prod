@@ -50,6 +50,13 @@
   transform-origin: var(--more-overlay-origin-x) 0;
 }
 
+
+.panelMeasuring {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+
 .panelDragging.panelDragging {
   transition: none;
   animation: none;
