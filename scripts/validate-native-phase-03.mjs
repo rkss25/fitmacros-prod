@@ -30,13 +30,39 @@ function notIncludes(file, fragment, message = `${file} must not include ${fragm
 const packageJson = JSON.parse(read('package.json') || '{}');
 const scripts = packageJson.scripts || {};
 
+
+assert(
+  packageJson.dependencies?.['@capacitor/keyboard'],
+  'package.json must include @capacitor/keyboard for native keyboard integration.'
+);
+assert(
+  existsSync(resolve(root, 'node_modules/@capacitor/keyboard')) || read('package-lock.json').includes('node_modules/@capacitor/keyboard'),
+  'package-lock.json must lock @capacitor/keyboard for repeatable native installs.'
+);
+
 assert(
   scripts['native:phase3:validate'] === 'npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs',
   'package.json must expose native:phase3:validate after Phase 2 validation.'
 );
 
+
+const capacitorConfig = JSON.parse(read('capacitor.config.json') || '{}');
+assert(
+  capacitorConfig.plugins?.Keyboard?.resize === 'native',
+  'capacitor.config.json must configure Keyboard.resize as native.'
+);
+assert(
+  capacitorConfig.plugins?.Keyboard?.resizeOnFullScreen === true,
+  'capacitor.config.json must enable Keyboard.resizeOnFullScreen for Android fullscreen WebView resilience.'
+);
+assert(
+  capacitorConfig.plugins?.Keyboard?.autoBackdropColor === 'dom',
+  'capacitor.config.json must configure Keyboard.autoBackdropColor as dom for native iOS keyboard backdrop continuity.'
+);
+
 for (const requiredPath of [
   'src/lib/hooks/useMobileViewportHardening.js',
+  'src/lib/native/capacitorKeyboardBridge.js',
   'src/lib/ui/mobileViewport.js',
   'src/lib/ui/mobileViewport.test.js',
   'src/components/layout/TopNav.module.css',
@@ -57,6 +83,47 @@ includes(
   'getIsCapacitorNativeContext(environment) || isLikelyTouchDevice(environment)',
   'mobile viewport hardening must run in Capacitor native sessions even if emulator touch hints are incomplete.'
 );
+includes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  "import { Keyboard, KeyboardResize, KeyboardStyle } from '@capacitor/keyboard';",
+  'Phase 3C must use the official Capacitor Keyboard plugin instead of CSS-only keyboard guessing.'
+);
+includes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  'Keyboard.setResizeMode({ mode: config.resizeMode })',
+  'Native keyboard bridge must set iOS resize mode through Capacitor Keyboard.'
+);
+includes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  'Keyboard.setAccessoryBarVisible({ isVisible: config.accessoryBarVisible })',
+  'Native keyboard bridge must control the iOS accessory bar through Capacitor Keyboard.'
+);
+includes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  'Keyboard.addListener',
+  'Native keyboard bridge must listen to Capacitor keyboard show/hide events.'
+);
+includes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  'Keyboard.show()',
+  'Native keyboard bridge may request Android soft keyboard display through Capacitor Keyboard when a text input receives focus.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  'addNativeKeyboardListeners',
+  'mobile viewport hardening must consume Capacitor Keyboard native show/hide events.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  'configureNativeKeyboard();',
+  'mobile viewport hardening must configure the native keyboard through Capacitor Keyboard.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  "const ROOT_NATIVE_KEYBOARD_OPEN_ATTRIBUTE = 'data-native-keyboard-open';",
+  'mobile viewport hardening must publish native keyboard-open state from Capacitor Keyboard events.'
+);
+
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
   "const ROOT_CAPACITOR_NATIVE_ATTRIBUTE = 'data-capacitor-native';",
@@ -105,6 +172,11 @@ includes(
 );
 includes(
   'src/components/layout/TopNav.module.css',
+  ":global(html[data-native-keyboard-open='true']) .header",
+  'TopNav must hide from Capacitor Keyboard native show/hide events.'
+);
+includes(
+  'src/components/layout/TopNav.module.css',
   ":global(html[data-native-input-focused='true']) .header",
   'TopNav must hide during native focused-input sessions where the simulator/hardware keyboard does not resize the visual viewport.'
 );
@@ -117,6 +189,11 @@ includes(
   'src/components/layout/BottomNav.module.css',
   ":global(html[data-virtual-keyboard-open='true']) .shell",
   'BottomNav must hide from the shared native/mobile shell when the virtual keyboard is open.'
+);
+includes(
+  'src/components/layout/BottomNav.module.css',
+  ":global(html[data-native-keyboard-open='true']) .shell",
+  'BottomNav must hide from Capacitor Keyboard native show/hide events.'
 );
 includes(
   'src/components/layout/BottomNav.module.css',
@@ -156,6 +233,11 @@ includes(
 );
 includes(
   'src/components/layout/PwaSafeArea.layout.test.js',
+  "data-native-keyboard-open",
+  'PWA/native safe-area layout test must guard the native keyboard-open root state.'
+);
+includes(
+  'src/components/layout/PwaSafeArea.layout.test.js',
   "data-native-input-focused",
   'PWA/native safe-area layout test must guard the native focused-input root fallback.'
 );
@@ -176,6 +258,8 @@ for (const phrase of [
   'No auth, billing, ads, analytics, Firebase rules, simulator math, food logging, or profile data logic changed',
   'Blueberries image issue remains deferred',
   'native focused-input fallback for simulator/hardware-keyboard sessions',
+  'Capacitor Keyboard plugin is now the primary native keyboard integration',
+  'Keyboard accessory bar is hidden on iPhone through the Capacitor Keyboard API',
   'native:phase3:validate',
 ]) {
   assert(phaseThreeDoc.includes(phrase), `Phase 3 doc must record: ${phrase}`);

@@ -49,6 +49,7 @@
     "@capacitor/android": "^8.4.1",
     "@capacitor/core": "^8.4.1",
     "@capacitor/ios": "^8.4.1",
+    "@capacitor/keyboard": "^8.0.5",
     "@zxing/browser": "^0.1.5",
     "firebase": "12.13.0",
     "lucide-react": "^0.577.0",

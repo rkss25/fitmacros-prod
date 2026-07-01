@@ -256,3 +256,10 @@ Phase 3 native UI shell hardening is implemented as a shared-shell pass. Capacit
 The authenticated top and bottom navs now hide from shared CSS while the virtual keyboard is open and while a mobile BottomComposer bottom sheet is present. This keeps keyboard/composer behavior in the shared layout layer instead of adding screen-specific native hacks.
 
 Native release remains blocked until full provider/device QA, app store assets, billing policy, and store metadata are completed.
+
+
+## 2026-07-01 Phase 3C Capacitor Keyboard baseline
+
+The native shell now includes `@capacitor/keyboard`. Capacitor config owns the native keyboard resize/backdrop settings, while `src/lib/native/capacitorKeyboardBridge.js` owns iOS accessory-bar visibility, iOS resize mode, Android soft-keyboard show requests for focused text inputs, and native keyboard show/hide event listeners.
+
+This keeps native keyboard behavior in the Capacitor/native layer instead of relying only on browser `visualViewport` heuristics or screen-specific CSS fixes. Run `npm run cap:sync` after this dependency/config change so both iOS and Android platform projects receive the plugin update.

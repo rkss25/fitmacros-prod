@@ -139,3 +139,10 @@ Phase 2B narrows the iOS native Firebase startup guard so the app delegate confi
 Phase 3 adds shared native/mobile shell hardening only. It does not change auth, Firebase backend, billing, ads, analytics, food logging, simulator math, or profile data logic.
 
 The implemented shell work is safe to carry into internal native testing, but it does not make the app store-ready. Continue to treat billing policy, deep links, native email magic-link return, Facebook native verification, app icons/splash, store privacy details, and real-device QA as release blockers.
+
+
+## 2026-07-01 Phase 3C native keyboard checkpoint
+
+Phase 3C adds the official Capacitor Keyboard plugin as the primary native keyboard source of truth for keyboard show/hide events and iOS/Android keyboard shell behavior. The previous focused-input fallback remains as a backup for simulator and hardware-keyboard sessions.
+
+This improves native shell readiness, but it does not make the app store-ready. Real-device keyboard QA is still required on iPhone and Android hardware, especially for search fields, composer forms, login forms, and any scanner/file input flows.

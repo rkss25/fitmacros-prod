@@ -5,7 +5,15 @@
   "plugins": {
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
-      "providers": ["google.com"]
+      "providers": [
+        "google.com"
+      ]
+    },
+    "Keyboard": {
+      "resize": "native",
+      "style": "DEFAULT",
+      "resizeOnFullScreen": true,
+      "autoBackdropColor": "dom"
     }
   }
 }

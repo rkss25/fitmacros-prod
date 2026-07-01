@@ -1,6 +1,15 @@
 # fitmacros changelog
 
 
+## 2026-07-01 — Native Phase 3C Capacitor Keyboard integration
+
+- added the official `@capacitor/keyboard` plugin and configured native keyboard resize/backdrop behavior in `capacitor.config.json` instead of continuing with CSS-only keyboard guessing
+- added a shared `capacitorKeyboardBridge` that owns native keyboard event listeners, iOS resize/accessory-bar setup, and Android `Keyboard.show()` focus handling through Capacitor APIs
+- wired Capacitor keyboard show/hide events into the existing shared mobile viewport hardening hook through `data-native-keyboard-open="true"` while keeping the Phase 3B focused-input fallback as a backup for simulator/hardware-keyboard sessions
+- updated Phase 3 validation, tests, docs, and native bundled assets through `cap:sync`
+- did not change auth, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator math, food logging logic, profile logic, route behavior, skeletons, composers, More menu, chart popovers, toast, spinner, Button, or IconButton behavior
+
+
 ## 2026-07-01 — Native Phase 3 focused-input shell fallback
 
 - added a Capacitor-native focused-input root fallback so iOS Simulator, Android Emulator, and hardware-keyboard sessions still move the top/bottom app chrome away even when the software keyboard does not resize `visualViewport`

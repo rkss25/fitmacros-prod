@@ -28,6 +28,7 @@
 }
 
 :global(html[data-virtual-keyboard-open='true']) .shell,
+:global(html[data-native-keyboard-open='true']) .shell,
 :global(html[data-native-input-focused='true']) .shell,
 :global(html[data-bottom-composer-open='true']) .shell {
   transform: translateY(calc(100% + max(12px, var(--safe-area-bottom))));

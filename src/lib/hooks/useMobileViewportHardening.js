@@ -1,4 +1,10 @@
 import { useEffect } from 'react';
+import {
+  addNativeKeyboardListeners,
+  configureNativeKeyboard,
+  removeNativeKeyboardListeners,
+  requestNativeKeyboardForFocusedInput,
+} from '../native/capacitorKeyboardBridge';
 import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 import {
   calculateMobileViewportState,
@@ -12,6 +18,7 @@ const ROOT_KEYBOARD_OPEN_ATTRIBUTE = 'data-virtual-keyboard-open';
 const ROOT_CAPACITOR_NATIVE_ATTRIBUTE = 'data-capacitor-native';
 const ROOT_NATIVE_PLATFORM_ATTRIBUTE = 'data-native-platform';
 const ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE = 'data-native-input-focused';
+const ROOT_NATIVE_KEYBOARD_OPEN_ATTRIBUTE = 'data-native-keyboard-open';
 const ROOT_STANDALONE_PWA_ATTRIBUTE = 'data-standalone-pwa';
 const ROOT_IOS_STANDALONE_PWA_ATTRIBUTE = 'data-ios-standalone-pwa';
 const FALLBACK_APP_HEIGHT = '100dvh';
@@ -81,6 +88,19 @@ function setRootNativeInputFocusedAttribute(root, focused) {
 
 function resetRootNativeInputFocusedAttribute(root) {
   root.removeAttribute(ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE);
+}
+
+function setRootNativeKeyboardOpenAttribute(root, open) {
+  if (open && root.getAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE) === 'true') {
+    root.setAttribute(ROOT_NATIVE_KEYBOARD_OPEN_ATTRIBUTE, 'true');
+    return;
+  }
+
+  root.removeAttribute(ROOT_NATIVE_KEYBOARD_OPEN_ATTRIBUTE);
+}
+
+function resetRootNativeKeyboardOpenAttribute(root) {
+  root.removeAttribute(ROOT_NATIVE_KEYBOARD_OPEN_ATTRIBUTE);
 }
 
 function setRootPwaViewportAttributes(root) {
@@ -204,14 +224,31 @@ export default function useMobileViewportHardening() {
     let frameId = 0;
     const viewportSettleTimeoutIds = [];
     let lastKeyboardOpen = false;
+    let nativeKeyboardOpen = false;
+    let nativeKeyboardInsetHeight = 0;
+    let nativeKeyboardListenerHandles = [];
+    let isMounted = true;
+
+    configureNativeKeyboard();
 
     const updateViewportVariables = () => {
-      const nextState = calculateMobileViewportState({
+      const viewportState = calculateMobileViewportState({
         innerHeight: readViewportHeightBasis(root, viewport),
         viewportHeight: viewport?.height ?? window.innerHeight,
         viewportOffsetTop: viewport?.offsetTop ?? 0,
       });
+      const nextState = nativeKeyboardOpen
+        ? {
+            ...viewportState,
+            keyboardInsetHeight: Math.max(
+              viewportState.keyboardInsetHeight,
+              nativeKeyboardInsetHeight
+            ),
+            keyboardOpen: true,
+          }
+        : viewportState;
 
+      setRootNativeKeyboardOpenAttribute(root, nativeKeyboardOpen);
       setRootViewportVariables(root, nextState);
       lastKeyboardOpen = nextState.keyboardOpen;
       return nextState;
@@ -249,6 +286,28 @@ export default function useMobileViewportHardening() {
 
     updateViewportVariables();
 
+    addNativeKeyboardListeners({
+      onShow: (info) => {
+        nativeKeyboardOpen = true;
+        nativeKeyboardInsetHeight = Math.max(0, Math.round(info?.keyboardHeight || 0));
+        scheduleViewportUpdate();
+      },
+      onHide: () => {
+        nativeKeyboardOpen = false;
+        nativeKeyboardInsetHeight = 0;
+        scheduleViewportUpdate();
+      },
+    })
+      .then((handles) => {
+        if (!isMounted) {
+          removeNativeKeyboardListeners(handles);
+          return;
+        }
+
+        nativeKeyboardListenerHandles = handles;
+      })
+      .catch(() => {});
+
     if (isIosStandalonePwaRoot(root)) {
       IOS_STANDALONE_VIEWPORT_SETTLE_DELAYS_MS.forEach((delay) => {
         viewportSettleTimeoutIds.push(
@@ -283,6 +342,7 @@ export default function useMobileViewportHardening() {
 
     const handleFocusIn = () => {
       syncNativeInputFocusState();
+      requestNativeKeyboardForFocusedInput();
       recenterFocusedField();
     };
 
@@ -301,10 +361,12 @@ export default function useMobileViewportHardening() {
     document.addEventListener('focusout', handleFocusOut);
 
     return () => {
+      isMounted = false;
       window.clearTimeout(scrollTimeoutId);
       viewportSettleTimeoutIds.forEach((timeoutId) => {
         window.clearTimeout(timeoutId);
       });
+      removeNativeKeyboardListeners(nativeKeyboardListenerHandles);
       window.cancelAnimationFrame(frameId);
       viewport?.removeEventListener('resize', handleViewportResize);
       viewport?.removeEventListener('scroll', handleViewportScroll);
@@ -314,6 +376,7 @@ export default function useMobileViewportHardening() {
       document.removeEventListener('focusout', handleFocusOut);
       resetRootPwaViewportAttributes(root);
       resetRootNativeInputFocusedAttribute(root);
+      resetRootNativeKeyboardOpenAttribute(root);
       resetRootNativeViewportAttributes(root);
       resetRootViewportVariables(root);
     };

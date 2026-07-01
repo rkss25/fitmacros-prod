@@ -8,6 +8,8 @@ const topNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/Top
 const bottomNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/BottomNav.module.css'), 'utf8');
 const contentFrameCss = readFileSync(resolve(process.cwd(), 'src/components/layout/ContentFrame.module.css'), 'utf8');
 const viewportHook = readFileSync(resolve(process.cwd(), 'src/lib/hooks/useMobileViewportHardening.js'), 'utf8');
+const keyboardBridge = readFileSync(resolve(process.cwd(), 'src/lib/native/capacitorKeyboardBridge.js'), 'utf8');
+const capacitorConfig = readFileSync(resolve(process.cwd(), 'capacitor.config.json'), 'utf8');
 
 describe('PWA safe-area layout contract', () => {
   it('derives app chrome insets from shared safe-area tokens', () => {
@@ -40,16 +42,38 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain('data-capacitor-native');
     expect(viewportHook).toContain('data-native-platform');
     expect(viewportHook).toContain('data-native-input-focused');
+    expect(viewportHook).toContain('data-native-keyboard-open');
+    expect(viewportHook).toContain('addNativeKeyboardListeners');
+    expect(viewportHook).toContain('configureNativeKeyboard');
+    expect(viewportHook).toContain('requestNativeKeyboardForFocusedInput');
     expect(viewportHook).toContain('isFocusableTextInput(document.activeElement)');
     expect(viewportHook).toContain('setRootNativeViewportAttributes(root)');
     expect(viewportHook).toContain('resetRootNativeViewportAttributes(root)');
     expect(topNavCss).toContain("data-virtual-keyboard-open='true'");
+    expect(topNavCss).toContain("data-native-keyboard-open='true'");
     expect(topNavCss).toContain("data-native-input-focused='true'");
     expect(topNavCss).toContain("data-bottom-composer-open='true'");
     expect(bottomNavCss).toContain("data-virtual-keyboard-open='true'");
+    expect(bottomNavCss).toContain("data-native-keyboard-open='true'");
     expect(bottomNavCss).toContain("data-native-input-focused='true'");
     expect(bottomNavCss).toContain("data-bottom-composer-open='true'");
     expect(bottomNavCss).toContain('translateY(calc(100% + max(12px, var(--safe-area-bottom))))');
+  });
+
+
+
+  it('uses Capacitor Keyboard as the primary native keyboard integration', () => {
+    expect(capacitorConfig).toContain('"Keyboard"');
+    expect(capacitorConfig).toContain('"resize": "native"');
+    expect(capacitorConfig).toContain('"resizeOnFullScreen": true');
+    expect(capacitorConfig).toContain('"autoBackdropColor": "dom"');
+    expect(keyboardBridge).toContain("from '@capacitor/keyboard'");
+    expect(keyboardBridge).toContain('Keyboard.addListener');
+    expect(keyboardBridge).toContain("'keyboardWillShow'");
+    expect(keyboardBridge).toContain("'keyboardDidHide'");
+    expect(keyboardBridge).toContain('Keyboard.setAccessoryBarVisible');
+    expect(keyboardBridge).toContain('Keyboard.setResizeMode');
+    expect(keyboardBridge).toContain('Keyboard.show');
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {
