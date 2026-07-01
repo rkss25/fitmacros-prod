@@ -1,11 +1,21 @@
 # fitmacros changelog
 
-## 2026-07-01 — Shared chart tooltip motion visibility correction
+## 2026-07-01 — Initial screen readiness boundary and code-shaped skeleton refinement
 
-- corrected the shared chart value pop-up path so Recharts no longer hides the tooltip wrapper before the fitmacros shared panel enter/exit motion can run
-- kept tooltip motion owned by `ChartFrame`/`ChartTooltip` and the existing shared `menuPanelMotion` primitive instead of adding screen-specific chart tooltip implementations
-- stabilized the last-active tooltip payload so closing can reuse the last value without triggering render churn during tooltip presence
-- added focused coverage proving chart tooltips keep the Recharts wrapper visible while the shared motion layer owns the visible pop-up content
+- added a shared authenticated initial-screen readiness boundary in `AppShell` so priority screens can remain covered by their page skeleton until the first critical screen data settles, instead of dropping from lazy-route Suspense into a half-ready UI
+- kept the real screen mounted invisibly behind the skeleton while the initial boundary is active so screen effects and store reads can start normally; once released, that route key is remembered so later widget/card/section reloads do not bring back the full screen skeleton
+- refined priority screen skeletons from the current component code shapes: Today hero/rings/meals, History toolbar/gauges/overview/logs, Quick Log and Meals search/filter/log structures, Insights highlights/charts/guidance, Simulator chart/input panels, Go Premium sections/plans/benefits, Admin panels/table, and Contact/Feedback form cards
+- kept lower-priority authenticated screens on the shared generic skeleton and kept `SectionLoadingState` from becoming a broad in-page skeleton replacement
+- added focused tests for the shared readiness boundary and existing skeleton priority coverage
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Chart metric value pop-up motion correction
+
+- corrected the actual clicked chart mini-card value details path: `ChartMetricFooter` renders through the shared `ValueInfoPopover`, not the Recharts hover tooltip path in `ChartFrame`
+- wired `ValueInfoPopover` into the existing shared `menuPanelMotion` and `useMenuPresence` primitives so the enlarged value pop-up opens with the shared small-to-full bounce and closes through the shared exit transition
+- preserved the pop-up position during close presence instead of unmounting immediately, so the closing transition is visible from the measured card position
+- removed the previous hover-tooltip-specific test/doc handoff from this delivery to avoid confusing the clicked mini-card pop-up with Recharts hover tooltips
+- added focused coverage proving the chart mini-card value pop-up enters and exits through the shared panel motion classes
 - no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
 
 ## 2026-07-01 — Initial screen skeleton refinement and drag-close motion correction
@@ -23,7 +33,7 @@
 - kept BottomComposer sizing owned by the shared composer layer; no screen-specific composer height or meal-composer sizing override was introduced
 - removed scanner-composer early returns that bypassed the shared close lifecycle, allowing scanner composers to close through BottomComposer presence instead of disappearing immediately
 - added subtle shared skeleton primitives and page-shaped authenticated screen skeleton fallbacks for slow lazy-screen loads; later follow-up work limits skeleton usage to initial screen boundaries instead of using SectionLoadingState as a general in-page loading replacement
-- wired existing chart value popups through the existing ChartFrame/ChartTooltip path so they use shared panel motion and can close through a short presence window without adding a separate chart tooltip system
+- kept hover chart tooltip motion in the existing `ChartFrame`/`ChartTooltip` path; clicked chart mini-card value details are a separate `ChartMetricFooter` → `ValueInfoPopover` path
 - preserved the approved More/ActionMenu/mobile readiness motion and did not change Button/IconButton active-state semantics
 - no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
 

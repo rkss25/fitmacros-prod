@@ -1,128 +1,293 @@
-.stack {
+.todaySections,
+.followUpContent,
+.premiumScreen,
+.adminScreen,
+.publicFormScreen,
+.formGrid,
+.contentRows,
+.foodRows,
+.logSectionBody,
+.guidanceRows,
+.simulatorFields,
+.adminSubsectionSkeleton {
   display: grid;
   gap: var(--section-gap);
   min-width: 0;
 }
 
+.todaySections {
+  gap: 18px;
+}
+
+.followUpContent {
+  gap: 20px;
+}
+
 .genericHero,
 .todayHero,
 .historyHero,
-.premiumHero,
-.simulatorHero,
-.formIntroCard {
+.premiumSectionCard,
+.publicFormIntroCard,
+.publicFormCard,
+.logSectionCard,
+.guidanceCard,
+.chartCard,
+.planCard,
+.benefitGroup {
+  align-content: start;
+}
+
+.genericHero {
   min-height: 164px;
-  align-content: center;
 }
 
 .todayHero {
-  min-height: 250px;
+  gap: clamp(18px, 2.7vw, 26px);
+  padding: var(--space-5) !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
 }
 
-.todayHeroTop,
-.cardHeadingRow,
-.searchRow,
-.compactHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+.todayDateRow {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
+  justify-content: center;
+  justify-self: center;
+  min-height: 24px;
 }
 
-.todayHeroCopy,
-.contentRows,
-.formGrid {
+.todayEnergyRow {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(82px, 0.82fr) auto minmax(82px, 0.82fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 34px);
   min-width: 0;
 }
 
-.macroGrid,
-.heroMetricGrid,
-.adminControlsGrid,
-.twoColumnGrid,
+.sideMetricSkeleton {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.calorieRingSkeleton,
+.macroRingSkeleton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+
+.calorieRingSkeleton {
+  width: clamp(158px, 22vw, 214px);
+}
+
+.macroRingSkeleton {
+  width: clamp(86px, 12vw, 116px);
+}
+
+.ringCenterSkeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.softDivider {
+  opacity: 0.5;
+}
+
+.todayMacroGrid,
+.gaugeGrid,
+.mealGrid,
 .chartGrid,
-.templateGrid,
+.highlightsGrid,
 .planGrid,
-.simulatorGrid,
-.mealGrid {
+.benefitGroups,
+.simulatorInputGrid,
+.statusGrid,
+.overviewGrid,
+.adminMetricGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   min-width: 0;
 }
 
+.todayMacroGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 4vw, 26px);
+  align-items: start;
+}
+
+.macroRingItemSkeleton {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .mealGrid,
-.templateGrid,
-.planGrid,
-.simulatorGrid,
 .chartGrid,
-.twoColumnGrid,
-.adminControlsGrid {
+.planGrid,
+.benefitGroups,
+.simulatorInputGrid {
   gap: var(--section-gap);
 }
 
-.pillRow {
+.rangeToolbar {
+  padding: 10px !important;
+  background: var(--main-background);
+}
+
+.rangeQuickFilters {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-filter-count, 4), minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.searchQuickAddCard {
+  gap: 14px;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--main-background);
+}
+
+.searchActionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.inlineFilterRow {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 16px;
+  row-gap: 10px;
   min-width: 0;
 }
 
-.stickyToolbar,
-.searchToolbar,
-.mealsToolbar {
-  gap: var(--space-3);
+.adSlot {
+  min-width: 0;
+  opacity: 0.3;
 }
 
-.guidanceCard,
-.contentCard,
-.foodListCard,
-.mealCard,
-.templateCard,
-.planCard,
-.adminControlCard,
-.formCard,
-.resultsCard {
-  align-content: start;
+.adSlotCompact {
+  opacity: 0.24;
 }
 
-.quickLogSections {
+.logSectionCard,
+.guidanceCard {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--main-background);
+}
+
+.logSectionHeader {
   display: grid;
-  gap: var(--section-gap);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
+  padding: 16px 18px;
 }
 
-.dayLogGroup {
+.headerCopySkeleton,
+.chartTitleStack,
+.premiumIntroRow,
+.planHeaderSkeleton,
+.compactHeader {
   display: grid;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
-  padding-block: 4px;
 }
 
-.templateMetrics {
+.headerActionsSkeleton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.logSectionBody,
+.foodRows,
+.guidanceRows {
+  gap: 8px;
+  padding: 0 18px 18px;
+}
+
+.guidanceRows {
+  padding-top: 0;
+}
+
+.historyHero {
+  gap: clamp(16px, 2.4vw, 24px);
+  padding: var(--space-5) !important;
+}
+
+.gaugeGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+}
+
+.gaugeCardSkeleton {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: center;
+}
+
+.highlightsGrid,
+.overviewGrid,
+.adminMetricGrid,
+.statusGrid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.miniMetricCard {
-  min-height: 74px;
+.highlightCard {
+  min-height: 76px;
   align-content: center;
 }
 
 .chartCard {
   min-height: 232px;
-  align-content: start;
+  height: 100%;
+  gap: var(--space-3);
+}
+
+.chartHeaderRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartTitleStack {
+  justify-items: center;
+  text-align: center;
 }
 
 .chartBody {
-  min-height: 120px;
+  min-height: 150px;
   display: flex;
   align-items: end;
   min-width: 0;
 }
 
 .chartBodyTall {
-  min-height: 190px;
+  min-height: 184px;
 }
 
 .chartBars {
@@ -134,34 +299,238 @@
   min-height: inherit;
 }
 
-.formCard {
-  max-width: 680px;
+.chartFooterGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-footer-count, 3), minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-@media (max-width: 720px) {
-  .macroGrid,
-  .heroMetricGrid,
-  .adminControlsGrid,
-  .twoColumnGrid,
-  .chartGrid,
-  .templateGrid,
-  .planGrid,
-  .simulatorGrid,
-  .mealGrid {
-    grid-template-columns: 1fr;
-  }
+.chartFooterItem {
+  min-height: 56px;
+  align-content: center;
+  justify-items: center;
+}
 
-  .todayHeroTop {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
+.premiumScreen,
+.adminScreen {
+  width: 100%;
+  gap: var(--section-gap);
+}
 
-  .searchRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
+.premiumSectionCard {
+  gap: 18px;
+  padding: 0 !important;
+}
 
-  .templateMetrics {
+.premiumIntroRow {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 18px 18px 0;
+}
+
+.statusGrid,
+.planGrid,
+.benefitGroups {
+  padding: 0 18px 18px;
+}
+
+.planCard,
+.benefitGroup {
+  gap: 12px;
+  border-radius: var(--radius-app-row, var(--radius-lg));
+  background: var(--subtle-dark-background);
+}
+
+.planHeaderSkeleton {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.benefitGroup {
+  align-content: start;
+}
+
+.compactHeader {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.simulatorInputGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.simulatorFields {
+  gap: 10px;
+}
+
+.adminSubsectionSkeleton {
+  gap: 8px;
+}
+
+.adminButtonGrid,
+.adminJobActions {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-admin-button-count, 3), minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.adminJobActions {
+  --skeleton-admin-button-count: 2;
+  width: calc((100% - 8px) / 2);
+  justify-self: end;
+}
+
+.tableSkeleton {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.tableHeaderSkeleton,
+.tableRowSkeleton {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 0.8fr 0.7fr 1.2fr;
+  gap: 10px;
+  min-width: 0;
+}
+
+.publicFormScreen {
+  gap: var(--section-gap);
+}
+
+.publicFormIntroCard,
+.publicFormCard {
+  max-width: 760px;
+}
+
+.publicFormCard {
+  gap: 16px;
+}
+
+.formGrid {
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .gaugeGrid,
+  .highlightsGrid,
+  .overviewGrid,
+  .adminMetricGrid,
+  .statusGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartGrid,
+  .planGrid,
+  .benefitGroups,
+  .simulatorInputGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .todaySections,
+  .followUpContent {
+    gap: 18px;
+  }
+
+  .todayHero {
+    padding-inline: 16px !important;
+  }
+
+  .todayEnergyRow {
+    grid-template-columns: minmax(64px, 0.8fr) auto minmax(64px, 0.8fr);
+    gap: 8px;
+  }
+
+  .calorieRingSkeleton {
+    width: clamp(136px, 40vw, 164px);
+  }
+
+  .macroRingSkeleton {
+    width: clamp(76px, 26vw, 92px);
+  }
+
+  .todayMacroGrid {
+    gap: 6px;
+  }
+
+  .rangeQuickFilters {
+    gap: 6px;
+  }
+
+  .searchQuickAddCard {
+    gap: 12px;
+  }
+
+  .searchActionRow {
+    gap: 8px;
+  }
+
+  .inlineFilterRow {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    gap: 14px;
+  }
+
+  .logSectionHeader {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .logSectionBody,
+  .foodRows,
+  .guidanceRows,
+  .statusGrid,
+  .planGrid,
+  .benefitGroups {
+    padding-inline: 16px;
+  }
+
+  .premiumIntroRow {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .logSectionHeader {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .todayHero {
+    padding-inline: 12px !important;
+  }
+
+  .todayEnergyRow {
+    grid-template-columns: minmax(56px, 0.72fr) auto minmax(56px, 0.72fr);
+    gap: 4px;
+  }
+
+  .calorieRingSkeleton {
+    width: 128px;
+  }
+
+  .macroRingSkeleton {
+    width: 72px;
+  }
+
+  .rangeQuickFilters {
+    gap: 5px;
+  }
+
+  .tableHeaderSkeleton,
+  .tableRowSkeleton {
+    grid-template-columns: 1.1fr 0.8fr 0.8fr;
+  }
+
+  .tableHeaderSkeleton > :nth-child(n + 4),
+  .tableRowSkeleton > :nth-child(n + 4) {
+    display: none;
   }
 }

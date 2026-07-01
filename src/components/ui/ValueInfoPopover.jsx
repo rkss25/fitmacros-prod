@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import TapFeedbackButton from './TapFeedbackButton';
+import useMenuPresence from './useMenuPresence';
 import styles from './ValueInfoPopover.module.css';
 
 const POPUP_GAP = 6;
@@ -22,10 +24,19 @@ export default function ValueInfoPopover({
   const frameRef = useRef(0);
   const [open, setOpen] = useState(false);
   const [panelPosition, setPanelPosition] = useState(null);
+  const { isPresent, isExiting } = useMenuPresence(Boolean(open && enabled));
+
+  useEffect(() => {
+    if (!enabled) {
+      setOpen(false);
+    }
+  }, [enabled]);
 
   useLayoutEffect(() => {
-    if (!open || !enabled || !triggerRef.current) {
-      setPanelPosition(null);
+    if (!enabled || !isPresent || !triggerRef.current) {
+      if (!isPresent) {
+        setPanelPosition(null);
+      }
       return undefined;
     }
 
@@ -77,7 +88,7 @@ export default function ValueInfoPopover({
       window.removeEventListener('resize', queueUpdate);
       window.removeEventListener('scroll', closeOnScroll, true);
     };
-  }, [enabled, maxPanelWidth, open, panelWidth]);
+  }, [enabled, isPresent, maxPanelWidth, panelWidth]);
 
   useEffect(() => {
     if (!open || !enabled) return undefined;
@@ -111,13 +122,24 @@ export default function ValueInfoPopover({
     return <div className={className}>{children}</div>;
   }
 
+  const panelPlacement = panelPosition?.placement === 'top' ? 'top' : 'bottom';
+  const panelMotionOffset = panelPlacement === 'top' ? '4px' : '-4px';
   const panelVars = {
     '--value-info-popover-top': `${panelPosition?.top ?? -9999}px`,
     '--value-info-popover-left': `${panelPosition?.left ?? -9999}px`,
     '--value-info-popover-width': typeof panelWidth === 'number' ? `${panelWidth}px` : panelWidth,
     '--value-info-popover-max-width': typeof maxPanelWidth === 'number' ? `${maxPanelWidth}px` : maxPanelWidth,
-    '--value-info-popover-origin': panelPosition?.placement === 'top' ? 'bottom center' : 'top center',
+    '--value-info-popover-origin': panelPlacement === 'top' ? 'bottom center' : 'top center',
+    '--fm-menu-panel-enter-y': panelMotionOffset,
+    '--fm-menu-panel-exit-y': panelMotionOffset,
+    '--fm-menu-panel-start-scale': '0.9',
+    '--fm-menu-panel-exit-scale': '0.9',
+    '--fm-menu-panel-bounce-scale': '1.012',
+    '--fm-menu-panel-settle-scale': '0.998',
   };
+  const panelMotionClassName = panelPosition
+    ? getMenuPanelMotionClassName({ isExiting })
+    : '';
 
   return (
     <>
@@ -130,14 +152,18 @@ export default function ValueInfoPopover({
       >
         {children}
       </TapFeedbackButton>
-      {open
+      {isPresent
         ? createPortal(
             <div
               ref={panelRef}
               role="dialog"
               aria-modal="false"
               aria-label={`${label} details`}
-              className={[styles.panel, panelPosition ? styles.panelVisible : ''].filter(Boolean).join(' ')}
+              className={[
+                styles.panel,
+                panelPosition ? styles.panelVisible : '',
+                panelMotionClassName,
+              ].filter(Boolean).join(' ')}
               style={panelVars}
             >
               <span className={styles.label}>{label}</span>

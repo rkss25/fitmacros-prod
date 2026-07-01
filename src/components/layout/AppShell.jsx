@@ -4,6 +4,7 @@ import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
 import AppScreenSkeleton from '../ui/ScreenSkeletons';
+import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';
 import MoreOverlay from '../../features/more/MoreOverlay';
 import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
@@ -185,7 +186,9 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
         <ContentFrame routeKey={pathname || resolvedTab}>
           <TopNav />
           <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
-            <ActiveScreen key={resolvedTab} />
+            <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
+              <ActiveScreen key={resolvedTab} />
+            </InitialScreenReadinessBoundary>
           </Suspense>
         </ContentFrame>
 

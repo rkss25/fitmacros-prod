@@ -1,7 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import ChartMetricFooter from './ChartMetricFooter';
+
+afterEach(() => {
+  cleanup();
+});
 
 describe('ChartMetricFooter', () => {
   it('opens chart metric details even when the value is not visibly truncated', () => {
@@ -16,6 +20,37 @@ describe('ChartMetricFooter', () => {
 
     expect(screen.getByLabelText('TDEE details')).toBeInTheDocument();
     expect(screen.getByText('2461 kcal')).toBeInTheDocument();
+  });
+
+  it('uses shared panel motion for the chart metric value pop-up open and close states', async () => {
+    render(
+      <ChartMetricFooter
+        variant="chart"
+        items={[{ key: 'tdee', label: 'TDEE', value: 2461, unit: 'kcal' }]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'TDEE: 2461 kcal' }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('TDEE details')).toHaveClass(
+        'fm-menu-panel-motion',
+        'fm-menu-panel-entering'
+      );
+    });
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('TDEE details')).toHaveClass(
+        'fm-menu-panel-motion',
+        'fm-menu-panel-exiting'
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText('TDEE details')).not.toBeInTheDocument();
+    });
   });
 
   it('keeps overview metrics non-button content unless overflow is detected', () => {

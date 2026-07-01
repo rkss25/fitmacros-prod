@@ -1,0 +1,15 @@
+.boundary {
+  position: relative;
+  min-width: 0;
+}
+
+.hiddenScreen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  min-width: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
