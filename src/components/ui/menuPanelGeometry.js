@@ -1,0 +1,1 @@
+export const MENU_PANEL_TRIGGER_GAP_PX = 12;

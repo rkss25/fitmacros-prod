@@ -24,29 +24,34 @@
   z-index: 999;
 }
 
-.panelReady {
-  animation: fmActionMenuEnter 340ms cubic-bezier(0.18, 0.92, 0.2, 1) both;
+.panelReady.panelEntering {
+  animation: fmActionMenuEnter 520ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+}
+
+.panelReady.panelExiting {
+  pointer-events: none;
+  animation: fmActionMenuExit 240ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 @keyframes fmActionMenuEnter {
   0% {
     opacity: 0;
-    transform: translateY(-4px) scale(0.88);
+    transform: translateY(var(--action-menu-motion-y, -4px)) scale(0.82);
   }
 
-  58% {
+  44% {
     opacity: 1;
-    transform: translateY(0) scale(1.024);
+    transform: translateY(0) scale(0.982);
   }
 
-  76% {
+  68% {
     opacity: 1;
-    transform: translateY(0) scale(0.993);
+    transform: translateY(0) scale(1.018);
   }
 
-  90% {
+  84% {
     opacity: 1;
-    transform: translateY(0) scale(1.004);
+    transform: translateY(0) scale(0.997);
   }
 
   100% {
@@ -55,8 +60,21 @@
   }
 }
 
+@keyframes fmActionMenuExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(var(--action-menu-motion-y, -4px)) scale(0.86);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .panelReady {
+  .panelReady.panelEntering,
+  .panelReady.panelExiting {
     animation: none;
   }
 }

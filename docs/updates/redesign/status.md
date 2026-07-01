@@ -80,3 +80,8 @@ The authenticated More overlay now reads the actual top More `IconButton` trigge
 ### 2026-06-30 — Menu trigger active-state correction
 
 Menu triggers now stay on ordinary shared IconButton hover, focus, and click feedback. The open state of More, ActionMenu, Quick Add, filter, and template menus should not pass or style a separate active visual state. More overlay and ActionMenu panels may use a subtle panel-only small-to-full bounce settle, but their rows/items must remain non-bouncy. Quick Log category filter menus use the centralized `appIcons.meals` icons so they match Today meal category sections.
+
+### 2026-07-01 — Shared menu gap and close-motion refinement
+
+Menu-like panels now share a 12px trigger-to-panel gap through `src/components/ui/menuPanelGeometry.js`. The authenticated More overlay, shared contextual `ActionMenu`, and anchored custom range modal all use that spacing so panels keep consistent clearance from their trigger whether they open upward or downward. More overlay and `ActionMenu` use `src/components/ui/useMenuPresence.js` so they animate both opening and closing; the motion is panel-only, slower on the small-to-full phase, and still respects reduced motion. Custom range modal fields are allowed to shrink inside the constrained panel and stack earlier on very narrow screens so the mobile panel stays inside the app side margins.
+

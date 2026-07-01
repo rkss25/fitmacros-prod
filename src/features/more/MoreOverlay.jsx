@@ -1,4 +1,6 @@
 import { appIcons } from '../../components/ui/appIcons';
+import { MENU_PANEL_TRIGGER_GAP_PX } from '../../components/ui/menuPanelGeometry';
+import useMenuPresence from '../../components/ui/useMenuPresence';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
@@ -35,7 +37,6 @@ const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 const MORE_OVERLAY_TRIGGER_SELECTOR = '[data-more-overlay-trigger="true"]';
-const MORE_OVERLAY_TRIGGER_GAP_PX = 8;
 const MORE_OVERLAY_VIEWPORT_PADDING_PX = 10;
 const MORE_OVERLAY_BOTTOM_MARGIN_PX = 12;
 const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = 330;
@@ -119,7 +120,7 @@ function getMoreOverlayLayoutVars(panelNode) {
   );
   const top = Math.max(
     MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    triggerRect.bottom + MORE_OVERLAY_TRIGGER_GAP_PX
+    triggerRect.bottom + MENU_PANEL_TRIGGER_GAP_PX
   );
   const bottomBoundary = getBottomBoundary(viewportHeight);
   const maxHeight = Math.max(1, bottomBoundary - top);
@@ -192,6 +193,7 @@ export default function MoreOverlay() {
   const installSurfaceRecordedRef = useRef(false);
   const accentClickSuppressTimerRef = useRef(null);
   const open = useMoreOverlayOpen();
+  const { isPresent: overlayPresent, isExiting } = useMenuPresence(open);
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
@@ -235,7 +237,7 @@ export default function MoreOverlay() {
 
 
   useLayoutEffect(() => {
-    if (!open) {
+    if (!overlayPresent) {
       setLayoutVars(null);
       return undefined;
     }
@@ -276,7 +278,7 @@ export default function MoreOverlay() {
       window.removeEventListener('resize', queueLayoutVarsUpdate);
       window.removeEventListener('scroll', queueLayoutVarsUpdate, true);
     };
-  }, [open]);
+  }, [overlayPresent]);
 
   useEffect(() => {
     if (!open || !installEntryVisible || installSurfaceRecordedRef.current) {
@@ -434,7 +436,7 @@ export default function MoreOverlay() {
     };
   }, [open, updateScrollHint]);
 
-  if (!open) {
+  if (!overlayPresent) {
     return null;
   }
 
@@ -626,12 +628,16 @@ export default function MoreOverlay() {
 
   return (
     <DialogOverlay
-      open={open}
+      open={overlayPresent}
       onClose={closeMoreOverlay}
       className={styles.root}
       rootStyle={layoutVars || undefined}
       backdropClassName={styles.backdrop}
-      panelClassName={[styles.panel, dragOffset > 0 ? styles.panelDragging : ''].filter(Boolean).join(' ')}
+      panelClassName={[
+        styles.panel,
+        isExiting ? styles.panelExiting : styles.panelEntering,
+        dragOffset > 0 ? styles.panelDragging : '',
+      ].filter(Boolean).join(' ')}
       panelStyle={dragOffset > 0 ? { transform: `translateX(-${dragOffset}px)` } : undefined}
       panelRef={panelRef}
       panelAs="aside"
@@ -641,8 +647,8 @@ export default function MoreOverlay() {
       ariaLabel="More navigation"
       ariaModal={false}
       backdropAriaLabel="Close more menu"
-      closeOnBackdrop
-      closeOnEscape
+      closeOnBackdrop={open}
+      closeOnEscape={open}
     >
         <EdgeDragHandle
           edge="right"

@@ -57,15 +57,21 @@
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(var(--shared-date-field-min-width, 164px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
 .fieldBlock {
+  --date-field-min-width: 0;
   display: grid;
   gap: 7px;
   min-width: 0;
   align-content: start;
+}
+
+.fieldBlock :global([data-field-state]) {
+  --date-field-min-width: 0;
+  min-width: 0;
 }
 
 .fieldLabel {
@@ -90,7 +96,7 @@
   }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 360px) {
   .fields {
     grid-template-columns: 1fr;
     gap: 10px;

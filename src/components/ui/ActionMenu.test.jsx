@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 
 import ActionMenu from './ActionMenu';
 
@@ -56,6 +56,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   document.body.innerHTML = '';
   window.requestAnimationFrame = originalRequestAnimationFrame;
@@ -82,7 +83,40 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('446px');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('448px');
     expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('bottom right');
+    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('4px');
+  });
+
+  it('keeps the panel mounted briefly with exit motion when the menu closes', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Template actions"
+        items={[{ key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    expect(screen.getByRole('menu', { name: 'Template actions' })).toBeInTheDocument();
+
+    rerender(
+      <ActionMenu
+        open={false}
+        onOpenChange={vi.fn()}
+        triggerTitle="Template actions"
+        items={[{ key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    const closingPanel = document.querySelector('[data-menu-motion="exiting"]');
+    expect(closingPanel).toBeInTheDocument();
+
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(document.querySelector('[data-menu-motion="exiting"]')).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

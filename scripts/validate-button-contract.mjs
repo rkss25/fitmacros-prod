@@ -184,8 +184,13 @@ function validateCssContract() {
   if (!/--more-overlay-bottom-gap:\s*calc\(var\(--bottom-nav-total-height, 78px\) \+ 12px\)\s*;/.test(moreOverlayCss)) {
     failures.push('src/features/more/MoreOverlay.module.css must keep the More menu above the bottom nav with margin when the list is long.');
   }
-  if (!/fmMoreMenuEnter/.test(moreOverlayCss) || !/prefers-reduced-motion:\s*reduce/.test(moreOverlayCss)) {
-    failures.push('src/features/more/MoreOverlay.module.css must keep the simple reduced-motion-safe More menu entrance transition.');
+  const menuGeometrySource = readFileSync(join(ROOT, 'src/components/ui/menuPanelGeometry.js'), 'utf8');
+  if (!/MENU_PANEL_TRIGGER_GAP_PX\s*=\s*12/.test(menuGeometrySource)) {
+    failures.push('src/components/ui/menuPanelGeometry.js must keep the shared 12px trigger-to-panel gap so menu spacing is consistent.');
+  }
+
+  if (!/useMenuPresence/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8')) || !/fmMoreMenuEnter/.test(moreOverlayCss) || !/fmMoreMenuExit/.test(moreOverlayCss) || !/prefers-reduced-motion:\s*reduce/.test(moreOverlayCss)) {
+    failures.push('src/features/more/MoreOverlay must keep reduced-motion-safe open and close menu panel transitions.');
   }
 
   if (/\.button\[data-variant='plain'\]\[data-active='true'\]/.test(iconButtonCss)) {
@@ -253,8 +258,8 @@ function validateCssContract() {
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
   }
-  if (!/panelReady/.test(actionMenuSource) || !/fmActionMenuEnter/.test(actionMenuCss) || !/prefers-reduced-motion:\s*reduce/.test(actionMenuCss)) {
-    failures.push('src/components/ui/ActionMenu must keep a simple reduced-motion-safe entrance transition on the menu panel.');
+  if (!/MENU_PANEL_TRIGGER_GAP_PX/.test(actionMenuSource) || !/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/fmActionMenuEnter/.test(actionMenuCss) || !/fmActionMenuExit/.test(actionMenuCss) || !/prefers-reduced-motion:\s*reduce/.test(actionMenuCss)) {
+    failures.push('src/components/ui/ActionMenu must keep the shared menu gap plus reduced-motion-safe open and close panel transitions.');
   }
 
   const toastNoticeSource = readFileSync(join(ROOT, 'src/components/ui/ToastNotice.jsx'), 'utf8');

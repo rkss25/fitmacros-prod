@@ -5,12 +5,13 @@ import ComposerActionBar from './ComposerActionBar';
 import FormattedDateField from './FormattedDateField';
 import { SharedFieldBlock } from './SharedFormControls';
 import { appIcons } from './appIcons';
+import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
 
 import styles from './CustomRangeModal.module.css';
 
 const PANEL_WIDTH = 392;
 const PANEL_ESTIMATED_HEIGHT = 244;
-const PANEL_GAP = 8;
+const PANEL_GAP = MENU_PANEL_TRIGGER_GAP_PX;
 const VIEWPORT_PADDING = 10;
 
 export default function CustomRangeModal({

@@ -3,7 +3,7 @@
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
-  --more-overlay-trigger-gap: 6px;
+  --more-overlay-trigger-gap: 12px;
   --more-overlay-fallback-top: calc(var(--top-nav-safe-padding-top) + 56px + var(--more-overlay-trigger-gap));
   --more-overlay-top: var(--more-overlay-fallback-top);
   --more-overlay-bottom-gap: calc(var(--bottom-nav-total-height, 78px) + 12px);
@@ -48,29 +48,37 @@
   overflow: visible;
   pointer-events: auto;
   transform-origin: var(--more-overlay-origin-x) 0;
-  animation: fmMoreMenuEnter 360ms cubic-bezier(0.18, 0.92, 0.2, 1) both;
   transition: transform 180ms ease;
+}
+
+.panelEntering {
+  animation: fmMoreMenuEnter 520ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+}
+
+.panelExiting {
+  pointer-events: none;
+  animation: fmMoreMenuExit 240ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 @keyframes fmMoreMenuEnter {
   0% {
     opacity: 0;
-    transform: translateY(-5px) scale(0.84);
+    transform: translateY(-5px) scale(0.82);
   }
 
-  58% {
+  44% {
     opacity: 1;
-    transform: translateY(0) scale(1.026);
+    transform: translateY(0) scale(0.982);
   }
 
-  76% {
+  68% {
     opacity: 1;
-    transform: translateY(0) scale(0.992);
+    transform: translateY(0) scale(1.018);
   }
 
-  90% {
+  84% {
     opacity: 1;
-    transform: translateY(0) scale(1.005);
+    transform: translateY(0) scale(0.997);
   }
 
   100% {
@@ -79,8 +87,21 @@
   }
 }
 
+@keyframes fmMoreMenuExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.86);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panelEntering,
+  .panelExiting {
     animation: none;
   }
 }
@@ -88,6 +109,7 @@
 
 .panelDragging {
   transition: none;
+  animation: none;
 }
 
 .scrollBody {

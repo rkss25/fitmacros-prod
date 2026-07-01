@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+## 2026-07-01 — Shared menu gap, close motion, and mobile custom range fit
+
+- added a shared 12px trigger-to-panel menu gap and reused it for the authenticated More overlay, shared `ActionMenu`, and anchored custom range modal placement so menus do not overlap their trigger buttons and spacing stays consistent when panels open upward or downward
+- slowed the More overlay and `ActionMenu` panel opening motion to a smoother small-to-full expansion with a subtle panel-only bounce settle, while keeping menu rows non-bouncy and reduced-motion safe
+- added close presence/motion for More overlay and `ActionMenu` panels so menus animate from full to gone instead of disappearing immediately
+- tightened the custom range modal layout on mobile/smaller viewports by allowing the two date fields to shrink inside the modal and stacking them earlier on very narrow screens, keeping the panel inside the app side margins
+- updated focused tests and `npm run button:validate` guardrails for shared menu gap, menu open/close motion, and small-viewport custom range placement
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, shared spinner behavior, async add/delete transition behavior, or toast behavior was intentionally changed
+
 ## 2026-06-30 — More menu measured placement and gentler entrance
 
 - changed the authenticated More overlay to measure the real shared More `IconButton` trigger and set the panel top/left/max-height from that trigger and the bottom nav boundary, so the menu opens beneath the icon across mobile, small browser viewports, larger browser viewports, and installed PWA layouts

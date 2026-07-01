@@ -4,10 +4,11 @@ import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
 import TapFeedbackButton from './TapFeedbackButton';
+import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
 import { compactActionMenuConfig } from './sharedButtonStyles';
+import useMenuPresence from './useMenuPresence';
 import styles from './ActionMenu.module.css';
 
-const MENU_GAP = 14;
 const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
 const ACTION_MENU_PANEL_WIDTH = 196;
@@ -28,6 +29,7 @@ export default function ActionMenu({
   const frameRef = useRef(0);
   const timeoutRef = useRef(0);
   const itemRefs = useRef([]);
+  const { isPresent: menuPresent, motionState, isExiting } = useMenuPresence(open);
   const [panelPosition, setPanelPosition] = useState(null);
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
@@ -81,7 +83,7 @@ export default function ActionMenu({
   );
 
   useLayoutEffect(() => {
-    if (!open || !triggerRef.current) {
+    if (!menuPresent || !triggerRef.current) {
       setPanelPosition(null);
       return undefined;
     }
@@ -99,8 +101,8 @@ export default function ActionMenu({
         panelRef.current?.getBoundingClientRect().height ||
         panelRef.current?.offsetHeight ||
         estimatePanelHeight(items.length);
-      const nextBelowTop = rect.bottom + MENU_GAP;
-      const nextAboveTop = rect.top - panelHeight - MENU_GAP;
+      const nextBelowTop = rect.bottom + MENU_PANEL_TRIGGER_GAP_PX;
+      const nextAboveTop = rect.top - panelHeight - MENU_PANEL_TRIGGER_GAP_PX;
       const shouldOpenAbove =
         nextBelowTop + panelHeight > lowerViewportBoundary;
 
@@ -167,7 +169,7 @@ export default function ActionMenu({
       window.removeEventListener('resize', queuePositionUpdate);
       window.removeEventListener('scroll', queuePositionUpdate, true);
     };
-  }, [align, items.length, open]);
+  }, [align, items.length, menuPresent]);
 
   useEffect(() => {
     if (!open) {
@@ -235,14 +237,20 @@ export default function ActionMenu({
         )}
       </span>
 
-      {open
+      {menuPresent
         ? createPortal(
             <div
               ref={panelRef}
               role="menu"
               aria-label={triggerTitle}
               onKeyDown={handleMenuKeyDown}
-              className={[styles.panel, panelPosition ? styles.panelReady : ''].filter(Boolean).join(' ')}
+              aria-hidden={open ? undefined : true}
+              className={[
+                styles.panel,
+                panelPosition ? styles.panelReady : '',
+                isExiting ? styles.panelExiting : styles.panelEntering,
+              ].filter(Boolean).join(' ')}
+              data-menu-motion={motionState}
               style={{
                 '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
                 '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
@@ -251,6 +259,7 @@ export default function ActionMenu({
                 '--action-menu-transform-origin': align === 'center'
                   ? panelPosition?.placement === 'top' ? 'bottom center' : 'top center'
                   : panelPosition?.placement === 'top' ? 'bottom right' : 'top right',
+                '--action-menu-motion-y': panelPosition?.placement === 'top' ? '4px' : '-4px',
               }}
             >
               <div className={styles.list}>
