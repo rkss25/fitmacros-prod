@@ -272,6 +272,13 @@ export async function signInWithFacebook() {
 }
 
 export async function resolveGoogleRedirectSignInResult() {
+  if (getIsCapacitorNativeContext()) {
+    clearPendingGoogleRedirect();
+    await waitForAuthStateRestoration();
+
+    return null;
+  }
+
   const hadPendingRedirect = hasPendingGoogleRedirect();
 
   await waitForAuthStateRestoration();

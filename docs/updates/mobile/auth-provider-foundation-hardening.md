@@ -118,3 +118,17 @@ This does not make every auth provider native-ready. The current provider policy
 The login screen keeps Facebook and email-link actions available inside the mobile app only for testability. Browser/PWA Facebook and email-link flows remain unchanged.
 
 See `native-auth-provider-readiness.md` for the current provider matrix.
+
+
+## 2026-07-01 native auth hardening checkpoint
+
+Phase 2 keeps the native Google bridge isolated to Capacitor sessions and hardens startup after local native logs showed Firebase JS Auth attempting browser redirect-result resolution at `capacitor://localhost`.
+
+Implemented checkpoint:
+
+- `resolveGoogleRedirectSignInResult()` now skips Firebase Web redirect resolution inside Capacitor native sessions, clears stale pending Google redirect state, waits briefly for Firebase JS Auth restoration, and returns `null`.
+- Browser/PWA Google sign-in remains popup-first and unchanged.
+- The iOS app delegate now configures native Firebase through an idempotent helper that explicitly loads bundled `GoogleService-Info.plist` into `FirebaseOptions` before falling back to `FirebaseApp.configure()`.
+- `native:phase2:validate` guards the Phase 2 native auth checkpoint.
+
+Facebook remains testing-only in native sessions. Email magic link remains testing-only in native sessions. Google native auth must be retested from the new ZIP on iOS simulator/device and Android emulator/device before moving to the next native phase.

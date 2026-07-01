@@ -65,6 +65,7 @@ for (const dependencyName of ['@capacitor/core', '@capacitor/ios', '@capacitor/a
 assert(Boolean(devDependencies['@capacitor/cli']), 'package.json devDependencies must include @capacitor/cli.');
 assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.mjs', 'package.json must expose native:validate.');
 assert(scripts['native:phase01:validate'] === 'npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs', 'package.json must expose native:phase01:validate for Phase 0/1 native foundation checks.');
+assert(scripts['native:phase2:validate'] === 'npm run native:phase01:validate && node ./scripts/validate-native-phase-02.mjs', 'package.json must expose native:phase2:validate for Phase 2 native auth hardening checks.');
 
 for (const requiredPath of [
   'ios/App/App.xcodeproj/project.pbxproj',
@@ -79,6 +80,8 @@ for (const requiredPath of [
   'android/app/src/main/assets/capacitor.plugins.json',
   'android/app/src/main/assets/public/index.html',
   'android/variables.gradle',
+  'scripts/validate-native-phase-02.mjs',
+  'docs/updates/mobile/native-phase-2-auth-hardening.md',
 ]) {
   assert(exists(requiredPath), `Missing native readiness file: ${requiredPath}`);
 }
@@ -93,9 +96,12 @@ const androidPlugins = read('android/app/src/main/assets/capacitor.plugins.json'
 const nativeAuth = read('src/lib/firebase/nativeGoogleAuth.js');
 const authClient = read('src/lib/firebase/client.js');
 const sharedAuth = read('src/lib/firebase/auth.js');
+const sharedAuthTest = read('src/lib/firebase/auth.test.js');
 const loginScreen = read('src/features/auth/LoginScreen.jsx');
 const nativePhaseValidateScript = read('scripts/validate-native-phase-01.mjs');
+const nativePhaseTwoValidateScript = read('scripts/validate-native-phase-02.mjs');
 const nativePhaseDoc = read('docs/updates/mobile/native-phase-0-1-foundation.md');
+const nativePhaseTwoDoc = read('docs/updates/mobile/native-phase-2-auth-hardening.md');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS bundle identifier must remain app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS display name must remain lowercase fitmacros.');
@@ -103,7 +109,10 @@ const reversedClientIdMatch = iosGoogleService.match(/<key>REVERSED_CLIENT_ID<\/
 const reversedClientId = String(reversedClientIdMatch?.[1] || '').trim();
 assert(Boolean(reversedClientId), 'GoogleService-Info.plist must include REVERSED_CLIENT_ID.');
 assert(Boolean(reversedClientId) && iosInfo.includes(`<string>${reversedClientId}</string>`), 'iOS Info.plist must include the Google reversed client ID URL scheme from GoogleService-Info.plist.');
-assert(iosAppDelegate.includes('FirebaseApp.configure()'), 'iOS AppDelegate must configure Firebase for the native FirebaseAuthentication plugin path.');
+assert(iosAppDelegate.includes('configureNativeFirebaseAppIfNeeded()'), 'iOS AppDelegate must configure Firebase through the native Firebase helper.');
+assert(iosAppDelegate.includes('FirebaseOptions(contentsOfFile: filePath)'), 'iOS AppDelegate must explicitly load FirebaseOptions from the bundled GoogleService-Info.plist.');
+assert(iosAppDelegate.includes('FirebaseApp.configure(options: options)'), 'iOS AppDelegate must configure Firebase with explicit options when the bundled plist is available.');
+assert(iosAppDelegate.includes('FirebaseApp.configure()'), 'iOS AppDelegate must keep the standard Firebase configure fallback.');
 assert(iosGoogleService.includes('<key>BUNDLE_ID</key>') && iosGoogleService.includes('<string>app.fitmacros.app</string>'), 'GoogleService-Info.plist must match bundle ID app.fitmacros.app.');
 assert(androidBuild.includes('namespace = "app.fitmacros.app"'), 'Android namespace must remain app.fitmacros.app.');
 assert(androidBuild.includes('applicationId "app.fitmacros.app"'), 'Android applicationId must remain app.fitmacros.app.');
@@ -118,13 +127,17 @@ assert(authClient.includes('browserPopupRedirectResolver'), 'Firebase Auth clien
 assert(authClient.includes('if (getIsCapacitorNativeContext())'), 'Firebase Auth initialization must keep a Capacitor native branch before configuring browser popup/redirect resolver state.');
 assert(authClient.includes('popupRedirectResolver: browserPopupRedirectResolver'), 'Firebase Auth initialization must restore the browser popup/redirect resolver for non-native web/PWA sessions.');
 assert(sharedAuth.includes('signInWithNativeGoogle'), 'Google auth must keep the native bridge branch for Capacitor sessions.');
+assert(sharedAuth.includes('if (getIsCapacitorNativeContext()) {\n    clearPendingGoogleRedirect();\n    await waitForAuthStateRestoration();\n\n    return null;\n  }'), 'Google redirect result resolution must be skipped in Capacitor native sessions.');
+assert(sharedAuthTest.includes('skips Firebase Web redirect resolution inside Capacitor native sessions'), 'auth.test.js must cover skipping Firebase Web redirect resolution inside Capacitor native sessions.');
 assert(sharedAuth.includes('signInWithPopup(auth, googleProvider)'), 'Browser/PWA Google auth must use the Firebase popup flow owned by the web Auth client resolver.');
 assert(loginScreen.includes('Continue with Facebook'), 'LoginScreen must expose Facebook sign-in for native exploratory testing.');
 assert(loginScreen.includes('Continue with email'), 'LoginScreen must expose email-link sign-in for native exploratory testing.');
 assert(!loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must not hide Facebook behind native coming-soon copy while native provider testing is enabled.');
 assert(!loginScreen.includes('Email coming soon on app'), 'LoginScreen must not hide email-link behind native coming-soon copy while native provider testing is enabled.');
 assert(nativePhaseValidateScript.includes('Native Phase 0/1 foundation validation passed'), 'Native Phase 0/1 validation script must remain present.');
+assert(nativePhaseTwoValidateScript.includes('Native Phase 2 auth hardening validation passed'), 'Native Phase 2 validation script must remain present.');
 assert(nativePhaseDoc.includes('Phase 0/1 native foundation guardrails are implemented'), 'Native Phase 0/1 doc must remain present.');
+assert(nativePhaseTwoDoc.includes('Phase 2 native auth hardening is implemented'), 'Native Phase 2 doc must remain present.');
 
 warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');
 warn(!exists('node_modules'), 'Root node_modules/ is present. Exclude it from repo ZIP delivery.');

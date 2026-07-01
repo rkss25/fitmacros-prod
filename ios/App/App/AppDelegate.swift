@@ -8,11 +8,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        if FirebaseApp.app() == nil {
-            FirebaseApp.configure()
-        }
+        configureNativeFirebaseAppIfNeeded()
 
         return true
+    }
+
+    private func configureNativeFirebaseAppIfNeeded() {
+        if FirebaseApp.app() != nil {
+            return
+        }
+
+        if let filePath = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let options = FirebaseOptions(contentsOfFile: filePath) {
+            FirebaseApp.configure(options: options)
+            return
+        }
+
+        FirebaseApp.configure()
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

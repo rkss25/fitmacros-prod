@@ -1,0 +1,375 @@
+# fitmacros changelog
+
+## 2026-07-01 — Native Phase 2 auth hardening
+
+- implemented the audit Phase 2 native auth hardening checkpoint as a focused Google/native startup pass
+- skipped Firebase Web redirect-result resolution inside Capacitor native sessions to prevent the native startup `auth/argument-error` seen at `capacitor://localhost`
+- strengthened iOS native Firebase initialization by explicitly loading bundled `GoogleService-Info.plist` into `FirebaseOptions` before falling back to standard `FirebaseApp.configure()`
+- added `npm run native:phase2:validate` and `scripts/validate-native-phase-02.mjs`, and wired the local native sync/restore workflow to run the new guardrail
+- updated native auth docs to keep Facebook and email magic link testing-only and to require fresh iOS/Android retesting before moving beyond Phase 2
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator math, food logging, profile logic, routing, shared UI, skeletons, composers, chart popovers, toast, spinner, Button, or IconButton behavior
+
+## 2026-07-01 — Native Phase 0/1 foundation guardrails
+
+- implemented the audit Phase 0/1 native foundation checkpoint as guardrail/tooling/documentation work only, without changing app runtime behavior or release-sensitive auth/Firebase/billing/native provider logic
+- added `npm run native:phase01:validate` and `scripts/validate-native-phase-01.mjs` to verify the Capacitor/native foundation remains aligned across package scripts, root/iOS/Android Capacitor configs, bundled native public assets, native Firebase config files, local sync helpers, and active docs
+- strengthened the local native ZIP sync helper so it runs Phase 0/1 validation before build and again after `cap:sync` cleanup; restore-helper guidance now includes the same validation sequence
+- added `docs/updates/mobile/native-phase-0-1-foundation.md` and updated active mobile docs so the next native work starts from guarded foundations before auth, backend, billing, analytics, ads, or store-release phases
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native social provider behavior, Capacitor app identifiers, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared UI behavior, skeleton behavior, composer behavior, chart popover behavior, spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Initial screen readiness boundary and code-shaped skeleton refinement
+
+- added a shared authenticated initial-screen readiness boundary in `AppShell` so priority screens can remain covered by their page skeleton until the first critical screen data settles, instead of dropping from lazy-route Suspense into a half-ready UI
+- kept the real screen mounted invisibly behind the skeleton while the initial boundary is active so screen effects and store reads can start normally; once released, that route key is remembered so later widget/card/section reloads do not bring back the full screen skeleton
+- refined priority screen skeletons from the current component code shapes: Today hero/rings/meals, History toolbar/gauges/overview/logs, Quick Log and Meals search/filter/log structures, Insights highlights/charts/guidance, Simulator chart/input panels, Go Premium sections/plans/benefits, Admin panels/table, and Contact/Feedback form cards
+- kept lower-priority authenticated screens on the shared generic skeleton and kept `SectionLoadingState` from becoming a broad in-page skeleton replacement
+- added focused tests for the shared readiness boundary and existing skeleton priority coverage
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Chart metric value pop-up motion correction
+
+- corrected the actual clicked chart mini-card value details path: `ChartMetricFooter` renders through the shared `ValueInfoPopover`, not the Recharts hover tooltip path in `ChartFrame`
+- wired `ValueInfoPopover` into the existing shared `menuPanelMotion` and `useMenuPresence` primitives so the enlarged value pop-up opens with the shared small-to-full bounce and closes through the shared exit transition
+- preserved the pop-up position during close presence instead of unmounting immediately, so the closing transition is visible from the measured card position
+- removed the previous hover-tooltip-specific test/doc handoff from this delivery to avoid confusing the clicked mini-card pop-up with Recharts hover tooltips
+- added focused coverage proving the chart mini-card value pop-up enters and exits through the shared panel motion classes
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Initial screen skeleton refinement and drag-close motion correction
+
+- refined the shared initial screen skeleton system so priority authenticated screens have page-shaped placeholders for Today, History, Quick Log, Insights, Meals, Simulator, Go Premium, Admin, Contact, and Feedback, while non-priority screens use the shared generic skeleton
+- limited skeleton usage back to initial screen loading boundaries by removing the in-page `SectionLoadingState` skeleton replacement; section loading can continue using existing screen behavior without turning every fetch into a skeleton state
+- kept skeleton visuals subtle and breathing through the shared `Skeleton` primitives, without adding hard borderlines, dividers, or screen-specific one-off loading components
+- corrected shared BottomComposer drag-to-close behavior so the close transition starts from the released sheet position instead of snapping back to the original position first; composer motion remains plain open/close without bounce
+- corrected More menu drag-to-close behavior so the shared menu close transition starts from the current dragged position instead of snapping back before closing
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Composer recovery, subtle skeleton safety, and chart tooltip motion
+
+- restored the clean shared-composer contract from the last approved mobile More state and changed BottomComposer to use shared plain panel motion: smooth open/close remains, but composer bounce is removed
+- kept BottomComposer sizing owned by the shared composer layer; no screen-specific composer height or meal-composer sizing override was introduced
+- removed scanner-composer early returns that bypassed the shared close lifecycle, allowing scanner composers to close through BottomComposer presence instead of disappearing immediately
+- added subtle shared skeleton primitives and page-shaped authenticated screen skeleton fallbacks for slow lazy-screen loads; later follow-up work limits skeleton usage to initial screen boundaries instead of using SectionLoadingState as a general in-page loading replacement
+- kept hover chart tooltip motion in the existing `ChartFrame`/`ChartTooltip` path; clicked chart mini-card value details are a separate `ChartMetricFooter` → `ValueInfoPopover` path
+- preserved the approved More/ActionMenu/mobile readiness motion and did not change Button/IconButton active-state semantics
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Shared panel motion early settle and mobile More layout readiness
+
+- updated the shared menu/panel motion primitive so More, ActionMenu, Custom Range, and BottomComposer panels start their soft settle earlier during the growth phase instead of bouncing late after the panel is already full size
+- preserved the approved shared close transition and reduced-motion handling; this remains panel/container-only motion with no menu-row or item bounce
+- changed More overlay layout to calculate deterministic trigger-based geometry before the panel is allowed to animate, preventing actual mobile from briefly opening at fallback top/left values and then snapping into its measured position
+- kept More overlay visually as a larger ActionMenu-style panel: no backdrop blur, no dimming, no IconButton active/open state changes, and no ActionMenu behavior/width changes
+- updated focused More overlay tests and button-contract validation for the early shared panel settle motion and layout-readiness guard
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Onboarding simulator shell and composer delete stabilization
+
+- corrected the admin Onboarding Simulator shell so it renders the existing `OnboardingFlowScreen` through a portal above the authenticated app chrome instead of duplicating the onboarding flow or sitting underneath the bottom nav
+- moved the admin simulator exit control to the upper-right workable app space as the shared bordered `IconButton`, leaving the onboarding flow’s own back button area untouched
+- kept `Save` and `Don’t Save` as shared secondary buttons with `aria-pressed` using the shared secondary hover/focus/pressed visual language; no radio/dot indicator or custom option styling was added
+- kept bottom composers mounted long enough for the shared close transition by removing premature caller-level unmounts in Quick Add, Voice Log, and template composer paths
+- stabilized deferred delete visibility during the loading-to-success edge so Today rows remain present until the success/check state and removal collapse can play without section flicker
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow duplication, simulator math, food logging business logic, profile data logic, route behavior, shared spinner behavior, or toast behavior was intentionally changed
+
+## 2026-07-01 — Shared menu gap, close motion, and mobile custom range fit
+
+- added a shared 12px trigger-to-panel menu gap and reused it for the authenticated More overlay, shared `ActionMenu`, and anchored custom range modal placement so menus do not overlap their trigger buttons and spacing stays consistent when panels open upward or downward
+- slowed the More overlay and `ActionMenu` panel opening motion to a smoother small-to-full expansion with a subtle panel-only bounce settle, while keeping menu rows non-bouncy and reduced-motion safe
+- added close presence/motion for More overlay and `ActionMenu` panels so menus animate from full to gone instead of disappearing immediately
+- tightened the custom range modal layout on mobile/smaller viewports by allowing the two date fields to shrink inside the modal and stacking them earlier on very narrow screens, keeping the panel inside the app side margins
+- updated focused tests and `npm run button:validate` guardrails for shared menu gap, menu open/close motion, and small-viewport custom range placement
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, shared spinner behavior, async add/delete transition behavior, or toast behavior was intentionally changed
+
+## 2026-06-30 — More menu measured placement and gentler entrance
+
+- changed the authenticated More overlay to measure the real shared More `IconButton` trigger and set the panel top/left/max-height from that trigger and the bottom nav boundary, so the menu opens beneath the icon across mobile, small browser viewports, larger browser viewports, and installed PWA layouts
+- removed the extra safe-area bottom padding inside the More menu scroll body because the panel already stops above the bottom nav; this keeps scrolling tight to the Sign out row instead of allowing a large blank tail
+- softened the More overlay and shared `ActionMenu` panel entrance animations to scale in from the trigger/panel origin without a final bounce or row-level motion, while preserving reduced-motion handling
+- preserved the More trigger as the existing shared circular `IconButton variant="plain"` with `active={moreOverlayOpen}`; no new IconButton variant or More-only visual state was introduced
+- updated focused tests for the measured More overlay layout and the TopNav More trigger active/IconButton contract
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, async add/delete transitions, shared spinner behavior, toast behavior, or broad screen redesign was intentionally changed
+
+## 2026-06-30 — Admin button variants and tap-bounce timing cleanup
+
+- changed Admin Plan Simulator unselected options and Server Jobs Dry Run from `bordered` to `secondary`, while keeping selected Plan Simulator options and Run Job as `primary`
+- kept Admin icon buttons on the existing `plain` IconButton treatment
+- slowed the shared tap/bounce feedback to a smoother 620ms curve and reduced default scale on larger buttons so the motion does not become aggressive on wider controls
+- kept compact IconButton/filter/nav controls on scoped variables so they remain visible without making larger buttons oversized
+- removed the async success/error final-state bounce; async actions now bounce on the initial tap only while still showing the success/check state before delete-row removal
+- updated `npm run button:validate` guardrails for Admin button variants, smoother bounce timing, size-normalized bounce defaults, and no second async-result bounce
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or broad screen redesign was intentionally changed
+
+
+
+## 2026-06-30 — IconButton circular contract cleanup
+
+- hardened `IconButton` so every shared icon button is circular at the component CSS layer, preventing screen-level classes from turning primary/clear/action icon buttons into rounded squares
+- removed the Quick Add trigger shape override so the actual Quick Add menu opener renders as the shared Plus `IconButton` primary action instead of a fitmacros-rounded square control
+- moved shared X/clear/cancel icon actions to the `bordered` IconButton variant, including the search-field clear X and composer cancel X, while composer confirm remains `primary`
+- updated shared tap feedback so positioned icon buttons such as the search-field clear X can bounce without losing their positioning transform
+- strengthened `npm run button:validate` to guard circular IconButton shape ownership, Quick Add shape ownership, search clear X variant, and composer X variant
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or broad screen redesign was intentionally changed
+
+This file now tracks only current, review-worthy changes. The previous multi-thousand-line historical session log was removed during the 2026-06-28 documentation cleanup because it was making the repo harder to navigate and was not used by runtime code, tests, validators, or deployment tooling.
+
+For current implementation ownership, use `docs/README.md` first.
+
+
+
+
+## 2026-06-30 — Scoped button bounce and Quick Add correction
+
+- scoped tap/bounce feedback to shared `Button`, shared `IconButton`, Quick Text/filter buttons, and the authenticated bottom nav only, so row expanders, food detail triggers, menus, camera controls, date reels, article cards, and More overlay rows no longer bounce
+- normalized the bounce curve to a smaller, smoother full-surface scale so large controls no longer feel aggressively oversized while still giving buttons a modern tap response
+- kept the Quick Add menu trigger on the centralized Lucide Plus `IconButton` primary action and added validator coverage so it does not drift back to a text/menu button
+- removed background blur from the authenticated More overlay backdrop while preserving the overlay close behavior and panel positioning
+- strengthened `npm run button:validate` so `TapFeedbackButton` bounce remains opt-in and only approved scoped controls can enable it
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
+## 2026-06-30 — Shared button bounce and action menu polish follow-up
+
+- made the shared tap/bounce feedback smoother and more visible while keeping it transform-only so buttons can visually pop without changing card or layout dimensions
+- fixed async confirmation bounce so disabled success/error icon buttons can still run the final-state bounce when the check/error transition appears
+- changed the shared Quick Add fallback control from a text button to the centralized Plus `IconButton` primary action, matching the menu-trigger quick-add treatment
+- standardized `ActionMenu` to the fixed Quick Add menu width of 196px and removed per-caller width overrides from template, log-section, and quick-add action menus
+- adjusted the authenticated More overlay panel to open below the top More icon while preserving its modal/backdrop blur behavior and keeping `ActionMenu` sizing separate from the More overlay
+- extended `npm run button:validate` so the smoother bounce, async disabled confirmation bounce, and fixed `ActionMenu` width contracts are guarded against future drift
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
+## 2026-06-30 — Shared async feedback spinner and delete confirmation timing
+
+- strengthened the shared tap/bounce feedback curve so Button, IconButton, BottomNav, and TapFeedbackButton interactions feel more responsive without layout shift
+- extracted the scanner/camera spinner into a shared `Spinner` component and replaced the icon-button/public-submit one-off spinner implementations with the shared spinner
+- added result-transition bounce support for `AsyncIconActionButton` so success/error confirmation icons pop when the async state resolves, not only when the user taps
+- changed deferred delete/removal sequencing so deleted entries stay visible during the success/check state, then enter the removal-collapse phase after the confirmation is shown
+- added focused hook coverage to guard that deleted entries are not removed before the success/check visibility window completes
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
+## 2026-06-30 — App-wide shared button tap feedback and raw button migration
+
+- added a shared tap/bounce feedback primitive so `Button`, `IconButton`, bottom nav tabs, and specialized custom button controls now use the same modern tap response instead of the old global pressed transform
+- removed the global `button:active` pressed transform/brightness rule so button feedback is now owned by the shared button/tap-feedback layer
+- corrected the shared `secondary` and `bordered` contracts so their backgrounds stay stable on hover/focus/press; only the border/accent line changes, while `primary` remains the distinct accent-filled variant
+- added `TapFeedbackButton` for specialized controls that should remain custom for semantics/layout, then migrated remaining runtime raw `<button>` usage outside `Button`, `IconButton`, and `TapFeedbackButton`
+- strengthened `npm run button:validate` so app code cannot reintroduce runtime raw `<button>` elements outside the shared button primitives and cannot restore global pressed transforms or bordered hover background drift
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen redesign was intentionally changed
+
+
+## 2026-06-30 — Bordered button resting-state correction
+
+- corrected the shared `bordered` Button/IconButton contract so bordered controls show their surface/background at rest without a visible border line by default
+- kept accent border feedback for hover, focus, press, active, and async highlight states so row/template action controls still communicate interaction clearly
+- extended `npm run button:validate` to guard the bordered resting-state contract and prevent the default border from drifting back to a visible line
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, route behavior, or screen layouts
+
+## 2026-06-30 — Shared Button and IconButton variant contract
+
+- implemented the shared Button/IconButton variant language as `plain`, `secondary`, `bordered`, and `primary`, with `secondary` owning the transparent blurred bordered treatment and accent border interaction state
+- kept `premium` as the existing product-specific Button variant so premium billing/upgrade flows do not lose their current visual identity
+- migrated current Button usages away from legacy route/style aliases (`publicPrimary`, `publicSecondary`, `compactUtility`, and `ghost`) into the new variant/size/shape contract while preserving the current fitmacros rounded shape for public/auth CTAs
+- migrated IconButton usages away from legacy `subtle`/`round` intent labels and moved row/template action controls to `bordered`, chrome/utility controls to `plain`, composer cancel to `secondary`, and composer confirm/quick-add icon actions to `primary`
+- added `scripts/validate-button-contract.mjs` and `npm run button:validate`, then wired it into `npm run baseline:validate` so legacy Button/IconButton literals are caught before delivery
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native platform files, Capacitor config, billing logic, ads logic, analytics logic, onboarding flow logic, simulator math, food logging logic, profile data logic, or route behavior was intentionally changed
+
+## 2026-06-30 — Installed PWA Google popup resolver restore
+
+- restored the June 14 working Firebase Web Auth resolver setup for browser and installed PWA sessions by configuring `popupRedirectResolver: browserPopupRedirectResolver` during non-native Auth initialization
+- kept Capacitor native Auth initialization on a separate branch without browser popup/redirect resolver state, preserving the approved native Google bridge path
+- restored Google/Facebook browser popup calls to rely on the initialized web Auth client resolver instead of passing the resolver at call time
+- added focused Firebase client tests proving web/PWA Auth initialization includes the resolver while Capacitor native initialization does not
+- updated native readiness validation and auth docs so future fixes do not remove the resolver from browser/PWA sessions again
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native platform files, Capacitor config, icon cleanup, Button/IconButton code, billing, ads, analytics, onboarding logic, simulator math, food logging, profile logic, or unrelated UI screens
+
+## 2026-06-30 — PWA/browser Google auth regression fix
+
+- reverted the unapproved installed-PWA Google redirect selection back to the last working popup-first web/PWA behavior after mobile PWA sign-in returned to `/login` without a Firebase user
+- used the June 14 working repo as a browser/PWA reference and preserved the newer approved native Google auth bridge, icon semantics cleanup, repo hygiene cleanup, and development-rule changes
+- removed the unverified PWA email-link source markers and manifest `launch_handler` requirement that were added during the failed PWA auth hardening pass
+- restored the auth/PWA validators and docs so they again describe popup-first Google sign-in for normal browser and installed PWA sessions
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native auth behavior, Capacitor config, billing, ads, analytics, onboarding flow logic, simulator math, food logging, profile data logic, Button/IconButton code, or unrelated UI screens
+
+## 2026-06-30 — Shared icon semantics cleanup
+
+- kept the centralized `src/components/ui/appIcons.js` icon ownership model and removed verified unused icon aliases after checking actual repo references
+- centralized the remaining direct Lucide imports from toast feedback, public form fields, and the admin screen through semantic `appIcons` aliases
+- corrected the public landing icon lookup for `meals` so it points to the existing Meals/Templates navigation icon instead of a missing `appIcons.navigation.meals` alias
+- changed actual error toast feedback to use `AlertCircle`, kept the More navigation icon on `Menu`, changed template action menus to `Ellipsis`, changed Install App to `Blocks`, and changed Simulator to `Columns3Cog`
+- verified `onboarding.plan.bmr`, `actions.edit`, and `templates.edit` are still live references, while `dashboard.hero.*`, `profile.bmr`, and `history.edit` were stale aliases and were removed
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, native auth behavior, Capacitor config, billing, ads, analytics, onboarding flow logic, simulator math, food logging, profile data logic, routing, or app shell behavior
+
+## 2026-06-30 — Start-of-session local artifact cleanup
+
+- performed the required start-of-session repo hygiene pass after reading `docs/dev-rule/development-session-rules.md` and auditing the uploaded source ZIP
+- removed local/generated delivery artifacts: macOS `.DS_Store` files, `android/local.properties`, Android Studio `workspace.xml`, and Xcode/SwiftPM per-user `xcuserdata` folders
+- updated `.gitignore`, `eslint.config.js`, `scripts/check-generated-artifacts.mjs`, `DELETIONS.md`, and `docs/updates/repo-baseline-cleanup.md` so local artifacts are documented, `functions/node_modules` is ignored by lint, and generated/local artifacts are guarded against re-entry
+- preserved native source/config files, Firebase config, rules, indexes, env files, intended placeholders, runtime source, and UI behavior
+- did not change native auth behavior, Facebook native flow, email magic-link deep links, Capacitor config, iOS/Android project source, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, onboarding, simulator logic, food logging, profile logic, or UI screens
+
+## 2026-06-30 — Continuation prompt implementation ledger rule
+
+- strengthened `docs/dev-rule/development-session-rules.md` so future continuation prompts must include a detailed current-session implementation ledger, not only a generic handoff
+- required continuation prompts to identify changed files/areas, verified behavior, testing-only behavior, pending work, known risks, validation status, deployment/sync status, and areas the next AI must not roll back
+- clarified that the next AI must use the continuation summary as context but still verify every claim against the uploaded repo before coding
+- changed documentation only; no runtime app behavior, native auth, Firebase config, Functions, rules, indexes, billing, analytics, onboarding, simulator, scanner/camera, food logging, profile logic, or UI screens were modified
+
+
+## 2026-06-30 — Development rules deployment and continuation hardening
+
+- updated `docs/dev-rule/development-session-rules.md` with durable deployment rules for Vercel frontend deploys, Firebase deploy requirements, and native iOS/Android local resync/rebuild handoffs
+- added a start-of-session implementation audit and cleanup gate so future sessions must verify recent implementations against the actual repo and safely remove stale code, stale files, old logs, generated artifacts, duplicate docs, or obsolete scripts before new feature work when appropriate
+- added continuation prompt rules requiring future handoff prompts to tell the next AI to read `docs/dev-rule/development-session-rules.md` first, audit the repo, preserve approved work, perform safe cleanup, and include deployment expectations
+- changed documentation only; no runtime app behavior, Firebase rules, Functions logic, Storage rules, indexes, native platform code, auth behavior, billing, ads, analytics, onboarding, simulator math, scanner/camera, food logging, profile logic, or unrelated screens were changed
+
+## 2026-06-30 — Native provider testability correction
+
+- re-enabled Facebook and email magic-link actions inside Capacitor native sessions so the unverified provider paths can be tested later before release
+- kept Google native auth unchanged and still verified as the only completed native provider baseline
+- changed native email-link requests to use the secure production HTTPS login return URL instead of a native `capacitor://` origin so the backend can send a valid link during testing
+- updated native provider docs and validators to distinguish “enabled for testing” from “verified/release-ready”
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, or unrelated app screens
+
+
+## 2026-06-30 — Native iOS/Android readiness pass
+
+- preserved the latest local native baseline where Google sign-in is verified on iOS simulator and Android emulator
+- initially gated unverified native Facebook and email magic-link actions for safety, then restored them in the follow-up provider testability correction so they can be tested before release
+- added `npm run native:validate` and `scripts/validate-native-readiness.mjs` to guard native Firebase config, Capacitor platform files, bundled native web assets, native Google bridge ownership, and provider testability policy
+- hardened the local native ZIP sync/restore scripts so `.git` is preserved, iOS cleanup detects `App.xcworkspace` vs `App.xcodeproj`, and iOS clean failures no longer erase an otherwise successful sync
+- added native auth provider readiness and native release readiness docs covering Google, Facebook, magic link, real-device QA, signing fingerprints, and store-release blockers
+- did not change Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, or unrelated app screens
+
+
+## 2026-06-29 — Native Google Firebase JS handoff hardening
+
+- isolated Firebase Web Auth popup/redirect resolver setup from Capacitor native sessions so native Google credential handoff does not initialize browser popup/redirect machinery inside the native WebView
+- kept browser/PWA Google and Facebook popup/redirect behavior by passing the popup/redirect resolver at browser sign-in call time
+- forwarded both native Google ID token and access token into the Firebase JS Google credential when available
+- added local native repo sync and restore helper scripts for the Mac path `/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros`, with backups stored under `/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories`
+- updated development rules and mobile native docs for the local sync/rollback workflow
+- did not touch routing, onboarding, billing, scanner/camera, Firebase rules, Functions logic, Storage rules, indexes, ads, analytics, or unrelated UI
+
+
+## 2026-06-28 — Native Google auth bridge foundation
+
+- added a Capacitor-native Google sign-in branch using `@capacitor-firebase/authentication` while preserving popup-first Firebase Web Auth for normal browser and installed PWA sessions
+- bridged the native Google ID token into the existing Firebase JS Auth owner with `GoogleAuthProvider.credential(...)` and `signInWithCredential(...)` so the existing auth store, profile bootstrap, onboarding gate, and Firestore rules continue to rely on the same Firebase JS user state
+- added native-context detection through the shared PWA/native helper instead of adding platform checks inside login UI components
+- updated Google login state/error handling so native token/config failures surface mobile-specific copy and native sign-in is tracked as `method: native`
+- updated Capacitor config and native platform sync output so the Firebase Authentication plugin is available to iOS and Android builds with the Google provider enabled
+- added focused tests and validator coverage for the native bridge, Capacitor native detection, auth method selection, Google WebView blocking behavior, and native sign-out cleanup
+- kept browser/PWA Google behavior, Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator, food logging, profile logic, public routes, and More routing unchanged
+- native release remains blocked until Firebase iOS/Android app configuration, OAuth/SHA/URL-scheme setup, and real-device iOS/Android auth QA are completed
+
+
+## 2026-06-28 — Development workflow and docs structure rules
+
+- updated `docs/dev-rule/development-session-rules.md` with the approved office/home workflow: StackBlitz GitHub-backed workspace for office/web work, GitHub as bridge/storage/Vercel trigger, Cloud Shell for office Firebase deploys, and local Mac for Capacitor iOS/Android retesting and future local Firebase CLI deploys
+- moved durable redesign standards into `docs/dev-rule/redesign-standards.md` so `docs/dev-rule/` contains only evergreen rules and standards
+- moved implementation/status documentation into `docs/updates/`, including `brain`, `firebase`, `mobile`, and `redesign` update folders
+- updated docs map, README references, and validators so the new documentation layout is enforced by `npm run baseline:validate`
+- changed documentation and validation path ownership only; no runtime app behavior, Firebase rules, Functions, Storage rules, indexes, billing, analytics, scanner/camera, onboarding, simulator, food logging, profile, or route logic was changed
+
+## 2026-06-28 — Capacitor baseline shell setup
+
+- added Capacitor 8 baseline dependencies for the existing React/Vite app: `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android`
+- added `capacitor.config.json` with lowercase app name `fitmacros`, app identifier `app.fitmacros.app`, and Vite `webDir` set to `dist`
+- generated `ios/` and `android/` Capacitor platform folders without replacing the existing Vite/Vercel/PWA browser workflow
+- added build-before-sync package scripts and `npm run capacitor:validate` to guard the native baseline contract
+- confirmed Capacitor native runtime is handled by the existing PWA/native context helper and documented local Xcode/Android Studio follow-up steps
+- kept native Google/Firebase auth, native camera bridge work, Firebase deploys, billing, ads, analytics, scanner behavior, onboarding, simulator, food logging, profile logic, and app shell routing out of this phase
+
+## 2026-06-28 — Baseline stale-file cleanup and guardrail
+
+- removed verified unused source/CSS files that had no runtime imports after repo search, including old SectionHeaderBlock, LogInfoPopup, PublicFormSubmitState, and the unused dashboard hero chart folder
+- removed orphan CSS modules left behind by components that now delegate to shared owners or no longer import local styles
+- aligned the Open Graph/Twitter image metadata with the committed `public/og-image.svg` asset and updated the OG generator so it no longer describes a missing PNG output
+- added `npm run baseline:validate` and strengthened `npm run seo:validate` to guard against reintroducing duplicate ledgers, known stale files, generated artifacts, or mismatched/missing OG metadata
+- added `docs/updates/repo-baseline-cleanup.md` as the current cleanup baseline and preserved Firebase compatibility, PWA/mobile, native-auth, camera, billing, onboarding, food logging, simulator, profile, and routing behavior
+
+## 2026-06-28 — Documentation and log cleanup
+
+- replaced the oversized root changelog with a compact current changelog
+- removed duplicate/historical one-off audit, hardening, phase, and handoff documents that were no longer active source-of-truth files
+- removed the duplicate `DELETE_MANIFEST.md` ledger and kept `DELETIONS.md` as the single concise deletion ledger
+- added `docs/README.md` as the active documentation map
+- consolidated product-intelligence notes into `docs/updates/brain/status.md`
+- kept the validator-required/current docs for development rules, Firebase operation inventory, PWA runtime, PWA screen access, auth, Firebase setup, and redesign status
+- changed documentation only; no app runtime, route, auth, Firebase, billing, scanner/camera, food logging, onboarding, simulator, profile, rules, Functions, Storage, or index behavior changed
+
+## 2026-06-28 — Google auth popup-first cleanup and mobile-phase clarity
+
+- restored browser/PWA Google sign-in to popup-first behavior so Continue with Google opens the Google account window instead of silently entering same-tab redirect
+- stopped popup failures from automatically falling back to redirect, replacing the confusing redirect-missing-user loop with actionable pop-up/storage/browser error copy
+- kept embedded/in-app WebViews blocked for Google sign-in and preserved legacy redirect cleanup for old pending redirect state
+- kept Capacitor setup paused until web/PWA Google sign-in is verified, and clarified the PWA/native documentation phase status so Capacitor, native auth, and native camera work remain separate phases
+- preserved Firebase Functions, Firestore rules, Storage rules, indexes, billing, ads, analytics, scanner/camera behavior, onboarding, simulator, food logging, profile logic, PublicRouter, AuthenticatedShell, and AppShell
+
+## 2026-06-27 — PWA screen finalization and mobile readiness prep
+
+- removed the authenticated More COMPANY marketing section while preserving app, support, contact, legal/account, and settings rows
+- blocked authenticated marketing More screens and article detail More context rendering through a shared authenticated More access helper
+- added installed PWA/native context detection and a shared guest route gate so app-first installed sessions redirect marketing/protected guest routes to `/login`
+- updated route resolution so authenticated marketing deep links settle safely on `/today` without touching PublicRouter, AuthenticatedShell, AppShell, Firebase rules, billing, ads, analytics, scanner/camera, onboarding, simulator, or food logging
+- documented the post-change screen access matrix, Capacitor readiness status, native auth/camera blockers, and follow-up iOS/Android commands
+
+## 2026-06-27 — Camera guide larger center-safe follow-up
+
+- enlarged the shared Meal Scan / Set Meal Image camera guide after Android viewport review
+- kept the guide anchored to the true image center while preserving the lower safe boundary above zoom/capture controls
+- increased the shared L-corner arm length so the guide reads clearly without changing flash, zoom, switch, tap-focus, scanner, or save behavior
+
+## 2026-06-27 — Shared composer height and centered camera guide follow-up
+
+- increased the shared BottomComposer mobile default height/min-height for all composers instead of only the camera composer
+- removed the camera-only BottomComposer height override from CameraComposerView
+- made the shared Meal Scan / Set Meal Image guide slightly larger while keeping it centered on the preview and bounded above the zoom/capture controls
+- updated shared tests, overlay validator checks, and camera-flow documentation for the new shared-layer contract
+
+
+## 2026-06-30 — Quick Add trigger guard and normalized scoped bounce
+
+- Tightened the Quick Add menu trigger contract so the actual menu trigger uses the shared Plus `IconButton` with `variant="primary"`, not only the no-menu fallback path.
+- Reworked shared tap feedback to use CSS variables, allowing compact icon/filter/nav buttons to pop visibly while larger buttons keep a gentler scale so layout containers do not feel oversized or noisy.
+- Added validator/test coverage for the real Quick Add menu trigger and compact IconButton bounce strength.
+
+
+## 2026-06-30 — More menu neutral backdrop and shared menu transitions
+
+- kept the authenticated More menu as its own overlay while removing all visual background treatment behind it: no blur and no darkening
+- kept the More trigger as a shared plain circular `IconButton` while preserving panel positioning beneath the top More icon with bottom-nav clearance for long lists
+- added reduced-motion-safe entrance transitions to the More menu panel and shared ActionMenu panel without adding bounce to menu rows or final async success states
+- changed error toasts to use the centralized Lucide CircleAlert icon with a larger, thicker white glyph inside the red accent chip
+- tightened shared button guardrails so plain button hover/press highlights use the shared `--button-background` semantic and menu/toast behavior does not drift back
+- preserved auth, Firebase, native files, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, routing behavior, and the approved button tap-bounce timing
+
+
+## 2026-06-30 — Menu trigger active-state correction and smooth panel bounce
+
+- removed separate open-state visuals from menu trigger `IconButton`s so More, Quick Add, filter, and template action triggers stay on normal shared hover/focus/click semantics instead of turning green or gaining a custom active backer
+- removed the plain `IconButton` CSS active visual rule; selected/favorite semantics can still use their own explicit styling, but plain IconButton feedback is owned by hover, focus, and pressed states
+- updated More overlay and shared ActionMenu panel entrance motion to grow from the trigger into a subtle smooth bounce settle while keeping reduced-motion protection and no row/item bounce
+- increased shared ActionMenu trigger clearance so upward-opening template menus do not overlap the row three-dot trigger
+- nudged More menu Theme and Accent controls left so the settings-row hover/focus background covers the right-side hidden-count indicator such as `+3`
+- confirmed Quick Log category menus already use the same centralized meal-category icons as the Today meal sections
+- preserved Firebase, native/auth, billing, ads, analytics, onboarding logic, simulator math, food logging logic, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and the neutral More backdrop
+
+## 2026-07-01 — Menu geometry correction and admin onboarding simulator
+
+- corrected shared contextual menu positioning to measure the full trigger button shape before placing the panel, so upward/downward menus keep the shared gap from the IconButton hit area rather than overlapping the glyph or hover backer
+- restored the prior nicer menu-panel bounce feel while smoothing the small-to-full opening phase and preserving the approved full-to-gone close transition
+- kept Go Premium as a normal APP row under Simulator in the authenticated More menu instead of a special profile-card item
+- added an admin-only Onboarding Simulator section below Plan Simulator with Initiate first, followed by Save and Don’t Save option controls
+- Save mode launches the real onboarding flow and writes the admin profile/active target/onboarding-completed data while preserving the original immutable onboarding date record; Don’t Save mode previews the flow without writing profile/target/onboarding data
+- preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, profile store architecture, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior
+
+## 2026-07-01 — Shared panel motion and onboarding simulator polish
+
+- introduced a shared menu/panel motion primitive so More overlay, ActionMenu, Custom Range, and BottomComposer panels all use the same reduced-motion-safe open/close animation contract
+- corrected the opening sequence so panels grow to full size first, then play the subtle settle bounce instead of bouncing during the growth phase
+- preserved the approved full-to-gone closing motion and extended it to Custom Range and BottomComposer without adding row/item bounce
+- made More overlay border treatment solid on dark backgrounds and aligned it with the ActionMenu-style panel surface without adding blur, dimming, or backdrop treatment
+- fixed Custom Range small/mobile width by keeping the panel inside measured app bounds, using border-box sizing, and allowing its date fields to shrink dynamically
+- changed Admin Onboarding Simulator Save and Don’t Save controls to shared secondary Buttons with the selected state represented by the shared secondary button pressed/hover visual semantics instead of custom dot indicators
+- made admin-initiated onboarding cover the normal app shell like real onboarding and added a shared bordered X IconButton to return to Admin
+- preserved Firebase rules/functions, native/auth files, billing, ads, analytics, food logging, simulator math, profile data logic, route behavior, shared spinner behavior, async success/delete transitions, and neutral More backdrop behavior

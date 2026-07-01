@@ -127,7 +127,7 @@ assert(capacitorDoc.includes('Native camera remains deferred'), 'Capacitor basel
 assert(capacitorDoc.includes('@capacitor-firebase/authentication'), 'Capacitor baseline doc must mention the native auth plugin.');
 assert(authDoc.includes('native Google bridge foundation'), 'Auth provider doc must record the native Google bridge foundation.');
 assert(authDoc.includes('Google native sign-in is verified on iOS simulator and Android emulator'), 'Auth provider doc must record verified native Google status.');
-assert(nativeProviderDoc.includes('| Google | Verified | Verified | Verified |'), 'Native provider doc must include the verified Google provider matrix row.');
+assert(nativeProviderDoc.includes('| Google | Verified pending latest Phase 2 retest | Verified pending latest Phase 2 retest | Verified pending latest Phase 2 retest |'), 'Native provider doc must keep the conservative Phase 2 Google retest matrix row.');
 assert(nativeProviderDoc.includes('| Facebook | Browser path exists; external config still needs production validation | Enabled for testing; not verified | Enabled for testing; not verified |'), 'Native provider doc must record Facebook native as enabled for testing but not verified.');
 assert(nativeProviderDoc.includes('| Email magic link | Browser path exists; deployment validation still required | Enabled for testing; return-to-app not implemented | Enabled for testing; return-to-app not implemented |'), 'Native provider doc must record email magic link native as enabled for testing but not release-ready.');
 assert(nativeReleaseDoc.includes('Native release remains blocked until full provider/device QA passes'), 'Native release doc must keep release blockers visible.');

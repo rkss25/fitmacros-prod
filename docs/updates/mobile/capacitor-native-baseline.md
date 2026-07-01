@@ -240,3 +240,10 @@ This command chains the existing generated-artifact, Capacitor baseline, and nat
 The local ZIP sync helper now runs this guardrail before build and again after `cap:sync` plus root `dist` cleanup. `npm run cap:sync` remains local-native workflow work; do not use it as a normal StackBlitz/browser-office step.
 
 See `native-phase-0-1-foundation.md` for the exact manual validation sequence and what remains blocked for later phases.
+
+
+## 2026-07-01 Phase 2 native auth checkpoint
+
+Native auth hardening now includes `npm run native:phase2:validate`. Capacitor native sessions skip Firebase Web redirect-result resolution and iOS native Firebase initialization explicitly reads the bundled `GoogleService-Info.plist` before falling back to standard configuration.
+
+This does not change the baseline release blocker list: native provider/device QA and store readiness are still required before TestFlight or Google Play release tracks.

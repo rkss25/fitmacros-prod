@@ -120,3 +120,10 @@ Deployment status for this checkpoint:
 - Firestore indexes deploy: No
 - Frontend deploy: Optional if committing docs/scripts to GitHub/Vercel
 - Native iOS/Android resync: Yes only when refreshing the local native repo/tooling from the delivered ZIP; not because app runtime behavior changed
+
+
+## 2026-07-01 Phase 2 native auth hardening checkpoint
+
+Phase 2 adds a native-auth startup guardrail and strengthens iOS native Firebase initialization without changing release-sensitive provider policy. The native app is still not store-release-ready.
+
+Before any release track, retest Google sign-in on the newest synced native build, then keep Facebook and email magic link marked testing-only until their native setup and return flows are completed.

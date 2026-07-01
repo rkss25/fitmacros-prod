@@ -185,6 +185,18 @@ describe('firebase auth helpers', () => {
     expect(authModule.getPreferredGoogleSignInMethod()).toBe('native');
   });
 
+  it('skips Firebase Web redirect resolution inside Capacitor native sessions', async () => {
+    getIsCapacitorNativeContext.mockReturnValue(true);
+    getRedirectResultMock.mockRejectedValue(new Error('web redirect should not run natively'));
+
+    const result = await authModule.resolveGoogleRedirectSignInResult();
+
+    expect(result).toBeNull();
+    expect(clearPendingGoogleRedirectMock).toHaveBeenCalledTimes(1);
+    expect(authStateReadyMock).toHaveBeenCalledTimes(1);
+    expect(getRedirectResultMock).not.toHaveBeenCalled();
+  });
+
   it('uses the Facebook provider for popup sign-in', async () => {
     const user = { uid: 'facebook-user-1' };
     signInWithPopupMock.mockResolvedValue({ user });

@@ -40,6 +40,7 @@
     "cap:open:android": "npx cap open android",
     "native:validate": "node ./scripts/validate-native-readiness.mjs",
     "native:phase01:validate": "npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs",
+    "native:phase2:validate": "npm run native:phase01:validate && node ./scripts/validate-native-phase-02.mjs",
     "button:validate": "node ./scripts/validate-button-contract.mjs"
   },
   "dependencies": {
