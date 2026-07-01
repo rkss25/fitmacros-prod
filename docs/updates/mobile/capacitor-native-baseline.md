@@ -214,3 +214,29 @@ Native release remains blocked until full provider/device QA passes. Specificall
 The local ZIP sync helper now detects `ios/App/App.xcworkspace` and `ios/App/App.xcodeproj` instead of assuming only an Xcode workspace exists. The iOS clean step is non-fatal so a successful repo sync/build/cap sync is not lost because of local Xcode project-layout differences.
 
 `npm run native:validate` now checks the native readiness contract, including Capacitor config, native Firebase files, iOS/Android platform files, bundled public assets after `cap:sync`, native Google bridge ownership, and the current native provider testability policy for Facebook/email-link providers.
+
+
+## 2026-07-01 Phase 0/1 native foundation guardrails
+
+The Native App Readiness / Capacitor Development Audit Phase 0/1 checkpoint is implemented as validation and workflow hardening only. Runtime app behavior, Firebase/Auth behavior, billing, ads, analytics, onboarding persistence, simulator math, food logging, profile logic, route behavior, shared UI behavior, and native provider behavior were intentionally left unchanged.
+
+New guardrail:
+
+```bash
+npm run native:phase01:validate
+```
+
+This command chains the existing generated-artifact, Capacitor baseline, and native readiness validators, then runs the Phase 0/1 foundation validator. The Phase 0/1 validator checks that:
+
+- build-before-sync Capacitor package scripts remain intact
+- root, iOS-bundled, and Android-bundled Capacitor configs remain aligned
+- iOS and Android bundled public asset file lists remain in sync
+- native Firebase config files remain present
+- iOS keeps the reversed Google client URL scheme from `GoogleService-Info.plist`
+- Android keeps the Capacitor shell internet permission
+- local native sync and restore helpers preserve backup, `.git`, generated-artifact exclusion, native Firebase config verification, validation, build, `cap:sync`, and root `dist` cleanup behavior
+- active mobile docs keep the Phase 0/1 release boundaries visible
+
+The local ZIP sync helper now runs this guardrail before build and again after `cap:sync` plus root `dist` cleanup. `npm run cap:sync` remains local-native workflow work; do not use it as a normal StackBlitz/browser-office step.
+
+See `native-phase-0-1-foundation.md` for the exact manual validation sequence and what remains blocked for later phases.

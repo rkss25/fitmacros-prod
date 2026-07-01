@@ -187,6 +187,7 @@ npm run lint
 npm run lint:typography
 npm run lint:typography:contrast
 npm run baseline:validate
+npm run native:phase01:validate
 npm run native:validate
 npm run capacitor:validate
 npm run build

@@ -64,6 +64,7 @@ for (const dependencyName of ['@capacitor/core', '@capacitor/ios', '@capacitor/a
 }
 assert(Boolean(devDependencies['@capacitor/cli']), 'package.json devDependencies must include @capacitor/cli.');
 assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.mjs', 'package.json must expose native:validate.');
+assert(scripts['native:phase01:validate'] === 'npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs', 'package.json must expose native:phase01:validate for Phase 0/1 native foundation checks.');
 
 for (const requiredPath of [
   'ios/App/App.xcodeproj/project.pbxproj',
@@ -93,6 +94,8 @@ const nativeAuth = read('src/lib/firebase/nativeGoogleAuth.js');
 const authClient = read('src/lib/firebase/client.js');
 const sharedAuth = read('src/lib/firebase/auth.js');
 const loginScreen = read('src/features/auth/LoginScreen.jsx');
+const nativePhaseValidateScript = read('scripts/validate-native-phase-01.mjs');
+const nativePhaseDoc = read('docs/updates/mobile/native-phase-0-1-foundation.md');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS bundle identifier must remain app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS display name must remain lowercase fitmacros.');
@@ -120,6 +123,8 @@ assert(loginScreen.includes('Continue with Facebook'), 'LoginScreen must expose 
 assert(loginScreen.includes('Continue with email'), 'LoginScreen must expose email-link sign-in for native exploratory testing.');
 assert(!loginScreen.includes('Facebook coming soon on app'), 'LoginScreen must not hide Facebook behind native coming-soon copy while native provider testing is enabled.');
 assert(!loginScreen.includes('Email coming soon on app'), 'LoginScreen must not hide email-link behind native coming-soon copy while native provider testing is enabled.');
+assert(nativePhaseValidateScript.includes('Native Phase 0/1 foundation validation passed'), 'Native Phase 0/1 validation script must remain present.');
+assert(nativePhaseDoc.includes('Phase 0/1 native foundation guardrails are implemented'), 'Native Phase 0/1 doc must remain present.');
 
 warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');
 warn(!exists('node_modules'), 'Root node_modules/ is present. Exclude it from repo ZIP delivery.');

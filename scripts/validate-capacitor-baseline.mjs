@@ -55,6 +55,7 @@ assert(scripts['cap:sync:android'] === 'npm run build && npx cap sync android', 
 assert(scripts['cap:open:ios'] === 'npx cap open ios', 'package.json must expose cap:open:ios for local Xcode opening.');
 assert(scripts['cap:open:android'] === 'npx cap open android', 'package.json must expose cap:open:android for local Android Studio opening.');
 assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.mjs', 'package.json must expose native:validate for native readiness checks.');
+assert(scripts['native:phase01:validate'] === 'npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs', 'package.json must expose native:phase01:validate for Phase 0/1 native foundation checks.');
 
 const capacitorConfig = readJson('capacitor.config.json') || {};
 const firebaseAuthenticationConfig = capacitorConfig.plugins?.FirebaseAuthentication || {};
@@ -96,7 +97,9 @@ const capacitorDoc = read('docs/updates/mobile/capacitor-native-baseline.md');
 const authDoc = read('docs/updates/mobile/auth-provider-foundation-hardening.md');
 const nativeProviderDoc = read('docs/updates/mobile/native-auth-provider-readiness.md');
 const nativeReleaseDoc = read('docs/updates/mobile/native-release-readiness.md');
+const nativePhaseDoc = read('docs/updates/mobile/native-phase-0-1-foundation.md');
 const nativeValidateScript = read('scripts/validate-native-readiness.mjs');
+const nativePhaseValidateScript = read('scripts/validate-native-phase-01.mjs');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS project must use bundle identifier app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS Info.plist must preserve lowercase fitmacros display name.');
@@ -128,7 +131,12 @@ assert(nativeProviderDoc.includes('| Google | Verified | Verified | Verified |')
 assert(nativeProviderDoc.includes('| Facebook | Browser path exists; external config still needs production validation | Enabled for testing; not verified | Enabled for testing; not verified |'), 'Native provider doc must record Facebook native as enabled for testing but not verified.');
 assert(nativeProviderDoc.includes('| Email magic link | Browser path exists; deployment validation still required | Enabled for testing; return-to-app not implemented | Enabled for testing; return-to-app not implemented |'), 'Native provider doc must record email magic link native as enabled for testing but not release-ready.');
 assert(nativeReleaseDoc.includes('Native release remains blocked until full provider/device QA passes'), 'Native release doc must keep release blockers visible.');
+assert(nativeReleaseDoc.includes('Phase 0/1 foundation checkpoint'), 'Native release doc must record the Phase 0/1 foundation checkpoint.');
+assert(nativePhaseDoc.includes('Phase 0/1 native foundation guardrails are implemented'), 'Native Phase 0/1 doc must record the implemented foundation guardrails.');
+assert(nativePhaseDoc.includes('Do not implement native auth hardening in this phase'), 'Native Phase 0/1 doc must preserve auth hardening as a later phase.');
+assert(nativePhaseDoc.includes('Do not run `npm run cap:sync` from StackBlitz'), 'Native Phase 0/1 doc must keep Capacitor sync scoped to local native workflow.');
 assert(nativeValidateScript.includes('Native readiness validation passed'), 'Native readiness validation script must be present.');
+assert(nativePhaseValidateScript.includes('Native Phase 0/1 foundation validation passed'), 'Native Phase 0/1 validation script must be present.');
 
 if (failures.length) {
   console.error('Capacitor baseline validation failed:');

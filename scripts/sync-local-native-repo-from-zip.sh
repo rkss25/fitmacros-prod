@@ -170,18 +170,25 @@ echo "Running validation before build..."
 npm run lint
 npm run lint:typography
 npm run lint:typography:contrast
+npm run button:validate
 npm run baseline:validate
+npm run native:phase01:validate
 npm run native:validate
 
 echo "Building and validating app..."
 npm run build
 npm run pwa:runtime
+npm run pwa:validate
 npm run mobile:validate
 npm run capacitor:validate
 npm run native:validate
 npm run cap:sync
 
 rm -rf dist
+
+npm run baseline:validate
+npm run native:phase01:validate
+npm run native:validate
 
 clean_ios_build_state
 open_native_project

@@ -89,3 +89,34 @@ Then open native IDEs as needed:
 npx cap open ios
 npx cap open android
 ```
+
+
+## 2026-07-01 Phase 0/1 foundation checkpoint
+
+Phase 0/1 foundation checkpoint is implemented as repo guardrails and local-native workflow documentation. It does not make the native app release-ready.
+
+Use the new guardrail before native foundation changes and after local `cap:sync` cleanup:
+
+```bash
+npm run native:phase01:validate
+```
+
+Release blockers that remain unchanged:
+
+- real-device iPhone and Android Google auth QA
+- Facebook native provider verification
+- email magic-link direct return-to-app handling
+- iOS universal links / Android App Links
+- backend/native-origin validation
+- native billing policy and implementation strategy
+- native analytics, ads, consent, privacy, and store-disclosure strategy
+- TestFlight / Play internal testing signing and binary release validation
+
+Deployment status for this checkpoint:
+
+- Firebase Functions deploy: No
+- Firestore rules deploy: No
+- Storage rules deploy: No
+- Firestore indexes deploy: No
+- Frontend deploy: Optional if committing docs/scripts to GitHub/Vercel
+- Native iOS/Android resync: Yes only when refreshing the local native repo/tooling from the delivered ZIP; not because app runtime behavior changed

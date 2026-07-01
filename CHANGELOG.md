@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-01 — Native Phase 0/1 foundation guardrails
+
+- implemented the audit Phase 0/1 native foundation checkpoint as guardrail/tooling/documentation work only, without changing app runtime behavior or release-sensitive auth/Firebase/billing/native provider logic
+- added `npm run native:phase01:validate` and `scripts/validate-native-phase-01.mjs` to verify the Capacitor/native foundation remains aligned across package scripts, root/iOS/Android Capacitor configs, bundled native public assets, native Firebase config files, local sync helpers, and active docs
+- strengthened the local native ZIP sync helper so it runs Phase 0/1 validation before build and again after `cap:sync` cleanup; restore-helper guidance now includes the same validation sequence
+- added `docs/updates/mobile/native-phase-0-1-foundation.md` and updated active mobile docs so the next native work starts from guarded foundations before auth, backend, billing, analytics, ads, or store-release phases
+- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, native social provider behavior, Capacitor app identifiers, billing logic, ads logic, analytics logic, onboarding persistence, simulator math, food logging business logic, profile data logic, route behavior, shared UI behavior, skeleton behavior, composer behavior, chart popover behavior, spinner behavior, async success-delete behavior, or toast behavior was intentionally changed
+
 ## 2026-07-01 — Initial screen readiness boundary and code-shaped skeleton refinement
 
 - added a shared authenticated initial-screen readiness boundary in `AppShell` so priority screens can remain covered by their page skeleton until the first critical screen data settles, instead of dropping from lazy-route Suspense into a half-ready UI
