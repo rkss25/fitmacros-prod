@@ -15,7 +15,7 @@ test('normalizes allowed billing origins safely', () => {
 });
 
 test('allows only configured billing origins and fails closed without a list', () => {
-  const allowed = ['https://fitmacros.app', 'https://staging.fitmacros.app'];
+  const allowed = ['https://fitmacros.app', 'https://www.fitmacros.app'];
 
   assert.equal(isAllowedOrigin('https://fitmacros.app/premium', allowed), true);
   assert.equal(isAllowedOrigin('https://example.com/premium', allowed), false);
@@ -23,20 +23,20 @@ test('allows only configured billing origins and fails closed without a list', (
 });
 
 test('validates return origin against request origin and allowlist', () => {
-  const allowed = ['https://staging.fitmacros.app'];
+  const allowed = ['https://fitmacros.app'];
 
   assert.equal(
     validateReturnOrigin(
-      'https://staging.fitmacros.app/premium',
-      'https://staging.fitmacros.app',
+      'https://fitmacros.app/premium',
+      'https://fitmacros.app',
       allowed
     ),
-    'https://staging.fitmacros.app'
+    'https://fitmacros.app'
   );
   assert.equal(
     validateReturnOrigin(
-      'https://fitmacros.app/premium',
-      'https://staging.fitmacros.app',
+      'https://www.fitmacros.app/premium',
+      'https://fitmacros.app',
       allowed
     ),
     ''
@@ -45,7 +45,7 @@ test('validates return origin against request origin and allowlist', () => {
 
 
 test('billing origins intentionally reject Capacitor native schemes', () => {
-  const allowed = ['https://fitmacros.app', 'https://staging.fitmacros.app'];
+  const allowed = ['https://fitmacros.app', 'https://www.fitmacros.app'];
 
   assert.equal(normalizeOrigin('capacitor://localhost'), '');
   assert.equal(isAllowedOrigin('capacitor://localhost', allowed), false);

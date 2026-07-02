@@ -138,7 +138,7 @@ describe('AdSlot', () => {
 
 
 
-  it('shows a layout-safe staging placeholder when default QA preview is enabled', () => {
+  it('shows a layout-safe QA placeholder when default QA preview is enabled', () => {
     mockShouldUseDefaultAdsPlaceholderPreview.mockReturnValue(true);
 
     render(<AdSlot placementKey="dashboard-inline" />);

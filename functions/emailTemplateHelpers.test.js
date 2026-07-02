@@ -48,17 +48,17 @@ test('buildPublicSubmissionHtml renders restrained branded support email html', 
 });
 
 test('buildWelcomeHtml renders compact welcome email with app CTA and no reply encouragement', () => {
-  const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://staging.fitmacros.app' });
+  const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://fitmacros.app' });
 
   assert.match(html, /Welcome to fitmacros/);
   assert.match(html, /Hi Alias/);
   assert.match(html, /Open fitmacros/);
-  assert.match(html, /href="https:\/\/staging\.fitmacros\.app"/);
+  assert.match(html, /href="https:\/\/fitmacros\.app"/);
   assert.match(html, /Contact or Feedback inside fitmacros/);
   assert.match(html, /© 2026 fitmacros\. All Rights Reserved\./);
   assert.match(html, /#1d1d1f/);
   assert.match(html, /#00e676/);
-  assert.doesNotMatch(html, />https:\/\/staging\.fitmacros\.app</);
+  assert.doesNotMatch(html, />https:\/\/fitmacros\.app</);
   assert.doesNotMatch(html, /font-weight:8/);
   assert.doesNotMatch(html, /font-weight:9/);
   assert.doesNotMatch(html, /Reply to this email/i);
@@ -109,12 +109,12 @@ test('buildMagicLinkSignInText and subject include timestamp, recipient, and sig
 });
 
 test('email html stays lightweight enough for simple transactional messages', () => {
-  const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://staging.fitmacros.app' });
+  const html = buildWelcomeHtml({ alias: 'Alias', appUrl: 'https://fitmacros.app' });
   assert.ok(Buffer.byteLength(html, 'utf8') < 20000);
 });
 
 test('getFitmacrosLogoUrl points email clients to the public transparent PNG mark', () => {
-  assert.equal(getFitmacrosLogoUrl('https://staging.fitmacros.app/'), 'https://staging.fitmacros.app/brand/fitmacros-mark-email.png');
+  assert.equal(getFitmacrosLogoUrl('https://fitmacros.app/'), 'https://fitmacros.app/brand/fitmacros-mark-email.png');
 });
 
 test('buildPublicSubmissionConfirmationHtml uses shared shell without attachments or reply language', () => {
@@ -136,11 +136,11 @@ test('getFitmacrosAppUrl prefers explicit app url then public submission origins
   };
 
   process.env.FITMACROS_APP_URL = 'https://example.fitmacros.app/';
-  process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS = 'https://staging.fitmacros.app,https://fitmacros.app';
+  process.env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS = 'https://fitmacros.app,https://www.fitmacros.app';
   assert.equal(getFitmacrosAppUrl(), 'https://example.fitmacros.app');
 
   delete process.env.FITMACROS_APP_URL;
-  assert.equal(getFitmacrosAppUrl(), 'https://staging.fitmacros.app');
+  assert.equal(getFitmacrosAppUrl(), 'https://fitmacros.app');
 
   if (previous.FITMACROS_APP_URL === undefined) delete process.env.FITMACROS_APP_URL;
   else process.env.FITMACROS_APP_URL = previous.FITMACROS_APP_URL;

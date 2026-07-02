@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 const originalFetch = global.fetch;
 process.env.TURNSTILE_SECRET_KEY = 'turnstile-test-secret';
-process.env.TURNSTILE_ALLOWED_HOSTNAMES = 'staging.fitmacros.app,fitmacros.app,localhost';
+process.env.TURNSTILE_ALLOWED_HOSTNAMES = 'fitmacros.app,www.fitmacros.app,localhost';
 
 const {
   hostnameFromOrigin,
@@ -19,7 +19,7 @@ test('isTurnstileConfigured requires a secret key', () => {
 });
 
 test('hostnameFromOrigin derives hostnames from allowed origins', () => {
-  assert.equal(hostnameFromOrigin('https://staging.fitmacros.app/contact'), 'staging.fitmacros.app');
+  assert.equal(hostnameFromOrigin('https://fitmacros.app/contact'), 'fitmacros.app');
   assert.equal(hostnameFromOrigin('not a url'), '');
 });
 
@@ -37,18 +37,18 @@ test('isAllowedTurnstileHostname supports explicit development suffixes', () => 
 });
 
 test('verifyTurnstileToken accepts successful validation responses with expected action and hostname', async () => {
-  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, action: 'contact_submit', hostname: 'staging.fitmacros.app' }) });
+  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, action: 'contact_submit', hostname: 'fitmacros.app' }) });
   const payload = await verifyTurnstileToken({ token: 'token-1', remoteIp: '127.0.0.1', expectedAction: 'contact_submit' });
   assert.equal(payload.success, true);
 });
 
 test('verifyTurnstileToken rejects missing action', async () => {
-  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, hostname: 'staging.fitmacros.app' }) });
+  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, hostname: 'fitmacros.app' }) });
   await assert.rejects(() => verifyTurnstileToken({ token: 'token-1', expectedAction: 'feedback_submit' }), /could not be confirmed/);
 });
 
 test('verifyTurnstileToken rejects action mismatches', async () => {
-  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, action: 'other_action', hostname: 'staging.fitmacros.app' }) });
+  global.fetch = async () => ({ ok: true, json: async () => ({ success: true, action: 'other_action', hostname: 'fitmacros.app' }) });
   await assert.rejects(() => verifyTurnstileToken({ token: 'token-1', expectedAction: 'feedback_submit' }), /could not be confirmed/);
 });
 

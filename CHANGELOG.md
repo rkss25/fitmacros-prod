@@ -1,6 +1,15 @@
 # fitmacros changelog
 
 
+## 2026-07-02 — fitmacros.app production domain migration cleanup
+
+- migrated active repo-side backend/domain configuration from `staging.fitmacros.app` to `fitmacros.app` with `www.fitmacros.app` retained as the canonical redirect companion
+- updated `functions/.env` so Paddle sandbox origins, public/protected submission origins, observability origins, branded email app URL, and Turnstile hostnames use the production domain and no longer include the retired staging domain
+- removed staging-domain activation from shared QA helper gates for feedback, ads placeholders, and Google Analytics debug mode while keeping localhost/development safeguards available
+- updated backend and frontend tests that previously used the retired staging domain, added `npm run domain:validate`, and documented the dashboard/repo migration checklist in `docs/updates/firebase/fitmacros-app-domain-migration.md`
+- no Firebase Functions source logic, Firestore rules, Storage rules, indexes, Paddle webhook behavior, entitlement schema, RevenueCat implementation, native auth, Capacitor dependency versions, Android Gradle/Kotlin config, ads business logic, analytics event logic, simulator math, food logging logic, onboarding persistence, shared shell behavior, skeletons, composers, chart popovers, toast, Button, or IconButton behavior was intentionally changed
+
+
 
 ## 2026-07-02 — Native Phase 5A billing separation guardrails
 

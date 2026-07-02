@@ -36,14 +36,14 @@ This avoids routing standard popup helper traffic through the app service worker
 
 ## External Firebase / Google setup still required
 
-Before validating staging or production Google sign-in, confirm these external settings are present.
+Before validating production Google sign-in, confirm these external settings are present.
 
 ### Firebase Authentication authorized domains
 
 Add the deployed app domains in Firebase Console:
 
-- `staging.fitmacros.app`
 - `fitmacros.app`
+- `www.fitmacros.app`
 
 Keep the Firebase default domain authorized as well:
 
@@ -60,15 +60,15 @@ https://fitmacros-219b1.firebaseapp.com/__/auth/handler
 If same-site redirect auth is intentionally reintroduced later, the app-domain handler URIs must also be configured before testing that flow:
 
 ```text
-https://staging.fitmacros.app/__/auth/handler
 https://fitmacros.app/__/auth/handler
+https://www.fitmacros.app/__/auth/handler
 ```
 
 ## Retest steps
 
-1. Deploy the updated repo to staging.
-2. Confirm staging still has `VITE_FIREBASE_AUTH_DOMAIN=fitmacros-219b1.firebaseapp.com`.
-3. Open `https://staging.fitmacros.app/login` in Chrome or Safari.
+1. Deploy the updated repo to production.
+2. Confirm production still has `VITE_FIREBASE_AUTH_DOMAIN=fitmacros-219b1.firebaseapp.com`.
+3. Open `https://fitmacros.app/login` in Chrome or Safari.
 4. Tap **Continue with Google**.
 5. Confirm Google opens as a pop-up/new window instead of taking over the current tab.
 6. Complete Google sign-in.

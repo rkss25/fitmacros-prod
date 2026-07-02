@@ -35,6 +35,7 @@ docs/updates/mobile/auth-provider-foundation-hardening.md
 docs/updates/firebase/firebase-operation-inventory.md
 docs/updates/repo-baseline-cleanup.md
 docs/updates/firebase/google-auth-redirect-domain.md
+docs/updates/firebase/fitmacros-app-domain-migration.md
 docs/updates/brain/status.md
 docs/updates/redesign/status.md
 ```

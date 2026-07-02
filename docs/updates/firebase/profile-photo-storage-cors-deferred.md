@@ -6,13 +6,13 @@
 
 ## Current issue
 
-Profile photo upload/preview is implemented in the app, but browser access to the Firebase Storage avatar object can fail from WebContainer/preview origins with a CORS preflight error similar to:
+Profile photo upload/preview is implemented in the app, but browser access to the Firebase Storage avatar object can fail from browser origins with a CORS preflight error similar to:
 
 ```text
 Access to XMLHttpRequest at 'https://firebasestorage.googleapis.com/...' from origin 'https://...webcontainer.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check.
 ```
 
-This is not a React layout issue and cannot be solved by Firestore rules alone. Firebase Storage browser access requires the Storage bucket CORS configuration to allow the app origins used for preview, staging, and production.
+This is not a React layout issue and cannot be solved by Firestore rules alone. Firebase Storage browser access requires the Storage bucket CORS configuration to allow the app origins used for production and any explicitly supported local/test origins.
 
 ## What is already in the repo
 
@@ -59,11 +59,11 @@ gcloud storage buckets describe gs://YOUR_BUCKET_NAME --format="json(cors_config
 
 ## Production tightening
 
-The temporary `origin: ["*"]` setup is convenient for changing WebContainer preview URLs. Before production launch, replace it with explicit allowed origins such as:
+Before production validation, use explicit allowed origins such as:
 
 - `https://fitmacros.app`
-- `https://staging.fitmacros.app`
-- any active preview/staging domain that must upload or read profile photos
+- `https://www.fitmacros.app`, only if the redirect companion needs direct Storage access before redirecting
+- local development origins that must upload or read profile photos
 
 ## Do not forget
 

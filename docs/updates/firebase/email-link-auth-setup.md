@@ -23,7 +23,7 @@ The sign-in page can now:
 6. Enable **Email link / passwordless sign-in** under that provider.
 7. Save the provider settings.
 8. Go to **Authentication → Settings → Authorized domains**.
-9. Confirm every app domain used for login is authorized, including local/staging/production domains as needed.
+9. Confirm every app domain used for login is authorized, including local and production domains as needed.
 10. Keep the Firebase email-link provider enabled, but use the Resend-backed Cloud Function for branded delivery.
 11. Leave `VITE_FIREBASE_EMAIL_LINK_DOMAIN` empty unless you have configured a custom Firebase Hosting link domain.
 12. Deploy the updated repo and Firebase Function.
@@ -36,9 +36,9 @@ The email link uses the current site origin and returns the user to `/login`. Th
 Examples to verify before production testing:
 
 - `localhost` for local development, if needed
-- staging domain, if used
 - `fitmacros.app`
-- any `www` or Vercel preview domains you intentionally support
+- `www.fitmacros.app`, if the canonical redirect companion is intentionally supported
+- any Vercel preview domains you intentionally support
 
 
 ## Email link domain
@@ -70,7 +70,7 @@ Required Functions configuration:
 - `RESEND_API_KEY` secret must be configured for Firebase Functions.
 - `RESEND_FROM_EMAIL` must be a verified Resend sender, for example `hello@fitmacros.app`.
 - `RESEND_TO_EMAIL` should remain configured for existing support/internal delivery helpers.
-- `PUBLIC_ALLOWED_ORIGINS` or `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` must include the domains allowed to request magic links, such as `https://staging.fitmacros.app` and production domains.
+- `PUBLIC_ALLOWED_ORIGINS` or `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` must include the domains allowed to request magic links, such as `https://fitmacros.app` and `https://www.fitmacros.app`.
 - Optional: `MAGIC_LINK_RATE_LIMIT_WINDOW_MS` can tune the server-side rate-limit window. The default remains two minutes. The limiter is email-aware, so a different email can request its own link while the same email waits.
 
 Security notes:

@@ -5,7 +5,7 @@ const originalFetch = global.fetch;
 process.env.RESEND_API_KEY = 'resend-test-key';
 process.env.RESEND_FROM_EMAIL = 'hello@fitmacros.app';
 process.env.RESEND_TO_EMAIL = 'support@fitmacros.app';
-process.env.FITMACROS_APP_URL = 'https://staging.fitmacros.app';
+process.env.FITMACROS_APP_URL = 'https://fitmacros.app';
 
 const { deliverFeedbackSubmission, validateFeedbackPayload } = require('./feedbackSubmissionHelpers');
 

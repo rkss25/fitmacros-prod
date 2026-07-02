@@ -130,7 +130,6 @@ function isGaDebugModeEnabled() {
   return (
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
-    hostname.startsWith('staging.') ||
     search.includes('ga_debug=1')
   );
 }

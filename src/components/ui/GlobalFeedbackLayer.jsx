@@ -83,8 +83,7 @@ function shouldInstallFeedbackQaHelpers() {
 
   const hostname = window.location.hostname;
 
-  return hostname === 'staging.fitmacros.app' ||
-    hostname === 'localhost' ||
+  return hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
     hostname.endsWith('.local-credentialless.webcontainer.io') ||
     hostname.endsWith('.webcontainer.io');

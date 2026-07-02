@@ -45,7 +45,8 @@
     "native:phase3:validate": "npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs",
     "native:phase4:validate": "npm run native:phase3:validate && node ./scripts/validate-native-phase-04.mjs",
     "native:phase5a:validate": "npm run native:phase4:validate && node ./scripts/validate-native-phase-05a.mjs",
-    "native:phase5:validate": "npm run native:phase5a:validate"
+    "native:phase5:validate": "npm run native:phase5a:validate",
+    "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

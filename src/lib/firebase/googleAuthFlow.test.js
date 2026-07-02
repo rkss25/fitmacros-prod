@@ -211,7 +211,7 @@ describe('googleAuthFlow', () => {
 
   it('keeps popup for standard desktop Chrome on deployed fitmacros hosts', () => {
     const environment = createEnvironment({
-      hostname: 'staging.fitmacros.app',
+      hostname: 'fitmacros.app',
       userAgent:
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
     });

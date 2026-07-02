@@ -15,29 +15,29 @@ const {
 test('validateMagicLinkEmailPayload normalizes email and requires secure continue URL', () => {
   const valid = validateMagicLinkEmailPayload({
     email: ' USER@Example.COM ',
-    continueUrl: 'https://staging.fitmacros.app/login',
+    continueUrl: 'https://fitmacros.app/login',
   });
 
   assert.deepEqual(valid, {
     value: {
       email: 'user@example.com',
-      continueUrl: 'https://staging.fitmacros.app/login',
+      continueUrl: 'https://fitmacros.app/login',
     },
   });
 
   assert.equal(
-    validateMagicLinkEmailPayload({ email: 'nope', continueUrl: 'https://staging.fitmacros.app/login' }).error,
+    validateMagicLinkEmailPayload({ email: 'nope', continueUrl: 'https://fitmacros.app/login' }).error,
     'Enter a valid email address to continue.'
   );
   assert.equal(
-    validateMagicLinkEmailPayload({ email: 'user@example.com', continueUrl: 'http://staging.fitmacros.app/login' }).error,
+    validateMagicLinkEmailPayload({ email: 'user@example.com', continueUrl: 'http://fitmacros.app/login' }).error,
     'A secure return URL is required.'
   );
 });
 
 test('buildMagicLinkActionCodeSettings builds web email-link action settings without dynamic links', () => {
-  assert.deepEqual(buildMagicLinkActionCodeSettings({ continueUrl: 'https://staging.fitmacros.app/login' }), {
-    url: 'https://staging.fitmacros.app/login',
+  assert.deepEqual(buildMagicLinkActionCodeSettings({ continueUrl: 'https://fitmacros.app/login' }), {
+    url: 'https://fitmacros.app/login',
     handleCodeInApp: true,
   });
 });

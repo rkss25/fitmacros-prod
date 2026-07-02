@@ -1,7 +1,7 @@
 import { buildRuntimeConfig, resolveFirebaseAuthDomain } from './runtimeConfig';
 
 function createBrowserEnvironment({
-  hostname = 'staging.fitmacros.app',
+  hostname = 'fitmacros.app',
   userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36',
   standalone = false,
 } = {}) {
@@ -23,7 +23,7 @@ function createBrowserEnvironment({
 
 describe('runtimeConfig', () => {
   const baseEnv = {
-    VITE_APP_ENV: 'staging',
+    VITE_APP_ENV: 'production',
     VITE_APP_VERSION: 'test',
     VITE_FIREBASE_API_KEY: 'api-key',
     VITE_FIREBASE_AUTH_DOMAIN: 'fitmacros-219b1.firebaseapp.com',
@@ -45,7 +45,7 @@ describe('runtimeConfig', () => {
     expect(
       resolveFirebaseAuthDomain(
         baseEnv,
-        createBrowserEnvironment({ hostname: 'staging.fitmacros.app' })
+        createBrowserEnvironment({ hostname: 'fitmacros.app' })
       )
     ).toBe('fitmacros-219b1.firebaseapp.com');
 
@@ -62,7 +62,7 @@ describe('runtimeConfig', () => {
       resolveFirebaseAuthDomain(
         baseEnv,
         createBrowserEnvironment({
-          hostname: 'staging.fitmacros.app',
+          hostname: 'fitmacros.app',
           userAgent:
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
         })

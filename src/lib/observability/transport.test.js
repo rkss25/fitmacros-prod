@@ -12,7 +12,7 @@ beforeEach(() => {
     writable: true,
     value: {
       location: {
-        origin: 'https://staging.fitmacros.app',
+        origin: 'https://fitmacros.app',
         pathname: '/test',
       },
     },

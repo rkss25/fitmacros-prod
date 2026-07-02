@@ -51,6 +51,7 @@ docs/updates/firebase/email-link-auth-setup.md
 docs/updates/firebase/facebook-auth-setup.md
 docs/updates/firebase/firebase-operation-inventory.md
 docs/updates/firebase/google-auth-redirect-domain.md
+docs/updates/firebase/fitmacros-app-domain-migration.md
 docs/updates/firebase/profile-photo-storage-cors-deferred.md
 docs/updates/mobile/auth-provider-foundation-hardening.md
 docs/updates/mobile/native-auth-provider-readiness.md
