@@ -16,3 +16,4 @@ android/local.properties
 android/.idea/workspace.xml
 ios/**/xcuserdata/
 ios/**/*.xcuserstate
+node_modules

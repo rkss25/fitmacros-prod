@@ -5,6 +5,11 @@ import { SummaryFieldCard } from '../../../components/ui/SummaryFieldSection';
 import { appIcons } from '../../../components/ui/appIcons';
 import * as paddleBillingApi from '../../../lib/firebase/paddleBilling';
 import {
+  NATIVE_BILLING_COPY,
+  getBillingRuntimePolicy,
+  getNativeBillingUnavailableFeedback,
+} from '../../../lib/billing/billingRuntime';
+import {
   useBillingLoading,
   usePlanSummary,
 } from '../../../stores/billingStore.selectors';
@@ -83,7 +88,7 @@ function formatPlanLabel(planSummary = {}) {
   return ['Premium', suffix].filter(Boolean).join(' ');
 }
 
-function formatBillingInterval(planSummary = {}) {
+function formatBillingInterval(planSummary = {}, billingPolicy = getBillingRuntimePolicy()) {
   if (planSummary?.isAdminAccess || planSummary?.accessTier === 'admin') {
     return 'Role-based access';
   }
@@ -94,6 +99,10 @@ function formatBillingInterval(planSummary = {}) {
 
   if (!planSummary?.isPremium) {
     return 'Not billed';
+  }
+
+  if (billingPolicy?.isNativeBillingRuntime) {
+    return 'Synced account access';
   }
 
   const interval = String(planSummary.billingInterval || '').trim().toLowerCase();
@@ -149,17 +158,40 @@ function formatAccessDate(planSummary = {}) {
   return `Renews ${formatDate(planSummary.currentPeriodEnd)}`;
 }
 
+
+function buildSubscriptionMetaText({ isAdminAccess, isAdminOverride, isPremium, billingPolicy }) {
+  if (isAdminAccess) {
+    return 'Admin role access is active. This is not a Paddle subscription.';
+  }
+
+  if (isAdminOverride) {
+    return 'Admin testing simulation is active for premium-gated access.';
+  }
+
+  if (isPremium) {
+    return billingPolicy.canUsePaddlePortal
+      ? 'Billing and access details for your premium plan.'
+      : NATIVE_BILLING_COPY.activeDescription;
+  }
+
+  return billingPolicy.canUsePaddleCheckout
+    ? 'Upgrade when you want premium planning tools.'
+    : NATIVE_BILLING_COPY.description;
+}
+
 function buildSubscriptionFields({
   planSummary,
   busy,
   billingLoading,
   onGoPremium,
   onManageSubscription,
+  billingPolicy = getBillingRuntimePolicy(),
 }) {
   const isPremium = Boolean(planSummary?.isPremium);
   const isAdminAccess = Boolean(planSummary?.isAdminAccess || planSummary?.accessTier === 'admin');
   const isAdminOverride = Boolean(planSummary?.isAdminOverride);
   const hasManagedPremiumPlan = Boolean(isPremium && !isAdminAccess && !isAdminOverride);
+  const isNativeBillingRuntime = Boolean(billingPolicy?.isNativeBillingRuntime);
 
   return [
     {
@@ -176,7 +208,7 @@ function buildSubscriptionFields({
     {
       key: 'billing',
       label: 'Billing Cycle',
-      value: formatBillingInterval(planSummary),
+      value: formatBillingInterval(planSummary, billingPolicy),
       muted: !isPremium && !isAdminAccess && !planSummary?.isAdminOverride,
     },
     {
@@ -203,7 +235,7 @@ function buildSubscriptionFields({
           onClick={onManageSubscription}
           disabled={busy || billingLoading}
         >
-          Open Subscription Settings
+          {isNativeBillingRuntime ? NATIVE_BILLING_COPY.manageLabel : 'Open Subscription Settings'}
         </Button>
       ) : (
         <Button
@@ -229,6 +261,7 @@ export default function ProfileSubscriptionSection() {
   const setActiveTab = useSetActiveTabAction();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
+  const billingPolicy = getBillingRuntimePolicy();
   const isPremium = Boolean(planSummary?.isPremium);
   const isAdminAccess = Boolean(planSummary?.isAdminAccess || planSummary?.accessTier === 'admin');
   const isAdminOverride = Boolean(planSummary?.isAdminOverride);
@@ -239,6 +272,11 @@ export default function ProfileSubscriptionSection() {
   }
 
   async function handleManageSubscription() {
+    if (!billingPolicy.canUsePaddlePortal) {
+      resolveFeedback(getNativeBillingUnavailableFeedback());
+      return;
+    }
+
     const portalWindow = window.open('about:blank', '_blank');
 
     if (!portalWindow) {
@@ -287,6 +325,7 @@ export default function ProfileSubscriptionSection() {
     billingLoading,
     onGoPremium: handleGoPremium,
     onManageSubscription: handleManageSubscription,
+    billingPolicy,
   });
 
   return (
@@ -294,7 +333,12 @@ export default function ProfileSubscriptionSection() {
       icon={isPremium ? appIcons.premium.crown : appIcons.premium.free}
       iconColor="var(--accent)"
       title="Subscription"
-      metaText={isAdminAccess ? 'Admin role access is active. This is not a Paddle subscription.' : isAdminOverride ? 'Admin testing simulation is active for premium-gated access.' : isPremium ? 'Billing and access details for your premium plan.' : 'Upgrade when you want premium planning tools.'}
+      metaText={buildSubscriptionMetaText({
+        isAdminAccess,
+        isAdminOverride,
+        isPremium,
+        billingPolicy,
+      })}
       expanded={expanded}
       onToggle={() => setExpanded((current) => !current)}
       className={styles.section}

@@ -1,6 +1,6 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 let mockPlanSummary = {
   isPremium: false,
@@ -44,6 +44,10 @@ function renderScreen() {
   return render(<PremiumPlansScreen />);
 }
 
+afterEach(() => {
+  cleanup();
+});
+
 describe('PremiumPlansScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -55,6 +59,7 @@ describe('PremiumPlansScreen', () => {
     mockCreatePremiumPortalSession.mockResolvedValue({ url: '', error: 'not ready' });
     mockRefreshBillingSnapshot.mockResolvedValue({ plan: 'free' });
     mockSyncPaddleBillingState.mockResolvedValue({ error: '' });
+    delete window.Capacitor;
   });
 
   it('shows authenticated-page premium copy and one-trial pricing for free users', () => {
@@ -109,6 +114,50 @@ describe('PremiumPlansScreen', () => {
       });
     });
   });
+
+
+
+  it('shows native billing copy and blocks Paddle checkout in Capacitor native runtime', async () => {
+    window.Capacitor = { isNativePlatform: () => true };
+
+    renderScreen();
+
+    expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Native billing is being prepared')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium purchases inside the iOS and Android apps will use App Store and Google Play billing. For now, use the web app to start or manage Premium.').length).toBeGreaterThan(0);
+
+    const nativeButtons = screen.getAllByRole('button', { name: /use web app/i });
+    expect(nativeButtons.length).toBeGreaterThan(0);
+    expect(nativeButtons.every((button) => button.disabled)).toBe(true);
+
+    fireEvent.click(nativeButtons[0]);
+    await Promise.resolve();
+
+    expect(mockOpenPremiumCheckout).not.toHaveBeenCalled();
+    expect(mockCreatePremiumPortalSession).not.toHaveBeenCalled();
+  });
+
+  it('shows native manage copy and blocks Paddle portal for premium users in Capacitor native runtime', async () => {
+    window.Capacitor = { isNativePlatform: () => true };
+    mockPlanSummary = {
+      isPremium: true,
+      status: 'active',
+      accessStatus: 'active',
+      currentPeriodEnd: new Date(Date.now() + 86400000),
+      lastSyncedAt: new Date(),
+    };
+
+    renderScreen();
+
+    expect(screen.getByRole('heading', { name: 'Your Premium plan is active', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Premium access is synced to this account.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /manage on web/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /manage on web/i }).every((button) => button.disabled)).toBe(true);
+
+    expect(mockOpenPremiumCheckout).not.toHaveBeenCalled();
+    expect(mockCreatePremiumPortalSession).not.toHaveBeenCalled();
+  });
+
 
   it('does not expose sandbox, webhook, sticky, or all-caps implementation wording', () => {
     renderScreen();

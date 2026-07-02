@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import * as paddleBillingApi from '../../lib/firebase/paddleBilling';
+import {
+  NATIVE_BILLING_COPY,
+  getBillingRuntimePolicy,
+  getNativeBillingUnavailableFeedback,
+} from '../../lib/billing/billingRuntime';
 import { auth } from '../../lib/firebase/client';
 import {
   usePlanSummary,
@@ -129,13 +134,14 @@ function shouldSyncPremiumState(planSummary) {
   return Boolean(expiresMs && nowMs >= expiresMs - PREMIUM_SYNC_STALE_MS);
 }
 
-function buildPremiumPageModel(planSummary) {
+function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePolicy()) {
   const isAdminAccess = Boolean(planSummary?.isAdminAccess || planSummary?.accessTier === 'admin');
   const isAdminOverride = Boolean(planSummary?.isAdminOverride);
   const isPremium = Boolean(planSummary?.isPremium);
   const status = String(planSummary?.accessStatus || planSummary?.status || '').trim().toLowerCase();
   const trialUsed = Boolean(planSummary?.trialUsed);
   const trialEligible = !trialUsed;
+  const isNativeBillingRuntime = Boolean(billingPolicy?.isNativeBillingRuntime);
   const isTrialing = isPremium && status === 'trialing';
   const isPastDue = isPremium && status === 'past_due';
   const isEnding = isPremium && Boolean(planSummary?.cancelAtPeriodEnd);
@@ -152,6 +158,7 @@ function buildPremiumPageModel(planSummary) {
       isPremium: true,
       hasManagedPremiumPlan: false,
       checkoutDisabled: true,
+      billingNotice: '',
       trialUsed,
       trialEligible,
       heroTitle: 'Admin access active',
@@ -171,6 +178,8 @@ function buildPremiumPageModel(planSummary) {
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: false,
+      checkoutDisabled: isNativeBillingRuntime,
+      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : '',
       trialUsed,
       trialEligible,
       heroTitle: 'Admin premium simulation is active',
@@ -180,7 +189,7 @@ function buildPremiumPageModel(planSummary) {
       pricingDescription: checkoutDescription,
       ctaTitle: 'Premium checkout preview',
       ctaDescription: checkoutDescription,
-      checkoutLabel,
+      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.actionLabel : checkoutLabel,
     };
   }
 
@@ -190,6 +199,8 @@ function buildPremiumPageModel(planSummary) {
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
+      checkoutDisabled: isNativeBillingRuntime,
+      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.activeDescription : '',
       trialUsed: true,
       trialEligible: false,
       heroTitle: 'Premium trial active',
@@ -198,10 +209,14 @@ function buildPremiumPageModel(planSummary) {
         : 'Your Premium trial is active. If you keep the plan, billing starts after the trial period.',
       statusLabel: 'Trial active',
       statusDescription: accessDate ? `Trial ends ${accessDate}.` : 'Trial end is controlled by Paddle billing.',
-      pricingDescription: 'Pricing stays visible for reference. Manage your subscription in Paddle if you need to cancel before billing starts.',
+      pricingDescription: isNativeBillingRuntime
+        ? NATIVE_BILLING_COPY.activeDescription
+        : 'Pricing stays visible for reference. Manage your subscription in Paddle if you need to cancel before billing starts.',
       ctaTitle: 'Manage your trial',
-      ctaDescription: 'Open subscription settings to cancel, review payment details, or manage the plan before the trial converts.',
-      checkoutLabel: 'Manage subscription',
+      ctaDescription: isNativeBillingRuntime
+        ? NATIVE_BILLING_COPY.activeDescription
+        : 'Open subscription settings to cancel, review payment details, or manage the plan before the trial converts.',
+      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.manageLabel : 'Manage subscription',
     };
   }
 
@@ -211,6 +226,8 @@ function buildPremiumPageModel(planSummary) {
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
+      checkoutDisabled: isNativeBillingRuntime,
+      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.activeDescription : '',
       trialUsed,
       trialEligible: false,
       heroTitle: isPastDue ? 'Premium billing needs attention' : isEnding ? 'Premium access ending' : 'Your Premium plan is active',
@@ -220,11 +237,17 @@ function buildPremiumPageModel(planSummary) {
           ? `Premium remains available until ${accessDate}. You can manage or restart billing from this page.`
           : 'You have full ranges, automation, planning tools, exports, and an ad-free tracker.',
       statusLabel: isPastDue ? 'Payment issue' : isEnding ? 'Ending soon' : 'Premium active',
-      statusDescription: accessDate ? `Access through ${accessDate}.` : 'Premium status is managed by Paddle.',
-      pricingDescription: 'Pricing stays visible so you can compare plans. Billing changes are handled securely through Paddle.',
+      statusDescription: isNativeBillingRuntime
+        ? 'Premium access is synced to this account.'
+        : accessDate ? `Access through ${accessDate}.` : 'Premium status is managed by Paddle.',
+      pricingDescription: isNativeBillingRuntime
+        ? NATIVE_BILLING_COPY.activeDescription
+        : 'Pricing stays visible so you can compare plans. Billing changes are handled securely through Paddle.',
       ctaTitle: 'Manage Premium',
-      ctaDescription: 'Open subscription settings to update billing, cancel, or review your current plan.',
-      checkoutLabel: 'Manage subscription',
+      ctaDescription: isNativeBillingRuntime
+        ? NATIVE_BILLING_COPY.activeDescription
+        : 'Open subscription settings to update billing, cancel, or review your current plan.',
+      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.manageLabel : 'Manage subscription',
     };
   }
 
@@ -233,6 +256,8 @@ function buildPremiumPageModel(planSummary) {
     isAdminOverride,
     isPremium,
     hasManagedPremiumPlan: false,
+    checkoutDisabled: isNativeBillingRuntime,
+    billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : '',
     trialUsed,
     trialEligible,
     heroTitle: 'Go Premium',
@@ -240,15 +265,19 @@ function buildPremiumPageModel(planSummary) {
       ? 'Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.'
       : 'Premium is available whenever you want deeper history, automation, planning tools, exports, and an ad-free tracker.',
     statusLabel: trialEligible ? 'Trial available' : 'Trial already used',
-    statusDescription: trialEligible
-      ? `Eligible for ${ONE_TIME_TRIAL_LABEL}.`
-      : 'Next checkout starts as a paid Premium subscription.',
-    pricingDescription: checkoutDescription,
-    ctaTitle: trialEligible ? 'Start Premium with your one-time trial' : 'Subscribe to Premium',
-    ctaDescription: trialEligible
-      ? `Try Premium with ${ONE_TIME_TRIAL_LABEL}, then continue on the paid plan you selected unless you cancel first.`
-      : 'Your trial was already used on this account. You can continue with Premium by subscribing without another trial.',
-    checkoutLabel,
+    statusDescription: isNativeBillingRuntime
+      ? NATIVE_BILLING_COPY.description
+      : trialEligible
+        ? `Eligible for ${ONE_TIME_TRIAL_LABEL}.`
+        : 'Next checkout starts as a paid Premium subscription.',
+    pricingDescription: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : checkoutDescription,
+    ctaTitle: isNativeBillingRuntime ? NATIVE_BILLING_COPY.title : trialEligible ? 'Start Premium with your one-time trial' : 'Subscribe to Premium',
+    ctaDescription: isNativeBillingRuntime
+      ? NATIVE_BILLING_COPY.description
+      : trialEligible
+        ? `Try Premium with ${ONE_TIME_TRIAL_LABEL}, then continue on the paid plan you selected unless you cancel first.`
+        : 'Your trial was already used on this account. You can continue with Premium by subscribing without another trial.',
+    checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.actionLabel : checkoutLabel,
   };
 }
 
@@ -267,7 +296,8 @@ export default function PremiumPlansScreen() {
   const refreshBillingSnapshot = useRefreshBillingSnapshotAction();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
-  const pageModel = useMemo(() => buildPremiumPageModel(planSummary), [planSummary]);
+  const billingPolicy = useMemo(() => getBillingRuntimePolicy(), []);
+  const pageModel = useMemo(() => buildPremiumPageModel(planSummary, billingPolicy), [billingPolicy, planSummary]);
 
   useEffect(() => {
     const uid = auth.currentUser?.uid || '';
@@ -328,6 +358,11 @@ export default function PremiumPlansScreen() {
   }
 
   async function handleStartCheckout(billingInterval) {
+    if (!billingPolicy.canUsePaddleCheckout) {
+      resolveFeedback(getNativeBillingUnavailableFeedback());
+      return;
+    }
+
     setBusyPlan(billingInterval);
     showFeedbackLoader(pageModel.trialEligible ? 'Opening trial checkout...' : 'Opening checkout...');
 
@@ -381,6 +416,11 @@ export default function PremiumPlansScreen() {
   }
 
   async function handleManageSubscription() {
+    if (!billingPolicy.canUsePaddlePortal) {
+      resolveFeedback(getNativeBillingUnavailableFeedback());
+      return;
+    }
+
     setBusyPlan('manage');
     showFeedbackLoader('Opening subscription settings...');
 
@@ -427,19 +467,27 @@ export default function PremiumPlansScreen() {
             />
           </div>
 
+          {pageModel.billingNotice ? (
+            <p className={styles.billingNotice}>{pageModel.billingNotice}</p>
+          ) : null}
+
           {pageModel.hasManagedPremiumPlan ? (
             <div className={styles.activePlanActions}>
               <Button
                 variant="bordered"
                 onClick={handleManageSubscription}
-                disabled={busyPlan === 'manage'}
+                disabled={busyPlan === 'manage' || Boolean(pageModel.checkoutDisabled)}
                 fullWidth
               >
                 <appIcons.premium.settings size={15} strokeWidth={2.35} />
-                <span>{busyPlan === 'manage' ? 'Opening...' : 'Manage subscription'}</span>
+                <span>{busyPlan === 'manage' ? 'Opening...' : pageModel.checkoutLabel}</span>
               </Button>
               <p className={styles.inlineNote}>
-                {billingSyncing ? 'Checking your latest billing status...' : 'Billing changes are handled securely and reflected back in fitmacros.'}
+                {billingSyncing
+                  ? 'Checking your latest billing status...'
+                  : billingPolicy.canUsePaddlePortal
+                    ? 'Billing changes are handled securely and reflected back in fitmacros.'
+                    : NATIVE_BILLING_COPY.activeDescription}
               </p>
             </div>
           ) : null}
@@ -460,8 +508,9 @@ export default function PremiumPlansScreen() {
                 plan={plan}
                 busy={busyPlan === plan.key || busyPlan === 'manage'}
                 disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
-                actionLabel={pageModel.hasManagedPremiumPlan ? 'Manage plan' : pageModel.checkoutLabel}
-                onStart={pageModel.checkoutDisabled ? undefined : pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
+                actionLabel={pageModel.checkoutLabel}
+                planNote={billingPolicy.canUsePaddleCheckout ? undefined : NATIVE_BILLING_COPY.description}
+                onStart={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
               />
             ))}
           </div>
@@ -534,7 +583,7 @@ function StatusPanel({ label, value, description }) {
   );
 }
 
-function PlanCard({ plan, busy, disabled, actionLabel, onStart }) {
+function PlanCard({ plan, busy, disabled, actionLabel, planNote = 'Trial eligibility is checked securely before checkout.', onStart }) {
   return (
     <div className={`${styles.planCard}${plan.highlighted ? ` ${styles.planCardRecommended}` : ''}`}>
       <div className={styles.planHeader}>
@@ -547,7 +596,7 @@ function PlanCard({ plan, busy, disabled, actionLabel, onStart }) {
         <span className={styles.planCadence}>{plan.cadence}</span>
       </div>
 
-      <p className={styles.planNote}>Trial eligibility is checked securely before checkout.</p>
+      <p className={styles.planNote}>{planNote}</p>
 
       <Button
         variant={plan.highlighted ? 'premium' : 'bordered'}

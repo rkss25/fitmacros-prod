@@ -1,6 +1,15 @@
 # fitmacros changelog
 
 
+
+## 2026-07-02 — Native Phase 5A billing separation guardrails
+
+- added a shared billing runtime policy boundary so web/PWA keeps Paddle while Capacitor native runtime is blocked from opening Paddle checkout or Paddle customer portal flows
+- added a RevenueCat public configuration scaffold with explicit future iOS/Android API key, entitlement, and product ID environment keys without activating native purchases or installing native purchase packages
+- updated Premium and Profile subscription UI paths so native users see honest App Store / Google Play billing preparation copy while existing Firebase/Firestore entitlement reads remain the shared premium source
+- added `npm run native:phase5a:validate`, `npm run native:phase5:validate`, focused billing tests, and native Phase 5A documentation
+- no Firebase Functions, Firestore rules, Storage rules, indexes, Paddle webhook behavior, Paddle Functions behavior, entitlement schema, native auth, Capacitor dependency versions, Android Gradle/Kotlin config, ads, analytics, simulator math, food logging logic, onboarding persistence, shared shell behavior, skeletons, composers, chart popovers, toast, Button, or IconButton behavior was intentionally changed
+
 ## 2026-07-02 — Native Phase 4 Firebase/backend/native compatibility hardening
 
 - hardened native-compatible Firebase HTTP Function origin handling so protected/public submission guards, admin guards, durable rate-limit keys, and observability ingest preserve Capacitor native origins such as `capacitor://localhost`

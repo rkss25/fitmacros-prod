@@ -46,7 +46,8 @@
 }
 
 .sectionDescription,
-.inlineNote {
+.inlineNote,
+.billingNotice {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--type-size-app-section-meta);
@@ -62,6 +63,13 @@
 
 .inlineNote {
   color: var(--text-muted-ui);
+}
+
+.billingNotice {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--subtle-dark-background);
+  color: var(--text-secondary);
 }
 
 .statusGrid {
