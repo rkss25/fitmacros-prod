@@ -263,3 +263,10 @@ Native release remains blocked until full provider/device QA, app store assets, 
 The native shell now includes `@capacitor/keyboard`. Capacitor config owns the native keyboard resize/backdrop settings, while `src/lib/native/capacitorKeyboardBridge.js` owns iOS accessory-bar visibility, iOS resize mode, Android soft-keyboard show requests for focused text inputs, and native keyboard show/hide event listeners.
 
 This keeps native keyboard behavior in the Capacitor/native layer instead of relying only on browser `visualViewport` heuristics or screen-specific CSS fixes. Run `npm run cap:sync` after this dependency/config change so both iOS and Android platform projects receive the plugin update.
+
+
+## 2026-07-02 Phase 4 backend compatibility baseline
+
+The native Capacitor baseline now includes `npm run native:phase4:validate` for Firebase/backend/native compatibility. Native-compatible HTTP Functions should use the submission/public protected origin policy for `capacitor://localhost` rather than the billing-only origin policy.
+
+Billing/Paddle remains intentionally web-only until the Phase 5 native billing and store-policy strategy is implemented.

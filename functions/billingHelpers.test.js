@@ -42,3 +42,11 @@ test('validates return origin against request origin and allowlist', () => {
     ''
   );
 });
+
+
+test('billing origins intentionally reject Capacitor native schemes', () => {
+  const allowed = ['https://fitmacros.app', 'https://staging.fitmacros.app'];
+
+  assert.equal(normalizeOrigin('capacitor://localhost'), '');
+  assert.equal(isAllowedOrigin('capacitor://localhost', allowed), false);
+});

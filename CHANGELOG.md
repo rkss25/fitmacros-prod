@@ -1,6 +1,15 @@
 # fitmacros changelog
 
 
+## 2026-07-02 — Native Phase 4 Firebase/backend/native compatibility hardening
+
+- hardened native-compatible Firebase HTTP Function origin handling so protected/public submission guards, admin guards, durable rate-limit keys, and observability ingest preserve Capacitor native origins such as `capacitor://localhost`
+- moved `syncMyAutoLogNow` from the Paddle billing origin guard to the protected public-submission origin guard while preserving Firebase ID-token authentication
+- updated `functions/.env` with native-safe public/observability origins and intentionally kept `PADDLE_ALLOWED_ORIGINS` web-only for the Phase 5 billing/store-policy work
+- added `npm run native:phase4:validate`, backend/native guardrails, function tests, mobile/Firebase docs, and local sync/restore workflow validation
+- no Firestore rules, Storage rules, indexes, auth provider behavior, billing checkout flow, ads, analytics, onboarding persistence, simulator math, food logging logic, profile data logic, route behavior, shared UI, skeletons, composers, More menu, chart popovers, toast, spinner, Button, or IconButton behavior was intentionally changed
+
+
 ## 2026-07-01 — Native Phase 3C Capacitor Keyboard integration
 
 - added the official `@capacitor/keyboard` plugin and configured native keyboard resize/backdrop behavior in `capacitor.config.json` instead of continuing with CSS-only keyboard guessing

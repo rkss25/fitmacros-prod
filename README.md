@@ -63,9 +63,9 @@ npm run install:validate
 npm run overlay:validate
 npm run mobile:validate
 npm run capacitor:validate
+npm run native:phase4:validate
 npm run readiness:firebase-entrypoints
 npm run baseline:validate
-npm run capacitor:validate
 ```
 
 ## Deployment notes
@@ -78,7 +78,7 @@ Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore i
 
 PWA screen-finalization and the repo-side Capacitor baseline shell are implemented. The repo now includes Capacitor dependencies, `capacitor.config.json`, `ios/`, and `android/`.
 
-Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth remains a separate release blocker before TestFlight or Google Play internal testing.
+Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth is functionally verified on iOS simulator and Android emulator, but real-device QA and store-release work remain pending. Native Firebase/backend compatibility is guarded by `npm run native:phase4:validate`; Firebase Functions must be redeployed when backend Function code or `functions/.env` allowlists change.
 
 ## Cleanup rule
 

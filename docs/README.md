@@ -31,6 +31,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/mobile/native-phase-0-1-foundation.md` | Native audit Phase 0/1 guardrails, local sync validation sequence, and release-safe boundaries |
 | `updates/mobile/native-phase-2-auth-hardening.md` | Native Phase 2 Google auth startup hardening, iOS Firebase initialization, and provider release boundaries |
 | `updates/mobile/native-phase-3-ui-shell-hardening.md` | Native Phase 3 shared UI shell, safe-area, keyboard, and mobile composer chrome hardening |
+| `updates/mobile/native-phase-4-firebase-backend-compatibility.md` | Native Phase 4 Firebase/backend/native compatibility, Function origin policy, and deploy status |
 | `updates/firebase/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
 | `updates/firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
 | `updates/firebase/email-link-auth-setup.md` | email-link auth setup notes |
@@ -57,6 +58,7 @@ docs/updates/mobile/native-release-readiness.md
 docs/updates/mobile/native-phase-0-1-foundation.md
 docs/updates/mobile/native-phase-2-auth-hardening.md
 docs/updates/mobile/native-phase-3-ui-shell-hardening.md
+docs/updates/mobile/native-phase-4-firebase-backend-compatibility.md
 docs/updates/mobile/capacitor-native-baseline.md
 docs/updates/mobile/pwa-installability-and-offline-shell.md
 docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md

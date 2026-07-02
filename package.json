@@ -42,7 +42,8 @@
     "native:phase01:validate": "npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs",
     "native:phase2:validate": "npm run native:phase01:validate && node ./scripts/validate-native-phase-02.mjs",
     "button:validate": "node ./scripts/validate-button-contract.mjs",
-    "native:phase3:validate": "npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs"
+    "native:phase3:validate": "npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs",
+    "native:phase4:validate": "npm run native:phase3:validate && node ./scripts/validate-native-phase-04.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

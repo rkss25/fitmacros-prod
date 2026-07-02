@@ -8,6 +8,7 @@ const logger = require('firebase-functions/logger');
 
 const { resendApiKeySecret, readResendConfig, isResendConfigured } = require('./resendHelpers');
 const {
+  normalizeOrigin: normalizeSubmissionOrigin,
   parseAllowedOrigins,
   parseAllowedOriginPatterns,
   applySubmissionCors,
@@ -62,7 +63,7 @@ const {
 } = require('./mealImageHelpers');
 
 const {
-  normalizeOrigin,
+  normalizeOrigin: normalizeBillingOrigin,
   isAllowedOrigin: isBillingOriginAllowed,
   validateReturnOrigin,
 } = require('./billingHelpers');
@@ -1063,7 +1064,7 @@ async function reconcilePaddleBillingForUser(uid) {
 }
 
 function applyCors(req, res, allowedOrigins = readPaddleConfig().allowedOrigins) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeBillingOrigin(req.headers.origin || '');
 
   if (isBillingOriginAllowed(requestOrigin, allowedOrigins)) {
     res.set('Access-Control-Allow-Origin', requestOrigin);
@@ -1077,7 +1078,7 @@ function applyCors(req, res, allowedOrigins = readPaddleConfig().allowedOrigins)
 
 
 function applyObservabilityCors(req, res) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
 
   if (requestOrigin && isObservabilityOriginAllowed(requestOrigin)) {
     res.set('Access-Control-Allow-Origin', requestOrigin);
@@ -1091,7 +1092,7 @@ function applyObservabilityCors(req, res) {
 }
 
 function assertAllowedObservabilityOrigin(req, res) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
 
   if (requestOrigin && !isObservabilityOriginAllowed(requestOrigin)) {
     res.status(403).json({
@@ -1104,7 +1105,7 @@ function assertAllowedObservabilityOrigin(req, res) {
 }
 
 function assertAllowedPaddleRequestOrigin(req, res) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeBillingOrigin(req.headers.origin || '');
   const { allowedOrigins } = readPaddleConfig();
 
   if (!Array.isArray(allowedOrigins) || allowedOrigins.length === 0) {
@@ -1176,7 +1177,7 @@ function applyAdminCors(req, res) {
 
 function enforceAdminHttpGuards(req, res) {
   const { allowedOrigins, allowedOriginPatterns } = readAdminOriginPolicy();
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
   const hasOriginPolicy = allowedOrigins.length > 0 || allowedOriginPatterns.length > 0;
 
   if (req.method === 'OPTIONS') {
@@ -4328,7 +4329,7 @@ function pruneObservabilityThrottleBuckets(nowMs = Date.now()) {
 }
 
 function buildObservabilityThrottleKey(req, record = {}) {
-  const origin = normalizeOrigin(req?.headers?.origin || '') || 'same-origin';
+  const origin = normalizeSubmissionOrigin(req?.headers?.origin || '') || 'same-origin';
   const type = String(record.type || 'unknown').trim().toLowerCase() || 'unknown';
   const route = String(record.context?.route || record.payload?.route || '').trim().slice(0, 120) || 'unknown_route';
   const message = String(record.payload?.message || record.payload?.name || '').trim().slice(0, 160) || 'unknown_message';
@@ -4390,7 +4391,7 @@ exports.ingestObservabilityRecord = onRequest(
       context: record.context,
       recordedAt: record.recordedAt,
       receivedAt: record.receivedAt,
-      requestOrigin: normalizeOrigin(req.headers.origin || ''),
+      requestOrigin: normalizeSubmissionOrigin(req.headers.origin || ''),
       userAgent: String(req.headers['user-agent'] || '').slice(0, 256),
     };
 
@@ -5997,7 +5998,7 @@ function resolveRequestIp(req) {
 }
 
 function buildSubmissionRateDocId(req, rateKey) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
   const rawKey = `${rateKey}|${resolveRequestIp(req)}|${requestOrigin}`;
   return crypto.createHash('sha256').update(rawKey).digest('hex');
 }
@@ -6074,7 +6075,7 @@ async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionCo
 }
 
 function assertProtectedRequestOrigin(req, res, submissionConfig) {
-  const requestOrigin = normalizeOrigin(req.headers.origin || '');
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
   const hasOriginPolicy = submissionConfig.allowedOrigins.length > 0 || submissionConfig.allowedOriginPatterns.length > 0;
 
   applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
@@ -6654,20 +6655,8 @@ exports.syncMyAutoLogNow = onRequest(
     timeoutSeconds: 120,
   },
   async (req, res) => {
-    applyCors(req, res);
-
-    if (req.method === 'OPTIONS') {
-      if (!assertAllowedPaddleRequestOrigin(req, res)) return;
-      res.status(204).send('');
-      return;
-    }
-
-    if (req.method !== 'POST') {
-      res.status(405).json({ error: 'Method not allowed.' });
-      return;
-    }
-
-    if (!assertAllowedPaddleRequestOrigin(req, res)) return;
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {

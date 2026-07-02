@@ -67,6 +67,7 @@ assert(scripts['native:validate'] === 'node ./scripts/validate-native-readiness.
 assert(scripts['native:phase01:validate'] === 'npm run baseline:validate && npm run capacitor:validate && npm run native:validate && node ./scripts/validate-native-phase-01.mjs', 'package.json must expose native:phase01:validate for Phase 0/1 native foundation checks.');
 assert(scripts['native:phase2:validate'] === 'npm run native:phase01:validate && node ./scripts/validate-native-phase-02.mjs', 'package.json must expose native:phase2:validate for Phase 2 native auth hardening checks.');
 assert(scripts['native:phase3:validate'] === 'npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs', 'package.json must expose native:phase3:validate for Phase 3 native UI shell hardening checks.');
+assert(scripts['native:phase4:validate'] === 'npm run native:phase3:validate && node ./scripts/validate-native-phase-04.mjs', 'package.json must expose native:phase4:validate for Phase 4 Firebase/backend/native compatibility checks.');
 
 for (const requiredPath of [
   'ios/App/App.xcodeproj/project.pbxproj',
@@ -83,8 +84,10 @@ for (const requiredPath of [
   'android/variables.gradle',
   'scripts/validate-native-phase-02.mjs',
   'scripts/validate-native-phase-03.mjs',
+  'scripts/validate-native-phase-04.mjs',
   'docs/updates/mobile/native-phase-2-auth-hardening.md',
   'docs/updates/mobile/native-phase-3-ui-shell-hardening.md',
+  'docs/updates/mobile/native-phase-4-firebase-backend-compatibility.md',
 ]) {
   assert(exists(requiredPath), `Missing native readiness file: ${requiredPath}`);
 }
@@ -104,9 +107,11 @@ const loginScreen = read('src/features/auth/LoginScreen.jsx');
 const nativePhaseValidateScript = read('scripts/validate-native-phase-01.mjs');
 const nativePhaseTwoValidateScript = read('scripts/validate-native-phase-02.mjs');
 const nativePhaseThreeValidateScript = read('scripts/validate-native-phase-03.mjs');
+const nativePhaseFourValidateScript = read('scripts/validate-native-phase-04.mjs');
 const nativePhaseDoc = read('docs/updates/mobile/native-phase-0-1-foundation.md');
 const nativePhaseTwoDoc = read('docs/updates/mobile/native-phase-2-auth-hardening.md');
 const nativePhaseThreeDoc = read('docs/updates/mobile/native-phase-3-ui-shell-hardening.md');
+const nativePhaseFourDoc = read('docs/updates/mobile/native-phase-4-firebase-backend-compatibility.md');
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS bundle identifier must remain app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS display name must remain lowercase fitmacros.');
@@ -148,6 +153,9 @@ assert(nativePhaseThreeValidateScript.includes('Native Phase 3 UI shell validati
 assert(nativePhaseDoc.includes('Phase 0/1 native foundation guardrails are implemented'), 'Native Phase 0/1 doc must remain present.');
 assert(nativePhaseTwoDoc.includes('Phase 2 native auth hardening is implemented'), 'Native Phase 2 doc must remain present.');
 assert(nativePhaseThreeDoc.includes('Phase 3 native UI shell hardening is implemented'), 'Native Phase 3 doc must remain present.');
+assert(nativePhaseFourValidateScript.includes('normalizeSubmissionOrigin'), 'Phase 4 validation script must guard native-aware backend origin normalization.');
+assert(nativePhaseFourDoc.includes('Phase 4 Firebase/backend/native compatibility hardening is implemented'), 'Native Phase 4 backend compatibility doc must remain present.');
+assert(nativePhaseFourDoc.includes('Paddle billing remains web-only for Phase 5'), 'Phase 4 doc must preserve billing policy boundaries.');
 
 warn(!exists('dist'), 'Root dist/ is present. Remove it before packaging or committing the repo.');
 warn(!exists('node_modules'), 'Root node_modules/ is present. Exclude it from repo ZIP delivery.');

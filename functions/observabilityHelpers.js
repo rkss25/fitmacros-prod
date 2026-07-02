@@ -1,8 +1,9 @@
 const {
   normalizeOrigin,
   parseAllowedOrigins,
+  parseAllowedOriginPatterns,
   isAllowedOrigin,
-} = require('./billingHelpers');
+} = require('./submissionSecurityHelpers');
 
 const MAX_STRING_LENGTH = 1000;
 const MAX_STACK_LENGTH = 4000;
@@ -80,7 +81,17 @@ function sanitizeObservabilityRecord(record = {}) {
 function buildObservabilityConfig(env = process.env) {
   return {
     allowedOrigins: parseAllowedOrigins(
-      env.OBSERVABILITY_ALLOWED_ORIGINS || env.PADDLE_ALLOWED_ORIGINS || ''
+      env.OBSERVABILITY_ALLOWED_ORIGINS ||
+        env.PUBLIC_SUBMISSION_ALLOWED_ORIGINS ||
+        env.PUBLIC_ALLOWED_ORIGINS ||
+        env.PADDLE_ALLOWED_ORIGINS ||
+        ''
+    ),
+    allowedOriginPatterns: parseAllowedOriginPatterns(
+      env.OBSERVABILITY_ALLOWED_ORIGIN_PATTERNS ||
+        env.PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS ||
+        env.PUBLIC_ALLOWED_ORIGIN_PATTERNS ||
+        ''
     ),
   };
 }
@@ -92,8 +103,8 @@ function isObservabilityOriginAllowed(origin, env = process.env) {
     return true;
   }
 
-  const { allowedOrigins } = buildObservabilityConfig(env);
-  return isAllowedOrigin(normalizedOrigin, allowedOrigins);
+  const { allowedOrigins, allowedOriginPatterns } = buildObservabilityConfig(env);
+  return isAllowedOrigin(normalizedOrigin, allowedOrigins, allowedOriginPatterns);
 }
 
 function resolveObservabilityLogLevel(record = {}) {

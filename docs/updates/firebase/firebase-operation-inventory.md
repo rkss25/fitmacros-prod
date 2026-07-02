@@ -29,6 +29,14 @@ The highest-risk client flows are:
 
 ARCH-02 should not migrate repositories yet. It should create the first-class Firebase session controller and preserve current behavior while making session state observable and testable.
 
+
+
+## 2026-07-02 — Native Phase 4 backend compatibility checkpoint
+
+Native Phase 4 backend compatibility hardened Firebase HTTP Function origin handling for Capacitor native WebViews. Protected/public submission guards, admin HTTP guards, durable submission rate keys, observability origin handling, and `syncMyAutoLogNow` now preserve native origins such as `capacitor://localhost` where appropriate while keeping Paddle billing under the separate web-only billing origin policy.
+
+No new client Firebase SDK entry points were added. The existing HTTP Function API boundaries remain approved exceptions for token-backed backend calls.
+
 ## Inventory method
 
 Searched production source files under `src/` and `functions/` for:
@@ -56,6 +64,7 @@ Test files were excluded from migration priority, but the source guard added in 
 |---|---|---|---|---|---|---|---|---|---|
 | Firebase client bootstrap | `src/lib/firebase/client.js` | `initializeAuth`, `initializeFirestore`, emulator connects | Direct SDK initialization | Infrastructure | No operation retry; initializes app clients once. | No product UI. | Not applicable. | Low | Approved exception; keep outside operation runner. |
 | Auth sign-in lifecycle | `src/lib/firebase/auth.js` | `signInWithPopup`, `signInWithRedirect`, `getRedirectResult`, `onAuthStateChanged`, `signOut` | Direct Firebase Auth wrapper | Auth/session operation | Popup-to-redirect fallback exists; auth-state restoration has timeout. | Auth UI handles sign-in result. | Not applicable. | Medium | ARCH-09 token/auth policy follow-up; do not block ARCH-02. |
+| Native Google auth bridge | `src/lib/firebase/nativeGoogleAuth.js` | `signInWithCredential` | Native bridge helper | Native auth provider handoff | Phase 2 verified Google-only bridge; returns native Google tokens into Firebase JS Auth. | Auth UI handles native sign-in state through shared auth wrapper. | Not applicable. | Medium; release still requires real-device QA. | Approved Phase 2/4 exception. |
 | Session warmup | `src/lib/firebase/sessionWarmupRepo.js` | `currentUser.getIdToken`, `enableNetwork(db)` | Dedicated warmup helper | Infrastructure/session readiness | Success TTL only after token/network warmup; failed warmup has short retry window. | No direct UI. | Not applicable. | High because it defines session readiness but is not central state yet. | ARCH-02. Fold into session controller. |
 | App bootstrap critical reads | `src/lib/hooks/useAppBootstrap.js` | Calls stores/repo loaders; calls `recoverAuthenticatedFirebaseSession` | Hook-level orchestration | Critical startup reads + recovery | Degraded bootstrap retry schedule exists separately from warmup. | Can render degraded shell rather than App Recovery. | Not applicable. | High because bootstrap owns recovery outside session controller. | ARCH-02. Move readiness/retry ownership into controller. |
 | User profile read | `src/lib/firebase/profileRepo.js` → `getUserProfile` | `getDoc(users/{uid})` | `runResilientRead` | Critical startup/profile read | Read retries/fallback per `criticalReadPolicies.getUserProfile`; no session recovery hook. | Store converts to profile load status. | Not applicable. | Medium-high | ARCH-04/ARCH-08 after runner foundation. |

@@ -5,17 +5,25 @@ function normalizeOrigin(origin = '') {
 }
 
 function parseAllowedOrigins(value = '') {
-  return String(value || '')
-    .split(',')
-    .map((item) => normalizeOrigin(item))
-    .filter((item) => item && !item.includes('*'));
+  return Array.from(
+    new Set(
+      String(value || '')
+        .split(',')
+        .map((item) => normalizeOrigin(item))
+        .filter((item) => item && !item.includes('*'))
+    )
+  );
 }
 
 function parseAllowedOriginPatterns(value = '') {
-  return String(value || '')
-    .split(',')
-    .map((item) => normalizeOrigin(item))
-    .filter((item) => item.includes('*'));
+  return Array.from(
+    new Set(
+      String(value || '')
+        .split(',')
+        .map((item) => normalizeOrigin(item))
+        .filter((item) => item.includes('*'))
+    )
+  );
 }
 
 function escapeRegex(value = '') {

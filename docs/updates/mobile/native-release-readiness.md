@@ -146,3 +146,10 @@ The implemented shell work is safe to carry into internal native testing, but it
 Phase 3C adds the official Capacitor Keyboard plugin as the primary native keyboard source of truth for keyboard show/hide events and iOS/Android keyboard shell behavior. The previous focused-input fallback remains as a backup for simulator and hardware-keyboard sessions.
 
 This improves native shell readiness, but it does not make the app store-ready. Real-device keyboard QA is still required on iPhone and Android hardware, especially for search fields, composer forms, login forms, and any scanner/file input flows.
+
+
+## 2026-07-02 Phase 4 Firebase/backend/native compatibility checkpoint
+
+Native Phase 4 hardened backend HTTP Function origin handling for `capacitor://localhost` and no-port `http://localhost` where the endpoint is native-appropriate. This improves native compatibility for account deletion/status, scanner/quota, meal-image, admin, observability, welcome email, public submissions, and user-triggered auto-log sync after Firebase Functions are redeployed with the updated environment allowlist.
+
+Paddle billing remains web-only for Phase 5 and is not native release-ready. No Firestore rules, Storage rules, or indexes changed in this phase.
