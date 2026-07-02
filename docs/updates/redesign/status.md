@@ -54,7 +54,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 
 ## Historical docs removed
 
-The old completed-screen audit and broad implementation plan were removed during documentation cleanup because they were creating confusion. This status page and `redesign-standards.md` are the active redesign references.
+The old completed-screen audit and broad implementation plan were removed during documentation cleanup because they were creating confusion. This status page and the durable UI/redesign standards now merged into `docs/dev-rule/development-session-rules.md` are the active redesign references.
 
 
 ### 2026-06-30 — Scoped tap bounce normalization follow-up

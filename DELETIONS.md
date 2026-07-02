@@ -118,7 +118,7 @@ Removed historical one-off dev-rule and hardening reports. Current active docume
 - `docs/dev-rule/surface-background-system.md`
 - `docs/dev-rule/template-access-server-jobs-implementation.md`
 
-Removed historical redesign planning/audit documents. Current redesign documentation remains in `docs/updates/redesign/status.md` and `docs/dev-rule/redesign-standards.md`.
+Removed historical redesign planning/audit documents. Current redesign documentation remains in `docs/updates/redesign/status.md` and the former standalone redesign standards doc.
 
 - `docs/redesign/completed-screens-shared-ui-audit.md`
 - `docs/redesign/implementation-plan.md`
@@ -136,7 +136,7 @@ Removed the old documentation category folders after moving their active files i
 
 - `docs/brain/` → `docs/updates/brain/`
 - `docs/firebase/` → `docs/updates/firebase/`
-- `docs/redesign/` → `docs/updates/redesign/` for status notes, with durable standards moved to `docs/dev-rule/redesign-standards.md`
+- `docs/redesign/` → `docs/updates/redesign/` for status notes, with durable standards now merged into `docs/dev-rule/development-session-rules.md`
 
 Current rule: `docs/dev-rule/` is reserved for evergreen rules and standards only; implementation/status notes live under `docs/updates/`.
 
@@ -147,3 +147,8 @@ Validation guardrail updated:
 ## Previous code cleanup summary
 
 Previous approved code cleanups removed unused CSS modules, stale UI primitives, old Stripe client hooks, dead assisted-camera shims, and split image optimizer files after import/search verification. Detailed historical prose was intentionally not carried forward into this lean ledger. If a removed code path is needed again, verify against the current source tree first instead of restoring from historical notes.
+
+## 2026-07-02 — Development-rule doc consolidation
+
+Removed the former standalone redesign standards doc after merging its durable shared UI/redesign standards into `docs/dev-rule/development-session-rules.md`. This keeps one authoritative development-rule document while preserving the standards content. References were updated in README/docs maps, redesign status notes, changelog, and baseline validation.
+

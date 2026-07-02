@@ -20,8 +20,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `../README.md` | repo overview and commands |
 | `../CHANGELOG.md` | compact current change log |
 | `../DELETIONS.md` | single deletion / cleanup ledger |
-| `dev-rule/development-session-rules.md` | rules for future AI/development sessions, including office/home workflow |
-| `dev-rule/redesign-standards.md` | durable shared UI/redesign standards |
+| `dev-rule/development-session-rules.md` | rules for future AI/development sessions, office/home workflow, local native sync discipline, and durable UI/redesign standards |
 | `updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md` | current PWA/native phase status and route access matrix |
 | `updates/mobile/pwa-installability-and-offline-shell.md` | validator-backed PWA runtime, install, overlay, and mobile-shell contract |
 | `updates/mobile/capacitor-native-baseline.md` | Capacitor Phase 4 repo-side native shell setup and local iOS/Android commands |
@@ -45,7 +44,6 @@ This folder is intentionally lean. The current codebase is always the implementa
 
 ```text
 docs/dev-rule/development-session-rules.md
-docs/dev-rule/redesign-standards.md
 docs/updates/brain/status.md
 docs/updates/firebase/email-link-auth-setup.md
 docs/updates/firebase/facebook-auth-setup.md

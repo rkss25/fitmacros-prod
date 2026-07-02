@@ -1,5 +1,12 @@
 # fitmacros changelog
 
+## 2026-07-02 — Local sync helper and development-rule consolidation
+
+- updated `scripts/sync-local-native-repo-from-zip.sh` to print an explicit `cd "$LOCAL_REPO"` next step after sync because child shell directory changes do not move the user's current Terminal session
+- merged durable UI/redesign standards into `docs/dev-rule/development-session-rules.md` so future sessions have one authoritative development-rule document
+- removed the former standalone redesign standards doc and updated docs maps/validators to prevent stale references
+
+
 
 ## 2026-07-02 — fitmacros.app production domain migration cleanup
 
@@ -324,7 +331,7 @@ For current implementation ownership, use `docs/README.md` first.
 ## 2026-06-28 — Development workflow and docs structure rules
 
 - updated `docs/dev-rule/development-session-rules.md` with the approved office/home workflow: StackBlitz GitHub-backed workspace for office/web work, GitHub as bridge/storage/Vercel trigger, Cloud Shell for office Firebase deploys, and local Mac for Capacitor iOS/Android retesting and future local Firebase CLI deploys
-- moved durable redesign standards into `docs/dev-rule/redesign-standards.md` so `docs/dev-rule/` contains only evergreen rules and standards
+- moved durable redesign standards into the former standalone redesign standards doc so `docs/dev-rule/` contains only evergreen rules and standards
 - moved implementation/status documentation into `docs/updates/`, including `brain`, `firebase`, `mobile`, and `redesign` update folders
 - updated docs map, README references, and validators so the new documentation layout is enforced by `npm run baseline:validate`
 - changed documentation and validation path ownership only; no runtime app behavior, Firebase rules, Functions, Storage rules, indexes, billing, analytics, scanner/camera, onboarding, simulator, food logging, profile, or route logic was changed

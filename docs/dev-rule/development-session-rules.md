@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-06-30
+Updated: 2026-07-02
 
 Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
@@ -204,16 +204,21 @@ npx cap open ios
 npx cap open android
 ```
 
-When the local native sync helper exists, prefer giving the one-command ZIP sync flow first:
+When the local native sync helper exists, prefer giving the one-command ZIP sync flow first. The command must show the local repo path explicitly and must end with `cd "$LOCAL_REPO"` before any follow-up validation, deploy, Git, or native commands:
 
 ```bash
 ZIP="$HOME/Downloads/<latest-full-repo>.zip"
+LOCAL_REPO="/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 
 unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
 chmod +x /tmp/fitmacros-sync-local-native-repo.sh
 
-FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
+FITMACROS_LOCAL_REPO="$LOCAL_REPO" FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
+
+cd "$LOCAL_REPO"
 ```
+
+The sync helper itself also prints this `cd "$LOCAL_REPO"` command at the end because a child shell cannot leave the user's current Terminal session inside the repo after the helper exits.
 
 Then include the restore command when native/local sync is part of the handoff:
 
@@ -334,6 +339,50 @@ Preserve current approved UI behavior unless explicitly changed:
 - no new console noise in the touched scope
 - no new accessibility noise in the touched scope
 
+## Durable UI and redesign standards
+
+The codebase is the source of truth. These standards guide future UI work, but they do not override verified implementation.
+
+Prefer shared owners for reusable UI behavior:
+
+- shared components
+- shared CSS modules
+- shared tokens/custom properties
+- shared route/layout helpers
+- shared composer/camera primitives
+
+Avoid screen-specific hacks unless the behavior truly belongs to only one screen.
+
+Use existing app tokens and primitives for:
+
+- surfaces and cards
+- borders and shadows
+- typography scale
+- accent color
+- icon-button treatment
+- inputs and focus states
+- loaders and progress states
+- empty states
+- toast/feedback surfaces
+
+Preserve these mobile and PWA constraints:
+
+- top/bottom app shells must remain stable
+- composers and overlays must preserve safe-area and internal-scroll behavior
+- installed PWA routing must stay app-first for guest marketing routes
+- public browser marketing routes must remain available
+
+Do not change these casually during UI/redesign work:
+
+- Firebase rules, Functions, Storage rules, or indexes
+- auth and billing flows
+- scanner/camera provider behavior
+- food logging and template business logic
+- onboarding calculations
+- simulator/projection math
+
+Durable UI/redesign standards live in this file. Session-specific redesign notes belong in `docs/updates/redesign/status.md`, not in a separate development-rule document.
+
 ## Firebase and deployment rules
 
 When a task touches Firebase, verify the full path:
@@ -368,8 +417,9 @@ Current intended `docs/dev-rule/` contents:
 
 ```text
 docs/dev-rule/development-session-rules.md
-docs/dev-rule/redesign-standards.md
 ```
+
+Durable redesign/UI standards are merged into this file so future sessions have one authoritative development-rule document.
 
 Implementation status, phase notes, audit follow-ups, Firebase notes, brain notes, mobile notes, and redesign status belong under `docs/updates/`.
 

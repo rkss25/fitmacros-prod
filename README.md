@@ -27,7 +27,6 @@ Core docs kept intentionally:
 CHANGELOG.md
 DELETIONS.md
 docs/dev-rule/development-session-rules.md
-docs/dev-rule/redesign-standards.md
 docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md
 docs/updates/mobile/pwa-installability-and-offline-shell.md
 docs/updates/mobile/capacitor-native-baseline.md
@@ -39,6 +38,8 @@ docs/updates/firebase/fitmacros-app-domain-migration.md
 docs/updates/brain/status.md
 docs/updates/redesign/status.md
 ```
+
+Durable UI/redesign standards are merged into `docs/dev-rule/development-session-rules.md` so future sessions have one authoritative development-rule document.
 
 Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion. The repo baseline is now guarded by `npm run baseline:validate`.
 

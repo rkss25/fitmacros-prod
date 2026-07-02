@@ -9,7 +9,6 @@ const requiredFiles = [
   'DELETIONS.md',
   'docs/README.md',
   'docs/dev-rule/development-session-rules.md',
-  'docs/dev-rule/redesign-standards.md',
   'docs/updates/repo-baseline-cleanup.md',
   'docs/updates/brain/status.md',
   'docs/updates/redesign/status.md',
@@ -98,7 +97,6 @@ for (const { file, pattern, reason } of staleTextPatterns) {
 
 const allowedDevRuleFiles = new Set([
   'development-session-rules.md',
-  'redesign-standards.md',
 ]);
 const devRuleDir = resolveRepoPath('docs/dev-rule');
 if (fs.existsSync(devRuleDir)) {
