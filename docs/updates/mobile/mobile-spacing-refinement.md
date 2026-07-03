@@ -98,8 +98,8 @@ Run `npm run cap:sync` before native app testing so the web bundle copied into i
 
 ## 2026-07-03 follow-up — bottom nav fade geometry
 
-- Replaced the previous solid bottom-nav content mask with a shared gradient fade owned by `BottomNav.module.css` and bottom-nav tokens.
-- Aligned the fade height to `--bottom-nav-total-height`, so content starts fading exactly when it enters the bottom-nav vertical space and is fully faded by the bottom edge of that same nav zone.
-- Removed the extra above-nav fade offset so larger viewports do not fade content early and smaller viewports do not show text passing through the lifted nav before the fade completes.
-- Kept the fade in the shared shell layer rather than adding per-screen bottom overlays or page-specific padding.
-- Mobile browser bottom-nav lift now uses a normal narrow-screen edge gap, while installed PWA/native contexts keep the stronger app-like lift through root runtime attributes.
+- Corrected the fade ownership after visual review showed content was still visible behind the bottom navigation. The actual content fade now lives on the shared scroll container in `ContentFrame.module.css`, because the scrolling content itself must be masked rather than only covered by a bottom-nav scrim.
+- Added `--bottom-nav-content-mask-image`, which keeps content fully visible until the top of the bottom-nav vertical zone, fades it across the nav pill height, and makes it fully transparent by the bottom edge of the nav pill.
+- The bottom safe-area / edge gap below the pill remains transparent after the fade completes, so rows, text, and cards should not remain readable behind or below the bottom nav.
+- Kept the existing `BottomNav.module.css` scrim as a visual background fallback, but it is no longer the only mechanism responsible for hiding scrolling content.
+- Mobile browser bottom-nav lift uses a normal narrow-screen edge gap, while installed PWA/native contexts keep the stronger app-like lift through root runtime attributes.

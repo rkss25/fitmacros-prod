@@ -2,8 +2,8 @@
 
 ## 2026-07-03 — Bottom nav fade geometry correction
 
-- corrected the shared bottom-nav fade so scrolling content starts fading only when it enters the bottom nav vertical space and is fully faded by the bottom edge of that same nav zone
-- removed the earlier above-nav fade offset that could make large viewport content fade too early while still allowing text to pass through the lifted PWA/native nav area
+- corrected the shared bottom-nav fade by masking the scrolling `ContentFrame` itself, so rows/text start fading when they enter the bottom-nav vertical space and are fully transparent by the bottom edge of the nav pill
+- kept the bottom-nav scrim as visual background support, but the actual hide behavior now lives on the scroll container instead of relying on an overlay that still allowed readable content behind the nav
 - split narrow-screen nav lift by runtime: mobile web uses a normal edge gap while installed PWA and Capacitor native keep the stronger lifted app-shell gap
 - preserved the borderless ad slot, Quick Log sticky ad placement, StackBlitz-regenerated package-lock, RevenueCat/Paddle billing boundaries, Firebase Functions/rules/indexes, auth, analytics, onboarding, simulator, food logging, and route behavior
 
@@ -488,3 +488,4 @@ For current implementation ownership, use `docs/README.md` first.
 - added `native:phase3:validate`, updated local native sync/restore guidance, and documented the Phase 3 native UI/safe-area/keyboard/mobile-shell checkpoint
 - preserved Phase 2 native Google auth behavior, browser/PWA auth, Firebase backend/rules, billing, ads, analytics, onboarding persistence, simulator math, food logging logic, profile data logic, skeletons, composers, More menu backdrop behavior, chart popovers, toast/spinner behavior, and Button/IconButton contracts
 - deferred the Blueberries image/WebP issue as a separate food icon/image-display follow-up rather than mixing it into native shell hardening
+

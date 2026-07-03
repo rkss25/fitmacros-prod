@@ -29,6 +29,9 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--bottom-nav-mask-height: var(--bottom-nav-total-height);');
     expect(tokenCss).toContain('--bottom-nav-mask-background: linear-gradient(');
     expect(tokenCss).toContain('color-mix(in srgb, var(--system-background) 28%, transparent) 34%');
+    expect(tokenCss).toContain('--bottom-nav-content-mask-image: linear-gradient(');
+    expect(tokenCss).toContain('#000 calc(100% - var(--bottom-nav-total-height))');
+    expect(tokenCss).toContain('transparent calc(100% - var(--bottom-nav-visual-bottom-inset))');
   });
 
   it('keeps mobile spacing adjustments centralized in shared shell tokens', () => {
@@ -42,6 +45,8 @@ describe('PWA safe-area layout contract', () => {
     expect(bottomNavCss).toContain('width: var(--bottom-nav-icon-size, 18px);');
     expect(bottomNavCss).toContain('height: var(--bottom-nav-icon-size, 18px);');
     expect(contentFrameCss).toContain('var(--bottom-nav-content-clearance, 20px)');
+    expect(contentFrameCss).toContain('-webkit-mask-image: var(--bottom-nav-content-mask-image);');
+    expect(contentFrameCss).toContain('mask-image: var(--bottom-nav-content-mask-image);');
     expect(tokenCss).toContain('--ad-slot-background: var(--main-background);');
     expect(tokenCss).toContain('--ad-slot-border: transparent;');
     expect(tokenCss).toContain("html[data-standalone-pwa='true'],");
@@ -113,7 +118,13 @@ describe('PWA safe-area layout contract', () => {
     expect(bottomNavCss).toContain('var(--bottom-nav-visual-bottom-inset)');
   });
 
-  it('owns the bottom content mask from the shared bottom nav shell', () => {
+  it('masks scrolling content across the bottom nav vertical zone', () => {
+    expect(contentFrameCss).toContain('-webkit-mask-image: var(--bottom-nav-content-mask-image);');
+    expect(contentFrameCss).toContain('mask-image: var(--bottom-nav-content-mask-image);');
+    expect(contentFrameCss).toContain('-webkit-mask-size: 100% 100%;');
+    expect(contentFrameCss).toContain('mask-size: 100% 100%;');
+    expect(contentFrameCss).toContain("data-bottom-composer-open='true'");
+    expect(contentFrameCss).toContain('mask-image: none;');
     expect(bottomNavCss).toContain('.shell::before');
     expect(bottomNavCss).toContain('height: var(--bottom-nav-mask-height);');
     expect(bottomNavCss).toContain('background: var(--bottom-nav-mask-background);');

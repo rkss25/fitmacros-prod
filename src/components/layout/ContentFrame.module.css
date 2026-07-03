@@ -6,6 +6,20 @@
   -webkit-overflow-scrolling: touch;
   overflow-x: hidden;
   background: var(--system-background);
+  -webkit-mask-image: var(--bottom-nav-content-mask-image);
+  mask-image: var(--bottom-nav-content-mask-image);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+:global(html[data-virtual-keyboard-open='true']) .scrollArea,
+:global(html[data-native-keyboard-open='true']) .scrollArea,
+:global(html[data-native-input-focused='true']) .scrollArea,
+:global(html[data-bottom-composer-open='true']) .scrollArea {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .inner {
