@@ -32,7 +32,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/mobile/native-phase-3-ui-shell-hardening.md` | Native Phase 3 shared UI shell, safe-area, keyboard, and mobile composer chrome hardening |
 | `updates/mobile/native-phase-4-firebase-backend-compatibility.md` | Native Phase 4 Firebase/backend/native compatibility, Function origin policy, and deploy status |
 | `updates/mobile/native-phase-5-billing-separation.md` | Native Phase 5 Paddle/RevenueCat billing provider separation, RevenueCat Test Store integration, and native billing validation boundaries |
-| `updates/mobile/mobile-spacing-refinement.md` | Shared mobile spacing ownership for bottom navigation and sticky-region rhythm |
+| `updates/mobile/mobile-spacing-refinement.md` | Mobile spacing Phase 0–2 ownership for bottom navigation, sticky-region rhythm, and shared ad-slot surface |
 | `updates/firebase/firebase-operation-inventory.md` | Firebase/Auth entry-point inventory used by `npm run readiness:firebase-entrypoints` |
 | `updates/firebase/google-auth-redirect-domain.md` | Google auth popup/domain setup and retest guide |
 | `updates/firebase/email-link-auth-setup.md` | email-link auth setup notes |

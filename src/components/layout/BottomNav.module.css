@@ -42,7 +42,7 @@
   width: min(620px, 100%);
   height: var(--bottom-nav-pill-height);
   margin: 0 auto;
-  padding: 6px 8px;
+  padding: 7px 8px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
@@ -57,7 +57,7 @@
 
 .item {
   position: relative;
-  min-height: 46px;
+  min-height: 48px;
   border: none;
   border-radius: 18px;
   background: transparent;
@@ -128,12 +128,12 @@
 
 @media (max-width: 640px) {
   .inner {
-    padding: 7px 9px;
+    padding: 8px 10px;
     border-radius: 26px;
   }
 
   .item {
-    min-height: 50px;
+    min-height: 52px;
     gap: 5px;
   }
 }

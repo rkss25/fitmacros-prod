@@ -1,12 +1,13 @@
 # fitmacros changelog
 
-## 2026-07-03 — Shared mobile spacing refinement
+## 2026-07-03 — Mobile spacing Phase 0–2 completion
 
-- refined authenticated mobile spacing through existing shared shell/scaffold owners instead of adding screen-specific spacing hacks or new shared components
-- lifted and slightly enlarged the mobile bottom navigation by using shared bottom-nav tokens for pill height, bottom edge gap, content clearance, and icon size while preserving the existing bottom-nav layout
-- removed mobile double-counted sticky-region bottom padding through shared sticky spacing tokens consumed by History, Quick Log, Insights, and Meals sticky windows
-- documented the mobile spacing ownership in `docs/updates/mobile/mobile-spacing-refinement.md` and added guardrail assertions to the safe-area layout test
-- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, ad business logic, native manifests, native plugin setup, onboarding, simulator math, analytics, consent, food logging logic, or screen-specific layout structure was intentionally changed
+- completed the mobile spacing audit Phase 0 through Phase 2 pass through existing shared shell/scaffold/ad-slot owners instead of adding screen-specific spacing hacks or new shared components
+- increased the bottom navigation comfort lift on mobile/PWA and added a modest web/base lift through shared bottom-nav tokens for pill height, edge gap, content clearance, and icon size
+- completed sticky rail spacing cleanup by keeping Quick Log's ad inside the sticky/filter section while increasing shared sticky item rhythm so the filter card and ad no longer feel cramped
+- changed the shared `AdSlot` surface to the app card base surface using `--main-background`, shared border, and shared shadow tokens while preserving ad placement/configuration logic
+- kept the user-regenerated StackBlitz `package-lock.json` as the lockfile source of truth instead of restoring the older generated lockfile
+- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, native manifests, native plugin setup, onboarding, simulator math, analytics, consent, food logging logic, or screen-specific layout structure was intentionally changed
 
 ## 2026-07-03 — Native Phase 5B RevenueCat Test Store integration
 

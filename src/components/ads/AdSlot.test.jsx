@@ -1,4 +1,6 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
@@ -57,9 +59,18 @@ vi.mock('../../lib/ads/adsense', () => ({
   shouldFallbackFromAdSenseSlotStatus: vi.fn(() => false),
 }));
 
+const adSlotCss = readFileSync(resolve(process.cwd(), 'src/components/ads/AdSlot.module.css'), 'utf8');
+
 const { default: AdSlot } = await import('./AdSlot');
 
 describe('AdSlot', () => {
+
+  it('uses the shared main card background for the ad surface', () => {
+    expect(adSlotCss).toContain('background: var(--ad-slot-background, var(--main-background));');
+    expect(adSlotCss).toContain('border: 1px solid var(--ad-slot-border, var(--border));');
+    expect(adSlotCss).toContain('box-shadow: var(--ad-slot-shadow, var(--shadow-sm));');
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockUsePremiumGateState.mockReturnValue({

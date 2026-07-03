@@ -4,24 +4,60 @@ Updated: 2026-07-03
 
 ## Scope
 
-This note records the first small shared-spacing pass after the mobile spacing audit. The goal is to make authenticated mobile screens feel easier to use without changing screen layout, route structure, billing logic, or feature behavior.
+This note records the Phase 0 through Phase 2 implementation from the mobile spacing audit. The goal is to make authenticated mobile screens feel easier to use and more breathable without changing screen layout, route structure, billing logic, native RevenueCat behavior, Firebase Functions, or feature behavior.
 
-## Current implementation
+## Phase 0 — measurement and guardrail pass
 
-Shared mobile spacing is owned by existing shell and scaffold layers:
+Status: implemented as a code-verified guardrail pass.
 
-- `src/styles/tokens.css` owns mobile bottom-nav and sticky-region spacing tokens.
-- `src/components/layout/BottomNav.module.css` consumes the bottom-nav sizing tokens.
-- `src/components/layout/ContentFrame.module.css` reserves scrollable content clearance from the bottom nav through the shared bottom-nav clearance token.
-- `src/components/layout/ScreenScaffold.module.css` consumes the sticky-region gap and bottom-padding tokens used by History, Quick Log, Insights, and Meals.
+Verified shared owners:
 
-No new shared UI component was introduced for this pass. The existing shared owners were sufficient.
+- `src/styles/tokens.css` owns bottom navigation size/lift, content clearance, sticky-region rhythm, and ad-slot surface tokens.
+- `src/components/layout/BottomNav.module.css` consumes the bottom-nav tokens and owns the visible navigation pill.
+- `src/components/layout/ContentFrame.module.css` consumes the bottom-nav clearance token so scrollable content stays aligned with the fixed nav.
+- `src/components/layout/ScreenScaffold.module.css` owns shared sticky stack / sticky panel rhythm used by Quick Log, Meals, History, and Insights.
+- `src/components/ads/AdSlot.module.css` owns the reusable ad-slot surface treatment without changing ad placement business logic.
 
-## Product decision
+Guardrails added/updated:
 
-Mobile keeps the same layout and navigation model, but receives a slightly larger and lifted bottom navigation pill. The lift is controlled by `--bottom-nav-edge-gap`, while the visual size is controlled by `--bottom-nav-pill-height` and `--bottom-nav-icon-size`.
+- `src/components/layout/PwaSafeArea.layout.test.js` asserts the shared shell/scaffold token contract.
+- `src/components/ads/AdSlot.test.jsx` asserts the ad slot uses the shared app card surface tokens.
 
-Sticky headers keep their existing structure, but the bottom padding below sticky panels/stacks is removed on mobile so the spacing after sticky windows is not double-counted against the normal page section gap. This specifically protects History, Quick Log, Insights, and Meals because they already share `ScreenScaffold.module.css` for sticky regions.
+## Phase 1 — bottom nav comfort fix
+
+Status: implemented through shared shell tokens and existing BottomNav styles.
+
+Current shared behavior:
+
+- Web/base bottom nav pill height is `64px`.
+- Web/base visual edge gap is `12px`.
+- Mobile bottom nav pill height is `68px`.
+- Mobile visual edge gap is `22px`.
+- Mobile icon size remains governed by `--bottom-nav-icon-size` and is `20px` on narrow screens.
+- Content clearance is recalculated through `--bottom-nav-content-clearance` instead of per-screen padding.
+
+Product intent:
+
+- The bottom navigation now sits visibly higher on mobile/PWA and also receives a modest lift on wider web viewports.
+- The change preserves the five-tab layout, route behavior, labels, active states, keyboard/composer hide behavior, and shared tap feedback.
+
+## Phase 2 — sticky rail spacing cleanup
+
+Status: implemented through existing shared scaffold and ad-slot styles.
+
+Current shared behavior:
+
+- Sticky wrapper bottom padding is owned by `--sticky-region-bottom-padding` and is `0px`, preventing duplicated sticky-to-content spacing.
+- Base sticky item gap is `var(--space-3)`.
+- Mobile sticky item gap is `var(--section-gap)`, so the Quick Log filter-to-ad spacing is no longer cramped and better matches the ad-to-content rhythm.
+- Quick Log keeps `quickLogAfterSticky` inside the sticky stack as intended; the ad was not moved out of that section.
+- Ad slot surface now uses the app card base surface: `--ad-slot-background: var(--main-background)`, with shared border and shadow tokens.
+
+Product intent:
+
+- Quick Log, Meals, History, and Insights continue using the same shared sticky scaffold rules.
+- The Quick Log ad remains in the sticky/filter section, but it no longer visually sits too close to the filter card.
+- The ad slot feels less heavy because its base matches other app cards rather than using a darker block.
 
 ## Boundaries
 
@@ -29,8 +65,7 @@ This pass intentionally did not change:
 
 - screen-specific layouts
 - food row layouts
-- ad placement business logic
-- ad inventory configuration
+- ad placement business logic or ad inventory configuration
 - billing / RevenueCat / Paddle logic
 - Firebase Functions, Firestore rules, Storage rules, or indexes
 - native manifests or native plugin setup
@@ -47,7 +82,8 @@ npm run lint:typography:contrast
 npm run button:validate
 npm run baseline:validate
 npm run mobile:validate
+npm run test -- src/components/layout/PwaSafeArea.layout.test.js src/components/ads/AdSlot.test.jsx --pool=forks --poolOptions.forks.singleFork=true
 npm run build
 ```
 
-Run native validation and `npm run cap:sync` only when native assets or Capacitor/native files are intentionally updated.
+Run `npm run cap:sync` before native app testing so the web bundle copied into iOS/Android includes the latest spacing and ad-surface CSS.
