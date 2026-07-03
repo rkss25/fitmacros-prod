@@ -1,3 +1,13 @@
+# fitmacros changelog
+
+## 2026-07-03 — Top nav scroll-intent peek behavior
+
+- removed the shared top-nav idle reveal so the header no longer appears only because the user paused on screens with sticky controls
+- replaced the old 8px upward reveal with an 80px cumulative upward intent threshold that opens the top nav as a temporary peek
+- added a 5-second unused-peek timeout: if the user does not interact with the top nav after the peek, the header hides again instead of continuing to block sticky filters/search controls
+- committed a peek to normal visible mode when the user interacts with the top nav, while route changes and near-top scroll positions still show the nav normally
+- updated shared ContentFrame/mobile smoke tests and docs without changing screen-specific layout, RevenueCat/Paddle, Firebase, auth, analytics, onboarding, simulator, or food logging behavior
+
 ## 2026-07-03 — Mobile spacing Phase 0–2 ad/bottom-nav follow-up
 
 ## 2026-07-03 — Bottom nav fade geometry correction
@@ -12,8 +22,6 @@
 - removed the visible shared AdSlot border while preserving the app card base surface and existing shadow token
 - preserved the StackBlitz-regenerated root package-lock and did not change dependencies
 - no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, auth, analytics, onboarding, simulator math, food logging, or screen-specific layout logic was intentionally changed
-
-# fitmacros changelog
 
 ## 2026-07-03 — Bottom nav fade scrim refinement
 

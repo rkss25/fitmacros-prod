@@ -59,6 +59,14 @@ Product intent:
 - The Quick Log ad remains in the sticky/filter section, but it no longer visually sits too close to the filter card.
 - The ad slot feels less heavy because its base matches other app cards rather than using a darker block.
 
+## 2026-07-03 follow-up — top nav scroll-intent peek behavior
+
+- Removed the previous idle-time top-nav reveal from the shared `ContentFrame` behavior. The top nav no longer appears just because the user paused, which prevents it from covering sticky Quick Log, Meals, History, or Insights controls during passive reading.
+- Replaced the old tiny upward-scroll reveal with an intent threshold: small upward corrections stay hidden, while a meaningful cumulative upward scroll reveals the top nav as a temporary peek.
+- Peeked top nav visibility is intentionally temporary. If the user does not interact with the top nav within 5 seconds after scroll settles, it hides again so it does not keep blocking sticky controls.
+- Interacting with the top nav commits it to normal visible mode, while reaching the top of the page also restores normal visible mode.
+- This behavior is owned by `src/components/layout/ContentFrame.jsx` and guarded by `ContentFrame.test.jsx` / `MobileBrowserSmoke.test.jsx`; individual screens should not implement their own top-nav timers or sticky-control offsets.
+
 ## Boundaries
 
 This pass intentionally did not change:
@@ -82,7 +90,7 @@ npm run lint:typography:contrast
 npm run button:validate
 npm run baseline:validate
 npm run mobile:validate
-npm run test -- src/components/layout/PwaSafeArea.layout.test.js src/components/ads/AdSlot.test.jsx --pool=forks --poolOptions.forks.singleFork=true
+npm run test -- src/components/layout/PwaSafeArea.layout.test.js src/components/ads/AdSlot.test.jsx src/components/layout/ContentFrame.test.jsx src/components/layout/MobileBrowserSmoke.test.jsx --pool=forks --poolOptions.forks.singleFork=true
 npm run build
 ```
 

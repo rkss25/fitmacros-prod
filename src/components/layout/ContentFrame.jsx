@@ -2,15 +2,64 @@ import { useEffect, useRef, useState } from 'react';
 
 import styles from './ContentFrame.module.css';
 
-const TOP_NAV_IDLE_REVEAL_DELAY_MS = 5000;
-const TOP_NAV_SCROLL_DELTA_THRESHOLD = 8;
+const TOP_NAV_PEEK_TIMEOUT_MS = 5000;
+const TOP_NAV_UPWARD_PEEK_THRESHOLD = 80;
+const TOP_NAV_DOWNWARD_HIDE_THRESHOLD = 40;
 const TOP_NAV_HIDE_SCROLL_TOP = 80;
+const TOP_NAV_VISIBLE_SCROLL_TOP = 12;
+const TOP_NAV_MODE_VISIBLE = 'visible';
+const TOP_NAV_MODE_HIDDEN = 'hidden';
+const TOP_NAV_MODE_PEEK = 'peek';
 
 export default function ContentFrame({ children, routeKey = '' }) {
   const frameRef = useRef(null);
-  const idleRevealTimerRef = useRef(0);
+  const peekHideTimerRef = useRef(0);
   const lastScrollTopRef = useRef(0);
-  const [topNavVisible, setTopNavVisible] = useState(true);
+  const upwardIntentDistanceRef = useRef(0);
+  const downwardIntentDistanceRef = useRef(0);
+  const topNavModeRef = useRef(TOP_NAV_MODE_VISIBLE);
+  const [topNavModeState, setTopNavModeState] = useState(TOP_NAV_MODE_VISIBLE);
+
+  function clearPeekHideTimer() {
+    window.clearTimeout(peekHideTimerRef.current);
+    peekHideTimerRef.current = 0;
+  }
+
+  function setTopNavMode(nextMode) {
+    topNavModeRef.current = nextMode;
+    setTopNavModeState(nextMode);
+  }
+
+  function resetScrollIntent() {
+    upwardIntentDistanceRef.current = 0;
+    downwardIntentDistanceRef.current = 0;
+  }
+
+  function showTopNavNormally() {
+    clearPeekHideTimer();
+    resetScrollIntent();
+    setTopNavMode(TOP_NAV_MODE_VISIBLE);
+  }
+
+  function hideTopNav() {
+    clearPeekHideTimer();
+    setTopNavMode(TOP_NAV_MODE_HIDDEN);
+  }
+
+  function schedulePeekHide() {
+    clearPeekHideTimer();
+    peekHideTimerRef.current = window.setTimeout(() => {
+      if (topNavModeRef.current === TOP_NAV_MODE_PEEK) {
+        resetScrollIntent();
+        setTopNavMode(TOP_NAV_MODE_HIDDEN);
+      }
+    }, TOP_NAV_PEEK_TIMEOUT_MS);
+  }
+
+  function showTopNavPeek() {
+    setTopNavMode(TOP_NAV_MODE_PEEK);
+    schedulePeekHide();
+  }
 
   useEffect(() => {
     if (!frameRef.current) {
@@ -19,41 +68,66 @@ export default function ContentFrame({ children, routeKey = '' }) {
 
     frameRef.current.scrollTop = 0;
     lastScrollTopRef.current = 0;
-    setTopNavVisible(true);
+    clearPeekHideTimer();
+    resetScrollIntent();
+    topNavModeRef.current = TOP_NAV_MODE_VISIBLE;
+    setTopNavModeState(TOP_NAV_MODE_VISIBLE);
   }, [routeKey]);
 
   useEffect(() => {
     return () => {
-      window.clearTimeout(idleRevealTimerRef.current);
+      clearPeekHideTimer();
     };
   }, []);
 
-  function scheduleIdleReveal() {
-    window.clearTimeout(idleRevealTimerRef.current);
-    idleRevealTimerRef.current = window.setTimeout(() => {
-      setTopNavVisible(true);
-    }, TOP_NAV_IDLE_REVEAL_DELAY_MS);
+  function handleTopNavInteraction(event) {
+    if (topNavModeRef.current !== TOP_NAV_MODE_PEEK) {
+      return;
+    }
+
+    if (event.target?.closest?.('.fitmacros-top-nav')) {
+      showTopNavNormally();
+    }
   }
 
   function handleScroll(event) {
-    const nextScrollTop = event.currentTarget.scrollTop;
+    const nextScrollTop = Math.max(0, event.currentTarget.scrollTop);
     const previousScrollTop = lastScrollTopRef.current;
     const delta = nextScrollTop - previousScrollTop;
 
-    if (nextScrollTop <= 12) {
-      setTopNavVisible(true);
-    } else if (delta <= -TOP_NAV_SCROLL_DELTA_THRESHOLD) {
-      setTopNavVisible(true);
-    } else if (
-      delta >= TOP_NAV_SCROLL_DELTA_THRESHOLD &&
-      nextScrollTop >= TOP_NAV_HIDE_SCROLL_TOP
-    ) {
-      setTopNavVisible(false);
+    if (nextScrollTop <= TOP_NAV_VISIBLE_SCROLL_TOP) {
+      lastScrollTopRef.current = nextScrollTop;
+      showTopNavNormally();
+      return;
     }
 
-    lastScrollTopRef.current = Math.max(0, nextScrollTop);
-    scheduleIdleReveal();
+    if (delta > 0) {
+      downwardIntentDistanceRef.current += delta;
+      upwardIntentDistanceRef.current = 0;
+
+      if (
+        nextScrollTop >= TOP_NAV_HIDE_SCROLL_TOP &&
+        downwardIntentDistanceRef.current >= TOP_NAV_DOWNWARD_HIDE_THRESHOLD
+      ) {
+        hideTopNav();
+      }
+    } else if (delta < 0) {
+      upwardIntentDistanceRef.current += Math.abs(delta);
+      downwardIntentDistanceRef.current = 0;
+
+      if (topNavModeRef.current === TOP_NAV_MODE_HIDDEN) {
+        if (upwardIntentDistanceRef.current >= TOP_NAV_UPWARD_PEEK_THRESHOLD) {
+          showTopNavPeek();
+        }
+      } else if (topNavModeRef.current === TOP_NAV_MODE_PEEK) {
+        schedulePeekHide();
+      }
+    }
+
+    lastScrollTopRef.current = nextScrollTop;
   }
+
+  const topNavVisible = topNavModeState !== TOP_NAV_MODE_HIDDEN;
 
   return (
     <main
@@ -61,7 +135,11 @@ export default function ContentFrame({ children, routeKey = '' }) {
       id="main-content"
       className={[styles.scrollArea, 'fitmacros-content-frame'].join(' ')}
       data-top-nav-visible={topNavVisible ? 'true' : 'false'}
+      data-top-nav-mode={topNavModeState}
       onScroll={handleScroll}
+      onClickCapture={handleTopNavInteraction}
+      onFocusCapture={handleTopNavInteraction}
+      onPointerDownCapture={handleTopNavInteraction}
     >
       <div className={styles.inner}>{children}</div>
     </main>

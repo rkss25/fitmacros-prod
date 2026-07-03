@@ -106,12 +106,13 @@ describe('mobile/browser shell smoke automation', () => {
     expect(screen.getByRole('tab', { name: /today/i })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('hides and restores the top nav from shared ContentFrame scroll behavior', () => {
+  it('uses shared top nav peek behavior from ContentFrame scroll intent', () => {
     installViewport({ width: 390, height: 844 });
     renderMobileShell('/today');
 
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('data-top-nav-visible', 'true');
+    expect(main).toHaveAttribute('data-top-nav-mode', 'visible');
 
     Object.defineProperty(main, 'scrollTop', { configurable: true, writable: true, value: 120 });
     act(() => {
@@ -119,12 +120,30 @@ describe('mobile/browser shell smoke automation', () => {
     });
 
     expect(main).toHaveAttribute('data-top-nav-visible', 'false');
+    expect(main).toHaveAttribute('data-top-nav-mode', 'hidden');
+
+    main.scrollTop = 82;
+    act(() => {
+      fireEvent.scroll(main);
+    });
+
+    expect(main).toHaveAttribute('data-top-nav-visible', 'false');
+    expect(main).toHaveAttribute('data-top-nav-mode', 'hidden');
+
+    main.scrollTop = 38;
+    act(() => {
+      fireEvent.scroll(main);
+    });
+
+    expect(main).toHaveAttribute('data-top-nav-visible', 'true');
+    expect(main).toHaveAttribute('data-top-nav-mode', 'peek');
 
     act(() => {
       vi.advanceTimersByTime(5000);
     });
 
-    expect(main).toHaveAttribute('data-top-nav-visible', 'true');
+    expect(main).toHaveAttribute('data-top-nav-visible', 'false');
+    expect(main).toHaveAttribute('data-top-nav-mode', 'hidden');
   });
 
   it('renders shared toast notices above authenticated chrome only from the global feedback layer', () => {

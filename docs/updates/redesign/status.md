@@ -60,6 +60,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Bottom navigation lift/size should remain token-driven so mobile tuning does not drift from web/PWA/native shell safe-area behavior.
 - Ad-slot visual surface should use shared `AdSlot` tokens and the app card base surface before any screen-specific ad spacing is considered; ad slots should remain borderless unless a future approved ad product requirement needs a boundary.
 - Bottom navigation/content fade should remain shared: `ContentFrame.module.css` masks the scrolling content across the bottom-nav vertical zone, while `BottomNav.module.css` owns the visible nav/scrim treatment; do not add per-screen fade overlays.
+- Top navigation visibility should remain shared in `ContentFrame.jsx`: no idle reveal, meaningful upward scroll opens only a temporary peek, and unused peeks hide again so sticky controls are not blocked by persistent chrome.
 
 ## Historical docs removed
 
