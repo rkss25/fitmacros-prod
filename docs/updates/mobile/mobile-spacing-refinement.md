@@ -94,3 +94,10 @@ Run `npm run cap:sync` before native app testing so the web bundle copied into i
 - Moved the shared sticky item gap to `var(--section-gap)` at the base token level so Quick Log's sticky filter-to-ad spacing visually matches the Today ad spacing rhythm on wider web as well as mobile.
 - Removed the visible ad-slot border while keeping the shared `--main-background` surface and existing shadow token.
 
+
+
+## 2026-07-03 follow-up — bottom nav fade scrim
+
+- Replaced the previous solid bottom-nav content mask with a shared gradient fade owned by `BottomNav.module.css` and bottom-nav tokens.
+- Increased the mask height through `--bottom-nav-fade-start-offset` so content that scrolls behind the fixed bottom nav gradually fades into the page background instead of being cut by a hard horizontal edge.
+- Kept the fade in the shared shell layer rather than adding per-screen bottom overlays or page-specific padding.

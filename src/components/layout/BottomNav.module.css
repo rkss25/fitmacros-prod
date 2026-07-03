@@ -23,7 +23,7 @@
   right: 0;
   bottom: 0;
   height: var(--bottom-nav-mask-height);
-  background: var(--system-background);
+  background: var(--bottom-nav-mask-background);
   pointer-events: none;
 }
 

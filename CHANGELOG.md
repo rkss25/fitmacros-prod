@@ -8,6 +8,13 @@
 
 # fitmacros changelog
 
+## 2026-07-03 — Bottom nav fade scrim refinement
+
+- replaced the shared bottom-nav solid content mask with a gradient fade so content scrolling behind the fixed bottom navigation visually fades out instead of being cut by a hard horizontal edge
+- kept the treatment in existing shared bottom-nav tokens and `BottomNav.module.css` rather than adding screen-specific overlays or changing route layouts
+- updated layout guardrails and native bundled assets through `cap:sync`
+- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, auth, analytics, onboarding, simulator math, food logging, or screen-specific feature logic was intentionally changed
+
 ## 2026-07-03 — Mobile spacing Phase 0–2 completion
 
 - completed the mobile spacing audit Phase 0 through Phase 2 pass through existing shared shell/scaffold/ad-slot owners instead of adding screen-specific spacing hacks or new shared components

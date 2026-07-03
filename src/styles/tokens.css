@@ -81,8 +81,16 @@
   --content-frame-top-inset: 0px;
   --top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);
   --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));
+  --bottom-nav-fade-start-offset: 36px;
   --bottom-nav-mask-height: calc(
-    var(--bottom-nav-visual-bottom-inset) + (var(--bottom-nav-pill-height) / 2)
+    var(--bottom-nav-visual-bottom-inset) + var(--bottom-nav-pill-height) + var(--bottom-nav-fade-start-offset)
+  );
+  --bottom-nav-mask-background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--system-background) 18%, transparent) 22%,
+    color-mix(in srgb, var(--system-background) 78%, transparent) 68%,
+    var(--system-background) 100%
   );
   --content-max-width: 960px;
   --public-content-max-width: 960px;

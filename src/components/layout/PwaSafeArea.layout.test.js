@@ -25,7 +25,10 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
     expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
+    expect(tokenCss).toContain('--bottom-nav-fade-start-offset: 36px;');
     expect(tokenCss).toContain('--bottom-nav-mask-height: calc(');
+    expect(tokenCss).toContain('--bottom-nav-mask-background: linear-gradient(');
+    expect(tokenCss).toContain('color-mix(in srgb, var(--system-background) 18%, transparent) 22%');
   });
 
   it('keeps mobile spacing adjustments centralized in shared shell tokens', () => {
@@ -110,7 +113,7 @@ describe('PWA safe-area layout contract', () => {
   it('owns the bottom content mask from the shared bottom nav shell', () => {
     expect(bottomNavCss).toContain('.shell::before');
     expect(bottomNavCss).toContain('height: var(--bottom-nav-mask-height);');
-    expect(bottomNavCss).toContain('background: var(--system-background);');
+    expect(bottomNavCss).toContain('background: var(--bottom-nav-mask-background);');
     expect(bottomNavCss).toContain('height: var(--bottom-nav-pill-height);');
   });
 
