@@ -96,8 +96,10 @@ Run `npm run cap:sync` before native app testing so the web bundle copied into i
 
 
 
-## 2026-07-03 follow-up — bottom nav fade scrim
+## 2026-07-03 follow-up — bottom nav fade geometry
 
 - Replaced the previous solid bottom-nav content mask with a shared gradient fade owned by `BottomNav.module.css` and bottom-nav tokens.
-- Increased the mask height through `--bottom-nav-fade-start-offset` so content that scrolls behind the fixed bottom nav gradually fades into the page background instead of being cut by a hard horizontal edge.
+- Aligned the fade height to `--bottom-nav-total-height`, so content starts fading exactly when it enters the bottom-nav vertical space and is fully faded by the bottom edge of that same nav zone.
+- Removed the extra above-nav fade offset so larger viewports do not fade content early and smaller viewports do not show text passing through the lifted nav before the fade completes.
 - Kept the fade in the shared shell layer rather than adding per-screen bottom overlays or page-specific padding.
+- Mobile browser bottom-nav lift now uses a normal narrow-screen edge gap, while installed PWA/native contexts keep the stronger app-like lift through root runtime attributes.

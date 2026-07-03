@@ -1,5 +1,12 @@
 ## 2026-07-03 — Mobile spacing Phase 0–2 ad/bottom-nav follow-up
 
+## 2026-07-03 — Bottom nav fade geometry correction
+
+- corrected the shared bottom-nav fade so scrolling content starts fading only when it enters the bottom nav vertical space and is fully faded by the bottom edge of that same nav zone
+- removed the earlier above-nav fade offset that could make large viewport content fade too early while still allowing text to pass through the lifted PWA/native nav area
+- split narrow-screen nav lift by runtime: mobile web uses a normal edge gap while installed PWA and Capacitor native keep the stronger lifted app-shell gap
+- preserved the borderless ad slot, Quick Log sticky ad placement, StackBlitz-regenerated package-lock, RevenueCat/Paddle billing boundaries, Firebase Functions/rules/indexes, auth, analytics, onboarding, simulator, food logging, and route behavior
+
 - increased the shared bottom-nav visual lift to 18px on base/web and 28px on mobile/PWA so the fixed navigation pill sits more comfortably above the bottom edge
 - aligned the shared sticky item gap to the section gap at the base token level so Quick Log filter-to-ad spacing matches the Today ad rhythm on wider web and mobile without moving the ad out of the sticky/filter section
 - removed the visible shared AdSlot border while preserving the app card base surface and existing shadow token

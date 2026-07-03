@@ -25,16 +25,16 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
     expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
-    expect(tokenCss).toContain('--bottom-nav-fade-start-offset: 36px;');
-    expect(tokenCss).toContain('--bottom-nav-mask-height: calc(');
+    expect(tokenCss).toContain('--bottom-nav-fade-start-offset: 0px;');
+    expect(tokenCss).toContain('--bottom-nav-mask-height: var(--bottom-nav-total-height);');
     expect(tokenCss).toContain('--bottom-nav-mask-background: linear-gradient(');
-    expect(tokenCss).toContain('color-mix(in srgb, var(--system-background) 18%, transparent) 22%');
+    expect(tokenCss).toContain('color-mix(in srgb, var(--system-background) 28%, transparent) 34%');
   });
 
   it('keeps mobile spacing adjustments centralized in shared shell tokens', () => {
     expect(tokenCss).toContain('@media (max-width: 640px)');
     expect(tokenCss).toContain('--bottom-nav-pill-height: 68px;');
-    expect(tokenCss).toContain('--bottom-nav-edge-gap: 28px;');
+    expect(tokenCss).toContain('--bottom-nav-edge-gap: 14px;');
     expect(tokenCss).toContain('--bottom-nav-content-clearance: 14px;');
     expect(tokenCss).toContain('--bottom-nav-icon-size: 20px;');
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
@@ -44,6 +44,9 @@ describe('PWA safe-area layout contract', () => {
     expect(contentFrameCss).toContain('var(--bottom-nav-content-clearance, 20px)');
     expect(tokenCss).toContain('--ad-slot-background: var(--main-background);');
     expect(tokenCss).toContain('--ad-slot-border: transparent;');
+    expect(tokenCss).toContain("html[data-standalone-pwa='true'],");
+    expect(tokenCss).toContain("html[data-capacitor-native='true']");
+    expect(tokenCss).toContain('--bottom-nav-edge-gap: 28px;');
   });
 
   it('adds an iOS standalone PWA fallback when env safe-area values are missing or unstable', () => {

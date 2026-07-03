@@ -81,15 +81,13 @@
   --content-frame-top-inset: 0px;
   --top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);
   --bottom-nav-visual-bottom-inset: max(var(--bottom-nav-edge-gap), min(var(--app-safe-area-bottom), 14px));
-  --bottom-nav-fade-start-offset: 36px;
-  --bottom-nav-mask-height: calc(
-    var(--bottom-nav-visual-bottom-inset) + var(--bottom-nav-pill-height) + var(--bottom-nav-fade-start-offset)
-  );
+  --bottom-nav-fade-start-offset: 0px;
+  --bottom-nav-mask-height: var(--bottom-nav-total-height);
   --bottom-nav-mask-background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--system-background) 18%, transparent) 22%,
-    color-mix(in srgb, var(--system-background) 78%, transparent) 68%,
+    color-mix(in srgb, var(--system-background) 28%, transparent) 34%,
+    color-mix(in srgb, var(--system-background) 82%, transparent) 74%,
     var(--system-background) 100%
   );
   --content-max-width: 960px;
@@ -701,11 +699,16 @@ html[data-ios-standalone-pwa='true'] {
 @media (max-width: 640px) {
   :root {
     --bottom-nav-pill-height: 68px;
-    --bottom-nav-edge-gap: 28px;
+    --bottom-nav-edge-gap: 14px;
     --bottom-nav-content-clearance: 14px;
     --bottom-nav-icon-size: 20px;
     --sticky-region-item-gap: var(--section-gap);
     --sticky-region-bottom-padding: 0px;
+  }
+
+  html[data-standalone-pwa='true'],
+  html[data-capacitor-native='true'] {
+    --bottom-nav-edge-gap: 28px;
   }
 }
 
