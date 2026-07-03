@@ -1,3 +1,11 @@
+## 2026-07-03 — Mobile spacing Phase 0–2 ad/bottom-nav follow-up
+
+- increased the shared bottom-nav visual lift to 18px on base/web and 28px on mobile/PWA so the fixed navigation pill sits more comfortably above the bottom edge
+- aligned the shared sticky item gap to the section gap at the base token level so Quick Log filter-to-ad spacing matches the Today ad rhythm on wider web and mobile without moving the ad out of the sticky/filter section
+- removed the visible shared AdSlot border while preserving the app card base surface and existing shadow token
+- preserved the StackBlitz-regenerated root package-lock and did not change dependencies
+- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, auth, analytics, onboarding, simulator math, food logging, or screen-specific layout logic was intentionally changed
+
 # fitmacros changelog
 
 ## 2026-07-03 — Mobile spacing Phase 0–2 completion

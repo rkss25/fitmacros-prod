@@ -30,15 +30,15 @@ Status: implemented through shared shell tokens and existing BottomNav styles.
 Current shared behavior:
 
 - Web/base bottom nav pill height is `64px`.
-- Web/base visual edge gap is `12px`.
+- Web/base visual edge gap is `18px`.
 - Mobile bottom nav pill height is `68px`.
-- Mobile visual edge gap is `22px`.
+- Mobile visual edge gap is `28px`.
 - Mobile icon size remains governed by `--bottom-nav-icon-size` and is `20px` on narrow screens.
 - Content clearance is recalculated through `--bottom-nav-content-clearance` instead of per-screen padding.
 
 Product intent:
 
-- The bottom navigation now sits visibly higher on mobile/PWA and also receives a modest lift on wider web viewports.
+- The bottom navigation now sits visibly higher on mobile/PWA and receives a clearer lift on wider web viewports.
 - The change preserves the five-tab layout, route behavior, labels, active states, keyboard/composer hide behavior, and shared tap feedback.
 
 ## Phase 2 — sticky rail spacing cleanup
@@ -48,10 +48,10 @@ Status: implemented through existing shared scaffold and ad-slot styles.
 Current shared behavior:
 
 - Sticky wrapper bottom padding is owned by `--sticky-region-bottom-padding` and is `0px`, preventing duplicated sticky-to-content spacing.
-- Base sticky item gap is `var(--space-3)`.
-- Mobile sticky item gap is `var(--section-gap)`, so the Quick Log filter-to-ad spacing is no longer cramped and better matches the ad-to-content rhythm.
+- Base sticky item gap is `var(--section-gap)` so desktop/web Quick Log filter-to-ad spacing matches the Today ad rhythm.
+- Mobile sticky item gap remains `var(--section-gap)`, so the Quick Log filter-to-ad spacing is no longer cramped and better matches the ad-to-content rhythm.
 - Quick Log keeps `quickLogAfterSticky` inside the sticky stack as intended; the ad was not moved out of that section.
-- Ad slot surface now uses the app card base surface: `--ad-slot-background: var(--main-background)`, with shared border and shadow tokens.
+- Ad slot surface now uses the app card base surface: `--ad-slot-background: var(--main-background)`, with no visible border and the existing shared shadow token.
 
 Product intent:
 
@@ -87,3 +87,10 @@ npm run build
 ```
 
 Run `npm run cap:sync` before native app testing so the web bundle copied into iOS/Android includes the latest spacing and ad-surface CSS.
+
+## 2026-07-03 follow-up — borderless ad slot and stronger nav lift
+
+- Increased the shared bottom nav visual edge gap to `18px` on base/web and `28px` on mobile/PWA so the pill sits a little higher without moving route layout or adding per-screen padding.
+- Moved the shared sticky item gap to `var(--section-gap)` at the base token level so Quick Log's sticky filter-to-ad spacing visually matches the Today ad spacing rhythm on wider web as well as mobile.
+- Removed the visible ad-slot border while keeping the shared `--main-background` surface and existing shadow token.
+

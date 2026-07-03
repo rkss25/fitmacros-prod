@@ -58,7 +58,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Do not add new shared spacing components unless these existing shell/scaffold owners cannot express the need.
 - History, Quick Log, Insights, and Meals sticky-window spacing should remain governed by `ScreenScaffold.module.css` tokens instead of per-screen padding hacks.
 - Bottom navigation lift/size should remain token-driven so mobile tuning does not drift from web/PWA/native shell safe-area behavior.
-- Ad-slot visual surface should use shared `AdSlot` tokens and the app card base surface before any screen-specific ad spacing is considered.
+- Ad-slot visual surface should use shared `AdSlot` tokens and the app card base surface before any screen-specific ad spacing is considered; ad slots should remain borderless unless a future approved ad product requirement needs a boundary.
 
 ## Historical docs removed
 

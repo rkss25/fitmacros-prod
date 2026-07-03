@@ -19,9 +19,10 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);');
     expect(tokenCss).toContain('--header-offset-height: calc(var(--header-height) + var(--app-safe-area-top));');
     expect(tokenCss).toContain('--bottom-nav-pill-height: 64px;');
+    expect(tokenCss).toContain('--bottom-nav-edge-gap: 18px;');
     expect(tokenCss).toContain('--bottom-nav-content-clearance: 16px;');
     expect(tokenCss).toContain('--bottom-nav-icon-size: 18px;');
-    expect(tokenCss).toContain('--sticky-region-item-gap: var(--space-3);');
+    expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
     expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
     expect(tokenCss).toContain('--bottom-nav-mask-height: calc(');
@@ -30,7 +31,7 @@ describe('PWA safe-area layout contract', () => {
   it('keeps mobile spacing adjustments centralized in shared shell tokens', () => {
     expect(tokenCss).toContain('@media (max-width: 640px)');
     expect(tokenCss).toContain('--bottom-nav-pill-height: 68px;');
-    expect(tokenCss).toContain('--bottom-nav-edge-gap: 22px;');
+    expect(tokenCss).toContain('--bottom-nav-edge-gap: 28px;');
     expect(tokenCss).toContain('--bottom-nav-content-clearance: 14px;');
     expect(tokenCss).toContain('--bottom-nav-icon-size: 20px;');
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
@@ -39,6 +40,7 @@ describe('PWA safe-area layout contract', () => {
     expect(bottomNavCss).toContain('height: var(--bottom-nav-icon-size, 18px);');
     expect(contentFrameCss).toContain('var(--bottom-nav-content-clearance, 20px)');
     expect(tokenCss).toContain('--ad-slot-background: var(--main-background);');
+    expect(tokenCss).toContain('--ad-slot-border: transparent;');
   });
 
   it('adds an iOS standalone PWA fallback when env safe-area values are missing or unstable', () => {

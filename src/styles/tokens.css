@@ -73,7 +73,7 @@
   --header-height: 60px;
   --bottom-nav-pill-height: 64px;
   --bottom-nav-height: var(--bottom-nav-pill-height);
-  --bottom-nav-edge-gap: 12px;
+  --bottom-nav-edge-gap: 18px;
   --bottom-nav-content-clearance: 16px;
   --bottom-nav-icon-size: 18px;
   --app-safe-area-top: var(--safe-area-top);
@@ -125,7 +125,7 @@
   --radius-app-row: var(--radius-app-card);
   --radius-ad-slot: var(--radius-app-card);
   --ad-slot-background: var(--main-background);
-  --ad-slot-border: var(--border);
+  --ad-slot-border: transparent;
   --ad-slot-shadow: var(--shadow-sm);
   --radius-icon-button: var(--radius-pill);
 
@@ -142,7 +142,7 @@
   --card-padding-lg: 18px;
   --section-gap: 18px;
   --section-card-padding: 16px;
-  --sticky-region-item-gap: var(--space-3);
+  --sticky-region-item-gap: var(--section-gap);
   --sticky-region-bottom-padding: 0px;
 
   /*
@@ -693,7 +693,7 @@ html[data-ios-standalone-pwa='true'] {
 @media (max-width: 640px) {
   :root {
     --bottom-nav-pill-height: 68px;
-    --bottom-nav-edge-gap: 22px;
+    --bottom-nav-edge-gap: 28px;
     --bottom-nav-content-clearance: 14px;
     --bottom-nav-icon-size: 20px;
     --sticky-region-item-gap: var(--section-gap);

@@ -67,7 +67,7 @@ describe('AdSlot', () => {
 
   it('uses the shared main card background for the ad surface', () => {
     expect(adSlotCss).toContain('background: var(--ad-slot-background, var(--main-background));');
-    expect(adSlotCss).toContain('border: 1px solid var(--ad-slot-border, var(--border));');
+    expect(adSlotCss).toContain('border: none;');
     expect(adSlotCss).toContain('box-shadow: var(--ad-slot-shadow, var(--shadow-sm));');
   });
 

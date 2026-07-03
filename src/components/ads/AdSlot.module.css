@@ -8,7 +8,7 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 1px solid var(--ad-slot-border, var(--border));
+  border: none;
   border-radius: var(--radius-ad-slot, var(--radius-lg));
   background: var(--ad-slot-background, var(--main-background));
   box-shadow: var(--ad-slot-shadow, var(--shadow-sm));
