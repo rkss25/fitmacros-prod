@@ -256,8 +256,8 @@ export const growthPageContent = {
     },
     premiumPlan: {
       badge: 'Premium',
-      price: '$3.99',
-      annualPrice: '$29.99',
+      price: '$4.99',
+      annualPrice: '$39.99',
       cadence: 'Monthly or annual · one trial per account',
       monthlyLabel: 'Flexible',
       annualLabel: 'Recommended',

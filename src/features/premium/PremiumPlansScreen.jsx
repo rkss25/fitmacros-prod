@@ -9,6 +9,11 @@ import {
   getBillingRuntimePolicy,
   getNativeBillingUnavailableFeedback,
 } from '../../lib/billing/billingRuntime';
+import {
+  fetchRevenueCatNativeOfferings,
+  purchaseRevenueCatNativePackage,
+  restoreRevenueCatNativePurchases,
+} from '../../lib/billing/revenueCatNativeBilling';
 import { auth } from '../../lib/firebase/client';
 import {
   usePlanSummary,
@@ -25,8 +30,8 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
 
-const MONTHLY_PRICE = '$3.99';
-const ANNUAL_PRICE = '$29.99';
+const MONTHLY_PRICE = '$4.99';
+const ANNUAL_PRICE = '$39.99';
 const ONE_TIME_TRIAL_LABEL = 'one 14-day trial';
 const PREMIUM_SYNC_DELAY_MS = 2500;
 const PREMIUM_SYNC_MAX_ATTEMPTS = 12;
@@ -142,6 +147,12 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
   const trialUsed = Boolean(planSummary?.trialUsed);
   const trialEligible = !trialUsed;
   const isNativeBillingRuntime = Boolean(billingPolicy?.isNativeBillingRuntime);
+  const canStartNativePurchase = Boolean(billingPolicy?.canStartNativePurchase);
+  const nativeCheckoutUnavailable = isNativeBillingRuntime && !canStartNativePurchase;
+  const nativeBillingDescription = nativeCheckoutUnavailable
+    ? NATIVE_BILLING_COPY.unavailableDescription
+    : NATIVE_BILLING_COPY.description;
+  const nativeCheckoutTitle = nativeCheckoutUnavailable ? NATIVE_BILLING_COPY.unavailableTitle : 'Start Premium in the app';
   const isTrialing = isPremium && status === 'trialing';
   const isPastDue = isPremium && status === 'past_due';
   const isEnding = isPremium && Boolean(planSummary?.cancelAtPeriodEnd);
@@ -178,8 +189,8 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: false,
-      checkoutDisabled: isNativeBillingRuntime,
-      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : '',
+      checkoutDisabled: nativeCheckoutUnavailable,
+      billingNotice: isNativeBillingRuntime ? nativeBillingDescription : '',
       trialUsed,
       trialEligible,
       heroTitle: 'Admin premium simulation is active',
@@ -199,8 +210,8 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
-      checkoutDisabled: isNativeBillingRuntime,
-      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.activeDescription : '',
+      checkoutDisabled: nativeCheckoutUnavailable,
+      billingNotice: isNativeBillingRuntime ? (nativeCheckoutUnavailable ? nativeBillingDescription : NATIVE_BILLING_COPY.activeDescription) : '',
       trialUsed: true,
       trialEligible: false,
       heroTitle: 'Premium trial active',
@@ -216,7 +227,7 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       ctaDescription: isNativeBillingRuntime
         ? NATIVE_BILLING_COPY.activeDescription
         : 'Open subscription settings to cancel, review payment details, or manage the plan before the trial converts.',
-      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.manageLabel : 'Manage subscription',
+      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.restoreLabel : 'Manage subscription',
     };
   }
 
@@ -226,8 +237,8 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       isAdminOverride,
       isPremium,
       hasManagedPremiumPlan: true,
-      checkoutDisabled: isNativeBillingRuntime,
-      billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.activeDescription : '',
+      checkoutDisabled: nativeCheckoutUnavailable,
+      billingNotice: isNativeBillingRuntime ? (nativeCheckoutUnavailable ? nativeBillingDescription : NATIVE_BILLING_COPY.activeDescription) : '',
       trialUsed,
       trialEligible: false,
       heroTitle: isPastDue ? 'Premium billing needs attention' : isEnding ? 'Premium access ending' : 'Your Premium plan is active',
@@ -247,7 +258,7 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       ctaDescription: isNativeBillingRuntime
         ? NATIVE_BILLING_COPY.activeDescription
         : 'Open subscription settings to update billing, cancel, or review your current plan.',
-      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.manageLabel : 'Manage subscription',
+      checkoutLabel: isNativeBillingRuntime ? NATIVE_BILLING_COPY.restoreLabel : 'Manage subscription',
     };
   }
 
@@ -256,8 +267,8 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
     isAdminOverride,
     isPremium,
     hasManagedPremiumPlan: false,
-    checkoutDisabled: isNativeBillingRuntime,
-    billingNotice: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : '',
+    checkoutDisabled: nativeCheckoutUnavailable,
+    billingNotice: isNativeBillingRuntime ? nativeBillingDescription : '',
     trialUsed,
     trialEligible,
     heroTitle: 'Go Premium',
@@ -266,14 +277,14 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
       : 'Premium is available whenever you want deeper history, automation, planning tools, exports, and an ad-free tracker.',
     statusLabel: trialEligible ? 'Trial available' : 'Trial already used',
     statusDescription: isNativeBillingRuntime
-      ? NATIVE_BILLING_COPY.description
+      ? nativeBillingDescription
       : trialEligible
         ? `Eligible for ${ONE_TIME_TRIAL_LABEL}.`
         : 'Next checkout starts as a paid Premium subscription.',
-    pricingDescription: isNativeBillingRuntime ? NATIVE_BILLING_COPY.description : checkoutDescription,
-    ctaTitle: isNativeBillingRuntime ? NATIVE_BILLING_COPY.title : trialEligible ? 'Start Premium with your one-time trial' : 'Subscribe to Premium',
+    pricingDescription: isNativeBillingRuntime ? nativeBillingDescription : checkoutDescription,
+    ctaTitle: isNativeBillingRuntime ? nativeCheckoutTitle : trialEligible ? 'Start Premium with your one-time trial' : 'Subscribe to Premium',
     ctaDescription: isNativeBillingRuntime
-      ? NATIVE_BILLING_COPY.description
+      ? `${nativeBillingDescription} ${NATIVE_BILLING_COPY.syncNotice}`
       : trialEligible
         ? `Try Premium with ${ONE_TIME_TRIAL_LABEL}, then continue on the paid plan you selected unless you cancel first.`
         : 'Your trial was already used on this account. You can continue with Premium by subscribing without another trial.',
@@ -281,9 +292,47 @@ function buildPremiumPageModel(planSummary, billingPolicy = getBillingRuntimePol
   };
 }
 
+
+function getNativePlanNote(nativeBillingState, plan) {
+  if (nativeBillingState.status === 'loading') {
+    return 'Loading native app pricing...';
+  }
+
+  if (nativeBillingState.status === 'error') {
+    return nativeBillingState.error || 'Native app pricing is unavailable right now.';
+  }
+
+  if (plan?.trialLabel) {
+    return `Includes trial eligibility handled by the native store: ${plan.trialLabel}.`;
+  }
+
+  return 'Trial eligibility and purchase confirmation are handled by the native store.';
+}
+
+function getNativePurchaseSuccessMessage(result) {
+  if (result?.entitlementSummary?.entitlementActive) {
+    return 'Native purchase confirmed. Refreshing fitmacros access now.';
+  }
+
+  return 'Native purchase completed. Account access may finish syncing after the entitlement sync phase.';
+}
+
+function getNativeRestoreSuccessMessage(result) {
+  if (result?.entitlementSummary?.entitlementActive) {
+    return 'Purchases restored. Refreshing fitmacros access now.';
+  }
+
+  return 'Restore completed. No active Premium purchase was found for this account.';
+}
+
 export default function PremiumPlansScreen() {
   const [busyPlan, setBusyPlan] = useState('');
   const [billingSyncing, setBillingSyncing] = useState(false);
+  const [nativeBillingState, setNativeBillingState] = useState({
+    status: 'idle',
+    plans: [],
+    error: '',
+  });
   const syncAttemptedRef = useRef(false);
 
   useEffect(() => {
@@ -298,6 +347,61 @@ export default function PremiumPlansScreen() {
   const resolveFeedback = useResolveFeedbackAction();
   const billingPolicy = useMemo(() => getBillingRuntimePolicy(), []);
   const pageModel = useMemo(() => buildPremiumPageModel(planSummary, billingPolicy), [billingPolicy, planSummary]);
+  const pricingPlans = useMemo(() => (
+    billingPolicy.isNativeBillingRuntime && nativeBillingState.plans.length ? nativeBillingState.plans : PLAN_OPTIONS
+  ), [billingPolicy.isNativeBillingRuntime, nativeBillingState.plans]);
+  const nativePricingPending = billingPolicy.isNativeBillingRuntime && nativeBillingState.status !== 'ready';
+
+
+  useEffect(() => {
+    if (!billingPolicy.isNativeBillingRuntime) {
+      return undefined;
+    }
+
+    const uid = auth.currentUser?.uid || '';
+    let cancelled = false;
+
+    setNativeBillingState({
+      status: 'loading',
+      plans: [],
+      error: '',
+    });
+
+    fetchRevenueCatNativeOfferings({ appUserId: uid })
+      .then((result) => {
+        if (cancelled) {
+          return;
+        }
+
+        if (!result.ok) {
+          setNativeBillingState({
+            status: 'error',
+            plans: [],
+            error: result.message || 'Native Premium options are temporarily unavailable.',
+          });
+          return;
+        }
+
+        setNativeBillingState({
+          status: 'ready',
+          plans: result.plans || [],
+          error: '',
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setNativeBillingState({
+            status: 'error',
+            plans: [],
+            error: 'Native Premium options are temporarily unavailable.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [billingPolicy.isNativeBillingRuntime]);
 
   useEffect(() => {
     const uid = auth.currentUser?.uid || '';
@@ -357,7 +461,120 @@ export default function PremiumPlansScreen() {
     return false;
   }
 
+
+  async function refreshBillingAfterNativeResult() {
+    const uid = auth.currentUser?.uid || '';
+
+    if (!uid) {
+      return null;
+    }
+
+    try {
+      return await refreshBillingSnapshot(uid);
+    } catch {
+      return null;
+    }
+  }
+
+  async function handleNativePurchase(billingInterval) {
+    if (!billingPolicy.canStartNativePurchase || nativePricingPending) {
+      resolveFeedback(getNativeBillingUnavailableFeedback());
+      return;
+    }
+
+    const uid = auth.currentUser?.uid || '';
+
+    if (!uid) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Sign in before starting native checkout.',
+      });
+      return;
+    }
+
+    setBusyPlan(billingInterval);
+    showFeedbackLoader('Opening native checkout...');
+
+    const result = await purchaseRevenueCatNativePackage({
+      interval: billingInterval,
+      appUserId: uid,
+    });
+
+    setBusyPlan('');
+
+    if (!result.ok) {
+      resolveFeedback({
+        variant: result.cancelled ? 'info' : 'error',
+        message: result.message || (result.cancelled ? 'Purchase was cancelled.' : 'Native purchase could not be completed.'),
+      });
+      return;
+    }
+
+    showFeedbackLoader('Refreshing premium access...');
+    await refreshBillingAfterNativeResult();
+
+    trackEvent(analyticsEvents.purchaseCompleted, {
+      source: 'revenuecat_native_checkout',
+      plan: 'premium',
+      billingInterval,
+      entitlementActive: Boolean(result.entitlementSummary?.entitlementActive),
+    });
+
+    resolveFeedback({
+      variant: 'success',
+      message: getNativePurchaseSuccessMessage(result),
+    });
+  }
+
+  async function handleRestoreNativePurchases() {
+    if (!billingPolicy.isNativeBillingRuntime) {
+      return;
+    }
+
+    if (!billingPolicy.canStartNativePurchase) {
+      resolveFeedback(getNativeBillingUnavailableFeedback());
+      return;
+    }
+
+    const uid = auth.currentUser?.uid || '';
+
+    if (!uid) {
+      resolveFeedback({
+        variant: 'error',
+        message: 'Sign in before restoring purchases.',
+      });
+      return;
+    }
+
+    setBusyPlan('restore');
+    showFeedbackLoader('Restoring purchases...');
+
+    const result = await restoreRevenueCatNativePurchases({ appUserId: uid });
+
+    setBusyPlan('');
+
+    if (!result.ok) {
+      resolveFeedback({
+        variant: 'error',
+        message: result.message || 'Purchases could not be restored right now.',
+      });
+      return;
+    }
+
+    await refreshBillingAfterNativeResult();
+
+    resolveFeedback({
+      variant: result.entitlementSummary?.entitlementActive ? 'success' : 'info',
+      message: getNativeRestoreSuccessMessage(result),
+    });
+  }
+
   async function handleStartCheckout(billingInterval) {
+    if (billingPolicy.isNativeBillingRuntime) {
+      await handleNativePurchase(billingInterval);
+      return;
+    }
+
     if (!billingPolicy.canUsePaddleCheckout) {
       resolveFeedback(getNativeBillingUnavailableFeedback());
       return;
@@ -416,6 +633,11 @@ export default function PremiumPlansScreen() {
   }
 
   async function handleManageSubscription() {
+    if (billingPolicy.isNativeBillingRuntime) {
+      await handleRestoreNativePurchases();
+      return;
+    }
+
     if (!billingPolicy.canUsePaddlePortal) {
       resolveFeedback(getNativeBillingUnavailableFeedback());
       return;
@@ -476,11 +698,11 @@ export default function PremiumPlansScreen() {
               <Button
                 variant="bordered"
                 onClick={handleManageSubscription}
-                disabled={busyPlan === 'manage' || Boolean(pageModel.checkoutDisabled)}
+                disabled={busyPlan === 'manage' || busyPlan === 'restore' || Boolean(pageModel.checkoutDisabled)}
                 fullWidth
               >
                 <appIcons.premium.settings size={15} strokeWidth={2.35} />
-                <span>{busyPlan === 'manage' ? 'Opening...' : pageModel.checkoutLabel}</span>
+                <span>{busyPlan === 'manage' || busyPlan === 'restore' ? (billingPolicy.isNativeBillingRuntime ? 'Restoring...' : 'Opening...') : pageModel.checkoutLabel}</span>
               </Button>
               <p className={styles.inlineNote}>
                 {billingSyncing
@@ -502,14 +724,14 @@ export default function PremiumPlansScreen() {
           />
 
           <div className={styles.pricingGrid}>
-            {PLAN_OPTIONS.map((plan) => (
+            {pricingPlans.map((plan) => (
               <PlanCard
                 key={plan.key}
                 plan={plan}
                 busy={busyPlan === plan.key || busyPlan === 'manage'}
-                disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
+                disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled) || nativePricingPending}
                 actionLabel={pageModel.checkoutLabel}
-                planNote={billingPolicy.canUsePaddleCheckout ? undefined : NATIVE_BILLING_COPY.description}
+                planNote={billingPolicy.isNativeBillingRuntime ? getNativePlanNote(nativeBillingState, plan) : undefined}
                 onStart={pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout(plan.key)}
               />
             ))}
@@ -542,7 +764,7 @@ export default function PremiumPlansScreen() {
             <Button
               variant={pageModel.hasManagedPremiumPlan ? 'bordered' : 'premium'}
               onClick={pageModel.checkoutDisabled ? undefined : pageModel.hasManagedPremiumPlan ? handleManageSubscription : () => handleStartCheckout('monthly')}
-              disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
+              disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled) || (billingPolicy.isNativeBillingRuntime && nativePricingPending && !pageModel.hasManagedPremiumPlan)}
               fullWidth
             >
               {pageModel.hasManagedPremiumPlan ? (
@@ -550,8 +772,24 @@ export default function PremiumPlansScreen() {
               ) : (
                 <appIcons.premium.checkout size={15} strokeWidth={2.55} />
               )}
-              <span>{busyPlan ? 'Opening...' : pageModel.checkoutLabel}</span>
+              <span>{busyPlan ? (billingPolicy.isNativeBillingRuntime ? 'Processing...' : 'Opening...') : pageModel.checkoutLabel}</span>
             </Button>
+
+            {billingPolicy.isNativeBillingRuntime ? (
+              <Button
+                variant="bordered"
+                onClick={handleRestoreNativePurchases}
+                disabled={Boolean(busyPlan) || Boolean(pageModel.checkoutDisabled)}
+                fullWidth
+              >
+                <appIcons.premium.settings size={15} strokeWidth={2.35} />
+                <span>{busyPlan === 'restore' ? 'Restoring...' : NATIVE_BILLING_COPY.restoreLabel}</span>
+              </Button>
+            ) : null}
+
+            {billingPolicy.isNativeBillingRuntime && nativeBillingState.error ? (
+              <p className={styles.inlineNote}>{nativeBillingState.error}</p>
+            ) : null}
           </div>
         </Card>
       </div>

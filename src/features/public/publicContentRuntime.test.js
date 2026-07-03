@@ -48,8 +48,8 @@ describe('publicContentRuntime', () => {
 
     expect(growthPage?.title).toContain('pricing');
     expect(growthPage?.premiumPlan?.bullets?.length).toBeGreaterThan(0);
-    expect(growthPage?.premiumPlan?.price).toBe('$3.99');
-    expect(growthPage?.premiumPlan?.annualPrice).toBe('$29.99');
+    expect(growthPage?.premiumPlan?.price).toBe('$4.99');
+    expect(growthPage?.premiumPlan?.annualPrice).toBe('$39.99');
     expect(growthPage?.premiumPlan?.monthlyLabel).toBe('Flexible');
     expect(growthPage?.premiumPlan?.annualLabel).toBe('Recommended');
     expect(growthPage?.premiumPlan?.note).toContain('one 14-day trial');

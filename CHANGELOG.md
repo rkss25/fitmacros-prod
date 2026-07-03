@@ -1,5 +1,22 @@
 # fitmacros changelog
 
+## 2026-07-03 — Shared mobile spacing refinement
+
+- refined authenticated mobile spacing through existing shared shell/scaffold owners instead of adding screen-specific spacing hacks or new shared components
+- lifted and slightly enlarged the mobile bottom navigation by using shared bottom-nav tokens for pill height, bottom edge gap, content clearance, and icon size while preserving the existing bottom-nav layout
+- removed mobile double-counted sticky-region bottom padding through shared sticky spacing tokens consumed by History, Quick Log, Insights, and Meals sticky windows
+- documented the mobile spacing ownership in `docs/updates/mobile/mobile-spacing-refinement.md` and added guardrail assertions to the safe-area layout test
+- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle logic, ad business logic, native manifests, native plugin setup, onboarding, simulator math, analytics, consent, food logging logic, or screen-specific layout structure was intentionally changed
+
+## 2026-07-03 — Native Phase 5B RevenueCat Test Store integration
+
+- installed the official `@revenuecat/purchases-capacitor` SDK and added a native-only RevenueCat billing service that initializes only inside Capacitor iOS/Android runtime
+- completed the RevenueCat public config boundary for Test Store with offering `default`, entitlement `premium`, monthly package `$rc_monthly`, and annual package `$rc_annual`
+- updated the Premium screen so native runtime fetches RevenueCat monthly/annual packages, starts native purchases, and exposes Restore Purchases while web/PWA keeps Paddle checkout and portal behavior
+- updated Premium and public pricing copy to `$4.99` monthly and `$39.99` annual so repo copy matches the current Paddle/RevenueCat dashboard setup
+- added `npm run native:phase5b:validate`, updated Phase 5 docs/tests, and added `npm run repo:zip-local` for packaging accepted local repo changes back into a clean source-of-truth ZIP
+- no Firebase Functions, Firestore rules, Storage rules, indexes, Paddle webhook behavior, backend entitlement sync, RevenueCat webhooks, Android launch mode, auth behavior, ads, analytics, simulator math, food logging logic, onboarding persistence, shared shell behavior, skeletons, composers, chart popovers, toast, Button, or IconButton behavior was intentionally changed
+
 ## 2026-07-02 — Local sync helper and development-rule consolidation
 
 - updated `scripts/sync-local-native-repo-from-zip.sh` to print an explicit `cd "$LOCAL_REPO"` next step after sync because child shell directory changes do not move the user's current Terminal session

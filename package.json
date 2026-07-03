@@ -45,8 +45,10 @@
     "native:phase3:validate": "npm run native:phase2:validate && node ./scripts/validate-native-phase-03.mjs",
     "native:phase4:validate": "npm run native:phase3:validate && node ./scripts/validate-native-phase-04.mjs",
     "native:phase5a:validate": "npm run native:phase4:validate && node ./scripts/validate-native-phase-05a.mjs",
-    "native:phase5:validate": "npm run native:phase5a:validate",
-    "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs"
+    "native:phase5:validate": "npm run native:phase5b:validate",
+    "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs",
+    "repo:zip-local": "bash ./scripts/package-local-repo-zip.sh",
+    "native:phase5b:validate": "npm run native:phase5a:validate && node ./scripts/validate-native-phase-05b.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
@@ -54,6 +56,7 @@
     "@capacitor/core": "^8.4.1",
     "@capacitor/ios": "^8.4.1",
     "@capacitor/keyboard": "^8.0.5",
+    "@revenuecat/purchases-capacitor": "^13.2.1",
     "@zxing/browser": "^0.1.5",
     "firebase": "12.13.0",
     "lucide-react": "^0.577.0",

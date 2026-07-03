@@ -52,6 +52,13 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 4. Validate no new accessibility, typography, contrast, or console noise in the touched scope.
 5. Update only the active docs if the decision remains useful.
 
+## Shared mobile spacing ownership
+
+- Mobile shell spacing should first be adjusted through existing shared owners: `src/styles/tokens.css`, `src/components/layout/BottomNav.module.css`, `src/components/layout/ContentFrame.module.css`, and `src/components/layout/ScreenScaffold.module.css`.
+- Do not add new shared spacing components unless these existing shell/scaffold owners cannot express the need.
+- History, Quick Log, Insights, and Meals sticky-window spacing should remain governed by `ScreenScaffold.module.css` tokens instead of per-screen padding hacks.
+- Bottom navigation lift/size should remain token-driven so mobile tuning does not drift from web/PWA/native shell safe-area behavior.
+
 ## Historical docs removed
 
 The old completed-screen audit and broad implementation plan were removed during documentation cleanup because they were creating confusion. This status page and the durable UI/redesign standards now merged into `docs/dev-rule/development-session-rules.md` are the active redesign references.

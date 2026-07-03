@@ -1,69 +1,95 @@
-# Native Phase 5A billing separation guardrails
+# Native Phase 5 billing separation and RevenueCat Test Store integration
 
-Date: 2026-07-02
+Date: 2026-07-03
 
 ## Status
 
-Phase 5A native billing separation guardrails are implemented.
+Native Phase 5A billing separation guardrails remain implemented, and Native Phase 5B RevenueCat Test Store integration is now implemented repo-side.
 
-This phase is intentionally limited to billing surface separation and RevenueCat-ready configuration documentation. It does not activate native purchases.
+This phase activates the client-side native RevenueCat boundary for Capacitor iOS/Android Test Store validation only. It does not claim production native billing readiness, does not add RevenueCat webhooks, and does not make the client UI the source of truth for Premium access.
 
 ## Source-of-truth context
 
 - Web/PWA subscriptions continue to use Paddle.
-- Native iOS/Android subscriptions are planned to use RevenueCat with App Store and Google Play billing.
+- Paddle remains the web/PWA billing provider.
+- RevenueCat is the native billing provider for Capacitor iOS/Android runtime.
 - Shared premium access continues to be read from Firebase/Firestore entitlement state at `users/{uid}/entitlements/premium`.
 - Client UI still does not write premium entitlement documents directly.
 - Paddle billing Functions remain web-only and continue to reject Capacitor native origins.
+- RevenueCat Test Store is used for this phase; real App Store / Google Play products remain pending.
 
-## What changed
+## What changed in Phase 5A
 
 - Added a shared billing runtime policy helper at `src/lib/billing/billingRuntime.js`.
-- Added a RevenueCat public configuration scaffold at `src/lib/billing/revenueCatConfig.js`.
-- Updated the Premium screen so native runtime shows native billing preparation copy and does not launch Paddle checkout or Paddle portal flows.
+- Added the initial RevenueCat public configuration scaffold at `src/lib/billing/revenueCatConfig.js`.
+- Updated the Premium screen so native runtime does not launch Paddle checkout or Paddle portal flows.
 - Updated the Profile subscription section so native runtime does not open Paddle customer portal windows and avoids Paddle-specific billing-cycle copy.
 - Added tests proving browser/PWA Paddle behavior remains available while Capacitor native runtime does not call Paddle checkout or portal actions.
-- Added `npm run native:phase5a:validate` and `npm run native:phase5:validate` guardrails.
+- Added `npm run native:phase5a:validate` guardrails.
+
+## What changed in Phase 5B
+
+- Installed the official `@revenuecat/purchases-capacitor` SDK for native iOS/Android purchase testing.
+- Completed the public RevenueCat config boundary for the current Test Store setup:
+  - `VITE_REVENUECAT_TEST_STORE_API_KEY`
+  - `VITE_REVENUECAT_IOS_PUBLIC_API_KEY`
+  - `VITE_REVENUECAT_ANDROID_PUBLIC_API_KEY`
+  - `VITE_REVENUECAT_OFFERING_ID`
+  - `VITE_REVENUECAT_PREMIUM_ENTITLEMENT_ID`
+  - `VITE_REVENUECAT_MONTHLY_PACKAGE_ID`
+  - `VITE_REVENUECAT_ANNUAL_PACKAGE_ID`
+- Added `src/lib/billing/revenueCatNativeBilling.js` as the native-only RevenueCat service layer.
+- Kept the RevenueCat SDK import dynamic and inside the billing service so web/PWA runtime does not initialize RevenueCat.
+- Fetches RevenueCat offering `default` and reads packages `$rc_monthly` and `$rc_annual`.
+- Uses the signed-in Firebase Auth UID as the RevenueCat app user ID when initializing native billing.
+- Added native purchase and Restore Purchases actions for Capacitor runtime.
+- Updated Premium pricing copy to match the current dashboard setup: `$4.99` monthly and `$39.99` annual.
+- Added `npm run native:phase5b:validate`, wired `npm run native:phase5:validate` to Phase 5B, and added focused RevenueCat service/Premium screen tests.
 
 ## Billing provider boundaries
 
 Paddle remains the web/PWA billing provider.
 
-RevenueCat is documented as the planned native billing provider.
+RevenueCat is the native billing provider.
 
 Firebase/Firestore remains the shared entitlement provider for app-side premium gating.
 
-Native purchases are not active in Phase 5A.
+Client UI still does not write premium entitlement documents directly.
 
-## RevenueCat configuration scaffold
+RevenueCat purchase and restore results may refresh local billing snapshots, but the durable app-wide Premium entitlement remains the backend-owned Firestore document at `users/{uid}/entitlements/premium`.
 
-The repo now documents the explicit public client configuration keys required before Phase 5B can activate a native purchase implementation:
+## RevenueCat Test Store configuration
 
-- `VITE_REVENUECAT_IOS_PUBLIC_API_KEY`
-- `VITE_REVENUECAT_ANDROID_PUBLIC_API_KEY`
-- `VITE_REVENUECAT_PREMIUM_ENTITLEMENT_ID`
-- `VITE_REVENUECAT_IOS_PREMIUM_MONTHLY_PRODUCT_ID`
-- `VITE_REVENUECAT_IOS_PREMIUM_ANNUAL_PRODUCT_ID`
-- `VITE_REVENUECAT_ANDROID_PREMIUM_MONTHLY_PRODUCT_ID`
-- `VITE_REVENUECAT_ANDROID_PREMIUM_ANNUAL_PRODUCT_ID`
+Current repo config is aligned to the RevenueCat dashboard setup:
 
-These values are not secrets. They are Vite public client configuration values and must still be treated as client-bundled values.
+- Offering identifier: `default`
+- Entitlement identifier: `premium`
+- Monthly package identifier: `$rc_monthly`
+- Annual package identifier: `$rc_annual`
+- Monthly product identifier: `fitmacros_premium_monthly`
+- Annual product identifier: `fitmacros_premium_annual`
 
-Phase 5A does not add server-side RevenueCat API secrets, RevenueCat webhooks, native purchase packages, StoreKit product calls, Google Play Billing calls, or direct entitlement writes from UI.
+The Test Store public SDK key is stored in the Vite public environment config for native test builds. It is a client SDK key, not a RevenueCat secret API key.
+
+Do not add RevenueCat secret API keys to frontend, native, or Vite public env files.
+
+Before production native billing, replace Test Store-only validation with real App Store and Google Play products, platform-specific public SDK keys, sandbox testing, store review checks, and a backend entitlement sync strategy.
 
 ## User-facing native behavior
 
 Inside Capacitor native runtime:
 
-- free users can view Premium benefits and pricing context, but the screen states that native billing is being prepared
-- checkout buttons are disabled and do not call Paddle
-- already-premium users can see synced premium access, but subscription management points to web management until native billing is active
-- Profile subscription management does not open Paddle customer portal windows from native runtime
+- free users can view Premium benefits and native package pricing loaded from RevenueCat when configured
+- checkout buttons call RevenueCat native purchase APIs instead of Paddle
+- restore purchases is available as a user-triggered native action
+- after purchase or restore, fitmacros refreshes account access but does not directly grant Firestore entitlement from UI
+- if native offerings cannot load, native checkout remains disabled with an honest temporary-unavailable message
 
 Inside web/PWA runtime:
 
 - Paddle checkout remains available
 - Paddle customer portal remains available
+- RevenueCat is not initialized
 - existing premium entitlement sync behavior is preserved
 
 ## Files intentionally not changed
@@ -73,21 +99,26 @@ Inside web/PWA runtime:
 - Storage rules were not changed.
 - Firestore indexes were not changed.
 - Paddle Functions and webhook behavior were not changed.
+- RevenueCat webhooks were not added.
+- Backend entitlement sync was not added.
 - `src/domain/subscription.js` entitlement interpretation was not changed.
-- Capacitor native dependency versions were not changed.
 - Android Gradle, Kotlin, Firebase runtime, and Capacitor major versions were not changed.
+- Android `launchMode` was not changed in this phase.
 
 ## Validation
 
-Phase validator:
+Phase validators:
 
 ```bash
 npm run native:phase5a:validate
+npm run native:phase5b:validate
+npm run native:phase5:validate
 ```
 
 Relevant broader validation:
 
 ```bash
+npm run domain:validate
 npm run lint
 npm run lint:typography
 npm run lint:typography:contrast
@@ -100,36 +131,40 @@ npm run pwa:validate
 npm run mobile:validate
 npm run readiness:firebase-entrypoints
 npm run build
+npm run cap:sync
 ```
 
 ## Deployment and sync
 
-- Firebase Functions deploy: not required for Phase 5A.
-- Firestore rules deploy: not required for Phase 5A.
-- Storage rules deploy: not required for Phase 5A.
-- Firestore indexes deploy: not required for Phase 5A.
-- Vercel deploy: required after approval because frontend source changed.
-- `npm run cap:sync`: required before native iOS/Android verification because frontend source changed.
+- Firebase Functions deploy: not required for Phase 5B.
+- Firestore rules deploy: not required for Phase 5B.
+- Storage rules deploy: not required for Phase 5B.
+- Firestore indexes deploy: not required for Phase 5B.
+- Vercel deploy: required after approval because frontend source, docs, package files, and bundled web assets changed.
+- `npm install`: required because a native dependency was added.
+- `npm run cap:sync`: required before native iOS/Android verification because a native plugin and frontend source changed.
 - Xcode rebuild: required after `npm run cap:sync` for iOS native verification.
 - Android Studio rebuild: required after `npm run cap:sync` for Android native verification.
 
-Manual PWA/iOS/Android testing deferred.
+## Manual native test plan
 
-## Phase 5B requirements before activation
+Run this after syncing the updated repo locally and rebuilding native apps:
 
-Before native purchases are activated, Phase 5B must explicitly define and validate:
+- iOS simulator/device:
+  - app opens
+  - Google sign-in still works
+  - Premium screen shows RevenueCat native monthly/annual offerings
+  - Paddle web checkout does not open in native runtime
+  - Restore Purchases button exists and runs from user interaction
+- Android simulator/device:
+  - same native checks
+- Web/PWA:
+  - Premium screen still uses Paddle test flow
+  - RevenueCat does not initialize
+  - no web console errors from native-only imports
 
-- RevenueCat package/plugin decision
-- iOS public API key
-- Android public API key
-- RevenueCat entitlement identifier
-- App Store monthly and annual product IDs
-- Play Store monthly and annual product IDs
-- native restore purchases behavior
-- backend entitlement sync strategy
-- RevenueCat webhook handling if backend sync is implemented
-- sandbox purchase testing on iOS and Android
-- failure and fallback behavior
-- app-store policy copy and review notes
+## Known Phase 5B limitation
 
-Do not claim native purchases work until sandbox flows are manually tested on iOS and Android.
+Native purchases are Test Store validation only. App-wide Premium unlock still depends on the existing Firestore entitlement read path. Production-ready native purchases require a later approved backend RevenueCat webhook / entitlement sync phase.
+
+RevenueCat recommends Android purchase flows use `standard` or `singleTop` launch mode. The current Android manifest still uses `singleTask`; this was intentionally not changed in Phase 5B because it can affect native app launch/deep-link behavior and should be approved as a focused native manifest change.

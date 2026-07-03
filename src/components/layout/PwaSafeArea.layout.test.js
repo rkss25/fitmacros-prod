@@ -19,8 +19,25 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--top-nav-safe-padding-top: max(var(--app-safe-area-top), 0px);');
     expect(tokenCss).toContain('--header-offset-height: calc(var(--header-height) + var(--app-safe-area-top));');
     expect(tokenCss).toContain('--bottom-nav-pill-height: 60px;');
+    expect(tokenCss).toContain('--bottom-nav-content-clearance: 20px;');
+    expect(tokenCss).toContain('--bottom-nav-icon-size: 18px;');
+    expect(tokenCss).toContain('--sticky-region-item-gap: var(--space-2);');
+    expect(tokenCss).toContain('--sticky-region-bottom-padding: var(--space-2);');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
     expect(tokenCss).toContain('--bottom-nav-mask-height: calc(');
+  });
+
+  it('keeps mobile spacing adjustments centralized in shared shell tokens', () => {
+    expect(tokenCss).toContain('@media (max-width: 640px)');
+    expect(tokenCss).toContain('--bottom-nav-pill-height: 66px;');
+    expect(tokenCss).toContain('--bottom-nav-edge-gap: 16px;');
+    expect(tokenCss).toContain('--bottom-nav-content-clearance: 16px;');
+    expect(tokenCss).toContain('--bottom-nav-icon-size: 20px;');
+    expect(tokenCss).toContain('--sticky-region-item-gap: 10px;');
+    expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
+    expect(bottomNavCss).toContain('width: var(--bottom-nav-icon-size, 18px);');
+    expect(bottomNavCss).toContain('height: var(--bottom-nav-icon-size, 18px);');
+    expect(contentFrameCss).toContain('var(--bottom-nav-content-clearance, 20px)');
   });
 
   it('adds an iOS standalone PWA fallback when env safe-area values are missing or unstable', () => {

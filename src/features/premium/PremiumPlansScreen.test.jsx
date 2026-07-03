@@ -13,6 +13,9 @@ const mockOpenPremiumCheckout = vi.fn();
 const mockCreatePremiumPortalSession = vi.fn();
 const mockRefreshBillingSnapshot = vi.fn();
 const mockSyncPaddleBillingState = vi.fn();
+const mockFetchRevenueCatNativeOfferings = vi.fn();
+const mockPurchaseRevenueCatNativePackage = vi.fn();
+const mockRestoreRevenueCatNativePurchases = vi.fn();
 
 vi.mock('../../stores/billingStore.selectors', () => ({
   usePlanSummary: () => mockPlanSummary,
@@ -32,6 +35,12 @@ vi.mock('../../lib/firebase/paddleBilling', () => ({
 
 vi.mock('../../lib/firebase/client', () => ({
   auth: { currentUser: { uid: 'user-1' } },
+}));
+
+vi.mock('../../lib/billing/revenueCatNativeBilling', () => ({
+  fetchRevenueCatNativeOfferings: (...args) => mockFetchRevenueCatNativeOfferings(...args),
+  purchaseRevenueCatNativePackage: (...args) => mockPurchaseRevenueCatNativePackage(...args),
+  restoreRevenueCatNativePurchases: (...args) => mockRestoreRevenueCatNativePurchases(...args),
 }));
 
 vi.mock('../../lib/observability/analytics', () => ({
@@ -59,6 +68,21 @@ describe('PremiumPlansScreen', () => {
     mockCreatePremiumPortalSession.mockResolvedValue({ url: '', error: 'not ready' });
     mockRefreshBillingSnapshot.mockResolvedValue({ plan: 'free' });
     mockSyncPaddleBillingState.mockResolvedValue({ error: '' });
+    mockFetchRevenueCatNativeOfferings.mockResolvedValue({
+      ok: true,
+      plans: [
+        { key: 'monthly', title: 'Monthly', price: '$4.99', cadence: '/ month', tagline: 'Flexible' },
+        { key: 'annual', title: 'Annual', price: '$39.99', cadence: '/ year', tagline: 'Recommended', highlighted: true },
+      ],
+    });
+    mockPurchaseRevenueCatNativePackage.mockResolvedValue({
+      ok: true,
+      entitlementSummary: { entitlementActive: true },
+    });
+    mockRestoreRevenueCatNativePurchases.mockResolvedValue({
+      ok: true,
+      entitlementSummary: { entitlementActive: true },
+    });
     delete window.Capacitor;
   });
 
@@ -69,8 +93,8 @@ describe('PremiumPlansScreen', () => {
     expect(screen.getByText('Keep the core tracker free. Upgrade when you want deeper history, stronger insights, repeat-meal automation, planning tools, and exports.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pricing', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('New Premium subscribers get one 14-day trial. After that, checkout continues as the paid plan you selected unless you cancel first.')).toBeInTheDocument();
-    expect(screen.getByText('$3.99')).toBeInTheDocument();
-    expect(screen.getByText('$29.99')).toBeInTheDocument();
+    expect(screen.getByText('$4.99')).toBeInTheDocument();
+    expect(screen.getByText('$39.99')).toBeInTheDocument();
     expect(screen.getByText('Flexible')).toBeInTheDocument();
     expect(screen.getByText('Recommended')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start trial monthly/i })).toBeInTheDocument();
@@ -117,28 +141,33 @@ describe('PremiumPlansScreen', () => {
 
 
 
-  it('shows native billing copy and blocks Paddle checkout in Capacitor native runtime', async () => {
-    window.Capacitor = { isNativePlatform: () => true };
+  it('shows native RevenueCat checkout copy and blocks Paddle checkout in Capacitor native runtime', async () => {
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
 
     renderScreen();
 
     expect(screen.getByRole('heading', { name: 'Go Premium', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Native billing is being prepared')).toBeInTheDocument();
-    expect(screen.getAllByText('Premium purchases inside the iOS and Android apps will use App Store and Google Play billing. For now, use the web app to start or manage Premium.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Premium purchases in the iOS and Android apps use native app-store billing. Web and PWA checkout stays on Paddle.').length).toBeGreaterThan(0);
 
-    const nativeButtons = screen.getAllByRole('button', { name: /use web app/i });
-    expect(nativeButtons.length).toBeGreaterThan(0);
-    expect(nativeButtons.every((button) => button.disabled)).toBe(true);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /continue monthly/i })).not.toBeDisabled();
+    });
 
-    fireEvent.click(nativeButtons[0]);
-    await Promise.resolve();
+    fireEvent.click(screen.getByRole('button', { name: /continue monthly/i }));
+
+    await waitFor(() => {
+      expect(mockPurchaseRevenueCatNativePackage).toHaveBeenCalledWith(expect.objectContaining({
+        interval: 'monthly',
+        appUserId: 'user-1',
+      }));
+    });
 
     expect(mockOpenPremiumCheckout).not.toHaveBeenCalled();
     expect(mockCreatePremiumPortalSession).not.toHaveBeenCalled();
   });
 
-  it('shows native manage copy and blocks Paddle portal for premium users in Capacitor native runtime', async () => {
-    window.Capacitor = { isNativePlatform: () => true };
+  it('shows native restore copy and blocks Paddle portal for premium users in Capacitor native runtime', async () => {
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
     mockPlanSummary = {
       isPremium: true,
       status: 'active',
@@ -151,8 +180,17 @@ describe('PremiumPlansScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Your Premium plan is active', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Premium access is synced to this account.')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /manage on web/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /manage on web/i }).every((button) => button.disabled)).toBe(true);
+
+    const restoreButtons = await screen.findAllByRole('button', { name: /restore purchases/i });
+    expect(restoreButtons.length).toBeGreaterThan(0);
+
+    fireEvent.click(restoreButtons[0]);
+
+    await waitFor(() => {
+      expect(mockRestoreRevenueCatNativePurchases).toHaveBeenCalledWith(expect.objectContaining({
+        appUserId: 'user-1',
+      }));
+    });
 
     expect(mockOpenPremiumCheckout).not.toHaveBeenCalled();
     expect(mockCreatePremiumPortalSession).not.toHaveBeenCalled();

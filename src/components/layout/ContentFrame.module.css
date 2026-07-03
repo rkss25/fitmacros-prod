@@ -14,8 +14,8 @@
   padding-top: 0;
   padding-right: max(14px, var(--safe-area-right));
   padding-bottom: max(
-    calc(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + 20px),
-    calc(var(--keyboard-inset-height) + 20px)
+    calc(var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) + var(--bottom-nav-content-clearance, 20px)),
+    calc(var(--keyboard-inset-height) + var(--bottom-nav-content-clearance, 20px))
   );
   padding-left: max(14px, var(--safe-area-left));
   box-sizing: border-box;

@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-07-02
+Updated: 2026-07-03
 
 Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
@@ -115,7 +115,7 @@ scripts/sync-local-native-repo-from-zip.sh
 scripts/restore-local-native-repo-backup.sh
 ```
 
-Native Phase 2 auth hardening adds `npm run native:phase2:validate`. Native Phase 3 UI shell hardening adds `npm run native:phase3:validate`. Native Phase 4 Firebase/backend/native compatibility adds `npm run native:phase4:validate`. Keep these in local native sync/restore validation whenever native auth, shell, safe-area, keyboard, bundled Capacitor assets, or backend/native compatibility are touched.
+Native Phase 2 auth hardening adds `npm run native:phase2:validate`. Native Phase 3 UI shell hardening adds `npm run native:phase3:validate`. Native Phase 4 Firebase/backend/native compatibility adds `npm run native:phase4:validate`. Native Phase 5 billing separation adds `npm run native:phase5:validate`, with `npm run native:phase5b:validate` as the current RevenueCat Test Store guardrail. Keep these in local native sync/restore validation whenever native auth, shell, safe-area, keyboard, bundled Capacitor assets, backend/native compatibility, billing policy, or native billing dependencies are touched.
 
 The sync helper must:
 
@@ -157,11 +157,36 @@ Before starting work, identify which copy is current:
 - local Mac repo
 - deployed Vercel app
 
-For small native/local fixes, local may temporarily become ahead of StackBlitz/GitHub. After the fix is accepted, package the full repo excluding only `node_modules` and `dist`, then sync it back to StackBlitz/GitHub.
+For small native/local fixes, local may temporarily become ahead of StackBlitz/GitHub. After the fix is accepted, package the full repo excluding `node_modules`, `functions/node_modules`, and `dist`, while preserving `.env`, `.env.*`, `functions/.env`, and `functions/.env.*`; then sync it back to StackBlitz/GitHub.
 
 For large feature work, start from the latest synced repo uploaded to the AI session. After delivery, the full repo ZIP should be synced to StackBlitz/GitHub first, then to local Mac only when native or Firebase validation is needed.
 
 Never let local Mac, StackBlitz/GitHub, and Vercel continue from different accepted versions.
+
+
+### Local repo ZIP packaging workflow
+
+When the user has made accepted local changes after a repo ZIP was already delivered, the AI may provide terminal code to package the current local repo into a clean ZIP so that ZIP can be uploaded back into ChatGPT as the newest source of truth.
+
+This workflow does not bypass source-of-truth rules. The generated ZIP must be uploaded into the next ChatGPT session or synced back through StackBlitz/GitHub before it becomes the source of truth for future work.
+
+Use the repo-owned script from the repo root:
+
+```bash
+cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+npm run repo:zip-local
+```
+
+The local ZIP script must:
+
+1. fail clearly if it is not run from a fitmacros repo root
+2. create a timestamped full repo ZIP
+3. preserve folder structure
+4. exclude `node_modules`, `functions/node_modules`, and `dist`
+5. keep `.env`, `.env.*`, `functions/.env`, and `functions/.env.*`
+6. print the final ZIP path after completion
+
+Use this workflow only for packaging the current local repo after local work is accepted. Do not use it to mix unrelated local files, temporary backup folders outside the repo, or stale repo versions into the next handoff.
 
 ### Deployment and environment sync discipline
 
@@ -193,6 +218,7 @@ npm run native:phase01:validate
 npm run native:phase2:validate
 npm run native:phase3:validate
 npm run native:phase4:validate
+npm run native:phase5:validate
 npm run native:validate
 npm run capacitor:validate
 npm run build
