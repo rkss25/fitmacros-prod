@@ -54,6 +54,9 @@ const PremiumPlansScreen = lazyWithPreload(() =>
 const AdminScreen = lazyWithPreload(() =>
   import('../../features/admin/AdminScreen')
 );
+const FitmacrosWikiScreen = lazyWithPreload(() =>
+  import('../../features/wiki/FitmacrosWikiScreen')
+);
 
 const screenByTab = {
   dashboard: DashboardScreen,
@@ -67,6 +70,7 @@ const screenByTab = {
   notifications: NotificationsScreen,
   projectionSimulator: ProjectionSimulatorScreen,
   admin: AdminScreen,
+  wiki: FitmacrosWikiScreen,
 };
 
 const heavyPreloadTabs = new Set(['insights', 'projectionSimulator']);
@@ -83,6 +87,7 @@ const contextualPreloadTabsByTab = {
   notifications: ['more', 'dashboard'],
   projectionSimulator: ['insights', 'dashboard'],
   admin: ['more', 'dashboard'],
+  wiki: ['more', 'admin'],
 };
 
 function shouldPreloadTab(tabKey, { allowHeavy = true } = {}) {

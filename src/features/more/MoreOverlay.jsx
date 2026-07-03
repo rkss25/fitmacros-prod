@@ -706,7 +706,10 @@ export default function MoreOverlay() {
           <div className={styles.list}>
             <MenuSection label="APP">
               {isAdmin ? (
-                <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToTab('admin')} />
+                <>
+                  <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToTab('admin')} />
+                  <MenuRow icon={<appIcons.more.wiki {...rowIconProps} />} label="fitmacros Wiki" onClick={() => navigateToTab('wiki')} />
+                </>
               ) : null}
               <MenuRow
                 icon={<appIcons.more.simulator {...rowIconProps} />}

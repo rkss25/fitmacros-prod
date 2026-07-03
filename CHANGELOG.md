@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-04 — Admin-only fitmacros Wiki foundation
+
+- added a protected hidden `/wiki` app route for the admin-only fitmacros Wiki without adding it to the bottom navigation or public SEO/sitemap surfaces
+- added the admin-only Wiki row to the More overlay beside Admin, reusing the existing server-issued admin-claims gate
+- added `src/features/wiki/` with a guarded wiki screen, feature-local documentation layout styles, modular starter content files, a manually hideable navigation pane, and local client-side search
+- added focused route, SEO, More overlay, and wiki screen tests while keeping the implementation static and dependency-free
+- no Firebase Functions, Firestore rules, Storage rules, indexes, billing/RevenueCat/Paddle, ads, onboarding, simulator math, food logging, native auth, top-nav peek, or bottom-nav fade behavior was intentionally changed
+
 ## 2026-07-03 — Top nav scroll-intent peek behavior
 
 - removed the shared top-nav idle reveal so the header no longer appears only because the user paused on screens with sticky controls

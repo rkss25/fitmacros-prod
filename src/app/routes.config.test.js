@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ADMIN_ROUTE, appRouteByTab, getAppTabForPath, getRouteForAppTab, publicRouteMap } from './routes.config';
+import { ADMIN_ROUTE, WIKI_ROUTE, appRouteByTab, getAppTabForPath, getRouteForAppTab, publicRouteMap } from './routes.config';
 
 describe('app route config', () => {
   it('registers admin as a protected app route', () => {
@@ -10,7 +10,15 @@ describe('app route config', () => {
     expect(getRouteForAppTab('admin')).toBe('/admin');
   });
 
-  it('does not expose admin through the public route map', () => {
+  it('registers wiki as a protected hidden app route', () => {
+    expect(WIKI_ROUTE).toBe('/wiki');
+    expect(appRouteByTab.wiki).toBe('/wiki');
+    expect(getAppTabForPath('/wiki')).toBe('wiki');
+    expect(getRouteForAppTab('wiki')).toBe('/wiki');
+  });
+
+  it('does not expose admin or wiki through the public route map', () => {
     expect(publicRouteMap['/admin']).toBeUndefined();
+    expect(publicRouteMap['/wiki']).toBeUndefined();
   });
 });

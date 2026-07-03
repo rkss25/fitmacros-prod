@@ -23,6 +23,7 @@ vi.mock('../../components/ui/appIcons', () => ({
     more: {
       premium: MockIcon,
       admin: MockIcon,
+      wiki: MockIcon,
       simulator: MockIcon,
       home: MockIcon,
       about: MockIcon,
@@ -294,6 +295,29 @@ describe('MoreOverlay authenticated access sections', () => {
     expect(screen.queryByText('Articles')).not.toBeInTheDocument();
     expect(screen.queryByText('Roadmap')).not.toBeInTheDocument();
     expect(screen.queryByText('Careers')).not.toBeInTheDocument();
+  });
+
+  it('hides admin-only app rows for non-admin users', () => {
+    mockIsAdmin = false;
+
+    render(<MoreOverlay />);
+
+    expect(screen.queryByText('Admin')).not.toBeInTheDocument();
+    expect(screen.queryByText('fitmacros Wiki')).not.toBeInTheDocument();
+  });
+
+  it('shows the admin and wiki app rows for admin users', () => {
+    mockIsAdmin = true;
+
+    render(<MoreOverlay />);
+
+    expect(screen.getByText('Admin')).toBeInTheDocument();
+    expect(screen.getByText('fitmacros Wiki')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('fitmacros Wiki'));
+
+    expect(mockCloseMoreOverlay).toHaveBeenCalled();
+    expect(mockSetActiveTab).toHaveBeenCalledWith('wiki');
   });
 
   it('keeps app, support, contact, legal, account, and settings rows available', () => {

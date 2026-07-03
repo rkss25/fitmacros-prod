@@ -258,6 +258,7 @@ export const appIcons = {
     simulator: Columns3Cog,
     premium: Crown,
     pricing: BadgeDollarSign,
+    wiki: BookMarked,
     support: LifeBuoy,
     faq: CircleHelp,
     troubleshooting: Wrench,

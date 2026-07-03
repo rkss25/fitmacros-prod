@@ -78,6 +78,13 @@ npm run readiness:firebase-entrypoints
 npm run baseline:validate
 ```
 
+
+## Admin-only wiki
+
+The authenticated app includes an internal `fitmacros Wiki` route at `/wiki`. It is a protected, hidden app destination for admin accounts only, is reachable from the More overlay only when the current user has the server-issued admin claim, and is intentionally excluded from public SEO and sitemap surfaces.
+
+The first implementation is static and local to the frontend: content lives under `src/features/wiki/wikiContent/`, renders through `src/features/wiki/FitmacrosWikiScreen.jsx`, and uses a simple hideable navigation pane with local search. It does not add Firebase Functions, Firestore writes, backend storage, markdown dependencies, Paddle, RevenueCat, ads, onboarding, simulator, or food-logging changes.
+
 ## Deployment notes
 
 Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow.

@@ -19,5 +19,6 @@ Disallow: /notifications
 Disallow: /projection-simulator
 Disallow: /meals
 Disallow: /admin
+Disallow: /wiki
 
 Sitemap: https://fitmacros.app/sitemap.xml

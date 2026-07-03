@@ -34,4 +34,20 @@ describe('route manifest public path exports', () => {
       appTab: 'admin',
     });
   });
+
+  it('keeps wiki protected and out of public SEO surfaces', () => {
+    expect(PROTECTED_ROUTE_PATHS).toContain('/wiki');
+    expect(PUBLIC_ROUTE_PATHS).not.toContain('/wiki');
+    expect(SITEMAP_PUBLIC_PATHS).not.toContain('/wiki');
+    expect(PUBLIC_ROUTE_SCREEN_MAP['/wiki']).toBeUndefined();
+
+    const wikiRoute = getSeoRoute('/wiki');
+    expect(wikiRoute).toMatchObject({
+      kind: 'protected',
+      indexable: false,
+      includeInSitemap: false,
+      appTab: 'wiki',
+      robots: 'noindex, nofollow, noarchive',
+    });
+  });
 });
