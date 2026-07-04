@@ -139,6 +139,7 @@ export const appIcons = {
     expand: ChevronDown,
     filter: Funnel,
     filterActive: FunnelX,
+    forward: ArrowRight,
     scrollDown: ArrowDown,
   },
   feedback: {

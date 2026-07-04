@@ -1,10 +1,11 @@
 import React from 'react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import ContentFrame from './ContentFrame';
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
 });
 
@@ -123,6 +124,31 @@ describe('ContentFrame', () => {
 
     expect(frame).toHaveAttribute('data-top-nav-visible', 'true');
     expect(frame).toHaveAttribute('data-top-nav-mode', 'visible');
+  });
+
+
+  it('keeps the top nav visible for route-level screens that opt out of scroll hiding', () => {
+    vi.useFakeTimers();
+    render(
+      React.createElement(
+        ContentFrame,
+        { routeKey: '/wiki', keepTopNavVisible: true },
+        React.createElement(
+          'header',
+          { className: 'fitmacros-top-nav', 'aria-label': 'App header' },
+          React.createElement('button', { type: 'button' }, 'Open more')
+        ),
+        React.createElement('div', null, 'Wiki content')
+      )
+    );
+
+    const frame = document.getElementById('main-content');
+    setScrollTop(frame, 180);
+    setScrollTop(frame, 360);
+
+    expect(frame).toHaveAttribute('data-top-nav-visible', 'true');
+    expect(frame).toHaveAttribute('data-top-nav-mode', 'visible');
+    expect(frame).toHaveAttribute('data-keep-top-nav-visible', 'true');
   });
 
   it('shows the top nav normally when the user reaches the top of the page', () => {

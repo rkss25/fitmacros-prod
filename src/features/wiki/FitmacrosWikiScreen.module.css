@@ -7,11 +7,14 @@
 }
 
 .wikiSurface {
-  --wiki-nav-rail-width: 56px;
-  --wiki-nav-panel-width: clamp(270px, 28vw, 380px);
-  --wiki-sticky-height: calc(100dvh - var(--content-top-gap, 20px) - var(--bottom-nav-clearance, 116px));
+  --wiki-nav-rail-width: 58px;
+  --wiki-nav-panel-width: clamp(278px, 28vw, 390px);
+  --wiki-panel-overlap: 18px;
+  --wiki-toggle-size: 36px;
+  --wiki-sticky-top: calc(var(--top-nav-safe-padding-top, 0px) + 58px);
+  --wiki-sticky-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-content-clearance, 20px));
   position: relative;
-  min-height: max(620px, calc(100dvh - var(--content-top-gap, 20px) - 32px));
+  min-height: max(680px, calc(100dvh - var(--content-top-gap, 20px) - 32px));
   display: grid;
   grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
   align-items: stretch;
@@ -19,7 +22,7 @@
   overflow: visible;
   border: 0;
   border-radius: var(--radius-app-card, 22px);
-  background: var(--main-background);
+  background: color-mix(in srgb, var(--subtle-dark-background) 42%, var(--main-background));
   box-shadow: var(--shadow-sm, 0 12px 32px rgb(0 0 0 / 0.08));
 }
 
@@ -33,12 +36,14 @@
   display: grid;
   grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
   align-self: stretch;
-  background: transparent;
+  overflow: visible;
+  border-radius: var(--radius-app-card, 22px) 0 0 var(--radius-app-card, 22px);
+  background: color-mix(in srgb, var(--subtle-dark-background) 74%, var(--main-background));
 }
 
 .navRail {
   position: sticky;
-  top: 0;
+  top: var(--wiki-sticky-top);
   z-index: 3;
   align-self: start;
   min-width: 0;
@@ -46,7 +51,7 @@
   min-height: max(560px, var(--wiki-sticky-height));
   display: grid;
   place-items: center;
-  background: var(--main-background);
+  background: transparent;
   border-radius: var(--radius-app-card, 22px) 0 0 var(--radius-app-card, 22px);
 }
 
@@ -89,7 +94,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--main-background);
+  background: color-mix(in srgb, var(--subtle-dark-background) 72%, var(--main-background));
   color: var(--type-color-page-description);
   cursor: pointer;
 }
@@ -127,22 +132,9 @@
   transform: translateX(0);
 }
 
-.railToggleButton {
-  --icon-button-size: 34px;
-  --icon-button-icon-size: 16px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 4;
-  transform: translate(-50%, -50%);
-  color: var(--type-color-page-description);
-  background: var(--main-background);
-  box-shadow: 0 0 0 6px var(--main-background);
-}
-
 .navPanel {
   position: sticky;
-  top: 0;
+  top: var(--wiki-sticky-top);
   z-index: 2;
   min-width: 0;
   height: max(560px, var(--wiki-sticky-height));
@@ -150,10 +142,10 @@
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 13px;
-  padding: 18px 16px 20px 16px;
+  padding: 18px 18px 20px 14px;
   overflow: hidden;
   border-radius: 0 18px 18px 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 78%, var(--main-background));
+  background: color-mix(in srgb, var(--subtle-dark-background) 86%, var(--main-background));
   box-shadow: 10px 0 28px -24px rgb(0 0 0 / 0.55);
 }
 
@@ -233,7 +225,7 @@
 .navButton:hover,
 .navButton:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--main-background) 36%, transparent);
+  background: var(--button-background);
 }
 
 .navButtonSecondary {
@@ -244,7 +236,7 @@
 
 .navButtonSecondary[data-active='true'] {
   color: var(--accent);
-  background: color-mix(in srgb, var(--main-background) 42%, transparent);
+  background: var(--button-background);
 }
 
 .navArticleIndex {
@@ -307,28 +299,79 @@
 .navArticleJump:hover,
 .navArticleJump:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--main-background) 36%, transparent);
+  background: var(--button-background);
 }
 
 .documentScroller {
   position: relative;
+  z-index: 4;
   min-width: 0;
   overflow: visible;
   background: var(--main-background);
-  border-radius: 0 var(--radius-app-card, 22px) var(--radius-app-card, 22px) 0;
-  transition: box-shadow 160ms ease;
+  border-radius: var(--radius-app-card, 22px);
+  box-shadow: -8px 0 18px -18px rgb(0 0 0 / 0.52);
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.documentScroller::before {
+  content: '';
+  position: sticky;
+  top: var(--wiki-sticky-top);
+  z-index: 5;
+  display: block;
+  height: 18px;
+  margin-bottom: -18px;
+  border-top-left-radius: var(--radius-app-card, 22px);
+  border-top-right-radius: var(--radius-app-card, 22px);
+  background: linear-gradient(
+    to bottom,
+    var(--main-background) 0,
+    var(--main-background) 58%,
+    color-mix(in srgb, var(--main-background) 78%, transparent) 100%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--divider) 34%, transparent);
+  pointer-events: none;
 }
 
 .wikiSurface[data-nav-open='true'] .documentScroller {
-  box-shadow: -12px 0 28px -26px rgb(0 0 0 / 0.55);
+  margin-left: calc(var(--wiki-panel-overlap) * -1);
+  border-top-left-radius: var(--radius-app-card, 22px);
+  border-bottom-left-radius: var(--radius-app-card, 22px);
+  box-shadow: -14px 0 30px -22px rgb(0 0 0 / 0.62);
+}
+
+.wikiSurface[data-nav-open='true'] .documentScroller::before {
+  border-top-left-radius: var(--radius-app-card, 22px);
+}
+
+.documentToggleButton {
+  --icon-button-size: var(--wiki-toggle-size);
+  --icon-button-icon-size: 16px;
+  --icon-button-surface-background: var(--button-background);
+  --icon-button-hover-background: var(--button-background);
+  --icon-button-pressed-background: var(--button-background);
+  --icon-button-highlight-color: var(--accent);
+  position: sticky;
+  top: calc(var(--wiki-sticky-top) + max(180px, min(38dvh, 300px)));
+  left: 0;
+  z-index: 8;
+  margin-left: calc(var(--wiki-toggle-size) / -2);
+  margin-bottom: calc(var(--wiki-toggle-size) * -1);
+  color: var(--type-color-page-description);
+  box-shadow: 0 0 0 6px var(--main-background), 0 10px 22px -18px rgb(0 0 0 / 0.72);
+}
+
+.documentToggleButton:hover,
+.documentToggleButton:focus-visible {
+  color: var(--accent);
 }
 
 .documentPane {
   min-width: 0;
   max-width: 980px;
   display: grid;
-  gap: clamp(44px, 4.5vw, 70px);
-  padding: clamp(26px, 3vw, 44px) clamp(22px, 4vw, 60px) clamp(48px, 6vw, 82px) clamp(20px, 3vw, 44px);
+  gap: clamp(48px, 4.8vw, 74px);
+  padding: clamp(34px, 3.6vw, 54px) clamp(24px, 4.2vw, 64px) clamp(56px, 6vw, 90px) clamp(30px, 4vw, 58px);
 }
 
 .article {
@@ -354,7 +397,7 @@
 }
 
 .articleHeader h2 {
-  font-size: clamp(24px, 2.8vw, 34px);
+  font-size: clamp(22px, 2.35vw, 30px);
 }
 
 .articleHeader p,
@@ -369,6 +412,10 @@
   font-weight: var(--font-weight-regular);
 }
 
+.articleHeader .category {
+  color: var(--accent);
+}
+
 .sectionStack {
   display: grid;
   gap: clamp(30px, 3.6vw, 48px);
@@ -377,17 +424,17 @@
 .docSection {
   scroll-margin-top: 26px;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   max-width: 900px;
 }
 
 .docSection h3 {
-  font-size: clamp(18px, 1.8vw, 23px);
+  font-size: clamp(17px, 1.55vw, 21px);
 }
 
 .sectionBody {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .listBlock {
@@ -436,9 +483,9 @@
 .codeBlock {
   margin: 0;
   overflow-x: auto;
-  color: var(--type-color-page-description);
-  font-size: clamp(13px, 1.35vw, 15px);
-  line-height: 1.62;
+  color: color-mix(in srgb, var(--type-color-page-description) 88%, var(--text));
+  font-size: clamp(12px, 1.18vw, 14px);
+  line-height: 1.72;
   font-weight: var(--font-weight-regular);
 }
 
@@ -505,7 +552,8 @@
 
 @media (max-width: 560px) {
   .wikiSurface {
-    --wiki-nav-rail-width: 48px;
+    --wiki-nav-rail-width: 50px;
+    --wiki-panel-overlap: 12px;
     border-radius: 18px;
   }
 
@@ -518,10 +566,10 @@
   }
 
   .articleHeader h2 {
-    font-size: clamp(22px, 7vw, 30px);
+    font-size: clamp(21px, 6.4vw, 28px);
   }
 
   .docSection h3 {
-    font-size: clamp(18px, 5.5vw, 22px);
+    font-size: clamp(17px, 5vw, 21px);
   }
 }

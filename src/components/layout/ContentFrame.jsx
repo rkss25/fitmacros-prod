@@ -11,7 +11,7 @@ const TOP_NAV_MODE_VISIBLE = 'visible';
 const TOP_NAV_MODE_HIDDEN = 'hidden';
 const TOP_NAV_MODE_PEEK = 'peek';
 
-export default function ContentFrame({ children, routeKey = '' }) {
+export default function ContentFrame({ children, routeKey = '', keepTopNavVisible = false }) {
   const frameRef = useRef(null);
   const peekHideTimerRef = useRef(0);
   const lastScrollTopRef = useRef(0);
@@ -91,6 +91,14 @@ export default function ContentFrame({ children, routeKey = '' }) {
   }
 
   function handleScroll(event) {
+    if (keepTopNavVisible) {
+      if (topNavModeRef.current !== TOP_NAV_MODE_VISIBLE) {
+        showTopNavNormally();
+      }
+      lastScrollTopRef.current = Math.max(0, event.currentTarget.scrollTop);
+      return;
+    }
+
     const nextScrollTop = Math.max(0, event.currentTarget.scrollTop);
     const previousScrollTop = lastScrollTopRef.current;
     const delta = nextScrollTop - previousScrollTop;
@@ -140,6 +148,7 @@ export default function ContentFrame({ children, routeKey = '' }) {
       onClickCapture={handleTopNavInteraction}
       onFocusCapture={handleTopNavInteraction}
       onPointerDownCapture={handleTopNavInteraction}
+      data-keep-top-nav-visible={keepTopNavVisible ? 'true' : 'false'}
     >
       <div className={styles.inner}>{children}</div>
     </main>

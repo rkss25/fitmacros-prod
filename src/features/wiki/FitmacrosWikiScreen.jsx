@@ -22,6 +22,18 @@ function normalizeSearchText(value) {
   return String(value || '').trim().toLowerCase();
 }
 
+function tableCellToSearchText(cell) {
+  if (cell === null || cell === undefined) {
+    return '';
+  }
+
+  if (typeof cell === 'object') {
+    return [cell.label, cell.value, cell.note].filter(Boolean).join(' ');
+  }
+
+  return String(cell);
+}
+
 function bodyItemToSearchText(item = {}) {
   if (!item || typeof item !== 'object') {
     return '';
@@ -33,7 +45,7 @@ function bodyItemToSearchText(item = {}) {
 
   if (item.type === 'table') {
     const columns = (item.columns || []).join(' ');
-    const rows = (item.rows || []).flat().join(' ');
+    const rows = (item.rows || []).flatMap((row) => row.map(tableCellToSearchText)).join(' ');
     return `${columns} ${rows}`;
   }
 
@@ -522,16 +534,6 @@ export default function FitmacrosWikiScreen() {
               activeSectionId={activeSectionId}
               onSelectArticle={handleSelectArticle}
             />
-            <IconButton
-              icon={navOpen ? appIcons.layout.back : appIcons.layout.menu}
-              title={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-              aria-label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-              aria-expanded={navOpen}
-              onClick={() => setNavOpen((current) => !current)}
-              variant="plain"
-              surface="none"
-              className={styles.railToggleButton}
-            />
           </div>
 
           {navOpen ? (
@@ -608,6 +610,16 @@ export default function FitmacrosWikiScreen() {
         </aside>
 
         <div className={styles.documentScroller}>
+          <IconButton
+            icon={navOpen ? appIcons.controls.back : appIcons.controls.forward}
+            title={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+            aria-label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((current) => !current)}
+            variant="secondary"
+            surface="always"
+            className={styles.documentToggleButton}
+          />
           <section className={styles.documentPane} aria-live="polite">
             {visibleArticles.length ? (
               visibleArticles.map(({ article, sections }, articleIndex) => (

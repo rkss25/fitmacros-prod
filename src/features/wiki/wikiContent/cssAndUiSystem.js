@@ -1,9 +1,12 @@
+const color = (label, value, note = '') => ({ type: 'color', label, value, note });
+const code = (value) => ({ type: 'code', value });
+
 export const cssAndUiSystemArticle = {
   id: 'css-and-ui-system',
   title: 'CSS and UI System',
   category: 'CSS and UI System',
-  summary: 'How fitmacros styling is supposed to be owned: tokens first, shared primitives second, feature CSS only for feature-specific layout.',
-  keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'screen scaffold', 'button', 'icon button'],
+  summary: 'The detailed styling contract for fitmacros: tokens, color values, theme roles, typography semantics, component variants, table rules, card language, and CSS ownership boundaries.',
+  keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'screen scaffold', 'button', 'icon button', 'variants', 'color codes', 'semantic roles'],
   sections: [
     {
       id: 'css-ownership-model',
@@ -11,37 +14,81 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The styling architecture is intentionally layered. Global theme variables live in tokens, reusable visual behavior lives in shared components or shared CSS modules, and feature CSS modules should only express layout or presentation that is genuinely private to that feature. This prevents the same visual rule from being re-created differently across Today, History, Quick Log, Meals, Insights, Premium, Admin, and Wiki.',
+          text: 'fitmacros styling is intentionally layered. The lowest level is the token system. Shared components consume those tokens. Feature CSS modules should only describe feature-specific composition. A future UI change should first ask whether the behavior belongs to a token, a shared primitive, a shared layout component, or a private feature module.',
         },
         {
           type: 'table',
-          columns: ['Layer', 'Current owner', 'What belongs there'],
+          columns: ['Layer', 'Current owner', 'What belongs there', 'What must not happen'],
           rows: [
-            ['Theme tokens', 'src/styles/tokens.css', 'Backgrounds, text roles, accent, spacing, radius, shadows, and theme-specific values.'],
-            ['Typography registry', 'src/styles/typography.js and src/styles/screenTypography.js', 'Named text roles and screen-level typography validation.'],
-            ['Layout primitives', 'src/components/layout/', 'Shared page/scaffold, app shell, content frame, top nav, bottom nav, and screen-loading structures.'],
-            ['UI primitives', 'src/components/ui/', 'Button, IconButton, SearchField, Card, skeletons, charts, input helpers, and shared interaction behavior.'],
-            ['Feature CSS modules', 'src/features/**/**.module.css', 'Feature-specific spacing and composition only when there is no reusable shared owner.'],
+            ['Theme tokens', 'src/styles/tokens.css', 'Backgrounds, text roles, accent families, spacing, radius, shadows, safe-area values, bottom-nav dimensions, and typography foundations.', 'Do not hardcode new surface colors in screens when a token already exists.'],
+            ['Typography registry', 'src/styles/typography.js and src/styles/screenTypography.js', 'Named semantic typography roles and validation targets for repeated text patterns.', 'Do not create one-off font sizes in JSX or inline styles when a role exists.'],
+            ['Layout primitives', 'src/components/layout/', 'App shell, content frame, top nav, bottom nav, public page shells, screen scaffolding, and app-level scroll behavior.', 'Do not make a feature screen secretly own top-nav/bottom-nav behavior unless the rule is explicitly route-scoped.'],
+            ['UI primitives', 'src/components/ui/', 'Button, IconButton, SearchField, CompactClearButton, shared input styles, tap feedback, chips, menu primitives, chart primitives, and recurring controls.', 'Do not create a new button/icon-button variant inside a screen just because the screen needs a slightly different placement.'],
+            ['Feature CSS modules', 'src/features/**/**.module.css', 'Feature-private layout, spacing, and composition after shared primitives are reused.', 'Do not duplicate global component behavior or theme values in feature CSS.'],
+            ['Wiki-specific documentation components', 'src/features/wiki/components/', 'Documentation-only renderers such as the shared Wiki table, which all Wiki table content should use.', 'Do not write raw table markup or separate table CSS per article.'],
           ],
+        },
+        {
+          type: 'note',
+          title: 'Decision Rule',
+          text: 'If the same visual behavior would be useful in two screens, it should be shared. If it only exists to place Wiki content in the Wiki layout, it can stay inside the Wiki feature.',
         },
       ],
     },
     {
-      id: 'theme-background-roles',
-      title: 'Theme Background Roles',
+      id: 'background-and-surface-colors',
+      title: 'Background and Surface Colors',
       body: [
         {
           type: 'paragraph',
-          text: 'The repo separates the overall app background from the app card/surface background. The wiki should follow the same rule. The large wiki surface uses main background because it behaves like one continuous app card, while the surrounding shell remains system background.',
+          text: 'The app uses a background ladder rather than random grays. Each token is a role, not just a color. The same token names resolve differently in light and dark themes, which is why feature CSS should consume the token instead of copying the hex code.',
         },
         {
           type: 'table',
-          columns: ['Token', 'Current meaning in practice', 'Wiki usage'],
+          columns: ['Token', 'Light value', 'Dark value', 'Semantic use'],
           rows: [
-            ['--system-background', 'The broader app/shell background.', 'Used outside the wiki card by the shared app shell.'],
-            ['--main-background', 'Primary app surface/card background.', 'Used for the large continuous wiki document card.'],
-            ['--subtle-dark-background', 'Low-emphasis nested surface/supporting shade.', 'Used for the expanded wiki navigation panel, documentation table header background, and light row banding where separation is needed.'],
-            ['--accent', 'Selected theme accent.', 'Used for article index/category labels, table header labels, active navigation state, current rail bullet, and the left line on note/boundary blocks.'],
+            [code('--system-background'), color('Light shell', '#f1f2f4'), color('Dark shell', '#151515'), 'Outer app/shell background. Content cards sit on top of this.'],
+            [code('--main-background'), color('Light main card', '#f8f9fb'), color('Dark main card', '#1d1d1f'), 'Primary app card/surface. Wiki main content card uses this.'],
+            [code('--subtle-dark-background'), color('Light nested tone', '#eef0f3'), color('Dark nested tone', '#19191b'), 'Nested/supporting panel tone. Wiki expanded nav panel and documentation table headers use this.'],
+            [code('--subtle-darker-background'), color('Light stronger nested tone', '#e1e4e8'), color('Dark stronger nested tone', '#151517'), 'Deeper nested tone when a surface needs stronger separation.'],
+            [code('--button-background'), color('Light shared highlight', '#e1e4e8'), color('Dark shared highlight', '#2f2f32'), 'Shared hover/active/highlight background. Active Wiki nav rows use this background plus accent text.'],
+          ],
+        },
+        {
+          type: 'paragraph',
+          text: 'In the Wiki layout, the navigation card uses the subtle-dark tone and the main documentation card uses main background. This creates a two-card relationship without inventing a new surface color.',
+        },
+      ],
+    },
+    {
+      id: 'accent-palette',
+      title: 'Accent Palette',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Accent is runtime-switchable through html[data-accent]. The UI should use var(--accent), var(--accent-strong), var(--accent-soft), and related semantic text tokens rather than hardcoded accent values. The default green is not the only possible accent, so feature CSS must not assume accent always means green.',
+        },
+        {
+          type: 'table',
+          columns: ['Accent setting', 'Primary accent', 'Strong accent', 'Contrast text', 'Selector'],
+          rows: [
+            ['Green', color('#00e676', '#00e676', '--color-brand-accent'), color('#00c853', '#00c853', '--color-brand-accent-strong'), color('#06110a', '#06110a', '--color-brand-accent-contrast'), code("html[data-accent='green']")],
+            ['Blue', color('#00c8ff', '#00c8ff', '--color-brand-accent'), color('#00a4ff', '#00a4ff', '--color-brand-accent-strong'), color('#061019', '#061019', '--color-brand-accent-contrast'), code("html[data-accent='blue']")],
+            ['Pink', color('#ff5ad6', '#ff5ad6', '--color-brand-accent'), color('#f02abf', '#f02abf', '--color-brand-accent-strong'), color('#160011', '#160011', '--color-brand-accent-contrast'), code("html[data-accent='pink']")],
+            ['Breakfast', color('#c084fc', '#c084fc', '--color-brand-accent'), color('#a855f7', '#a855f7', '--color-brand-accent-strong'), color('#16051f', '#16051f', '--color-brand-accent-contrast'), code("html[data-accent='breakfast']")],
+            ['Lunch', color('#00ced1', '#00ced1', '--color-brand-accent'), color('#00aeb0', '#00aeb0', '--color-brand-accent-strong'), color('#041516', '#041516', '--color-brand-accent-contrast'), code("html[data-accent='lunch']")],
+            ['Dinner', color('#ff7a45', '#ff7a45', '--color-brand-accent'), color('#f05a28', '#f05a28', '--color-brand-accent-strong'), color('#1b0802', '#1b0802', '--color-brand-accent-contrast'), code("html[data-accent='dinner']")],
+          ],
+        },
+        {
+          type: 'table',
+          columns: ['Token', 'Default green value', 'Semantic use'],
+          rows: [
+            [code('--accent'), color('#00e676', '#00e676'), 'Current selected theme accent. Use for orientation cues, active states, article labels, and table header labels.'],
+            [code('--accent-strong'), color('#00c853', '#00c853'), 'Stronger selected accent. Use where a gradient endpoint or stronger accent role is already defined.'],
+            [code('--accent-soft'), color('rgba(0, 230, 118, 0.12)', 'rgba(0, 230, 118, 0.12)'), 'Soft selected accent mix. Use sparingly; avoid large accent background washes in Wiki.'],
+            [code('--text-accent'), color('#00e676', '#00e676'), 'Text role mapped to selected accent.'],
+            [code('--text-on-accent'), color('#06110a', '#06110a'), 'Text role intended for content placed on an accent-filled background.'],
           ],
         },
       ],
@@ -52,14 +99,296 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Accent should guide orientation, not decorate everything. In this wiki, accent is appropriate for article number/category labels, table header labels, the active navigation section, the active rail bullet, and the left line on note/boundary blocks. It should not wash formulas, headings, large panels, or large blocks unless there is a product-level reason approved for that surface.',
+          text: 'Accent should guide orientation, not decorate everything. The approved Wiki rule is structural accent only: full article labels, active navigation state, current rail cue, table header labels, and the left line on note/boundary blocks. Formula blocks must not receive accent highlights because that makes the math look like a separate product surface.',
         },
         {
-          type: 'list',
-          items: [
-            'Allowed: article labels such as 03 SCREENS, table header labels, active navigation item, active rail bullet, and note/boundary left line.',
-            'Avoid: colored formula boxes, glowing selected cards, aggressive borders around the current content area, and accent-filled block backgrounds.',
-            'Default: use spacing, hierarchy, and typography before adding color.',
+          type: 'table',
+          columns: ['Element', 'Approved accent use', 'Not approved'],
+          rows: [
+            ['Article label', 'Color the full label, for example 03 SCREENS or 01 PRODUCT OVERVIEW.', 'Do not color only the number while leaving the title neutral.'],
+            ['Navigation active item', 'Use shared highlight background var(--button-background), then accent text for the active section.', 'Do not add thick accent borders, glow, or multiple simultaneous active states.'],
+            ['Rail current cue', 'Accent may mark the current bullet/number.', 'Do not turn the whole rail into an accent bar.'],
+            ['Documentation tables', 'Header labels can be accent.', 'Do not make body rows accent-colored.'],
+            ['Note/boundary blocks', 'The left vertical line can be accent.', 'Do not fill the full note block with accent color.'],
+            ['Formula blocks', 'No accent highlight; use neutral monospace rhythm.', 'Do not use accent backgrounds or alert-style formula boxes.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'text-color-semantics',
+      title: 'Text Color Semantics',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Text colors are semantic roles. Use the role that describes the content job, not the color that happens to look right in one theme. This matters because light and dark themes resolve the same role to different literal values.',
+        },
+        {
+          type: 'table',
+          columns: ['Token', 'Light value', 'Dark value', 'Use for'],
+          rows: [
+            [code('--type-color-page-label'), color('#3c3c3c', '#3c3c3c'), color('#a8a8ad', '#a8a8ad'), 'Small page labels, eyebrows, restrained metadata.'],
+            [code('--type-color-page-title'), color('#030303', '#030303'), color('#fafafa', '#fafafa'), 'Main page and article headings.'],
+            [code('--type-color-page-description'), color('#1f2937', '#1f2937'), color('#d7d7d9', '#d7d7d9'), 'Reading copy, documentation prose, helper descriptions.'],
+            [code('--type-color-card-title'), color('#181818', '#181818'), color('#f8f8f8', '#f8f8f8'), 'Card title text and compact section headers.'],
+            [code('--type-color-card-body'), color('#27313d', '#27313d'), color('#d7d7d9', '#d7d7d9'), 'Card body text in authenticated app surfaces.'],
+            [code('--type-color-mini-card-label'), color('#4b5563', '#4b5563'), color('#a8a8ad', '#a8a8ad'), 'Mini-card labels and small supporting labels.'],
+            [code('--type-color-mini-card-body'), color('#374151', '#374151'), color('#d7d7d9', '#d7d7d9'), 'Mini-card values/body text.'],
+            [code('--type-color-list-primary'), color('#181818', '#181818'), color('#f8f8f8', '#f8f8f8'), 'Primary text in list rows.'],
+            [code('--type-color-list-secondary'), color('#4b5563', '#4b5563'), color('#a8a8ad', '#a8a8ad'), 'Secondary list text and supporting row details.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'macro-and-status-colors',
+      title: 'Macro and Status Color Semantics',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Macro colors are product semantics and should not be repurposed for unrelated UI decoration. If a color means protein in charts, it should not suddenly mean a generic selected state somewhere else.',
+        },
+        {
+          type: 'table',
+          columns: ['Token', 'Color', 'Meaning'],
+          rows: [
+            [code('--macro-protein'), color('#00a4ff', '#00a4ff'), 'Protein series, protein indicators, and protein-specific chart/summary semantics.'],
+            [code('--macro-carbs'), color('#00f77f', '#00f77f'), 'Carbohydrate series and carb-specific indicators.'],
+            [code('--macro-fat'), color('#ffed00', '#ffed00'), 'Fat series and fat-specific indicators.'],
+            [code('--macro-kcal'), color('#ff8c00', '#ff8c00'), 'Calories/kcal series and energy-specific indicators.'],
+            [code('--dashboard-overage'), color('#ff0000', '#ff0000'), 'Overage/danger emphasis in dashboard contexts.'],
+            [code('--success'), color('#00c781', '#00c781', 'light'), 'Success state in light theme; dark theme resolves success to #00f77f.'],
+            [code('--danger'), color('#ff0000', '#ff0000', 'light'), 'Danger state in light theme; dark theme resolves danger to #ff4d5e.'],
+            [code('--premium'), color('#d79a16', '#d79a16', 'light'), 'Premium commercial cue; dark theme resolves premium to #ffd35a.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'typography-foundation-scale',
+      title: 'Typography Foundation Scale',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The current typography system starts with foundation sizes, then maps those to semantic roles. Screens should generally use semantic roles rather than raw px values. Raw values are documented here so future development understands the scale being consumed.',
+        },
+        {
+          type: 'table',
+          columns: ['Foundation token', 'Resolved value', 'Role'],
+          rows: [
+            [code('--font-micro / --type-size-micro'), '11px', 'Non-critical micro labels only.'],
+            [code('--font-caption / --type-size-caption'), '12px', 'Captions, metadata, compact labels, table text, and helper labels.'],
+            [code('--font-label / --type-size-label'), '14px', 'Dense authenticated body text, labels, compact cards, and controls.'],
+            [code('--font-body / --type-size-body'), '16px', 'Body copy and mobile-safe input text.'],
+            [code('--type-size-title-sm'), '16px', 'Small authenticated screen/card titles.'],
+            [code('--type-size-title-md'), '18px', 'Medium title role.'],
+            [code('--type-size-title-lg'), '20px', 'Large compact title role.'],
+            [code('--type-size-metric'), '28px', 'Metric/stat values.'],
+            [code('--type-size-page-title'), 'clamp(32px, 5vw, 48px)', 'Reading/public page title scale. Wiki intentionally avoids using this for every article because it would be too heavy.'],
+            [code('--type-size-page-description'), '18px', 'Public/reading page description scale. Authenticated dense surfaces usually use smaller app roles.'],
+          ],
+        },
+        {
+          type: 'table',
+          columns: ['Weight token', 'Value', 'Use'],
+          rows: [
+            [code('--font-weight-regular'), '400', 'Default body/prose weight.'],
+            [code('--font-weight-medium'), '500', 'Medium control or emphasis weight.'],
+            [code('--font-weight-semibold'), '600', 'Authenticated app section/card title default.'],
+            [code('--font-weight-bold'), '700', 'Strong labels, primary actions, and public title emphasis.'],
+            [code('--font-weight-extrabold'), '800', 'Brand/nav/onboarding emphasis where already established.'],
+          ],
+        },
+        {
+          type: 'table',
+          columns: ['Line-height token', 'Value', 'Use'],
+          rows: [
+            [code('--line-height-tight'), '1.2', 'Small labels, controls, compact metadata.'],
+            [code('--line-height-snug'), '1.3', 'Compact titles and UI headings.'],
+            [code('--line-height-body'), '1.45', 'Default app body rhythm.'],
+            [code('--line-height-relaxed'), '1.55', 'Reading-oriented/public copy.'],
+            [code('--line-height-loose'), '1.7', 'Long-form/prose-heavy content where readability is more important than density.'],
+            [code('--line-height-heading'), '1.15', 'Large public/marketing headings.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'typography-semantic-roles',
+      title: 'Typography Semantic Roles',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The same font size can mean different things depending on the surface. Public pages are reading-oriented, authenticated screens are dense product UI, food rows are compact operational rows, and guidance surfaces are engine-output copy. This is why semantic roles exist.',
+        },
+        {
+          type: 'table',
+          columns: ['Semantic family', 'Representative tokens', 'Current mapping', 'Use'],
+          rows: [
+            ['Public/common', '--public-type-hero-title-size, --public-type-page-title-size, --public-type-body-size', 'Hero clamp(38px, 6vw, 64px), page title var(--type-size-page-title), body 16px', 'Marketing, legal, auth, public content, and other reading-oriented public surfaces.'],
+            ['Authenticated app', '--app-type-screen-title-size, --app-type-section-title-size, --app-type-body-size', 'Screen title 16px, section title 14px, body 14px', 'Dense logged-in screens such as Today, History, Meals, Quick Log, Profile, Premium, Admin, and Wiki controls.'],
+            ['Brand/nav', '--app-type-nav-brand-size, --app-type-nav-brand-weight', '18px, 800, line-height 1, tracking -0.04em', 'Top nav fitmacros brand rendering.'],
+            ['Food rows', '--food-type-title-size, --food-type-detail-size, --food-type-meta-size', '14px / 12px / 12px', 'FoodEntryRow and repeated food/log row details.'],
+            ['Guidance', '--guidance-type-title-size, --guidance-type-body-size, --guidance-type-badge-size', '14px / 14px / 12px', 'Today/Insights guidance, engine copy, recommendation blocks.'],
+            ['Analysis/charts', '--analysis-type-title-size, --chart-type-title-size, --chart-type-status-size', 'Mostly 14px titles with compact support roles', 'Insights cards, analytics panels, and chart summaries.'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Wiki Typography Rule',
+          text: 'Wiki article labels can use accent and uppercase for orientation, but article titles and section titles should remain calmer than marketing page headings because the Wiki is a long-form internal document inside the authenticated app shell.',
+        },
+      ],
+    },
+    {
+      id: 'button-component-variants',
+      title: 'Button Component Variants',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Button is the shared text/action button primitive. Screens should use its existing variant, size, and shape props instead of styling a button from scratch. The component also supports anchor rendering through href while keeping the same visual system.',
+        },
+        {
+          type: 'table',
+          columns: ['Variant', 'Current behavior', 'Best use'],
+          rows: [
+            ['primary', 'Accent gradient background through --primary-button-background and --primary-button-foreground.', 'Primary confirmation, main CTA, save/continue actions.'],
+            ['secondary', 'Translucent main-background surface, 1px border from --border, accent border on hover/focus.', 'Secondary actions near primary actions, safe alternatives, non-destructive actions.'],
+            ['bordered', 'Main-background surface with shadow-xs and interaction border changes.', 'Compact utility actions that need a card-like surface.'],
+            ['plain', 'Transparent button that uses shared button-background on hover/press.', 'Low-emphasis inline or navigation actions.'],
+            ['premium', 'Premium color background using --premium.', 'Premium commercial/promotional actions only.'],
+          ],
+        },
+        {
+          type: 'table',
+          columns: ['Prop family', 'Accepted values', 'Notes'],
+          rows: [
+            ['variant aliases', 'ghost → plain, compactUtility → bordered, publicPrimary → primary, publicSecondary → secondary', 'Aliases exist for compatibility; new code should prefer canonical names when possible.'],
+            ['size', 'small, normal, medium, large, toast', 'compact and md aliases resolve to small and normal.'],
+            ['shape', 'rounded, pill', 'rounded uses the shared button radius; pill is for fully rounded actions.'],
+            ['state helpers', 'disabled, fullWidth, noPressEffect, accentBorderOnInteraction', 'Use the prop instead of custom CSS when the behavior already exists.'],
+            ['link support', 'href, target, rel', 'Button renders as an anchor while preserving shared visual treatment.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'icon-button-component-variants',
+      title: 'IconButton Component Variants',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'IconButton is the shared icon-only control. The Wiki navigation toggle uses this component with a placement class only. Do not create Wiki-specific icon-button variants for left/right arrows, close buttons, menu buttons, or nav controls.',
+        },
+        {
+          type: 'table',
+          columns: ['Prop family', 'Accepted values', 'Meaning'],
+          rows: [
+            ['variant', 'plain, secondary, bordered, primary', 'Visual surface family. Legacy aliases are subtle → plain, round/button → bordered.'],
+            ['surface', 'none, hover, always', 'Controls whether a visible surface is hidden, appears on hover, or is always visible.'],
+            ['highlight', 'none, hover, active, always', 'Controls when the highlighted state is shown.'],
+            ['highlightSurface', 'none, accent, danger', 'Controls whether the highlight is only an inset ring or uses an accent/danger filled result surface.'],
+            ['sizing', 'size, allowCustomSize, --icon-button-size, --icon-button-icon-size', 'Default icon size comes from compactActionIconConfig unless custom sizing is explicitly allowed.'],
+            ['accessibility', 'title and aria-label', 'Icon-only controls must have a useful accessible name.'],
+          ],
+        },
+        {
+          type: 'table',
+          columns: ['Icon namespace', 'Examples', 'Use'],
+          rows: [
+            ['appIcons.actions', 'add, check, clear, close, search, menu, delete, loading', 'Action verbs used inside controls and feature actions.'],
+            ['appIcons.controls', 'back, forward, expand, collapse, filter, scrollDown', 'Directional, disclosure, and control icons. Wiki uses controls.back/forward for its card-edge toggle.'],
+            ['appIcons.navigation', 'dashboard, history, quickLog, insights, templates, more, premium, notifications', 'Bottom/app navigation symbols.'],
+            ['appIcons.more', 'wiki, support, faq, admin, cookies, theme, signOut', 'More overlay rows and account/settings destinations.'],
+            ['appIcons.onboarding', 'gender, goals, activity, plan', 'Onboarding-specific semantic icon groups.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'search-and-input-semantics',
+      title: 'Search and Input Semantics',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'SearchField is the shared search primitive. It wraps the shared text-entry control class, search icon slot, mobile-safe input font size, clear button, and accessibility helpers. Wiki search lives inside the expanded navigation panel and should continue to use SearchField rather than a raw input.',
+        },
+        {
+          type: 'table',
+          columns: ['Component/API', 'Current values', 'Reason'],
+          rows: [
+            ['SearchField variant', 'default, cameraOverlay', 'default is used by Wiki; cameraOverlay is for on-media camera UI treatment.'],
+            ['Input type', 'search', 'Allows browser search semantics while hiding native WebKit search decoration for visual consistency.'],
+            ['Minimum search height', '46px', 'Comfortable tap target and consistent control rhythm.'],
+            ['Input font size', 'var(--type-size-control-input), mobile resolves to 16px', 'Prevents mobile browser zoom and keeps controls readable.'],
+            ['Clear behavior', 'CompactClearButton shown only when value exists', 'Keeps clear affordance centralized and accessible.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'card-radius-shadow-and-lines',
+      title: 'Card, Radius, Shadow, and Line Rules',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The app card language uses tokenized radius and subtle shadows. Normal content lines should be 1px. Thick visual treatment should be reserved for the approved note/boundary accent line, not generic dividers or table borders.',
+        },
+        {
+          type: 'table',
+          columns: ['Token/rule', 'Value', 'Use'],
+          rows: [
+            [code('--radius-app-card'), 'var(--radius-lg) → 10px', 'Default app card radius. Wiki content card should use the shared radius language rather than one-off large rounding.'],
+            [code('--radius-icon-button'), 'var(--radius-pill) → 999px', 'Icon button circular/fully rounded shape.'],
+            [code('--shadow-xs'), '0 1px 2px rgba(15, 23, 42, 0.04)', 'Very subtle card/control shadow in light theme.'],
+            [code('--shadow-sm'), '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 16px rgba(15, 23, 42, 0.05)', 'Default small card shadow.'],
+            [code('--shadow-floating'), '0 18px 34px rgba(15, 23, 42, 0.12)', 'Floating overlays and stronger elevation contexts.'],
+            ['Normal content line rule', '1px', 'Tables, cell borders, card/internal edges, navigation separators, and normal dividers.'],
+            ['Note/boundary line exception', 'May remain visually stronger', 'Approved accent line used only as a boundary cue for note blocks.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'documentation-table-system',
+      title: 'Documentation Table System',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'All Wiki tables should render through DocumentationTable. This keeps borders, banding, header tone, accent labels, and color swatches consistent across articles. The first body row must remain plain, because the header already uses the darker tone. The second body row is shaded, then row banding alternates.',
+        },
+        {
+          type: 'table',
+          columns: ['Table part', 'Rule'],
+          rows: [
+            ['Wrapper border', '1px border using divider mix, rounded 14px, horizontal overflow allowed.'],
+            ['Header background', 'subtle-dark background tone.'],
+            ['Header labels', 'accent color, uppercase, regular weight.'],
+            ['Cell borders', '1px divider mix on every cell.'],
+            ['First body row', 'plain main background.'],
+            ['Second body row', 'subtle shaded background.'],
+            ['Color cells', 'Visual swatch + code value + optional note using the same DocumentationTable renderer.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'wiki-two-card-layout-semantics',
+      title: 'Wiki Two-Card Layout Semantics',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two cards: a subtle-dark navigation card behind, and a main-background content card in front. The content card overlaps/compresses against the navigation card when the panel is expanded.',
+        },
+        {
+          type: 'table',
+          columns: ['Element', 'Surface token', 'Behavior'],
+          rows: [
+            ['Navigation card', 'subtle-dark background', 'Contains the full-height fading rail, expanded search, and expandable/collapsible contents list.'],
+            ['Main content card', 'main background', 'Owns the documentation content and stays visually stable while only the document content changes during scroll.'],
+            ['Toggle button', 'shared IconButton', 'Attached to the left edge of the main content card, using controls.back/forward. It must not become a feature-specific button variant.'],
+            ['Rail', 'divider gradient + current accent bullet', 'Full-height/fading orientation line that remains separate from the toggle.'],
+            ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
           ],
         },
       ],
@@ -70,37 +399,17 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'When a wiki interaction needs a button, icon button, or search field, it should reuse the existing shared primitive first. The wiki can pass className for layout placement, but it should not invent a new button variant or bypass shared Button/IconButton/SearchField behavior.',
+          text: 'When a Wiki interaction needs a button, icon button, search field, row-like tap target, or table, reuse the existing primitive first. The Wiki may pass className for placement, but it should not invent new behavior already owned by shared components.',
         },
         {
           type: 'table',
           columns: ['Need', 'Use first', 'Why'],
           rows: [
-            ['Text button', 'Button', 'Preserves shared size, press feedback, disabled behavior, and validation expectations.'],
-            ['Icon-only control', 'IconButton', 'Preserves shared icon sizing, accessibility labels, and interaction surface rules.'],
-            ['Search input', 'SearchField', 'Preserves shared search icon, clear button, input sizing, and mobile zoom protection.'],
+            ['Text button', 'Button', 'Preserves shared size, press feedback, disabled behavior, anchor rendering, and validation expectations.'],
+            ['Icon-only control', 'IconButton', 'Preserves icon sizing, focus behavior, accessibility labels, variant semantics, and interaction surface rules.'],
+            ['Search input', 'SearchField', 'Preserves search icon, clear button, input sizing, and mobile zoom protection.'],
             ['Plain nav row interaction', 'TapFeedbackButton', 'Allows row-like button behavior while keeping tap feedback centralized.'],
-            ['Documentation tables', 'src/features/wiki/components/DocumentationTable.jsx', 'Keeps all wiki tables banded, readable, and consistent without repeating table markup or styles.'],
-          ],
-        },
-      ],
-    },
-    {
-      id: 'typography-and-spacing-rule',
-      title: 'Typography and Spacing Rule',
-      body: [
-        {
-          type: 'paragraph',
-          text: 'The wiki is intentionally text-heavy, so typography has to be calmer than a dashboard card. The hierarchy should come from page/article headings, section headings, body copy, tables, formula/code text, and captions. Spacing should carry most of the layout work; extra rules and color should be used only when they improve scanning.',
-        },
-        {
-          type: 'list',
-          items: [
-            'Article title: large enough to anchor a documentation chapter, not repeated in every section.',
-            'Section title: clear but not over-styled, because the content itself is the focus.',
-            'Formula: separated from prose with monospace and spacing, not a highlighted callout.',
-            'Tables: shared documentation tables with subtle-dark headers, accent header labels, and banded rows for clearer scanning.',
-            'Navigation: active section only receives a subtle cue; article and section should not both be heavily highlighted.',
+            ['Documentation table', 'src/features/wiki/components/DocumentationTable.jsx', 'Keeps all Wiki tables banded, bordered, and consistent without repeating markup or styles.'],
           ],
         },
       ],
@@ -111,12 +420,12 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'FitmacrosWikiScreen.module.css owns the wiki-specific document layout: the large card, navigation rail, expanded navigation panel, content panel edge behavior, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for wiki tables. The wiki should not redefine app-wide button behavior, top/bottom nav behavior, theme token values, or global typography roles.',
+          text: 'FitmacrosWikiScreen.module.css owns the Wiki-specific document layout: the two-card navigation/content composition, full-height fading rail, expanded subtle-dark navigation panel, main content card edge behavior, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for Wiki tables. The Wiki should not redefine app-wide button behavior, bottom nav behavior, theme token values, or global typography roles.',
         },
         {
           type: 'note',
           title: 'Future Extraction Rule',
-          text: 'If another screen later needs the same rail/panel/document-shell pattern, extract the layout into a shared component instead of copy-pasting the wiki CSS into another feature.',
+          text: 'If another screen later needs the same rail/panel/document-shell pattern, extract the layout into a shared component instead of copy-pasting Wiki CSS into another feature.',
         },
       ],
     },

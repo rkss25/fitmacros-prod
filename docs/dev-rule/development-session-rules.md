@@ -49,6 +49,8 @@ Use these rules:
 - verify the current code first, then update the matching file under `src/features/wiki/wikiContent/`
 - do not write wiki content from memory or assumptions
 - document implementation ownership with concrete file/module references where useful
+- avoid summary-only wiki notes; explain what the system does, why it exists, where it lives, what values/variants/tokens it uses, and what must not be changed casually
+- when documenting colors, typography, spacing, CSS, component variants, or visual semantics, include the actual token names, literal values where the repo defines them, and the visible meaning of each role
 - keep secrets, private keys, real user data, and unpublished credentials out of the wiki
 - keep wiki UI changes inside `src/features/wiki/` unless a reusable shared primitive is genuinely needed
 - if a new durable system area is introduced, add a properly named wiki content module instead of burying it in a random article

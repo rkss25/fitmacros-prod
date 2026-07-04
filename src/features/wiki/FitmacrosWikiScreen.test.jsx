@@ -14,8 +14,10 @@ function MockIcon(props) {
 vi.mock('../../components/ui/appIcons', () => ({
   appIcons: {
     controls: {
+      back: MockIcon,
       collapse: MockIcon,
       expand: MockIcon,
+      forward: MockIcon,
     },
     layout: {
       back: MockIcon,

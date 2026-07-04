@@ -1,4 +1,21 @@
+## 2026-07-04 — Wiki detail expansion for CSS, tokens, and variants
+
+- expanded the admin Wiki CSS/UI system article from summary notes into concrete implementation documentation covering token ownership, background roles, accent palettes, literal color values, typography foundations, semantic typography families, shared button/IconButton/SearchField variants, card/radius/shadow rules, documentation table rules, and Wiki two-card layout semantics
+- upgraded the shared Wiki `DocumentationTable` renderer to support color swatch cells so documentation can show both the visual color and the exact token/code value in the same table
+- updated Wiki search text extraction to handle structured table cells instead of reducing them to object text
+- tightened the development-session rules so future Wiki updates must avoid summary-only notes and include token names, values, variants, code owners, and rationale when documenting durable systems
+- updated README/docs map for the more detailed Wiki documentation standard; no Firebase Functions, Firestore rules, billing behavior, onboarding, simulator math, food logging, top-nav, or bottom-nav behavior was intentionally changed
+
 # fitmacros changelog
+
+
+## 2026-07-04 — Wiki two-card edge and table correction
+
+- corrected the admin Wiki layout to use a subtle-dark navigation card behind a main-background content card, with the shared `IconButton` arrow control attached to the main content card edge instead of floating inside the rail
+- kept the Wiki top nav visible during scroll so documentation reading does not cause app chrome movement on the Wiki route
+- updated wiki table rendering so all documentation tables use 1px borders, subtle-dark headers, accent header labels, and body banding that starts with a plain first row before alternating shaded rows
+- changed article labels so the full label such as `01 PRODUCT OVERVIEW` uses the accent color instead of only the number
+- preserved admin-only route protection, More overlay visibility, Firebase rules/functions, billing, onboarding, simulator math, food logging, and other authenticated screens
 
 ## 2026-07-04 — Wiki card rail and documentation table correction
 

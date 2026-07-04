@@ -188,7 +188,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
         <a href="#main-content" className="fitmacros-skip-nav">
           Skip to main content
         </a>
-        <ContentFrame routeKey={pathname || resolvedTab}>
+        <ContentFrame routeKey={pathname || resolvedTab} keepTopNavVisible={resolvedTab === 'wiki'}>
           <TopNav />
           <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
             <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
