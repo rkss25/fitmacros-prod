@@ -8,68 +8,68 @@
 
 .wikiSurface {
   --wiki-nav-rail-width: 62px;
-  --wiki-nav-panel-width: clamp(292px, 30vw, 410px);
-  --wiki-panel-gap: clamp(10px, 1.2vw, 16px);
+  --wiki-nav-panel-width: clamp(286px, 29vw, 380px);
+  --wiki-panel-gap: clamp(10px, 1.4vw, 16px);
   --wiki-toggle-size: 38px;
-  --wiki-document-stable-width: clamp(320px, calc(100vw - var(--wiki-nav-rail-width) - 112px), 920px);
-  --wiki-content-padding-x: clamp(30px, 4vw, 58px);
+  --wiki-content-padding-x: clamp(26px, 3.7vw, 50px);
   --wiki-sticky-top: calc(var(--top-nav-safe-padding-top, 0px) + 58px);
   --wiki-sticky-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-content-clearance, 20px));
   position: relative;
   min-height: max(680px, calc(100dvh - var(--content-top-gap, 20px) - 32px));
   display: grid;
   grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
-  column-gap: 0;
-  align-items: stretch;
+  column-gap: var(--wiki-panel-gap);
+  align-items: start;
   min-width: 0;
   overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 35%, var(--main-background));
-  box-shadow: var(--shadow-sm, 0 10px 28px rgb(0 0 0 / 0.06));
-  transition: grid-template-columns 220ms ease, column-gap 220ms ease, background-color 220ms ease;
+  background: transparent;
+  box-shadow: none;
+  transition: grid-template-columns 220ms var(--motion-easing-soft, ease), column-gap 220ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] {
   grid-template-columns: var(--wiki-nav-panel-width) minmax(0, 1fr);
   column-gap: var(--wiki-panel-gap);
-  background: color-mix(in srgb, var(--subtle-dark-background) 46%, var(--main-background));
 }
 
 .navRegion {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: var(--wiki-nav-rail-width);
-  grid-template-rows: minmax(0, 1fr);
-  align-self: stretch;
-  overflow: visible;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 64%, var(--main-background));
-  transition: background-color 220ms ease, box-shadow 220ms ease;
-}
-
-.wikiSurface[data-nav-open='true'] .navRegion {
-  grid-template-columns: minmax(0, 1fr);
-  background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
-  box-shadow: 6px 0 18px -20px rgb(0 0 0 / 0.42);
-}
-
-.navRail {
-  grid-column: 1;
-  grid-row: 1;
   position: sticky;
   top: var(--wiki-sticky-top);
-  z-index: 3;
+  z-index: 5;
   align-self: start;
   min-width: 0;
   height: max(560px, var(--wiki-sticky-height));
   min-height: max(560px, var(--wiki-sticky-height));
   display: grid;
+  grid-template-columns: var(--wiki-nav-rail-width);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: color-mix(in srgb, var(--subtle-dark-background) 62%, var(--main-background));
+  box-shadow: var(--shadow-sm);
+  transition: background-color 220ms var(--motion-easing-soft, ease), box-shadow 220ms var(--motion-easing-soft, ease), border-radius 220ms var(--motion-easing-soft, ease);
+}
+
+.wikiSurface[data-nav-open='true'] .navRegion {
+  grid-template-columns: minmax(0, 1fr);
+  background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
+  box-shadow: var(--shadow-sm);
+}
+
+.navRail {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  z-index: 3;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 100%;
+  display: grid;
   place-items: center;
   background: transparent;
   opacity: 1;
-  transition: opacity 180ms ease, transform 220ms ease;
+  transition: opacity 180ms ease, transform 220ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .navRail {
@@ -150,22 +150,20 @@
 .navPanel {
   grid-column: 1;
   grid-row: 1;
-  position: sticky;
-  top: var(--wiki-sticky-top);
+  position: relative;
   z-index: 2;
   min-width: 0;
-  height: max(560px, var(--wiki-sticky-height));
-  min-height: max(560px, var(--wiki-sticky-height));
+  min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 14px;
   padding: 18px 18px 22px;
   overflow: hidden;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 90%, var(--main-background));
+  border-radius: inherit;
+  background: transparent;
   opacity: 1;
   transform: translateX(0);
-  transition: opacity 180ms ease, transform 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+  transition: opacity 180ms ease, transform 220ms var(--motion-easing-soft, ease);
 }
 
 .searchField {
@@ -337,14 +335,15 @@
   z-index: 4;
   min-width: 0;
   overflow: visible;
+  border: none !important;
+  border-radius: var(--radius-app-card, var(--radius-lg));
   background: var(--main-background);
-  border-radius: 0;
-  box-shadow: -4px 0 14px -16px rgb(0 0 0 / 0.42);
-  transition: box-shadow 220ms ease, transform 220ms ease;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 220ms var(--motion-easing-soft, ease), transform 220ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .documentScroller {
-  box-shadow: -7px 0 18px -18px rgb(0 0 0 / 0.44);
+  box-shadow: -3px 0 12px -14px rgb(0 0 0 / 0.36), var(--shadow-sm);
 }
 
 .documentToggleButton {
@@ -376,19 +375,17 @@
 }
 
 .documentPane {
-  width: min(100%, var(--wiki-document-stable-width));
-  max-width: var(--wiki-document-stable-width);
+  width: 100%;
+  max-width: none;
   min-width: 0;
   box-sizing: border-box;
   display: grid;
   gap: clamp(50px, 5vw, 76px);
   padding: clamp(38px, 3.8vw, 58px) var(--wiki-content-padding-x) clamp(60px, 6vw, 94px);
-  transition: padding 220ms var(--motion-easing-soft, ease), width 220ms var(--motion-easing-soft, ease);
+  transition: padding 220ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .documentPane {
-  width: var(--wiki-document-stable-width);
-  min-width: var(--wiki-document-stable-width);
   padding-right: var(--wiki-content-padding-x);
   padding-left: var(--wiki-content-padding-x);
 }

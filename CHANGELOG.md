@@ -1,3 +1,10 @@
+## 2026-07-04 — Wiki rounded-card containment recovery
+
+- recovered the Wiki body away from the broken route-overflow model and back to shared rounded app-card surfaces for navigation and content
+- restored normal content wrapping inside the content card and contained wide documentation tables inside the shared table wrapper instead of letting them clip the route
+- kept the accepted Wiki top-nav behavior unchanged and removed the extra Wiki horizontal overflow override from the shared content frame
+- preserved nav selection auto-collapse, vertical-scroll auto-collapse, collapsed rail markers, shared ScrollDownIndicator toggle, and bordered banded tables; no Firebase, billing, onboarding, simulator, food logging, ads, analytics, bottom-nav, or global top-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki wrapping and fade recovery cleanup
 
 - restored the Wiki layout away from the rejected fixed-workspace model so normal document content wraps at its stable readable width again

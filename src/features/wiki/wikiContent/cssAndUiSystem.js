@@ -378,14 +378,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two calm panels: a subtle-dark navigation panel behind and a main-background content panel in front. Opening navigation must not change the current content wrapping; the readable document keeps a stable width and can overflow horizontally through the Wiki route frame when the navigation panel needs room. The route keeps the existing bottom-nav content fade instead of inventing a second page-level fade system.',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should use the same rounded app-card language as the rest of fitmacros: the collapsed rail or expanded navigation is one card, and the documentation content is a separate main-background card. Content wraps normally inside its own card, tables own their horizontal overflow inside the shared DocumentationTable wrapper, and the route keeps the existing bottom-nav content fade instead of inventing a second page-level fade system.',
         },
         {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation panel', 'subtle-dark background', 'Starts at the top of the Wiki frame, contains expanded search and expandable/collapsible contents list, and hides the collapsed rail when the panel is expanded.'],
-            ['Main content panel', 'main background', 'Owns the documentation content, keeps equal left/right breathing room, and preserves the current wrapping when navigation is expanded by holding a stable readable width.'],
+            ['Navigation panel', 'subtle-dark background', 'Uses shared rounded app-card edges, starts at the top of the Wiki frame, contains expanded search and expandable/collapsible contents list, and hides the collapsed rail when the panel is expanded.'],
+            ['Main content panel', 'main background', 'Owns the documentation content, uses shared rounded app-card edges, keeps equal left/right breathing room, wraps text normally, and contains wide tables inside their own table scroll area.'],
             ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the readable viewport, low-opacity when idle, and more visible during interaction.'],
             ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail; the rail is hidden while the full navigation panel is expanded.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
