@@ -157,7 +157,7 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getAllByText('No wiki sections match that search yet.').length).toBeGreaterThan(0);
   });
 
-  it('scrolls to sections from the navigation pane and updates the hash', async () => {
+  it('scrolls to sections from the navigation pane, updates the hash, and collapses the panel', async () => {
     render(<FitmacrosWikiScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
@@ -174,17 +174,25 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
   });
 
-  it('collapses expanded navigation on vertical content scroll without removing the rail toggle', () => {
-    render(<FitmacrosWikiScreen />);
+  it('collapses expanded navigation on vertical frame scroll only', async () => {
+    render(
+      <div id="main-content">
+        <FitmacrosWikiScreen />
+      </div>
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
 
-    const contentPanel = screen.getByLabelText('Wiki content panel');
-    contentPanel.scrollTop = 48;
-    fireEvent.scroll(contentPanel);
+    const frame = document.getElementById('main-content');
+    frame.scrollLeft = 120;
+    fireEvent.scroll(frame);
 
-    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+
+    frame.scrollTop = 24;
+    fireEvent.scroll(frame);
+
+    await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
   });
 });

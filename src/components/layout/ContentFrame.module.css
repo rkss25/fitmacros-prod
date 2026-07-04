@@ -15,6 +15,10 @@
 }
 
 
+.scrollArea[data-keep-top-nav-visible='true'] {
+  overflow-x: auto;
+}
+
 :global(html[data-virtual-keyboard-open='true']) .scrollArea,
 :global(html[data-native-keyboard-open='true']) .scrollArea,
 :global(html[data-native-input-focused='true']) .scrollArea,

@@ -12,7 +12,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `docs/updates/firebase/` | Firebase setup, rules/functions/deployment notes, and Firebase operation inventory |
 | `docs/updates/mobile/` | PWA, Capacitor, native iOS/Android, auth-provider, and mobile-shell status notes |
 | `docs/updates/redesign/` | redesign status, redesign phase notes, and redesign implementation history |
-| `src/features/wiki/wikiContent/` | static admin-only wiki content rendered by the protected `/wiki` app route; includes product, detailed CSS/UI token and variant documentation, calculations, engine logic, billing, Firebase data-model, shared documentation table, fixed two-panel Wiki workspace behavior, and admin documentation |
+| `src/features/wiki/wikiContent/` | static admin-only wiki content rendered by the protected `/wiki` app route; includes product, detailed CSS/UI token and variant documentation, calculations, engine logic, billing, Firebase data-model, shared documentation table, and admin documentation |
 
 ## Start here
 
@@ -41,7 +41,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/firebase/profile-photo-storage-cors-deferred.md` | deferred Storage CORS follow-up |
 | `updates/brain/status.md` | current Product Intelligence/brain status summary |
 | `updates/redesign/status.md` | current redesign status |
-| `../src/features/wiki/wikiContent/` | modular product, calculation, detailed CSS/UI token/variant and wiki table/layout/fade behavior, billing, Firebase data-model, and admin content for the admin-only fitmacros Wiki screen |
+| `../src/features/wiki/wikiContent/` | modular product, calculation, detailed CSS/UI token/variant and wiki table/layout, billing, Firebase data-model, and admin content for the admin-only fitmacros Wiki screen |
 | `updates/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
 
 ## Kept docs by folder

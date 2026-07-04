@@ -1,10 +1,10 @@
-## 2026-07-04 — Wiki fixed workspace fade and auto-collapse correction
+## 2026-07-04 — Wiki wrapping and fade recovery cleanup
 
-- changed the admin Wiki from route-level document scrolling into a fixed-height two-panel workspace so navigation and content panels keep consistent top/bottom fade treatment instead of showing hard panel edges
-- preserved the subtle-dark navigation panel and main-background content panel while reducing the expanded panel gap and shadow so the separation is quieter and the left/right content padding stays balanced
-- kept content width stable when navigation opens; the Wiki surface can overflow horizontally instead of forcing paragraphs and tables to rewrap around the expanded navigation panel
-- added navigation auto-collapse after selecting a navigation target or scrolling vertically inside the Wiki content panel, while horizontal overflow/side-scroll does not collapse the panel
-- kept the existing shared ScrollDownIndicator toggle, outlined rail markers, bordered/banded documentation tables, admin-only route protection, and Wiki-only top-nav visibility; no Firebase, billing, onboarding, simulator, food logging, bottom-nav, or global top-nav behavior was intentionally changed
+- restored the Wiki layout away from the rejected fixed-workspace model so normal document content wraps at its stable readable width again
+- changed expanded navigation so it does not force the current content wrapping to recalculate; the Wiki route can horizontally overflow when the expanded navigation needs room
+- removed the extra route-level top fade override and kept the existing bottom-nav content fade as the shared fade system
+- added navigation auto-collapse when users select a navigation target or vertically scroll the app content frame; horizontal scroll does not collapse the navigation panel
+- reduced expanded-state spacing and panel shadows so the nav/content relationship stays subtle; no Firebase, billing, onboarding, simulator, food logging, ads, analytics, or global top-nav behavior was intentionally changed
 
 ## 2026-07-04 — Wiki panel alignment and top fade cleanup
 

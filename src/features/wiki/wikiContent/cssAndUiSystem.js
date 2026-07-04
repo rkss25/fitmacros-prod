@@ -378,18 +378,16 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The Wiki layout is a fixed-height documentation workspace inside the authenticated app shell. It should feel like two seamless panels: a subtle-dark navigation panel behind and a main-background content panel in front. Both panels own their own top and bottom fade masks so the user does not see hard panel starts or ends while reading. The content panel keeps a stable readable width instead of rewrapping when navigation opens; the Wiki surface can overflow horizontally when navigation plus content needs more width.',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two calm panels: a subtle-dark navigation panel behind and a main-background content panel in front. Opening navigation must not change the current content wrapping; the readable document keeps a stable width and can overflow horizontally through the Wiki route frame when the navigation panel needs room. The route keeps the existing bottom-nav content fade instead of inventing a second page-level fade system.',
         },
         {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation panel', 'subtle-dark background', 'Starts at the top of the Wiki workspace, contains expanded search and expandable/collapsible contents list, fades at the top and bottom, and hides the collapsed rail when expanded.'],
-            ['Main content panel', 'main background', 'Owns the documentation scroll area, keeps equal left/right padding, fades at the top and bottom, and keeps a stable minimum reading width instead of rewrapping around the navigation panel.'],
-            ['Expanded spacing', 'small panel gap + subtle edge shadow', 'Expanded navigation uses only a modest gap and a very subtle content-edge shadow so the panels separate without looking like disconnected cards.'],
-            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the panel viewport, low-opacity when idle, and more visible during interaction.'],
-            ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail.'],
-            ['Auto-collapse', 'vertical document scroll only', 'Selecting a navigation item or scrolling vertically in the content panel closes expanded navigation. Horizontal overflow/side-scroll does not close it.'],
+            ['Navigation panel', 'subtle-dark background', 'Starts at the top of the Wiki frame, contains expanded search and expandable/collapsible contents list, and hides the collapsed rail when the panel is expanded.'],
+            ['Main content panel', 'main background', 'Owns the documentation content, keeps equal left/right breathing room, and preserves the current wrapping when navigation is expanded by holding a stable readable width.'],
+            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the readable viewport, low-opacity when idle, and more visible during interaction.'],
+            ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail; the rail is hidden while the full navigation panel is expanded.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
           ],
         },
