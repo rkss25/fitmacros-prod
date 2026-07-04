@@ -8,7 +8,6 @@ import useFocusTrap from '../../lib/hooks/useFocusTrap';
 import useOverlayScrollLock from '../../lib/hooks/useOverlayScrollLock';
 import { armMobileInteractionGuard } from '../../lib/ui/mobileInteractionGuard';
 import ScrollDownIndicator from './ScrollDownIndicator';
-import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import useMenuPresence from './useMenuPresence';
 import styles from './BottomComposer.module.css';
 
@@ -19,6 +18,8 @@ const DRAG_CLOSE_DISTANCE_PX = 132;
 const DRAG_CLOSE_VELOCITY_PX_PER_MS = 0.72;
 const KEYBOARD_RESIZE_TOLERANCE_PX = 120;
 const KEYBOARD_RESIZE_RELEASE_DELAY_MS = 900;
+const COMPOSER_EXIT_MS = 180;
+const COMPOSER_MOBILE_INTERACTION_GUARD_MS = 240;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
   'textarea',
@@ -71,7 +72,7 @@ export default function BottomComposer({
   const resolvedDialogLabel = ariaLabel || title || 'Dialog';
   const hasHeader = Boolean(showHeader);
   const isFlushBody = bodyPadding === 'none';
-  const { isPresent: composerPresent, isExiting } = useMenuPresence(open);
+  const { isPresent: composerPresent, isExiting } = useMenuPresence(open, COMPOSER_EXIT_MS);
 
   useFocusTrap({ enabled: open, containerRef: dialogRef, onClose, initialFocusTarget });
 
@@ -216,7 +217,7 @@ export default function BottomComposer({
   }
 
   function requestClose() {
-    armMobileInteractionGuard({ durationMs: 560, blurActiveElement: true });
+    armMobileInteractionGuard({ durationMs: COMPOSER_MOBILE_INTERACTION_GUARD_MS, blurActiveElement: true });
     onClose?.();
   }
 
@@ -290,7 +291,7 @@ export default function BottomComposer({
     dragMovedRef.current = false;
 
     if (didMove) {
-      armMobileInteractionGuard({ durationMs: 560, blurActiveElement: false });
+      armMobileInteractionGuard({ durationMs: COMPOSER_MOBILE_INTERACTION_GUARD_MS, blurActiveElement: false });
     }
 
     if (shouldClose) {
@@ -319,7 +320,7 @@ export default function BottomComposer({
     setDragOffsetY(0);
 
     if (didMove) {
-      armMobileInteractionGuard({ durationMs: 560, blurActiveElement: false });
+      armMobileInteractionGuard({ durationMs: COMPOSER_MOBILE_INTERACTION_GUARD_MS, blurActiveElement: false });
     }
   }
 
@@ -519,9 +520,6 @@ export default function BottomComposer({
     : surface === 'card'
       ? styles.sheetCard
       : '';
-  const exitTransformPrefix = isExiting && exitDragOffsetY > 0
-    ? `translateX(-50%) translateY(${exitDragOffsetY}px)`
-    : 'translateX(-50%)';
   const sheetGeometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
   const resolvedSheetHeight = Math.max(
     sheetHeight || sheetGeometry.defaultHeight,
@@ -537,7 +535,10 @@ export default function BottomComposer({
         '--bottom-composer-z-index': zIndex,
         '--bottom-composer-stable-viewport-height': `${stableViewportHeight}px`,
       }}
-      backdropClassName={styles.backdrop}
+      backdropClassName={[
+        styles.backdrop,
+        isExiting ? styles.backdropExiting : styles.backdropEntering,
+      ].filter(Boolean).join(' ')}
       panelLayerClassName={[styles.rail, isBottomSheet ? styles.railBottom : styles.railCentered].join(' ')}
       ariaLabelledBy={titleId}
       backdropAs="div"
@@ -554,7 +555,8 @@ export default function BottomComposer({
             isBottomSheet ? styles.sheetBottom : styles.sheetCentered,
             isContentHeight ? styles.sheetContentHeight : '',
             !hasHeader ? styles.sheetNoHeader : '',
-            getMenuPanelMotionClassName({ isExiting, motion: 'plain' }),
+            styles.sheetMotion,
+            isExiting ? styles.sheetMotionExiting : styles.sheetMotionEntering,
             dragging ? styles.sheetDragging : '',
           ].filter(Boolean).join(' ')}
           style={{
@@ -566,11 +568,7 @@ export default function BottomComposer({
             '--bottom-composer-sheet-max-height': `${sheetGeometry.max}px`,
             '--bottom-composer-sheet-bottom-offset': `${sheetGeometry.bottomOffset}px`,
             '--bottom-composer-sheet-drag-y': `${dragOffsetY}px`,
-            '--fm-menu-panel-transform-prefix': exitTransformPrefix,
-            '--fm-menu-panel-enter-y': isBottomSheet ? '18px' : '8px',
-            '--fm-menu-panel-exit-y': isBottomSheet ? '18px' : '8px',
-            '--fm-menu-panel-start-scale': isBottomSheet ? '0.94' : '0.88',
-            '--fm-menu-panel-exit-scale': isBottomSheet ? '0.94' : '0.88',
+            '--bottom-composer-exit-offset-y': `${isExiting ? exitDragOffsetY : 0}px`,
             '--bottom-composer-session-min-height': sessionMinSheetHeight != null
               ? `${sessionMinSheetHeight}px`
               : undefined,

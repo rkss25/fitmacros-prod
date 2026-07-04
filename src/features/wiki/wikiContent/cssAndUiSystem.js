@@ -96,6 +96,35 @@ export const cssAndUiSystemArticle = {
       ],
     },
     {
+      id: 'composer-motion-contract',
+      title: 'Composer Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Shared composer motion is owned by BottomComposer, not by individual food logging, scanner, profile, or consent screens. This keeps manual entry, barcode scan, AI meal scan, profile edit, confirmation sheets, and other composer surfaces feeling consistent while preserving the underlying business logic and save flows.',
+        },
+        {
+          type: 'table',
+          columns: ['File or token', 'Current role', 'Implementation rule'],
+          rows: [
+            [code('src/components/ui/BottomComposer.jsx'), 'Single shared shell for composer-style surfaces, including mobile bottom sheets and centered desktop composers.', 'Keep open/close presence here. Do not make Quick Log, Meals, Barcode, AI meal scan, or profile edit screens own separate composer entrance/exit animations.'],
+            [code('src/components/ui/BottomComposer.module.css'), 'Owns the composer shell and backdrop keyframes.', 'Animate transform and opacity only. Keep the entrance/exit restrained, non-bouncy, and token-driven.'],
+            [code('--motion-duration-composer-enter'), 'Composer entrance duration, currently mapped to the deliberate shared duration.', 'Use for composer shell entrance only. Do not stretch composer motion beyond the approved 150–250ms range without a future audit.'],
+            [code('--motion-duration-composer-exit'), 'Composer exit duration, currently mapped to the standard shared duration.', 'Use for composer close presence so the sheet leaves cleanly without blocking the next action.'],
+            [code('--motion-distance-composer-bottom'), 'Small upward entrance/downward exit distance for mobile bottom-sheet composers.', 'Use for bottom-sheet orientation only; do not turn composer close into a drawer-style slide.'],
+            [code('--motion-distance-composer-centered'), 'Small vertical distance for centered desktop composers.', 'Use for centered composer polish without zooming from a tiny card.'],
+            [code('--motion-scale-composer-enter'), 'Tiny composer scale used at the start of the entrance.', 'Keep this subtle. Do not reintroduce the older aggressive centered scale values.'],
+            [code('--motion-scale-composer-exit'), 'Tiny composer scale used at the end of the exit.', 'Use only as a quiet close cue. Do not add bounce, rebound, spring, or overshoot phases.'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Composer Save Moment',
+          text: 'Composer save and scan confirmation should remain subtle: loading and success states belong to the existing ComposerActionBar/AsyncIconActionButton path, while the sheet shell provides the open/close motion. Do not add a second loud success animation that competes with the toast or blocks the next action.',
+        },
+      ],
+    },
+    {
       id: 'background-and-surface-colors',
       title: 'Background and Surface Colors',
       body: [

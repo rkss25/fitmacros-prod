@@ -87,7 +87,7 @@ describe('BottomComposer mobile smoke automation', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(139);
+      vi.advanceTimersByTime(179);
     });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -100,16 +100,17 @@ describe('BottomComposer mobile smoke automation', () => {
   });
 
 
-  it('uses plain shared motion without the menu bounce contract', () => {
+  it('uses dedicated composer shell motion without the menu-panel motion class', () => {
     render(
       <BottomComposer open title="Quick Log" onClose={vi.fn()}>
         <p>Composer content</p>
       </BottomComposer>
     );
 
-    const motionSheet = document.querySelector('.fm-menu-panel-motion');
+    const motionSheet = document.querySelector('[class*="sheetMotion"]');
     expect(motionSheet).toBeInTheDocument();
-    expect(motionSheet.className).toContain('fm-menu-panel-plain');
+    expect(motionSheet.className).toContain('sheetMotionEntering');
+    expect(document.querySelector('.fm-menu-panel-motion')).not.toBeInTheDocument();
   });
 
 
@@ -130,10 +131,10 @@ describe('BottomComposer mobile smoke automation', () => {
     fireEvent.pointerMove(handle, { pointerId: 1, pointerType: 'touch', clientY: 160 });
     fireEvent.pointerUp(handle, { pointerId: 1, pointerType: 'touch', clientY: 160 });
 
-    const motionSheet = document.querySelector('.fm-menu-panel-motion');
+    const motionSheet = document.querySelector('[class*="sheetMotion"]');
     expect(motionSheet).toBeInTheDocument();
-    expect(motionSheet.className).toContain('fm-menu-panel-exiting');
-    expect(motionSheet.style.getPropertyValue('--fm-menu-panel-transform-prefix')).toBe('translateX(-50%) translateY(160px)');
+    expect(motionSheet.className).toContain('sheetMotionExiting');
+    expect(motionSheet.style.getPropertyValue('--bottom-composer-exit-offset-y')).toBe('160px');
   });
 
 

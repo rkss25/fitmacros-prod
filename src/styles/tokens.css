@@ -113,10 +113,16 @@
   --motion-duration-screen-transition: var(--motion-duration-standard);
   --motion-duration-panel-enter: var(--motion-duration-standard);
   --motion-duration-panel-exit: var(--motion-duration-fast);
+  --motion-duration-composer-enter: var(--motion-duration-deliberate);
+  --motion-duration-composer-exit: var(--motion-duration-standard);
   --motion-distance-screen-transition: 6px;
   --motion-distance-panel: 4px;
+  --motion-distance-composer-bottom: 18px;
+  --motion-distance-composer-centered: 8px;
   --motion-scale-panel-enter: 0.98;
   --motion-scale-panel-exit: 0.985;
+  --motion-scale-composer-enter: 0.985;
+  --motion-scale-composer-exit: 0.992;
   --motion-easing-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-easing-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --visual-viewport-height: 100dvh;

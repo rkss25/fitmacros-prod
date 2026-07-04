@@ -18,6 +18,15 @@
   touch-action: none;
 }
 
+.backdropEntering {
+  animation: composerBackdropEnter var(--motion-duration-fast) var(--motion-easing-standard) both;
+}
+
+.backdropExiting {
+  pointer-events: none;
+  animation: composerBackdropExit var(--motion-duration-composer-exit, var(--motion-duration-standard)) var(--motion-easing-standard) both;
+}
+
 .rail {
   position: relative;
   height: 100%;
@@ -62,7 +71,7 @@
     var(--bottom-composer-sheet-min-height),
     calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px)
   );
-  transition: height 120ms ease;
+  transition: height var(--motion-duration-fast) var(--motion-easing-standard);
   transform-origin: center bottom;
 }
 
@@ -74,6 +83,28 @@
 .sheet:focus,
 .sheet:focus-visible {
   outline: none;
+}
+
+.sheetMotion {
+  --bottom-composer-motion-enter-y: var(--motion-distance-composer-centered, 8px);
+  --bottom-composer-motion-exit-y: var(--motion-distance-composer-centered, 8px);
+  --bottom-composer-motion-enter-scale: var(--motion-scale-composer-enter, 0.985);
+  --bottom-composer-motion-exit-scale: var(--motion-scale-composer-exit, 0.992);
+  will-change: transform, opacity;
+}
+
+.sheetBottom.sheetMotion {
+  --bottom-composer-motion-enter-y: var(--motion-distance-composer-bottom, 18px);
+  --bottom-composer-motion-exit-y: var(--motion-distance-composer-bottom, 18px);
+}
+
+.sheetMotionEntering {
+  animation: composerSheetEnter var(--motion-duration-composer-enter, var(--motion-duration-deliberate)) var(--motion-easing-standard) both;
+}
+
+.sheetMotionExiting {
+  pointer-events: none;
+  animation: composerSheetExit var(--motion-duration-composer-exit, var(--motion-duration-standard)) var(--motion-easing-standard) both;
 }
 
 
@@ -248,4 +279,66 @@
     var(--bottom-composer-session-min-height, 0px),
     calc(100% - var(--bottom-composer-sheet-bottom-offset, 10px) - var(--bottom-composer-sheet-safe-bottom, 0px) - 10px)
   );
+}
+
+
+@keyframes composerSheetEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(calc(var(--bottom-composer-sheet-drag-y, 0px) + var(--bottom-composer-motion-enter-y))) scale(var(--bottom-composer-motion-enter-scale));
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(var(--bottom-composer-sheet-drag-y, 0px)) scale(1);
+  }
+}
+
+@keyframes composerSheetExit {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(var(--bottom-composer-exit-offset-y, 0px)) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(calc(var(--bottom-composer-exit-offset-y, 0px) + var(--bottom-composer-motion-exit-y))) scale(var(--bottom-composer-motion-exit-scale));
+  }
+}
+
+@keyframes composerBackdropEnter {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes composerBackdropExit {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdropEntering,
+  .backdropExiting,
+  .sheetMotionEntering,
+  .sheetMotionExiting {
+    animation: none;
+    opacity: 1;
+    transform: translateX(-50%) translateY(var(--bottom-composer-sheet-drag-y, 0px)) scale(1);
+    transition: none;
+  }
+
+  .backdropEntering,
+  .backdropExiting {
+    transform: none;
+  }
 }

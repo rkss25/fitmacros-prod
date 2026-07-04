@@ -273,9 +273,13 @@ function validateCssContract() {
   }
 
   const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');
+  const bottomComposerCss = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.module.css'), 'utf8');
   const customRangeSource = readFileSync(join(ROOT, 'src/components/ui/CustomRangeModal.jsx'), 'utf8');
-  if (!/getMenuPanelMotionClassName/.test(bottomComposerSource) || !/useMenuPresence/.test(bottomComposerSource)) {
-    failures.push('src/components/ui/BottomComposer must use the shared open/close panel motion primitive.');
+  if (!/useMenuPresence\(open, COMPOSER_EXIT_MS\)/.test(bottomComposerSource) || !/styles\.sheetMotion/.test(bottomComposerSource) || /getMenuPanelMotionClassName/.test(bottomComposerSource)) {
+    failures.push('src/components/ui/BottomComposer must use its shared composer-shell motion contract with close presence, not the menu-panel animation helper.');
+  }
+  if (!/composerSheetEnter/.test(bottomComposerCss) || !/composerSheetExit/.test(bottomComposerCss) || !/motion-duration-composer-enter/.test(bottomComposerCss) || !/prefers-reduced-motion/.test(bottomComposerCss)) {
+    failures.push('src/components/ui/BottomComposer.module.css must keep restrained token-driven composer shell motion and a real reduced-motion fallback.');
   }
   if (!/getMenuPanelMotionClassName/.test(customRangeSource) || !/useMenuPresence/.test(customRangeSource)) {
     failures.push('src/components/ui/CustomRangeModal must use the shared open/close panel motion primitive.');
