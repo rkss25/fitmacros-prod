@@ -13,7 +13,7 @@
   --wiki-toggle-size: 38px;
   --wiki-content-padding-x: clamp(26px, 3.7vw, 50px);
   --wiki-sticky-top: calc(var(--top-nav-safe-padding-top, 0px) + 58px);
-  --wiki-panel-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px)) - var(--bottom-nav-content-clearance, 20px) - 18px);
+  --wiki-panel-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px)) - 8px);
   position: relative;
   width: min(100%, 1080px);
   height: max(520px, var(--wiki-panel-height));
@@ -37,14 +37,20 @@
 }
 
 .navRegion,
+.navCard,
 .documentScroller {
   height: 100%;
   min-height: 0;
-  border-radius: var(--radius-app-card, var(--radius-lg));
-  box-shadow: var(--shadow-sm);
 }
 
 .navRegion {
+  position: relative;
+  z-index: 9;
+  min-width: 0;
+  overflow: visible;
+}
+
+.navCard {
   position: relative;
   z-index: 9;
   min-width: 0;
@@ -56,12 +62,13 @@
   transition:
     background-color 220ms var(--motion-easing-soft, ease),
     box-shadow 220ms var(--motion-easing-soft, ease),
-    border-radius 220ms var(--motion-easing-soft, ease);
+    border-color 220ms var(--motion-easing-soft, ease);
 }
 
-.wikiSurface[data-nav-open='true'] .navRegion {
+.wikiSurface[data-nav-open='true'] .navCard {
   grid-template-columns: minmax(0, 1fr);
   background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
+  box-shadow: var(--shadow-sm);
 }
 
 .navRail,
@@ -411,6 +418,15 @@
   transition: padding 220ms var(--motion-easing-soft, ease);
 }
 
+.documentPane:focus {
+  outline: none;
+}
+
+.documentPane:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  outline-offset: -3px;
+}
+
 .article {
   display: grid;
   gap: clamp(26px, 3vw, 38px);
@@ -638,6 +654,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wikiSurface,
   .navRegion,
+  .navCard,
   .navRail,
   .navPanel,
   .navButton,

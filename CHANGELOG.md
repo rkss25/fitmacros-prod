@@ -1,3 +1,16 @@
+## 2026-07-04 — Wiki shared-card height and scroll-toggle hardening
+
+- Updated the shared Card primitive to use the semantic `--radius-app-card` token while preserving the existing fallback, so card shells stay aligned with the approved app card radius token instead of reading as a Wiki-specific edge treatment.
+- Extended the Wiki panel height closer to the bottom navigation safe area so the navigation rail/card and reading card sit more evenly between the persistent top and bottom app chrome.
+- Hardened Wiki navigation auto-collapse so the panel closes only after intentional vertical content scrolling or nav target selection; opening the nav after the reading panel has already been scrolled no longer gets cancelled by layout-generated scroll events.
+- Preserved the shared ScrollDownIndicator toggle, shared Card shells, admin-only Wiki access, DocumentationTable, Wiki-only top-nav behavior, and all unrelated Firebase, billing, onboarding, simulator, food logging, ads, analytics, and bottom-nav behavior.
+
+## 2026-07-04 — Wiki shared card shell and scrolled toggle fix
+
+- changed the Wiki navigation and content shells to render through the shared Card primitive instead of hand-rolled card surfaces, keeping the accepted rounded-edge style aligned with the rest of the app
+- fixed the Wiki navigation toggle so opening the panel after the documentation content has already been scrolled does not immediately collapse from layout-transition scroll noise
+- preserved the existing admin-only route, Wiki-only top-nav behavior, shared ScrollDownIndicator toggle, inner panel scrolling, DocumentationTable containment, and nav-selection/vertical-scroll collapse behavior
+
 ## 2026-07-04 — Wiki verification and test isolation cleanup
 
 - audited the latest admin Wiki implementation after the stable-panel recovery and kept the production Wiki layout unchanged because the reviewed source now preserves admin-only access, stable rounded panel shells, contained documentation tables, and shared ScrollDownIndicator navigation behavior

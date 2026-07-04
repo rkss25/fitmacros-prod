@@ -183,14 +183,30 @@ describe('FitmacrosWikiScreen', () => {
 
     const contentPanel = screen.getByLabelText('Wiki content');
     contentPanel.scrollLeft = 120;
+    fireEvent.wheel(contentPanel, { deltaX: 120, deltaY: 0 });
     fireEvent.scroll(contentPanel);
 
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
 
     contentPanel.scrollTop = 24;
+    fireEvent.wheel(contentPanel, { deltaX: 0, deltaY: 24 });
     fireEvent.scroll(contentPanel);
 
     await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
+  });
+
+
+  it('does not immediately close navigation when opened after content was already scrolled', () => {
+    render(<FitmacrosWikiScreen />);
+
+    const contentPanel = screen.getByLabelText('Wiki content');
+    contentPanel.scrollTop = 240;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
+    fireEvent.scroll(contentPanel);
+
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide wiki navigation' })).toBeInTheDocument();
   });
 
   it('keeps the navigation toggle available after wiki content has been scrolled', () => {

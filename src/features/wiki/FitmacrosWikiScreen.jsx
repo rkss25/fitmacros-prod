@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import SearchField from '../../components/ui/SearchField';
 import DocumentationTable from './components/DocumentationTable';
@@ -17,6 +18,7 @@ import { wikiArticles } from './wikiContent';
 import styles from './FitmacrosWikiScreen.module.css';
 
 const WIKI_LABEL = 'Wiki';
+const NAV_TOGGLE_SCROLL_COLLAPSE_IGNORE_MS = 360;
 
 function normalizeSearchText(value) {
   return String(value || '').trim().toLowerCase();
@@ -328,6 +330,11 @@ export default function FitmacrosWikiScreen() {
   const sectionRefs = useRef({});
   const documentPaneRef = useRef(null);
   const lastDocumentScrollTopRef = useRef(0);
+  const ignoreScrollCollapseRef = useRef(false);
+  const ignoreScrollCollapseTimerRef = useRef(0);
+  const userVerticalScrollIntentRef = useRef(false);
+  const userVerticalScrollIntentTimerRef = useRef(0);
+  const touchStartPointRef = useRef(null);
 
   const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
   const visibleSectionIds = useMemo(
@@ -368,6 +375,19 @@ export default function FitmacrosWikiScreen() {
 
   function clearTransientFocus(event) {
     event?.currentTarget?.blur?.();
+  }
+
+  function holdScrollCollapseForPanelTransition() {
+    ignoreScrollCollapseRef.current = true;
+    window.clearTimeout(ignoreScrollCollapseTimerRef.current);
+    ignoreScrollCollapseTimerRef.current = window.setTimeout(() => {
+      ignoreScrollCollapseRef.current = false;
+    }, NAV_TOGGLE_SCROLL_COLLAPSE_IGNORE_MS);
+    clearUserVerticalScrollIntent();
+
+    if (documentPaneRef.current) {
+      lastDocumentScrollTopRef.current = Math.max(0, documentPaneRef.current.scrollTop);
+    }
   }
 
   const scrollToTarget = useCallback((targetId = '', options = {}) => {
@@ -445,6 +465,13 @@ export default function FitmacrosWikiScreen() {
   }, [navOpen]);
 
   useEffect(() => {
+    return () => {
+      window.clearTimeout(ignoreScrollCollapseTimerRef.current);
+      window.clearTimeout(userVerticalScrollIntentTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
     }
@@ -508,6 +535,91 @@ export default function FitmacrosWikiScreen() {
     };
   }, [visibleSectionIds]);
 
+  function markUserVerticalScrollIntent() {
+    userVerticalScrollIntentRef.current = true;
+    window.clearTimeout(userVerticalScrollIntentTimerRef.current);
+    userVerticalScrollIntentTimerRef.current = window.setTimeout(() => {
+      userVerticalScrollIntentRef.current = false;
+    }, 260);
+  }
+
+  function clearUserVerticalScrollIntent() {
+    userVerticalScrollIntentRef.current = false;
+    window.clearTimeout(userVerticalScrollIntentTimerRef.current);
+    userVerticalScrollIntentTimerRef.current = 0;
+  }
+
+  function hasRecentUserVerticalScrollIntent() {
+    return userVerticalScrollIntentRef.current;
+  }
+
+  function handleDocumentPaneWheel(event) {
+    if (!navOpen) {
+      return;
+    }
+
+    const verticalDelta = Math.abs(event.deltaY || 0);
+    const horizontalDelta = Math.abs(event.deltaX || 0);
+
+    if (verticalDelta > horizontalDelta && verticalDelta > 2) {
+      markUserVerticalScrollIntent();
+    }
+  }
+
+  function handleDocumentPaneTouchStart(event) {
+    const touch = event.touches?.[0];
+
+    if (!touch) {
+      touchStartPointRef.current = null;
+      return;
+    }
+
+    touchStartPointRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  }
+
+  function handleDocumentPaneTouchMove(event) {
+    if (!navOpen || !touchStartPointRef.current) {
+      return;
+    }
+
+    const touch = event.touches?.[0];
+
+    if (!touch) {
+      return;
+    }
+
+    const deltaX = Math.abs(touch.clientX - touchStartPointRef.current.x);
+    const deltaY = Math.abs(touch.clientY - touchStartPointRef.current.y);
+
+    if (deltaY > deltaX && deltaY > 6) {
+      markUserVerticalScrollIntent();
+    }
+  }
+
+  function handleDocumentPaneKeyDown(event) {
+    if (!navOpen) {
+      return;
+    }
+
+    const verticalScrollKeys = new Set([
+      'ArrowDown',
+      'ArrowUp',
+      'PageDown',
+      'PageUp',
+      'Home',
+      'End',
+      ' ',
+      'Spacebar',
+    ]);
+
+    if (verticalScrollKeys.has(event.key)) {
+      markUserVerticalScrollIntent();
+    }
+  }
+
   function handleToggleArticle(articleId) {
     setExpandedArticleIds((current) => {
       const next = new Set(current);
@@ -541,6 +653,7 @@ export default function FitmacrosWikiScreen() {
 
   function handleToggleNavigation(event) {
     clearTransientFocus(event);
+    holdScrollCollapseForPanelTransition();
     setNavOpen((current) => !current);
   }
 
@@ -549,15 +662,25 @@ export default function FitmacrosWikiScreen() {
 
     if (!navOpen) {
       lastDocumentScrollTopRef.current = nextScrollTop;
+      clearUserVerticalScrollIntent();
+      return;
+    }
+
+    if (ignoreScrollCollapseRef.current && !hasRecentUserVerticalScrollIntent()) {
+      lastDocumentScrollTopRef.current = nextScrollTop;
+      clearUserVerticalScrollIntent();
       return;
     }
 
     const deltaY = Math.abs(nextScrollTop - lastDocumentScrollTopRef.current);
     lastDocumentScrollTopRef.current = nextScrollTop;
 
-    if (deltaY > 4) {
+    if (deltaY > 4 && hasRecentUserVerticalScrollIntent()) {
+      clearUserVerticalScrollIntent();
       setNavOpen(false);
+      return;
     }
+
   }
 
   if (adminClaimsStatus === 'loading') {
@@ -596,101 +719,112 @@ export default function FitmacrosWikiScreen() {
         data-nav-open={navOpen ? 'true' : 'false'}
       >
         <aside className={styles.navRegion} aria-label="Wiki navigation region">
-          <div className={styles.navRail}>
-            <RailProgress
-              visibleArticles={visibleArticles}
-              activeSectionId={activeSectionId}
-              onSelectArticle={handleSelectArticle}
-            />
-          </div>
-
-          {navOpen ? (
-            <div className={styles.navPanel}>
-              <SearchField
-                id="fitmacros-wiki-search"
-                value={query}
-                onChange={setQuery}
-                onClear={() => setQuery('')}
-                placeholder="Search wiki"
-                ariaLabel="Search wiki"
-                className={styles.searchField}
+          <Card
+            variant={navOpen ? 'soft' : 'subtle'}
+            padding="0"
+            className={styles.navCard}
+          >
+            <div className={styles.navRail}>
+              <RailProgress
+                visibleArticles={visibleArticles}
+                activeSectionId={activeSectionId}
+                onSelectArticle={handleSelectArticle}
               />
-
-              <div className={styles.navPanelMeta}>
-                <p>Contents</p>
-                <span>{visibleSectionCount} section{visibleSectionCount === 1 ? '' : 's'}</span>
-              </div>
-
-              <nav className={styles.navResults} aria-label="Wiki sections">
-                {visibleArticles.length ? (
-                  visibleArticles.map(({ article, sections }, articleIndex) => {
-                    const articleOwnsActiveSection = sections.some((section) => section.id === activeSectionId);
-                    const expanded = expandedArticleIds.has(article.id);
-                    const ExpandIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
-
-                    return (
-                      <div key={article.id} className={styles.navGroup}>
-                        <WikiNavButton
-                          active={articleOwnsActiveSection}
-                          expanded={expanded}
-                          onClick={() => handleToggleArticle(article.id)}
-                        >
-                          <span className={styles.navArticleIndex}>{String(articleIndex + 1).padStart(2, '0')}</span>
-                          <span className={styles.navArticleCopy}>
-                            <span className={styles.navArticleTitle}>{article.title}</span>
-                            <small>{sections.length} section{sections.length === 1 ? '' : 's'}</small>
-                          </span>
-                          <span className={styles.navChevron} aria-hidden="true">
-                            <ExpandIcon size={14} strokeWidth={2.1} />
-                          </span>
-                        </WikiNavButton>
-
-                        {expanded ? (
-                          <div className={styles.sectionLinks}>
-                            <TapFeedbackButton
-                              type="button"
-                              className={styles.navArticleJump}
-                              onClick={(event) => handleSelectArticle(article.id, event)}
-                            >
-                              Start of section
-                            </TapFeedbackButton>
-                            {sections.map((section) => (
-                              <WikiNavButton
-                                key={section.id}
-                                secondary
-                                active={activeSectionId === section.id}
-                                onClick={(event) => handleSelectSection(section.id, event)}
-                              >
-                                <span className={styles.navSectionTitle}>{section.title}</span>
-                              </WikiNavButton>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className={styles.noResults}>No wiki sections match that search yet.</p>
-                )}
-              </nav>
             </div>
-          ) : null}
-          <ScrollDownIndicator
-            direction={navOpen ? 'left' : 'right'}
-            label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-            aria-expanded={navOpen}
-            onClick={handleToggleNavigation}
-            className={styles.navToggleButton}
-          />
+
+            {navOpen ? (
+              <div className={styles.navPanel}>
+                <SearchField
+                  id="fitmacros-wiki-search"
+                  value={query}
+                  onChange={setQuery}
+                  onClear={() => setQuery('')}
+                  placeholder="Search wiki"
+                  ariaLabel="Search wiki"
+                  className={styles.searchField}
+                />
+
+                <div className={styles.navPanelMeta}>
+                  <p>Contents</p>
+                  <span>{visibleSectionCount} section{visibleSectionCount === 1 ? '' : 's'}</span>
+                </div>
+
+                <nav className={styles.navResults} aria-label="Wiki sections">
+                  {visibleArticles.length ? (
+                    visibleArticles.map(({ article, sections }, articleIndex) => {
+                      const articleOwnsActiveSection = sections.some((section) => section.id === activeSectionId);
+                      const expanded = expandedArticleIds.has(article.id);
+                      const ExpandIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
+
+                      return (
+                        <div key={article.id} className={styles.navGroup}>
+                          <WikiNavButton
+                            active={articleOwnsActiveSection}
+                            expanded={expanded}
+                            onClick={() => handleToggleArticle(article.id)}
+                          >
+                            <span className={styles.navArticleIndex}>{String(articleIndex + 1).padStart(2, '0')}</span>
+                            <span className={styles.navArticleCopy}>
+                              <span className={styles.navArticleTitle}>{article.title}</span>
+                              <small>{sections.length} section{sections.length === 1 ? '' : 's'}</small>
+                            </span>
+                            <span className={styles.navChevron} aria-hidden="true">
+                              <ExpandIcon size={14} strokeWidth={2.1} />
+                            </span>
+                          </WikiNavButton>
+
+                          {expanded ? (
+                            <div className={styles.sectionLinks}>
+                              <TapFeedbackButton
+                                type="button"
+                                className={styles.navArticleJump}
+                                onClick={(event) => handleSelectArticle(article.id, event)}
+                              >
+                                Start of section
+                              </TapFeedbackButton>
+                              {sections.map((section) => (
+                                <WikiNavButton
+                                  key={section.id}
+                                  secondary
+                                  active={activeSectionId === section.id}
+                                  onClick={(event) => handleSelectSection(section.id, event)}
+                                >
+                                  <span className={styles.navSectionTitle}>{section.title}</span>
+                                </WikiNavButton>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className={styles.noResults}>No wiki sections match that search yet.</p>
+                  )}
+                </nav>
+              </div>
+            ) : null}
+            <ScrollDownIndicator
+              direction={navOpen ? 'left' : 'right'}
+              label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+              aria-expanded={navOpen}
+              onClick={handleToggleNavigation}
+              className={styles.navToggleButton}
+            />
+          </Card>
         </aside>
 
-        <div className={styles.documentScroller}>
+        <Card variant="default" padding="0" className={styles.documentScroller}>
           <section
             ref={documentPaneRef}
             className={styles.documentPane}
             aria-label="Wiki content"
             aria-live="polite"
             onScroll={handleDocumentPaneScroll}
+            onWheel={handleDocumentPaneWheel}
+            onTouchStart={handleDocumentPaneTouchStart}
+            onTouchMove={handleDocumentPaneTouchMove}
+            onKeyDown={handleDocumentPaneKeyDown}
+            tabIndex={0}
           >
             {visibleArticles.length ? (
               visibleArticles.map(({ article, sections }, articleIndex) => (
@@ -709,7 +843,7 @@ export default function FitmacrosWikiScreen() {
               </div>
             )}
           </section>
-        </div>
+        </Card>
       </section>
     </main>
   );

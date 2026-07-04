@@ -338,7 +338,7 @@ export const cssAndUiSystemArticle = {
           type: 'table',
           columns: ['Token/rule', 'Value', 'Use'],
           rows: [
-            [code('--radius-app-card'), 'var(--radius-lg) → 10px', 'Default app card radius. Wiki content card should use the shared radius language rather than one-off large rounding.'],
+            [code('--radius-app-card'), 'var(--radius-lg) → 10px', 'Default app card radius. Wiki navigation and content shells should be rendered through the shared Card primitive instead of recreating card radius by hand.'],
             [code('--radius-icon-button'), 'var(--radius-pill) → 999px', 'Icon button circular/fully rounded shape.'],
             [code('--shadow-xs'), '0 1px 2px rgba(15, 23, 42, 0.04)', 'Very subtle card/control shadow in light theme.'],
             [code('--shadow-sm'), '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 16px rgba(15, 23, 42, 0.05)', 'Default small card shadow.'],
@@ -384,10 +384,11 @@ export const cssAndUiSystemArticle = {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation panel', 'subtle-dark background', 'Uses shared rounded app-card edges. Collapsed state shows the numbered rail; expanded state shows search and the expandable contents list inside a scrollable panel body.'],
-            ['Main content panel', 'main background', 'Owns the documentation content inside a scrollable body while the outer rounded card remains stable. Text wraps normally and wide tables scroll inside DocumentationTable.'],
-            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the right edge of the navigation card, centered vertically, above both panels, low-opacity when idle, and blurred after interaction so touch/focus feedback does not linger.'],
+            ['Navigation panel', 'subtle-dark background', 'Rendered through the shared Card primitive with a subtle-dark tone. Collapsed state shows the numbered rail; expanded state shows search and the expandable contents list inside a scrollable panel body.'],
+            ['Main content panel', 'main background', 'Rendered through the shared Card primitive on the main background. Owns the documentation content inside a scrollable body while the outer rounded card remains stable. Text wraps normally and wide tables scroll inside DocumentationTable.'],
+            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the right edge of the shared navigation Card, centered vertically, above both panels, low-opacity when idle, and blurred after interaction so touch/focus feedback does not linger. Opening navigation must remain available after the reading card has already been scrolled.'],
             ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail; the rail is hidden while the full navigation panel is expanded.'],
+            ['Auto-collapse rule', 'intentional vertical content scroll only', 'Expanded navigation closes on nav target selection or real vertical scrolling inside the Wiki content body. Layout scroll events created by opening the panel must not immediately close it. Horizontal table/content scrolling does not close it.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
           ],
         },
