@@ -378,14 +378,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two seamless panels: a subtle-dark navigation panel behind and a main-background content panel in front. The content panel overlaps/compresses against the navigation panel when expanded, while top and bottom fades keep the frame stable during scroll.',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two seamless panels: a subtle-dark navigation panel behind and a main-background content panel in front. When expanded, the two panels keep a deliberate gap so the content does not look squeezed against navigation. A route-scoped ContentFrame mask provides consistent top and bottom fades so there are no hard panel edges during scroll.',
         },
         {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation panel', 'subtle-dark background', 'Contains expanded search and expandable/collapsible contents list. The collapsed rail is hidden when the panel is expanded.'],
-            ['Main content panel', 'main background', 'Owns the documentation content, keeps a sticky top fade and bottom fade, and stays visually stable while only the document content changes during scroll.'],
+            ['Navigation panel', 'subtle-dark background', 'Starts at the top of the Wiki frame, contains expanded search and expandable/collapsible contents list, and hides the collapsed rail when the panel is expanded.'],
+            ['Main content panel', 'main background', 'Owns the documentation content, keeps balanced left/right breathing room when navigation is expanded, and stays visually stable while the route-scoped ContentFrame fade handles the top and bottom edges.'],
             ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the readable viewport, low-opacity when idle, and more visible during interaction.'],
             ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],

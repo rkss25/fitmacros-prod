@@ -1,3 +1,10 @@
+## 2026-07-04 — Wiki panel alignment and top fade cleanup
+
+- corrected the expanded Wiki navigation panel so it occupies the top of the Wiki frame instead of being pushed below the collapsed rail row
+- added deliberate expanded-state spacing between the subtle-dark navigation panel and the main-background content panel so the two-card layout no longer looks cramped
+- moved the Wiki top fade to the route-scoped ContentFrame mask so top and bottom fading are consistent and panel edges do not read as hard cuts during scroll
+- removed the redundant document-level fade overlays that were competing with the shared content-frame mask; no Firebase, billing, onboarding, simulator, food logging, bottom-nav, or global top-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki seamless panel, rail marker, and table line cleanup
 
 - refined the admin Wiki layout so the navigation/content relationship reads as seamless subtle-dark/main-background panels instead of scrolling rounded cards
