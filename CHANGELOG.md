@@ -1,3 +1,11 @@
+## 2026-07-04 — Wiki fixed workspace fade and auto-collapse correction
+
+- changed the admin Wiki from route-level document scrolling into a fixed-height two-panel workspace so navigation and content panels keep consistent top/bottom fade treatment instead of showing hard panel edges
+- preserved the subtle-dark navigation panel and main-background content panel while reducing the expanded panel gap and shadow so the separation is quieter and the left/right content padding stays balanced
+- kept content width stable when navigation opens; the Wiki surface can overflow horizontally instead of forcing paragraphs and tables to rewrap around the expanded navigation panel
+- added navigation auto-collapse after selecting a navigation target or scrolling vertically inside the Wiki content panel, while horizontal overflow/side-scroll does not collapse the panel
+- kept the existing shared ScrollDownIndicator toggle, outlined rail markers, bordered/banded documentation tables, admin-only route protection, and Wiki-only top-nav visibility; no Firebase, billing, onboarding, simulator, food logging, bottom-nav, or global top-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki panel alignment and top fade cleanup
 
 - corrected the expanded Wiki navigation panel so it occupies the top of the Wiki frame instead of being pushed below the collapsed rail row

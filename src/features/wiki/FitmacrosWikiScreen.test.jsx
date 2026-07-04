@@ -170,5 +170,21 @@ describe('FitmacrosWikiScreen', () => {
 
     expect(window.location.hash).toBe('#bmr-formula');
     expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
+  });
+
+  it('collapses expanded navigation on vertical content scroll without removing the rail toggle', () => {
+    render(<FitmacrosWikiScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+
+    const contentPanel = screen.getByLabelText('Wiki content panel');
+    contentPanel.scrollTop = 48;
+    fireEvent.scroll(contentPanel);
+
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
   });
 });

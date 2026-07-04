@@ -2,77 +2,80 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0 0 max(22px, env(safe-area-inset-bottom, 0px));
+  padding: 0;
   color: var(--text);
 }
 
 .wikiSurface {
-  --wiki-nav-rail-width: 62px;
-  --wiki-nav-panel-width: clamp(292px, 30vw, 410px);
-  --wiki-panel-gap: clamp(22px, 2.2vw, 34px);
+  --wiki-nav-rail-width: 82px;
+  --wiki-nav-panel-width: clamp(286px, 28vw, 372px);
+  --wiki-content-min-width: clamp(760px, 78vw, 960px);
+  --wiki-panel-gap: clamp(14px, 1.4vw, 20px);
   --wiki-toggle-size: 38px;
-  --wiki-sticky-top: calc(var(--top-nav-safe-padding-top, 0px) + 58px);
-  --wiki-sticky-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-content-clearance, 20px));
-  position: relative;
-  min-height: max(680px, calc(100dvh - var(--content-top-gap, 20px) - 32px));
+  --wiki-panel-fade-height: 36px;
+  --wiki-workspace-height: calc(
+    100dvh - var(--top-nav-safe-padding-top, 0px) - 56px - var(--bottom-nav-effective-height, var(--bottom-nav-total-height)) - var(--bottom-nav-content-clearance, 16px)
+  );
+  width: 100%;
+  height: max(560px, var(--wiki-workspace-height));
+  min-height: max(560px, var(--wiki-workspace-height));
   display: grid;
-  grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
+  grid-template-columns: var(--wiki-nav-rail-width) minmax(var(--wiki-content-min-width), 1fr);
   column-gap: 0;
   align-items: stretch;
   min-width: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 35%, var(--main-background));
-  box-shadow: var(--shadow-sm, 0 12px 32px rgb(0 0 0 / 0.08));
-  transition: grid-template-columns 220ms ease, column-gap 220ms ease, background-color 220ms ease;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  background: transparent;
+  scrollbar-gutter: stable both-edges;
+  transition:
+    grid-template-columns 260ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    column-gap 260ms var(--motion-easing-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .wikiSurface[data-nav-open='true'] {
-  grid-template-columns: var(--wiki-nav-panel-width) minmax(0, 1fr);
+  grid-template-columns: var(--wiki-nav-panel-width) minmax(var(--wiki-content-min-width), 1fr);
   column-gap: var(--wiki-panel-gap);
-  background: color-mix(in srgb, var(--subtle-dark-background) 50%, var(--main-background));
 }
 
 .navRegion {
   position: relative;
   min-width: 0;
+  height: 100%;
+  min-height: 0;
   display: grid;
-  grid-template-columns: var(--wiki-nav-rail-width);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  align-self: stretch;
   overflow: visible;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 64%, var(--main-background));
-  transition: background-color 220ms ease, box-shadow 220ms ease;
+  background: transparent;
 }
 
-.wikiSurface[data-nav-open='true'] .navRegion {
-  grid-template-columns: minmax(0, 1fr);
-  background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
-  box-shadow: 10px 0 26px -24px rgb(0 0 0 / 0.54);
+.navRail,
+.navPanel {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .navRail {
-  grid-column: 1;
-  grid-row: 1;
-  position: sticky;
-  top: var(--wiki-sticky-top);
+  position: relative;
   z-index: 3;
-  align-self: start;
+  height: 100%;
+  min-height: 0;
   min-width: 0;
-  height: max(560px, var(--wiki-sticky-height));
-  min-height: max(560px, var(--wiki-sticky-height));
   display: grid;
   place-items: center;
   background: transparent;
   opacity: 1;
-  transition: opacity 180ms ease, transform 220ms ease;
+  transform: translateX(0);
+  transition:
+    opacity 180ms var(--motion-easing-standard, ease),
+    transform 240ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .navRail {
   opacity: 0;
-  transform: translateX(-8px);
+  transform: translateX(-10px);
   pointer-events: none;
 }
 
@@ -83,7 +86,7 @@
   flex-direction: column;
   justify-content: space-evenly;
   align-items: center;
-  padding: 34px 0;
+  padding: calc(var(--wiki-panel-fade-height) + 12px) 0;
 }
 
 .railProgress::before {
@@ -96,20 +99,19 @@
   transform: translateX(-50%);
   background: linear-gradient(
     to bottom,
-    transparent,
-    color-mix(in srgb, var(--divider) 54%, transparent) 10%,
-    color-mix(in srgb, var(--divider) 74%, transparent) 48%,
-    color-mix(in srgb, var(--divider) 74%, transparent) 52%,
-    color-mix(in srgb, var(--divider) 54%, transparent) 90%,
-    transparent
+    transparent 0,
+    color-mix(in srgb, var(--divider) 44%, transparent) var(--wiki-panel-fade-height),
+    color-mix(in srgb, var(--divider) 72%, transparent) 50%,
+    color-mix(in srgb, var(--divider) 44%, transparent) calc(100% - var(--wiki-panel-fade-height)),
+    transparent 100%
   );
 }
 
 .railBullet {
   position: relative;
   z-index: 1;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -121,7 +123,12 @@
   line-height: 1;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms var(--motion-easing-standard, ease),
+    color 160ms var(--motion-easing-standard, ease),
+    background-color 160ms var(--motion-easing-standard, ease),
+    transform 160ms var(--motion-easing-standard, ease),
+    opacity 160ms var(--motion-easing-standard, ease);
 }
 
 .railBullet:hover,
@@ -146,24 +153,50 @@
 }
 
 .navPanel {
-  grid-column: 1;
-  grid-row: 1;
-  position: sticky;
-  top: var(--wiki-sticky-top);
+  position: relative;
   z-index: 2;
   min-width: 0;
-  height: max(560px, var(--wiki-sticky-height));
-  min-height: max(560px, var(--wiki-sticky-height));
+  height: 100%;
+  min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 14px;
-  padding: 18px 18px 20px 18px;
+  padding: calc(var(--wiki-panel-fade-height) + 6px) 18px calc(var(--wiki-panel-fade-height) + 8px);
   overflow: hidden;
   border-radius: 0;
-  background: color-mix(in srgb, var(--subtle-dark-background) 90%, var(--main-background));
+  background: color-mix(in srgb, var(--subtle-dark-background) 91%, var(--main-background));
+  box-shadow: 8px 0 22px -24px rgb(0 0 0 / 0.5);
   opacity: 1;
   transform: translateX(0);
-  transition: opacity 180ms ease, transform 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wiki-panel-fade-height),
+    #000 calc(100% - var(--wiki-panel-fade-height)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wiki-panel-fade-height),
+    #000 calc(100% - var(--wiki-panel-fade-height)),
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    opacity 180ms var(--motion-easing-standard, ease),
+    transform 260ms var(--motion-easing-soft, ease),
+    box-shadow 220ms var(--motion-easing-standard, ease);
+}
+
+.navPanel[aria-hidden='true'] {
+  opacity: 0;
+  transform: translateX(-12px);
+  pointer-events: none;
+  box-shadow: none;
 }
 
 .searchField {
@@ -213,7 +246,7 @@
   align-content: start;
   gap: 10px;
   overflow-y: auto;
-  padding: 2px 4px 88px 0;
+  padding: 2px 4px 18px 0;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -237,7 +270,10 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    background-color 160ms var(--motion-easing-standard, ease),
+    color 160ms var(--motion-easing-standard, ease),
+    transform 160ms var(--motion-easing-standard, ease);
 }
 
 .navButton:hover,
@@ -321,7 +357,9 @@
   text-align: left;
   padding: 7px 9px 7px 12px;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 160ms var(--motion-easing-standard, ease),
+    color 160ms var(--motion-easing-standard, ease);
 }
 
 .navArticleJump:hover,
@@ -333,25 +371,51 @@
 .documentScroller {
   position: relative;
   z-index: 4;
-  min-width: 0;
-  overflow: visible;
+  min-width: var(--wiki-content-min-width);
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--main-background);
   border-radius: 0;
-  box-shadow: -8px 0 18px -18px rgb(0 0 0 / 0.52);
-  transition: box-shadow 220ms ease, transform 220ms ease;
+  box-shadow: -6px 0 16px -18px rgb(0 0 0 / 0.5);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wiki-panel-fade-height),
+    #000 calc(100% - var(--wiki-panel-fade-height)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--wiki-panel-fade-height),
+    #000 calc(100% - var(--wiki-panel-fade-height)),
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    box-shadow 220ms var(--motion-easing-standard, ease),
+    transform 260ms var(--motion-easing-soft, ease),
+    opacity 180ms var(--motion-easing-standard, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .documentScroller {
-  box-shadow: -16px 0 30px -22px rgb(0 0 0 / 0.64);
+  box-shadow: -6px 0 18px -20px rgb(0 0 0 / 0.58);
 }
 
 .documentToggleButton {
   --scroll-down-indicator-hit-size: var(--wiki-toggle-size);
   --scroll-down-indicator-visual-size: 30px;
   --scroll-down-indicator-surface: var(--button-background);
-  --scroll-down-indicator-shadow: 0 10px 22px color-mix(in srgb, var(--shadow-color, #000) 14%, transparent);
+  --scroll-down-indicator-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color, #000) 10%, transparent);
   position: sticky;
-  top: calc(var(--wiki-sticky-top) + (var(--wiki-sticky-height) / 2) - (var(--wiki-toggle-size) / 2));
+  top: calc(50% - (var(--wiki-toggle-size) / 2));
   left: 0;
   z-index: 8;
   margin-left: calc(var(--wiki-toggle-size) / -2);
@@ -359,7 +423,9 @@
   color: var(--accent);
   opacity: 0.42;
   animation: none;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms var(--motion-easing-standard, ease),
+    transform 180ms var(--motion-easing-standard, ease);
 }
 
 .documentToggleButton[data-direction='left'],
@@ -374,17 +440,18 @@
 }
 
 .documentPane {
+  width: min(100%, 1040px);
   min-width: 0;
-  max-width: 1040px;
   display: grid;
   gap: clamp(50px, 5vw, 76px);
-  padding: clamp(38px, 3.8vw, 58px) clamp(30px, 4.6vw, 72px) clamp(60px, 6vw, 94px) clamp(34px, 4.2vw, 62px);
-  transition: padding 220ms ease;
+  padding: calc(var(--wiki-panel-fade-height) + 24px) clamp(34px, 4.2vw, 64px)
+    calc(var(--wiki-panel-fade-height) + 46px);
+  transition: padding 220ms var(--motion-easing-soft, ease);
 }
 
 .wikiSurface[data-nav-open='true'] .documentPane {
-  padding-right: clamp(52px, 5.6vw, 96px);
-  padding-left: clamp(42px, 4.8vw, 76px);
+  padding-right: clamp(34px, 4.2vw, 64px);
+  padding-left: clamp(34px, 4.2vw, 64px);
 }
 
 .article {
@@ -435,7 +502,7 @@
 }
 
 .docSection {
-  scroll-margin-top: calc(var(--wiki-sticky-top) + 28px);
+  scroll-margin-top: calc(var(--wiki-panel-fade-height) + 18px);
   display: grid;
   gap: 16px;
   max-width: 920px;
@@ -550,7 +617,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wikiSurface,
-  .navRegion,
   .navRail,
   .navPanel,
   .navButton,
@@ -565,35 +631,36 @@
 
 @media (max-width: 860px) {
   .wikiSurface {
-    --wiki-nav-panel-width: min(75vw, 348px);
-  }
-
-  .wikiSurface[data-nav-open='true'] {
-    grid-template-columns: var(--wiki-nav-panel-width) minmax(320px, 1fr);
-    column-gap: clamp(16px, 4vw, 24px);
+    --wiki-nav-panel-width: min(75vw, 340px);
+    --wiki-content-min-width: 720px;
+    --wiki-panel-gap: 14px;
   }
 
   .documentPane,
   .wikiSurface[data-nav-open='true'] .documentPane {
-    padding-right: clamp(26px, 5vw, 44px);
-    padding-left: clamp(24px, 5vw, 38px);
+    padding-right: clamp(28px, 5vw, 42px);
+    padding-left: clamp(28px, 5vw, 42px);
   }
 }
 
 @media (max-width: 560px) {
   .wikiSurface {
-    --wiki-nav-rail-width: 54px;
-    --wiki-panel-gap: 16px;
+    --wiki-nav-rail-width: 68px;
+    --wiki-nav-panel-width: min(75vw, 316px);
+    --wiki-content-min-width: 680px;
+    --wiki-panel-gap: 12px;
     --wiki-toggle-size: 36px;
+    --wiki-panel-fade-height: 32px;
   }
 
   .navPanel {
     padding-right: 12px;
+    padding-left: 14px;
   }
 
   .railBullet {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     font-size: 8px;
   }
 
