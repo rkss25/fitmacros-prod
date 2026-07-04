@@ -12,7 +12,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `docs/updates/firebase/` | Firebase setup, rules/functions/deployment notes, and Firebase operation inventory |
 | `docs/updates/mobile/` | PWA, Capacitor, native iOS/Android, auth-provider, and mobile-shell status notes |
 | `docs/updates/redesign/` | redesign status, redesign phase notes, and redesign implementation history |
-| `src/features/wiki/wikiContent/` | static admin-only wiki content rendered by the protected `/wiki` app route; includes product, CSS/UI system, calculations, engine logic, billing, Firebase data-model, and admin documentation |
+| `src/features/wiki/wikiContent/` | static admin-only wiki content rendered by the protected `/wiki` app route; includes product, CSS/UI system, calculations, engine logic, billing, Firebase data-model, shared documentation table, and admin documentation |
 
 ## Start here
 

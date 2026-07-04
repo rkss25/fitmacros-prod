@@ -74,7 +74,7 @@ describe('FitmacrosWikiScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument();
     expect(screen.getByText('Wiki is limited to admin accounts with server-issued custom claims.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Product overview' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Product Overview' })).not.toBeInTheDocument();
   });
 
   it('renders content-first documentation inside the wiki card without page intro or copy actions', () => {
@@ -82,8 +82,8 @@ describe('FitmacrosWikiScreen', () => {
 
     expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
     expect(screen.queryByRole('searchbox', { name: 'Search wiki' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Product overview', level: 2 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Wiki purpose', level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Product Overview', level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Wiki Purpose', level: 3 })).toBeInTheDocument();
     expect(screen.queryByText('Admin documentation')).not.toBeInTheDocument();
     expect(screen.queryByText('How to use this page')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /copy link/i })).not.toBeInTheDocument();
@@ -110,8 +110,8 @@ describe('FitmacrosWikiScreen', () => {
     render(<FitmacrosWikiScreen />);
 
     const rail = screen.getByLabelText('Wiki document progress');
-    expect(within(rail).getByRole('button', { name: 'Go to Product overview' })).toBeInTheDocument();
-    expect(within(rail).getByRole('button', { name: 'Go to CSS and UI system' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Go to Product Overview' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Go to CSS and UI System' })).toBeInTheDocument();
   });
 
   it('expands and collapses navigation groups inside the expanded panel', () => {
@@ -120,13 +120,13 @@ describe('FitmacrosWikiScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     const nav = screen.getByLabelText('Wiki sections');
 
-    expect(within(nav).queryByRole('button', { name: /BMR formula/i })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('button', { name: /BMR Formula/i })).not.toBeInTheDocument();
 
     fireEvent.click(within(nav).getByRole('button', { name: /Calculations/i }));
-    expect(within(nav).getByRole('button', { name: /BMR formula/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /BMR Formula/i })).toBeInTheDocument();
 
     fireEvent.click(within(nav).getByRole('button', { name: /Calculations/i }));
-    expect(within(nav).queryByRole('button', { name: /BMR formula/i })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('button', { name: /BMR Formula/i })).not.toBeInTheDocument();
   });
 
   it('searches local wiki titles, summaries, keywords, formulas, and body text from the expanded panel', async () => {
@@ -140,8 +140,8 @@ describe('FitmacrosWikiScreen', () => {
     const nav = screen.getByLabelText('Wiki sections');
 
     expect(within(nav).getByText('Billing')).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: /RevenueCat config/i })).toBeInTheDocument();
-    expect(within(nav).queryByText('Product overview')).not.toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /RevenueCat Config/i })).toBeInTheDocument();
+    expect(within(nav).queryByText('Product Overview')).not.toBeInTheDocument();
   });
 
   it('shows a no-results state for unmatched local search', () => {
@@ -164,7 +164,7 @@ describe('FitmacrosWikiScreen', () => {
     });
 
     await waitFor(() => expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: /BMR formula/i }));
+    fireEvent.click(screen.getByRole('button', { name: /BMR Formula/i }));
 
     expect(window.location.hash).toBe('#bmr-formula');
     expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();

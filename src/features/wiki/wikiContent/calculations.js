@@ -7,7 +7,7 @@ export const calculationsArticle = {
   sections: [
     {
       id: 'physiology-inputs',
-      title: 'Physiology inputs',
+      title: 'Physiology Inputs',
       body: [
         {
           type: 'paragraph',
@@ -29,7 +29,7 @@ export const calculationsArticle = {
     },
     {
       id: 'bmr-formula',
-      title: 'BMR formula',
+      title: 'BMR Formula',
       body: [
         {
           type: 'paragraph',
@@ -51,7 +51,7 @@ export const calculationsArticle = {
     },
     {
       id: 'tdee-formula',
-      title: 'TDEE formula',
+      title: 'TDEE Formula',
       body: [
         {
           type: 'paragraph',
@@ -78,7 +78,7 @@ export const calculationsArticle = {
     },
     {
       id: 'goal-adjusted-calories',
-      title: 'Goal-adjusted calories',
+      title: 'Goal-Adjusted Calories',
       body: [
         {
           type: 'paragraph',
@@ -104,14 +104,14 @@ export const calculationsArticle = {
         },
         {
           type: 'note',
-          title: 'Floor and cap rules',
+          title: 'Floor and Cap Rules',
           text: 'After goal adjustment, the current target is protected by sex-based calorie floors of 1200 kcal for female users and 1400 kcal for male users, plus an absolute hard minimum of 800 kcal. Surplus recommendations are capped at TDEE + 1000 kcal.',
         },
       ],
     },
     {
       id: 'macro-recommendation-pipeline',
-      title: 'Macro recommendation pipeline',
+      title: 'Macro Recommendation Pipeline',
       body: [
         {
           type: 'paragraph',
@@ -143,14 +143,14 @@ export const calculationsArticle = {
         },
         {
           type: 'note',
-          title: 'Final kcal comes from macros',
+          title: 'Final Kcal Comes From Macros',
           text: 'The returned recommended kcal is recalculated from protein, carbs, and fat. That means macro floors and redistribution can make the final kcal reflect the macro math rather than simply echoing the original suggested calorie number.',
         },
       ],
     },
     {
       id: 'carb-and-fat-redistribution',
-      title: 'Carb and fat redistribution',
+      title: 'Carb and Fat Redistribution',
       body: [
         {
           type: 'paragraph',
@@ -171,7 +171,7 @@ export const calculationsArticle = {
     },
     {
       id: 'target-alignment',
-      title: 'Target alignment',
+      title: 'Target Alignment',
       body: [
         {
           type: 'paragraph',

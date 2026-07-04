@@ -1,13 +1,13 @@
 export const coreConceptsArticle = {
   id: 'core-concepts',
-  title: 'Core concepts',
+  title: 'Core Concepts',
   category: 'Core Concepts',
   summary: 'The nutrition vocabulary and product concepts that appear across Today, History, Insights, onboarding, and the core engine.',
   keywords: ['calories', 'protein', 'carbs', 'fat', 'goal', 'bmr', 'tdee', 'adherence', 'consistency'],
   sections: [
     {
       id: 'nutrition-units',
-      title: 'Nutrition units',
+      title: 'Nutrition Units',
       body: [
         {
           type: 'paragraph',
@@ -27,7 +27,7 @@ export const coreConceptsArticle = {
     },
     {
       id: 'goal-model',
-      title: 'Goal model',
+      title: 'Goal Model',
       body: [
         {
           type: 'paragraph',
@@ -43,7 +43,7 @@ export const coreConceptsArticle = {
     },
     {
       id: 'target-sources',
-      title: 'Target sources',
+      title: 'Target Sources',
       body: [
         {
           type: 'paragraph',
@@ -61,7 +61,7 @@ export const coreConceptsArticle = {
     },
     {
       id: 'behavior-language',
-      title: 'Behavior language',
+      title: 'Behavior Language',
       body: [
         {
           type: 'paragraph',

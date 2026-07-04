@@ -1,13 +1,13 @@
 export const enginesAndLogicArticle = {
   id: 'engines-and-logic',
-  title: 'Engines and logic',
+  title: 'Engines and Logic',
   category: 'Engines and Logic',
   summary: 'How the core engine is composed, why logic must stay out of screens, and how behavior/recommendation outputs flow through the app.',
   keywords: ['core engine', 'behavior', 'adaptive', 'recommendations', 'projection', 'auto-log', 'guidance'],
   sections: [
     {
       id: 'core-engine-orchestration',
-      title: 'Core engine orchestration',
+      title: 'Core Engine Orchestration',
       body: [
         {
           type: 'paragraph',
@@ -35,7 +35,7 @@ export const enginesAndLogicArticle = {
     },
     {
       id: 'why-screens-should-not-own-logic',
-      title: 'Why screens should not own logic',
+      title: 'Why Screens Should Not Own Logic',
       body: [
         {
           type: 'paragraph',
@@ -55,7 +55,7 @@ export const enginesAndLogicArticle = {
     },
     {
       id: 'behavior-engine',
-      title: 'Behavior engine',
+      title: 'Behavior Engine',
       body: [
         {
           type: 'paragraph',
@@ -67,14 +67,14 @@ export const enginesAndLogicArticle = {
         },
         {
           type: 'note',
-          title: 'Practical interpretation',
+          title: 'Practical Interpretation',
           text: 'When a screen says the pattern is readable, drifting, strong, or not ready, that language should be backed by engine outputs. Future copy changes should not bypass those data-quality checks.',
         },
       ],
     },
     {
       id: 'adaptive-and-recommendations',
-      title: 'Adaptive and recommendations',
+      title: 'Adaptive and Recommendations',
       body: [
         {
           type: 'paragraph',
@@ -92,7 +92,7 @@ export const enginesAndLogicArticle = {
     },
     {
       id: 'auto-log-boundary',
-      title: 'Auto-log boundary',
+      title: 'Auto-Log Boundary',
       body: [
         {
           type: 'paragraph',
@@ -100,7 +100,7 @@ export const enginesAndLogicArticle = {
         },
         {
           type: 'note',
-          title: 'Future documentation gap',
+          title: 'Future Documentation Gap',
           text: 'A deeper auto-log article should document template slots, day-key handling, reconciliation/backfill behavior, pending/unresolved day keys, and Firestore write cost assumptions from the exact domain/store/repo implementation.',
         },
       ],

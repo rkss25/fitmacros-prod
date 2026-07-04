@@ -7,7 +7,7 @@ export const screensArticle = {
   sections: [
     {
       id: 'route-ownership',
-      title: 'Route ownership',
+      title: 'Route Ownership',
       body: [
         {
           type: 'paragraph',
@@ -27,7 +27,7 @@ export const screensArticle = {
     },
     {
       id: 'authenticated-route-inventory',
-      title: 'Authenticated route inventory',
+      title: 'Authenticated Route Inventory',
       body: [
         {
           type: 'table',
@@ -50,7 +50,7 @@ export const screensArticle = {
     },
     {
       id: 'navigation-boundaries',
-      title: 'Navigation boundaries',
+      title: 'Navigation Boundaries',
       body: [
         {
           type: 'paragraph',
@@ -69,7 +69,7 @@ export const screensArticle = {
     },
     {
       id: 'public-route-model',
-      title: 'Public route model',
+      title: 'Public Route Model',
       body: [
         {
           type: 'paragraph',

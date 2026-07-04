@@ -1,5 +1,14 @@
 # fitmacros changelog
 
+## 2026-07-04 — Wiki card rail and documentation table correction
+
+- corrected the admin Wiki surface so the main card grows with the document instead of behaving like a short internal scroll window; the bottom rounded edge now belongs to the real end of the content
+- refined the collapsed rail into a full-height fading document line with an embedded shared `IconButton` control rather than a floating-looking toggle
+- toned the expanded navigation panel with `--subtle-dark-background`, kept it inside the wiki card, and added a minimal right-edge shadow so the content area reads as compressed by an internal side panel
+- added a shared wiki `DocumentationTable` component with banded rows, subtle-dark header background, and accent-colored header labels for all documentation tables
+- adjusted typography and title casing across wiki articles, softened formula styling, used accent only for approved structural cues, and changed note/boundary left lines to accent
+- updated README/docs and focused wiki tests; no Firebase Functions, Firestore rules, Storage rules, indexes, billing behavior, onboarding, simulator math, food logging, top-nav peek, or bottom-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki card, rail navigation, and documentation rule correction
 
 - replaced the sticky wiki toolbar with a single borderless main-background wiki card containing a persistent left progress rail and right-side content scroller

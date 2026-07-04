@@ -1,13 +1,13 @@
 export const cssAndUiSystemArticle = {
   id: 'css-and-ui-system',
-  title: 'CSS and UI system',
+  title: 'CSS and UI System',
   category: 'CSS and UI System',
   summary: 'How fitmacros styling is supposed to be owned: tokens first, shared primitives second, feature CSS only for feature-specific layout.',
   keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'screen scaffold', 'button', 'icon button'],
   sections: [
     {
       id: 'css-ownership-model',
-      title: 'CSS ownership model',
+      title: 'CSS Ownership Model',
       body: [
         {
           type: 'paragraph',
@@ -28,7 +28,7 @@ export const cssAndUiSystemArticle = {
     },
     {
       id: 'theme-background-roles',
-      title: 'Theme background roles',
+      title: 'Theme Background Roles',
       body: [
         {
           type: 'paragraph',
@@ -40,25 +40,25 @@ export const cssAndUiSystemArticle = {
           rows: [
             ['--system-background', 'The broader app/shell background.', 'Used outside the wiki card by the shared app shell.'],
             ['--main-background', 'Primary app surface/card background.', 'Used for the large continuous wiki document card.'],
-            ['--subtle-dark-background', 'Low-emphasis nested surface/supporting shade.', 'Used sparingly for tables/code, not as a decorative highlight.'],
-            ['--accent', 'Selected theme accent.', 'Used only for numbering/progress cues and restrained active states.'],
+            ['--subtle-dark-background', 'Low-emphasis nested surface/supporting shade.', 'Used for the expanded wiki navigation panel, documentation table header background, and light row banding where separation is needed.'],
+            ['--accent', 'Selected theme accent.', 'Used for article index/category labels, table header labels, active navigation state, current rail bullet, and the left line on note/boundary blocks.'],
           ],
         },
       ],
     },
     {
       id: 'accent-use-policy',
-      title: 'Accent use policy',
+      title: 'Accent Use Policy',
       body: [
         {
           type: 'paragraph',
-          text: 'Accent should guide orientation, not decorate everything. In this wiki, accent is appropriate for section numbering, the active rail bullet, and small progress indicators. It should not wash formulas, headings, tables, or large blocks unless there is a product-level reason approved for that surface.',
+          text: 'Accent should guide orientation, not decorate everything. In this wiki, accent is appropriate for article number/category labels, table header labels, the active navigation section, the active rail bullet, and the left line on note/boundary blocks. It should not wash formulas, headings, large panels, or large blocks unless there is a product-level reason approved for that surface.',
         },
         {
           type: 'list',
           items: [
-            'Allowed: article numbers such as 01, active rail bullet, small active section cue.',
-            'Avoid: colored formula boxes, glowing selected cards, aggressive borders around the current content area.',
+            'Allowed: article labels such as 03 SCREENS, table header labels, active navigation item, active rail bullet, and note/boundary left line.',
+            'Avoid: colored formula boxes, glowing selected cards, aggressive borders around the current content area, and accent-filled block backgrounds.',
             'Default: use spacing, hierarchy, and typography before adding color.',
           ],
         },
@@ -66,7 +66,7 @@ export const cssAndUiSystemArticle = {
     },
     {
       id: 'shared-component-reuse-rule',
-      title: 'Shared component reuse rule',
+      title: 'Shared Component Reuse Rule',
       body: [
         {
           type: 'paragraph',
@@ -80,13 +80,14 @@ export const cssAndUiSystemArticle = {
             ['Icon-only control', 'IconButton', 'Preserves shared icon sizing, accessibility labels, and interaction surface rules.'],
             ['Search input', 'SearchField', 'Preserves shared search icon, clear button, input sizing, and mobile zoom protection.'],
             ['Plain nav row interaction', 'TapFeedbackButton', 'Allows row-like button behavior while keeping tap feedback centralized.'],
+            ['Documentation tables', 'src/features/wiki/components/DocumentationTable.jsx', 'Keeps all wiki tables banded, readable, and consistent without repeating table markup or styles.'],
           ],
         },
       ],
     },
     {
       id: 'typography-and-spacing-rule',
-      title: 'Typography and spacing rule',
+      title: 'Typography and Spacing Rule',
       body: [
         {
           type: 'paragraph',
@@ -98,7 +99,7 @@ export const cssAndUiSystemArticle = {
             'Article title: large enough to anchor a documentation chapter, not repeated in every section.',
             'Section title: clear but not over-styled, because the content itself is the focus.',
             'Formula: separated from prose with monospace and spacing, not a highlighted callout.',
-            'Tables: compact reference material, not decorative cards.',
+            'Tables: shared documentation tables with subtle-dark headers, accent header labels, and banded rows for clearer scanning.',
             'Navigation: active section only receives a subtle cue; article and section should not both be heavily highlighted.',
           ],
         },
@@ -106,15 +107,15 @@ export const cssAndUiSystemArticle = {
     },
     {
       id: 'wiki-css-file-boundary',
-      title: 'Wiki CSS file boundary',
+      title: 'Wiki CSS File Boundary',
       body: [
         {
           type: 'paragraph',
-          text: 'FitmacrosWikiScreen.module.css owns the wiki-specific document layout: the large card, navigation rail, expanded navigation panel, document scroller, bottom fade, table rhythm, formula rhythm, and long-form content spacing. It should not redefine app-wide button behavior, top/bottom nav behavior, theme token values, or global typography roles.',
+          text: 'FitmacrosWikiScreen.module.css owns the wiki-specific document layout: the large card, navigation rail, expanded navigation panel, content panel edge behavior, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for wiki tables. The wiki should not redefine app-wide button behavior, top/bottom nav behavior, theme token values, or global typography roles.',
         },
         {
           type: 'note',
-          title: 'Future extraction rule',
+          title: 'Future Extraction Rule',
           text: 'If another screen later needs the same rail/panel/document-shell pattern, extract the layout into a shared component instead of copy-pasting the wiki CSS into another feature.',
         },
       ],

@@ -1,13 +1,13 @@
 export const productOverviewArticle = {
   id: 'product-overview',
-  title: 'Product overview',
+  title: 'Product Overview',
   category: 'Product Overview',
   summary: 'The internal purpose of fitmacros, what the Wiki owns, and how the product is split across public, authenticated, premium, and admin surfaces.',
   keywords: ['fitmacros', 'wiki', 'overview', 'product', 'public', 'authenticated', 'admin'],
   sections: [
     {
       id: 'wiki-purpose',
-      title: 'Wiki purpose',
+      title: 'Wiki Purpose',
       body: [
         {
           type: 'paragraph',
@@ -19,14 +19,14 @@ export const productOverviewArticle = {
         },
         {
           type: 'note',
-          title: 'Admin documentation boundary',
+          title: 'Admin Documentation Boundary',
           text: 'This content should explain implementation truth, not guesses. If a future note cannot be verified in source code, tests, or approved docs, it should be marked as pending rather than written as fact.',
         },
       ],
     },
     {
       id: 'product-surface-model',
-      title: 'Product surface model',
+      title: 'Product Surface Model',
       body: [
         {
           type: 'paragraph',
@@ -46,7 +46,7 @@ export const productOverviewArticle = {
     },
     {
       id: 'documentation-quality-rule',
-      title: 'Documentation quality rule',
+      title: 'Documentation Quality Rule',
       body: [
         {
           type: 'paragraph',

@@ -83,7 +83,7 @@ npm run baseline:validate
 
 The authenticated app includes an internal `Wiki` route at `/wiki`. It is a protected, hidden app destination for admin accounts only, is reachable from the More overlay only when the current user has the server-issued admin claim, and is intentionally excluded from public SEO and sitemap surfaces.
 
-The current implementation is static and local to the frontend: content lives under `src/features/wiki/wikiContent/`, renders through `src/features/wiki/FitmacrosWikiScreen.jsx`, and uses a sticky wiki control bar, a hideable push-style contents pane, expandable/collapsible navigation groups, continuous long-form document layout, local search, and hash deep links. It does not add Firebase Functions, Firestore writes, backend storage, markdown dependencies, Paddle, RevenueCat, ads, onboarding, simulator, or food-logging changes.
+The current implementation is static and local to the frontend: content lives under `src/features/wiki/wikiContent/`, renders through `src/features/wiki/FitmacrosWikiScreen.jsx`, and uses one continuous app-card surface with a full-height fading rail, a subtle-dark push navigation panel, expandable/collapsible navigation groups, documentation-table banding, restrained accent cues, local search, and hash deep links. It does not add Firebase Functions, Firestore writes, backend storage, markdown dependencies, Paddle, RevenueCat, ads, onboarding, simulator, or food-logging changes.
 
 Future implementation work that changes product behavior, calculation logic, shared UI/CSS architecture, Firebase data paths, billing/runtime policy, routing, deployment rules, or admin operations should update the matching wiki content module in the same delivery once this wiki structure is accepted.
 

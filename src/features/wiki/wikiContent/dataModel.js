@@ -1,13 +1,13 @@
 export const dataModelArticle = {
   id: 'data-model',
-  title: 'Data model',
+  title: 'Data Model',
   category: 'Data Model',
   summary: 'The Firebase document paths and repository ownership currently visible in the repo.',
   keywords: ['firestore', 'profile', 'daily logs', 'templates', 'program phases', 'entitlements', 'weight logs'],
   sections: [
     {
       id: 'repository-rule',
-      title: 'Repository rule',
+      title: 'Repository Rule',
       body: [
         {
           type: 'paragraph',
@@ -17,7 +17,7 @@ export const dataModelArticle = {
     },
     {
       id: 'known-user-paths',
-      title: 'Known user paths',
+      title: 'Known User Paths',
       body: [
         {
           type: 'table',
@@ -37,7 +37,7 @@ export const dataModelArticle = {
     },
     {
       id: 'daily-log-shape',
-      title: 'Daily log shape',
+      title: 'Daily Log Shape',
       body: [
         {
           type: 'paragraph',
@@ -51,11 +51,11 @@ export const dataModelArticle = {
     },
     {
       id: 'data-safety',
-      title: 'Data safety',
+      title: 'Data Safety',
       body: [
         {
           type: 'note',
-          title: 'Wiki data rule',
+          title: 'Wiki Data Rule',
           text: 'This wiki should never include real user data, production secrets, private keys, raw environment values, or screenshots that expose private account details. Document shapes, ownership, and safe examples only.',
         },
       ],

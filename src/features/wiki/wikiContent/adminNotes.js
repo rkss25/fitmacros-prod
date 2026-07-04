@@ -1,13 +1,13 @@
 export const adminNotesArticle = {
   id: 'admin-notes',
-  title: 'Admin notes',
+  title: 'Admin Notes',
   category: 'Admin Notes',
   summary: 'Operational notes for admin-only access, validation, deployment boundaries, and future Wiki expansion.',
   keywords: ['admin', 'operations', 'validation', 'documentation', 'claims', 'deploy'],
   sections: [
     {
       id: 'admin-access-model',
-      title: 'Admin access model',
+      title: 'Admin Access Model',
       body: [
         {
           type: 'paragraph',
@@ -21,7 +21,7 @@ export const adminNotesArticle = {
     },
     {
       id: 'deployment-boundary',
-      title: 'Deployment boundary',
+      title: 'Deployment Boundary',
       body: [
         {
           type: 'table',
@@ -37,7 +37,7 @@ export const adminNotesArticle = {
     },
     {
       id: 'future-screenshot-policy',
-      title: 'Future screenshot policy',
+      title: 'Future Screenshot Policy',
       body: [
         {
           type: 'paragraph',

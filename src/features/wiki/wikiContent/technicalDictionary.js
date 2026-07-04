@@ -1,13 +1,13 @@
 export const technicalDictionaryArticle = {
   id: 'technical-dictionary',
-  title: 'Technical dictionary',
+  title: 'Technical Dictionary',
   category: 'Technical Dictionary',
   summary: 'Shared implementation vocabulary for routes, stores, selectors, and hidden app concepts.',
   keywords: ['dictionary', 'routes', 'stores', 'selectors', 'hidden destinations', 'claims'],
   sections: [
     {
       id: 'routing-vocabulary',
-      title: 'Routing vocabulary',
+      title: 'Routing Vocabulary',
       body: [
         {
           type: 'table',
@@ -23,7 +23,7 @@ export const technicalDictionaryArticle = {
     },
     {
       id: 'state-and-selector-vocabulary',
-      title: 'State and selector vocabulary',
+      title: 'State and Selector Vocabulary',
       body: [
         {
           type: 'list',
@@ -37,7 +37,7 @@ export const technicalDictionaryArticle = {
     },
     {
       id: 'repository-and-runner-vocabulary',
-      title: 'Repository and runner vocabulary',
+      title: 'Repository and Runner Vocabulary',
       body: [
         {
           type: 'paragraph',

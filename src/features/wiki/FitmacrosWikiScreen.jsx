@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import SearchField from '../../components/ui/SearchField';
+import DocumentationTable from './components/DocumentationTable';
 import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
 import { appIcons } from '../../components/ui/appIcons';
 import {
@@ -16,7 +17,6 @@ import { wikiArticles } from './wikiContent';
 import styles from './FitmacrosWikiScreen.module.css';
 
 const WIKI_LABEL = 'Wiki';
-const DOCUMENT_END_THRESHOLD_PX = 28;
 
 function normalizeSearchText(value) {
   return String(value || '').trim().toLowerCase();
@@ -157,28 +157,7 @@ function ArticleBodyItem({ item }) {
   }
 
   if (item.type === 'table') {
-    return (
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              {(item.columns || []).map((column, index) => (
-                <th key={`${column}-${index}`}>{column}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(item.rows || []).map((row, rowIndex) => (
-              <tr key={`${rowIndex}-${row.join('-')}`}>
-                {row.map((cell, cellIndex) => (
-                  <td key={`${cell}-${cellIndex}`}>{cell}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <DocumentationTable columns={item.columns || []} rows={item.rows || []} />;
   }
 
   if (item.type === 'note') {
@@ -307,10 +286,8 @@ export default function FitmacrosWikiScreen() {
   const [query, setQuery] = useState('');
   const [activeSectionId, setActiveSectionId] = useState(getFirstSectionId(wikiArticles[0] || {}));
   const [expandedArticleIds, setExpandedArticleIds] = useState(() => new Set([wikiArticles[0]?.id].filter(Boolean)));
-  const [documentAtEnd, setDocumentAtEnd] = useState(false);
   const articleRefs = useRef({});
   const sectionRefs = useRef({});
-  const documentScrollerRef = useRef(null);
 
   const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
   const visibleSectionIds = useMemo(
@@ -330,16 +307,6 @@ export default function FitmacrosWikiScreen() {
     window.history.replaceState({}, '', nextUrl);
   }, []);
 
-  const updateDocumentEndState = useCallback(() => {
-    const scroller = documentScrollerRef.current;
-
-    if (!scroller) {
-      return;
-    }
-
-    const remainingScroll = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    setDocumentAtEnd(remainingScroll <= DOCUMENT_END_THRESHOLD_PX);
-  }, []);
 
   const registerArticleRef = useCallback((articleId) => (node) => {
     if (node) {
@@ -387,8 +354,7 @@ export default function FitmacrosWikiScreen() {
     }
 
     targetNode.scrollIntoView?.({ block: 'start', behavior });
-    window.requestAnimationFrame?.(updateDocumentEndState);
-  }, [replaceHash, updateDocumentEndState]);
+  }, [replaceHash]);
 
   useEffect(() => {
     if (!visibleSectionIds.length) {
@@ -455,9 +421,7 @@ export default function FitmacrosWikiScreen() {
   }, [scrollToTarget]);
 
   useEffect(() => {
-    const scroller = documentScrollerRef.current;
-
-    if (!scroller || typeof window === 'undefined' || typeof window.IntersectionObserver !== 'function') {
+    if (typeof window === 'undefined' || typeof window.IntersectionObserver !== 'function') {
       return undefined;
     }
 
@@ -466,7 +430,6 @@ export default function FitmacrosWikiScreen() {
       .filter(Boolean);
 
     if (!nodes.length) {
-      updateDocumentEndState();
       return undefined;
     }
 
@@ -481,19 +444,18 @@ export default function FitmacrosWikiScreen() {
         }
       },
       {
-        root: scroller,
-        rootMargin: '-12% 0px -68% 0px',
+        root: null,
+        rootMargin: '-14% 0px -68% 0px',
         threshold: [0.2, 0.4, 0.65],
       }
     );
 
     nodes.forEach((node) => observer.observe(node));
-    updateDocumentEndState();
 
     return () => {
       observer.disconnect();
     };
-  }, [updateDocumentEndState, visibleSectionIds]);
+  }, [visibleSectionIds]);
 
   function handleToggleArticle(articleId) {
     setExpandedArticleIds((current) => {
@@ -552,7 +514,6 @@ export default function FitmacrosWikiScreen() {
       <section
         className={styles.wikiSurface}
         data-nav-open={navOpen ? 'true' : 'false'}
-        data-at-end={documentAtEnd ? 'true' : 'false'}
       >
         <aside className={styles.navRegion} aria-label="Wiki navigation region">
           <div className={styles.navRail}>
@@ -568,7 +529,7 @@ export default function FitmacrosWikiScreen() {
               aria-expanded={navOpen}
               onClick={() => setNavOpen((current) => !current)}
               variant="plain"
-              surface="hover"
+              surface="none"
               className={styles.railToggleButton}
             />
           </div>
@@ -646,11 +607,7 @@ export default function FitmacrosWikiScreen() {
           ) : null}
         </aside>
 
-        <div
-          ref={documentScrollerRef}
-          className={styles.documentScroller}
-          onScroll={updateDocumentEndState}
-        >
+        <div className={styles.documentScroller}>
           <section className={styles.documentPane} aria-live="polite">
             {visibleArticles.length ? (
               visibleArticles.map(({ article, sections }, articleIndex) => (

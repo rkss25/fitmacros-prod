@@ -7,7 +7,7 @@ export const billingArticle = {
   sections: [
     {
       id: 'provider-split',
-      title: 'Provider split',
+      title: 'Provider Split',
       body: [
         {
           type: 'paragraph',
@@ -25,7 +25,7 @@ export const billingArticle = {
     },
     {
       id: 'runtime-policy',
-      title: 'Runtime policy',
+      title: 'Runtime Policy',
       body: [
         {
           type: 'paragraph',
@@ -39,7 +39,7 @@ export const billingArticle = {
     },
     {
       id: 'revenuecat-config',
-      title: 'RevenueCat config',
+      title: 'RevenueCat Config',
       body: [
         {
           type: 'paragraph',
@@ -61,7 +61,7 @@ export const billingArticle = {
     },
     {
       id: 'entitlement-read-path',
-      title: 'Entitlement read path',
+      title: 'Entitlement Read Path',
       body: [
         {
           type: 'paragraph',
@@ -69,7 +69,7 @@ export const billingArticle = {
         },
         {
           type: 'note',
-          title: 'Do not bypass this',
+          title: 'Do Not Bypass This',
           text: 'A successful native purchase button result should not permanently unlock the app by itself. Durable access must flow through the entitlement source so web, PWA, iOS, and Android stay consistent for the same account.',
         },
       ],
