@@ -1,6 +1,6 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 const mockOpenPremiumPrompt = vi.fn();
 const mockSetActiveTab = vi.fn();
@@ -64,7 +64,12 @@ vi.mock('./components/ProjectionDetailedReportOverlay', () => ({
 import ProjectionSimulatorScreen from './ProjectionSimulatorScreen';
 
 describe('ProjectionSimulatorScreen', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
     mockPremiumGateState = {
       allowed: true,

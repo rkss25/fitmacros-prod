@@ -378,15 +378,15 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should use the same rounded app-card language as the rest of fitmacros: the collapsed rail or expanded navigation is one card, and the documentation content is a separate main-background card. Content wraps normally inside its own card, tables own their horizontal overflow inside the shared DocumentationTable wrapper, and the route keeps the existing bottom-nav content fade instead of inventing a second page-level fade system.',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It uses two stable rounded app-card shells: the navigation card on the left and the documentation content card on the right. The card shells stay visually fixed while their inner content areas scroll. This keeps each panel’s top rounded edge visible and prevents the card itself from appearing to move while reading.',
         },
         {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation panel', 'subtle-dark background', 'Uses shared rounded app-card edges, starts at the top of the Wiki frame, contains expanded search and expandable/collapsible contents list, and hides the collapsed rail when the panel is expanded.'],
-            ['Main content panel', 'main background', 'Owns the documentation content, uses shared rounded app-card edges, keeps equal left/right breathing room, wraps text normally, and contains wide tables inside their own table scroll area.'],
-            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the readable viewport, low-opacity when idle, and more visible during interaction.'],
+            ['Navigation panel', 'subtle-dark background', 'Uses shared rounded app-card edges. Collapsed state shows the numbered rail; expanded state shows search and the expandable contents list inside a scrollable panel body.'],
+            ['Main content panel', 'main background', 'Owns the documentation content inside a scrollable body while the outer rounded card remains stable. Text wraps normally and wide tables scroll inside DocumentationTable.'],
+            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the right edge of the navigation card, centered vertically, above both panels, low-opacity when idle, and blurred after interaction so touch/focus feedback does not linger.'],
             ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail; the rail is hidden while the full navigation panel is expanded.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
           ],
@@ -420,7 +420,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'FitmacrosWikiScreen.module.css owns the Wiki-specific document layout: the two-panel navigation/content composition, full-height fading collapsed rail, expanded subtle-dark navigation panel, main content panel edge behavior, ScrollDownIndicator placement, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for Wiki tables. The Wiki should not redefine app-wide button behavior, bottom nav behavior, theme token values, or global typography roles.',
+          text: 'FitmacrosWikiScreen.module.css owns the Wiki-specific document layout: the two rounded panel shells, the collapsed rail, the expanded subtle-dark navigation panel, inner panel scrolling, ScrollDownIndicator placement on the navigation edge, formula rhythm, flow-chart rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for Wiki tables. The Wiki should not redefine app-wide button behavior, bottom nav behavior, theme token values, or global typography roles.',
         },
         {
           type: 'note',

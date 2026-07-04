@@ -86,6 +86,7 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.queryByRole('searchbox', { name: 'Search wiki' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Product Overview', level: 2 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Wiki Purpose', level: 3 })).toBeInTheDocument();
+    expect(screen.getByText('fitmacros core flow chart')).toBeInTheDocument();
     expect(screen.queryByText('Admin documentation')).not.toBeInTheDocument();
     expect(screen.queryByText('How to use this page')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /copy link/i })).not.toBeInTheDocument();
@@ -174,25 +175,34 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
   });
 
-  it('collapses expanded navigation on vertical frame scroll only', async () => {
-    render(
-      <div id="main-content">
-        <FitmacrosWikiScreen />
-      </div>
-    );
+  it('collapses expanded navigation on vertical wiki content scroll only', async () => {
+    render(<FitmacrosWikiScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
 
-    const frame = document.getElementById('main-content');
-    frame.scrollLeft = 120;
-    fireEvent.scroll(frame);
+    const contentPanel = screen.getByLabelText('Wiki content');
+    contentPanel.scrollLeft = 120;
+    fireEvent.scroll(contentPanel);
 
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
 
-    frame.scrollTop = 24;
-    fireEvent.scroll(frame);
+    contentPanel.scrollTop = 24;
+    fireEvent.scroll(contentPanel);
 
     await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
+  });
+
+  it('keeps the navigation toggle available after wiki content has been scrolled', () => {
+    render(<FitmacrosWikiScreen />);
+
+    const contentPanel = screen.getByLabelText('Wiki content');
+    contentPanel.scrollTop = 180;
+    fireEvent.scroll(contentPanel);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
+
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide wiki navigation' })).toBeInTheDocument();
   });
 });

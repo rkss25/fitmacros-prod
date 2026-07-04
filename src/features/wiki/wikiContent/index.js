@@ -12,12 +12,12 @@ import { technicalDictionaryArticle } from './technicalDictionary';
 export const wikiArticles = Object.freeze([
   productOverviewArticle,
   coreConceptsArticle,
-  screensArticle,
-  cssAndUiSystemArticle,
   calculationsArticle,
   enginesAndLogicArticle,
-  billingArticle,
+  screensArticle,
   dataModelArticle,
+  billingArticle,
+  cssAndUiSystemArticle,
   technicalDictionaryArticle,
   adminNotesArticle,
 ]);

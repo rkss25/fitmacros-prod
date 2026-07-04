@@ -91,6 +91,27 @@ export const enginesAndLogicArticle = {
       ],
     },
     {
+      id: 'brain-scenario-map',
+      title: 'Brain Scenario Map',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The “brain” should be understood as deterministic interpretation layered on top of engine outputs. It should not invent facts that are not present in profile, targets, logs, weight history, program phase, or computed behavior. When inputs are weak, the statement should become cautious instead of confident.',
+        },
+        {
+          type: 'table',
+          columns: ['Verified condition', 'Brain should say', 'Brain should avoid'],
+          rows: [
+            ['Logging coverage is low', '“There is not enough consistent data yet to make a strong pattern claim.”', 'Do not recommend aggressive target changes from sparse logs.'],
+            ['Calories are consistently over target and weight trend is rising during a cut', '“The current intake pattern is likely not aligned with the cut target.”', 'Do not blame one isolated day if the range pattern is the evidence.'],
+            ['Calories are near target but protein is repeatedly low', '“Calories are controlled, but protein execution is the main macro gap.”', 'Do not mark the day/range as complete simply because calories are close.'],
+            ['Manual target materially differs from recommended target', '“You are following an active target that differs from the engine recommendation.”', 'Do not silently compare behavior against the recommended target if active target is different.'],
+            ['Weight trend is unavailable', '“Progress confidence is limited until weight history exists.”', 'Do not infer fat loss or gain from food logs alone.'],
+          ],
+        },
+      ],
+    },
+    {
       id: 'auto-log-boundary',
       title: 'Auto-Log Boundary',
       body: [

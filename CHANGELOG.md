@@ -1,3 +1,17 @@
+## 2026-07-04 — Wiki verification and test isolation cleanup
+
+- audited the latest admin Wiki implementation after the stable-panel recovery and kept the production Wiki layout unchanged because the reviewed source now preserves admin-only access, stable rounded panel shells, contained documentation tables, and shared ScrollDownIndicator navigation behavior
+- cleaned test isolation in AdSlot, Projection Simulator, and Meal Scanner tests by adding Testing Library cleanup before/after renders and scoping AdSlot DOM queries to the render container, preventing stale DOM from previous tests from affecting verification runs
+- confirmed no duplicate Wiki table implementation, stale broken fixed-workspace files, or duplicate shared UI variant was present; no Firebase, billing runtime, onboarding, simulator production logic, food logging, ads runtime, analytics, bottom-nav, or global top-nav behavior was intentionally changed
+
+## 2026-07-04 — Wiki stable rounded panel shells and science-first content order
+
+- corrected the admin Wiki body so the navigation and reading panels are stable shared rounded app-card shells; only each panel's inner content scrolls, so the top rounded edges remain visible while reading
+- moved the shared ScrollDownIndicator expand/collapse control onto the navigation card's right edge, kept it above both panels, and blurred controls after interaction so touch/focus feedback does not linger
+- preserved navigation auto-collapse when a nav target is selected or when the reading panel scrolls vertically, while keeping the toggle usable after the content has already been scrolled
+- reordered Wiki content toward product purpose, science, calculations, and engine/brain behavior before route/CSS/billing/admin technical details
+- expanded Core Concepts with a product/science explanation, a flow-chart block, and deterministic scenario statements; added calculation and brain scenario tables without changing Firebase, billing, onboarding, simulator, food logging, ads, analytics, bottom-nav, or global top-nav behavior
+
 ## 2026-07-04 — Wiki rounded-card containment recovery
 
 - recovered the Wiki body away from the broken route-overflow model and back to shared rounded app-card surfaces for navigation and content

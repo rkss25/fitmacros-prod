@@ -170,6 +170,27 @@ export const calculationsArticle = {
       ],
     },
     {
+      id: 'deterministic-calculation-scenarios',
+      title: 'Deterministic Calculation Scenarios',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The calculation layer should be explainable with concrete scenarios. The numbers below are not a replacement for tests, but they document how the current rules are expected to behave when the same inputs are supplied.',
+        },
+        {
+          type: 'table',
+          columns: ['Input scenario', 'Expected calculation behavior', 'Product statement'],
+          rows: [
+            ['Male user, 80 kg, 180 cm, age 30, moderate activity, cut', 'BMR uses the male Mifflin-St Jeor offset, TDEE uses the 1.55 multiplier, then cut calories subtract a clamped 12% deficit.', 'The recommendation should start from a controlled deficit, not an arbitrary low-calorie target.'],
+            ['Female user, low TDEE, cut', 'After the deficit is applied, sex-based floor and absolute minimum rules protect the calorie target.', 'The app should not recommend a dangerously low target just because the formula output is low.'],
+            ['Gain goal with high TDEE', 'The gain surplus uses an 8% adjustment clamped between 150 and 300 kcal, then the surplus cap still applies.', 'The app should guide toward a moderate surplus rather than an uncontrolled bulk.'],
+            ['Protein and fat reserve too many calories', 'Carbs are calculated from the remaining calories after protein and fat, then floor/redistribution rules resolve unrealistic outputs.', 'Macro totals are not a naive percentage split; they follow priority and safety rules.'],
+            ['Manual targets differ from recommended targets', 'Target alignment calculates component deltas and severity bands.', 'The app can explain the difference without treating the user override as invalid.'],
+          ],
+        },
+      ],
+    },
+    {
       id: 'target-alignment',
       title: 'Target Alignment',
       body: [

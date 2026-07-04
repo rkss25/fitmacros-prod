@@ -1,8 +1,8 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, within } from '@testing-library/react';
 
 const mockUsePremiumGateState = vi.fn(() => ({
   allowed: false,
@@ -64,6 +64,9 @@ const adSlotCss = readFileSync(resolve(process.cwd(), 'src/components/ads/AdSlot
 const { default: AdSlot } = await import('./AdSlot');
 
 describe('AdSlot', () => {
+  afterEach(() => {
+    cleanup();
+  });
 
   it('uses the shared main card background for the ad surface', () => {
     expect(adSlotCss).toContain('background: var(--ad-slot-background, var(--main-background));');
@@ -72,6 +75,7 @@ describe('AdSlot', () => {
   });
 
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
     mockUsePremiumGateState.mockReturnValue({
       allowed: false,
@@ -152,11 +156,12 @@ describe('AdSlot', () => {
   it('shows a layout-safe QA placeholder when default QA preview is enabled', () => {
     mockShouldUseDefaultAdsPlaceholderPreview.mockReturnValue(true);
 
-    render(<AdSlot placementKey="dashboard-inline" />);
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    const adSlotView = within(container);
 
-    const adSlot = screen.getByLabelText('Sponsored for Today');
+    const adSlot = adSlotView.getByLabelText('Sponsored for Today');
     expect(adSlot).toHaveAttribute('data-ad-qa-preview', 'true');
-    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
+    expect(adSlotView.getByText('Sponsored space')).toBeInTheDocument();
   });
 
   it('can preview a layout-contained placeholder through QA controls without consent', () => {
@@ -166,11 +171,12 @@ describe('AdSlot', () => {
       bypassPremiumGate: true,
     });
 
-    render(<AdSlot placementKey="dashboard-inline" />);
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    const adSlotView = within(container);
 
-    const adSlot = screen.getByLabelText('Sponsored for Today');
+    const adSlot = adSlotView.getByLabelText('Sponsored for Today');
     expect(adSlot).toHaveAttribute('data-ad-qa-preview', 'true');
-    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
+    expect(adSlotView.getByText('Sponsored space')).toBeInTheDocument();
   });
 
   it('can bypass a Premium ad-free state only in QA preview mode', () => {
@@ -191,9 +197,10 @@ describe('AdSlot', () => {
       bypassPremiumGate: true,
     });
 
-    render(<AdSlot placementKey="dashboard-inline" />);
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    const adSlotView = within(container);
 
-    expect(screen.getByLabelText('Sponsored for Today')).toBeInTheDocument();
+    expect(adSlotView.getByLabelText('Sponsored for Today')).toBeInTheDocument();
     expect(mockShouldRenderAdPlacementForViewer).not.toHaveBeenCalled();
   });
 
@@ -203,15 +210,16 @@ describe('AdSlot', () => {
       consent: { marketing: true },
     });
 
-    render(<AdSlot placementKey="dashboard-inline" />);
-    const adSlot = screen.getByLabelText('Sponsored for Today');
+    const { container } = render(<AdSlot placementKey="dashboard-inline" />);
+    const adSlotView = within(container);
+    const adSlot = adSlotView.getByLabelText('Sponsored for Today');
     expect(adSlot).toHaveStyle({
       '--ad-slot-min-height': '84px',
       '--ad-slot-reserved-height': '84px',
       '--ad-slot-max-height': '84px',
     });
     expect(adSlot).toHaveAttribute('data-ad-placement', 'Today');
-    expect(screen.getByText('Sponsored')).toBeInTheDocument();
-    expect(screen.getByText('Sponsored space')).toBeInTheDocument();
+    expect(adSlotView.getByText('Sponsored')).toBeInTheDocument();
+    expect(adSlotView.getByText('Sponsored space')).toBeInTheDocument();
   });
 });

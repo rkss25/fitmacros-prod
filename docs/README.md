@@ -41,7 +41,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/firebase/profile-photo-storage-cors-deferred.md` | deferred Storage CORS follow-up |
 | `updates/brain/status.md` | current Product Intelligence/brain status summary |
 | `updates/redesign/status.md` | current redesign status |
-| `../src/features/wiki/wikiContent/` | modular product, calculation, detailed CSS/UI token/variant and wiki table/layout, billing, Firebase data-model, and admin content for the admin-only fitmacros Wiki screen |
+| `../src/features/wiki/wikiContent/` | modular product-purpose, core science, calculation, engine/brain, route, detailed CSS/UI token/variant and wiki table/layout, billing, Firebase data-model, and admin content for the admin-only fitmacros Wiki screen |
 | `updates/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
 
 ## Kept docs by folder

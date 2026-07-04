@@ -53,6 +53,13 @@ function bodyItemToSearchText(item = {}) {
     return [item.label, item.formula, item.explanation].filter(Boolean).join(' ');
   }
 
+  if (item.type === 'flow') {
+    return [
+      item.title,
+      ...(item.steps || []).flatMap((step) => [step.label, step.title, step.text]),
+    ].filter(Boolean).join(' ');
+  }
+
   return [item.title, item.text].filter(Boolean).join(' ');
 }
 
@@ -191,6 +198,25 @@ function ArticleBodyItem({ item }) {
     );
   }
 
+  if (item.type === 'flow') {
+    return (
+      <div className={styles.flowBlock} aria-label={item.title || 'Wiki flow'}>
+        {item.title ? <p className={styles.flowTitle}>{item.title}</p> : null}
+        <ol className={styles.flowSteps}>
+          {(item.steps || []).map((step, index) => (
+            <li key={`${step.label || step.title}-${index}`} className={styles.flowStep}>
+              <span className={styles.flowStepIndex}>{step.label || String(index + 1).padStart(2, '0')}</span>
+              <span className={styles.flowStepCopy}>
+                <strong>{step.title}</strong>
+                <span>{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+
   if (item.type === 'code') {
     return <pre className={styles.codeBlock}><code>{item.text}</code></pre>;
   }
@@ -279,7 +305,7 @@ function RailProgress({ visibleArticles, activeSectionId, onSelectArticle }) {
             type="button"
             className={styles.railBullet}
             data-active={articleOwnsActiveSection ? 'true' : 'false'}
-            onClick={() => onSelectArticle(article.id)}
+            onClick={(event) => onSelectArticle(article.id, event)}
             title={article.title}
             aria-label={`Go to ${article.title}`}
           >
@@ -300,7 +326,8 @@ export default function FitmacrosWikiScreen() {
   const [expandedArticleIds, setExpandedArticleIds] = useState(() => new Set([wikiArticles[0]?.id].filter(Boolean)));
   const articleRefs = useRef({});
   const sectionRefs = useRef({});
-  const lastFrameScrollTopRef = useRef(0);
+  const documentPaneRef = useRef(null);
+  const lastDocumentScrollTopRef = useRef(0);
 
   const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
   const visibleSectionIds = useMemo(
@@ -338,6 +365,10 @@ export default function FitmacrosWikiScreen() {
 
     delete sectionRefs.current[sectionId];
   }, []);
+
+  function clearTransientFocus(event) {
+    event?.currentTarget?.blur?.();
+  }
 
   const scrollToTarget = useCallback((targetId = '', options = {}) => {
     if (!targetId) {
@@ -408,33 +439,9 @@ export default function FitmacrosWikiScreen() {
   }, [activeSectionId]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') {
-      return undefined;
+    if (navOpen && documentPaneRef.current) {
+      lastDocumentScrollTopRef.current = documentPaneRef.current.scrollTop;
     }
-
-    const frame = document.getElementById('main-content');
-
-    if (!frame || !navOpen) {
-      return undefined;
-    }
-
-    lastFrameScrollTopRef.current = frame.scrollTop;
-
-    function handleFrameScroll(event) {
-      const nextScrollTop = Math.max(0, event.currentTarget.scrollTop);
-      const deltaY = Math.abs(nextScrollTop - lastFrameScrollTopRef.current);
-      lastFrameScrollTopRef.current = nextScrollTop;
-
-      if (deltaY > 4) {
-        setNavOpen(false);
-      }
-    }
-
-    frame.addEventListener('scroll', handleFrameScroll, { passive: true });
-
-    return () => {
-      frame.removeEventListener('scroll', handleFrameScroll);
-    };
   }, [navOpen]);
 
   useEffect(() => {
@@ -468,11 +475,12 @@ export default function FitmacrosWikiScreen() {
       return undefined;
     }
 
+    const rootNode = documentPaneRef.current;
     const nodes = visibleSectionIds
       .map((sectionId) => sectionRefs.current[sectionId])
       .filter(Boolean);
 
-    if (!nodes.length) {
+    if (!rootNode || !nodes.length) {
       return undefined;
     }
 
@@ -487,7 +495,7 @@ export default function FitmacrosWikiScreen() {
         }
       },
       {
-        root: null,
+        root: rootNode,
         rootMargin: '-14% 0px -68% 0px',
         threshold: [0.2, 0.4, 0.65],
       }
@@ -514,7 +522,8 @@ export default function FitmacrosWikiScreen() {
     });
   }
 
-  function handleSelectArticle(articleId) {
+  function handleSelectArticle(articleId, event) {
+    clearTransientFocus(event);
     setExpandedArticleIds((current) => {
       const next = new Set(current);
       next.add(articleId);
@@ -524,9 +533,31 @@ export default function FitmacrosWikiScreen() {
     scrollToTarget(articleId);
   }
 
-  function handleSelectSection(sectionId) {
+  function handleSelectSection(sectionId, event) {
+    clearTransientFocus(event);
     setNavOpen(false);
     scrollToTarget(sectionId);
+  }
+
+  function handleToggleNavigation(event) {
+    clearTransientFocus(event);
+    setNavOpen((current) => !current);
+  }
+
+  function handleDocumentPaneScroll(event) {
+    const nextScrollTop = Math.max(0, event.currentTarget.scrollTop);
+
+    if (!navOpen) {
+      lastDocumentScrollTopRef.current = nextScrollTop;
+      return;
+    }
+
+    const deltaY = Math.abs(nextScrollTop - lastDocumentScrollTopRef.current);
+    lastDocumentScrollTopRef.current = nextScrollTop;
+
+    if (deltaY > 4) {
+      setNavOpen(false);
+    }
   }
 
   if (adminClaimsStatus === 'loading') {
@@ -619,7 +650,7 @@ export default function FitmacrosWikiScreen() {
                             <TapFeedbackButton
                               type="button"
                               className={styles.navArticleJump}
-                              onClick={() => handleSelectArticle(article.id)}
+                              onClick={(event) => handleSelectArticle(article.id, event)}
                             >
                               Start of section
                             </TapFeedbackButton>
@@ -628,7 +659,7 @@ export default function FitmacrosWikiScreen() {
                                 key={section.id}
                                 secondary
                                 active={activeSectionId === section.id}
-                                onClick={() => handleSelectSection(section.id)}
+                                onClick={(event) => handleSelectSection(section.id, event)}
                               >
                                 <span className={styles.navSectionTitle}>{section.title}</span>
                               </WikiNavButton>
@@ -644,17 +675,23 @@ export default function FitmacrosWikiScreen() {
               </nav>
             </div>
           ) : null}
-        </aside>
-
-        <div className={styles.documentScroller}>
           <ScrollDownIndicator
             direction={navOpen ? 'left' : 'right'}
             label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
             aria-expanded={navOpen}
-            onClick={() => setNavOpen((current) => !current)}
-            className={styles.documentToggleButton}
+            onClick={handleToggleNavigation}
+            className={styles.navToggleButton}
           />
-          <section className={styles.documentPane} aria-live="polite">
+        </aside>
+
+        <div className={styles.documentScroller}>
+          <section
+            ref={documentPaneRef}
+            className={styles.documentPane}
+            aria-label="Wiki content"
+            aria-live="polite"
+            onScroll={handleDocumentPaneScroll}
+          >
             {visibleArticles.length ? (
               visibleArticles.map(({ article, sections }, articleIndex) => (
                 <WikiArticle
