@@ -2,6 +2,7 @@ import { adminNotesArticle } from './adminNotes';
 import { billingArticle } from './billing';
 import { calculationsArticle } from './calculations';
 import { coreConceptsArticle } from './coreConcepts';
+import { cssAndUiSystemArticle } from './cssAndUiSystem';
 import { dataModelArticle } from './dataModel';
 import { enginesAndLogicArticle } from './enginesAndLogic';
 import { productOverviewArticle } from './productOverview';
@@ -12,6 +13,7 @@ export const wikiArticles = Object.freeze([
   productOverviewArticle,
   coreConceptsArticle,
   screensArticle,
+  cssAndUiSystemArticle,
   calculationsArticle,
   enginesAndLogicArticle,
   billingArticle,

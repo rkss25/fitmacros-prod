@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-04 — Wiki card, rail navigation, and documentation rule correction
+
+- replaced the sticky wiki toolbar with a single borderless main-background wiki card containing a persistent left progress rail and right-side content scroller
+- changed the collapsed wiki navigation into a vertical line with progress bullets and a centered shared `IconButton` show/hide control, while the expanded panel keeps search visible and pushes content to the right
+- reduced accent usage to restrained numbering/progress cues and simple active-section state; formulas now render as plain separated formula blocks instead of accent-highlighted callouts
+- added a CSS/UI system wiki article and expanded wiki coverage expectations so future accepted implementation work keeps the wiki current across product behavior, calculations, engine logic, stores, Firebase paths, billing policy, routing, shared UI, CSS/tokens, deployment, and admin operations
+- updated `docs/dev-rule/development-session-rules.md`, README, docs map, and focused wiki tests; no Firebase Functions, Firestore rules, Storage rules, indexes, billing behavior, onboarding, simulator math, food logging, top-nav peek, or bottom-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki sticky navigation and depth correction
 
 - removed the separate Wiki page header, intro block, repeated per-section article label, and section copy-link buttons so the screen reads as content-first documentation rather than a decorated article page

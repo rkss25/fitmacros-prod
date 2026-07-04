@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-07-03
+Updated: 2026-07-04
 
 Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
@@ -38,6 +38,21 @@ Never:
 - remove intended product features unless explicitly asked
 - mix unrelated cleanup into a small requested fix
 - introduce broad refactors unless strictly necessary and approved
+
+
+## Wiki documentation maintenance
+
+The admin-only Wiki at `/wiki` is the long-term internal dictionary for fitmacros. Once the wiki structure is finalized, future implementation work must keep it current when the change affects product behavior, calculations, engine logic, stores, Firebase data paths, billing/runtime policy, routing, shared UI, CSS/token architecture, deployment rules, or admin operations.
+
+Use these rules:
+
+- verify the current code first, then update the matching file under `src/features/wiki/wikiContent/`
+- do not write wiki content from memory or assumptions
+- document implementation ownership with concrete file/module references where useful
+- keep secrets, private keys, real user data, and unpublished credentials out of the wiki
+- keep wiki UI changes inside `src/features/wiki/` unless a reusable shared primitive is genuinely needed
+- if a new durable system area is introduced, add a properly named wiki content module instead of burying it in a random article
+- include wiki documentation updates in the implementation delivery whenever the touched scope would make the wiki stale
 
 ## Real development workflow
 

@@ -18,6 +18,7 @@ vi.mock('../../components/ui/appIcons', () => ({
       expand: MockIcon,
     },
     layout: {
+      back: MockIcon,
       menu: MockIcon,
     },
     more: {
@@ -63,7 +64,7 @@ describe('FitmacrosWikiScreen', () => {
     render(<FitmacrosWikiScreen />);
 
     expect(screen.getByRole('heading', { name: 'Checking wiki access' })).toBeInTheDocument();
-    expect(screen.queryByRole('searchbox', { name: 'Search wiki' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show wiki navigation' })).not.toBeInTheDocument();
   });
 
   it('blocks direct wiki content for non-admin users', () => {
@@ -76,33 +77,44 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.queryByRole('heading', { name: 'Product overview' })).not.toBeInTheDocument();
   });
 
-  it('renders the wiki as content-first documentation without repeated page intro actions', () => {
+  it('renders content-first documentation inside the wiki card without page intro or copy actions', () => {
     render(<FitmacrosWikiScreen />);
 
-    expect(screen.getByRole('searchbox', { name: 'Search wiki' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search wiki' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Product overview', level: 2 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Wiki purpose', level: 3 })).toBeInTheDocument();
+    expect(screen.queryByText('Admin documentation')).not.toBeInTheDocument();
     expect(screen.queryByText('How to use this page')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /copy link/i })).not.toBeInTheDocument();
   });
 
-  it('opens and closes the push navigation panel from the sticky menu button', () => {
+  it('opens and closes the push navigation panel from the rail control', () => {
     render(<FitmacrosWikiScreen />);
 
-    expect(screen.queryByLabelText('Wiki navigation')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Wiki navigation region')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
 
-    expect(screen.getByLabelText('Wiki navigation')).toBeInTheDocument();
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search wiki' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide wiki navigation' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide wiki navigation' }));
 
-    expect(screen.queryByLabelText('Wiki navigation')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
   });
 
-  it('expands and collapses navigation groups', () => {
+  it('keeps collapsed rail progress bullets available when the full navigation panel is hidden', () => {
+    render(<FitmacrosWikiScreen />);
+
+    const rail = screen.getByLabelText('Wiki document progress');
+    expect(within(rail).getByRole('button', { name: 'Go to Product overview' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Go to CSS and UI system' })).toBeInTheDocument();
+  });
+
+  it('expands and collapses navigation groups inside the expanded panel', () => {
     render(<FitmacrosWikiScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
@@ -117,9 +129,10 @@ describe('FitmacrosWikiScreen', () => {
     expect(within(nav).queryByRole('button', { name: /BMR formula/i })).not.toBeInTheDocument();
   });
 
-  it('searches local wiki titles, summaries, keywords, formulas, and body text', async () => {
+  it('searches local wiki titles, summaries, keywords, formulas, and body text from the expanded panel', async () => {
     render(<FitmacrosWikiScreen />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     const searchInput = screen.getByRole('searchbox', { name: 'Search wiki' });
     fireEvent.change(searchInput, { target: { value: 'RevenueCat' } });
 
@@ -134,6 +147,7 @@ describe('FitmacrosWikiScreen', () => {
   it('shows a no-results state for unmatched local search', () => {
     render(<FitmacrosWikiScreen />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search wiki' }), {
       target: { value: 'not-a-real-wiki-topic' },
     });
@@ -144,6 +158,7 @@ describe('FitmacrosWikiScreen', () => {
   it('scrolls to sections from the navigation pane and updates the hash', async () => {
     render(<FitmacrosWikiScreen />);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search wiki' }), {
       target: { value: 'BMR formula' },
     });

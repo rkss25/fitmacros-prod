@@ -1,74 +1,154 @@
 .screen {
-  --wiki-toolbar-height: 54px;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0 0 24px;
-  display: grid;
-  gap: 18px;
+  padding: 0 0 max(22px, env(safe-area-inset-bottom, 0px));
   color: var(--text);
 }
 
-.toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 8;
-  min-width: 0;
+.wikiSurface {
+  --wiki-card-min-height: min(980px, calc(100dvh - var(--content-top-gap, 20px) - 34px));
+  --wiki-nav-rail-width: 54px;
+  --wiki-nav-panel-width: clamp(260px, 28vw, 370px);
+  position: relative;
+  min-height: 620px;
+  height: var(--wiki-card-min-height);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: var(--wiki-toolbar-height);
-  padding: 6px 0 8px;
-  background: color-mix(in srgb, var(--system-background) 94%, transparent);
-  backdrop-filter: blur(14px);
+  grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-app-card, 22px);
+  background: var(--main-background);
+  box-shadow: var(--shadow-sm, 0 12px 32px rgb(0 0 0 / 0.08));
 }
 
-.menuButton {
-  --icon-button-size: 40px;
-  --icon-button-icon-size: 18px;
-  color: var(--accent);
+.wikiSurface[data-nav-open='true'] {
+  grid-template-columns: calc(var(--wiki-nav-rail-width) + var(--wiki-nav-panel-width)) minmax(0, 1fr);
+}
+
+.navRegion {
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
+  background: var(--main-background);
+}
+
+.navRail {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 18px 0;
+}
+
+.railProgress {
+  position: relative;
+  width: 100%;
+  max-height: min(460px, calc(100% - 120px));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.railProgress::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--divider) 78%, transparent);
+}
+
+.railBullet {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--main-background);
+  color: var(--type-color-page-description);
+  cursor: pointer;
+}
+
+.railBullet::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--divider) 82%, var(--text));
+}
+
+.railBullet[data-active='true']::before {
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+
+.railBullet span {
+  position: absolute;
+  left: calc(100% + 5px);
+  color: color-mix(in srgb, var(--accent) 74%, var(--type-color-page-description));
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.railBullet:hover span,
+.railBullet:focus-visible span,
+.railBullet[data-active='true'] span {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.railToggleButton {
+  --icon-button-size: 34px;
+  --icon-button-icon-size: 16px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  background: var(--main-background);
+  color: var(--type-color-page-description);
+  box-shadow: var(--shadow-xs, 0 4px 14px rgb(0 0 0 / 0.08));
+}
+
+.navPanel {
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px 16px 22px 0;
+  overflow: hidden;
 }
 
 .searchField {
   min-width: 0;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  min-width: 0;
-  gap: clamp(22px, 2.2vw, 34px);
-}
-
-.layout[data-nav-open='true'] {
-  grid-template-columns: minmax(240px, min(75vw, 380px)) minmax(0, 1fr);
-}
-
-.navPanel {
-  position: sticky;
-  top: var(--wiki-toolbar-height);
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 14px;
-  height: calc(100dvh - var(--wiki-toolbar-height));
-  max-height: calc(100dvh - var(--wiki-toolbar-height));
-  padding: 8px 16px 18px 0;
-  overflow: hidden;
-  background: var(--system-background);
-}
-
-.navPanelHeader {
+.navPanelMeta {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 4px 2px 6px;
 }
 
-.navPanelHeader p,
+.navPanelMeta p,
 .eyebrow,
 .category {
   margin: 0;
@@ -80,7 +160,18 @@
   text-transform: uppercase;
 }
 
-.navPanelHeader span {
+.category {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.category span,
+.navArticleIndex {
+  color: var(--accent);
+}
+
+.navPanelMeta span {
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   line-height: 1.2;
@@ -90,16 +181,16 @@
   min-height: 0;
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: 10px;
   overflow-y: auto;
-  padding: 0 4px 96px 0;
+  padding: 2px 4px 88px 0;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
 .navGroup {
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .navButton {
@@ -109,9 +200,9 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 10px;
-  padding: 9px 10px;
+  padding: 8px 9px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: transparent;
   color: inherit;
   text-align: left;
@@ -121,25 +212,21 @@
 .navButton:hover,
 .navButton:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--subtle-dark-background) 72%, transparent);
-}
-
-.navButton[data-active='true'] {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 52%, transparent);
 }
 
 .navButtonSecondary {
   grid-template-columns: minmax(0, 1fr);
-  padding: 7px 10px 7px 12px;
-  border-radius: 12px;
+  padding: 7px 9px 7px 12px;
+  border-radius: 10px;
 }
 
 .navButtonSecondary[data-active='true'] {
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 84%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 62%, transparent);
+  color: var(--type-color-page-section-title);
 }
 
 .navArticleIndex {
-  color: color-mix(in srgb, var(--accent) 84%, var(--type-color-page-description));
   font-size: var(--type-size-caption);
   line-height: 1.4;
   letter-spacing: 0.08em;
@@ -188,22 +275,55 @@
   border-radius: 10px;
   background: transparent;
   text-align: left;
-  padding: 7px 10px 7px 12px;
+  padding: 7px 9px 7px 12px;
   cursor: pointer;
 }
 
 .navArticleJump:hover,
 .navArticleJump:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--subtle-dark-background) 72%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 52%, transparent);
+}
+
+.documentScroller {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.documentScroller::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 88px;
+  margin-top: -88px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--main-background) 0%, transparent),
+    color-mix(in srgb, var(--main-background) 88%, transparent),
+    var(--main-background)
+  );
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.wikiSurface[data-at-end='true'] .documentScroller::after {
+  opacity: 0;
 }
 
 .documentPane {
   min-width: 0;
+  max-width: 980px;
   display: grid;
-  gap: clamp(34px, 4vw, 54px);
-  max-width: 940px;
-  padding-bottom: 24px;
+  gap: clamp(38px, 4vw, 60px);
+  padding: clamp(22px, 3vw, 42px) clamp(20px, 4vw, 58px) 120px clamp(18px, 3vw, 42px);
 }
 
 .article {
@@ -215,7 +335,7 @@
 .articleHeader {
   display: grid;
   gap: 8px;
-  max-width: 780px;
+  max-width: 800px;
 }
 
 .articleHeader h2,
@@ -240,7 +360,7 @@
   margin: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-label);
-  line-height: 1.6;
+  line-height: 1.62;
   font-weight: var(--font-weight-regular);
 }
 
@@ -250,15 +370,10 @@
 }
 
 .docSection {
-  scroll-margin-top: calc(var(--wiki-toolbar-height) + 16px);
+  scroll-margin-top: 22px;
   display: grid;
   gap: 12px;
-  max-width: 860px;
-}
-
-.sectionHeader {
-  display: grid;
-  gap: 4px;
+  max-width: 900px;
 }
 
 .docSection h3 {
@@ -277,14 +392,14 @@
   gap: 8px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-label);
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .tableWrap {
   min-width: 0;
   overflow-x: auto;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--subtle-dark-background) 46%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--subtle-dark-background) 42%, transparent);
 }
 
 .table {
@@ -306,23 +421,23 @@
 .table th {
   color: var(--type-color-page-section-title);
   font-weight: var(--font-weight-regular);
-  background: color-mix(in srgb, var(--subtle-dark-background) 74%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 64%, transparent);
 }
 
 .table td {
-  border-top: 1px solid color-mix(in srgb, var(--divider) 52%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--divider) 42%, transparent);
 }
 
 .noteBlock {
   display: grid;
   gap: 5px;
-  padding: 13px 14px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--subtle-dark-background));
+  padding: 10px 0 10px 14px;
+  background: transparent;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--divider) 86%, transparent);
 }
 
 .noteBlock strong {
-  color: color-mix(in srgb, var(--accent) 74%, var(--type-color-page-section-title));
+  color: var(--type-color-page-section-title);
   font-size: var(--type-size-caption);
   line-height: 1.35;
   font-weight: var(--font-weight-regular);
@@ -331,21 +446,32 @@
 }
 
 .formulaBlock {
-  margin: 2px 0;
+  margin: 4px 0;
   display: grid;
-  gap: 7px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--subtle-dark-background));
+  gap: 8px;
 }
 
 .formulaBlock figcaption {
   margin: 0;
-  color: color-mix(in srgb, var(--accent) 78%, var(--type-color-page-section-title));
+  color: var(--type-color-page-section-eyebrow);
   font-size: var(--type-size-caption);
   line-height: 1.25;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.formulaBlock pre,
+.codeBlock {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--type-color-page-title);
+  font-size: clamp(14px, 1.55vw, 17px);
+  line-height: 1.58;
+}
+
+.formulaBlock pre {
+  padding: 2px 0;
+  background: transparent;
 }
 
 .formulaBlock code,
@@ -353,27 +479,16 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 }
 
-.formulaBlock code {
-  color: var(--type-color-page-title);
-  font-size: clamp(14px, 1.65vw, 18px);
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 .formulaBlock p {
   font-size: var(--type-size-caption);
 }
 
 .codeBlock {
-  margin: 0;
-  padding: 13px 15px;
-  overflow-x: auto;
-  border-radius: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
   color: var(--type-color-page-description);
-  background: color-mix(in srgb, var(--subtle-dark-background) 80%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 68%, transparent);
   font-size: var(--type-size-caption);
-  line-height: 1.55;
 }
 
 .accessState {
@@ -399,27 +514,31 @@
   padding: 4px 0;
 }
 
-@media (max-width: 760px) {
-  .layout[data-nav-open='true'] {
-    grid-template-columns: minmax(230px, 75vw) minmax(0, 1fr);
+@media (max-width: 860px) {
+  .wikiSurface {
+    --wiki-nav-panel-width: min(75vw, 340px);
+    height: calc(100dvh - var(--content-top-gap, 20px) - 18px);
+    min-height: 560px;
   }
 
-  .navPanel {
-    padding-right: 12px;
+  .wikiSurface[data-nav-open='true'] {
+    grid-template-columns: calc(var(--wiki-nav-rail-width) + var(--wiki-nav-panel-width)) minmax(320px, 1fr);
   }
 
   .documentPane {
-    max-width: none;
+    padding-right: clamp(18px, 4vw, 32px);
+    padding-left: clamp(16px, 4vw, 28px);
   }
 }
 
 @media (max-width: 560px) {
-  .screen {
-    --wiki-toolbar-height: 52px;
+  .wikiSurface {
+    --wiki-nav-rail-width: 48px;
+    border-radius: 18px;
   }
 
-  .layout {
-    gap: 18px;
+  .navPanel {
+    padding-right: 12px;
   }
 
   .articleHeader h2 {
