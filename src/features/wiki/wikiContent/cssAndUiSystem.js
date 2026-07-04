@@ -278,7 +278,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'IconButton is the shared icon-only control. The Wiki navigation toggle uses this component with a placement class only. Do not create Wiki-specific icon-button variants for left/right arrows, close buttons, menu buttons, or nav controls.',
+          text: 'IconButton is the shared icon-only control for normal icon actions. The Wiki card-edge toggle intentionally uses ScrollDownIndicator because that is the existing shared content-indicator visual language requested for this edge control. Do not create Wiki-specific icon-button variants for left/right arrows, close buttons, menu buttons, or nav controls.',
         },
         {
           type: 'table',
@@ -297,7 +297,7 @@ export const cssAndUiSystemArticle = {
           columns: ['Icon namespace', 'Examples', 'Use'],
           rows: [
             ['appIcons.actions', 'add, check, clear, close, search, menu, delete, loading', 'Action verbs used inside controls and feature actions.'],
-            ['appIcons.controls', 'back, forward, expand, collapse, filter, scrollDown', 'Directional, disclosure, and control icons. Wiki uses controls.back/forward for its card-edge toggle.'],
+            ['appIcons.controls', 'back, forward, expand, collapse, filter, scrollDown', 'Directional, disclosure, and control icons. Wiki uses ScrollDownIndicator with left/right direction for its card-edge toggle.'],
             ['appIcons.navigation', 'dashboard, history, quickLog, insights, templates, more, premium, notifications', 'Bottom/app navigation symbols.'],
             ['appIcons.more', 'wiki, support, faq, admin, cookies, theme, signOut', 'More overlay rows and account/settings destinations.'],
             ['appIcons.onboarding', 'gender, goals, activity, plan', 'Onboarding-specific semantic icon groups.'],
@@ -364,7 +364,7 @@ export const cssAndUiSystemArticle = {
             ['Wrapper border', '1px border using divider mix, rounded 14px, horizontal overflow allowed.'],
             ['Header background', 'subtle-dark background tone.'],
             ['Header labels', 'accent color, uppercase, regular weight.'],
-            ['Cell borders', '1px divider mix on every cell.'],
+            ['Cell borders', '1px divider mix using a single-line model: wrapper owns the outside border, cells own only top/left internal borders to avoid double-line artifacts.'],
             ['First body row', 'plain main background.'],
             ['Second body row', 'subtle shaded background.'],
             ['Color cells', 'Visual swatch + code value + optional note using the same DocumentationTable renderer.'],
@@ -378,16 +378,16 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two cards: a subtle-dark navigation card behind, and a main-background content card in front. The content card overlaps/compresses against the navigation card when the panel is expanded.',
+          text: 'The Wiki layout is a long-form documentation surface inside the authenticated app shell. It should feel like two seamless panels: a subtle-dark navigation panel behind and a main-background content panel in front. The content panel overlaps/compresses against the navigation panel when expanded, while top and bottom fades keep the frame stable during scroll.',
         },
         {
           type: 'table',
           columns: ['Element', 'Surface token', 'Behavior'],
           rows: [
-            ['Navigation card', 'subtle-dark background', 'Contains the full-height fading rail, expanded search, and expandable/collapsible contents list.'],
-            ['Main content card', 'main background', 'Owns the documentation content and stays visually stable while only the document content changes during scroll.'],
-            ['Toggle button', 'shared IconButton', 'Attached to the left edge of the main content card, using controls.back/forward. It must not become a feature-specific button variant.'],
-            ['Rail', 'divider gradient + current accent bullet', 'Full-height/fading orientation line that remains separate from the toggle.'],
+            ['Navigation panel', 'subtle-dark background', 'Contains expanded search and expandable/collapsible contents list. The collapsed rail is hidden when the panel is expanded.'],
+            ['Main content panel', 'main background', 'Owns the documentation content, keeps a sticky top fade and bottom fade, and stays visually stable while only the document content changes during scroll.'],
+            ['Toggle control', 'shared ScrollDownIndicator', 'Attached to the left edge of the main content panel, centered in the readable viewport, low-opacity when idle, and more visible during interaction.'],
+            ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],
           ],
         },
@@ -406,7 +406,7 @@ export const cssAndUiSystemArticle = {
           columns: ['Need', 'Use first', 'Why'],
           rows: [
             ['Text button', 'Button', 'Preserves shared size, press feedback, disabled behavior, anchor rendering, and validation expectations.'],
-            ['Icon-only control', 'IconButton', 'Preserves icon sizing, focus behavior, accessibility labels, variant semantics, and interaction surface rules.'],
+            ['Icon-only control', 'IconButton', 'Preserves icon sizing, focus behavior, accessibility labels, variant semantics, and interaction surface rules. Use ScrollDownIndicator instead when the control is a content-scroll/edge indicator.'],
             ['Search input', 'SearchField', 'Preserves search icon, clear button, input sizing, and mobile zoom protection.'],
             ['Plain nav row interaction', 'TapFeedbackButton', 'Allows row-like button behavior while keeping tap feedback centralized.'],
             ['Documentation table', 'src/features/wiki/components/DocumentationTable.jsx', 'Keeps all Wiki tables banded, bordered, and consistent without repeating markup or styles.'],
@@ -420,7 +420,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'FitmacrosWikiScreen.module.css owns the Wiki-specific document layout: the two-card navigation/content composition, full-height fading rail, expanded subtle-dark navigation panel, main content card edge behavior, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for Wiki tables. The Wiki should not redefine app-wide button behavior, bottom nav behavior, theme token values, or global typography roles.',
+          text: 'FitmacrosWikiScreen.module.css owns the Wiki-specific document layout: the two-panel navigation/content composition, full-height fading collapsed rail, expanded subtle-dark navigation panel, main content panel edge behavior, ScrollDownIndicator placement, formula rhythm, note rhythm, and long-form content spacing. DocumentationTable.module.css owns the shared table styling for Wiki tables. The Wiki should not redefine app-wide button behavior, bottom nav behavior, theme token values, or global typography roles.',
         },
         {
           type: 'note',

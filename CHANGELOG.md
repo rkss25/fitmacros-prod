@@ -1,3 +1,11 @@
+## 2026-07-04 — Wiki seamless panel, rail marker, and table line cleanup
+
+- refined the admin Wiki layout so the navigation/content relationship reads as seamless subtle-dark/main-background panels instead of scrolling rounded cards
+- changed the Wiki edge toggle to reuse the shared ScrollDownIndicator side-arrow treatment, centered it against the main content panel edge, and made it low-opacity until interaction
+- hid the collapsed vertical rail while the navigation panel is expanded, and changed collapsed rail markers into consistent outlined numbered markers with no external number popout
+- corrected Wiki documentation tables to use a single-line border model that avoids double-line artifacts while preserving header tone, accent labels, and first-row-plain banding
+- added expanded-state content padding and restrained transitions so the pushed content panel keeps balanced right-side breathing room; no Firebase, billing, onboarding, simulator, food logging, or bottom-nav behavior was intentionally changed
+
 ## 2026-07-04 — Wiki detail expansion for CSS, tokens, and variants
 
 - expanded the admin Wiki CSS/UI system article from summary notes into concrete implementation documentation covering token ownership, background roles, accent palettes, literal color values, typography foundations, semantic typography families, shared button/IconButton/SearchField variants, card/radius/shadow rules, documentation table rules, and Wiki two-card layout semantics

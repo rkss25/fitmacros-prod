@@ -1,7 +1,7 @@
 .tableWrap {
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid color-mix(in srgb, var(--divider) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--divider) 58%, transparent);
   border-radius: 14px;
   background: var(--main-background);
 }
@@ -9,7 +9,8 @@
 .table {
   width: 100%;
   min-width: 560px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
   line-height: 1.52;
@@ -18,9 +19,20 @@
 .table th,
 .table td {
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--divider) 48%, transparent);
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--divider) 50%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--divider) 50%, transparent);
   text-align: left;
   vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child {
+  border-left: 0;
+}
+
+.table thead th {
+  border-top: 0;
 }
 
 .table th {
@@ -28,7 +40,7 @@
   font-weight: var(--font-weight-regular);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--subtle-dark-background) 86%, var(--main-background));
+  background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
 }
 
 .table td code {

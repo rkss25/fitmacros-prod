@@ -6,7 +6,7 @@ import styles from './ScrollDownIndicator.module.css';
 const DIRECTION_ICONS = {
   down: appIcons.controls.scrollDown,
   left: appIcons.controls.back,
-  right: appIcons.profile.arrow,
+  right: appIcons.controls.forward,
 };
 
 export default function ScrollDownIndicator({
@@ -16,6 +16,7 @@ export default function ScrollDownIndicator({
   direction = 'down',
   disabled = false,
   tabIndex,
+  ...indicatorProps
 }) {
   const resolvedDirection = DIRECTION_ICONS[direction] ? direction : 'down';
   const DirectionIcon = DIRECTION_ICONS[resolvedDirection];
@@ -35,6 +36,7 @@ export default function ScrollDownIndicator({
         data-direction={resolvedDirection}
         disabled={disabled}
         tabIndex={tabIndex}
+        {...indicatorProps}
       >
         {icon}
       </TapFeedbackButton>
@@ -42,7 +44,7 @@ export default function ScrollDownIndicator({
   }
 
   return (
-    <div className={classes} aria-hidden="true" data-direction={resolvedDirection}>
+    <div className={classes} aria-hidden="true" data-direction={resolvedDirection} {...indicatorProps}>
       {icon}
     </div>
   );

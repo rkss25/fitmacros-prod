@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
-import IconButton from '../../components/ui/IconButton';
+import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import SearchField from '../../components/ui/SearchField';
 import DocumentationTable from './components/DocumentationTable';
 import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
@@ -610,14 +610,11 @@ export default function FitmacrosWikiScreen() {
         </aside>
 
         <div className={styles.documentScroller}>
-          <IconButton
-            icon={navOpen ? appIcons.controls.back : appIcons.controls.forward}
-            title={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-            aria-label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+          <ScrollDownIndicator
+            direction={navOpen ? 'left' : 'right'}
+            label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
             aria-expanded={navOpen}
             onClick={() => setNavOpen((current) => !current)}
-            variant="secondary"
-            surface="always"
             className={styles.documentToggleButton}
           />
           <section className={styles.documentPane} aria-live="polite">
