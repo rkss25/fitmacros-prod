@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
@@ -15,7 +15,7 @@ import { wikiArticles } from './wikiContent';
 
 import styles from './FitmacrosWikiScreen.module.css';
 
-const WIKI_LABEL = 'fitmacros Wiki';
+const WIKI_LABEL = 'Wiki';
 
 function normalizeSearchText(value) {
   return String(value || '').trim().toLowerCase();
@@ -46,47 +46,59 @@ function sectionToSearchText(section = {}) {
   ].filter(Boolean).join(' ');
 }
 
-function articleMatchesQuery(article = {}, query = '') {
-  const normalizedQuery = normalizeSearchText(query);
-  if (!normalizedQuery) {
-    return true;
-  }
-
-  const searchableText = [
+function articleToSearchText(article = {}) {
+  return [
     article.title,
     article.category,
     article.summary,
     ...(article.keywords || []),
-    ...(article.sections || []).map(sectionToSearchText),
   ].filter(Boolean).join(' ');
-
-  return normalizeSearchText(searchableText).includes(normalizedQuery);
 }
 
-function getMatchingSections(article = {}, query = '') {
+function getVisibleWikiArticles(articles = [], query = '') {
   const normalizedQuery = normalizeSearchText(query);
+
   if (!normalizedQuery) {
-    return article.sections || [];
+    return articles.map((article) => ({
+      article,
+      sections: article.sections || [],
+    }));
   }
 
-  return (article.sections || []).filter((section) => {
-    const articleLevelText = [article.title, article.category, article.summary, ...(article.keywords || [])]
-      .filter(Boolean)
-      .join(' ');
+  return articles
+    .map((article) => {
+      const articleLevelMatch = normalizeSearchText(articleToSearchText(article)).includes(normalizedQuery);
+      const matchingSections = (article.sections || []).filter((section) => {
+        if (articleLevelMatch) return true;
+        return normalizeSearchText(sectionToSearchText(section)).includes(normalizedQuery);
+      });
 
-    return normalizeSearchText(`${articleLevelText} ${sectionToSearchText(section)}`).includes(normalizedQuery);
-  });
+      return {
+        article,
+        sections: matchingSections,
+      };
+    })
+    .filter(({ sections }) => sections.length > 0);
 }
 
-function getSearchResults(articles = [], query = '') {
-  const normalizedQuery = normalizeSearchText(query);
+function getFirstSectionId(article = {}) {
+  return article?.sections?.[0]?.id || '';
+}
 
-  return articles
-    .map((article) => ({
-      article,
-      sections: getMatchingSections(article, normalizedQuery),
-    }))
-    .filter(({ article, sections }) => articleMatchesQuery(article, normalizedQuery) || sections.length > 0);
+function findArticleBySectionId(sectionId = '') {
+  return wikiArticles.find((article) =>
+    (article.sections || []).some((section) => section.id === sectionId)
+  ) || null;
+}
+
+function buildSectionLink(sectionId) {
+  if (typeof window === 'undefined') {
+    return `#${sectionId}`;
+  }
+
+  const nextUrl = new URL(window.location.href);
+  nextUrl.hash = sectionId;
+  return nextUrl.toString();
 }
 
 function WikiAccessMessage({ title, description, status = 'neutral' }) {
@@ -105,15 +117,10 @@ function WikiAccessMessage({ title, description, status = 'neutral' }) {
 
   return (
     <main className={styles.screen} aria-label={WIKI_LABEL}>
-      <section className={`${styles.accessCard} ${status === 'denied' ? styles.accessDenied : ''}`}>
-        <div className={styles.accessIcon} aria-hidden="true">
-          <appIcons.more.wiki size={18} strokeWidth={2.35} />
-        </div>
-        <div className={styles.accessCopy}>
-          <p className={styles.eyebrow}>Admin only</p>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
+      <section className={`${styles.accessState} ${status === 'denied' ? styles.accessDenied : ''}`}>
+        <p className={styles.eyebrow}>Admin only</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
         <div className={styles.accessActions}>
           <Button type="button" variant="secondary" size="small" onClick={() => setActiveTab('dashboard')}>
             Back to Today
@@ -133,8 +140,8 @@ function ArticleBodyItem({ item }) {
   if (item.type === 'list') {
     return (
       <ul className={styles.listBlock}>
-        {(item.items || []).map((listItem) => (
-          <li key={listItem}>{listItem}</li>
+        {(item.items || []).map((listItem, index) => (
+          <li key={`${listItem}-${index}`}>{listItem}</li>
         ))}
       </ul>
     );
@@ -143,8 +150,8 @@ function ArticleBodyItem({ item }) {
   if (item.type === 'ordered-list') {
     return (
       <ol className={styles.listBlock}>
-        {(item.items || []).map((listItem) => (
-          <li key={listItem}>{listItem}</li>
+        {(item.items || []).map((listItem, index) => (
+          <li key={`${listItem}-${index}`}>{listItem}</li>
         ))}
       </ol>
     );
@@ -156,14 +163,14 @@ function ArticleBodyItem({ item }) {
         <table className={styles.table}>
           <thead>
             <tr>
-              {(item.columns || []).map((column) => (
-                <th key={column}>{column}</th>
+              {(item.columns || []).map((column, index) => (
+                <th key={`${column}-${index}`}>{column}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {(item.rows || []).map((row, rowIndex) => (
-              <tr key={`${row.join('-')}-${rowIndex}`}>
+              <tr key={`${rowIndex}-${row.join('-')}`}>
                 {row.map((cell, cellIndex) => (
                   <td key={`${cell}-${cellIndex}`}>{cell}</td>
                 ))}
@@ -191,51 +198,87 @@ function ArticleBodyItem({ item }) {
   return <p>{item.text}</p>;
 }
 
-function WikiArticle({ article, sectionRefs }) {
+function WikiSection({ article, section, onCopyLink, copiedSectionId, sectionRef }) {
   return (
-    <article className={styles.article} aria-labelledby={`${article.id}-title`}>
+    <section
+      id={section.id}
+      ref={sectionRef}
+      className={styles.docSection}
+      aria-labelledby={`${section.id}-title`}
+    >
+      <div className={styles.sectionHeader}>
+        <div className={styles.sectionHeadingBlock}>
+          <p className={styles.sectionEyebrow}>{article.title}</p>
+          <h3 id={`${section.id}-title`}>{section.title}</h3>
+        </div>
+        <Button
+          type="button"
+          variant="plain"
+          size="small"
+          className={styles.copyLinkButton}
+          onClick={() => onCopyLink(section.id)}
+        >
+          {copiedSectionId === section.id ? 'Copied' : 'Copy link'}
+        </Button>
+      </div>
+
+      <div className={styles.sectionBody}>
+        {(section.body || []).map((item, index) => (
+          <ArticleBodyItem key={`${section.id}-${item.type}-${index}`} item={item} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function WikiArticle({
+  article,
+  articleIndex,
+  sections,
+  onCopyLink,
+  copiedSectionId,
+  articleRef,
+  registerSectionRef,
+}) {
+  return (
+    <article
+      id={article.id}
+      ref={articleRef}
+      className={styles.article}
+      aria-labelledby={`${article.id}-title`}
+    >
       <header className={styles.articleHeader}>
-        <p className={styles.category}>{article.category}</p>
+        <p className={styles.category}>{String(articleIndex + 1).padStart(2, '0')} · {article.category}</p>
         <h2 id={`${article.id}-title`}>{article.title}</h2>
         <p>{article.summary}</p>
       </header>
 
       <div className={styles.sectionStack}>
-        {(article.sections || []).map((section) => (
-          <section
+        {sections.map((section) => (
+          <WikiSection
             key={section.id}
-            id={section.id}
-            ref={(node) => {
-              if (node) {
-                sectionRefs.current[section.id] = node;
-              }
-            }}
-            className={styles.docSection}
-          >
-            <h3>{section.title}</h3>
-            {(section.body || []).map((item, index) => (
-              <ArticleBodyItem key={`${section.id}-${item.type}-${index}`} item={item} />
-            ))}
-          </section>
+            article={article}
+            section={section}
+            onCopyLink={onCopyLink}
+            copiedSectionId={copiedSectionId}
+            sectionRef={registerSectionRef(section.id)}
+          />
         ))}
       </div>
     </article>
   );
 }
 
-function WikiNavResultButton({ article, section, active, onClick }) {
-  const label = section ? section.title : article.title;
-
+function WikiNavButton({ children, active, secondary = false, onClick }) {
   return (
     <TapFeedbackButton
       type="button"
-      className={styles.navResult}
+      className={`${styles.navButton} ${secondary ? styles.navButtonSecondary : ''}`}
       data-active={active ? 'true' : 'false'}
-      aria-current={active ? 'true' : undefined}
+      aria-current={active ? 'location' : undefined}
       onClick={onClick}
     >
-      <span>{label}</span>
-      <small>{section ? article.title : article.summary}</small>
+      {children}
     </TapFeedbackButton>
   );
 }
@@ -245,53 +288,180 @@ export default function FitmacrosWikiScreen() {
   const adminClaimsStatus = useAdminClaimsStatus();
   const [navOpen, setNavOpen] = useState(true);
   const [query, setQuery] = useState('');
-  const [selectedArticleId, setSelectedArticleId] = useState(wikiArticles[0]?.id || '');
-  const [selectedSectionId, setSelectedSectionId] = useState(wikiArticles[0]?.sections?.[0]?.id || '');
+  const [activeSectionId, setActiveSectionId] = useState(getFirstSectionId(wikiArticles[0] || {}));
+  const [copiedSectionId, setCopiedSectionId] = useState('');
+  const articleRefs = useRef({});
   const sectionRefs = useRef({});
+  const copyResetTimerRef = useRef(null);
 
-  const searchResults = useMemo(() => getSearchResults(wikiArticles, query), [query]);
-  const selectedArticle = wikiArticles.find((article) => article.id === selectedArticleId) || wikiArticles[0];
-  const visibleResultCount = searchResults.reduce((count, result) => {
-    if (!normalizeSearchText(query)) return count + 1;
-    return count + Math.max(1, result.sections.length);
-  }, 0);
+  const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
+  const visibleSectionIds = useMemo(
+    () => visibleArticles.flatMap(({ sections }) => sections.map((section) => section.id)),
+    [visibleArticles]
+  );
+  const visibleSectionCount = visibleSectionIds.length;
+
+  const replaceHash = useCallback((targetId) => {
+    if (typeof window === 'undefined' || !targetId) {
+      return;
+    }
+
+    const nextUrl = new URL(window.location.href);
+    nextUrl.hash = targetId;
+    window.history.replaceState({}, '', nextUrl);
+  }, []);
+
+  const registerArticleRef = useCallback((articleId) => (node) => {
+    if (node) {
+      articleRefs.current[articleId] = node;
+      return;
+    }
+
+    delete articleRefs.current[articleId];
+  }, []);
+
+  const registerSectionRef = useCallback((sectionId) => (node) => {
+    if (node) {
+      sectionRefs.current[sectionId] = node;
+      return;
+    }
+
+    delete sectionRefs.current[sectionId];
+  }, []);
+
+  const scrollToTarget = useCallback((targetId = '', options = {}) => {
+    if (!targetId) {
+      return;
+    }
+
+    const { behavior = 'smooth', updateHash = true } = options;
+    const sectionNode = sectionRefs.current[targetId];
+    const articleNode = articleRefs.current[targetId];
+    const targetNode = sectionNode || articleNode;
+
+    if (!targetNode) {
+      return;
+    }
+
+    const articleForSection = findArticleBySectionId(targetId);
+    const nextActiveSectionId = sectionNode
+      ? targetId
+      : getFirstSectionId(articleForSection || wikiArticles.find((article) => article.id === targetId) || {});
+
+    if (nextActiveSectionId) {
+      setActiveSectionId(nextActiveSectionId);
+    }
+
+    if (updateHash) {
+      replaceHash(targetId);
+    }
+
+    targetNode.scrollIntoView?.({ block: 'start', behavior });
+  }, [replaceHash]);
 
   useEffect(() => {
-    const normalizedQuery = normalizeSearchText(query);
-    if (!normalizedQuery || !searchResults.length) {
-      return;
-    }
-
-    const selectedStillVisible = searchResults.some(({ article, sections }) => {
-      if (article.id !== selectedArticleId) return false;
-      if (!selectedSectionId) return true;
-      return !sections.length || sections.some((section) => section.id === selectedSectionId);
-    });
-
-    if (selectedStillVisible) {
-      return;
-    }
-
-    const nextArticle = searchResults[0].article;
-    const nextSection = searchResults[0].sections[0] || nextArticle.sections?.[0] || null;
-    setSelectedArticleId(nextArticle.id);
-    setSelectedSectionId(nextSection?.id || '');
-  }, [query, searchResults, selectedArticleId, selectedSectionId]);
+    return () => {
+      if (copyResetTimerRef.current && typeof window !== 'undefined') {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
-    if (!selectedSectionId) {
+    if (!visibleSectionIds.length) {
+      setActiveSectionId('');
       return;
     }
 
-    const sectionNode = sectionRefs.current[selectedSectionId];
-    sectionNode?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-  }, [selectedArticleId, selectedSectionId]);
+    if (!visibleSectionIds.includes(activeSectionId)) {
+      setActiveSectionId(visibleSectionIds[0]);
+    }
+  }, [activeSectionId, visibleSectionIds]);
 
-  function handleSelect(articleId, sectionId = '') {
-    const article = wikiArticles.find((item) => item.id === articleId) || wikiArticles[0];
-    const firstSectionId = article?.sections?.[0]?.id || '';
-    setSelectedArticleId(article?.id || '');
-    setSelectedSectionId(sectionId || firstSectionId);
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
+    function syncFromHash(behavior = 'auto') {
+      const nextHash = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+
+      if (!nextHash) {
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        scrollToTarget(nextHash, { behavior, updateHash: false });
+      });
+    }
+
+    syncFromHash('auto');
+    const handleHashChange = () => syncFromHash('smooth');
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [scrollToTarget]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.IntersectionObserver !== 'function') {
+      return undefined;
+    }
+
+    const nodes = visibleSectionIds
+      .map((sectionId) => sectionRefs.current[sectionId])
+      .filter(Boolean);
+
+    if (!nodes.length) {
+      return undefined;
+    }
+
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        const visibleEntries = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => right.intersectionRatio - left.intersectionRatio);
+
+        if (visibleEntries[0]?.target?.id) {
+          setActiveSectionId(visibleEntries[0].target.id);
+        }
+      },
+      {
+        root: null,
+        rootMargin: '-18% 0px -62% 0px',
+        threshold: [0.2, 0.4, 0.65],
+      }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [visibleSectionIds]);
+
+  async function handleCopySectionLink(sectionId) {
+    const nextLink = buildSectionLink(sectionId);
+
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(nextLink);
+      }
+      replaceHash(sectionId);
+      setCopiedSectionId(sectionId);
+      if (copyResetTimerRef.current && typeof window !== 'undefined') {
+        window.clearTimeout(copyResetTimerRef.current);
+      }
+      if (typeof window !== 'undefined') {
+        copyResetTimerRef.current = window.setTimeout(() => {
+          setCopiedSectionId('');
+        }, 1800);
+      }
+    } catch {
+      replaceHash(sectionId);
+      setCopiedSectionId(sectionId);
+    }
   }
 
   if (adminClaimsStatus === 'loading') {
@@ -317,7 +487,7 @@ export default function FitmacrosWikiScreen() {
     return (
       <WikiAccessMessage
         title="Access denied"
-        description="fitmacros Wiki is limited to admin accounts with server-issued custom claims."
+        description="Wiki is limited to admin accounts with server-issued custom claims."
         status="denied"
       />
     );
@@ -328,20 +498,28 @@ export default function FitmacrosWikiScreen() {
       <header className={styles.header}>
         <div className={styles.headerCopy}>
           <p className={styles.eyebrow}>Admin documentation</p>
-          <h1>fitmacros Wiki</h1>
+          <h1>Wiki</h1>
           <p>
-            Internal product, technical, and operational documentation. This first pass keeps the wiki static, searchable, and admin-only.
+            Internal fitmacros product, technical, and operational documentation. This version keeps the wiki
+            admin-only, searchable, deep-linkable, and written from code-verified implementation notes.
           </p>
         </div>
-        <IconButton
-          icon={navOpen ? appIcons.controls.collapse : appIcons.layout.menu}
-          title={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-          aria-label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-          aria-expanded={navOpen}
-          onClick={() => setNavOpen((current) => !current)}
-          variant="bordered"
-          className={styles.navToggleIcon}
-        />
+        <div className={styles.headerActions}>
+          {!navOpen ? (
+            <Button type="button" variant="secondary" size="small" onClick={() => setNavOpen(true)}>
+              Show contents
+            </Button>
+          ) : null}
+          <IconButton
+            icon={navOpen ? appIcons.controls.collapse : appIcons.layout.menu}
+            title={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+            aria-label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((current) => !current)}
+            variant="bordered"
+            className={styles.navToggleButton}
+          />
+        </div>
       </header>
 
       <div className={styles.layout} data-nav-open={navOpen ? 'true' : 'false'}>
@@ -349,10 +527,10 @@ export default function FitmacrosWikiScreen() {
           <aside className={styles.navPane} aria-label="Wiki navigation">
             <div className={styles.navHeader}>
               <div>
-                <h2>Navigation</h2>
-                <p>{visibleResultCount} result{visibleResultCount === 1 ? '' : 's'}</p>
+                <h2>Contents</h2>
+                <p>{visibleSectionCount} section{visibleSectionCount === 1 ? '' : 's'}</p>
               </div>
-              <Button type="button" variant="secondary" size="small" onClick={() => setNavOpen(false)}>
+              <Button type="button" variant="plain" size="small" className={styles.navHideButton} onClick={() => setNavOpen(false)}>
                 Hide
               </Button>
             </div>
@@ -368,28 +546,33 @@ export default function FitmacrosWikiScreen() {
             />
 
             <nav className={styles.navResults} aria-label="Wiki sections">
-              {searchResults.length ? (
-                searchResults.map(({ article, sections }) => {
-                  const sectionResults = normalizeSearchText(query)
-                    ? (sections.length ? sections : article.sections?.slice(0, 1) || [])
-                    : article.sections || [];
+              {visibleArticles.length ? (
+                visibleArticles.map(({ article, sections }, articleIndex) => {
+                  const articleOwnsActiveSection = sections.some((section) => section.id === activeSectionId);
 
                   return (
                     <div key={article.id} className={styles.navGroup}>
-                      <WikiNavResultButton
-                        article={article}
-                        active={selectedArticleId === article.id && !selectedSectionId}
-                        onClick={() => handleSelect(article.id, article.sections?.[0]?.id)}
-                      />
+                      <WikiNavButton
+                        active={articleOwnsActiveSection}
+                        onClick={() => scrollToTarget(article.id)}
+                      >
+                        <span className={styles.navArticleIndex}>{String(articleIndex + 1).padStart(2, '0')}</span>
+                        <span className={styles.navArticleCopy}>
+                          <span className={styles.navArticleTitle}>{article.title}</span>
+                          <small>{article.summary}</small>
+                        </span>
+                      </WikiNavButton>
+
                       <div className={styles.sectionLinks}>
-                        {sectionResults.map((section) => (
-                          <WikiNavResultButton
+                        {sections.map((section) => (
+                          <WikiNavButton
                             key={section.id}
-                            article={article}
-                            section={section}
-                            active={selectedArticleId === article.id && selectedSectionId === section.id}
-                            onClick={() => handleSelect(article.id, section.id)}
-                          />
+                            secondary
+                            active={activeSectionId === section.id}
+                            onClick={() => scrollToTarget(section.id)}
+                          >
+                            <span className={styles.navSectionTitle}>{section.title}</span>
+                          </WikiNavButton>
                         ))}
                       </div>
                     </div>
@@ -400,17 +583,34 @@ export default function FitmacrosWikiScreen() {
               )}
             </nav>
           </aside>
-        ) : (
-          <Button type="button" variant="secondary" size="small" className={styles.showNavButton} onClick={() => setNavOpen(true)}>
-            Show navigation
-          </Button>
-        )}
+        ) : null}
 
-        <section className={styles.contentPane} aria-live="polite">
-          {selectedArticle ? (
-            <WikiArticle article={selectedArticle} sectionRefs={sectionRefs} />
+        <section className={styles.documentPane} aria-live="polite">
+          <div className={styles.documentIntro}>
+            <p className={styles.documentIntroLabel}>How to use this page</p>
+            <p>
+              Browse by the left contents column, search across headings and section text, or copy a deep link from any
+              section heading. The page is designed as one continuous document so you can keep scrolling naturally.
+            </p>
+          </div>
+
+          {visibleArticles.length ? (
+            visibleArticles.map(({ article, sections }, articleIndex) => (
+              <WikiArticle
+                key={article.id}
+                article={article}
+                articleIndex={articleIndex}
+                sections={sections}
+                onCopyLink={handleCopySectionLink}
+                copiedSectionId={copiedSectionId}
+                articleRef={registerArticleRef(article.id)}
+                registerSectionRef={registerSectionRef}
+              />
+            ))
           ) : (
-            <div className={styles.emptyContent}>No wiki article is selected.</div>
+            <div className={styles.emptyContent}>
+              No wiki sections match that search yet.
+            </div>
           )}
         </section>
       </div>

@@ -2,8 +2,8 @@ export const adminNotesArticle = {
   id: 'admin-notes',
   title: 'Admin notes',
   category: 'Admin Notes',
-  summary: 'Operational notes for admin-only product checks and documentation hygiene.',
-  keywords: ['admin', 'operations', 'deployment', 'validation', 'documentation'],
+  summary: 'Operational notes for access control, validation, and safe documentation maintenance.',
+  keywords: ['admin', 'operations', 'validation', 'documentation', 'claims', 'deploy'],
   sections: [
     {
       id: 'admin-access-model',
@@ -11,7 +11,22 @@ export const adminNotesArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Admin-only screens should rely on server-issued custom claims through the existing auth store selectors. Do not add localStorage roles, hardcoded user IDs, Firestore role documents, or environment flags for wiki access.',
+          text: 'Admin-only screens should rely on the existing server-issued custom-claim flow exposed through auth store selectors. Do not introduce localStorage role flags, hardcoded user IDs, or ad hoc Firestore role documents as a shortcut for admin access.',
+        },
+      ],
+    },
+    {
+      id: 'recommended-validation',
+      title: 'Recommended validation for wiki changes',
+      body: [
+        {
+          type: 'list',
+          items: [
+            'npm run test',
+            'npm run lint',
+            'npm run build',
+            'verify that /wiki remains hidden from non-admin users and reachable from More only for admins',
+          ],
         },
       ],
     },
@@ -22,9 +37,9 @@ export const adminNotesArticle = {
         {
           type: 'list',
           items: [
-            'Frontend source changes require a Vercel redeploy after the repo is synced through the normal workflow.',
-            'Firebase Functions deploy is not needed for this static wiki foundation.',
-            'Firestore rules/index deploy is not needed because this implementation does not add Firestore access.',
+            'This wiki revision is frontend-only and requires only the normal frontend deploy path after the repo is synced.',
+            'Firebase Functions, Firestore rules, Storage rules, and indexes do not need deployment unless another change in the same session explicitly touched them.',
+            'If screenshots or richer media are added later, keep them code-reviewed and avoid storing sensitive internal information inside the wiki.',
           ],
         },
       ],

@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-04 — Wiki redesign and content expansion
+
+- renamed the admin-only `/wiki` destination label from `fitmacros Wiki` to `Wiki` across the screen header, More overlay, and protected route title
+- replaced the first-pass card-heavy wiki layout with a calmer continuous-document design inspired by editorial/wiki layouts: sticky contents rail, long-form scrolling sections, gentler states, and less aggressive selection styling
+- added URL-hash deep-link support and per-section copy-link actions so the wiki now covers part of the planned future-enhancement scope without adding backend complexity
+- expanded the starter wiki content with code-verified sections for product overview, concepts, screens, calculations, engine ownership, billing boundaries, Firebase data model, technical vocabulary, and admin validation notes
+- updated README and focused More overlay/wiki tests; no Firebase Functions, Firestore rules, Storage rules, indexes, billing provider behavior, onboarding, simulator math, or food-logging behavior was intentionally changed
+
 ## 2026-07-04 — Admin-only fitmacros Wiki foundation
 
 - added a protected hidden `/wiki` app route for the admin-only fitmacros Wiki without adding it to the bottom navigation or public SEO/sitemap surfaces

@@ -2,27 +2,56 @@ export const enginesAndLogicArticle = {
   id: 'engines-and-logic',
   title: 'Engines and logic',
   category: 'Engines and Logic',
-  summary: 'Placeholder for guidance, projection, adherence, auto-log, and reconciliation logic.',
-  keywords: ['guidance brain', 'projection', 'auto-log', 'reconciliation', 'analytics', 'adherence'],
+  summary: 'How the shared engine is composed and where cross-screen product logic currently lives.',
+  keywords: ['core engine', 'behavior', 'adaptive', 'recommendations', 'projection', 'auto-log'],
   sections: [
     {
-      id: 'logic-ownership',
-      title: 'Logic ownership',
+      id: 'core-engine-orchestration',
+      title: 'Core engine orchestration',
       body: [
         {
           type: 'paragraph',
-          text: 'Business and product logic should remain in domain, engine, store, service, repository, or helper layers. UI screens should render results and collect input, not become the source of business rules.',
+          text: 'runCoreEngine in src/core/engine/index.js is the central orchestrator. It validates input, normalizes profile and target data, then builds physiology, targets, program phase state, behavior, progress, context, adaptive outputs, recommendations, coaching readiness, and presentation data in sequence.',
+        },
+        {
+          type: 'ordered-list',
+          items: [
+            'validate input contracts',
+            'normalize profile and target input',
+            'compute physiology and recommended/active targets',
+            'compute behavior and progress',
+            'build context and adaptive analysis',
+            'derive recommendations, readiness, and presentation models',
+          ],
         },
       ],
     },
     {
-      id: 'logic-docs-pending',
-      title: 'Logic docs pending',
+      id: 'logic-ownership-boundary',
+      title: 'Logic ownership boundary',
       body: [
         {
+          type: 'list',
+          items: [
+            'Business rules should live in domain, engine, store, service, or repository layers.',
+            'UI screens should compose data, render state, and capture input instead of owning calculation truth.',
+            'When a metric or recommendation appears in multiple screens, the preferred fix is to centralize it rather than duplicate screen-local logic.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'auto-log-and-template-flow',
+      title: 'Auto-log and template flow',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Template operations live in the template store and Firebase template repository. Auto-log access is premium-gated in the template store, and user-triggered server sync runs through src/lib/firebase/autoLogServerSync.js rather than being hidden in UI components.',
+        },
+        {
           type: 'note',
-          title: 'Pending documentation',
-          text: 'Guidance, projection, adherence, auto-log, reconciliation, and analytics logic need separate code-verified articles before they are described as complete.',
+          title: 'Verified boundary',
+          text: 'This wiki revision documents the ownership boundary and gating shape only. A deeper auto-log reconciliation article should be written from the dedicated domain/store code and any approved operational docs.',
         },
       ],
     },

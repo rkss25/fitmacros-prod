@@ -276,7 +276,7 @@ export const seoRouteManifest = [
   createProtectedRoute({ path: '/projection-simulator', title: 'Projection simulator', appTab: 'projectionSimulator' }),
   createProtectedRoute({ path: '/meals', title: 'Meals', appTab: 'templates' }),
   createProtectedRoute({ path: '/admin', title: 'Admin', appTab: 'admin' }),
-  createProtectedRoute({ path: '/wiki', title: 'fitmacros Wiki', appTab: 'wiki' }),
+  createProtectedRoute({ path: '/wiki', title: 'Wiki', appTab: 'wiki' }),
 ];
 
 const routeByPath = new Map(seoRouteManifest.map((route) => [route.path, route]));

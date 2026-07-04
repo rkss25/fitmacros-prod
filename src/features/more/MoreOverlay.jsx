@@ -708,7 +708,7 @@ export default function MoreOverlay() {
               {isAdmin ? (
                 <>
                   <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToTab('admin')} />
-                  <MenuRow icon={<appIcons.more.wiki {...rowIconProps} />} label="fitmacros Wiki" onClick={() => navigateToTab('wiki')} />
+                  <MenuRow icon={<appIcons.more.wiki {...rowIconProps} />} label="Wiki" onClick={() => navigateToTab('wiki')} />
                 </>
               ) : null}
               <MenuRow

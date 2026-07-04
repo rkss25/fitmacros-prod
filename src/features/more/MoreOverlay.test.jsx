@@ -303,7 +303,7 @@ describe('MoreOverlay authenticated access sections', () => {
     render(<MoreOverlay />);
 
     expect(screen.queryByText('Admin')).not.toBeInTheDocument();
-    expect(screen.queryByText('fitmacros Wiki')).not.toBeInTheDocument();
+    expect(screen.queryByText('Wiki')).not.toBeInTheDocument();
   });
 
   it('shows the admin and wiki app rows for admin users', () => {
@@ -312,9 +312,9 @@ describe('MoreOverlay authenticated access sections', () => {
     render(<MoreOverlay />);
 
     expect(screen.getByText('Admin')).toBeInTheDocument();
-    expect(screen.getByText('fitmacros Wiki')).toBeInTheDocument();
+    expect(screen.getByText('Wiki')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('fitmacros Wiki'));
+    fireEvent.click(screen.getByText('Wiki'));
 
     expect(mockCloseMoreOverlay).toHaveBeenCalled();
     expect(mockSetActiveTab).toHaveBeenCalledWith('wiki');

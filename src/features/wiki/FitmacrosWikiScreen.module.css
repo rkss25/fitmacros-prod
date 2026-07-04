@@ -4,7 +4,7 @@
   margin: 0;
   padding: 0 0 24px;
   display: grid;
-  gap: var(--section-gap, 12px);
+  gap: 16px;
   color: var(--text);
 }
 
@@ -12,72 +12,80 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
-  border-radius: var(--radius-app-card, 18px);
-  background: var(--main-background);
-  box-shadow: var(--shadow-sm);
+  gap: 16px;
+  padding: 6px 0 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
 }
 
 .headerCopy {
   min-width: 0;
   display: grid;
-  gap: 5px;
+  gap: 6px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .eyebrow,
-.category {
+.category,
+.sectionEyebrow,
+.documentIntroLabel {
   margin: 0;
   color: var(--type-color-page-section-eyebrow);
   font-size: var(--type-size-caption);
-  line-height: 1.1;
+  line-height: 1.2;
   font-weight: var(--font-weight-regular);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .header h1,
+.accessState h1,
 .articleHeader h2,
 .docSection h3,
-.navHeader h2,
-.accessCopy h1 {
+.navHeader h2 {
   margin: 0;
   color: var(--type-color-page-title);
   font-weight: var(--font-weight-regular);
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .header h1,
-.accessCopy h1 {
-  font-size: clamp(18px, 2vw, 22px);
+.accessState h1 {
+  font-size: clamp(24px, 3vw, 34px);
 }
 
 .header p,
+.accessState p,
 .articleHeader p,
-.accessCopy p,
-.navHeader p,
 .docSection p,
 .noteBlock p,
+.documentIntro p,
 .emptyContent,
-.noResults {
+.noResults,
+.navHeader p,
+.navArticleCopy small,
+.navSectionTitle {
   margin: 0;
   color: var(--type-color-page-description);
   font-size: var(--type-size-label);
-  line-height: 1.45;
+  line-height: 1.55;
   font-weight: var(--font-weight-regular);
 }
 
-.navToggleIcon {
+.navToggleButton {
   --icon-button-size: 38px;
   --icon-button-icon-size: 17px;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: var(--section-gap, 12px);
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  gap: clamp(20px, 2vw, 32px);
   align-items: start;
   min-width: 0;
 }
@@ -86,24 +94,17 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.navPane,
-.contentPane,
-.accessCard {
-  min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
-  border-radius: var(--radius-app-card, 18px);
-  background: var(--main-background);
-  box-shadow: var(--shadow-sm);
-}
-
 .navPane {
   position: sticky;
-  top: var(--space-2, 8px);
+  top: 0;
+  min-width: 0;
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  gap: 14px;
+  padding: 14px 0 0;
   max-height: calc(100vh - var(--content-top-gap, 20px) - var(--bottom-nav-clearance, 116px));
   overflow: hidden;
+  border-right: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+  padding-right: clamp(12px, 1.6vw, 20px);
 }
 
 .navHeader {
@@ -114,12 +115,16 @@
 }
 
 .navHeader h2 {
-  font-size: var(--type-size-app-section-title);
+  font-size: clamp(16px, 1.6vw, 18px);
 }
 
 .navHeader p {
   margin-top: 3px;
   font-size: var(--type-size-caption);
+}
+
+.navHideButton {
+  padding-inline: 0;
 }
 
 .searchField {
@@ -128,10 +133,10 @@
 
 .navResults {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 2px;
+  padding-right: 4px;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -141,88 +146,150 @@
   gap: 5px;
 }
 
-.sectionLinks {
-  display: grid;
-  gap: 4px;
-  padding-left: 10px;
-  border-left: 1px solid color-mix(in srgb, var(--divider) 66%, transparent);
-}
-
-.navResult {
+.navButton {
   width: 100%;
   min-width: 0;
   display: grid;
-  gap: 3px;
-  padding: 8px 9px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: var(--radius-md, 12px);
-  color: var(--type-color-page-description);
+  border-radius: 12px;
   background: transparent;
+  color: inherit;
   text-align: left;
-  font: inherit;
   cursor: pointer;
 }
 
-.navResult:hover,
-.navResult:focus-visible,
-.navResult[data-active='true'] {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--divider));
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+.navButton:hover,
+.navButton:focus-visible,
+.navButton[data-active='true'] {
   outline: none;
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
+  border-color: color-mix(in srgb, var(--divider) 92%, transparent);
 }
 
-.navResult span {
-  color: var(--type-color-page-section-title);
-  font-size: var(--type-size-label);
-  line-height: 1.25;
+.navButtonSecondary {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 7px 10px 7px 12px;
+  border-radius: 10px;
 }
 
-.navResult small {
+.navArticleIndex {
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
-  line-height: 1.25;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.showNavButton {
-  justify-self: start;
+.navArticleCopy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
 
-.contentPane {
-  padding: 16px;
+.navArticleTitle {
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-label);
+  line-height: 1.3;
+}
+
+.sectionLinks {
+  display: grid;
+  gap: 4px;
+  margin-left: 10px;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+}
+
+.navSectionTitle {
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+}
+
+.documentPane {
+  min-width: 0;
+  display: grid;
+  gap: 26px;
+  max-width: 900px;
+}
+
+.documentIntro {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
 }
 
 .article {
   display: grid;
-  gap: 18px;
+  gap: 24px;
   min-width: 0;
+  padding-bottom: 28px;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
+}
+
+.article:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .articleHeader {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
 }
 
 .articleHeader h2 {
-  font-size: clamp(20px, 2.5vw, 28px);
+  font-size: clamp(26px, 3vw, 38px);
 }
 
 .sectionStack {
   display: grid;
-  gap: 18px;
+  gap: 24px;
 }
 
 .docSection {
-  scroll-margin-top: var(--space-4, 18px);
+  scroll-margin-top: 20px;
   display: grid;
-  gap: 9px;
+  gap: 10px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--divider) 68%, transparent);
+}
+
+.sectionHeadingBlock {
   min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.sectionEyebrow {
+  color: var(--type-color-page-description);
 }
 
 .docSection h3 {
-  font-size: clamp(16px, 1.8vw, 20px);
+  font-size: clamp(17px, 1.9vw, 22px);
+}
+
+.copyLinkButton {
+  flex-shrink: 0;
+  padding-inline: 0;
+  color: var(--type-color-page-description);
+}
+
+.sectionBody {
+  display: grid;
+  gap: 12px;
 }
 
 .listBlock {
@@ -232,28 +299,28 @@
   gap: 6px;
   color: var(--type-color-page-description);
   font-size: var(--type-size-label);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .tableWrap {
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
-  border-radius: var(--radius-md, 12px);
+  border-top: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
 }
 
 .table {
   width: 100%;
-  min-width: 420px;
+  min-width: 520px;
   border-collapse: collapse;
   color: var(--type-color-page-description);
   font-size: var(--type-size-caption);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .table th,
 .table td {
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid color-mix(in srgb, var(--divider) 62%, transparent);
   text-align: left;
   vertical-align: top;
@@ -262,7 +329,7 @@
 .table th {
   color: var(--type-color-page-section-title);
   font-weight: var(--font-weight-regular);
-  background: color-mix(in srgb, var(--subtle-dark-background) 68%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 78%, transparent);
 }
 
 .table tr:last-child td {
@@ -272,68 +339,57 @@
 .noteBlock {
   display: grid;
   gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--divider));
-  border-radius: var(--radius-md, 12px);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  padding: 10px 0 10px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--divider) 96%, var(--accent));
+  background: color-mix(in srgb, var(--subtle-dark-background) 50%, transparent);
 }
 
 .noteBlock strong {
   color: var(--type-color-page-section-title);
-  font-size: var(--type-size-label);
-  line-height: 1.25;
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
   font-weight: var(--font-weight-regular);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .codeBlock {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   overflow-x: auto;
   border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
-  border-radius: var(--radius-md, 12px);
+  border-radius: 12px;
   color: var(--type-color-page-description);
-  background: color-mix(in srgb, var(--subtle-dark-background) 76%, transparent);
+  background: color-mix(in srgb, var(--subtle-dark-background) 82%, transparent);
   font-size: var(--type-size-caption);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
-.accessCard {
-  width: min(100%, 620px);
-  margin: 0 auto;
-  padding: 14px;
+.accessState {
+  width: min(100%, 700px);
+  margin: 32px auto 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
+  gap: 10px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 78%, transparent);
 }
 
 .accessDenied {
-  border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
-}
-
-.accessIcon {
-  width: 28px;
-  height: 28px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.accessCopy {
-  min-width: 0;
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--divider));
 }
 
 .accessActions {
-  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-@media (max-width: 760px) {
+.emptyContent,
+.noResults {
+  padding: 4px 0;
+}
+
+@media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -341,24 +397,36 @@
   .navPane {
     position: static;
     max-height: none;
+    border-right: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--divider) 76%, transparent);
+    padding-right: 0;
+    padding-bottom: 16px;
+  }
+
+  .documentPane {
+    max-width: none;
   }
 }
 
 @media (max-width: 640px) {
-  .header,
-  .accessCard {
-    grid-template-columns: 1fr;
+  .header {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .navToggleIcon {
+  .headerActions {
     justify-self: start;
   }
 
-  .accessActions {
-    grid-column: 1;
+  .sectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .contentPane {
-    padding: 14px;
+  .copyLinkButton {
+    margin-left: -2px;
+  }
+
+  .table {
+    min-width: 420px;
   }
 }

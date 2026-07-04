@@ -1,11 +1,12 @@
 import React from 'react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 let mockAdminClaims = { admin: true };
 let mockAdminClaimsStatus = 'loaded';
 const mockRefreshAdminClaims = vi.fn(async () => undefined);
 const mockSetActiveTab = vi.fn();
+const mockClipboardWriteText = vi.fn(async () => undefined);
 
 function MockIcon(props) {
   return <svg aria-hidden="true" {...props} />;
@@ -47,6 +48,14 @@ beforeEach(() => {
   mockAdminClaims = { admin: true };
   mockAdminClaimsStatus = 'loaded';
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  window.requestAnimationFrame = (callback) => callback();
+  Object.defineProperty(window.navigator, 'clipboard', {
+    configurable: true,
+    value: {
+      writeText: mockClipboardWriteText,
+    },
+  });
+  window.history.replaceState({}, '', '/wiki');
 });
 
 afterEach(() => {
@@ -60,7 +69,7 @@ describe('FitmacrosWikiScreen', () => {
     render(<FitmacrosWikiScreen />);
 
     expect(screen.getByRole('heading', { name: 'Checking wiki access' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'fitmacros Wiki' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Wiki' })).not.toBeInTheDocument();
   });
 
   it('blocks direct wiki content for non-admin users', () => {
@@ -69,17 +78,17 @@ describe('FitmacrosWikiScreen', () => {
     render(<FitmacrosWikiScreen />);
 
     expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument();
-    expect(screen.getByText('fitmacros Wiki is limited to admin accounts with server-issued custom claims.')).toBeInTheDocument();
+    expect(screen.getByText('Wiki is limited to admin accounts with server-issued custom claims.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Product overview' })).not.toBeInTheDocument();
   });
 
-  it('renders starter wiki content for admins', () => {
+  it('renders the continuous wiki document for admins', () => {
     render(<FitmacrosWikiScreen />);
 
-    expect(screen.getByRole('heading', { name: 'fitmacros Wiki', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Wiki', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Product overview', level: 2 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What fitmacros is', level: 3 })).toBeInTheDocument();
-    expect(screen.getByText('Admin documentation')).toBeInTheDocument();
+    expect(screen.getByText('How to use this page')).toBeInTheDocument();
   });
 
   it('can hide and show the wiki navigation pane', () => {
@@ -90,9 +99,9 @@ describe('FitmacrosWikiScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide wiki navigation' }));
 
     expect(screen.queryByLabelText('Wiki navigation')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show contents' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show navigation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show contents' }));
 
     expect(screen.getByLabelText('Wiki navigation')).toBeInTheDocument();
   });
@@ -116,15 +125,25 @@ describe('FitmacrosWikiScreen', () => {
       target: { value: 'not-a-real-wiki-topic' },
     });
 
-    expect(screen.getByText('No wiki sections match that search yet.')).toBeInTheDocument();
+    expect(screen.getAllByText('No wiki sections match that search yet.').length).toBeGreaterThan(0);
   });
 
-  it('selects matching article sections from the navigation pane', () => {
+  it('scrolls to sections from the navigation pane and updates the hash', () => {
     render(<FitmacrosWikiScreen />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Admin access model/i }));
+    fireEvent.click(screen.getByRole('button', { name: /BMR and TDEE/i }));
 
-    expect(screen.getByRole('heading', { name: 'Admin notes', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText(/Admin-only screens should rely on server-issued custom claims/i)).toBeInTheDocument();
+    expect(window.location.hash).toBe('#bmr-and-tdee');
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('copies deep links from section headings', async () => {
+    render(<FitmacrosWikiScreen />);
+
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Copy link' })[0]);
+    });
+
+    expect(mockClipboardWriteText).toHaveBeenCalledWith('http://localhost:3000/wiki#what-fitmacros-is');
   });
 });
