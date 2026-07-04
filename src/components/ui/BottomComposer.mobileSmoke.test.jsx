@@ -87,7 +87,7 @@ describe('BottomComposer mobile smoke automation', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(239);
+      vi.advanceTimersByTime(139);
     });
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();

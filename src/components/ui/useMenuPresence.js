@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 
-export const MENU_PANEL_ENTER_MS = 540;
-export const MENU_PANEL_EXIT_MS = 240;
+export const MENU_PANEL_ENTER_MS = 180;
+export const MENU_PANEL_EXIT_MS = 140;
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+
+  return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
 
 export default function useMenuPresence(open, exitMs = MENU_PANEL_EXIT_MS) {
   const [isMountedForExit, setIsMountedForExit] = useState(Boolean(open));
@@ -15,6 +23,12 @@ export default function useMenuPresence(open, exitMs = MENU_PANEL_EXIT_MS) {
     }
 
     if (!isMountedForExit) {
+      setMotionState('exited');
+      return undefined;
+    }
+
+    if (prefersReducedMotion()) {
+      setIsMountedForExit(false);
       setMotionState('exited');
       return undefined;
     }

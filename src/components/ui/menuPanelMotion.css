@@ -1,47 +1,30 @@
-/* Shared panel motion for menu-like surfaces.
-   The panel starts its soft settle early so growth and bounce feel like one smooth motion. */
+/* Shared restrained panel motion for menu-like overlay surfaces.
+   This primitive is intentionally token-driven, short, and transform/opacity-only. */
 
 .fm-menu-panel-motion {
-  --fm-menu-panel-enter-duration: 540ms;
-  --fm-menu-panel-exit-duration: 240ms;
-  --fm-menu-panel-enter-y: -5px;
+  --fm-menu-panel-enter-duration: var(--motion-duration-panel-enter, var(--motion-duration-standard, 180ms));
+  --fm-menu-panel-exit-duration: var(--motion-duration-panel-exit, var(--motion-duration-fast, 140ms));
+  --fm-menu-panel-enter-y: calc(var(--motion-distance-panel, 4px) * -1);
   --fm-menu-panel-exit-y: var(--fm-menu-panel-enter-y);
-  --fm-menu-panel-start-scale: 0.88;
-  --fm-menu-panel-exit-scale: 0.86;
-  --fm-menu-panel-bounce-scale: 1.014;
-  --fm-menu-panel-settle-scale: 0.998;
+  --fm-menu-panel-start-scale: var(--motion-scale-panel-enter, 0.98);
+  --fm-menu-panel-exit-scale: var(--motion-scale-panel-exit, 0.985);
   --fm-menu-panel-transform-prefix: translateZ(0);
   will-change: transform, opacity;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-entering {
-  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) cubic-bezier(0.18, 0.9, 0.22, 1) both;
+  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) var(--motion-easing-standard) both;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-exiting {
   pointer-events: none;
-  animation: fmSharedMenuPanelExit var(--fm-menu-panel-exit-duration) cubic-bezier(0.32, 0, 0.67, 0) both;
+  animation: fmSharedMenuPanelExit var(--fm-menu-panel-exit-duration) var(--motion-easing-standard) both;
 }
 
 @keyframes fmSharedMenuPanelEnter {
   0% {
     opacity: 0;
     transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
-  }
-
-  38% {
-    opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-bounce-scale));
-  }
-
-  58% {
-    opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-settle-scale));
-  }
-
-  76% {
-    opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1.004);
   }
 
   100% {
@@ -62,40 +45,35 @@
   }
 }
 
-
 .fm-menu-panel-motion.fm-menu-panel-plain.fm-menu-panel-entering {
   animation-name: fmSharedPanelPlainEnter;
-  animation-duration: 280ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .fm-menu-panel-motion.fm-menu-panel-plain.fm-menu-panel-exiting {
   animation-name: fmSharedPanelPlainExit;
-  animation-duration: var(--fm-menu-panel-exit-duration);
-  animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
 }
 
 @keyframes fmSharedPanelPlainEnter {
   0% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y));
   }
 
   100% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0);
   }
 }
 
 @keyframes fmSharedPanelPlainExit {
   0% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0);
   }
 
   100% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scale(var(--fm-menu-panel-exit-scale));
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y));
   }
 }
 
@@ -103,5 +81,8 @@
   .fm-menu-panel-motion.fm-menu-panel-entering,
   .fm-menu-panel-motion.fm-menu-panel-exiting {
     animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

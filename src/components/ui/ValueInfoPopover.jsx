@@ -123,7 +123,9 @@ export default function ValueInfoPopover({
   }
 
   const panelPlacement = panelPosition?.placement === 'top' ? 'top' : 'bottom';
-  const panelMotionOffset = panelPlacement === 'top' ? '4px' : '-4px';
+  const panelMotionOffset = panelPlacement === 'top'
+    ? 'var(--motion-distance-panel, 4px)'
+    : 'calc(var(--motion-distance-panel, 4px) * -1)';
   const panelVars = {
     '--value-info-popover-top': `${panelPosition?.top ?? -9999}px`,
     '--value-info-popover-left': `${panelPosition?.left ?? -9999}px`,
@@ -132,10 +134,6 @@ export default function ValueInfoPopover({
     '--value-info-popover-origin': panelPlacement === 'top' ? 'bottom center' : 'top center',
     '--fm-menu-panel-enter-y': panelMotionOffset,
     '--fm-menu-panel-exit-y': panelMotionOffset,
-    '--fm-menu-panel-start-scale': '0.9',
-    '--fm-menu-panel-exit-scale': '0.9',
-    '--fm-menu-panel-bounce-scale': '1.012',
-    '--fm-menu-panel-settle-scale': '0.998',
   };
   const panelMotionClassName = panelPosition
     ? getMenuPanelMotionClassName({ isExiting })

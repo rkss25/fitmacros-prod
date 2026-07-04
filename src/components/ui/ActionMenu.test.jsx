@@ -86,7 +86,7 @@ describe('ActionMenu', () => {
     expect(panel.style.getPropertyValue('--action-menu-top')).toBe('448px');
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('630px');
     expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 100%');
-    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('4px');
+    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('var(--motion-distance-panel, 4px)');
   });
 
   it('keeps the panel mounted briefly with exit motion when the menu closes', () => {

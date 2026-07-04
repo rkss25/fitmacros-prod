@@ -67,6 +67,35 @@ export const cssAndUiSystemArticle = {
       ],
     },
     {
+      id: 'overlay-and-menu-motion-contract',
+      title: 'Overlay and Menu Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Menu-like overlay surfaces now share the same restrained motion primitive. The goal is a confident, quick panel entrance/exit that clarifies where a surface came from without adding bounce, wobble, backdrop drama, or interaction delay.',
+        },
+        {
+          type: 'table',
+          columns: ['File or token', 'Current role', 'Implementation rule'],
+          rows: [
+            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers.', 'Keep the animation transform/opacity-only, token-driven, and under the shared 150–250ms target range. Do not reintroduce bounce keyframes or one-off easing curves.'],
+            [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names and the plain variant for sheet-style surfaces.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence.'],
+            [code('src/components/ui/useMenuPresence.js'), 'Keeps panels mounted only long enough for close motion and exits immediately when reduced motion is preferred.', 'Do not let motion presence delay interaction. Reduced motion must skip close-presence timing rather than merely shortening the same animation.'],
+            [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
+            [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
+            [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
+            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared primitive while keeping More placement anchored to the measured top More trigger.', 'More must keep the page visually unchanged behind it: no blur, no darkening, and no separate active trigger state.'],
+            [code('src/components/ui/ActionMenu.jsx'), 'Consumes the same motion and trigger gap as More for contextual menu panels.', 'Rows/items should not bounce; only the panel shell moves.'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'No Bounce Rule',
+          text: 'Overlay/menu motion should use one entrance and one exit animation with the shared easing curve. Do not add overshoot, wobble, spring physics, delayed settle phases, or multiple accent motions to these surfaces.',
+        },
+      ],
+    },
+    {
       id: 'background-and-surface-colors',
       title: 'Background and Surface Colors',
       body: [

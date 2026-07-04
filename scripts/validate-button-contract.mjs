@@ -191,8 +191,12 @@ function validateCssContract() {
 
   const sharedMenuMotionCss = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.css'), 'utf8');
   const sharedMenuMotionSource = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.js'), 'utf8');
-  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/38%[\s\S]*var\(--fm-menu-panel-bounce-scale\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scale\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
-    failures.push('src/components/ui/menuPanelMotion must keep the shared reduced-motion-safe panel open/close motion, with early smooth settle bounce and a final full-size state.');
+  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scale\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
+    failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and final full-size state.');
+  }
+
+  if (/fm-menu-panel-bounce-scale|fm-menu-panel-settle-scale|540ms/.test(sharedMenuMotionCss)) {
+    failures.push('src/components/ui/menuPanelMotion must not reintroduce the old long bounce/settle menu animation.');
   }
 
   if (!/useMenuPresence/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8')) || !/getMenuPanelMotionClassName/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8'))) {

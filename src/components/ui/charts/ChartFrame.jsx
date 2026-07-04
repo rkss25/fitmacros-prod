@@ -235,12 +235,8 @@ function ChartTooltipMotionContent({ tooltip, active, payload, label, ...rest })
         getMenuPanelMotionClassName({ isExiting }),
       ].join(' ')}
       style={{
-        '--fm-menu-panel-enter-y': '-4px',
-        '--fm-menu-panel-exit-y': '-4px',
-        '--fm-menu-panel-start-scale': '0.9',
-        '--fm-menu-panel-exit-scale': '0.9',
-        '--fm-menu-panel-bounce-scale': '1.01',
-        '--fm-menu-panel-settle-scale': '0.998',
+        '--fm-menu-panel-enter-y': 'calc(var(--motion-distance-panel, 4px) * -1)',
+        '--fm-menu-panel-exit-y': 'calc(var(--motion-distance-panel, 4px) * -1)',
       }}
     >
       {content}

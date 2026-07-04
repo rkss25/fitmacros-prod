@@ -106,8 +106,8 @@ export default function CustomRangeModal({
       '--custom-range-modal-left': `${left}px`,
       '--custom-range-modal-width': `${resolvedPanelWidth}px`,
       '--custom-range-modal-max-height': `${maxHeight}px`,
-      '--fm-menu-panel-enter-y': placement === 'top' ? '4px' : '-4px',
-      '--fm-menu-panel-exit-y': placement === 'top' ? '4px' : '-4px',
+      '--fm-menu-panel-enter-y': placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
+      '--fm-menu-panel-exit-y': placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
     };
   }, [anchorRect]);
 
