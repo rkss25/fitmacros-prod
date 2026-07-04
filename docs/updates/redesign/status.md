@@ -131,3 +131,7 @@ Initial authenticated skeletons now have two shared responsibilities: lazy-route
 
 
 The mobile spacing Phase 0-2 pass keeps bottom navigation comfort, sticky rail rhythm, and borderless ad-slot surface in the existing shared shell/scaffold/ad owners. The bottom-nav fade is geometry-aligned to the nav zone: content starts fading when it overlaps the nav vertical space and is fully faded by the bottom edge. Mobile web keeps a normal edge gap, while installed PWA/native keeps the stronger lifted gap through root runtime attributes.
+
+### 2026-07-04 — Shared motion foundation and tab transition pass
+
+Authenticated tab switching now uses a restrained shared screen transition owned by `uiStore.navigationActions.js`, `AppShell.jsx`, and `AppShell.module.css`. The motion consumes shared tokens from `src/styles/tokens.css`, stays limited to transform and opacity, leaves `ContentFrame.jsx` as the owner of scroll/top-nav behavior, and provides a real `prefers-reduced-motion` fallback with no fade or transform. The existing chart animation suppression runtime in `src/lib/charts/chartAnimationRuntime.js` remains the source of truth for preventing Recharts double-animation during tab/context navigation; this pass does not introduce a competing chart animation system.

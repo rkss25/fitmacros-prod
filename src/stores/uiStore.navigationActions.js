@@ -1,6 +1,25 @@
+import { appTabs } from '../app/navigation';
 import { suppressChartAnimationsFor } from '../lib/charts/chartAnimationRuntime';
 import { armMobileInteractionGuard } from '../lib/ui/mobileInteractionGuard';
 import { resolveMoreContextForTab } from './uiStore.helpers';
+
+
+const TAB_TRANSITION_ORDER = appTabs.map((tab) => tab.key);
+
+function resolveActiveTabTransitionDirection(previousTab, nextTab) {
+  if (!previousTab || !nextTab || previousTab === nextTab) {
+    return 'neutral';
+  }
+
+  const previousIndex = TAB_TRANSITION_ORDER.indexOf(previousTab);
+  const nextIndex = TAB_TRANSITION_ORDER.indexOf(nextTab);
+
+  if (previousIndex === -1 || nextIndex === -1) {
+    return 'neutral';
+  }
+
+  return nextIndex > previousIndex ? 'forward' : 'back';
+}
 
 function getMoreReturnTab(state) {
   return state.activeTab && state.activeTab !== 'more' ? state.activeTab : state.moreReturnTab || 'dashboard';
@@ -28,6 +47,7 @@ export function createUiNavigationActions(set) {
 
         return {
           activeTab: nextTab,
+          activeTabTransitionDirection: resolveActiveTabTransitionDirection(state.activeTab, nextTab),
           moreContextScreen: nextMoreContextScreen,
           moreReturnTab: nextTab === 'more' ? state.moreReturnTab : null,
           moreOverlayOpen: false,
@@ -74,6 +94,7 @@ export function createUiNavigationActions(set) {
 
         return {
           activeTab: 'more',
+          activeTabTransitionDirection: 'neutral',
           moreContextScreen: nextScreen,
           moreReturnTab: nextReturnTab,
           moreOverlayOpen: false,
@@ -103,6 +124,7 @@ export function createUiNavigationActions(set) {
 
         return {
           activeTab: returnTab,
+          activeTabTransitionDirection: 'neutral',
           moreContextScreen: null,
           moreReturnTab: null,
           moreOverlayOpen: false,

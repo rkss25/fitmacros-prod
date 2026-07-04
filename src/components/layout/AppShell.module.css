@@ -9,3 +9,41 @@
   grid-template-rows: minmax(0, 1fr);
   overflow: clip;
 }
+
+.screenTransition {
+  --screen-transition-enter-x: 0px;
+  width: 100%;
+  min-width: 0;
+  animation: fmScreenTransitionIn var(--motion-duration-screen-transition, var(--motion-duration-standard)) var(--motion-easing-standard) both;
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+
+.screenTransition[data-screen-transition-direction='forward'] {
+  --screen-transition-enter-x: var(--motion-distance-screen-transition, 6px);
+}
+
+.screenTransition[data-screen-transition-direction='back'] {
+  --screen-transition-enter-x: calc(var(--motion-distance-screen-transition, 6px) * -1);
+}
+
+@keyframes fmScreenTransitionIn {
+  from {
+    opacity: 0.88;
+    transform: translate3d(var(--screen-transition-enter-x), 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenTransition {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+}

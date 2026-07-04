@@ -436,6 +436,7 @@ export function resolveMoreContextForTab(tab, currentMoreContextScreen) {
 export function buildInitialUiState() {
   return {
     activeTab: 'dashboard',
+    activeTabTransitionDirection: 'neutral',
     moreContextScreen: null,
     moreReturnTab: null,
     moreOverlayOpen: false,

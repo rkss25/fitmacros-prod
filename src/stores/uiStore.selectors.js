@@ -12,6 +12,10 @@ export function useSetActiveTabAction() {
   return useUiStore((state) => state.setActiveTab);
 }
 
+export function useActiveTabTransitionDirection() {
+  return useUiStore((state) => state.activeTabTransitionDirection || 'neutral');
+}
+
 export function useDashboardLogExpanded() {
   return useUiStore((state) => state.dashboardLogExpanded);
 }

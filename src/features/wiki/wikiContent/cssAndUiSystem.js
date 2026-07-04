@@ -5,8 +5,8 @@ export const cssAndUiSystemArticle = {
   id: 'css-and-ui-system',
   title: 'CSS and UI System',
   category: 'CSS and UI System',
-  summary: 'The detailed styling contract for fitmacros: tokens, color values, theme roles, typography semantics, component variants, table rules, card language, and CSS ownership boundaries.',
-  keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'screen scaffold', 'button', 'icon button', 'variants', 'color codes', 'semantic roles'],
+  summary: 'The detailed styling contract for fitmacros: tokens, color values, theme roles, typography semantics, motion foundations, component variants, table rules, card language, and CSS ownership boundaries.',
+  keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'motion', 'transition', 'screen scaffold', 'button', 'icon button', 'variants', 'color codes', 'semantic roles'],
   sections: [
     {
       id: 'css-ownership-model',
@@ -20,7 +20,7 @@ export const cssAndUiSystemArticle = {
           type: 'table',
           columns: ['Layer', 'Current owner', 'What belongs there', 'What must not happen'],
           rows: [
-            ['Theme tokens', 'src/styles/tokens.css', 'Backgrounds, text roles, accent families, spacing, radius, shadows, safe-area values, bottom-nav dimensions, and typography foundations.', 'Do not hardcode new surface colors in screens when a token already exists.'],
+            ['Theme tokens', 'src/styles/tokens.css', 'Backgrounds, text roles, accent families, spacing, radius, shadows, motion foundations, safe-area values, bottom-nav dimensions, and typography foundations.', 'Do not hardcode new surface colors, motion timings, easing curves, or distances in screens when a token already exists.'],
             ['Typography registry', 'src/styles/typography.js and src/styles/screenTypography.js', 'Named semantic typography roles and validation targets for repeated text patterns.', 'Do not create one-off font sizes in JSX or inline styles when a role exists.'],
             ['Layout primitives', 'src/components/layout/', 'App shell, content frame, top nav, bottom nav, public page shells, screen scaffolding, and app-level scroll behavior.', 'Do not make a feature screen secretly own top-nav/bottom-nav behavior unless the rule is explicitly route-scoped.'],
             ['UI primitives', 'src/components/ui/', 'Button, IconButton, SearchField, CompactClearButton, shared input styles, tap feedback, chips, menu primitives, chart primitives, and recurring controls.', 'Do not create a new button/icon-button variant inside a screen just because the screen needs a slightly different placement.'],
@@ -32,6 +32,37 @@ export const cssAndUiSystemArticle = {
           type: 'note',
           title: 'Decision Rule',
           text: 'If the same visual behavior would be useful in two screens, it should be shared. If it only exists to place Wiki content in the Wiki layout, it can stay inside the Wiki feature.',
+        },
+      ],
+    },
+    {
+      id: 'motion-system-foundation',
+      title: 'Motion System Foundation',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Motion is part of the shared design system. New app-level transitions should consume tokens from src/styles/tokens.css, animate only transform and opacity where possible, and respect prefers-reduced-motion with a real non-animated fallback. Motion should make navigation feel more polished without delaying input or competing with the macro-tracking task.',
+        },
+        {
+          type: 'table',
+          columns: ['Token or file', 'Current role', 'Implementation rule'],
+          rows: [
+            [code('--motion-duration-fast'), '140ms for very small feedback where motion must be nearly immediate.', 'Use for small state feedback only; do not use it to rush larger panels.'],
+            [code('--motion-duration-standard'), '180ms default transition duration.', 'Use as the default for tab/screen polish and most shared UI transitions.'],
+            [code('--motion-duration-deliberate'), '220ms upper-bound shared duration for interactions that need a little more perceptual clarity.', 'Use sparingly and keep new motion inside the approved 150–250ms range unless a future audit justifies otherwise.'],
+            [code('--motion-duration-screen-transition'), 'Screen transition duration currently mapped to the standard duration.', 'AppShell screen transitions consume this token instead of owning a private timing value.'],
+            [code('--motion-distance-screen-transition'), 'Small directional tab transition distance, currently 6px.', 'Use only for subtle app-screen orientation. Do not create broad slides or route drawers.'],
+            [code('--motion-easing-standard'), 'Primary easing curve for new motion.', 'Use this curve consistently for new transition work instead of inventing per-component curves.'],
+            [code('src/stores/uiStore.navigationActions.js'), 'Computes a neutral, forward, or back tab-transition direction from appTabs when the active bottom tab changes.', 'Keep this as UI state only. Do not put product or business logic into the transition direction.'],
+            [code('src/components/layout/AppShell.jsx'), 'Consumes the active tab-transition direction and wraps only the active screen area.', 'TopNav and ContentFrame scroll behavior remain shared shell responsibilities.'],
+            [code('src/components/layout/AppShell.module.css'), 'Owns the restrained active-screen fade/translate transition and reduced-motion fallback.', 'Animate transform and opacity only; do not animate layout properties for tab switching.'],
+            [code('src/lib/charts/chartAnimationRuntime.js'), 'Existing Recharts animation suppression runtime used during tab/context navigation.', 'Preserve this system. Do not create a competing chart animation controller.'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Reduced Motion Contract',
+          text: 'For users who prefer reduced motion, screen transitions must resolve instantly with no fade, no transform, and no interaction delay. This is a real fallback, not merely a shorter version of the same animation.',
         },
       ],
     },

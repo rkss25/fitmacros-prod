@@ -12,6 +12,7 @@ import { reportError } from '../../lib/observability/errorReporter';
 import { getConnectionProfile, shouldRunPwaHeavyPreload } from '../../lib/pwa/pwaRuntime';
 import {
   useActiveTab,
+  useActiveTabTransitionDirection,
   useMoreContextScreen,
 } from '../../stores/uiStore.selectors';
 
@@ -134,8 +135,10 @@ function scheduleBackgroundPreload(task, delay = 0) {
 
 export default function AppShell({ forcedTab = null, pathname = null }) {
   const activeTab = useActiveTab();
+  const activeTabTransitionDirection = useActiveTabTransitionDirection();
   const moreContextScreen = useMoreContextScreen();
   const resolvedTab = forcedTab ?? activeTab;
+  const screenTransitionDirection = forcedTab ? 'neutral' : activeTabTransitionDirection;
 
   const ActiveScreen = useMemo(() => {
     return screenByTab[resolvedTab] || DashboardScreen;
@@ -190,11 +193,17 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
         </a>
         <ContentFrame routeKey={pathname || resolvedTab} keepTopNavVisible={resolvedTab === 'wiki'}>
           <TopNav />
-          <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
-            <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
-              <ActiveScreen key={resolvedTab} />
-            </InitialScreenReadinessBoundary>
-          </Suspense>
+          <div
+            key={resolvedTab}
+            className={styles.screenTransition}
+            data-screen-transition-direction={screenTransitionDirection}
+          >
+            <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
+              <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
+                <ActiveScreen key={resolvedTab} />
+              </InitialScreenReadinessBoundary>
+            </Suspense>
+          </div>
         </ContentFrame>
 
         <MoreOverlay />
