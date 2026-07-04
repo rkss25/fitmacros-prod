@@ -2,7 +2,7 @@ export const adminNotesArticle = {
   id: 'admin-notes',
   title: 'Admin notes',
   category: 'Admin Notes',
-  summary: 'Operational notes for access control, validation, and safe documentation maintenance.',
+  summary: 'Operational notes for admin-only access, validation, deployment boundaries, and future Wiki expansion.',
   keywords: ['admin', 'operations', 'validation', 'documentation', 'claims', 'deploy'],
   sections: [
     {
@@ -11,36 +11,37 @@ export const adminNotesArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Admin-only screens should rely on the existing server-issued custom-claim flow exposed through auth store selectors. Do not introduce localStorage role flags, hardcoded user IDs, or ad hoc Firestore role documents as a shortcut for admin access.',
+          text: 'Admin-only screens must rely on the existing server-issued custom-claim flow exposed through auth store selectors. Do not introduce localStorage role flags, hardcoded user IDs, client-only environment switches, or ad hoc Firestore role documents as a shortcut for admin access.',
+        },
+        {
+          type: 'paragraph',
+          text: 'The Wiki screen guards its own content in the same spirit as the Admin screen. The More overlay also hides the Wiki row for non-admin users, but direct URL access still needs the screen-level guard because UI hiding is not security.',
         },
       ],
     },
     {
-      id: 'recommended-validation',
-      title: 'Recommended validation for wiki changes',
+      id: 'deployment-boundary',
+      title: 'Deployment boundary',
       body: [
         {
-          type: 'list',
-          items: [
-            'npm run test',
-            'npm run lint',
-            'npm run build',
-            'verify that /wiki remains hidden from non-admin users and reachable from More only for admins',
+          type: 'table',
+          columns: ['Change type', 'Deploy needed'],
+          rows: [
+            ['Wiki UI/content only', 'Vercel/frontend deploy only.'],
+            ['Firebase Functions source or functions/.env allowlist', 'Firebase Functions deploy required.'],
+            ['Firestore rules/index changes', 'Rules/index deploy required.'],
+            ['Native bundled web assets', 'Run cap sync and rebuild native projects when native testing is intended.'],
           ],
         },
       ],
     },
     {
-      id: 'deployment-notes',
-      title: 'Deployment notes',
+      id: 'future-screenshot-policy',
+      title: 'Future screenshot policy',
       body: [
         {
-          type: 'list',
-          items: [
-            'This wiki revision is frontend-only and requires only the normal frontend deploy path after the repo is synced.',
-            'Firebase Functions, Firestore rules, Storage rules, and indexes do not need deployment unless another change in the same session explicitly touched them.',
-            'If screenshots or richer media are added later, keep them code-reviewed and avoid storing sensitive internal information inside the wiki.',
-          ],
+          type: 'paragraph',
+          text: 'Screenshots can make the Wiki much clearer, but they should be added deliberately. A screenshot should teach a feature, layout, or state. It should not expose personal user data, Firebase console secrets, payment dashboard identifiers, private account email addresses, or unreleased credentials.',
         },
       ],
     },

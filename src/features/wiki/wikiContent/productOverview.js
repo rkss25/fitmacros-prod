@@ -2,54 +2,65 @@ export const productOverviewArticle = {
   id: 'product-overview',
   title: 'Product overview',
   category: 'Product Overview',
-  summary: 'What fitmacros is, how the product is grouped, and how this documentation should be maintained.',
-  keywords: ['fitmacros', 'overview', 'product', 'public', 'authenticated', 'admin'],
+  summary: 'The internal purpose of fitmacros, what the Wiki owns, and how the product is split across public, authenticated, premium, and admin surfaces.',
+  keywords: ['fitmacros', 'wiki', 'overview', 'product', 'public', 'authenticated', 'admin'],
   sections: [
     {
-      id: 'what-fitmacros-is',
-      title: 'What fitmacros is',
+      id: 'wiki-purpose',
+      title: 'Wiki purpose',
       body: [
         {
           type: 'paragraph',
-          text: 'fitmacros is a nutrition tracking product built around calorie and macro logging, reusable meals, historical review, insights, and premium planning tools. The repo currently targets web/PWA first and maintains an in-progress Capacitor shell for future iOS and Android release paths.',
+          text: 'Wiki is the internal documentation layer for fitmacros. It is not a public help center and it is not a marketing page. Its job is to explain how the product actually works: user-facing behavior, route ownership, calculation rules, premium boundaries, Firebase data paths, engine logic, and operational rules that future development sessions must preserve.',
         },
         {
-          type: 'list',
-          items: [
-            'The product prioritizes repeatable daily tracking rather than a broad social or recipe-discovery app model.',
-            'The authenticated shell starts from Today and keeps core logging routes close to the user through the fixed app navigation system.',
-            'Premium capability exists as a separate product layer, while the admin layer stays hidden and claim-gated.',
-          ],
+          type: 'paragraph',
+          text: 'The screen is intentionally admin-only and static in the frontend for this phase. That keeps the feature safe while still giving the codebase a place to accumulate serious product and technical documentation. Later, screenshots and deeper per-feature notes can be added once each section is verified against the current repo.',
         },
-      ],
-    },
-    {
-      id: 'product-surface-map',
-      title: 'Product surface map',
-      body: [
-        {
-          type: 'table',
-          columns: ['Surface', 'What it contains', 'Verified owner'],
-          rows: [
-            ['Public site', 'Marketing, pricing, support, articles, legal, and resolver routes.', 'src/app/seo/routeManifest.js'],
-            ['Authenticated app', 'Today, History, Quick Log, Meals, Insights, Profile, Premium, and hidden destinations.', 'src/app/routes.config.js + AppShell'],
-            ['Admin surfaces', 'Admin dashboard and Wiki, both excluded from public SEO and hidden from non-admin users.', 'src/features/more/MoreOverlay.jsx + auth selectors'],
-          ],
-        },
-      ],
-    },
-    {
-      id: 'wiki-documentation-rule',
-      title: 'Wiki documentation rule',
-      body: [
         {
           type: 'note',
-          title: 'Code-first rule',
-          text: 'This wiki should document what is currently implemented, not what is merely planned. When the code changes, the related wiki section should be updated from the new source of truth rather than from memory.',
+          title: 'Admin documentation boundary',
+          text: 'This content should explain implementation truth, not guesses. If a future note cannot be verified in source code, tests, or approved docs, it should be marked as pending rather than written as fact.',
         },
+      ],
+    },
+    {
+      id: 'product-surface-model',
+      title: 'Product surface model',
+      body: [
         {
           type: 'paragraph',
-          text: 'The current implementation is static frontend content under src/features/wiki/wikiContent/. It is searchable, deep-linkable, and admin-only, but it does not add backend storage, markdown parsing, or live docs sync.',
+          text: 'fitmacros is organized into four broad surfaces. Each surface has a different audience and a different architecture owner. Mixing these surfaces is where regressions usually happen, so the Wiki should keep their boundaries visible.',
+        },
+        {
+          type: 'table',
+          columns: ['Surface', 'Audience', 'What belongs there', 'Verified owner'],
+          rows: [
+            ['Public site', 'Logged-out and logged-in visitors', 'Landing, features, pricing, articles, support, legal, account deletion information, and public utility pages.', 'src/app/seo/routeManifest.js and public feature screens'],
+            ['Authenticated app', 'Signed-in users', 'Today, History, Quick Log, Meals, Insights, Profile, Premium, notifications, and hidden app destinations.', 'src/app/routes.config.js and src/components/layout/AppShell.jsx'],
+            ['Premium layer', 'Users with paid access or purchase intent', 'Simulator access, advanced/premium surfaces, checkout, restore purchases, entitlement interpretation, and paid-feature gating.', 'billing store/selectors, premium screens, billing runtime helpers'],
+            ['Admin layer', 'Accounts with server-issued admin claims', 'Admin screen and Wiki. These must stay hidden from regular users and excluded from public SEO/sitemap surfaces.', 'auth admin-claim selectors, More overlay, protected route manifest entries'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'documentation-quality-rule',
+      title: 'Documentation quality rule',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Good Wiki content should answer three questions: what the user sees, what code owns it, and what must not be changed casually. The goal is not to produce short blurbs. The goal is to make future development safer by explaining the product logic behind the UI.',
+        },
+        {
+          type: 'ordered-list',
+          items: [
+            'Start from the current repo, not memory.',
+            'Name the file, store, route, helper, or domain layer that owns the behavior.',
+            'Separate formulas and rules into their own blocks so they are readable.',
+            'Explain why the rule exists and what would break if it moved to the wrong layer.',
+            'Keep screenshots and examples free of secrets, private keys, real user data, or sensitive account details.',
+          ],
         },
       ],
     },

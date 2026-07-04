@@ -1,5 +1,13 @@
 # fitmacros changelog
 
+## 2026-07-04 — Wiki sticky navigation and depth correction
+
+- removed the separate Wiki page header, intro block, repeated per-section article label, and section copy-link buttons so the screen reads as content-first documentation rather than a decorated article page
+- replaced the always-visible left rail with a sticky top control region containing the menu icon button and shared wiki search field; the menu button now opens a left push navigation panel that occupies about 75% of the available width on narrow screens
+- made wiki navigation groups expandable and collapsible, with search automatically opening the panel and expanding matching article groups
+- expanded the Wiki content substantially, especially calculations, engine ownership, billing, route ownership, and Firebase data model sections; formulas now render in separate formula blocks instead of being merged into prose
+- preserved the admin-only route/access model and did not intentionally change Firebase Functions, Firestore rules, Storage rules, billing behavior, onboarding, simulator math, food logging, top-nav peek, or bottom-nav behavior
+
 ## 2026-07-04 — Wiki redesign and content expansion
 
 - renamed the admin-only `/wiki` destination label from `fitmacros Wiki` to `Wiki` across the screen header, More overlay, and protected route title

@@ -2,76 +2,80 @@ export const coreConceptsArticle = {
   id: 'core-concepts',
   title: 'Core concepts',
   category: 'Core Concepts',
-  summary: 'Shared nutrition and product vocabulary used across the app and the core engine.',
-  keywords: ['calories', 'protein', 'carbs', 'fat', 'goal', 'bmr', 'tdee', 'adherence'],
+  summary: 'The nutrition vocabulary and product concepts that appear across Today, History, Insights, onboarding, and the core engine.',
+  keywords: ['calories', 'protein', 'carbs', 'fat', 'goal', 'bmr', 'tdee', 'adherence', 'consistency'],
   sections: [
     {
-      id: 'calories-and-macros',
-      title: 'Calories and macros',
+      id: 'nutrition-units',
+      title: 'Nutrition units',
       body: [
         {
+          type: 'paragraph',
+          text: 'fitmacros consistently works with calories and three macronutrients: protein, carbs, and fat. These values appear in food entries, meal templates, daily summaries, history charts, target records, and engine outputs. The same vocabulary should be used across UI, docs, and analytics so a future developer does not create a second naming system.',
+        },
+        {
           type: 'table',
-          columns: ['Term', 'Meaning inside fitmacros'],
+          columns: ['Term', 'Meaning in the product', 'Why it matters'],
           rows: [
-            ['Calories', 'The total daily energy intake and target used across Today, History, Insights, and planning tools.'],
-            ['Protein', 'A primary macro target and a major emphasis of the recommendation system.'],
-            ['Carbs', 'A primary macro target that usually absorbs the remaining calories after protein and fat bounds are applied.'],
-            ['Fat', 'A primary macro target with minimum floor protection and bounded distribution rules.'],
+            ['Calories / kcal', 'The daily energy target and intake total.', 'Used for goal alignment, adherence, projection, and premium planning.'],
+            ['Protein grams', 'The protein target and logged protein total.', 'High-priority macro in recommendation and adherence logic.'],
+            ['Carbs grams', 'The carbohydrate target and logged carbohydrate total.', 'Usually receives remaining calories after protein and fat rules.'],
+            ['Fat grams', 'The fat target and logged fat total.', 'Protected by floor rules so macro recommendations do not become unrealistic.'],
           ],
         },
       ],
     },
     {
-      id: 'bmr-and-tdee',
-      title: 'BMR and TDEE',
+      id: 'goal-model',
+      title: 'Goal model',
       body: [
         {
           type: 'paragraph',
-          text: 'The shared physiology layer computes BMR with the Mifflin-St Jeor formula and derives TDEE by multiplying BMR by the selected activity multiplier. These values feed onboarding recommendations, profile summaries, and the core engine target logic.',
+          text: 'The canonical goal values are cut, maintain, and gain. Profile/onboarding helpers infer the expected goal from current weight versus target weight using a 0.5 kg threshold. This protects the user from selecting a goal that contradicts the weight direction.',
         },
         {
-          type: 'table',
-          columns: ['Activity level', 'Multiplier'],
-          rows: [
-            ['sedentary', '1.20'],
-            ['light', '1.375'],
-            ['moderate', '1.55'],
-            ['active', '1.725'],
-            ['very_active', '1.90'],
-          ],
+          type: 'formula',
+          label: 'Goal inference threshold',
+          formula: 'targetWeightKg < currentWeightKg - 0.5 → cut\ntargetWeightKg > currentWeightKg + 0.5 → gain\notherwise → maintain',
+          explanation: 'This logic is represented in profile/onboarding helpers. The threshold avoids forcing a goal change for tiny weight differences that are effectively maintenance.',
         },
       ],
     },
     {
-      id: 'goals-and-targets',
-      title: 'Goals and targets',
+      id: 'target-sources',
+      title: 'Target sources',
       body: [
         {
           type: 'paragraph',
-          text: 'The repo uses cut, maintain, and gain as the canonical goal values. The expected goal is inferred from current versus target weight with a 0.5 kg threshold, and onboarding/profile helpers keep the chosen goal aligned with that weight relationship.',
+          text: 'The engine distinguishes between recommended targets and active targets. Recommended targets are produced from profile physiology and engine rules. Active targets are the targets the app actually measures the user against. If a user manually overrides targets, the UI should not pretend the recommended target is the one being followed.',
         },
         {
           type: 'list',
           items: [
-            'Targets can be recommended by the engine or manually overridden by the user.',
-            'The active target is what day-by-day behavior and adherence are measured against.',
-            'The recommendation layer compares the active target with the engine-recommended target through an alignment model.',
+            'Recommended target: generated by the engine from profile data and goal rules.',
+            'Active target: the currently applied target used for daily behavior and adherence calculations.',
+            'Alignment: comparison between active and recommended target values, used to explain whether the active setup is close to the engine recommendation.',
           ],
         },
       ],
     },
     {
-      id: 'behavior-metrics',
-      title: 'Behavior metrics',
+      id: 'behavior-language',
+      title: 'Behavior language',
       body: [
         {
           type: 'paragraph',
-          text: 'History and Insights both depend on shared behavior outputs from the core engine. Logging coverage, calorie consistency, calorie adherence, and macro adherence all come from shared engine/domain logic instead of being invented separately in each screen.',
+          text: 'Behavior metrics are not just UI labels. They are engine outputs built from logged days, daily targets, and intake totals. History and Insights depend on these shared outputs so the app does not give contradictory interpretations across screens.',
         },
         {
-          type: 'note',
-          title: 'Documentation boundary',
-          text: 'When documenting a metric in more detail, point back to the exact owner in src/core/engine/behavior/behavior.js or a related exported helper rather than describing the metric loosely.',
+          type: 'table',
+          columns: ['Concept', 'Plain meaning', 'Implementation owner'],
+          rows: [
+            ['Logging coverage', 'How much usable logged-day data exists in the selected range.', 'src/core/engine/behavior/behavior.js'],
+            ['Calorie consistency', 'How stable or predictable calorie execution is across logged days.', 'src/core/engine/behavior/behavior.js'],
+            ['Calorie adherence', 'How close logged calorie intake is to the relevant daily target.', 'src/core/engine/behavior/behavior.js'],
+            ['Macro adherence', 'How well macro execution, especially protein, aligns with targets.', 'src/core/engine/behavior/behavior.js'],
+          ],
         },
       ],
     },

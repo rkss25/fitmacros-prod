@@ -2,9 +2,29 @@ export const screensArticle = {
   id: 'screens',
   title: 'Screens',
   category: 'Screens',
-  summary: 'Route-backed screen inventory for the public site, authenticated app, and hidden admin surfaces.',
-  keywords: ['routes', 'today', 'history', 'quick log', 'meals', 'public site', 'admin'],
+  summary: 'Route-backed screen inventory and navigation ownership for the public site, authenticated app, hidden destinations, and admin-only surfaces.',
+  keywords: ['routes', 'today', 'history', 'quick log', 'meals', 'public site', 'admin', 'navigation'],
   sections: [
+    {
+      id: 'route-ownership',
+      title: 'Route ownership',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'fitmacros uses route manifests for different jobs. routes.config maps authenticated app tabs to paths. routeManifest defines public SEO behavior and protected/noindex route behavior. AppShell decides which authenticated screen component is rendered for the active app tab.',
+        },
+        {
+          type: 'table',
+          columns: ['File', 'Primary responsibility'],
+          rows: [
+            ['src/app/routes.config.js', 'Maps app tab keys to browser paths and resolves app tabs from paths.'],
+            ['src/app/seo/routeManifest.js', 'Declares public routes, utility routes, protected routes, indexability, sitemap inclusion, and route metadata.'],
+            ['src/components/layout/AppShell.jsx', 'Lazy-loads authenticated screen components for app tab keys.'],
+            ['src/app/navigation.js', 'Defines bottom navigation items for primary authenticated destinations.'],
+          ],
+        },
+      ],
+    },
     {
       id: 'authenticated-route-inventory',
       title: 'Authenticated route inventory',
@@ -15,47 +35,53 @@ export const screensArticle = {
           rows: [
             ['/today', 'dashboard', 'Daily dashboard and primary tracking surface.'],
             ['/history', 'history', 'Past days, review, and adjustments.'],
-            ['/quick-log', 'quickLog', 'Fast entry workflows and reusable logging shortcuts.'],
+            ['/quick-log', 'quickLog', 'Fast food-entry workflows and reusable logging shortcuts.'],
             ['/insights', 'insights', 'Trend, analysis, and guidance outputs.'],
-            ['/meals', 'templates', 'Saved meal templates and related tools.'],
-            ['/profile', 'profile', 'Profile, targets, and account-facing settings.'],
-            ['/premium', 'premium', 'Premium plan explanation and billing actions.'],
+            ['/meals', 'templates', 'Saved meal templates and template-related tools.'],
+            ['/profile', 'profile', 'Profile, target, account, and settings surface.'],
+            ['/premium', 'premium', 'Premium plan, checkout, native restore, and billing copy surface.'],
             ['/notifications', 'notifications', 'Notification surface.'],
-            ['/projection-simulator', 'projectionSimulator', 'Projection simulator hidden destination.'],
-            ['/admin', 'admin', 'Admin-only hidden app destination.'],
-            ['/wiki', 'wiki', 'Admin-only hidden documentation destination.'],
+            ['/projection-simulator', 'projectionSimulator', 'Hidden premium planning destination.'],
+            ['/admin', 'admin', 'Hidden admin dashboard destination.'],
+            ['/wiki', 'wiki', 'Hidden admin-only internal documentation destination.'],
           ],
         },
       ],
     },
     {
-      id: 'public-route-inventory',
-      title: 'Public route inventory',
+      id: 'navigation-boundaries',
+      title: 'Navigation boundaries',
       body: [
         {
           type: 'paragraph',
-          text: 'The public route manifest owns canonical public paths and utility routes. Canonical public pages are indexable, while resolver and support utility routes are intentionally noindex.',
+          text: 'Bottom navigation is intentionally small and should not become a drawer for every route. Hidden destinations belong in the More overlay or a relevant feature workflow. Admin-only rows must remain claim-gated and must not leak to regular users.',
         },
         {
-          type: 'table',
-          columns: ['Route group', 'Verified examples'],
-          rows: [
-            ['Canonical public', '/, /features, /pricing, /about, /contact, /support, /articles, /roadmap, /careers, /terms, /privacy, /cookies'],
-            ['Public utility / noindex', '/login, /faq, /troubleshooting, /status, /delete-account'],
+          type: 'list',
+          items: [
+            'Do not add Wiki to bottom navigation.',
+            'Do not make Wiki public or indexable.',
+            'Do not route non-admin direct visits into the documentation content.',
+            'Do not create /wiki/... child routes until the single-screen internal content model is intentionally replaced.',
           ],
         },
       ],
     },
     {
-      id: 'navigation-ownership',
-      title: 'Navigation ownership',
+      id: 'public-route-model',
+      title: 'Public route model',
       body: [
         {
-          type: 'list',
-          items: [
-            'Bottom navigation shows only the main authenticated destinations and does not expose hidden routes such as Admin, Wiki, or the Simulator.',
-            'The More overlay is responsible for exposing hidden destinations and support/legal/account rows.',
-            'The route manifest is the source of truth for browser-title and SEO behavior, while routes.config owns app-tab path mapping.',
+          type: 'paragraph',
+          text: 'The public route manifest separates canonical public pages from utility/noindex pages. This distinction matters for SEO, sitemap output, and crawler behavior. Protected app routes are excluded from public route maps and should receive noindex/nofollow handling.',
+        },
+        {
+          type: 'table',
+          columns: ['Route group', 'Examples', 'Indexing behavior'],
+          rows: [
+            ['Canonical public', '/, /features, /pricing, /about, /contact, /support, /articles, /roadmap, /careers, /terms, /privacy, /cookies', 'Indexable and eligible for sitemap when configured.'],
+            ['Public utility', '/login, /faq, /troubleshooting, /status, /delete-account', 'Publicly reachable but intentionally noindex.'],
+            ['Protected app', '/today, /history, /quick-log, /insights, /meals, /profile, /premium, /admin, /wiki', 'Authenticated/protected and excluded from public SEO surfaces.'],
           ],
         },
       ],

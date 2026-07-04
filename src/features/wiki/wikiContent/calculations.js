@@ -2,70 +2,196 @@ export const calculationsArticle = {
   id: 'calculations',
   title: 'Calculations',
   category: 'Calculations',
-  summary: 'Code-verified recommendation rules for physiology, calories, and macro targets.',
-  keywords: ['calculation', 'mifflin', 'tdee', 'macro split', 'protein', 'fat', 'carb floor'],
+  summary: 'How fitmacros currently computes physiology, goal-adjusted calories, macro recommendations, and target alignment.',
+  keywords: ['calculation', 'mifflin', 'bmr', 'tdee', 'macro split', 'protein', 'fat', 'carb floor', 'alignment'],
   sections: [
     {
-      id: 'physiology-formulas',
-      title: 'Physiology formulas',
+      id: 'physiology-inputs',
+      title: 'Physiology inputs',
       body: [
         {
           type: 'paragraph',
-          text: 'computeEngineBmr in src/core/engine/physiology/physiology.js uses Mifflin-St Jeor. For female users it returns 10×weightKg + 6.25×heightCm − 5×age − 161. For male users it returns 10×weightKg + 6.25×heightCm − 5×age + 5. TDEE is the rounded BMR multiplied by the selected activity multiplier.',
+          text: 'The physiology layer reads normalized profile input: sex, date of birth or age, height in centimeters, current body weight in kilograms, activity level, and goal. The current implementation delegates profile normalization to engine normalization helpers before computing BMR or TDEE.',
         },
-      ],
-    },
-    {
-      id: 'goal-calorie-adjustments',
-      title: 'Goal calorie adjustments',
-      body: [
         {
           type: 'table',
-          columns: ['Goal', 'Base rate', 'Bounded adjustment', 'Extra rule'],
+          columns: ['Input', 'Expected normalized shape', 'Used for'],
           rows: [
-            ['cut', '−12% of TDEE', 'absolute deficit clamped between 250 and 500 kcal', 'result still respects calorie floors and the hard minimum'],
-            ['maintain', '0%', 'no adjustment', 'recommended calories stay at TDEE unless manually changed'],
-            ['gain', '+8% of TDEE', 'absolute surplus clamped between 150 and 300 kcal', 'surplus is additionally capped to TDEE + 1000 kcal'],
-          ],
-        },
-        {
-          type: 'note',
-          title: 'Calorie floors',
-          text: 'The shared thresholds currently use sex-based calorie floors of 1200 kcal for female users and 1400 kcal for male users, plus an absolute hard minimum of 800 kcal.',
-        },
-      ],
-    },
-    {
-      id: 'macro-recommendation-rules',
-      title: 'Macro recommendation rules',
-      body: [
-        {
-          type: 'table',
-          columns: ['Rule group', 'Current implementation'],
-          rows: [
-            ['Protein factor', 'cut 2.2 g/kg, maintain 1.85 g/kg, gain 2.0 g/kg'],
-            ['Protein floor', 'cut 1.8 g/kg, maintain 1.6 g/kg, gain 1.6 g/kg'],
-            ['Fat factor', 'cut 0.7 g/kg, maintain 0.75 g/kg, gain 0.8 g/kg'],
-            ['Fat minimums', 'minimum 35 g and at least 20% of calories'],
-            ['Fat preferred max', '35% of calories'],
-            ['Carb floor', 'minimum 50 g, then weight-based floor of 0.8 / 1.0 / 1.2 g per kg for cut / maintain / gain, capped at 140 g'],
-            ['Carb preferred max', '60% of calories before additional fat expansion is attempted'],
+            ['sex', 'male or female', 'Mifflin-St Jeor BMR offset and calorie floor selection.'],
+            ['heightCm', 'centimeters', 'BMR calculation.'],
+            ['currentWeightKg', 'kilograms', 'BMR and macro recommendation reference weight.'],
+            ['dateOfBirth / age', 'ISO date or numeric age', 'BMR calculation.'],
+            ['activityLevel', 'sedentary, light, moderate, active, very_active', 'TDEE multiplier.'],
+            ['goal', 'cut, maintain, gain', 'Goal calorie adjustment and macro distribution rules.'],
           ],
         },
       ],
     },
     {
-      id: 'alignment-model',
-      title: 'Alignment model',
+      id: 'bmr-formula',
+      title: 'BMR formula',
       body: [
         {
           type: 'paragraph',
-          text: 'buildEngineTargetAlignment compares the recommended target with the active target component by component. The thresholds classify slight, moderate, strong, and severe misalignment using percent-distance bands from the recommended values.',
+          text: 'computeEngineBmr uses Mifflin-St Jeor. The important point is that BMR is not hand-entered by the user in the current core engine path. It is derived from normalized profile data and rounded to a whole number.',
+        },
+        {
+          type: 'formula',
+          label: 'Male BMR',
+          formula: 'round(10 × weightKg + 6.25 × heightCm - 5 × age + 5)',
+          explanation: 'Used when normalized sex resolves to male.',
+        },
+        {
+          type: 'formula',
+          label: 'Female BMR',
+          formula: 'round(10 × weightKg + 6.25 × heightCm - 5 × age - 161)',
+          explanation: 'Used when normalized sex resolves to female.',
+        },
+      ],
+    },
+    {
+      id: 'tdee-formula',
+      title: 'TDEE formula',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'computeEngineTdee multiplies the computed BMR by an activity multiplier. The selected activity level is normalized first; if the value is not recognized, the engine falls back to the moderate multiplier.',
+        },
+        {
+          type: 'formula',
+          label: 'TDEE',
+          formula: 'round(BMR × activityMultiplier)',
+          explanation: 'This is the estimated daily burn value used as the starting point for goal-adjusted calorie recommendations.',
+        },
+        {
+          type: 'table',
+          columns: ['Activity level', 'Multiplier'],
+          rows: [
+            ['sedentary', '1.20'],
+            ['light', '1.375'],
+            ['moderate', '1.55'],
+            ['active', '1.725'],
+            ['very_active', '1.90'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'goal-adjusted-calories',
+      title: 'Goal-adjusted calories',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The engine does not blindly apply a percentage and stop. It computes an adjustment from TDEE, clamps the adjustment to a sensible band, then applies floor and cap rules. This keeps recommendations from becoming too aggressive for typical profiles.',
+        },
+        {
+          type: 'formula',
+          label: 'Cut adjustment',
+          formula: 'delta = clamp(abs(round(TDEE × 0.12)), 250, 500)\nadjustedCalories = TDEE - delta',
+          explanation: 'The code stores the cut rate as -0.12, then uses the absolute adjustment amount before subtracting from TDEE.',
+        },
+        {
+          type: 'formula',
+          label: 'Gain adjustment',
+          formula: 'delta = clamp(abs(round(TDEE × 0.08)), 150, 300)\nadjustedCalories = TDEE + delta',
+          explanation: 'The gain surplus is deliberately smaller than an uncontrolled bulk recommendation.',
+        },
+        {
+          type: 'formula',
+          label: 'Maintenance adjustment',
+          formula: 'adjustedCalories = TDEE',
+          explanation: 'Maintenance uses the estimated daily burn as the starting target.',
         },
         {
           type: 'note',
-          title: 'Where to extend',
-          text: 'If a future section needs the full alignment scoring details, document them directly from src/core/engine/targets/targets.js and the governance threshold/weight files rather than summarizing loosely.',
+          title: 'Floor and cap rules',
+          text: 'After goal adjustment, the current target is protected by sex-based calorie floors of 1200 kcal for female users and 1400 kcal for male users, plus an absolute hard minimum of 800 kcal. Surplus recommendations are capped at TDEE + 1000 kcal.',
+        },
+      ],
+    },
+    {
+      id: 'macro-recommendation-pipeline',
+      title: 'Macro recommendation pipeline',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The macro recommendation pipeline is intentionally ordered. Protein is anchored first by body weight and goal. Fat is calculated next, then protected by minimum fat rules. Carbs receive the remaining calories, but carb-heavy outputs trigger a fat expansion pass before the final target is returned.',
+        },
+        {
+          type: 'formula',
+          label: 'Protein recommendation',
+          formula: 'proteinG = round(currentWeightKg × proteinFactor)',
+          explanation: 'Current protein factors are cut 2.2 g/kg, maintain 1.85 g/kg, and gain 2.0 g/kg.',
+        },
+        {
+          type: 'formula',
+          label: 'Initial fat recommendation',
+          formula: 'initialFatG = round(currentWeightKg × fatFactor)',
+          explanation: 'Current fat factors are cut 0.7 g/kg, maintain 0.75 g/kg, and gain 0.8 g/kg.',
+        },
+        {
+          type: 'formula',
+          label: 'Fat floor',
+          formula: 'fatMin = max(35, ceil(targetCalories × 0.20 ÷ 9))',
+          explanation: 'Fat is protected by both an absolute gram floor and a minimum calorie-share floor.',
+        },
+        {
+          type: 'formula',
+          label: 'Carbs from remainder',
+          formula: 'carbsG = round((targetCalories - proteinG × 4 - fatG × 9) ÷ 4)',
+          explanation: 'Carbs are initially the remainder after protein and fat calories are reserved.',
+        },
+        {
+          type: 'note',
+          title: 'Final kcal comes from macros',
+          text: 'The returned recommended kcal is recalculated from protein, carbs, and fat. That means macro floors and redistribution can make the final kcal reflect the macro math rather than simply echoing the original suggested calorie number.',
+        },
+      ],
+    },
+    {
+      id: 'carb-and-fat-redistribution',
+      title: 'Carb and fat redistribution',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'If carbs become too dominant, the algorithm tries to move some energy into fat while staying under the preferred fat maximum. If carbs fall under the carb floor, carbs are raised and fat is recalculated from the remaining calories.',
+        },
+        {
+          type: 'table',
+          columns: ['Rule', 'Current value', 'Reason'],
+          rows: [
+            ['Carb preferred max', '60% of target calories', 'Avoids extremely carb-heavy macro distributions.'],
+            ['Fat preferred max', '35% of target calories', 'Prevents fat expansion from taking over the plan.'],
+            ['Base carb floor', '50 g', 'Avoids extremely low-carb recommendations.'],
+            ['Weight-based carb floor', 'cut 0.8 g/kg, maintain 1.0 g/kg, gain 1.2 g/kg', 'Scales minimum carbs with body size and goal.'],
+            ['Carb floor cap', '140 g', 'Keeps the floor from becoming too high for larger users.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'target-alignment',
+      title: 'Target alignment',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Target alignment compares the active target against the recommended target. This is not the same thing as saying a user is wrong. It tells the app how far the user-selected plan is from the engine-generated starting point, so the UI can explain whether the setup is aligned, slightly different, or materially different.',
+        },
+        {
+          type: 'formula',
+          label: 'Component delta',
+          formula: 'delta = activeValue - recommendedValue\ndeltaPercent = delta ÷ recommendedValue\nscore = max(0, 100 - abs(deltaPercent) × 100)',
+          explanation: 'This pattern is used per component when recommended values are available.',
+        },
+        {
+          type: 'table',
+          columns: ['Severity band', 'Threshold'],
+          rows: [
+            ['Slight', 'under 5%'],
+            ['Moderate', '5% to under 15%'],
+            ['Strong', '15% to under 25%'],
+            ['Severe', '25% or more'],
+          ],
         },
       ],
     },

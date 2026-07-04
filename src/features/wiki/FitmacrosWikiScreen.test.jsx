@@ -1,12 +1,11 @@
 import React from 'react';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 let mockAdminClaims = { admin: true };
 let mockAdminClaimsStatus = 'loaded';
 const mockRefreshAdminClaims = vi.fn(async () => undefined);
 const mockSetActiveTab = vi.fn();
-const mockClipboardWriteText = vi.fn(async () => undefined);
 
 function MockIcon(props) {
   return <svg aria-hidden="true" {...props} />;
@@ -16,6 +15,7 @@ vi.mock('../../components/ui/appIcons', () => ({
   appIcons: {
     controls: {
       collapse: MockIcon,
+      expand: MockIcon,
     },
     layout: {
       menu: MockIcon,
@@ -49,12 +49,6 @@ beforeEach(() => {
   mockAdminClaimsStatus = 'loaded';
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
   window.requestAnimationFrame = (callback) => callback();
-  Object.defineProperty(window.navigator, 'clipboard', {
-    configurable: true,
-    value: {
-      writeText: mockClipboardWriteText,
-    },
-  });
   window.history.replaceState({}, '', '/wiki');
 });
 
@@ -69,7 +63,7 @@ describe('FitmacrosWikiScreen', () => {
     render(<FitmacrosWikiScreen />);
 
     expect(screen.getByRole('heading', { name: 'Checking wiki access' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Wiki' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search wiki' })).not.toBeInTheDocument();
   });
 
   it('blocks direct wiki content for non-admin users', () => {
@@ -82,39 +76,58 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.queryByRole('heading', { name: 'Product overview' })).not.toBeInTheDocument();
   });
 
-  it('renders the continuous wiki document for admins', () => {
+  it('renders the wiki as content-first documentation without repeated page intro actions', () => {
     render(<FitmacrosWikiScreen />);
 
-    expect(screen.getByRole('heading', { name: 'Wiki', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search wiki' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Product overview', level: 2 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'What fitmacros is', level: 3 })).toBeInTheDocument();
-    expect(screen.getByText('How to use this page')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Wiki purpose', level: 3 })).toBeInTheDocument();
+    expect(screen.queryByText('How to use this page')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /copy link/i })).not.toBeInTheDocument();
   });
 
-  it('can hide and show the wiki navigation pane', () => {
+  it('opens and closes the push navigation panel from the sticky menu button', () => {
     render(<FitmacrosWikiScreen />);
 
+    expect(screen.queryByLabelText('Wiki navigation')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
+
     expect(screen.getByLabelText('Wiki navigation')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide wiki navigation' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide wiki navigation' }));
 
     expect(screen.queryByLabelText('Wiki navigation')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show contents' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show contents' }));
-
-    expect(screen.getByLabelText('Wiki navigation')).toBeInTheDocument();
   });
 
-  it('searches local wiki titles, summaries, keywords, and body text', () => {
+  it('expands and collapses navigation groups', () => {
+    render(<FitmacrosWikiScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show wiki navigation' }));
+    const nav = screen.getByLabelText('Wiki sections');
+
+    expect(within(nav).queryByRole('button', { name: /BMR formula/i })).not.toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole('button', { name: /Calculations/i }));
+    expect(within(nav).getByRole('button', { name: /BMR formula/i })).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole('button', { name: /Calculations/i }));
+    expect(within(nav).queryByRole('button', { name: /BMR formula/i })).not.toBeInTheDocument();
+  });
+
+  it('searches local wiki titles, summaries, keywords, formulas, and body text', async () => {
     render(<FitmacrosWikiScreen />);
 
     const searchInput = screen.getByRole('searchbox', { name: 'Search wiki' });
     fireEvent.change(searchInput, { target: { value: 'RevenueCat' } });
 
+    await waitFor(() => expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument());
     const nav = screen.getByLabelText('Wiki sections');
-    expect(within(nav).getByText('Billing boundaries')).toBeInTheDocument();
-    expect(within(nav).getAllByText('Billing').length).toBeGreaterThan(0);
+
+    expect(within(nav).getByText('Billing')).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /RevenueCat config/i })).toBeInTheDocument();
     expect(within(nav).queryByText('Product overview')).not.toBeInTheDocument();
   });
 
@@ -128,22 +141,17 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getAllByText('No wiki sections match that search yet.').length).toBeGreaterThan(0);
   });
 
-  it('scrolls to sections from the navigation pane and updates the hash', () => {
+  it('scrolls to sections from the navigation pane and updates the hash', async () => {
     render(<FitmacrosWikiScreen />);
 
-    fireEvent.click(screen.getByRole('button', { name: /BMR and TDEE/i }));
-
-    expect(window.location.hash).toBe('#bmr-and-tdee');
-    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
-  });
-
-  it('copies deep links from section headings', async () => {
-    render(<FitmacrosWikiScreen />);
-
-    await act(async () => {
-      fireEvent.click(screen.getAllByRole('button', { name: 'Copy link' })[0]);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search wiki' }), {
+      target: { value: 'BMR formula' },
     });
 
-    expect(mockClipboardWriteText).toHaveBeenCalledWith('http://localhost:3000/wiki#what-fitmacros-is');
+    await waitFor(() => expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /BMR formula/i }));
+
+    expect(window.location.hash).toBe('#bmr-formula');
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
   });
 });
