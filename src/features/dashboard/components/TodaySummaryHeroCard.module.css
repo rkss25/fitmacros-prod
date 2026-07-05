@@ -245,17 +245,45 @@
   box-shadow: var(--shadow-md);
 }
 
-.calorieRingSkeleton,
-.macroRingSkeleton {
+.loadingRing {
   position: absolute;
   inset: 0;
-  opacity: 0.5;
+  border-radius: 999px;
+  border: max(5px, 8%) solid color-mix(in srgb, var(--divider) 62%, transparent);
+  background: transparent;
 }
 
-.calorieRingSkeleton {
-  clip-path: circle(50% at 50% 50%);
+.loadingRingLarge {
+  border-width: max(8px, 7%);
 }
 
-.macroRingSkeleton {
-  clip-path: circle(50% at 50% 50%);
+.loadingValue,
+.loadingSideValue,
+.loadingMacroValue {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.loadingValue {
+  font-size: var(--app-type-today-calorie-value-size);
+  letter-spacing: var(--app-type-today-calorie-value-letter-spacing);
+}
+
+.loadingSideValue {
+  font-size: var(--app-type-today-side-value-size);
+  letter-spacing: var(--app-type-today-side-value-letter-spacing);
+}
+
+.loadingMacroValue {
+  font-size: var(--app-type-today-macro-value-size);
+  letter-spacing: var(--app-type-today-macro-value-letter-spacing);
+}
+
+.loadingLabel,
+.loadingMacroTarget {
+  color: var(--text-muted-ui);
+  font-size: var(--app-type-today-unit-size);
+  line-height: var(--app-type-today-unit-line-height);
+  font-weight: var(--app-type-today-unit-weight);
 }

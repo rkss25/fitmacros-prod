@@ -188,3 +188,8 @@ The rejected app-wide loading cleanup was not kept. Authenticated lazy-route fal
 ### Corrective one-pass stabilization: free mobile taps, Wiki containment, first-visit skeletons only
 
 This corrective pass removes the remaining chart-animation suppression runtime from `src/lib/charts/rechartsAdapter.jsx` and deletes `src/lib/charts/chartAnimationRuntime.js`, so mobile navigation can no longer be gated by Recharts suppression state. `InitialScreenReadinessBoundary` now remembers released screen keys for the current app session, keeping first-load skeleton protection while avoiding repeated skeleton walls when returning to already visited authenticated tabs. The Wiki surface now sizes to the available app frame, traps gap/padding wheel and touch movement so the outer content frame cannot scroll, waits for nav layout to settle before TOC jumps, and keeps navigation/content shells borderless and shadowless.
+
+
+### Corrective interaction cleanup: ActionMenu drift, Wiki nav close behavior, and Today placeholder stability
+
+This follow-up removes the remaining contextual menu shadow from `ActionMenu`, rounds anchored panel placement to whole pixels, and keeps menu positioning from doing an extra visible post-open requestAnimationFrame settle. Wiki navigation now closes when the expanded nav panel itself scrolls or when users tap non-interactive nav panel space, while preserving section-button and search interactions. Today's hero fallback no longer uses animated `SkeletonBlock` rings; it stays as a static hero-shaped placeholder until summary/profile/target inputs are usable, preventing the skeleton → broken skeleton → final UI sequence seen on deploy.

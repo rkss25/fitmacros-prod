@@ -104,7 +104,12 @@ export default function DashboardScreen() {
       (!profileRecord && (profileLoadStatus === 'idle' || profileLoadStatus === 'loading'))
   );
   const targetPending = Boolean(targetLoading || targetLoadStatus === 'idle' || targetLoadStatus === 'loading');
-  const heroTargetReady = Number(target?.kcal || 0) > 0 && macroCards.every((macro) => Number(macro?.target || 0) > 0);
+  const visibleHeroMacroCards = macroCards.filter((macro) => macro.key !== 'kcal');
+  const heroTargetReady = Boolean(
+    Number(target?.kcal || 0) > 0 &&
+      visibleHeroMacroCards.length >= 3 &&
+      visibleHeroMacroCards.every((macro) => Number(macro?.target || 0) > 0)
+  );
   const todayHeroPending = Boolean(todaySummaryPending || profilePending || targetPending || !heroTargetReady);
 
   const {

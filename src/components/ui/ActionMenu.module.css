@@ -18,12 +18,13 @@
   max-height: var(--action-menu-max-height, calc(100dvh - 16px));
   overflow-y: auto;
   overscroll-behavior: contain;
+  contain: layout paint;
   transform-origin: var(--action-menu-transform-origin, top right);
   padding: 8px;
   border-radius: var(--radius-app-card, var(--radius-lg));
   border: 1px solid var(--divider);
   background: var(--main-background);
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
   z-index: 999;
 }
 

@@ -3,7 +3,6 @@ import { appIcons } from '../../../components/ui/appIcons';
 import { Cell, Pie, PieChart, Sector } from '../../../lib/charts/rechartsAdapter';
 
 import Card from '../../../components/ui/Card';
-import { SkeletonBlock } from '../../../components/ui/Skeleton';
 import { DASHBOARD_CHART_COLORS } from '../lib/chartTheme';
 import styles from './TodaySummaryHeroCard.module.css';
 
@@ -297,36 +296,41 @@ function TodaySummaryHeroCardSkeleton({ dateLabel }) {
       className={[styles.card, styles.loadingCard].join(' ')}
       padding="var(--space-5)"
       aria-busy="true"
+      aria-label="Today summary loading"
     >
       <div className={styles.dateRow} aria-label={dateLabel}>
         <span className={styles.dateText}>{dateLabel}</span>
       </div>
 
       <div className={styles.energyRow}>
-        <SideMetricSkeleton />
+        <SideMetricPlaceholder icon={appIcons.dashboard.eaten} iconClassName={styles.eatenIcon} label="Eaten" />
         <div className={styles.calorieRing} aria-hidden="true">
-          <SkeletonBlock className={styles.calorieRingSkeleton} width="100%" height="100%" radius="999px" />
+          <div className={[styles.loadingRing, styles.loadingRingLarge].join(' ')} />
           <div className={styles.calorieRingCenter}>
-            <SkeletonBlock width="52px" height="18px" radius="999px" />
-            <SkeletonBlock width="48px" height="8px" radius="999px" />
+            <div className={styles.loadingValue}>—</div>
+            <div className={styles.loadingLabel}>kcal left</div>
           </div>
         </div>
-        <SideMetricSkeleton />
+        <SideMetricPlaceholder icon={appIcons.dashboard.burned} iconClassName={styles.burnedIcon} label="Burned" />
       </div>
 
       <div className={styles.divider} />
 
       <div className={styles.macroGrid} aria-hidden="true">
-        {['protein', 'carbs', 'fat'].map((macro) => (
-          <div key={macro} className={styles.macroItem}>
+        {[
+          ['protein', 'Protein'],
+          ['carbs', 'Carbs'],
+          ['fat', 'Fats'],
+        ].map(([key, label]) => (
+          <div key={key} className={styles.macroItem}>
             <div className={styles.macroRingWrap}>
-              <SkeletonBlock className={styles.macroRingSkeleton} width="100%" height="100%" radius="999px" />
+              <div className={styles.loadingRing} />
               <div className={styles.macroCenter}>
-                <SkeletonBlock width="34px" height="13px" radius="999px" />
-                <SkeletonBlock width="38px" height="8px" radius="999px" />
+                <div className={styles.loadingMacroValue}>—</div>
+                <div className={styles.loadingMacroTarget}>/ — g</div>
               </div>
             </div>
-            <SkeletonBlock width="48px" height="8px" radius="999px" />
+            <div className={styles.macroLabel}>{label}</div>
           </div>
         ))}
       </div>
@@ -334,12 +338,15 @@ function TodaySummaryHeroCardSkeleton({ dateLabel }) {
   );
 }
 
-function SideMetricSkeleton() {
+function SideMetricPlaceholder({ icon: Icon, iconClassName = '', label }) {
   return (
     <div className={styles.sideMetric} aria-hidden="true">
-      <SkeletonBlock width="46px" height="9px" radius="999px" />
-      <SkeletonBlock width="42px" height="18px" radius="999px" />
-      <SkeletonBlock width="28px" height="8px" radius="999px" />
+      <div className={styles.sideLabel}>
+        <Icon className={iconClassName} size={13} strokeWidth={2.85} aria-hidden="true" />
+        <span>{label}</span>
+      </div>
+      <div className={styles.loadingSideValue}>—</div>
+      <div className={styles.sideUnit}>kcal</div>
     </div>
   );
 }

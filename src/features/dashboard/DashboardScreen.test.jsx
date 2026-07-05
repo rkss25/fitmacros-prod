@@ -310,6 +310,7 @@ describe('DashboardScreen', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('img', { name: /calories progress/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Today summary loading')).toBeInTheDocument();
       expect(screen.getByLabelText(/logged foods by meal/i)).toHaveAttribute('aria-label', 'Logged foods by meal');
     });
   });
@@ -324,6 +325,19 @@ describe('DashboardScreen', () => {
     await waitFor(() => {
       expect(screen.queryByRole('img', { name: /calories progress/i })).not.toBeInTheDocument();
       expect(screen.getByLabelText(/logged foods by meal/i)).toBeInTheDocument();
+    });
+  });
+
+  it('keeps the Today hero placeholder active until all macro targets are usable', async () => {
+    mockStoreValues.activeTarget = { kcal: 2200, proteinG: 160, carbsG: 0, fatG: 73 };
+    mockStoreValues.targetLoading = false;
+    mockStoreValues.targetLoadStatus = 'loaded';
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('img', { name: /carbs progress/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Today summary loading')).toBeInTheDocument();
     });
   });
 
@@ -460,6 +474,8 @@ describe('DashboardScreen', () => {
     );
 
     expect(source).toContain("from '../../../lib/charts/rechartsAdapter'");
+    expect(source).not.toContain("from '../../../components/ui/Skeleton'");
+    expect(source).not.toContain('SkeletonBlock');
     expect(source).not.toContain('ResponsiveContainer');
     expect(source).toContain('PieChart');
     expect(source).toContain('cornerRadius');

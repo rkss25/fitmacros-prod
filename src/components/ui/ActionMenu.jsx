@@ -110,8 +110,8 @@ export default function ActionMenu({
       const maxHeight = Math.max(1, availableHeight);
       const visiblePanelHeight = Math.min(panelHeight, maxHeight);
       const top = placement === 'top'
-        ? rect.top - MENU_PANEL_TRIGGER_GAP_PX - visiblePanelHeight
-        : rect.bottom + MENU_PANEL_TRIGGER_GAP_PX;
+        ? Math.round(rect.top - MENU_PANEL_TRIGGER_GAP_PX - visiblePanelHeight)
+        : Math.round(rect.bottom + MENU_PANEL_TRIGGER_GAP_PX);
 
       const preferredLeft =
         align === 'center'
@@ -119,14 +119,14 @@ export default function ActionMenu({
           : align === 'left'
             ? rect.left
             : rect.right - ACTION_MENU_PANEL_WIDTH;
-      const clampedLeft = clamp(
+      const clampedLeft = Math.round(clamp(
         preferredLeft,
         VIEWPORT_PADDING,
         Math.max(
           VIEWPORT_PADDING,
           viewportWidth - ACTION_MENU_PANEL_WIDTH - VIEWPORT_PADDING
         )
-      );
+      ));
       const originX = clamp(
         rect.left + rect.width / 2 - clampedLeft,
         16,
@@ -146,8 +146,6 @@ export default function ActionMenu({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = window.requestAnimationFrame(() => {
         updatePosition();
-        cancelAnimationFrame(frameRef.current);
-        frameRef.current = window.requestAnimationFrame(updatePosition);
       });
     }
 

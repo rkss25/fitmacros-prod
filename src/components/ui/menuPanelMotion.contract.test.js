@@ -56,7 +56,9 @@ describe('shared menu panel motion contract', () => {
     expect(moreOverlaySource).toContain("'--fm-menu-panel-enter-y': '0px'");
     expect(moreOverlaySource).toContain("'--fm-menu-panel-exit-y': '0px'");
     expect(moreOverlayCss).toContain('box-shadow: none;');
+    expect(readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.module.css'), 'utf8')).toContain('box-shadow: none;');
     expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting })');
+    expect(actionMenuSource).toContain('Math.round(clamp(');
     expect(customRangeSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(valueInfoSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(chartFrameSource).toContain('getMenuPanelMotionClassName({ isExiting })');

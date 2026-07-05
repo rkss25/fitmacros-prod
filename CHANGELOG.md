@@ -1,3 +1,11 @@
+# 2026-07-05 — Corrective interaction cleanup: menus, Wiki nav, and Today startup
+
+- Removed the remaining shadow from shared contextual `ActionMenu` panels and rounded anchored menu placement so action menus do not appear to nudge left or settle after opening.
+- Kept menu motion anchored and restrained without glass, bounce, or shadow, while preserving More menu route/admin behavior.
+- Updated Wiki navigation so vertical scrolling inside the expanded nav panel closes it, and tapping non-interactive panel space also closes it while section buttons/search remain usable.
+- Replaced the Today hero's animated skeleton fallback with a static hero-shaped placeholder and tightened target readiness so all three macro targets must be usable before Recharts rings render.
+- Preserved the branded initial loader, chart animation behavior, mobile tap-free navigation path, Firebase, billing, ads, analytics, onboarding, scanner processing, food logging, and macro math.
+
 ## 2026-07-05 — Corrective mobile nav, Wiki frame, and Today readiness follow-up
 
 

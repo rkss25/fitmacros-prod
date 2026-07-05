@@ -331,6 +331,7 @@ export default function FitmacrosWikiScreen() {
   const userVerticalScrollIntentRef = useRef(false);
   const userVerticalScrollIntentTimerRef = useRef(0);
   const touchStartPointRef = useRef(null);
+  const navTouchStartPointRef = useRef(null);
 
   const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
   const visibleSectionIds = useMemo(
@@ -626,6 +627,67 @@ export default function FitmacrosWikiScreen() {
     }
   }
 
+  function isInteractiveWikiNavTarget(target) {
+    if (!target || typeof target.closest !== 'function') {
+      return false;
+    }
+
+    return Boolean(
+      target.closest('button, input, textarea, select, a, [role="button"], [role="searchbox"]')
+    );
+  }
+
+  function closeNavigationPanel() {
+    if (!navOpen) {
+      return;
+    }
+
+    clearUserVerticalScrollIntent();
+    setNavOpen(false);
+  }
+
+  function handleNavPanelPointerDownCapture(event) {
+    if (isInteractiveWikiNavTarget(event.target)) {
+      return;
+    }
+
+    closeNavigationPanel();
+  }
+
+  function handleNavPanelWheel(event) {
+    const verticalDelta = Math.abs(event.deltaY || 0);
+    const horizontalDelta = Math.abs(event.deltaX || 0);
+
+    if (verticalDelta > horizontalDelta && verticalDelta > 2) {
+      closeNavigationPanel();
+    }
+  }
+
+  function handleNavPanelTouchStart(event) {
+    const touch = event.touches?.[0];
+    navTouchStartPointRef.current = touch
+      ? { x: touch.clientX, y: touch.clientY }
+      : null;
+  }
+
+  function handleNavPanelTouchMove(event) {
+    if (!navTouchStartPointRef.current) {
+      return;
+    }
+
+    const touch = event.touches?.[0];
+
+    if (!touch) {
+      return;
+    }
+
+    const deltaX = Math.abs(touch.clientX - navTouchStartPointRef.current.x);
+    const deltaY = Math.abs(touch.clientY - navTouchStartPointRef.current.y);
+
+    if (deltaY > deltaX && deltaY > 6) {
+      closeNavigationPanel();
+    }
+  }
 
 
   function isInsideOwnedWikiScroller(target) {
@@ -793,7 +855,14 @@ export default function FitmacrosWikiScreen() {
             </div>
 
             {navOpen ? (
-              <div id="fitmacros-wiki-navigation-panel" className={styles.navPanel}>
+              <div
+                  id="fitmacros-wiki-navigation-panel"
+                  className={styles.navPanel}
+                  onPointerDownCapture={handleNavPanelPointerDownCapture}
+                  onWheel={handleNavPanelWheel}
+                  onTouchStart={handleNavPanelTouchStart}
+                  onTouchMove={handleNavPanelTouchMove}
+                >
                 <SearchField
                   id="fitmacros-wiki-search"
                   value={query}
