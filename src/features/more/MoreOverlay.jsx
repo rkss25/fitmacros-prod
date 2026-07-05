@@ -455,8 +455,8 @@ export default function MoreOverlay() {
     ? getMenuPanelMotionClassName({ isExiting, motion: 'plain' })
     : '';
   const panelMotionStyle = {
-    '--fm-menu-panel-enter-y': 'calc(var(--motion-distance-panel, 4px) * -1)',
-    '--fm-menu-panel-exit-y': 'calc(var(--motion-distance-panel, 4px) * -1)',
+    '--fm-menu-panel-enter-y': '0px',
+    '--fm-menu-panel-exit-y': '0px',
     ...(isExiting && exitDragOffset > 0
       ? { '--fm-menu-panel-transform-prefix': `translateX(-${exitDragOffset}px)` }
       : {}),

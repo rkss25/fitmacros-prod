@@ -51,6 +51,7 @@ beforeEach(() => {
   mockAdminClaims = { admin: true };
   mockAdminClaimsStatus = 'loaded';
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  window.HTMLElement.prototype.scrollTo = vi.fn();
   window.requestAnimationFrame = (callback) => callback();
   window.history.replaceState({}, '', '/wiki');
 });
@@ -170,7 +171,7 @@ describe('FitmacrosWikiScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /BMR Formula/i }));
 
     expect(window.location.hash).toBe('#bmr-formula');
-    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(window.HTMLElement.prototype.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
     expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show wiki navigation' })).toBeInTheDocument();
   });

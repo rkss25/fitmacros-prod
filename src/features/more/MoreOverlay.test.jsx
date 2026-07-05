@@ -249,6 +249,8 @@ describe('MoreOverlay layout behavior', () => {
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).toContain('fm-menu-panel-entering');
     expect(panel.className).toContain('fm-menu-panel-plain');
+    expect(panel.style.getPropertyValue('--fm-menu-panel-enter-y')).toBe('0px');
+    expect(panel.style.getPropertyValue('--fm-menu-panel-exit-y')).toBe('0px');
     expect(Element.prototype.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
   });
 

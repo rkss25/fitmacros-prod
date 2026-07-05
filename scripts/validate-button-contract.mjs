@@ -185,6 +185,10 @@ function validateCssContract() {
   if (!/--more-overlay-bottom-gap:\s*calc\(var\(--bottom-nav-total-height, 78px\) \+ 12px\)\s*;/.test(moreOverlayCss)) {
     failures.push('src/features/more/MoreOverlay.module.css must keep the More menu above the bottom nav with margin when the list is long.');
   }
+  const morePanelBlock = readCssBlock(moreOverlayCss, '.panel');
+  if (!/box-shadow:\s*none\s*;/.test(morePanelBlock)) {
+    failures.push('src/features/more/MoreOverlay.module.css .panel must remain shadowless so the More menu surface matches the authenticated shell language.');
+  }
   const menuGeometrySource = readFileSync(join(ROOT, 'src/components/ui/menuPanelGeometry.js'), 'utf8');
   if (!/MENU_PANEL_TRIGGER_GAP_PX\s*=\s*12/.test(menuGeometrySource)) {
     failures.push('src/components/ui/menuPanelGeometry.js must keep the shared 12px trigger-to-panel gap so menu spacing is consistent.');
@@ -200,8 +204,12 @@ function validateCssContract() {
     failures.push('src/components/ui/menuPanelMotion must not reintroduce the old long bounce/settle menu animation.');
   }
 
-  if (!/useMenuPresence/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8')) || !/getMenuPanelMotionClassName/.test(readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8'))) {
+  const moreOverlaySource = readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8');
+  if (!/useMenuPresence/.test(moreOverlaySource) || !/getMenuPanelMotionClassName/.test(moreOverlaySource)) {
     failures.push('src/features/more/MoreOverlay must use the shared menu panel presence and motion primitive.');
+  }
+  if (!/--fm-menu-panel-enter-y': '0px'/.test(moreOverlaySource) || !/--fm-menu-panel-exit-y': '0px'/.test(moreOverlaySource)) {
+    failures.push('src/features/more/MoreOverlay must keep panel Y motion at 0px so the mobile menu does not appear to drift or settle.');
   }
 
   if (/\.button\[data-variant='plain'\]\[data-active='true'\]/.test(iconButtonCss)) {

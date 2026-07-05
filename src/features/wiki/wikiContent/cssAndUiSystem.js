@@ -84,7 +84,7 @@ export const cssAndUiSystemArticle = {
             [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
             [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
             [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
-            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared primitive plain-motion path while keeping More placement anchored to the measured top More trigger.', 'More must not scale from its trigger because that can read as a horizontal settle near the bottom nav. Keep accent option auto-scroll instant on open.'],
+            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared primitive plain-motion path while keeping More placement anchored to the measured top More trigger.', 'More must not scale or vertically offset from its trigger because either can read as a settle/drift on mobile. Keep panel enter/exit Y at 0px and keep accent option auto-scroll instant on open.'],
             [code('src/components/ui/ActionMenu.jsx'), 'Consumes the same motion and trigger gap as More for contextual menu panels.', 'Rows/items should not bounce; only the panel shell moves.'],
           ],
         },
@@ -149,8 +149,32 @@ export const cssAndUiSystemArticle = {
         },
         {
           type: 'note',
+          title: 'No Mobile Tap Suppression',
+          text: 'src/lib/ui/mobileInteractionGuard.js no longer installs global pointer/click suppression or a 520ms tap-blocking window. Callers may still request safe active-element blur, but navigation and panel cleanup must not prevent the next tap from reaching the UI.',
+        },
+        {
+          type: 'note',
           title: 'Performance Guardrail',
           text: 'Motion polish should not make the app shell heavier. If a motion or overlay surface is closed by default, prefer a lazy boundary with idle preload before raising performance budgets. Real Capacitor device testing is still required before declaring native smoothness complete.',
+        },
+      ],
+    },
+    {
+      id: 'wiki-clean-documentation-motion-contract',
+      title: 'Wiki Clean Documentation Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The admin Wiki is documentation-first. Its navigation rail, expanded contents panel, and document pane should not use heavy card borders, shadows, or layout animations that make the workspace feel jumpy on mobile.',
+        },
+        {
+          type: 'table',
+          columns: ['Area', 'Current rule', 'Implementation boundary'],
+          rows: [
+            [code('src/features/wiki/FitmacrosWikiScreen.module.css'), 'Wiki card shells are borderless and shadowless while preserving shared Card radius/layout structure.', 'Do not reintroduce bordered Wiki document cards or panel shadows unless the user explicitly approves that visual direction.'],
+            [code('src/features/wiki/FitmacrosWikiScreen.jsx'), 'Table-of-contents navigation scrolls the internal Wiki document pane directly instead of relying only on document-level scrollIntoView.', 'When selecting a TOC article or section, keep hash updates and collapse behavior, but scroll the owned document pane so navigation remains reliable after layout changes.'],
+            [code('src/styles/globals.css'), 'Public route and public mobile overlay transitions consume shared motion tokens.', 'Overall motion polish must include public surfaces too. Do not keep separate public-only curves or exaggerated mobile overlay distances.'],
+          ],
         },
       ],
     },
@@ -175,7 +199,7 @@ export const cssAndUiSystemArticle = {
         },
         {
           type: 'paragraph',
-          text: 'In the Wiki layout, the navigation card uses the subtle-dark tone and the main documentation card uses main background. This creates a two-card relationship without inventing a new surface color.',
+          text: 'In the Wiki layout, the navigation and documentation shells use shared Card structure for radius and layout, but their visible borders and shadows are intentionally removed. Wiki should read as a clean documentation workspace, not as two heavy bordered cards.',
         },
       ],
     },

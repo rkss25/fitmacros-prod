@@ -1257,14 +1257,14 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 .fm-public-route-transition {
-  animation: fm-public-content-enter 180ms ease both;
+  animation: fm-public-content-enter var(--motion-duration-screen-transition, var(--motion-duration-standard)) var(--motion-easing-standard) both;
   will-change: opacity, transform;
 }
 
 @keyframes fm-public-content-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(var(--motion-distance-screen-transition, 6px));
   }
 
   to {
@@ -1282,8 +1282,10 @@ input[type='number']::-webkit-inner-spin-button {
   background: color-mix(in srgb, var(--system-background) 97%, transparent);
   opacity: 0;
   pointer-events: none;
-  transform: translateX(20px);
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease;
+  transform: translateX(var(--motion-distance-screen-transition, 6px));
+  transition:
+    transform var(--motion-duration-screen-transition, var(--motion-duration-standard)) var(--motion-easing-standard),
+    opacity var(--motion-duration-screen-transition, var(--motion-duration-standard)) var(--motion-easing-standard);
 }
 
 .fm-public-overlay--open {
@@ -1694,6 +1696,7 @@ input[type='number']::-webkit-inner-spin-button {
   .fm-public-overlay {
     animation: none;
     transition: none;
+    transform: none;
   }
 }
 

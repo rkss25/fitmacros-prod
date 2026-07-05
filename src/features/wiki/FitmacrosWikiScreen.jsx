@@ -417,6 +417,16 @@ export default function FitmacrosWikiScreen() {
       replaceHash(targetId);
     }
 
+    const rootNode = documentPaneRef.current;
+    const targetRect = targetNode.getBoundingClientRect?.();
+    const rootRect = rootNode?.getBoundingClientRect?.();
+
+    if (rootNode && targetRect && rootRect && typeof rootNode.scrollTo === 'function') {
+      const nextTop = Math.max(0, Math.round(rootNode.scrollTop + targetRect.top - rootRect.top));
+      rootNode.scrollTo({ top: nextTop, behavior });
+      return;
+    }
+
     targetNode.scrollIntoView?.({ block: 'start', behavior });
   }, [replaceHash]);
 
@@ -634,6 +644,12 @@ export default function FitmacrosWikiScreen() {
     });
   }
 
+  function closeNavAndScrollTo(targetId) {
+    holdScrollCollapseForPanelTransition();
+    setNavOpen(false);
+    window.requestAnimationFrame(() => scrollToTarget(targetId));
+  }
+
   function handleSelectArticle(articleId, event) {
     clearTransientFocus(event);
     setExpandedArticleIds((current) => {
@@ -641,14 +657,12 @@ export default function FitmacrosWikiScreen() {
       next.add(articleId);
       return next;
     });
-    setNavOpen(false);
-    scrollToTarget(articleId);
+    closeNavAndScrollTo(articleId);
   }
 
   function handleSelectSection(sectionId, event) {
     clearTransientFocus(event);
-    setNavOpen(false);
-    scrollToTarget(sectionId);
+    closeNavAndScrollTo(sectionId);
   }
 
   function handleToggleNavigation(event) {

@@ -8,6 +8,7 @@ const menuMotionCss = readFileSync(resolve(process.cwd(), 'src/components/ui/men
 const menuMotionSource = readFileSync(resolve(process.cwd(), 'src/components/ui/menuPanelMotion.js'), 'utf8');
 const menuPresenceSource = readFileSync(resolve(process.cwd(), 'src/components/ui/useMenuPresence.js'), 'utf8');
 const moreOverlaySource = readFileSync(resolve(process.cwd(), 'src/features/more/MoreOverlay.jsx'), 'utf8');
+const moreOverlayCss = readFileSync(resolve(process.cwd(), 'src/features/more/MoreOverlay.module.css'), 'utf8');
 const actionMenuSource = readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.jsx'), 'utf8');
 const customRangeSource = readFileSync(resolve(process.cwd(), 'src/components/ui/CustomRangeModal.jsx'), 'utf8');
 const valueInfoSource = readFileSync(resolve(process.cwd(), 'src/components/ui/ValueInfoPopover.jsx'), 'utf8');
@@ -52,6 +53,9 @@ describe('shared menu panel motion contract', () => {
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
     expect(moreOverlaySource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'plain' })");
+    expect(moreOverlaySource).toContain("'--fm-menu-panel-enter-y': '0px'");
+    expect(moreOverlaySource).toContain("'--fm-menu-panel-exit-y': '0px'");
+    expect(moreOverlayCss).toContain('box-shadow: none;');
     expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(customRangeSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(valueInfoSource).toContain('getMenuPanelMotionClassName({ isExiting })');
