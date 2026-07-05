@@ -69,7 +69,9 @@ export default function IconButton({
 }) {
   const { hovered, focused, pressed, interactionHandlers } =
     useInteractiveSurfaceState({ disabled, preventPointerFocus });
-  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({
+    disabled: disabled || noPressEffect,
+  });
   void feedbackKey;
 
   const resolvedVariant = normalizeVariant(variant);
@@ -93,7 +95,10 @@ export default function IconButton({
   };
 
   function handleClick(event) {
-    triggerTapFeedback();
+    if (!noPressEffect) {
+      triggerTapFeedback();
+    }
+
     onClick?.(event);
     event.currentTarget.blur();
   }

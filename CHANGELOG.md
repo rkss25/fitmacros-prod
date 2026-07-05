@@ -1,3 +1,11 @@
+# 2026-07-05 — Corrective stabilization follow-up: Today readiness, Wiki scroll close, and anchored action triggers
+
+- Added Today (`dashboard`) back to the shared `InitialScreenReadinessBoundary` with a current-day summary/entries plus profile/target readiness gate, so startup shows one stable screen skeleton before the completed Today UI instead of local placeholder stacking.
+- Preserved Today hero card local placeholder behavior only as a safety fallback after the readiness boundary releases or if target inputs become unsafe later.
+- Hardened Wiki navigation collapse so vertical scroll intent closes the expanded navigation from the content pane, the navigation pane, and Wiki surface gaps/padding without relying on a later scroll event.
+- Updated shared `IconButton` so `noPressEffect` suppresses tap-scale feedback as well as pressed styling, keeping anchored action/menu triggers physically still while opening.
+- Updated focused tests and Wiki documentation for the verified behavior. No Firebase, billing, auth, native configuration, onboarding, simulator, macro math, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-05 — Corrective interaction cleanup: menus, Wiki nav, and Today startup
 
 - Removed the remaining shadow from shared contextual `ActionMenu` panels and rounded anchored menu placement so action menus do not appear to nudge left or settle after opening.

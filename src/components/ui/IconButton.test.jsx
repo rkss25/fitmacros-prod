@@ -188,6 +188,14 @@ describe('IconButton', () => {
   });
 
 
+
+  it('keeps noPressEffect from running tap-scale feedback', () => {
+    const source = readFileSync('src/components/ui/IconButton.jsx', 'utf8');
+
+    expect(source).toContain('disabled: disabled || noPressEffect');
+    expect(source).toContain('if (!noPressEffect)');
+  });
+
   it('keeps plain IconButton open/selected styling out of a separate active visual state', () => {
     const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
 

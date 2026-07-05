@@ -108,9 +108,7 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.queryByRole('button', { name: 'Hide wiki navigation' })).not.toBeInTheDocument();
 
     const contentPanel = screen.getByLabelText('Wiki content');
-    contentPanel.scrollTop = 24;
     fireEvent.wheel(contentPanel, { deltaX: 0, deltaY: 24 });
-    fireEvent.scroll(contentPanel);
 
     return waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
   });
@@ -217,9 +215,21 @@ describe('FitmacrosWikiScreen', () => {
 
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
 
-    contentPanel.scrollTop = 24;
     fireEvent.wheel(contentPanel, { deltaX: 0, deltaY: 24 });
-    fireEvent.scroll(contentPanel);
+
+    await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
+  });
+
+  it('collapses expanded navigation on vertical scroll intent from wiki surface gaps', async () => {
+    const { container } = render(<FitmacrosWikiScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open wiki navigation' }));
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+
+    const surface = container.querySelector('[data-nav-open="true"]');
+    expect(surface).toBeInTheDocument();
+
+    fireEvent.wheel(surface, { deltaX: 0, deltaY: 36 });
 
     await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
   });

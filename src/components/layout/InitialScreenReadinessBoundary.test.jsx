@@ -35,6 +35,33 @@ const mockedStores = vi.hoisted(() => {
     auth: {
       adminClaimsStatus: 'idle',
     },
+    profile: {
+      profile: {
+        onboardingCompleted: true,
+        profile: {
+          sex: 'male',
+          goal: 'maintain',
+          dateOfBirth: '1990-01-01',
+          heightCm: 178,
+          currentWeightKg: 80,
+          targetWeightKg: 80,
+          activityLevel: 'moderate',
+        },
+      },
+      profileLoading: false,
+      profileLoadStatus: 'loaded',
+    },
+    target: {
+      activeTarget: {
+        goal: 'maintain',
+        kcal: 2200,
+        proteinG: 160,
+        carbsG: 220,
+        fatG: 73,
+      },
+      targetLoading: false,
+      targetLoadStatus: 'loaded',
+    },
   };
 
   const states = JSON.parse(JSON.stringify(initialState));
@@ -62,6 +89,8 @@ const mockedStores = vi.hoisted(() => {
     programPhases: createHook('programPhases'),
     billing: createHook('billing'),
     auth: createHook('auth'),
+    profile: createHook('profile'),
+    target: createHook('target'),
   };
 });
 
@@ -89,7 +118,16 @@ vi.mock('../../stores/authStore', () => ({
   useAuthStore: mockedStores.auth,
 }));
 
+vi.mock('../../stores/profileStore', () => ({
+  useProfileStore: mockedStores.profile,
+}));
+
+vi.mock('../../stores/targetStore', () => ({
+  useTargetStore: mockedStores.target,
+}));
+
 import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';
+import { getTodayKey } from '../../lib/utils/date';
 import { initialScreenReadinessConfig } from './initialScreenReadinessConfig';
 
 function renderMealsBoundary(routeKey = '/meals') {
@@ -178,18 +216,40 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(screen.getByTestId('meals-screen')).toBeInTheDocument();
   });
 
-  it('does not apply the full-screen readiness skeleton to Today so local placeholders can prevent heavy skeleton walls', async () => {
-    render(
+  it('applies one full-screen readiness skeleton to Today until current-day data has settled', async () => {
+    const todayKey = getTodayKey();
+    const { rerender } = render(
       <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today">
         <div data-testid="today-screen">Today screen</div>
       </InitialScreenReadinessBoundary>
     );
 
+    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
+    expect(screen.getByTestId('today-screen')).toBeInTheDocument();
+
     await settleMinimumDelay();
+
+    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
+
+    await act(async () => {
+      mockedStores.daily.setState({
+        daySummaryLastFetchedAtByDay: { [todayKey]: Date.now() },
+        dayEntriesLastFetchedAtByDay: { [todayKey]: Date.now() },
+        todaySummary: {
+          dayId: todayKey,
+          totals: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+        },
+      });
+      rerender(
+        <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today">
+          <div data-testid="today-screen">Today screen</div>
+        </InitialScreenReadinessBoundary>
+      );
+    });
 
     expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
     expect(screen.getByTestId('today-screen')).toBeInTheDocument();
-    expect(initialScreenReadinessConfig.readinessScreens).not.toContain('dashboard');
+    expect(initialScreenReadinessConfig.readinessScreens).toContain('dashboard');
   });
 
   it('does not apply the readiness hold to lower-priority generic screens', () => {

@@ -332,6 +332,7 @@ export default function FitmacrosWikiScreen() {
   const userVerticalScrollIntentTimerRef = useRef(0);
   const touchStartPointRef = useRef(null);
   const navTouchStartPointRef = useRef(null);
+  const surfaceTouchStartPointRef = useRef(null);
 
   const visibleArticles = useMemo(() => getVisibleWikiArticles(wikiArticles, query), [query]);
   const visibleSectionIds = useMemo(
@@ -565,11 +566,9 @@ export default function FitmacrosWikiScreen() {
       return;
     }
 
-    const verticalDelta = Math.abs(event.deltaY || 0);
-    const horizontalDelta = Math.abs(event.deltaX || 0);
-
-    if (verticalDelta > horizontalDelta && verticalDelta > 2) {
+    if (isVerticalWheelIntent(event)) {
       markUserVerticalScrollIntent();
+      closeNavigationPanel();
     }
   }
 
@@ -592,17 +591,9 @@ export default function FitmacrosWikiScreen() {
       return;
     }
 
-    const touch = event.touches?.[0];
-
-    if (!touch) {
-      return;
-    }
-
-    const deltaX = Math.abs(touch.clientX - touchStartPointRef.current.x);
-    const deltaY = Math.abs(touch.clientY - touchStartPointRef.current.y);
-
-    if (deltaY > deltaX && deltaY > 6) {
+    if (isVerticalTouchIntent(event, touchStartPointRef.current)) {
       markUserVerticalScrollIntent();
+      closeNavigationPanel();
     }
   }
 
@@ -625,6 +616,26 @@ export default function FitmacrosWikiScreen() {
     if (verticalScrollKeys.has(event.key)) {
       markUserVerticalScrollIntent();
     }
+  }
+
+  function isVerticalWheelIntent(event, threshold = 2) {
+    const verticalDelta = Math.abs(event.deltaY || 0);
+    const horizontalDelta = Math.abs(event.deltaX || 0);
+
+    return verticalDelta > horizontalDelta && verticalDelta > threshold;
+  }
+
+  function isVerticalTouchIntent(event, startPoint, threshold = 6) {
+    const touch = event.touches?.[0];
+
+    if (!touch || !startPoint) {
+      return false;
+    }
+
+    const deltaX = Math.abs(touch.clientX - startPoint.x);
+    const deltaY = Math.abs(touch.clientY - startPoint.y);
+
+    return deltaY > deltaX && deltaY > threshold;
   }
 
   function isInteractiveWikiNavTarget(target) {
@@ -655,10 +666,7 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleNavPanelWheel(event) {
-    const verticalDelta = Math.abs(event.deltaY || 0);
-    const horizontalDelta = Math.abs(event.deltaX || 0);
-
-    if (verticalDelta > horizontalDelta && verticalDelta > 2) {
+    if (isVerticalWheelIntent(event)) {
       closeNavigationPanel();
     }
   }
@@ -675,16 +683,7 @@ export default function FitmacrosWikiScreen() {
       return;
     }
 
-    const touch = event.touches?.[0];
-
-    if (!touch) {
-      return;
-    }
-
-    const deltaX = Math.abs(touch.clientX - navTouchStartPointRef.current.x);
-    const deltaY = Math.abs(touch.clientY - navTouchStartPointRef.current.y);
-
-    if (deltaY > deltaX && deltaY > 6) {
+    if (isVerticalTouchIntent(event, navTouchStartPointRef.current)) {
       closeNavigationPanel();
     }
   }
@@ -703,13 +702,28 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleWikiSurfaceWheel(event) {
+    if (navOpen && isVerticalWheelIntent(event)) {
+      closeNavigationPanel();
+    }
+
     if (!isInsideOwnedWikiScroller(event.target)) {
       event.preventDefault();
       event.stopPropagation();
     }
   }
 
+  function handleWikiSurfaceTouchStart(event) {
+    const touch = event.touches?.[0];
+    surfaceTouchStartPointRef.current = touch
+      ? { x: touch.clientX, y: touch.clientY }
+      : null;
+  }
+
   function handleWikiSurfaceTouchMove(event) {
+    if (navOpen && isVerticalTouchIntent(event, surfaceTouchStartPointRef.current)) {
+      closeNavigationPanel();
+    }
+
     if (!isInsideOwnedWikiScroller(event.target)) {
       event.preventDefault();
       event.stopPropagation();
@@ -828,6 +842,7 @@ export default function FitmacrosWikiScreen() {
         className={styles.wikiSurface}
         data-nav-open={navOpen ? 'true' : 'false'}
         onWheel={handleWikiSurfaceWheel}
+        onTouchStart={handleWikiSurfaceTouchStart}
         onTouchMove={handleWikiSurfaceTouchMove}
       >
         <aside className={styles.navRegion} aria-label="Wiki navigation region">
