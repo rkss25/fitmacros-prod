@@ -126,7 +126,7 @@ Clicked chart mini-card value details are owned by `src/components/ui/ChartMetri
 
 ### 2026-07-01 — Initial screen readiness boundary and code-shaped skeletons
 
-Initial authenticated skeletons now have two shared responsibilities: lazy-route fallback and first-screen readiness coverage. `src/components/layout/InitialScreenReadinessBoundary.jsx` keeps priority authenticated screens mounted invisibly behind `AppScreenSkeleton` until the first critical store/data state settles, then remembers the route key so later card, widget, chart, or list reloads do not show a full-screen skeleton again. Screen-specific skeletons in `src/components/ui/ScreenSkeletons.jsx` should be shaped from the real component structures, not guessed: Today mirrors the date row, energy/ring hero, macro rings, guidance, and meal sections; History mirrors the range toolbar, gauge hero, overview metrics, and log list; Quick Log and Meals mirror their search/filter/log structures; Insights mirrors highlights and chart cards; Simulator, Premium, Admin, Contact, and Feedback mirror their actual shared panels/forms. Keep `SectionLoadingState` out of broad skeleton replacement unless a future request explicitly asks for a carefully scoped initial-readiness case.
+Authenticated loading now follows a restraint-first rule: after app startup, normal tab navigation should not show repeated full-screen skeleton walls. `src/components/layout/AppShell.jsx` uses `ScreenLoadingFallback` only while a lazy route module is genuinely loading, and `InitialScreenReadinessBoundary.jsx` is kept as a no-op compatibility wrapper so data refreshes do not hide screens behind skeletons. Screen-specific skeletons in `src/components/ui/ScreenSkeletons.jsx` remain available for explicit future cold-load design work, but they should not be reconnected to normal authenticated tab switching without a fresh audit.
 
 
 
@@ -157,3 +157,16 @@ This bugfix keeps the final motion system alive without letting motion block int
 ### 2026-07-05 — Motion cleanup: free mobile taps, shadowless More, and Wiki navigation correction
 
 The global mobile interaction guard no longer installs pointer/click suppression or a 520ms tap-blocking window. `src/lib/ui/mobileInteractionGuard.js` now keeps only safe active-element blur helpers so users can move freely between screens and charts can animate without navigation resistance. `MoreOverlay` keeps the shared presence primitive but uses a zero-Y plain fade and no panel shadow, preventing the mobile More menu from drifting or visually settling. The admin Wiki keeps shared Card structure for radius/layout but removes visible card borders/shadows, disables the bad Wiki panel layout transition, and scrolls its owned document pane directly for table-of-contents navigation. Public route and mobile overlay motion now consume the same shared screen-transition tokens so motion cleanup applies outside the authenticated shell as well.
+
+### 2026-07-05 — Stabilization cleanup: sticky spacing, Today local placeholders, and anchored More trigger motion
+
+The sticky scaffold now keeps a small bottom breathing zone through `--sticky-region-bottom-padding` while `ScreenScaffold.module.css` offsets that same padding with a matching negative bottom margin, preventing the sticky toolbar from visually merging into the next section without creating a doubled gap. Today no longer uses the full-screen initial readiness skeleton; `DashboardScreen` keeps the Today shell visible and passes local pending state into `TodaySummaryHeroCard`, which now renders a lightweight hero placeholder instead of broken/default chart UI until current-day summary data has settled. The More trigger now marks itself active while the menu is open so the icon scales subtly like a connected anchored popover trigger, inspired by native/chat-style menu affordances, while the menu panel itself stays shadowless and non-drifting.
+
+## 2026-07-05 — App-wide loading cleanup and shared loader variants
+
+- Consolidated startup, compact icon, and onboarding loading visuals through `src/components/ui/SharedLoader.jsx` with controlled `login`, `icon`, and `onboarding` variants.
+- Replaced the initial auth/startup brand-dot loader with the smaller accent login loader, while onboarding personalization and onboarding handoff now use the larger shared onboarding variant.
+- Changed compact `Spinner` to delegate to the shared loader icon variant so icon-button loading keeps its existing size/treatment without a separate implementation.
+- Replaced authenticated Suspense route skeletons with a lightweight route loader and made `InitialScreenReadinessBoundary` a no-op compatibility wrapper so normal tab navigation no longer shows repeated skeleton walls.
+- Changed Today hero startup fallback from animated skeleton blocks to a quieter local loader/placeholder so broken zero/default chart UI stays hidden without making Today look skeleton-heavy.
+- Preserved Firebase, billing, ads, analytics, scanner processing, macro math, chart data logic, bottom-nav routing, and global top-nav behavior.

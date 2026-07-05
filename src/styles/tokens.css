@@ -117,6 +117,13 @@
   --motion-duration-composer-exit: var(--motion-duration-standard);
   --motion-duration-tap-feedback: var(--motion-duration-deliberate);
   --motion-duration-loading-pulse: 960ms;
+  --loader-size-icon: 14px;
+  --loader-size-login: 24px;
+  --loader-size-onboarding: 96px;
+  --loader-border-width-icon: 2px;
+  --loader-border-width-login: 2.5px;
+  --loader-border-width-onboarding: 10px;
+  --loader-duration-spin: 760ms;
   --motion-distance-screen-transition: 6px;
   --motion-distance-panel: 4px;
   --motion-distance-composer-bottom: 18px;
@@ -175,7 +182,7 @@
   --section-gap: 18px;
   --section-card-padding: 16px;
   --sticky-region-item-gap: var(--section-gap);
-  --sticky-region-bottom-padding: 0px;
+  --sticky-region-bottom-padding: var(--space-2);
 
   /*
    * Typography baseline: mobile-ready body/control text starts at 16px,
@@ -729,7 +736,7 @@ html[data-ios-standalone-pwa='true'] {
     --bottom-nav-content-clearance: 14px;
     --bottom-nav-icon-size: 20px;
     --sticky-region-item-gap: var(--section-gap);
-    --sticky-region-bottom-padding: 0px;
+    --sticky-region-bottom-padding: var(--space-2);
   }
 
   html[data-standalone-pwa='true'],

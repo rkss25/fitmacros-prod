@@ -206,4 +206,19 @@
   line-height: 0;
   flex-shrink: 0;
   pointer-events: none;
+  transition: transform var(--motion-duration-standard) var(--motion-easing-standard);
+}
+
+.button[data-more-overlay-trigger='true'][data-active='true'] .iconWrap {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconWrap {
+    transition: none;
+  }
+
+  .button[data-more-overlay-trigger='true'][data-active='true'] .iconWrap {
+    transform: none;
+  }
 }

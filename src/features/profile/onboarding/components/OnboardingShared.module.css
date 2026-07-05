@@ -336,15 +336,6 @@
   gap: 18px;
 }
 
-.loaderRing {
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
-  border: 10px solid var(--color-progress-track);
-  border-top-color: var(--color-brand-accent);
-  animation: onboardingSpin 900ms linear infinite;
-}
-
 .personalizingCopy {
   color: var(--color-app-text-muted, var(--text-soft));
   font-size: var(--app-type-onboarding-loader-label-size);
@@ -356,12 +347,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-
-@keyframes onboardingSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @media (max-width: 360px) {

@@ -26,6 +26,7 @@ export default function TopNav() {
           aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
           aria-haspopup="dialog"
           aria-expanded={moreOverlayOpen}
+          active={moreOverlayOpen}
           data-more-overlay-trigger="true"
           size={22}
           strokeWidth={2.25}

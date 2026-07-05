@@ -1,11 +1,13 @@
-import FitmacrosBrand from '../brand/FitmacrosBrand';
-
+import SharedLoader from './SharedLoader';
 import styles from './CenteredLoader.module.css';
 
 export default function CenteredLoader({
   fullScreen = false,
   minHeight = 160,
+  variant,
 }) {
+  const resolvedVariant = variant || (fullScreen ? 'login' : 'icon');
+
   if (!fullScreen) {
     return (
       <div
@@ -14,28 +16,16 @@ export default function CenteredLoader({
         role="status"
         style={{ '--centered-loader-min-height': `${minHeight}px` }}
       >
-        <LoadingDots />
+        <SharedLoader variant={resolvedVariant} aria-hidden />
       </div>
     );
   }
 
   return (
     <div className={styles.fullScreenWrap} aria-label="Loading" role="status">
-      <div className={styles.brandedStack}>
-        <FitmacrosBrand markOnly className={styles.loaderMark} size="hero" />
-        <div className={styles.loaderWordmark}>fitmacros</div>
-        <LoadingDots />
+      <div className={styles.loaderStack}>
+        <SharedLoader variant={resolvedVariant} aria-hidden />
       </div>
-    </div>
-  );
-}
-
-function LoadingDots() {
-  return (
-    <div className={styles.dotsWrap} aria-hidden="true">
-      <span className={`${styles.dot} ${styles.dotFirst}`} />
-      <span className={`${styles.dot} ${styles.dotSecond}`} />
-      <span className={`${styles.dot} ${styles.dotThird}`} />
     </div>
   );
 }

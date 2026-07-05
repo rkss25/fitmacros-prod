@@ -179,6 +179,8 @@ vi.mock('../../stores/dailyLogStore.selectors', () => ({
   useTodayEntries: () => mockStoreValues.todayEntries,
   useTodaySummaryLoading: () => mockStoreValues.todaySummaryLoading,
   useTodayEntriesLoading: () => mockStoreValues.todayEntriesLoading,
+  useTodaySummarySettled: () => mockStoreValues.todaySummarySettled,
+  useTodayEntriesSettled: () => mockStoreValues.todayEntriesSettled,
   useTodayError: () => mockStoreValues.todayError,
   useClearTodayErrorAction: () => vi.fn(),
   useRemoveDayEntryAction: () => vi.fn(() => Promise.resolve()),
@@ -222,6 +224,8 @@ describe('DashboardScreen', () => {
     mockStoreValues.activeTarget = { ...defaultActiveTarget };
     mockStoreValues.todayTotals = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
     mockStoreValues.todayEntries = [];
+    mockStoreValues.todaySummarySettled = true;
+    mockStoreValues.todayEntriesSettled = true;
     mockStoreValues.historyDays = [];
     mockStoreValues.todayError = '';
     mockStoreValues.templates = [];
@@ -289,6 +293,18 @@ describe('DashboardScreen', () => {
       );
       expect(screen.queryByText('OVERVIEW')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /customize/i })).not.toBeInTheDocument();
+    });
+  });
+
+  it('uses the local Today hero placeholder instead of broken chart UI while summary data is not settled', async () => {
+    mockStoreValues.todaySummarySettled = false;
+    mockStoreValues.todayEntriesSettled = false;
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('img', { name: /calories progress/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/logged foods by meal/i)).toHaveAttribute('aria-label', 'Logged foods by meal');
     });
   });
 

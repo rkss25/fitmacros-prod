@@ -22,6 +22,29 @@ function getTotals(summary) {
   return summary?.totals || EMPTY_TOTALS;
 }
 
+function isCurrentDaySummary(summary, dayKey) {
+  return Boolean(summary?.dayId && summary.dayId === dayKey);
+}
+
+function hasTodaySummarySettled(state, dayKey) {
+  return Boolean(
+    state.daySummaryLastFetchedAtByDay?.[dayKey] ||
+      isCurrentDaySummary(state.todaySummary, dayKey) ||
+      state.todayError
+  );
+}
+
+function hasTodayEntriesSettled(state, dayKey) {
+  return Boolean(
+    state.dayEntriesLastFetchedAtByDay?.[dayKey] ||
+      state.todayError
+  );
+}
+
+function hasTodayDataSettled(state, dayKey = getTodayKey()) {
+  return hasTodaySummarySettled(state, dayKey) && hasTodayEntriesSettled(state, dayKey);
+}
+
 /*
 PURE SELECTORS
 These allow reading derived state without subscribing to the store.
@@ -35,6 +58,10 @@ export function selectTodaySummary() {
 export function selectTodayEntries() {
   const state = useDailyLogStore.getState();
   return getEntries(state.todayEntries);
+}
+
+export function selectTodayDataSettled(dayKey = getTodayKey()) {
+  return hasTodayDataSettled(useDailyLogStore.getState(), dayKey);
 }
 
 export function selectSelectedDaySummary() {
@@ -256,6 +283,18 @@ export function useTodaySummary() {
 
 export function useTodayEntries() {
   return useDailyLogStore((state) => getEntries(state.todayEntries));
+}
+
+export function useTodayDataSettled() {
+  return useDailyLogStore((state) => hasTodayDataSettled(state));
+}
+
+export function useTodaySummarySettled() {
+  return useDailyLogStore((state) => hasTodaySummarySettled(state, getTodayKey()));
+}
+
+export function useTodayEntriesSettled() {
+  return useDailyLogStore((state) => hasTodayEntriesSettled(state, getTodayKey()));
 }
 
 export function useSelectedDaySummary() {

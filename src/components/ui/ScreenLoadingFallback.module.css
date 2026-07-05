@@ -1,0 +1,6 @@
+.screenFallback {
+  min-height: min(42dvh, 360px);
+  display: grid;
+  place-items: center;
+  color: var(--color-brand-accent, var(--accent));
+}

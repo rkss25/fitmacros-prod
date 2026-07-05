@@ -17,8 +17,10 @@ import {
   useLoadHistoryDaysAction,
   useTodayEntries,
   useTodayEntriesLoading,
+  useTodayEntriesSettled,
   useTodayError,
   useTodaySummaryLoading,
+  useTodaySummarySettled,
   useTodayTotals,
 } from '../../stores/dailyLogStore.selectors';
 import {
@@ -47,6 +49,8 @@ export default function DashboardScreen() {
   const todayEntries = useTodayEntries();
   const todaySummaryLoading = useTodaySummaryLoading();
   const todayEntriesLoading = useTodayEntriesLoading();
+  const todaySummarySettled = useTodaySummarySettled();
+  const todayEntriesSettled = useTodayEntriesSettled();
   const todayError = useTodayError();
   const historyDays = useHistoryDays();
   const loadHistoryDays = useLoadHistoryDaysAction();
@@ -81,6 +85,8 @@ export default function DashboardScreen() {
     target,
     totals,
   } = dashboardModel;
+  const todaySummaryPending = Boolean(todaySummaryLoading || (!todaySummarySettled && !todayError));
+  const todayEntriesPending = Boolean(todayEntriesLoading || (!todayEntriesSettled && !todayError));
 
   const {
     deleteAction,
@@ -156,7 +162,7 @@ export default function DashboardScreen() {
           targetCalories={target.kcal}
           burnedCalories={burnedCalories}
           macroCards={macroCards}
-          loading={todaySummaryLoading}
+          loading={todaySummaryPending}
         />
 
         <AdSlot placementKey="dashboardMain" />
@@ -168,12 +174,12 @@ export default function DashboardScreen() {
           />
 
           <section className={styles.mealSection} aria-label="Logged foods by meal">
-            <div className={styles.mealGrid} aria-busy={todayEntriesLoading && !todaySummaryLoading}>
+            <div className={styles.mealGrid} aria-busy={todayEntriesPending}>
               {mealCategoryGroups.map((mealGroup) => (
                 <MealCategoryLogCard
                   key={mealGroup.key}
                   mealGroup={mealGroup}
-                  loading={todayEntriesLoading && !todaySummaryLoading}
+                  loading={todayEntriesPending}
                   deleteAction={deleteAction}
                   templatesById={templatesById}
                   onTemplateFavoriteToggle={handleTemplateFavoriteToggle}

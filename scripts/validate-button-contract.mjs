@@ -94,12 +94,12 @@ function validateCssContract() {
   const iconButtonCssPath = join(ROOT, 'src/components/ui/IconButton.module.css');
   const globalsCssPath = join(ROOT, 'src/styles/globals.css');
   const tapFeedbackCssPath = join(ROOT, 'src/components/ui/tapFeedback.module.css');
-  const spinnerCssPath = join(ROOT, 'src/components/ui/Spinner.module.css');
+  const sharedLoaderCssPath = join(ROOT, 'src/components/ui/SharedLoader.module.css');
   const buttonCss = readFileSync(buttonCssPath, 'utf8');
   const iconButtonCss = readFileSync(iconButtonCssPath, 'utf8');
   const globalsCss = readFileSync(globalsCssPath, 'utf8');
   const tapFeedbackCss = readFileSync(tapFeedbackCssPath, 'utf8');
-  const spinnerCss = readFileSync(spinnerCssPath, 'utf8');
+  const sharedLoaderCss = readFileSync(sharedLoaderCssPath, 'utf8');
 
   const plainHoveredBlock = readCssBlock(buttonCss, '.plainHovered');
   const plainPressedBlock = readCssBlock(buttonCss, '.plainPressed');
@@ -208,6 +208,10 @@ function validateCssContract() {
   if (!/useMenuPresence/.test(moreOverlaySource) || !/getMenuPanelMotionClassName/.test(moreOverlaySource)) {
     failures.push('src/features/more/MoreOverlay must use the shared menu panel presence and motion primitive.');
   }
+  const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
+  if (!/active=\{moreOverlayOpen\}/.test(topNavSource) || !/data-more-overlay-trigger="true"/.test(topNavSource) || !/scale\(1\.08\)/.test(iconButtonCss)) {
+    failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger as a small active icon-scale cue while the anchored menu is open.');
+  }
   if (!/--fm-menu-panel-enter-y': '0px'/.test(moreOverlaySource) || !/--fm-menu-panel-exit-y': '0px'/.test(moreOverlaySource)) {
     failures.push('src/features/more/MoreOverlay must keep panel Y motion at 0px so the mobile menu does not appear to drift or settle.');
   }
@@ -217,7 +221,6 @@ function validateCssContract() {
   }
 
   const menuTriggerActiveGuards = [
-    ['src/components/layout/TopNav.jsx', /active=\{moreOverlayOpen\}|aria-pressed=\{moreOverlayOpen\}/],
     ['src/components/ui/ActionMenu.jsx', /active=\{open\}/],
     ['src/components/ui/LogSectionCard.jsx', /active=\{menuOpen\}/],
     ['src/components/ui/SearchFilterQuickAddHeader.jsx', /active=\{menuOpen\}/],
@@ -265,11 +268,14 @@ function validateCssContract() {
     failures.push('src/components/ui/ComposerActionBar.jsx cancel/X action must use IconButton variant="bordered"; composer confirm remains primary.');
   }
 
-  if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
-    failures.push('src/components/ui/Spinner.module.css must keep the shared spinner animation and on-media scanner/camera tone.');
+  if (!/fmSharedLoaderSpin/.test(sharedLoaderCss) || !/data-loader-tone='onMedia'/.test(sharedLoaderCss)) {
+    failures.push('src/components/ui/SharedLoader.module.css must keep the shared loader animation and on-media scanner/camera tone.');
   }
-  if (!/prefers-reduced-motion:\s*reduce/.test(spinnerCss) || !/animation:\s*none\s*;/.test(spinnerCss)) {
-    failures.push('src/components/ui/Spinner.module.css must disable spinner rotation for reduced-motion users instead of only slowing it down.');
+  if (!/data-loader-variant='login'/.test(sharedLoaderCss) || !/data-loader-variant='icon'/.test(sharedLoaderCss) || !/data-loader-variant='onboarding'/.test(sharedLoaderCss)) {
+    failures.push('src/components/ui/SharedLoader.module.css must own login, icon, and onboarding loader variants.');
+  }
+  if (!/prefers-reduced-motion:\s*reduce/.test(sharedLoaderCss) || !/animation:\s*none\s*;/.test(sharedLoaderCss)) {
+    failures.push('src/components/ui/SharedLoader.module.css must disable loader rotation for reduced-motion users instead of only slowing it down.');
   }
 
   const actionMenuSource = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.jsx'), 'utf8');

@@ -7,6 +7,7 @@ const globalCss = readFileSync(resolve(process.cwd(), 'src/styles/globals.css'),
 const topNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/TopNav.module.css'), 'utf8');
 const bottomNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/BottomNav.module.css'), 'utf8');
 const contentFrameCss = readFileSync(resolve(process.cwd(), 'src/components/layout/ContentFrame.module.css'), 'utf8');
+const screenScaffoldCss = readFileSync(resolve(process.cwd(), 'src/components/layout/ScreenScaffold.module.css'), 'utf8');
 const viewportHook = readFileSync(resolve(process.cwd(), 'src/lib/hooks/useMobileViewportHardening.js'), 'utf8');
 const keyboardBridge = readFileSync(resolve(process.cwd(), 'src/lib/native/capacitorKeyboardBridge.js'), 'utf8');
 const capacitorConfig = readFileSync(resolve(process.cwd(), 'capacitor.config.json'), 'utf8');
@@ -23,7 +24,7 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--bottom-nav-content-clearance: 16px;');
     expect(tokenCss).toContain('--bottom-nav-icon-size: 18px;');
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
-    expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
+    expect(tokenCss).toContain('--sticky-region-bottom-padding: var(--space-2);');
     expect(tokenCss).toContain('--bottom-nav-visual-bottom-inset:');
     expect(tokenCss).toContain('--bottom-nav-fade-start-offset: 0px;');
     expect(tokenCss).toContain('--bottom-nav-mask-height: var(--bottom-nav-total-height);');
@@ -41,10 +42,11 @@ describe('PWA safe-area layout contract', () => {
     expect(tokenCss).toContain('--bottom-nav-content-clearance: 14px;');
     expect(tokenCss).toContain('--bottom-nav-icon-size: 20px;');
     expect(tokenCss).toContain('--sticky-region-item-gap: var(--section-gap);');
-    expect(tokenCss).toContain('--sticky-region-bottom-padding: 0px;');
+    expect(tokenCss).toContain('--sticky-region-bottom-padding: var(--space-2);');
     expect(bottomNavCss).toContain('width: var(--bottom-nav-icon-size, 18px);');
     expect(bottomNavCss).toContain('height: var(--bottom-nav-icon-size, 18px);');
     expect(contentFrameCss).toContain('var(--bottom-nav-content-clearance, 20px)');
+    expect(screenScaffoldCss).toContain('margin-bottom: calc(var(--sticky-region-bottom-padding, 0px) * -1);');
     expect(contentFrameCss).toContain('-webkit-mask-image: var(--bottom-nav-content-mask-image);');
     expect(contentFrameCss).toContain('mask-image: var(--bottom-nav-content-mask-image);');
     expect(tokenCss).toContain('--ad-slot-background: var(--main-background);');

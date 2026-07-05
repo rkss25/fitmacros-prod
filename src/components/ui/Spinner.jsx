@@ -1,12 +1,4 @@
-import styles from './Spinner.module.css';
-
-function toCssLength(value, fallback = '14px') {
-  if (typeof value === 'number') {
-    return `${value}px`;
-  }
-
-  return value || fallback;
-}
+import SharedLoader from './SharedLoader';
 
 export default function Spinner({
   size = 14,
@@ -17,20 +9,18 @@ export default function Spinner({
   'aria-hidden': ariaHidden = true,
   ...props
 }) {
-  const resolvedTone = tone === 'onMedia' ? 'onMedia' : 'default';
-  const styleVars = {
-    '--spinner-size': toCssLength(size),
-    '--spinner-border-width': toCssLength(borderWidth, '2px'),
-    ...style,
-  };
+  const resolvedTone = tone === 'onMedia' ? 'onMedia' : 'current';
 
   return (
-    <span
+    <SharedLoader
       {...props}
       aria-hidden={ariaHidden}
-      data-spinner-tone={resolvedTone}
-      className={[styles.spinner, className].filter(Boolean).join(' ')}
-      style={styleVars}
+      variant="icon"
+      tone={resolvedTone}
+      size={size}
+      borderWidth={borderWidth}
+      style={style}
+      className={className}
     />
   );
 }

@@ -618,3 +618,21 @@ For current implementation ownership, use `docs/README.md` first.
 - Tightened Today readiness so the initial skeleton waits for both current-day summary and entries to settle, and stale previous-day today summaries no longer release the Today screen.
 - Updated Wiki/status documentation and focused motion/readiness contracts.
 
+
+## 2026-07-05 — Stabilization cleanup: sticky spacing, Today local placeholders, and anchored More trigger
+
+- Restored sticky toolbar breathing room through `--sticky-region-bottom-padding` while offsetting that same padding in `ScreenScaffold.module.css` so the next section does not receive a doubled top gap.
+- Removed Today from the full-screen initial readiness boundary and moved startup safety into local Today placeholders, so the Today screen keeps its stable shell without showing a heavy skeleton wall.
+- Added a local `TodaySummaryHeroCard` placeholder while current-day summary data is not settled, preventing broken/default chart UI from appearing during startup.
+- Added an active More-trigger icon scale cue so the menu feels anchored to the trigger, while keeping the More panel itself shadowless, non-drifting, and tap-safe.
+- Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding, chart data logic, bottom-nav routing, and global top-nav behavior.
+
+## 2026-07-05 — Loading cleanup: shared loader variants and skeleton restraint
+
+- Added `src/components/ui/SharedLoader.jsx` as the single shared loading primitive with `login`, `icon`, and `onboarding` variants.
+- Replaced the initial auth/startup branded dot loader with a smaller accent login loader, while onboarding personalization and onboarding handoff now use the larger shared onboarding variant.
+- Changed `Spinner.jsx` to delegate to the shared icon loader variant so compact async/icon-button loading keeps its size and behavior without a separate spinner implementation.
+- Replaced authenticated tab Suspense skeleton fallback with a lightweight route loader and made `InitialScreenReadinessBoundary` a no-op compatibility wrapper so normal screen-to-screen navigation no longer shows repeated full-screen skeleton walls.
+- Changed Today hero loading from animated skeleton blocks to a quieter local loader/placeholder, keeping broken/default chart rings hidden without making Today skeleton-heavy.
+- Updated Wiki/status docs and focused loading/readiness tests.
+- Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding calculations, chart data logic, bottom-nav routing, and global top-nav behavior.

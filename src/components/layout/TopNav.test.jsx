@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe('TopNav More trigger', () => {
-  it('keeps the open More trigger on the shared plain IconButton interaction contract without a separate active visual state', () => {
+  it('marks the open More trigger active for the anchored menu-scale feedback', () => {
     render(<TopNav />);
 
     const moreButton = screen.getByRole('button', { name: /close more/i });
@@ -31,8 +31,8 @@ describe('TopNav More trigger', () => {
     expect(moreButton).toHaveAttribute('data-variant', 'plain');
     expect(moreButton).toHaveAttribute('data-surface', 'hover');
     expect(moreButton).toHaveAttribute('aria-expanded', 'true');
-    expect(moreButton).not.toHaveAttribute('aria-pressed');
-    expect(moreButton).toHaveAttribute('data-active', 'false');
+    expect(moreButton).toHaveAttribute('aria-pressed', 'true');
+    expect(moreButton).toHaveAttribute('data-active', 'true');
   });
 
   it('keeps the closed More trigger on the same shared IconButton contract', () => {

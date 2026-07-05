@@ -3,6 +3,7 @@ import { appIcons } from '../../../components/ui/appIcons';
 import { Cell, Pie, PieChart, Sector } from 'recharts';
 
 import Card from '../../../components/ui/Card';
+import SharedLoader from '../../../components/ui/SharedLoader';
 import { DASHBOARD_CHART_COLORS } from '../lib/chartTheme';
 import styles from './TodaySummaryHeroCard.module.css';
 
@@ -206,6 +207,7 @@ export default function TodaySummaryHeroCard({
   targetCalories = 0,
   burnedCalories = 0,
   macroCards = [],
+  loading = false,
 }) {
   const dateLabel = useMemo(() => formatTodayLabel(), []);
   const roundedRemaining = Math.max(Math.round(Number(remainingCalories || 0)), 0);
@@ -221,6 +223,10 @@ export default function TodaySummaryHeroCard({
     () => macroCards.filter((card) => card.key !== 'kcal').slice(0, 3),
     [macroCards]
   );
+
+  if (loading) {
+    return <TodaySummaryHeroCardSkeleton dateLabel={dateLabel} />;
+  }
 
   return (
     <Card variant="hero" className={styles.card} padding="var(--space-5)">
@@ -280,6 +286,51 @@ export default function TodaySummaryHeroCard({
         ))}
       </div>
     </Card>
+  );
+}
+
+
+function TodaySummaryHeroCardSkeleton({ dateLabel }) {
+  return (
+    <Card
+      variant="hero"
+      className={[styles.card, styles.loadingCard].join(' ')}
+      padding="var(--space-5)"
+      aria-busy="true"
+    >
+      <div className={styles.dateRow} aria-label={dateLabel}>
+        <span className={styles.dateText}>{dateLabel}</span>
+      </div>
+
+      <div className={styles.energyRow}>
+        <SideMetricPlaceholder label="Eaten" />
+        <div className={[styles.calorieRing, styles.loadingRing].join(' ')} aria-label="Loading today summary">
+          <SharedLoader variant="login" aria-hidden />
+        </div>
+        <SideMetricPlaceholder label="Burned" />
+      </div>
+
+      <div className={styles.divider} />
+
+      <div className={styles.macroGrid} aria-hidden="true">
+        {['protein', 'carbs', 'fat'].map((macro) => (
+          <div key={macro} className={styles.macroItem}>
+            <div className={[styles.macroRingWrap, styles.loadingMacroRing].join(' ')} />
+            <div className={styles.loadingMacroLabel} />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function SideMetricPlaceholder({ label }) {
+  return (
+    <div className={[styles.sideMetric, styles.loadingSideMetric].join(' ')} aria-hidden="true">
+      <div className={styles.sideLabel}>{label}</div>
+      <div className={styles.loadingMetricDash}>—</div>
+      <div className={styles.sideUnit}>kcal</div>
+    </div>
   );
 }
 

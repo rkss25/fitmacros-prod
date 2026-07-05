@@ -240,3 +240,41 @@
     width: 72px;
   }
 }
+
+.loadingCard {
+  box-shadow: var(--shadow-md);
+}
+
+.loadingRing,
+.loadingMacroRing {
+  border: 1px solid color-mix(in srgb, var(--color-border-soft, var(--border)) 74%, transparent);
+  background: color-mix(in srgb, var(--color-brand-accent, var(--accent)) 5%, transparent);
+}
+
+.loadingRing {
+  display: grid;
+  place-items: center;
+  color: var(--color-brand-accent, var(--accent));
+}
+
+.loadingSideMetric {
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
+.loadingMetricDash {
+  font-size: var(--app-type-today-side-value-size);
+  line-height: 1;
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-app-text-muted, var(--text-soft));
+}
+
+.loadingMacroRing {
+  border-radius: var(--radius-pill);
+}
+
+.loadingMacroLabel {
+  width: 48px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-border-soft, var(--border)) 54%, transparent);
+}

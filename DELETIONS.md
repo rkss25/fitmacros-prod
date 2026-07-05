@@ -152,3 +152,7 @@ Previous approved code cleanups removed unused CSS modules, stale UI primitives,
 
 Removed the former standalone redesign standards doc after merging its durable shared UI/redesign standards into `docs/dev-rule/development-session-rules.md`. This keeps one authoritative development-rule document while preserving the standards content. References were updated in README/docs maps, redesign status notes, changelog, and baseline validation.
 
+
+## 2026-07-05 — Loading cleanup
+
+- Deleted `src/components/ui/Spinner.module.css` because compact spinner styling now lives in the shared `SharedLoader` primitive and `Spinner.jsx` is a compatibility wrapper around the shared icon-loader variant.
