@@ -125,6 +125,34 @@ export const cssAndUiSystemArticle = {
       ],
     },
     {
+      id: 'micro-loading-performance-motion-contract',
+      title: 'Micro-interaction, Loading, and Motion Performance Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The final transition polish pass keeps fitmacros alive through small shared feedback rather than through bouncy panels or one-off screen animations. Tap feedback, app loading indicators, and motion-related performance safeguards now share the same token-first, reduced-motion-aware contract.',
+        },
+        {
+          type: 'table',
+          columns: ['File or token', 'Current role', 'Implementation rule'],
+          rows: [
+            [code('--motion-duration-tap-feedback'), 'Shared tap feedback duration mapped to the deliberate duration.', 'Use for Button, IconButton, bottom navigation, and approved quick filter controls only. Do not add a second success/error tap animation after async actions finish.'],
+            [code('--motion-scale-tap-feedback'), 'Default press scale for normal shared buttons.', 'Keep this as a small compression cue. Do not reintroduce expansion, rebound, bounce, or multi-step settle phases.'],
+            [code('--motion-scale-icon-tap-feedback'), 'Slightly stronger press scale for compact circular IconButton controls.', 'Use only through the shared IconButton/tap feedback path so compact actions stay readable without becoming cartoonish.'],
+            [code('src/components/ui/tapFeedback.module.css'), 'Owns the shared tap press animation.', 'Keep the animation transform-only, token-driven, and reduced-motion safe. Feature CSS should override only approved feedback scale tokens, not keyframes.'],
+            [code('src/components/ui/CenteredLoader.module.css'), 'Owns branded app-loader dots.', 'Use quiet opacity/scale pulse motion only. Do not use vertical bouncing loader dots.'],
+            [code('src/components/ui/Spinner.module.css'), 'Owns the shared spinner used inside compact busy states.', 'Reduced-motion users should get a static spinner fallback, not merely a slower rotation.'],
+            [code('src/components/layout/AppShell.jsx'), 'Lazy-loads MoreOverlay behind a null Suspense fallback and idle preloads it after the shell is interactive.', 'Keep closed overlays out of the critical app shell bundle while preserving More overlay behavior and avoiding fake loading UI.'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Performance Guardrail',
+          text: 'Motion polish should not make the app shell heavier. If a motion or overlay surface is closed by default, prefer a lazy boundary with idle preload before raising performance budgets. Real Capacitor device testing is still required before declaring native smoothness complete.',
+        },
+      ],
+    },
+    {
       id: 'background-and-surface-colors',
       title: 'Background and Surface Colors',
       body: [

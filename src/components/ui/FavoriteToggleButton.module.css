@@ -3,15 +3,15 @@
   line-height: 0;
   color: var(--text-muted-ui);
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease,
-    opacity 160ms ease;
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard),
+    opacity var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .root svg {
   fill: transparent;
-  transition: fill 160ms ease;
+  transition: fill var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .root[data-active='true'] {

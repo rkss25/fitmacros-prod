@@ -1,5 +1,5 @@
 .shell {
-  transition: transform 180ms ease, opacity 180ms ease;
+  transition: transform var(--motion-duration-standard) var(--motion-easing-standard), opacity var(--motion-duration-standard) var(--motion-easing-standard);
   position: fixed;
   left: 0;
   right: 0;
@@ -68,12 +68,9 @@
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  transition: background-color 160ms ease, opacity 160ms ease;
-  --tap-feedback-duration: 620ms;
-  --tap-feedback-scale-compress: 0.965;
-  --tap-feedback-scale-expand: 1.045;
-  --tap-feedback-scale-settle: 0.99;
-  --tap-feedback-scale-rebound: 1.004;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard);
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
+  --tap-feedback-scale-press: 0.965;
 }
 
 @media (hover: hover) and (pointer: fine) {

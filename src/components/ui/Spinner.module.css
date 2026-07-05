@@ -28,6 +28,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {
-    animation-duration: 1400ms;
+    animation: none;
+    opacity: 0.72;
   }
 }

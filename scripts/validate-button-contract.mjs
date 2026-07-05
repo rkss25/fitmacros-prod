@@ -143,37 +143,38 @@ function validateCssContract() {
   }
 
   if (/button:not\(:disabled\):active/.test(globalsCss)) {
-    failures.push('src/styles/globals.css must not reintroduce a global pressed transform for buttons; shared tap bounce owns button feedback.');
+    failures.push('src/styles/globals.css must not reintroduce a global pressed transform for buttons; shared tap feedback owns button press motion.');
   }
 
   if (/fitmacros-spinner-rotate/.test(globalsCss)) {
     failures.push('src/styles/globals.css must not keep the old global Lucide spinner keyframes; use the shared Spinner component.');
   }
 
-  if (!/fmTapBounce/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap bounce animation and reduced-motion guardrail.');
+  if (!/fmTapFeedbackPress/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-    if (!/--tap-feedback-duration:\s*620ms\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-expand:\s*1\.018\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-expand\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep the smoother, size-normalized tap bounce defaults so larger buttons do not feel aggressive.');
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-tap-feedback, 0\.985\)\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-press\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep token-driven, one-accent tap press feedback so larger buttons do not feel aggressive.');
   }
 
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 620/.test(readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8'))) {
-    failures.push('src/lib/hooks/useTapFeedback.js must keep the smoother shared tap feedback duration.');
+  const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 220/.test(tapFeedbackHookSource)) {
+    failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
-  if (!/--tap-feedback-scale-expand:\s*1\.09\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*620ms\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must keep a visible but smoother IconButton-specific tap bounce so compact icon actions stay clear without rushing.');
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.94\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep visible but restrained IconButton-specific tap press feedback so compact icon actions stay clear without bounce.');
   }
 
   const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');
   if (/feedbackKey=/.test(asyncIconActionSource)) {
-    failures.push('src/components/ui/AsyncIconActionButton.jsx must not trigger a second bounce on success/error final transitions; bounce should happen at the initial tap only.');
+    failures.push('src/components/ui/AsyncIconActionButton.jsx must not trigger a second tap animation on success/error final transitions; feedback should happen at the initial tap only.');
   }
 
   const tapFeedbackButtonSource = readFileSync(join(ROOT, 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
   if (!/enableTapFeedback = false/.test(tapFeedbackButtonSource)) {
-    failures.push('src/components/ui/TapFeedbackButton.jsx must keep tap feedback opt-in so specialized rows/menus do not bounce by default.');
+    failures.push('src/components/ui/TapFeedbackButton.jsx must keep tap feedback opt-in so specialized rows/menus do not animate by default.');
   }
 
   const moreOverlayCss = readFileSync(join(ROOT, 'src/features/more/MoreOverlay.module.css'), 'utf8');
@@ -258,6 +259,9 @@ function validateCssContract() {
 
   if (!/fmSharedSpinnerSpin/.test(spinnerCss) || !/data-spinner-tone='onMedia'/.test(spinnerCss)) {
     failures.push('src/components/ui/Spinner.module.css must keep the shared spinner animation and on-media scanner/camera tone.');
+  }
+  if (!/prefers-reduced-motion:\s*reduce/.test(spinnerCss) || !/animation:\s*none\s*;/.test(spinnerCss)) {
+    failures.push('src/components/ui/Spinner.module.css must disable spinner rotation for reduced-motion users instead of only slowing it down.');
   }
 
   const actionMenuSource = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.jsx'), 'utf8');
@@ -358,7 +362,7 @@ function validateTapFeedbackScope({ source, rel }) {
 
     if (!TAP_FEEDBACK_BUTTON_ALLOWED_FILES.has(rel)) {
       const line = source.slice(0, match.index).split('\n').length;
-      failures.push(`${rel}:${line} enables TapFeedbackButton bounce outside the approved scoped controls. Keep bounce on Button, IconButton, quick text filters, and BottomNav only.`);
+      failures.push(`${rel}:${line} enables TapFeedbackButton feedback outside the approved scoped controls. Keep tap feedback on Button, IconButton, quick text filters, and BottomNav only.`);
     }
   }
 }

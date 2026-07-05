@@ -1,11 +1,9 @@
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
 import AppScreenSkeleton from '../ui/ScreenSkeletons';
-import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';
-import MoreOverlay from '../../features/more/MoreOverlay';
 import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
 import { reportError } from '../../lib/observability/errorReporter';
@@ -58,6 +56,13 @@ const AdminScreen = lazyWithPreload(() =>
 const FitmacrosWikiScreen = lazyWithPreload(() =>
   import('../../features/wiki/FitmacrosWikiScreen')
 );
+const MoreOverlay = lazyWithPreload(() =>
+  import('../../features/more/MoreOverlay')
+);
+const InitialScreenReadinessBoundary = lazyWithPreload(() =>
+  import('./InitialScreenReadinessBoundary')
+);
+
 
 const screenByTab = {
   dashboard: DashboardScreen,
@@ -97,9 +102,7 @@ function shouldPreloadTab(tabKey, { allowHeavy = true } = {}) {
   return !heavyPreloadTabs.has(tabKey);
 }
 
-function preloadScreenSafely(tabKey) {
-  const preload = screenByTab[tabKey]?.preload;
-
+function preloadLazyModuleSafely(preload, metadata = {}) {
   if (typeof preload !== 'function') {
     return;
   }
@@ -108,14 +111,25 @@ function preloadScreenSafely(tabKey) {
     .then(() => preload())
     .catch((error) => {
       reportError(
-        error instanceof Error ? error : new Error(String(error || 'Screen preload failed')),
-        {
-          area: 'navigation',
-          action: 'screen_preload_failed',
-          tabKey,
-        }
+        error instanceof Error ? error : new Error(String(error || 'Lazy module preload failed')),
+        metadata
       );
     });
+}
+
+function preloadScreenSafely(tabKey) {
+  preloadLazyModuleSafely(screenByTab[tabKey]?.preload, {
+    area: 'navigation',
+    action: 'screen_preload_failed',
+    tabKey,
+  });
+}
+
+function preloadMoreOverlaySafely() {
+  preloadLazyModuleSafely(MoreOverlay.preload, {
+    area: 'navigation',
+    action: 'more_overlay_preload_failed',
+  });
 }
 
 function scheduleBackgroundPreload(task, delay = 0) {
@@ -140,9 +154,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
   const resolvedTab = forcedTab ?? activeTab;
   const screenTransitionDirection = forcedTab ? 'neutral' : activeTabTransitionDirection;
 
-  const ActiveScreen = useMemo(() => {
-    return screenByTab[resolvedTab] || DashboardScreen;
-  }, [resolvedTab]);
+  const ActiveScreen = screenByTab[resolvedTab] || DashboardScreen;
 
   const skeletonScreen = resolvedTab === 'more' && moreContextScreen
     ? moreContextScreen
@@ -170,7 +182,9 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
     const connectionProfile = getConnectionProfile();
 
     if (connectionProfile.constrained) {
-      return undefined;
+      return scheduleBackgroundPreload(() => {
+        preloadMoreOverlaySafely();
+      }, 900);
     }
 
     const allowHeavyPreload = shouldRunPwaHeavyPreload();
@@ -179,6 +193,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
     );
 
     return scheduleBackgroundPreload(() => {
+      preloadMoreOverlaySafely();
       allTabs.forEach((tabKey) => {
         preloadScreenSafely(tabKey);
       });
@@ -206,7 +221,9 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
           </div>
         </ContentFrame>
 
-        <MoreOverlay />
+        <Suspense fallback={null}>
+          <MoreOverlay />
+        </Suspense>
 
         <BottomNav />
       </div>

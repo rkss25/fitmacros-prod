@@ -25,9 +25,9 @@
   appearance: none;
   -webkit-appearance: none;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    opacity 160ms ease;
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    opacity var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .root input::before {
@@ -39,7 +39,7 @@
   border-width: 0 0 1.6px 1.6px;
   transform: rotate(-45deg) scale(0);
   transform-origin: center;
-  transition: transform 120ms ease;
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .root input:checked {
