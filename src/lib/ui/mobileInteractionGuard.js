@@ -165,6 +165,17 @@ export function initializeMobileInteractionGuard() {
   };
 }
 
+export function blurActiveElementSafely() {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const activeElement = document.activeElement;
+  if (activeElement && typeof activeElement.blur === 'function') {
+    activeElement.blur();
+  }
+}
+
 export function armMobileInteractionGuard({ durationMs = DEFAULT_SUPPRESS_MS, blurActiveElement = true } = {}) {
   if (typeof document === 'undefined' || !isMobileLikeInteraction()) {
     return;
@@ -173,9 +184,6 @@ export function armMobileInteractionGuard({ durationMs = DEFAULT_SUPPRESS_MS, bl
   suppressUntil = Math.max(suppressUntil, nowMs() + Math.max(120, durationMs));
 
   if (blurActiveElement) {
-    const activeElement = document.activeElement;
-    if (activeElement && typeof activeElement.blur === 'function') {
-      activeElement.blur();
-    }
+    blurActiveElementSafely();
   }
 }

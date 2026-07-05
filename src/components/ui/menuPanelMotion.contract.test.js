@@ -51,11 +51,12 @@ describe('shared menu panel motion contract', () => {
   });
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
-    expect(moreOverlaySource).toContain('getMenuPanelMotionClassName({ isExiting })');
+    expect(moreOverlaySource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'plain' })");
     expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(customRangeSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(valueInfoSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(chartFrameSource).toContain('getMenuPanelMotionClassName({ isExiting })');
+    expect(moreOverlaySource).toContain("behavior: 'auto'");
     expect(actionMenuSource).toContain('var(--motion-distance-panel, 4px)');
     expect(customRangeSource).toContain('var(--motion-distance-panel, 4px)');
     expect(valueInfoSource).toContain('var(--motion-distance-panel, 4px)');

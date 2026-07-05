@@ -38,7 +38,7 @@ export function shouldSyncSelectedDay(selectedDayId, dayId) {
 }
 
 export function readCachedSummary(state, dayId) {
-  if (dayId === getTodayKey() && state.todaySummary) {
+  if (dayId === getTodayKey() && state.todaySummary?.dayId === dayId) {
     return state.todaySummary;
   }
 

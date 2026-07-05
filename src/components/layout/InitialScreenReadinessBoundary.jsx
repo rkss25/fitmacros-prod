@@ -18,13 +18,18 @@ import styles from './InitialScreenReadinessBoundary.module.css';
 
 const READINESS_SCREENS = new Set(INITIAL_SCREEN_READINESS_SCREENS);
 
+function isCurrentDaySummary(summary, dayKey) {
+  return Boolean(summary?.dayId && summary.dayId === dayKey);
+}
+
 function hasFetchedToday(state, dayKey) {
-  return Boolean(
+  const summarySettled = Boolean(
     state.daySummaryLastFetchedAtByDay?.[dayKey] ||
-      state.dayEntriesLastFetchedAtByDay?.[dayKey] ||
-      state.todaySummary ||
-      state.todayEntries?.length
+      isCurrentDaySummary(state.todaySummary, dayKey)
   );
+  const entriesSettled = Boolean(state.dayEntriesLastFetchedAtByDay?.[dayKey]);
+
+  return summarySettled && entriesSettled;
 }
 
 function getBoundaryKey(screen, routeKey) {

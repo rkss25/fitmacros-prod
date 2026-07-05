@@ -158,7 +158,7 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(screen.getByTestId('meals-screen')).toBeInTheDocument();
   });
 
-  it('releases Today when the current day has been fetched instead of showing a broken intermediate UI', async () => {
+  it('keeps Today skeleton active until both current-day summary and entries settle', async () => {
     const todayKey = getTodayKey();
     const TodayBoundary = () => (
       <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today">
@@ -179,7 +179,41 @@ describe('InitialScreenReadinessBoundary', () => {
       rerender(<TodayBoundary />);
     });
 
+    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
+
+    await act(async () => {
+      mockedStores.daily.setState({
+        dayEntriesLastFetchedAtByDay: { [todayKey]: Date.now() },
+      });
+      rerender(<TodayBoundary />);
+    });
+
     expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
+  });
+
+  it('does not release Today skeleton for stale previous-day summary data', async () => {
+    const todayKey = getTodayKey();
+    const staleDayKey = todayKey === '2026-07-05' ? '2026-07-04' : '2026-07-05';
+    const TodayBoundary = () => (
+      <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today">
+        <div data-testid="today-screen">Today screen</div>
+      </InitialScreenReadinessBoundary>
+    );
+
+    const { rerender } = render(<TodayBoundary />);
+
+    await settleMinimumDelay();
+
+    await act(async () => {
+      mockedStores.daily.setState({
+        todaySummary: { dayId: staleDayKey },
+        daySummaryLastFetchedAtByDay: { [staleDayKey]: Date.now() },
+        dayEntriesLastFetchedAtByDay: { [todayKey]: Date.now() },
+      });
+      rerender(<TodayBoundary />);
+    });
+
+    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
   });
 
   it('does not apply the readiness hold to lower-priority generic screens', () => {

@@ -134,7 +134,7 @@ The mobile spacing Phase 0-2 pass keeps bottom navigation comfort, sticky rail r
 
 ### 2026-07-04 — Shared motion foundation and tab transition pass
 
-Authenticated tab switching now uses a restrained shared screen transition owned by `uiStore.navigationActions.js`, `AppShell.jsx`, and `AppShell.module.css`. The motion consumes shared tokens from `src/styles/tokens.css`, stays limited to transform and opacity, leaves `ContentFrame.jsx` as the owner of scroll/top-nav behavior, and provides a real `prefers-reduced-motion` fallback with no fade or transform. The existing chart animation suppression runtime in `src/lib/charts/chartAnimationRuntime.js` remains the source of truth for preventing Recharts double-animation during tab/context navigation; this pass does not introduce a competing chart animation system.
+Authenticated tab switching now uses a restrained shared screen transition owned by `uiStore.navigationActions.js`, `AppShell.jsx`, and `AppShell.module.css`. The motion consumes shared tokens from `src/styles/tokens.css`, stays limited to transform and opacity, leaves `ContentFrame.jsx` as the owner of scroll/top-nav behavior, and provides a real `prefers-reduced-motion` fallback with no fade or transform. The legacy chart animation suppression runtime in `src/lib/charts/chartAnimationRuntime.js` remains available, but tab/context navigation should not use chart suppression as a responsiveness fix; navigation must stay tappable while chart animations are allowed to play.
 
 ### 2026-07-04 — Restrained overlay and menu motion pass
 
@@ -148,3 +148,8 @@ Shared composer surfaces now use a dedicated `BottomComposer` motion contract in
 
 Shared tap feedback now uses a restrained press-style animation instead of the older multi-step bounce/rebound sequence. The motion is token-driven through `src/styles/tokens.css`, scoped through the existing shared Button/IconButton/TapFeedbackButton path, and remains opt-in for specialized row/menu controls so the app keeps a little life without making every surface animated. Branded loading dots now pulse quietly with scale/opacity instead of jumping vertically, and shared spinners stop rotating for reduced-motion users rather than merely slowing down. `MoreOverlay` is lazy-loaded behind the app shell with idle preload so the closed overlay no longer has to sit inside the initial App shell bundle; this preserves overlay behavior while improving motion-performance hygiene for web and Capacitor shells.
 
+
+
+### 2026-07-04 — Motion bugfix: More settle, Today readiness, and chart-friendly navigation
+
+This bugfix keeps the final motion system alive without letting motion block interaction. `MoreOverlay` now uses the plain shared panel-motion path and instant accent-row positioning so the panel no longer appears to scale/settle sideways near the bottom nav trigger. `uiStore.navigationActions.js` no longer arms Recharts animation suppression or the 520ms mobile interaction guard during tab/context navigation; it only blurs the active input, allowing chart animations to play while the bottom nav remains immediately tappable. The Today readiness boundary now waits for both current-day summary and current-day entries to settle, and rejects stale previous-day `todaySummary` data before releasing the skeleton, preventing broken intermediate Today UI from appearing during startup or route load.

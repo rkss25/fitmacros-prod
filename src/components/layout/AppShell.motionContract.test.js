@@ -46,9 +46,10 @@ describe('AppShell shared motion contract', () => {
     expect(appShellCss).not.toContain('margin-left');
   });
 
-  it('preserves the existing chart animation suppression runtime instead of replacing it', () => {
+  it('keeps chart animation runtime available but does not gate tab navigation with suppression', () => {
     expect(chartRuntime).toContain('const DEFAULT_SUPPRESSION_MS = 360;');
-    expect(navigationActions).toContain('suppressChartAnimationsFor();');
+    expect(navigationActions).not.toContain('suppressChartAnimationsFor();');
+    expect(navigationActions).toContain('blurActiveElementSafely();');
     expect(appShellSource).not.toContain('suppressChartAnimationsFor(');
   });
 

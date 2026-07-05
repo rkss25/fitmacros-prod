@@ -398,7 +398,7 @@ export default function MoreOverlay() {
       window.getComputedStyle(node).getPropertyValue('--more-preference-option-size')
     ) || 28;
     const gap = Number.parseFloat(window.getComputedStyle(node).columnGap || window.getComputedStyle(node).gap) || 8;
-    node.scrollTo({ left: startIndex * (optionWidth + gap), behavior: 'smooth' });
+    node.scrollTo({ left: startIndex * (optionWidth + gap), behavior: 'auto' });
     const frame = window.requestAnimationFrame(updateAccentHiddenCounts);
     node.addEventListener('scroll', updateAccentHiddenCounts, { passive: true });
     window.addEventListener('resize', updateAccentHiddenCounts);
@@ -452,7 +452,7 @@ export default function MoreOverlay() {
 
   const panelLayoutReady = Boolean(layoutVars);
   const panelMotionClassName = panelLayoutReady || isExiting
-    ? getMenuPanelMotionClassName({ isExiting })
+    ? getMenuPanelMotionClassName({ isExiting, motion: 'plain' })
     : '';
   const panelMotionStyle = {
     '--fm-menu-panel-enter-y': 'calc(var(--motion-distance-panel, 4px) * -1)',

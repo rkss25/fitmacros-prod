@@ -611,4 +611,10 @@ For current implementation ownership, use `docs/README.md` first.
 - added `native:phase3:validate`, updated local native sync/restore guidance, and documented the Phase 3 native UI/safe-area/keyboard/mobile-shell checkpoint
 - preserved Phase 2 native Google auth behavior, browser/PWA auth, Firebase backend/rules, billing, ads, analytics, onboarding persistence, simulator math, food logging logic, profile data logic, skeletons, composers, More menu backdrop behavior, chart popovers, toast/spinner behavior, and Button/IconButton contracts
 - deferred the Blueberries image/WebP issue as a separate food icon/image-display follow-up rather than mixing it into native shell hardening
+## 2026-07-04 — Motion bugfix: More settle, Today readiness, and chart-friendly navigation
+
+- Changed More overlay to use the shared plain panel-motion path and instant accent-row positioning so the menu no longer appears to scale or settle sideways near the bottom navigation trigger.
+- Removed chart-animation suppression and the 520ms mobile interaction guard from tab/context navigation; navigation now only blurs the active input so Recharts animations can keep playing without blocking the next tap.
+- Tightened Today readiness so the initial skeleton waits for both current-day summary and entries to settle, and stale previous-day today summaries no longer release the Today screen.
+- Updated Wiki/status documentation and focused motion/readiness contracts.
 

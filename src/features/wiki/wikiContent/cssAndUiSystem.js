@@ -56,7 +56,7 @@ export const cssAndUiSystemArticle = {
             [code('src/stores/uiStore.navigationActions.js'), 'Computes a neutral, forward, or back tab-transition direction from appTabs when the active bottom tab changes.', 'Keep this as UI state only. Do not put product or business logic into the transition direction.'],
             [code('src/components/layout/AppShell.jsx'), 'Consumes the active tab-transition direction and wraps only the active screen area.', 'TopNav and ContentFrame scroll behavior remain shared shell responsibilities.'],
             [code('src/components/layout/AppShell.module.css'), 'Owns the restrained active-screen fade/translate transition and reduced-motion fallback.', 'Animate transform and opacity only; do not animate layout properties for tab switching.'],
-            [code('src/lib/charts/chartAnimationRuntime.js'), 'Existing Recharts animation suppression runtime used during tab/context navigation.', 'Preserve this system. Do not create a competing chart animation controller.'],
+            [code('src/lib/charts/chartAnimationRuntime.js'), 'Legacy Recharts animation suppression runtime kept available but no longer armed by tab/context navigation.', 'Do not use chart suppression as a navigation responsiveness fix. Navigation must remain tappable while chart animations are allowed to play.'],
           ],
         },
         {
@@ -84,7 +84,7 @@ export const cssAndUiSystemArticle = {
             [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
             [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
             [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
-            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared primitive while keeping More placement anchored to the measured top More trigger.', 'More must keep the page visually unchanged behind it: no blur, no darkening, and no separate active trigger state.'],
+            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared primitive plain-motion path while keeping More placement anchored to the measured top More trigger.', 'More must not scale from its trigger because that can read as a horizontal settle near the bottom nav. Keep accent option auto-scroll instant on open.'],
             [code('src/components/ui/ActionMenu.jsx'), 'Consumes the same motion and trigger gap as More for contextual menu panels.', 'Rows/items should not bounce; only the panel shell moves.'],
           ],
         },
@@ -143,6 +143,8 @@ export const cssAndUiSystemArticle = {
             [code('src/components/ui/CenteredLoader.module.css'), 'Owns branded app-loader dots.', 'Use quiet opacity/scale pulse motion only. Do not use vertical bouncing loader dots.'],
             [code('src/components/ui/Spinner.module.css'), 'Owns the shared spinner used inside compact busy states.', 'Reduced-motion users should get a static spinner fallback, not merely a slower rotation.'],
             [code('src/components/layout/AppShell.jsx'), 'Lazy-loads MoreOverlay behind a null Suspense fallback and idle preloads it after the shell is interactive.', 'Keep closed overlays out of the critical app shell bundle while preserving More overlay behavior and avoiding fake loading UI.'],
+            [code('src/stores/uiStore.navigationActions.js'), 'Tab/context navigation computes screen direction and blurs focused inputs without arming the mobile interaction guard or chart suppression.', 'Do not block the next bottom-nav tap to hide chart or keyboard work. Chart animation must be allowed to run while navigation remains responsive.'],
+            [code('src/components/layout/InitialScreenReadinessBoundary.jsx'), 'Holds the Today skeleton until current-day summary and current-day entries have both settled.', 'Do not release the Today screen from stale previous-day data or summary-only fetch state because that can expose broken intermediate UI.'],
           ],
         },
         {
