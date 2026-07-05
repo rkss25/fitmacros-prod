@@ -657,7 +657,26 @@ export default function FitmacrosWikiScreen() {
     setNavOpen(false);
   }
 
+  function isInsideWikiNavScrollArea(target) {
+    if (!target || typeof target.closest !== 'function') {
+      return false;
+    }
+
+    return Boolean(
+      target.closest(`.${styles.navResults}`) ||
+        target.closest(`.${styles.searchField}`)
+    );
+  }
+
   function handleNavPanelPointerDownCapture(event) {
+    if (isInteractiveWikiNavTarget(event.target) || isInsideWikiNavScrollArea(event.target)) {
+      return;
+    }
+
+    closeNavigationPanel();
+  }
+
+  function handleNavPanelClick(event) {
     if (isInteractiveWikiNavTarget(event.target)) {
       return;
     }
@@ -666,6 +685,10 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleNavPanelWheel(event) {
+    if (isInsideWikiNavScrollArea(event.target)) {
+      return;
+    }
+
     if (isVerticalWheelIntent(event)) {
       closeNavigationPanel();
     }
@@ -679,7 +702,7 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleNavPanelTouchMove(event) {
-    if (!navTouchStartPointRef.current) {
+    if (!navTouchStartPointRef.current || isInsideWikiNavScrollArea(event.target)) {
       return;
     }
 
@@ -702,7 +725,7 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleWikiSurfaceWheel(event) {
-    if (navOpen && isVerticalWheelIntent(event)) {
+    if (navOpen && isVerticalWheelIntent(event) && !isInsideWikiNavScrollArea(event.target)) {
       closeNavigationPanel();
     }
 
@@ -720,7 +743,11 @@ export default function FitmacrosWikiScreen() {
   }
 
   function handleWikiSurfaceTouchMove(event) {
-    if (navOpen && isVerticalTouchIntent(event, surfaceTouchStartPointRef.current)) {
+    if (
+      navOpen &&
+      isVerticalTouchIntent(event, surfaceTouchStartPointRef.current) &&
+      !isInsideWikiNavScrollArea(event.target)
+    ) {
       closeNavigationPanel();
     }
 
@@ -874,6 +901,7 @@ export default function FitmacrosWikiScreen() {
                   id="fitmacros-wiki-navigation-panel"
                   className={styles.navPanel}
                   onPointerDownCapture={handleNavPanelPointerDownCapture}
+                  onClick={handleNavPanelClick}
                   onWheel={handleNavPanelWheel}
                   onTouchStart={handleNavPanelTouchStart}
                   onTouchMove={handleNavPanelTouchMove}

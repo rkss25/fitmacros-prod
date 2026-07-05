@@ -1,11 +1,13 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
 import AppScreenSkeleton from '../ui/ScreenSkeletons';
+import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';
 import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
+import { INITIAL_SCREEN_READINESS_SCREENS } from './initialScreenReadinessConfig';
 import { reportError } from '../../lib/observability/errorReporter';
 import { getConnectionProfile, shouldRunPwaHeavyPreload } from '../../lib/pwa/pwaRuntime';
 import {
@@ -15,8 +17,30 @@ import {
 } from '../../stores/uiStore.selectors';
 
 function lazyWithPreload(factory) {
-  const Component = lazy(factory);
-  Component.preload = factory;
+  let loadPromise = null;
+  let loadStatus = 'idle';
+
+  function load() {
+    if (!loadPromise) {
+      loadStatus = 'pending';
+      loadPromise = Promise.resolve()
+        .then(factory)
+        .then((module) => {
+          loadStatus = 'resolved';
+          return module;
+        })
+        .catch((error) => {
+          loadStatus = 'rejected';
+          throw error;
+        });
+    }
+
+    return loadPromise;
+  }
+
+  const Component = lazy(load);
+  Component.preload = load;
+  Component.getLoadStatus = () => loadStatus;
   return Component;
 }
 
@@ -59,11 +83,6 @@ const FitmacrosWikiScreen = lazyWithPreload(() =>
 const MoreOverlay = lazyWithPreload(() =>
   import('../../features/more/MoreOverlay')
 );
-const InitialScreenReadinessBoundary = lazyWithPreload(() =>
-  import('./InitialScreenReadinessBoundary')
-);
-
-
 const screenByTab = {
   dashboard: DashboardScreen,
   history: HistoryScreen,
@@ -95,6 +114,16 @@ const contextualPreloadTabsByTab = {
   admin: ['more', 'dashboard'],
   wiki: ['more', 'admin'],
 };
+
+const READINESS_SCREEN_SET = new Set(INITIAL_SCREEN_READINESS_SCREENS);
+
+function isLazyModulePending(Component) {
+  const loadStatus = typeof Component?.getLoadStatus === 'function'
+    ? Component.getLoadStatus()
+    : 'resolved';
+
+  return loadStatus === 'idle' || loadStatus === 'pending';
+}
 
 function shouldPreloadTab(tabKey, { allowHeavy = true } = {}) {
   if (!tabKey) return false;
@@ -159,6 +188,41 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
   const skeletonScreen = resolvedTab === 'more' && moreContextScreen
     ? moreContextScreen
     : resolvedTab;
+  const usesReadinessBoundary = READINESS_SCREEN_SET.has(skeletonScreen);
+  const [activeScreenModuleTick, setActiveScreenModuleTick] = useState(0);
+  const activeScreenModulePending = Boolean(
+    usesReadinessBoundary && isLazyModulePending(ActiveScreen)
+  );
+  void activeScreenModuleTick;
+
+  useEffect(() => {
+    if (!usesReadinessBoundary || !activeScreenModulePending || typeof ActiveScreen?.preload !== 'function') {
+      return undefined;
+    }
+
+    let disposed = false;
+
+    Promise.resolve(ActiveScreen.preload())
+      .catch((error) => {
+        reportError(
+          error instanceof Error ? error : new Error(String(error || 'Active screen preload failed')),
+          {
+            area: 'navigation',
+            action: 'active_screen_preload_failed',
+            tabKey: resolvedTab,
+          }
+        );
+      })
+      .finally(() => {
+        if (!disposed) {
+          setActiveScreenModuleTick((value) => value + 1);
+        }
+      });
+
+    return () => {
+      disposed = true;
+    };
+  }, [ActiveScreen, activeScreenModulePending, resolvedTab, usesReadinessBoundary]);
 
   useEffect(() => {
     const connectionProfile = getConnectionProfile();
@@ -213,11 +277,15 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
             className={styles.screenTransition}
             data-screen-transition-direction={screenTransitionDirection}
           >
-            <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
-              <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
+            <InitialScreenReadinessBoundary
+              screen={skeletonScreen}
+              routeKey={pathname || resolvedTab}
+              externalLoading={activeScreenModulePending}
+            >
+              <Suspense fallback={usesReadinessBoundary ? null : <AppScreenSkeleton screen={skeletonScreen} />}>
                 <ActiveScreen key={resolvedTab} />
-              </InitialScreenReadinessBoundary>
-            </Suspense>
+              </Suspense>
+            </InitialScreenReadinessBoundary>
           </div>
         </ContentFrame>
 

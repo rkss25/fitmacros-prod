@@ -121,7 +121,7 @@ describe('FitmacrosWikiScreen', () => {
     expect(within(rail).getByText('10')).toBeInTheDocument();
   });
 
-  it('closes the expanded navigation when scrolling within the navigation panel itself', async () => {
+  it('keeps the expanded navigation open when scrolling the navigation results list', async () => {
     render(<FitmacrosWikiScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open wiki navigation' }));
@@ -130,7 +130,7 @@ describe('FitmacrosWikiScreen', () => {
 
     fireEvent.wheel(nav, { deltaX: 0, deltaY: 32 });
 
-    await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument());
   });
 
   it('closes the expanded navigation when tapping non-interactive navigation panel space', async () => {

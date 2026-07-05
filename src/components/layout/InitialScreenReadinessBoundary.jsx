@@ -68,7 +68,7 @@ function hasFailedDashboardTargetInputs(profileLoadStatus, targetLoadStatus) {
   return profileLoadStatus === 'failed' || targetLoadStatus === 'failed';
 }
 
-function useInitialScreenLoading(screen) {
+function useInitialScreenLoading(screen, externalLoading = false) {
   const historyDaysCount = useDailyLogStore((state) => state.historyDays?.length || 0);
   const historyLoading = useDailyLogStore((state) => Boolean(state.historyLoading));
   const historyLastFetchedAt = useDailyLogStore((state) => Number(state.historyLastFetchedAt || 0));
@@ -105,6 +105,10 @@ function useInitialScreenLoading(screen) {
   const dashboardTargetState = buildSelectedEngineTargetState(profileRecord?.profile || null, activeTarget);
   const dashboardTargetReady = hasUsableDashboardTarget(dashboardTargetState);
   const dashboardTargetFailed = hasFailedDashboardTargetInputs(profileLoadStatus, targetLoadStatus);
+
+  if (externalLoading) {
+    return true;
+  }
 
   switch (screen) {
     case 'dashboard':
@@ -143,8 +147,9 @@ export default function InitialScreenReadinessBoundary({
   children,
   screen = 'dashboard',
   routeKey = '',
+  externalLoading = false,
 }) {
-  const initialLoading = useInitialScreenLoading(screen);
+  const initialLoading = useInitialScreenLoading(screen, externalLoading);
   const boundaryKey = getBoundaryKey(screen, routeKey);
   const [releasedKeys, setReleasedKeys] = useState(() => new Set(releasedInitialScreenKeys));
   const [minimumSettled, setMinimumSettled] = useState(false);

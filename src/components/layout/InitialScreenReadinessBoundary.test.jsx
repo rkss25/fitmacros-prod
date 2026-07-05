@@ -252,6 +252,45 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(initialScreenReadinessConfig.readinessScreens).toContain('dashboard');
   });
 
+  it('keeps the first screen skeleton visible while the active lazy module is still loading', async () => {
+    const todayKey = getTodayKey();
+    const { rerender } = render(
+      <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today-module" externalLoading>
+        <div data-testid="today-screen">Today screen</div>
+      </InitialScreenReadinessBoundary>
+    );
+
+    await settleMinimumDelay();
+
+    await act(async () => {
+      mockedStores.daily.setState({
+        daySummaryLastFetchedAtByDay: { [todayKey]: Date.now() },
+        dayEntriesLastFetchedAtByDay: { [todayKey]: Date.now() },
+        todaySummary: {
+          dayId: todayKey,
+          totals: { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+        },
+      });
+      rerender(
+        <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today-module" externalLoading>
+          <div data-testid="today-screen">Today screen</div>
+        </InitialScreenReadinessBoundary>
+      );
+    });
+
+    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
+
+    await act(async () => {
+      rerender(
+        <InitialScreenReadinessBoundary screen="dashboard" routeKey="/today-module" externalLoading={false}>
+          <div data-testid="today-screen">Today screen</div>
+        </InitialScreenReadinessBoundary>
+      );
+    });
+
+    expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
+  });
+
   it('does not apply the readiness hold to lower-priority generic screens', () => {
     render(
       <InitialScreenReadinessBoundary screen="notifications" routeKey="/notifications">

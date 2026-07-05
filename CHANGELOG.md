@@ -1,3 +1,10 @@
+# 2026-07-05 — Corrective audit follow-up: single Today skeleton owner and scrollable Wiki nav results
+
+- Audited the delivered Today startup path and found stacked loading ownership: AppShell Suspense fallback, `InitialScreenReadinessBoundary`, and Today hero fallback could all participate during startup. AppShell now lets the readiness boundary own the visible skeleton for readiness-gated screens while the active lazy screen module loads behind it, preventing a second visible Today skeleton phase before release.
+- Added an external module-loading readiness input to `InitialScreenReadinessBoundary` so Today releases only after both its active lazy module and required startup data are ready.
+- Audited Wiki navigation scroll behavior and corrected the panel distinction: Wiki content/surface scroll intent can close the expanded nav, but the navigation results list remains internally scrollable. Blank non-interactive navigation space still closes the panel.
+- Updated focused tests and Wiki CSS/UI documentation for the corrected interaction contract. No Firebase, billing, auth, native configuration, onboarding, simulator, macro math, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-05 — Corrective stabilization follow-up: Today readiness, Wiki scroll close, and anchored action triggers
 
 - Added Today (`dashboard`) back to the shared `InitialScreenReadinessBoundary` with a current-day summary/entries plus profile/target readiness gate, so startup shows one stable screen skeleton before the completed Today UI instead of local placeholder stacking.
