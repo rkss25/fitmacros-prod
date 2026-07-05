@@ -1,6 +1,14 @@
-export const INITIAL_SCREEN_SETTLE_MS = 0;
+export const INITIAL_SCREEN_SETTLE_MS = 140;
 
-export const INITIAL_SCREEN_READINESS_SCREENS = Object.freeze([]);
+export const INITIAL_SCREEN_READINESS_SCREENS = Object.freeze([
+  'history',
+  'quickLog',
+  'insights',
+  'templates',
+  'premium',
+  'projectionSimulator',
+  'admin',
+]);
 
 export const initialScreenReadinessConfig = Object.freeze({
   initialScreenSettleMs: INITIAL_SCREEN_SETTLE_MS,

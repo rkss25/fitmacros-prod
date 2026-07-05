@@ -3,8 +3,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import TopNav from './TopNav';
 import BottomNav from './BottomNav';
 import ContentFrame from './ContentFrame';
-import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';
-import ScreenLoadingFallback from '../ui/ScreenLoadingFallback';
+import AppScreenSkeleton from '../ui/ScreenSkeletons';
 import PremiumPromptProvider from '../premium/PremiumPromptProvider';
 import styles from './AppShell.module.css';
 import { reportError } from '../../lib/observability/errorReporter';
@@ -60,6 +59,10 @@ const FitmacrosWikiScreen = lazyWithPreload(() =>
 const MoreOverlay = lazyWithPreload(() =>
   import('../../features/more/MoreOverlay')
 );
+const InitialScreenReadinessBoundary = lazyWithPreload(() =>
+  import('./InitialScreenReadinessBoundary')
+);
+
 
 const screenByTab = {
   dashboard: DashboardScreen,
@@ -210,7 +213,7 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
             className={styles.screenTransition}
             data-screen-transition-direction={screenTransitionDirection}
           >
-            <Suspense fallback={<ScreenLoadingFallback screen={skeletonScreen} />}>
+            <Suspense fallback={<AppScreenSkeleton screen={skeletonScreen} />}>
               <InitialScreenReadinessBoundary screen={skeletonScreen} routeKey={pathname || resolvedTab}>
                 <ActiveScreen key={resolvedTab} />
               </InitialScreenReadinessBoundary>

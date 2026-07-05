@@ -552,7 +552,7 @@ export default function OnboardingFlowScreen({
   };
 
   if (enteringApp) {
-    return <CenteredLoader fullScreen variant="onboarding" message={AUTH_LOADER_MESSAGES.openingApp} />;
+    return <CenteredLoader fullScreen message={AUTH_LOADER_MESSAGES.openingApp} />;
   }
 
   return (

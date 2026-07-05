@@ -2,6 +2,25 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+## 2026-07-05 — Rejected loading cleanup artifact removal
+
+Removed the rejected app-wide loading-cleanup artifacts from the delivered source by reverting to the last stable stabilization-cleanup architecture and applying only the approved centered-loader indicator change.
+
+Removed rejected files from the bad loading cleanup pass:
+
+- `src/components/ui/SharedLoader.jsx`
+- `src/components/ui/SharedLoader.module.css`
+- `src/components/ui/ScreenLoadingFallback.jsx`
+- `src/components/ui/ScreenLoadingFallback.module.css`
+
+Restored file from the stable architecture:
+
+- `src/components/ui/Spinner.module.css`
+
+Validation note:
+
+- this corrective deletion does not remove product functionality; it removes the over-scoped loading-system rewrite that replaced the intended branded initial loader and route skeleton/readiness behavior.
+
 
 ## 2026-06-30 — Local generated artifact cleanup
 
@@ -152,7 +171,3 @@ Previous approved code cleanups removed unused CSS modules, stale UI primitives,
 
 Removed the former standalone redesign standards doc after merging its durable shared UI/redesign standards into `docs/dev-rule/development-session-rules.md`. This keeps one authoritative development-rule document while preserving the standards content. References were updated in README/docs maps, redesign status notes, changelog, and baseline validation.
 
-
-## 2026-07-05 — Loading cleanup
-
-- Deleted `src/components/ui/Spinner.module.css` because compact spinner styling now lives in the shared `SharedLoader` primitive and `Spinner.jsx` is a compatibility wrapper around the shared icon-loader variant.

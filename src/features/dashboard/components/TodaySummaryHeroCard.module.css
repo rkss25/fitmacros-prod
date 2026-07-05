@@ -245,36 +245,17 @@
   box-shadow: var(--shadow-md);
 }
 
-.loadingRing,
-.loadingMacroRing {
-  border: 1px solid color-mix(in srgb, var(--color-border-soft, var(--border)) 74%, transparent);
-  background: color-mix(in srgb, var(--color-brand-accent, var(--accent)) 5%, transparent);
+.calorieRingSkeleton,
+.macroRingSkeleton {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
 }
 
-.loadingRing {
-  display: grid;
-  place-items: center;
-  color: var(--color-brand-accent, var(--accent));
+.calorieRingSkeleton {
+  clip-path: circle(50% at 50% 50%);
 }
 
-.loadingSideMetric {
-  color: var(--color-app-text-muted, var(--text-soft));
-}
-
-.loadingMetricDash {
-  font-size: var(--app-type-today-side-value-size);
-  line-height: 1;
-  font-weight: var(--font-weight-extrabold);
-  color: var(--color-app-text-muted, var(--text-soft));
-}
-
-.loadingMacroRing {
-  border-radius: var(--radius-pill);
-}
-
-.loadingMacroLabel {
-  width: 48px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-border-soft, var(--border)) 54%, transparent);
+.macroRingSkeleton {
+  clip-path: circle(50% at 50% 50%);
 }

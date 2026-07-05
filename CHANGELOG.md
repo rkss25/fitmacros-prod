@@ -1,3 +1,11 @@
+## 2026-07-05 — Corrective loading rollback and branded spinner indicator
+
+- Reverted the rejected app-wide loading cleanup by restoring the previous stabilization-cleanup loading architecture instead of keeping the plain full-screen loader and route-level loader replacement.
+- Preserved the original branded `CenteredLoader` screen with the fitmacros mark and wordmark, changing only the old three-dot indicator to the existing shared `Spinner`.
+- Restored authenticated lazy-route fallback/readiness behavior, onboarding loading presentation, compact spinner styling, and Today local placeholder behavior from the last stable cleanup ZIP.
+- Removed the rejected `SharedLoader`/`ScreenLoadingFallback` direction from the delivered source; future loading cleanup must be scoped and approved before replacing app-wide skeleton/readiness behavior again.
+- Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding logic, chart data logic, bottom-nav routing, global top-nav behavior, and food logging logic.
+
 ## 2026-07-04 — Wiki shared-card height and scroll-toggle hardening
 
 - Updated the shared Card primitive to use the semantic `--radius-app-card` token while preserving the existing fallback, so card shells stay aligned with the approved app card radius token instead of reading as a Wiki-specific edge treatment.
@@ -626,13 +634,3 @@ For current implementation ownership, use `docs/README.md` first.
 - Added a local `TodaySummaryHeroCard` placeholder while current-day summary data is not settled, preventing broken/default chart UI from appearing during startup.
 - Added an active More-trigger icon scale cue so the menu feels anchored to the trigger, while keeping the More panel itself shadowless, non-drifting, and tap-safe.
 - Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding, chart data logic, bottom-nav routing, and global top-nav behavior.
-
-## 2026-07-05 — Loading cleanup: shared loader variants and skeleton restraint
-
-- Added `src/components/ui/SharedLoader.jsx` as the single shared loading primitive with `login`, `icon`, and `onboarding` variants.
-- Replaced the initial auth/startup branded dot loader with a smaller accent login loader, while onboarding personalization and onboarding handoff now use the larger shared onboarding variant.
-- Changed `Spinner.jsx` to delegate to the shared icon loader variant so compact async/icon-button loading keeps its size and behavior without a separate spinner implementation.
-- Replaced authenticated tab Suspense skeleton fallback with a lightweight route loader and made `InitialScreenReadinessBoundary` a no-op compatibility wrapper so normal screen-to-screen navigation no longer shows repeated full-screen skeleton walls.
-- Changed Today hero loading from animated skeleton blocks to a quieter local loader/placeholder, keeping broken/default chart rings hidden without making Today skeleton-heavy.
-- Updated Wiki/status docs and focused loading/readiness tests.
-- Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding calculations, chart data logic, bottom-nav routing, and global top-nav behavior.

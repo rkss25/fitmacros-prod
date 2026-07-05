@@ -27,9 +27,7 @@ describe('AppShell shared motion contract', () => {
     expect(appShellSource).toContain('className={styles.screenTransition}');
     expect(appShellSource).toContain("const MoreOverlay = lazyWithPreload(() =>");
     expect(appShellSource).toContain('preloadMoreOverlaySafely');
-    expect(appShellSource).toContain("import InitialScreenReadinessBoundary from './InitialScreenReadinessBoundary';");
-    expect(appShellSource).toContain('ScreenLoadingFallback');
-    expect(appShellSource).toContain('<Suspense fallback={<ScreenLoadingFallback screen={skeletonScreen} />}>');
+    expect(appShellSource).toContain("const InitialScreenReadinessBoundary = lazyWithPreload(() =>");
     expect(appShellSource).toContain('<Suspense fallback={null}>');
     expect(appShellSource).toContain('data-screen-transition-direction={screenTransitionDirection}');
     expect(appShellCss).toContain('animation: fmScreenTransitionIn var(--motion-duration-screen-transition, var(--motion-duration-standard)) var(--motion-easing-standard) both;');
