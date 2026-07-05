@@ -1,4 +1,4 @@
-import { ReferenceLine } from 'recharts';
+import { ReferenceLine } from '../../lib/charts/rechartsAdapter';
 
 import { CHART_GRID_STROKE } from './chartMetricConfig';
 

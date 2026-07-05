@@ -1,3 +1,11 @@
+## 2026-07-05 — Corrective mobile nav, Wiki frame, and Today readiness follow-up
+
+- Changed bottom navigation to commit touch/pen tab changes on pointerdown while preserving click and keyboard behavior, so mobile navigation does not wait for delayed click timing during chart animation.
+- Moved chart-heavy feature imports to the direct Recharts adapter boundary without restoring the deleted chart animation suppression runtime.
+- Height-bound the Wiki workspace to the usable authenticated app frame by subtracting the content-frame top inset, top nav, bottom nav, and bottom-nav clearance, so the navigation/content panels resize above the bottom nav instead of passing under it.
+- Tightened Today hero readiness so Recharts rings stay hidden until current-day summary data and usable macro targets are available, preventing broken zero/default chart UI during startup.
+- Preserved the restored branded initial loader, onboarding loading behavior, food logging logic, Firebase, billing, ads, analytics, scanner processing, macro math, bottom-nav routing semantics, and global top-nav behavior.
+
 ## 2026-07-05 — Corrective loading rollback and branded spinner indicator
 
 - Reverted the rejected app-wide loading cleanup by restoring the previous stabilization-cleanup loading architecture instead of keeping the plain full-screen loader and route-level loader replacement.

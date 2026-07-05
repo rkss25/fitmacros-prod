@@ -68,6 +68,8 @@
   justify-content: center;
   gap: 4px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard);
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
   --tap-feedback-scale-press: 0.965;

@@ -4,12 +4,20 @@ import MealCategoryLogCard from './components/MealCategoryLogCard';
 import TodayGuidanceCard from './components/TodayGuidanceCard';
 import TodaySummaryHeroCard from './components/TodaySummaryHeroCard';
 import { useAuthUser } from '../../stores/authStore.selectors';
-import { useProfileRecord } from '../../stores/profileStore.selectors';
+import {
+  useProfileLoadStatus,
+  useProfileLoading,
+  useProfileRecord,
+} from '../../stores/profileStore.selectors';
 import {
   useSetTemplateFavoriteAction,
   useTemplates,
 } from '../../stores/templateStore.selectors';
-import { useEngineTargetState } from '../../stores/targetStore.selectors';
+import {
+  useEngineTargetState,
+  useTargetLoadStatus,
+  useTargetLoading,
+} from '../../stores/targetStore.selectors';
 import {
   useClearTodayErrorAction,
   useHistoryDays,
@@ -41,6 +49,10 @@ import styles from './DashboardScreen.module.css';
 export default function DashboardScreen() {
   const user = useAuthUser();
   const profileRecord = useProfileRecord();
+  const profileLoading = useProfileLoading();
+  const profileLoadStatus = useProfileLoadStatus();
+  const targetLoading = useTargetLoading();
+  const targetLoadStatus = useTargetLoadStatus();
   const targetState = useEngineTargetState(profileRecord?.profile || null);
   const resolveFeedback = useResolveFeedbackAction();
   const showFeedbackToast = useShowFeedbackToastAction();
@@ -87,6 +99,13 @@ export default function DashboardScreen() {
   } = dashboardModel;
   const todaySummaryPending = Boolean(todaySummaryLoading || (!todaySummarySettled && !todayError));
   const todayEntriesPending = Boolean(todayEntriesLoading || (!todayEntriesSettled && !todayError));
+  const profilePending = Boolean(
+    profileLoading ||
+      (!profileRecord && (profileLoadStatus === 'idle' || profileLoadStatus === 'loading'))
+  );
+  const targetPending = Boolean(targetLoading || targetLoadStatus === 'idle' || targetLoadStatus === 'loading');
+  const heroTargetReady = Number(target?.kcal || 0) > 0 && macroCards.every((macro) => Number(macro?.target || 0) > 0);
+  const todayHeroPending = Boolean(todaySummaryPending || profilePending || targetPending || !heroTargetReady);
 
   const {
     deleteAction,
@@ -162,7 +181,7 @@ export default function DashboardScreen() {
           targetCalories={target.kcal}
           burnedCalories={burnedCalories}
           macroCards={macroCards}
-          loading={todaySummaryPending}
+          loading={todayHeroPending}
         />
 
         <AdSlot placementKey="dashboardMain" />

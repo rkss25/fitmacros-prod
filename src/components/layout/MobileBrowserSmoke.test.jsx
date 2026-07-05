@@ -146,6 +146,20 @@ describe('mobile/browser shell smoke automation', () => {
     expect(main).toHaveAttribute('data-top-nav-mode', 'hidden');
   });
 
+
+  it('commits bottom-nav tab changes on touch pointerdown so mobile taps are not held behind chart animation click timing', () => {
+    installViewport({ width: 390, height: 844 });
+    renderMobileShell('/today');
+
+    expect(useUiStore.getState().activeTab).toBe('dashboard');
+
+    fireEvent.pointerDown(screen.getByRole('tab', { name: /insights/i }), {
+      pointerType: 'touch',
+    });
+
+    expect(useUiStore.getState().activeTab).toBe('insights');
+  });
+
   it('renders shared toast notices above authenticated chrome only from the global feedback layer', () => {
     installViewport({ width: 390, height: 844 });
     renderMobileShell('/quick-log');

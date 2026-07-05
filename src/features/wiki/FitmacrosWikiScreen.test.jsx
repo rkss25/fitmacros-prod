@@ -1,4 +1,6 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
@@ -222,4 +224,20 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide wiki navigation' })).toBeInTheDocument();
   });
+
+  it('bounds the wiki workspace to the usable app frame instead of passing under bottom nav', () => {
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/features/wiki/FitmacrosWikiScreen.module.css'),
+      'utf8'
+    );
+
+    expect(css).toContain('--wiki-screen-height: max(');
+    expect(css).toContain('- var(--content-frame-top-inset, 0px)');
+    expect(css).toContain('- var(--header-height, 60px)');
+    expect(css).toContain('- var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px))');
+    expect(css).toContain('height: var(--wiki-screen-height);');
+    expect(css).toContain('height: 100%;');
+    expect(css).toContain('overscroll-behavior: none;');
+  });
+
 });

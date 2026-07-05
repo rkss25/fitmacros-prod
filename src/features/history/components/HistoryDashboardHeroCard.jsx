@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Cell, Pie, PieChart } from 'recharts';
+import { Cell, Pie, PieChart } from '../../../lib/charts/rechartsAdapter';
 
 import Card from '../../../components/ui/Card';
 import { DASHBOARD_CHART_COLORS } from '../../../components/ui/charts/chartTheme';

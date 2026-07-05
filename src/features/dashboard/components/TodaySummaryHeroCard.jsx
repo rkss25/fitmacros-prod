@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { appIcons } from '../../../components/ui/appIcons';
-import { Cell, Pie, PieChart, Sector } from 'recharts';
+import { Cell, Pie, PieChart, Sector } from '../../../lib/charts/rechartsAdapter';
 
 import Card from '../../../components/ui/Card';
 import { SkeletonBlock } from '../../../components/ui/Skeleton';

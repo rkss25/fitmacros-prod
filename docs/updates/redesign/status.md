@@ -4,6 +4,14 @@ Updated: 2026-07-01
 
 ## Current status
 
+
+### 2026-07-05 — Corrective mobile navigation, Wiki frame, and Today readiness follow-up
+
+- Bottom navigation now commits touch/pen tab changes on `pointerdown` so mobile taps do not wait for delayed click timing while Recharts animations are running; chart animation suppression remains removed and charts are still allowed to animate.
+- Chart-heavy screens now import Recharts primitives through `src/lib/charts/rechartsAdapter.jsx`, keeping the direct no-suppression adapter as the shared chart import boundary instead of mixing raw package imports in feature screens.
+- The Wiki workspace is height-bound to the usable authenticated app frame by accounting for the content-frame top inset, top nav, bottom nav, and bottom-nav content clearance; the Wiki panels should resize to end above the bottom nav instead of sliding beneath it.
+- Today hero readiness now waits for current summary data plus usable profile/target-derived macro targets before rendering Recharts rings, preventing zero/default chart UI during startup without bringing back a full-screen Today skeleton wall.
+
 fitmacros is in incremental shared-UI refinement, not a broad redesign reset. The current uploaded repo and approved in-session changes are the source of truth.
 
 ## Completed/currently protected areas

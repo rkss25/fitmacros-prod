@@ -21,6 +21,14 @@ export default function BottomNav() {
     setActiveTab(tabKey);
   }
 
+  function handleTabPointerDown(event, tabKey) {
+    if (event.pointerType === 'mouse') {
+      return;
+    }
+
+    handleTab(tabKey);
+  }
+
   const handleKeyDown = useCallback(
     (event) => {
       const currentIndex = appTabs.findIndex((t) => t.key === activeTab);
@@ -70,6 +78,7 @@ export default function BottomNav() {
               role="tab"
               aria-selected={active}
               tabIndex={active ? 0 : -1}
+              onPointerDown={(event) => handleTabPointerDown(event, tab.key)}
               onClick={() => handleTab(tab.key)}
               onKeyDown={handleKeyDown}
               enableTapFeedback

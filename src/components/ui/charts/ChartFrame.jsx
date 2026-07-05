@@ -11,7 +11,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts';
+} from '../../../lib/charts/rechartsAdapter';
 
 import ChartHorizontalGuideLines from '../ChartHorizontalGuideLines';
 import {

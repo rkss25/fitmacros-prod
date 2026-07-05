@@ -164,10 +164,14 @@ vi.mock('../../stores/profileStore.selectors', () => ({
       dateOfBirth: '1990-01-01',
     },
   }),
+  useProfileLoading: () => false,
+  useProfileLoadStatus: () => 'loaded',
 }));
 
 vi.mock('../../stores/targetStore.selectors', () => ({
   useEngineTargetState: () => ({ active: mockStoreValues.activeTarget }),
+  useTargetLoading: () => mockStoreValues.targetLoading,
+  useTargetLoadStatus: () => mockStoreValues.targetLoadStatus,
 }));
 
 vi.mock('../../stores/coreEngine.selectors', () => ({
@@ -226,6 +230,8 @@ describe('DashboardScreen', () => {
     mockStoreValues.todayEntries = [];
     mockStoreValues.todaySummarySettled = true;
     mockStoreValues.todayEntriesSettled = true;
+    mockStoreValues.targetLoading = false;
+    mockStoreValues.targetLoadStatus = 'loaded';
     mockStoreValues.historyDays = [];
     mockStoreValues.todayError = '';
     mockStoreValues.templates = [];
@@ -305,6 +311,19 @@ describe('DashboardScreen', () => {
     await waitFor(() => {
       expect(screen.queryByRole('img', { name: /calories progress/i })).not.toBeInTheDocument();
       expect(screen.getByLabelText(/logged foods by meal/i)).toHaveAttribute('aria-label', 'Logged foods by meal');
+    });
+  });
+
+  it('keeps the Today hero placeholder active until a real target is available', async () => {
+    mockStoreValues.activeTarget = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+    mockStoreValues.targetLoading = false;
+    mockStoreValues.targetLoadStatus = 'missing';
+
+    render(React.createElement(DashboardScreen));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('img', { name: /calories progress/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/logged foods by meal/i)).toBeInTheDocument();
     });
   });
 
@@ -440,7 +459,7 @@ describe('DashboardScreen', () => {
       'utf8'
     );
 
-    expect(source).toContain("from 'recharts'");
+    expect(source).toContain("from '../../../lib/charts/rechartsAdapter'");
     expect(source).not.toContain('ResponsiveContainer');
     expect(source).toContain('PieChart');
     expect(source).toContain('cornerRadius');
