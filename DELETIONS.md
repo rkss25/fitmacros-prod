@@ -171,3 +171,8 @@ Previous approved code cleanups removed unused CSS modules, stale UI primitives,
 
 Removed the former standalone redesign standards doc after merging its durable shared UI/redesign standards into `docs/dev-rule/development-session-rules.md`. This keeps one authoritative development-rule document while preserving the standards content. References were updated in README/docs maps, redesign status notes, changelog, and baseline validation.
 
+
+
+## Corrective chart suppression removal
+
+- Deleted `src/lib/charts/chartAnimationRuntime.js` because the user explicitly rejected chart-animation suppression as a navigation responsiveness strategy. Recharts primitives are now exported directly through `src/lib/charts/rechartsAdapter.jsx`; chart animations remain enabled while navigation/taps stay free.

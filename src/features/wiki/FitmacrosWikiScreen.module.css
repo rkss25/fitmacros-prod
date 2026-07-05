@@ -1,9 +1,13 @@
 .screen {
   width: 100%;
   max-width: none;
+  height: 100%;
+  min-height: 0;
   margin: 0;
-  padding: 0 0 max(22px, env(safe-area-inset-bottom, 0px));
+  padding: 0;
   color: var(--text);
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
 .wikiSurface {
@@ -13,10 +17,10 @@
   --wiki-toggle-size: 38px;
   --wiki-content-padding-x: clamp(26px, 3.7vw, 50px);
   --wiki-sticky-top: calc(var(--top-nav-safe-padding-top, 0px) + 58px);
-  --wiki-panel-height: calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px)) - 8px);
+  --wiki-panel-height: max(0px, calc(100dvh - var(--wiki-sticky-top) - var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px)) - 8px));
   position: relative;
   width: min(100%, 1080px);
-  height: max(520px, var(--wiki-panel-height));
+  height: var(--wiki-panel-height);
   min-height: 0;
   display: grid;
   grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
@@ -24,6 +28,7 @@
   align-items: stretch;
   isolation: isolate;
   overflow: visible;
+  overscroll-behavior: contain;
   background: transparent;
   box-shadow: none;
   transition: none;
@@ -46,6 +51,7 @@
   z-index: 9;
   min-width: 0;
   overflow: visible;
+  overscroll-behavior: contain;
 }
 
 .navCard {
@@ -56,7 +62,8 @@
   grid-template-columns: var(--wiki-nav-rail-width);
   grid-template-rows: minmax(0, 1fr);
   overflow: visible;
-  background: color-mix(in srgb, var(--subtle-dark-background) 62%, var(--main-background));
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--subtle-dark-background) 54%, var(--main-background));
   border: 0;
   box-shadow: none;
   transition: none;
@@ -64,7 +71,7 @@
 
 .wikiSurface[data-nav-open='true'] .navCard {
   grid-template-columns: minmax(0, 1fr);
-  background: color-mix(in srgb, var(--subtle-dark-background) 88%, var(--main-background));
+  background: color-mix(in srgb, var(--subtle-dark-background) 72%, var(--main-background));
   box-shadow: none;
 }
 
@@ -251,9 +258,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    transform var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .navButton:hover,
@@ -338,8 +345,8 @@
   padding: 7px 9px 7px 12px;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .navArticleJump:hover,
@@ -361,8 +368,8 @@
   opacity: 0.42;
   animation: none;
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    opacity var(--motion-duration-fast) var(--motion-easing-standard),
+    transform var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .navToggleButton[data-direction='left'],
@@ -679,9 +686,8 @@
 @media (max-width: 560px) {
   .wikiSurface {
     --wiki-nav-rail-width: 54px;
-    --wiki-panel-gap: 14px;
+    --wiki-panel-gap: 10px;
     --wiki-toggle-size: 36px;
-    height: max(480px, var(--wiki-panel-height));
   }
 
   .railBullet {

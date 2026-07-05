@@ -16,6 +16,7 @@ import {
 import styles from './InitialScreenReadinessBoundary.module.css';
 
 const READINESS_SCREENS = new Set(INITIAL_SCREEN_READINESS_SCREENS);
+const releasedInitialScreenKeys = new Set();
 
 function getBoundaryKey(screen, routeKey) {
   return `${screen || 'generic'}:${routeKey || screen || 'generic'}`;
@@ -68,7 +69,7 @@ export default function InitialScreenReadinessBoundary({
 }) {
   const initialLoading = useInitialScreenLoading(screen);
   const boundaryKey = getBoundaryKey(screen, routeKey);
-  const [releasedKeys, setReleasedKeys] = useState(() => new Set());
+  const [releasedKeys, setReleasedKeys] = useState(() => new Set(releasedInitialScreenKeys));
   const [minimumSettled, setMinimumSettled] = useState(false);
   const shouldUseBoundary = READINESS_SCREENS.has(screen);
   const released = Boolean(!shouldUseBoundary || releasedKeys.has(boundaryKey));
@@ -102,6 +103,7 @@ export default function InitialScreenReadinessBoundary({
 
       const nextKeys = new Set(currentKeys);
       nextKeys.add(boundaryKey);
+      releasedInitialScreenKeys.add(boundaryKey);
       return nextKeys;
     });
   }, [boundaryKey, initialLoading, minimumSettled, released, shouldUseBoundary]);

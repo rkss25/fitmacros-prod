@@ -630,6 +630,34 @@ export default function FitmacrosWikiScreen() {
     }
   }
 
+
+
+  function isInsideOwnedWikiScroller(target) {
+    if (!target || typeof target.closest !== 'function') {
+      return false;
+    }
+
+    return Boolean(
+      target.closest(`.${styles.documentPane}`) ||
+        target.closest(`.${styles.navResults}`) ||
+        target.closest(`.${styles.searchField}`)
+    );
+  }
+
+  function handleWikiSurfaceWheel(event) {
+    if (!isInsideOwnedWikiScroller(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  function handleWikiSurfaceTouchMove(event) {
+    if (!isInsideOwnedWikiScroller(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   function handleToggleArticle(articleId) {
     setExpandedArticleIds((current) => {
       const next = new Set(current);
@@ -647,7 +675,9 @@ export default function FitmacrosWikiScreen() {
   function closeNavAndScrollTo(targetId) {
     holdScrollCollapseForPanelTransition();
     setNavOpen(false);
-    window.requestAnimationFrame(() => scrollToTarget(targetId));
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => scrollToTarget(targetId));
+    });
   }
 
   function handleSelectArticle(articleId, event) {
@@ -731,6 +761,8 @@ export default function FitmacrosWikiScreen() {
       <section
         className={styles.wikiSurface}
         data-nav-open={navOpen ? 'true' : 'false'}
+        onWheel={handleWikiSurfaceWheel}
+        onTouchMove={handleWikiSurfaceTouchMove}
       >
         <aside className={styles.navRegion} aria-label="Wiki navigation region">
           <Card

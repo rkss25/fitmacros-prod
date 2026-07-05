@@ -134,7 +134,7 @@ The mobile spacing Phase 0-2 pass keeps bottom navigation comfort, sticky rail r
 
 ### 2026-07-04 — Shared motion foundation and tab transition pass
 
-Authenticated tab switching now uses a restrained shared screen transition owned by `uiStore.navigationActions.js`, `AppShell.jsx`, and `AppShell.module.css`. The motion consumes shared tokens from `src/styles/tokens.css`, stays limited to transform and opacity, leaves `ContentFrame.jsx` as the owner of scroll/top-nav behavior, and provides a real `prefers-reduced-motion` fallback with no fade or transform. The legacy chart animation suppression runtime in `src/lib/charts/chartAnimationRuntime.js` remains available, but tab/context navigation should not use chart suppression as a responsiveness fix; navigation must stay tappable while chart animations are allowed to play.
+Authenticated tab switching now uses a restrained shared screen transition owned by `uiStore.navigationActions.js`, `AppShell.jsx`, and `AppShell.module.css`. The motion consumes shared tokens from `src/styles/tokens.css`, stays limited to transform and opacity, leaves `ContentFrame.jsx` as the owner of scroll/top-nav behavior, and provides a real `prefers-reduced-motion` fallback with no fade or transform. The Recharts adapter now exports direct primitives and must not own a chart-animation suppression runtime. Navigation must stay tappable while chart animations are allowed to play.
 
 ### 2026-07-04 — Restrained overlay and menu motion pass
 
@@ -165,3 +165,8 @@ The sticky scaffold now keeps a small bottom breathing zone through `--sticky-re
 ### 2026-07-05 — Corrective loading rollback and branded spinner indicator
 
 The rejected app-wide loading cleanup was not kept. Authenticated lazy-route fallback, initial readiness boundary behavior, onboarding loading behavior, and compact spinner behavior are restored to the last stable stabilization-cleanup architecture. `CenteredLoader` keeps the branded fitmacros mark and wordmark screen, but the old three-dot indicator is replaced with the existing shared `Spinner` so the initial login/opening loader gets the requested spinner treatment without replacing every screen skeleton or introducing a new shared-loader architecture. Do not reintroduce `SharedLoader` or `ScreenLoadingFallback` without a separate approved loading-system design.
+
+
+### Corrective one-pass stabilization: free mobile taps, Wiki containment, first-visit skeletons only
+
+This corrective pass removes the remaining chart-animation suppression runtime from `src/lib/charts/rechartsAdapter.jsx` and deletes `src/lib/charts/chartAnimationRuntime.js`, so mobile navigation can no longer be gated by Recharts suppression state. `InitialScreenReadinessBoundary` now remembers released screen keys for the current app session, keeping first-load skeleton protection while avoiding repeated skeleton walls when returning to already visited authenticated tabs. The Wiki surface now sizes to the available app frame, traps gap/padding wheel and touch movement so the outer content frame cannot scroll, waits for nav layout to settle before TOC jumps, and keeps navigation/content shells borderless and shadowless.

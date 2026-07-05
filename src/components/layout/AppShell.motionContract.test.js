@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const appShellSource = readFileSync(resolve(process.cwd(), 'src/components/layout/AppShell.jsx'), 'utf8');
 const appShellCss = readFileSync(resolve(process.cwd(), 'src/components/layout/AppShell.module.css'), 'utf8');
 const tokenCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
-const chartRuntime = readFileSync(resolve(process.cwd(), 'src/lib/charts/chartAnimationRuntime.js'), 'utf8');
+const rechartsAdapter = readFileSync(resolve(process.cwd(), 'src/lib/charts/rechartsAdapter.jsx'), 'utf8');
 const navigationActions = readFileSync(resolve(process.cwd(), 'src/stores/uiStore.navigationActions.js'), 'utf8');
 const uiStoreHelpers = readFileSync(resolve(process.cwd(), 'src/stores/uiStore.helpers.js'), 'utf8');
 const uiStoreSelectors = readFileSync(resolve(process.cwd(), 'src/stores/uiStore.selectors.js'), 'utf8');
@@ -46,18 +46,20 @@ describe('AppShell shared motion contract', () => {
     expect(appShellCss).not.toContain('margin-left');
   });
 
-  it('keeps chart animation runtime available but does not gate tab navigation with suppression', () => {
-    expect(chartRuntime).toContain('const DEFAULT_SUPPRESSION_MS = 360;');
-    expect(navigationActions).not.toContain('suppressChartAnimationsFor();');
+  it('keeps chart animations direct and does not gate tab navigation with suppression', () => {
+    expect(rechartsAdapter).not.toContain('chartAnimationRuntime');
+    expect(rechartsAdapter).not.toContain('isAnimationActive: false');
+    expect(rechartsAdapter).toContain("import { Line } from 'recharts/es6/cartesian/Line.js';");
+    expect(navigationActions).not.toContain('suppressChartAnimationsFor');
     expect(navigationActions).toContain('blurActiveElementSafely();');
-    expect(appShellSource).not.toContain('suppressChartAnimationsFor(');
+    expect(appShellSource).not.toContain('suppressChartAnimationsFor');
   });
 
   it('documents the shared motion foundation in the admin Wiki content', () => {
     expect(wikiCssDocs).toContain("id: 'motion-system-foundation'");
     expect(wikiCssDocs).toContain('src/stores/uiStore.navigationActions.js');
     expect(wikiCssDocs).toContain('src/components/layout/AppShell.jsx');
-    expect(wikiCssDocs).toContain('src/lib/charts/chartAnimationRuntime.js');
+    expect(wikiCssDocs).toContain('src/lib/charts/rechartsAdapter.jsx');
     expect(wikiCssDocs).toContain('Reduced Motion Contract');
   });
 });

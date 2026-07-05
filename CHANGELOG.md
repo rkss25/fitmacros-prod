@@ -634,3 +634,12 @@ For current implementation ownership, use `docs/README.md` first.
 - Added a local `TodaySummaryHeroCard` placeholder while current-day summary data is not settled, preventing broken/default chart UI from appearing during startup.
 - Added an active More-trigger icon scale cue so the menu feels anchored to the trigger, while keeping the More panel itself shadowless, non-drifting, and tap-safe.
 - Preserved Firebase, billing, ads, analytics, scanner processing, macro math, onboarding, chart data logic, bottom-nav routing, and global top-nav behavior.
+
+
+## Corrective one-pass stabilization — mobile navigation, Wiki containment, and skeleton frequency
+
+- Removed the remaining chart animation suppression runtime from the Recharts adapter and deleted `src/lib/charts/chartAnimationRuntime.js`; charts can animate, but navigation no longer has any chart-suppression state available to block mobile taps.
+- Kept the mobile interaction guard as a blur-only helper with no global pointer/click suppression.
+- Changed `InitialScreenReadinessBoundary` to remember released screen keys for the current app session, so skeletons protect first unresolved loads but do not reappear as a wall on every return to the same authenticated tab.
+- Fixed the Wiki workspace to resize with the available app frame, trap gap/padding scroll at the Wiki surface, and delay TOC jumps until after the nav layout closes.
+- Kept the More menu stable, shadowless, and non-drifting while preserving the small active trigger icon cue.
