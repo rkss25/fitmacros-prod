@@ -33,7 +33,7 @@ describe('shared menu panel motion contract', () => {
     expect(menuMotionCss).toContain('@keyframes fmSharedMenuPanelEnter');
     expect(menuMotionCss).toContain('@keyframes fmSharedMenuPanelExit');
     expect(menuMotionCss).toContain('opacity: 0;');
-    expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));');
+    expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));');
     expect(menuMotionCss).not.toContain('bounce');
     expect(menuMotionCss).not.toContain('settle');
     expect(menuMotionCss).not.toContain('left:');
@@ -52,7 +52,7 @@ describe('shared menu panel motion contract', () => {
   });
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
-    expect(moreOverlaySource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'plain' })");
+    expect(moreOverlaySource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(moreOverlaySource).toContain("'--fm-menu-panel-enter-y': '0px'");
     expect(moreOverlaySource).toContain("'--fm-menu-panel-exit-y': '0px'");
     expect(moreOverlayCss).toContain('box-shadow: none;');

@@ -452,7 +452,7 @@ export default function MoreOverlay() {
 
   const panelLayoutReady = Boolean(layoutVars);
   const panelMotionClassName = panelLayoutReady || isExiting
-    ? getMenuPanelMotionClassName({ isExiting, motion: 'plain' })
+    ? getMenuPanelMotionClassName({ isExiting })
     : '';
   const panelMotionStyle = {
     '--fm-menu-panel-enter-y': '0px',
@@ -845,6 +845,7 @@ function SpecialMenuItem({ title, subtitle, onClick, visual = null, titleIcon = 
   return (
     <TapFeedbackButton
       data-no-press="true"
+      enableTapFeedback
       data-has-visual={hasVisual ? 'true' : 'false'}
       data-premium={premium ? 'true' : 'false'}
       className={styles.specialMenuItem}
@@ -876,6 +877,7 @@ function MenuRow({ icon, label, onClick, locked = false, danger = false, premium
     <TapFeedbackButton
       onClick={onClick}
       data-no-press="true"
+      enableTapFeedback
       className={[styles.row, locked ? styles.rowLocked : '', premium ? styles.rowPremium : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
       aria-label={locked ? `${label} - Premium feature` : label}
     >

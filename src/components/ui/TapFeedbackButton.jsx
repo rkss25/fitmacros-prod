@@ -2,16 +2,13 @@ import { forwardRef } from 'react';
 import useTapFeedback from '../../lib/hooks/useTapFeedback';
 import tapStyles from './tapFeedback.module.css';
 
-function joinClassNames(...values) {
-  return values.filter(Boolean).join(' ');
-}
-
 const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   children,
   className = '',
   disabled = false,
   enableTapFeedback = false,
   onClick,
+  onPointerDown,
   type = 'button',
   ...props
 }, ref) {
@@ -19,15 +16,19 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
     disabled: disabled || !enableTapFeedback,
   });
 
-  function handleClick(event) {
-    if (disabled) {
-      event.preventDefault();
-      return;
-    }
-
-    if (enableTapFeedback) {
+  function handlePointerDown(event) {
+    if (enableTapFeedback && !disabled && (event.button ?? 0) === 0) {
       triggerTapFeedback();
     }
+
+    onPointerDown?.(event);
+  }
+
+  function handleClick(event) {
+    if (enableTapFeedback && event.detail === 0) {
+      triggerTapFeedback();
+    }
+
     onClick?.(event);
   }
 
@@ -37,10 +38,10 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
       ref={ref}
       type={type}
       disabled={disabled}
+      onPointerDown={handlePointerDown}
       onClick={handleClick}
-      data-tap-feedback={enableTapFeedback ? 'true' : 'false'}
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
-      className={joinClassNames(enableTapFeedback ? tapStyles.tapFeedbackSurface : '', className)}
+      className={enableTapFeedback ? `${tapStyles.tapFeedbackSurface} ${className}`.trim() : className}
     >
       {children}
     </button>

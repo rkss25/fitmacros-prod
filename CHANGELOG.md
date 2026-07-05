@@ -1,5 +1,14 @@
 ## 2026-07-05 — Corrective mobile nav, Wiki frame, and Today readiness follow-up
 
+
+## 2026-07-05 — Interaction polish and Wiki rail cleanup
+
+- removed the Wiki floating expand/collapse arrow; the collapsed rail now opens the navigation panel on tap/click/focus/hover so the active section bullet remains the only orange rail cue
+- updated shared menu panel motion to use token-driven opacity plus vertical-only scale, avoiding sideways settle while making menus feel more anchored and animated
+- moved More overlay back to the shared animated menu path with zero Y movement, no panel shadow, and immediate accent positioning; More rows now use the approved shared tap feedback path
+- made shared Button, IconButton, and TapFeedbackButton press feedback start on pointerdown so mobile buttons and menus respond immediately instead of waiting for click release
+- updated Wiki docs, redesign status, tests, and button validation guardrails; no loader architecture, glass UI, chart suppression, Firebase, billing, analytics, food logging, scanner processing, macro math, onboarding logic, or routing semantics were changed
+
 - Changed bottom navigation to commit touch/pen tab changes on pointerdown while preserving click and keyboard behavior, so mobile navigation does not wait for delayed click timing during chart animation.
 - Moved chart-heavy feature imports to the direct Recharts adapter boundary without restoring the deleted chart animation suppression runtime.
 - Height-bound the Wiki workspace to the usable authenticated app frame by subtracting the content-frame top inset, top nav, bottom nav, and bottom-nav clearance, so the navigation/content panels resize above the bottom nav instead of passing under it.

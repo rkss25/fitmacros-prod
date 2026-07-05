@@ -18,6 +18,7 @@ const TAP_FEEDBACK_BUTTON_ALLOWED_FILES = new Set([
   'src/components/layout/BottomNav.jsx',
   'src/components/ui/RangeQuickFilterBar.jsx',
   'src/components/ui/SearchFilterQuickAddHeader.jsx',
+  'src/features/more/MoreOverlay.jsx',
 ]);
 
 const failures = [];
@@ -196,8 +197,8 @@ function validateCssContract() {
 
   const sharedMenuMotionCss = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.css'), 'utf8');
   const sharedMenuMotionSource = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.js'), 'utf8');
-  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scale\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
-    failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and final full-size state.');
+  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scaleY\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
+    failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and final full-height state.');
   }
 
   if (/fm-menu-panel-bounce-scale|fm-menu-panel-settle-scale|540ms/.test(sharedMenuMotionCss)) {
@@ -373,7 +374,7 @@ function validateTapFeedbackScope({ source, rel }) {
 
     if (!TAP_FEEDBACK_BUTTON_ALLOWED_FILES.has(rel)) {
       const line = source.slice(0, match.index).split('\n').length;
-      failures.push(`${rel}:${line} enables TapFeedbackButton feedback outside the approved scoped controls. Keep tap feedback on Button, IconButton, quick text filters, and BottomNav only.`);
+      failures.push(`${rel}:${line} enables TapFeedbackButton feedback outside the approved scoped controls. Keep tap feedback on Button, IconButton, quick text filters, BottomNav, and the shared More menu rows only.`);
     }
   }
 }

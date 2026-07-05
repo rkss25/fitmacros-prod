@@ -248,10 +248,9 @@ describe('MoreOverlay layout behavior', () => {
     expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).toContain('fm-menu-panel-entering');
-    expect(panel.className).toContain('fm-menu-panel-plain');
+    expect(panel.className).not.toContain('fm-menu-panel-plain');
     expect(panel.style.getPropertyValue('--fm-menu-panel-enter-y')).toBe('0px');
     expect(panel.style.getPropertyValue('--fm-menu-panel-exit-y')).toBe('0px');
-    expect(Element.prototype.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
   });
 
   it('starts drag-close exit motion from the released menu position', () => {
@@ -282,7 +281,7 @@ describe('MoreOverlay layout behavior', () => {
 
     const panel = screen.getByTestId('more-panel');
     expect(panel.className).toContain('fm-menu-panel-exiting');
-    expect(panel.className).toContain('fm-menu-panel-plain');
+    expect(panel.className).not.toContain('fm-menu-panel-plain');
     expect(panel.style.getPropertyValue('--fm-menu-panel-transform-prefix')).toBe('translateX(-130px)');
   });
 

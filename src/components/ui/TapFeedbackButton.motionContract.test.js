@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 const tokenCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
 const tapFeedbackCss = readFileSync(resolve(process.cwd(), 'src/components/ui/tapFeedback.module.css'), 'utf8');
 const tapFeedbackHook = readFileSync(resolve(process.cwd(), 'src/lib/hooks/useTapFeedback.js'), 'utf8');
+const tapFeedbackButtonSource = readFileSync(resolve(process.cwd(), 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
 const iconButtonCss = readFileSync(resolve(process.cwd(), 'src/components/ui/IconButton.module.css'), 'utf8');
 const bottomNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/BottomNav.module.css'), 'utf8');
 const rangeQuickFilterCss = readFileSync(resolve(process.cwd(), 'src/components/ui/RangeQuickFilterBar.module.css'), 'utf8');
@@ -35,6 +36,12 @@ describe('shared tap feedback motion contract', () => {
     expect(bottomNavCss).toContain('--tap-feedback-scale-press: 0.965;');
     expect(rangeQuickFilterCss).toContain('--tap-feedback-scale-press: 0.955;');
     expect(searchFilterCss).toContain('--tap-feedback-scale-press: 0.955;');
+  });
+
+
+  it('starts shared press feedback on pointerdown so mobile taps feel immediate', () => {
+    expect(tapFeedbackButtonSource).toContain('onPointerDown={handlePointerDown}');
+    expect(tapFeedbackButtonSource).toContain('event.detail === 0');
   });
 
   it('updates validation language away from the old bounce contract', () => {

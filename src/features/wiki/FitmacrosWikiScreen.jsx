@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import SearchField from '../../components/ui/SearchField';
 import DocumentationTable from './components/DocumentationTable';
 import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
@@ -295,24 +294,21 @@ function WikiNavButton({ children, active, secondary = false, onClick, expanded 
   );
 }
 
-function RailProgress({ visibleArticles, activeSectionId, onSelectArticle }) {
+function RailProgress({ visibleArticles, activeSectionId }) {
   return (
-    <div className={styles.railProgress} aria-label="Wiki document progress">
+    <div className={styles.railProgress} aria-hidden="true">
       {visibleArticles.map(({ article, sections }, articleIndex) => {
         const articleOwnsActiveSection = sections.some((section) => section.id === activeSectionId);
 
         return (
-          <TapFeedbackButton
+          <span
             key={article.id}
-            type="button"
             className={styles.railBullet}
             data-active={articleOwnsActiveSection ? 'true' : 'false'}
-            onClick={(event) => onSelectArticle(article.id, event)}
             title={article.title}
-            aria-label={`Go to ${article.title}`}
           >
             <span>{String(articleIndex + 1).padStart(2, '0')}</span>
-          </TapFeedbackButton>
+          </span>
         );
       })}
     </div>
@@ -695,10 +691,18 @@ export default function FitmacrosWikiScreen() {
     closeNavAndScrollTo(sectionId);
   }
 
-  function handleToggleNavigation(event) {
-    clearTransientFocus(event);
+  function openNavigationPanel() {
+    if (navOpen) {
+      return;
+    }
+
     holdScrollCollapseForPanelTransition();
-    setNavOpen((current) => !current);
+    setNavOpen(true);
+  }
+
+  function handleOpenNavigation(event) {
+    clearTransientFocus(event);
+    openNavigationPanel();
   }
 
   function handleDocumentPaneScroll(event) {
@@ -771,15 +775,25 @@ export default function FitmacrosWikiScreen() {
             className={styles.navCard}
           >
             <div className={styles.navRail}>
-              <RailProgress
-                visibleArticles={visibleArticles}
-                activeSectionId={activeSectionId}
-                onSelectArticle={handleSelectArticle}
-              />
+              <TapFeedbackButton
+                type="button"
+                className={styles.navRailButton}
+                aria-label="Open wiki navigation"
+                aria-expanded={navOpen}
+                aria-controls="fitmacros-wiki-navigation-panel"
+                onClick={handleOpenNavigation}
+                onFocus={openNavigationPanel}
+                onMouseEnter={openNavigationPanel}
+              >
+                <RailProgress
+                  visibleArticles={visibleArticles}
+                  activeSectionId={activeSectionId}
+                />
+              </TapFeedbackButton>
             </div>
 
             {navOpen ? (
-              <div className={styles.navPanel}>
+              <div id="fitmacros-wiki-navigation-panel" className={styles.navPanel}>
                 <SearchField
                   id="fitmacros-wiki-search"
                   value={query}
@@ -849,13 +863,6 @@ export default function FitmacrosWikiScreen() {
                 </nav>
               </div>
             ) : null}
-            <ScrollDownIndicator
-              direction={navOpen ? 'left' : 'right'}
-              label={navOpen ? 'Hide wiki navigation' : 'Show wiki navigation'}
-              aria-expanded={navOpen}
-              onClick={handleToggleNavigation}
-              className={styles.navToggleButton}
-            />
           </Card>
         </aside>
 

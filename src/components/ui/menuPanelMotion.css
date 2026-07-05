@@ -24,24 +24,24 @@
 @keyframes fmSharedMenuPanelEnter {
   0% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));
   }
 
   100% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scaleY(1);
   }
 }
 
 @keyframes fmSharedMenuPanelExit {
   0% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scaleY(1);
   }
 
   100% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scale(var(--fm-menu-panel-exit-scale));
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scaleY(var(--fm-menu-panel-exit-scale));
   }
 }
 

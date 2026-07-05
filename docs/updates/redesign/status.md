@@ -1,5 +1,15 @@
 # fitmacros redesign status
 
+
+## 2026-07-05 — Interaction polish and Wiki rail cleanup
+
+- removed the separate Wiki floating expand/collapse arrow so the collapsed navigation rail itself owns opening the Wiki navigation panel; this keeps the active section bullet as the only orange rail cue
+- made Wiki rail interaction consistent across devices: tap/click/focus/hover opens the panel, while section selection and intentional content scroll still collapse it
+- adjusted shared menu panel motion to use vertical-only scale with opacity, giving menu surfaces a more anchored animated feel without sideways drift or bounce
+- restored More overlay onto the shared animated menu path with zero Y offset, no shadow, and instant accent positioning so it feels alive without settling or shifting
+- made shared button/IconButton/TapFeedbackButton press feedback start on pointerdown so mobile taps feel immediate, and extended the approved shared tap feedback path to More menu rows
+- no glass UI, loader rewrite, chart suppression, Firebase, billing, analytics, food logging, scanner processing, macro math, onboarding logic, or routing semantics were intentionally changed
+
 Updated: 2026-07-01
 
 ## Current status
