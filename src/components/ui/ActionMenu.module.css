@@ -10,7 +10,9 @@
 }
 
 .triggerWrap[data-menu-open='true'] {
+  position: relative;
   isolation: isolate;
+  z-index: 1000;
 }
 
 

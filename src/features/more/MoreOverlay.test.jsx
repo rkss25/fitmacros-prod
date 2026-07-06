@@ -242,9 +242,9 @@ describe('MoreOverlay layout behavior', () => {
     const overlay = screen.getByTestId('more-overlay');
     const panel = screen.getByTestId('more-panel');
 
-    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('62px');
+    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('49px');
     expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
-    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('646px');
+    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('659px');
     expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).toContain('fm-menu-panel-entering');
@@ -253,37 +253,12 @@ describe('MoreOverlay layout behavior', () => {
     expect(panel.style.getPropertyValue('--fm-menu-panel-exit-y')).toBe('0px');
   });
 
-  it('starts drag-close exit motion from the released menu position', () => {
-    const trigger = document.createElement('button');
-    trigger.setAttribute('data-more-overlay-trigger', 'true');
-    trigger.getBoundingClientRect = vi.fn(() => ({
-      top: 12,
-      right: 52,
-      bottom: 50,
-      left: 14,
-      width: 38,
-      height: 38,
-      x: 14,
-      y: 12,
-      toJSON: () => {},
-    }));
-    document.body.appendChild(trigger);
+  it('does not render the old draggable sheet handle now that More is a connected menu', () => {
+    render(<MoreOverlay />);
 
-    const { rerender } = render(<MoreOverlay />);
-
-    const handle = screen.getByLabelText('Drag left to close more menu');
-    fireEvent.pointerDown(handle, { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 80 });
-    fireEvent.pointerMove(handle, { pointerId: 1, pointerType: 'touch', clientX: 70, clientY: 80 });
-    fireEvent.pointerUp(handle, { pointerId: 1, pointerType: 'touch', clientX: 70, clientY: 80 });
-
-    mockMoreOverlayOpen = false;
-    rerender(<MoreOverlay />);
-
-    const panel = screen.getByTestId('more-panel');
-    expect(panel.className).toContain('fm-menu-panel-exiting');
-    expect(panel.className).not.toContain('fm-menu-panel-plain');
-    expect(panel.style.getPropertyValue('--fm-menu-panel-transform-prefix')).toBe('translateX(-130px)');
+    expect(screen.queryByLabelText('Drag left to close more menu')).not.toBeInTheDocument();
   });
+
 
 });
 

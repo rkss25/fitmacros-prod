@@ -25,7 +25,7 @@ export default function RangeQuickFilterBar({
 }) {
   const columns = gridColumns || `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))`;
   const activeKey = customActive ? customValue : selectedValue;
-  const { containerRef, highlightStyle } = useMovingSelectionHighlight([
+  const { containerRef, highlightMoving, highlightStyle } = useMovingSelectionHighlight([
     activeKey,
     options.length,
     columns,
@@ -36,6 +36,7 @@ export default function RangeQuickFilterBar({
       <div
         ref={containerRef}
         className={styles.quickFilters}
+        data-selection-highlight-moving={highlightMoving ? 'true' : 'false'}
         style={{ '--range-quick-filter-columns': columns, ...highlightStyle }}
         aria-label={ariaLabel}
       >

@@ -23,7 +23,7 @@ describe('shared menu panel motion contract', () => {
     expect(tokenCss).toContain('--motion-duration-panel-exit: var(--motion-duration-fast);');
     expect(tokenCss).toContain('--motion-distance-panel: 4px;');
     expect(tokenCss).toContain('--motion-scale-panel-enter: 0.98;');
-    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.72;');
+    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.92;');
     expect(tokenCss).toContain('--motion-scale-connected-trigger: 0.96;');
     expect(tokenCss).toContain('--motion-scale-panel-exit: 0.985;');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-enter');
@@ -41,8 +41,8 @@ describe('shared menu panel motion contract', () => {
     expect(menuMotionCss).toContain('opacity: 0;');
     expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));');
     expect(menuMotionCss).toContain('scale(var(--fm-menu-panel-overshoot-scale))');
-    expect(menuMotionCss).toContain('border-radius: 999px;');
-    expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.72)');
+    expect(menuMotionCss).not.toContain('border-radius: 999px;');
+    expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.92)');
     expect(menuMotionCss).not.toContain('left:');
     expect(menuMotionCss).not.toContain('margin');
     expect(menuMotionSource).toContain("motion === 'plain'");

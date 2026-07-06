@@ -9,7 +9,7 @@ const searchCss = readFileSync(resolve(process.cwd(), 'src/components/ui/SearchF
 
 describe('quick filter selected-state motion contract', () => {
   it('keeps quick filter active-state motion token-driven and reduced-motion safe', () => {
-    expect(tokenCss).toContain('--motion-duration-filter-selection: var(--motion-duration-standard);');
+    expect(tokenCss).toContain('--motion-duration-filter-selection: 220ms;');
     expect(tokenCss).toContain('--motion-scale-filter-selection: 0.985;');
     expect(tokenCss).toContain('--motion-easing-filter-selection: var(--motion-easing-soft);');
     expect(rangeCss).toContain('.selectionHighlight');

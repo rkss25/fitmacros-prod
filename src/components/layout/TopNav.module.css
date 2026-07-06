@@ -66,3 +66,7 @@
 .notificationButton {
   justify-self: end;
 }
+
+.header[data-more-menu-open='true'] {
+  z-index: 46;
+}

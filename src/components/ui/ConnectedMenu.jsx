@@ -23,17 +23,20 @@ export function normalizeConnectedMenuPlacement(placement) {
 export function getConnectedMenuTriggerProps({
   open = false,
   variant = CONNECTED_MENU_VARIANTS.action,
+  placement = 'bottom',
   popup = 'menu',
   activeIcon = appIcons.actions.close,
   surface = open ? 'always' : 'hover',
 } = {}) {
   const resolvedVariant = normalizeConnectedMenuVariant(variant);
+  const resolvedPlacement = normalizeConnectedMenuPlacement(placement);
 
   return {
     'aria-haspopup': popup,
     'aria-expanded': open,
     'data-connected-menu-trigger': 'true',
     'data-connected-menu-variant': resolvedVariant,
+    'data-connected-menu-placement': resolvedPlacement,
     'data-connected-menu-open': open ? 'true' : 'false',
     active: open,
     activeIcon,

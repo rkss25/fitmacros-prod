@@ -6,48 +6,77 @@
   --connected-menu-trigger-width: 38px;
   --connected-menu-trigger-height: 38px;
   --connected-menu-trigger-gap: 0px;
-  --connected-menu-bridge-height: calc(var(--connected-menu-trigger-gap, 0px) + 2px);
+  --connected-menu-cap-left: calc(var(--connected-menu-origin-x, 20px) - (var(--connected-menu-trigger-width, 38px) / 2));
+  --connected-menu-cap-radius: max(10px, calc(var(--radius-app-card, var(--radius-lg)) - 8px));
+  isolation: isolate;
   overflow: visible;
   border: 1px solid var(--connected-menu-border-color);
   background: var(--connected-menu-background);
   box-shadow: none;
 }
 
-.panel::before {
+.panel:global(.fm-menu-panel-connected) {
+  overflow: visible;
+}
+
+.panel::before,
+.panel::after {
   content: '';
   position: absolute;
-  left: calc(var(--connected-menu-origin-x, 20px) - (var(--connected-menu-trigger-width, 38px) / 2));
-  width: var(--connected-menu-trigger-width, 38px);
-  height: var(--connected-menu-bridge-height);
-  border-left: 1px solid var(--connected-menu-border-color);
-  border-right: 1px solid var(--connected-menu-border-color);
-  background: var(--connected-menu-background);
   pointer-events: none;
 }
 
+.panel::before {
+  left: var(--connected-menu-cap-left);
+  width: var(--connected-menu-trigger-width, 38px);
+  height: calc(var(--connected-menu-trigger-height, 38px) + 1px);
+  box-sizing: border-box;
+  border: 1px solid var(--connected-menu-border-color);
+  background: var(--connected-menu-background);
+  z-index: 0;
+}
+
+.panel::after {
+  left: calc(var(--connected-menu-cap-left) + 1px);
+  width: max(0px, calc(var(--connected-menu-trigger-width, 38px) - 2px));
+  height: 3px;
+  background: var(--connected-menu-background);
+  z-index: 1;
+}
+
 .bottom::before {
-  top: calc((var(--connected-menu-trigger-gap, 0px) + 1px) * -1);
+  top: calc((var(--connected-menu-trigger-height, 38px) * -1) + 1px);
+  border-bottom: 0;
+  border-radius: var(--connected-menu-cap-radius) var(--connected-menu-cap-radius) 0 0;
+}
+
+.bottom::after {
+  top: -1px;
 }
 
 .top::before {
-  bottom: calc((var(--connected-menu-trigger-gap, 0px) + 1px) * -1);
+  bottom: calc((var(--connected-menu-trigger-height, 38px) * -1) + 1px);
+  border-top: 0;
+  border-radius: 0 0 var(--connected-menu-cap-radius) var(--connected-menu-cap-radius);
 }
 
-.action {
-  --connected-menu-trigger-gap: 0px;
+.top::after {
+  bottom: -1px;
 }
 
+.action,
 .more {
-  --connected-menu-trigger-gap: 12px;
+  --connected-menu-trigger-gap: 0px;
 }
 
 .panel > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel::before {
+  .panel::before,
+  .panel::after {
     transition: none;
   }
 }

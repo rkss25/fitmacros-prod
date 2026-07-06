@@ -157,17 +157,17 @@ function validateCssContract() {
     '--motion-duration-control-reaction: var(--motion-duration-fast);',
     '--motion-duration-disclosure-enter: var(--motion-duration-deliberate);',
     '--motion-duration-disclosure-exit: var(--motion-duration-standard);',
-    '--motion-duration-connected-menu-enter: 260ms;',
+    '--motion-duration-connected-menu-enter: 240ms;',
     '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
-    '--motion-duration-filter-selection: var(--motion-duration-standard);',
-    '--motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);',
+    '--motion-duration-filter-selection: 220ms;',
+    '--motion-duration-bottom-nav-selection: 240ms;',
     '--motion-scale-tap-feedback: 0.96;',
     '--motion-scale-tap-feedback-release: 1.012;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
     '--motion-scale-icon-tap-feedback: 0.88;',
     '--motion-scale-connected-trigger: 0.96;',
-    '--motion-scale-connected-menu-start: 0.72;',
-    '--motion-scale-connected-menu-overshoot: 1.035;',
+    '--motion-scale-connected-menu-start: 0.92;',
+    '--motion-scale-connected-menu-overshoot: 1.018;',
     '--motion-scale-disclosure-content: 0.99;',
     '--motion-scale-filter-selection: 0.985;',
     '--motion-scale-bottom-nav-active: 1.035;',
@@ -350,10 +350,10 @@ function validateCssContract() {
 
 
   if (!/CONNECTED_MENU_VARIANTS/.test(connectedMenuSource) || !/action: 'action'/.test(connectedMenuSource) || !/more: 'more'/.test(connectedMenuSource) || !/getConnectedMenuPanelClassName/.test(connectedMenuSource) || !/getConnectedMenuPanelAttributes/.test(connectedMenuSource) || !/getConnectedMenuPanelStyle/.test(connectedMenuSource) || !/\.panel::before/.test(connectedMenuCss)) {
-    failures.push('src/components/ui/ConnectedMenu must own the shared action/more menu variant contract, connected panel bridge, trigger props, and panel style helpers.');
+    failures.push('src/components/ui/ConnectedMenu must own the shared action/more menu variant contract, connected panel cap/notch, trigger props, and panel style helpers.');
   }
   if (/connectedPanel::before/.test(moreOverlayCss) || /\.panel\[data-connected-menu='true'\]::before/.test(actionMenuCss)) {
-    failures.push('Connected ActionMenu and More menu border bridges must live in src/components/ui/ConnectedMenu.module.css, not duplicated in local menu CSS modules.');
+    failures.push('Connected ActionMenu and More menu cap/notch styling must live in src/components/ui/ConnectedMenu.module.css, not duplicated in local menu CSS modules.');
   }
 
   const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');

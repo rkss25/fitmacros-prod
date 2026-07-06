@@ -19,13 +19,14 @@ export default function TopNav() {
   const connectedMoreTriggerProps = getConnectedMenuTriggerProps({
     open: moreOverlayOpen,
     variant: CONNECTED_MENU_VARIANTS.more,
+    placement: 'bottom',
     popup: 'dialog',
     activeIcon: appIcons.actions.close,
     surface: 'hover',
   });
 
   return (
-    <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
+    <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header" data-more-menu-open={moreOverlayOpen ? 'true' : 'false'}>
       <div className={styles.inner}>
         <IconButton
           icon={appIcons.layout.menu}

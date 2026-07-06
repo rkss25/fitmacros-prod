@@ -53,9 +53,9 @@
   --fm-menu-panel-enter-duration: var(--motion-duration-connected-menu-enter, 260ms);
   --fm-menu-panel-exit-duration: var(--motion-duration-connected-menu-exit, var(--motion-duration-standard, 180ms));
   --fm-menu-panel-enter-easing: var(--motion-easing-spring-soft, var(--motion-easing-standard));
-  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.72);
-  --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.035);
-  overflow: hidden;
+  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.92);
+  --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.018);
+  overflow: visible;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-entering {
@@ -68,20 +68,17 @@
 
 @keyframes fmSharedConnectedMenuEnter {
   0% {
-    opacity: 1;
-    border-radius: 999px;
+    opacity: 0.86;
     transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
   }
 
-  72% {
+  68% {
     opacity: 1;
-    border-radius: var(--radius-app-card, var(--radius-lg));
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-overshoot-scale));
   }
 
   100% {
     opacity: 1;
-    border-radius: var(--radius-app-card, var(--radius-lg));
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
   }
 }

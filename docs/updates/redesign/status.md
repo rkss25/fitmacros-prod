@@ -7,6 +7,15 @@
 
 # fitmacros redesign status
 
+## 2026-07-06 — Connected menu cap/notch correction
+
+- removed the old More menu handlebar and drag-close behavior so More closes through the connected top-nav X trigger, outside/backdrop close, Escape, or menu selection
+- replaced the ConnectedMenu bridge-strip illusion with one shared cap/notch shape that lets ActionMenu and More look like the trigger and panel are one continuous bordered body
+- added connected-trigger placement metadata so open menu IconButtons can remove the touching border edge while morphing into the X/close cap
+- changed bottom nav and quick-filter selected highlights to stay neutral at rest and show the stronger glasslike treatment only during movement, without accent-tinted permanent glass styling
+- restored shared press feedback for More rows and preferences by removing leftover `data-no-press` suppression in that menu
+- preserved Today readiness/loading, skeletons, route transitions, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
+
 
 ## 2026-07-06 — Corrective shared motion architecture pass
 

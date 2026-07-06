@@ -244,6 +244,19 @@
 .button[data-more-overlay-trigger='true'][data-active='true'] {
   background: var(--main-background);
   border-color: var(--divider);
+  box-shadow: none;
+}
+
+.button[data-connected-menu-trigger='true'][data-connected-menu-open='true'][data-connected-menu-placement='bottom'] {
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.button[data-connected-menu-trigger='true'][data-connected-menu-open='true'][data-connected-menu-placement='top'] {
+  border-top-color: transparent;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

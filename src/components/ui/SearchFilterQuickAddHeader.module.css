@@ -42,15 +42,11 @@
   z-index: 0;
   width: var(--selection-highlight-width, 0px);
   border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--accent) 16%, var(--main-background) 84%),
-      color-mix(in srgb, var(--button-background) 78%, transparent)
-    );
+  border: 1px solid color-mix(in srgb, var(--type-color-body) 10%, transparent);
+  background: color-mix(in srgb, var(--button-background) 72%, var(--main-background));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 16%, transparent),
-    0 8px 18px color-mix(in srgb, var(--accent) 7%, transparent);
+    inset 0 1px 0 color-mix(in srgb, white 12%, transparent),
+    0 6px 14px color-mix(in srgb, black 6%, transparent);
   opacity: var(--selection-highlight-ready, 0);
   transform: translateX(var(--selection-highlight-x, 0px));
   transition:
@@ -58,6 +54,20 @@
     width var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     opacity var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
   pointer-events: none;
+}
+
+.inlineFilterRow[data-selection-highlight-moving='true'] .selectionHighlight {
+  border-color: color-mix(in srgb, var(--type-color-body) 16%, transparent);
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, white 16%, transparent),
+      color-mix(in srgb, var(--button-background) 84%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 10px 20px color-mix(in srgb, black 9%, transparent);
+  backdrop-filter: blur(12px) saturate(1.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.14);
 }
 
 .filterButton {

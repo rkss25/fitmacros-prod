@@ -14,6 +14,9 @@ export default function BottomNav() {
   const activeTab = useActiveTab();
   const setActiveTab = useSetActiveTabAction();
   const tabRefs = useRef({});
+  const previousActiveIndexRef = useRef(null);
+  const movingTimerRef = useRef(null);
+  const [highlightMoving, setHighlightMoving] = useState(false);
   const [lastPrimaryTab, setLastPrimaryTab] = useState(
     primaryTabKeys.has(activeTab) ? activeTab : appTabs[0]?.key || 'dashboard'
   );
@@ -28,6 +31,29 @@ export default function BottomNav() {
     ? activeTab
     : lastPrimaryTab || appTabs[0]?.key || 'dashboard';
   const activeIndex = Math.max(0, appTabs.findIndex((tab) => tab.key === visualActiveTab));
+
+  useEffect(() => {
+    if (previousActiveIndexRef.current === null) {
+      previousActiveIndexRef.current = activeIndex;
+      return undefined;
+    }
+
+    if (previousActiveIndexRef.current === activeIndex) {
+      return undefined;
+    }
+
+    previousActiveIndexRef.current = activeIndex;
+    window.clearTimeout(movingTimerRef.current);
+    setHighlightMoving(true);
+    movingTimerRef.current = window.setTimeout(() => {
+      movingTimerRef.current = null;
+      setHighlightMoving(false);
+    }, 280);
+
+    return () => {
+      window.clearTimeout(movingTimerRef.current);
+    };
+  }, [activeIndex]);
 
   function handleTab(tabKey) {
     if (tabKey === activeTab) {
@@ -84,6 +110,7 @@ export default function BottomNav() {
         className={styles.inner}
         role="tablist"
         aria-label="App sections"
+        data-selection-highlight-moving={highlightMoving ? 'true' : 'false'}
         style={{
           '--bottom-nav-active-index': activeIndex,
           '--bottom-nav-item-count': appTabs.length,

@@ -66,6 +66,7 @@ export default function ActionMenu({
   const connectedTriggerProps = getConnectedMenuTriggerProps({
     open,
     variant: CONNECTED_MENU_VARIANTS.action,
+    placement: panelPosition?.placement || 'bottom',
     popup: 'menu',
     activeIcon: appIcons.actions.close,
     surface: open ? 'always' : 'hover',

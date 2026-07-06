@@ -6,14 +6,12 @@ import {
   getConnectedMenuPanelClassName,
   getConnectedMenuPanelStyle,
 } from '../../components/ui/ConnectedMenu';
-import { MENU_PANEL_TRIGGER_GAP_PX } from '../../components/ui/menuPanelGeometry';
 import { getMenuPanelMotionClassName } from '../../components/ui/menuPanelMotion';
 import useMenuPresence from '../../components/ui/useMenuPresence';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
 import DialogOverlay from '../../components/ui/overlays/DialogOverlay';
-import EdgeDragHandle from '../../components/ui/EdgeDragHandle';
 import ScrollDownIndicator from '../../components/ui/ScrollDownIndicator';
 import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
 import UserAvatar from '../../components/ui/UserAvatar';
@@ -129,7 +127,7 @@ function getMoreOverlayLayoutVars() {
   );
   const top = Math.max(
     MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    triggerRect.bottom + MENU_PANEL_TRIGGER_GAP_PX
+    triggerRect.bottom - 1
   );
   const bottomBoundary = getBottomBoundary(viewportHeight);
   const maxHeight = Math.max(1, bottomBoundary - top);
@@ -145,12 +143,12 @@ function getMoreOverlayLayoutVars() {
     '--more-overlay-max-height': `${Math.round(maxHeight)}px`,
     '--more-overlay-origin-x': `${Math.round(originX)}px`,
     '--more-overlay-trigger-width': `${Math.round(triggerRect.width)}px`,
-    '--more-overlay-trigger-gap': `${MENU_PANEL_TRIGGER_GAP_PX}px`,
+    '--more-overlay-trigger-gap': '0px',
     '--connected-menu-origin-x': `${Math.round(originX)}px`,
     '--connected-menu-origin-y': '0px',
     '--connected-menu-trigger-width': `${Math.round(triggerRect.width)}px`,
     '--connected-menu-trigger-height': `${Math.round(triggerRect.height)}px`,
-    '--connected-menu-trigger-gap': `${MENU_PANEL_TRIGGER_GAP_PX}px`,
+    '--connected-menu-trigger-gap': '0px',
   };
 }
 
@@ -195,16 +193,12 @@ export default function MoreOverlay() {
   const [consentPreferencesOpen, setConsentPreferencesOpen] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
-  const [dragOffset, setDragOffset] = useState(0);
-  const [exitDragOffset, setExitDragOffset] = useState(0);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [layoutVars, setLayoutVars] = useState(null);
   const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
   const accentOptionsRef = useRef(null);
-  const dragOffsetRef = useRef(0);
-  const dragStateRef = useRef(null);
   const accentDragStateRef = useRef(null);
   const accentClickSuppressedRef = useRef(false);
   const installSurfaceRecordedRef = useRef(false);
@@ -306,12 +300,6 @@ export default function MoreOverlay() {
     recordPwaInstallSurfaceShown('more_menu_install_row');
   }, [installEntryVisible, open, recordPwaInstallSurfaceShown]);
 
-
-  useEffect(() => {
-    if (open) {
-      setExitDragOffset(0);
-    }
-  }, [open]);
 
   const updateScrollHint = useCallback(() => {
     const node = scrollBodyRef.current;
@@ -471,9 +459,6 @@ export default function MoreOverlay() {
   const panelMotionStyle = {
     '--fm-menu-panel-enter-y': '0px',
     '--fm-menu-panel-exit-y': '0px',
-    ...(isExiting && exitDragOffset > 0
-      ? { '--fm-menu-panel-transform-prefix': `translateX(-${exitDragOffset}px)` }
-      : {}),
   };
 
   function navigateToTab(tabKey) {
@@ -518,59 +503,6 @@ export default function MoreOverlay() {
     const node = scrollBodyRef.current;
     if (!node) return;
     node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
-  }
-
-  function handleDragStart(event) {
-    if (event.button !== undefined && event.button !== 0) return;
-
-    const panel = panelRef.current;
-    const panelWidth = panel?.getBoundingClientRect().width || 0;
-
-    dragStateRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      panelWidth,
-      startedAt: Date.now(),
-    };
-
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    dragOffsetRef.current = 0;
-    setDragOffset(0);
-  }
-
-  function handleDragMove(event) {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-
-    const deltaX = Math.min(0, event.clientX - state.startX);
-    const nextOffset = Math.abs(deltaX);
-    dragOffsetRef.current = nextOffset;
-    setDragOffset(nextOffset);
-  }
-
-  function handleDragEnd(event) {
-    const state = dragStateRef.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
-    dragStateRef.current = null;
-
-    const elapsedMs = Math.max(Date.now() - state.startedAt, 1);
-    const finalOffset = dragOffsetRef.current;
-    const velocity = finalOffset / elapsedMs;
-    const threshold = Math.min(Math.max(state.panelWidth * 0.34, 96), 150);
-
-    if (finalOffset >= threshold || velocity > 0.75) {
-      setExitDragOffset(Math.round(finalOffset));
-      closeMoreOverlay();
-      dragOffsetRef.current = 0;
-      setDragOffset(0);
-      return;
-    }
-
-    setExitDragOffset(0);
-    dragOffsetRef.current = 0;
-    setDragOffset(0);
   }
 
 
@@ -678,7 +610,6 @@ export default function MoreOverlay() {
           styles.panel,
           !panelLayoutReady && !isExiting ? styles.panelMeasuring : '',
           panelMotionClassName,
-          dragOffset > 0 ? styles.panelDragging : '',
         ].filter(Boolean).join(' '),
       })}
       panelStyle={getConnectedMenuPanelStyle({
@@ -688,9 +619,7 @@ export default function MoreOverlay() {
         triggerGap: 'var(--more-overlay-trigger-gap, 12px)',
         enterY: '0px',
         exitY: '0px',
-        style: dragOffset > 0
-          ? { ...panelMotionStyle, transform: `translateX(-${dragOffset}px)` }
-          : panelMotionStyle,
+        style: panelMotionStyle,
       })}
       panelProps={getConnectedMenuPanelAttributes({
         variant: CONNECTED_MENU_VARIANTS.more,
@@ -707,15 +636,6 @@ export default function MoreOverlay() {
       closeOnBackdrop={open}
       closeOnEscape={open}
     >
-        <EdgeDragHandle
-          edge="right"
-          ariaLabel="Drag left to close more menu"
-          onPointerDown={handleDragStart}
-          onPointerMove={handleDragMove}
-          onPointerUp={handleDragEnd}
-          onPointerCancel={handleDragEnd}
-        />
-
         <div ref={scrollBodyRef} className={styles.scrollBody}>
           <SpecialMenuItem
             title={greeting}
@@ -793,7 +713,6 @@ export default function MoreOverlay() {
                       aria-label={`${option.label} theme`}
                       title={`${option.label} theme`}
                       onClick={() => setTheme(option.key)}
-                      data-no-press="true"
                     >
                       <Icon {...preferenceIconProps} aria-hidden="true" />
                     </TapFeedbackButton>
@@ -833,8 +752,7 @@ export default function MoreOverlay() {
                           aria-label={`${option.label} accent`}
                           title={`${option.label} accent`}
                           onClick={(event) => handleAccentOptionClick(event, option.key)}
-                          data-no-press="true"
-                        >
+                            >
                           <span className={styles.accentSwatch} aria-hidden="true" />
                         </TapFeedbackButton>
                       );
@@ -874,7 +792,6 @@ function SpecialMenuItem({ title, subtitle, onClick, visual = null, titleIcon = 
 
   return (
     <TapFeedbackButton
-      data-no-press="true"
       enableTapFeedback
       data-has-visual={hasVisual ? 'true' : 'false'}
       data-premium={premium ? 'true' : 'false'}
@@ -906,7 +823,6 @@ function MenuRow({ icon, label, onClick, locked = false, danger = false, premium
   return (
     <TapFeedbackButton
       onClick={onClick}
-      data-no-press="true"
       enableTapFeedback
       className={[styles.row, locked ? styles.rowLocked : '', premium ? styles.rowPremium : '', danger ? styles.rowDanger : ''].filter(Boolean).join(' ')}
       aria-label={locked ? `${label} - Premium feature` : label}

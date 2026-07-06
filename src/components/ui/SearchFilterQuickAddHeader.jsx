@@ -30,7 +30,7 @@ export default function SearchFilterQuickAddHeader({
   const [quickAddMenuOpen, setQuickAddMenuOpen] = useState(false);
   const searchInputId = 'quick-add-search';
   const hasQuickAddMenu = quickAddMenuItems.length > 0;
-  const { containerRef: filterRowRef, highlightStyle } = useMovingSelectionHighlight([
+  const { containerRef: filterRowRef, highlightMoving, highlightStyle } = useMovingSelectionHighlight([
     activeFilter,
     filterOptions.length,
   ]);
@@ -97,7 +97,7 @@ export default function SearchFilterQuickAddHeader({
       </div>
 
       <div className={styles.filterActionRow}>
-        <div ref={filterRowRef} className={styles.inlineFilterRow} style={highlightStyle}>
+        <div ref={filterRowRef} className={styles.inlineFilterRow} data-selection-highlight-moving={highlightMoving ? 'true' : 'false'} style={highlightStyle}>
           <span className={styles.selectionHighlight} aria-hidden="true" />
           {filterOptions.map((option) => {
             const active = activeFilter === option.key;

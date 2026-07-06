@@ -3,7 +3,7 @@
     max(14px, var(--safe-area-left)),
     calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
   );
-  --more-overlay-trigger-gap: 12px;
+  --more-overlay-trigger-gap: 0px;
   --more-overlay-fallback-top: calc(var(--top-nav-safe-padding-top) + 56px + var(--more-overlay-trigger-gap));
   --more-overlay-top: var(--more-overlay-fallback-top);
   --more-overlay-bottom-gap: calc(var(--bottom-nav-total-height, 78px) + 12px);
@@ -54,11 +54,6 @@
 .panelMeasuring {
   visibility: hidden;
   opacity: 0;
-  animation: none;
-}
-
-.panelDragging.panelDragging {
-  transition: none;
   animation: none;
 }
 

@@ -1,3 +1,12 @@
+# 2026-07-06 — Connected menu cap/notch and transition-only glass correction
+
+- Removed the authenticated More menu handlebar and all More drag-to-close state/handlers so More behaves like a connected top-nav menu, not a draggable mobile sheet.
+- Replaced the shared ConnectedMenu bridge-strip approach with a cap/notch shape owned by `src/components/ui/ConnectedMenu.module.css`, so `ActionMenu` and More variants share a puzzle-like continuous border/body from trigger to panel.
+- Added trigger placement metadata so open IconButton triggers can remove the touching edge while the icon transitions to X, allowing the trigger to read as the cap of the same menu body.
+- Changed bottom-nav and quick-filter highlights to use neutral resting selected states with stronger glasslike treatment only while the highlight is moving; the effect is no longer accent-tinted or permanent.
+- Removed leftover `data-no-press` suppression from More menu rows/preferences so those controls can use the shared visible tap feedback path.
+- Updated focused tests, button validation guardrails, Wiki CSS/UI documentation, and redesign status. No Today loading, skeleton, route transition, Firebase, billing, auth, native, onboarding, simulator, food logging, scanner, ads, or analytics logic was changed.
+
 # 2026-07-06 — Shared ConnectedMenu action/more variant correction
 
 - Audited the latest corrective shared-motion pass and confirmed ActionMenu and More still had separate connected-border bridge implementations even though their behavior should belong to one shared menu family.

@@ -20,18 +20,19 @@ describe('ConnectedMenu shared menu contract', () => {
     expect(connectedMenuSource).toContain('CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196');
     expect(connectedMenuSource).toContain('CONNECTED_MENU_MORE_PANEL_WIDTH_PX = 330');
     expect(connectedMenuSource).toContain('getConnectedMenuTriggerProps');
+    expect(connectedMenuSource).toContain('data-connected-menu-placement');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelAttributes');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelStyle');
   });
 
-  it('owns the connected trigger-to-panel bridge instead of duplicating it in ActionMenu and MoreOverlay CSS', () => {
+  it('owns the connected trigger-to-panel cap/notch instead of duplicating it in ActionMenu and MoreOverlay CSS', () => {
     expect(connectedMenuCss).toContain('.panel::before');
     expect(connectedMenuCss).toContain('--connected-menu-origin-x');
     expect(connectedMenuCss).toContain('--connected-menu-trigger-width');
-    expect(connectedMenuCss).toContain('--connected-menu-trigger-gap');
-    expect(connectedMenuCss).toContain('border-left: 1px solid var(--connected-menu-border-color);');
-    expect(connectedMenuCss).toContain('border-right: 1px solid var(--connected-menu-border-color);');
+    expect(connectedMenuCss).toContain('--connected-menu-cap-left');
+    expect(connectedMenuCss).toContain('border-bottom: 0;');
+    expect(connectedMenuCss).toContain('border-top: 0;');
     expect(actionMenuCss).not.toContain(".panel[data-connected-menu='true']::before");
     expect(moreOverlayCss).not.toContain('.connectedPanel::before');
   });
