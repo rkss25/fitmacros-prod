@@ -6,6 +6,7 @@ import Card from './Card';
 import ActionMenu from './ActionMenu';
 import IconButton from './IconButton';
 import CountPill from './CountPill';
+import DisclosureMotion from './DisclosureMotion';
 import styles from './LogSectionCard.module.css';
 
 function joinClassNames(...values) {
@@ -99,8 +100,9 @@ export default function LogSectionCard({
               triggerTitle={filterTitle}
               disabled={disabled}
               align="right"
-              renderTrigger={({ open: menuOpen, disabled: triggerDisabled, title, toggle }) => (
+              renderTrigger={({ open: menuOpen, disabled: triggerDisabled, title, toggle, triggerProps }) => (
                 <IconButton
+                  {...triggerProps}
                   icon={FilterIcon}
                   onClick={toggle}
                   disabled={triggerDisabled}
@@ -110,7 +112,6 @@ export default function LogSectionCard({
                   aria-expanded={menuOpen}
                   size={18}
                   strokeWidth={2.25}
-                  noPressEffect
                   variant="plain"
                   className={styles.headerButton}
                 />
@@ -165,15 +166,15 @@ export default function LogSectionCard({
         </div>
       </div>
 
-      {expanded ? (
-        children ? (
+      <DisclosureMotion open={expanded} className={styles.bodyMotion}>
+        {children ? (
           <div className={joinClassNames(styles.body, bodyClassName)}>{children}</div>
         ) : emptyText ? (
           <div className={styles.emptyRow}>
             <span>{emptyText}</span>
           </div>
-        ) : null
-      ) : null}
+        ) : null}
+      </DisclosureMotion>
     </Card>
   );
 }

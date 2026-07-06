@@ -4,6 +4,7 @@ import Card from './Card';
 import IconButton from './IconButton';
 import AnalysisStateChip from './AnalysisStateChip';
 import CountPill from './CountPill';
+import DisclosureMotion from './DisclosureMotion';
 import { appIcons } from './appIcons';
 
 import styles from './GuidanceSummaryCard.module.css';
@@ -80,7 +81,7 @@ export default function GuidanceSummaryCard({
         )}
       </div>
 
-      {expanded && canExpand ? (
+      <DisclosureMotion open={expanded && canExpand} className={styles.bodyMotion}>
         <div className={styles.body} role="list" aria-label={detailsLabel}>
           {detailLines.map((item) => (
             <div key={item.id} className={styles.detailRow} role="listitem">
@@ -88,7 +89,7 @@ export default function GuidanceSummaryCard({
             </div>
           ))}
         </div>
-      ) : null}
+      </DisclosureMotion>
     </Card>
   );
 }

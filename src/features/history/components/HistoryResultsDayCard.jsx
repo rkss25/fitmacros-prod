@@ -8,6 +8,7 @@ import AutoLogIndicator from '../../../components/ui/AutoLogIndicator';
 import CountPill from '../../../components/ui/CountPill';
 import FoodEntryRow from '../../../components/ui/FoodEntryRow';
 import TapFeedbackButton from '../../../components/ui/TapFeedbackButton';
+import DisclosureMotion from '../../../components/ui/DisclosureMotion';
 import FoodEntryListItem from '../../../components/ui/FoodEntryList';
 import {
   LOG_SECTION_FOOD_ROW_ACTION_INSET,
@@ -54,6 +55,7 @@ export default function HistoryResultsDayCard({
   const entryCount = getDayEntryCount(day);
   const adjustmentEntry = adjustmentDeleteAction.visibleItems[0] || null;
   const ToggleIcon = isExpanded ? appIcons.history.collapse : appIcons.history.expand;
+  const safeExpandedEntries = Array.isArray(expandedEntries) ? expandedEntries : [];
 
   return (
     <article
@@ -83,11 +85,11 @@ export default function HistoryResultsDayCard({
         </span>
       </TapFeedbackButton>
 
-      {isExpanded ? (
+      <DisclosureMotion open={isExpanded} className={styles.expandedMotion}>
         <div className={styles.expanded}>
           {expandedEntriesLoading ? (
             <SectionLoadingState />
-          ) : expandedEntries.length === 0 ? (
+          ) : safeExpandedEntries.length === 0 ? (
             <SectionEmptyState
               title="No visible entries"
               description="The day total exists, but no item rows were returned."
@@ -194,7 +196,7 @@ export default function HistoryResultsDayCard({
             </div>
           )}
         </div>
-      ) : null}
+      </DisclosureMotion>
     </article>
   );
 }
@@ -229,8 +231,9 @@ function AdjustmentEntryRow({
             open={menuOpen}
             onOpenChange={onMenuOpenChange}
             triggerTitle="Open adjustment actions"
-            renderTrigger={({ open, toggle, title }) => (
+            renderTrigger={({ open, toggle, title, triggerProps }) => (
               <IconButton
+                {...triggerProps}
                 icon={appIcons.actions.menu}
                 onClick={toggle}
                 title={title}

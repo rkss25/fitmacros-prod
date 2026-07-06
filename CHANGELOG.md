@@ -1,3 +1,34 @@
+# 2026-07-05 — Motion system phase 3 connected ActionMenu motion
+
+- Audited the current shared ActionMenu/IconButton/menuPanelMotion path and confirmed the connected menu work belongs in the existing shared menu panel primitive, not in screen-specific menu keyframes.
+- Added a connected menu motion mode to `src/components/ui/menuPanelMotion.css` and `src/components/ui/menuPanelMotion.js`, using the Phase 1 connected-menu duration, scale, and soft-spring tokens while keeping motion transform/opacity-only and reduced-motion safe.
+- Updated `ActionMenu` so contextual panels opt into connected motion, grow from the measured trigger origin, stay shadowless, and expose `data-connected-menu` for contract coverage.
+- Added shared `triggerProps` from `ActionMenu` so default and custom IconButton triggers receive consistent `aria-haspopup`, `aria-expanded`, `data-connected-menu-trigger`, `noPressEffect`, and open-state surface behavior without one-off trigger hacks.
+- Updated ActionMenu custom trigger callers in History adjustment rows, template action menus, LogSectionCard filter menus, and SearchFilterQuickAddHeader quick-add menus so the connected trigger contract applies consistently.
+- Updated focused tests, shared motion contract tests, Wiki CSS/UI documentation, redesign status, and this changelog. No dropdown/expandable-section motion, bottom-nav motion, quick-filter selected-state motion, Today loading, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
+# 2026-07-05 — Motion system phase 2 shared control reaction polish
+
+- Audited the current Phase 1 motion foundation and confirmed the next safe slice belongs in shared `Button` and `IconButton` control reactions before connected menu or dropdown motion.
+- Updated shared `Button` and `IconButton` so tap-scale feedback starts on primary pointerdown and keyboard press instead of waiting for click release, making normal controls feel more immediate on mobile and keyboard without adding page or loading animation.
+- Preserved click as the activation point and preserved `noPressEffect` as the anchored-trigger stability contract so menu triggers can stay physically still while future connected menu surfaces animate from them.
+- Tightened `IconButton` pressed-state data so `noPressEffect` suppresses `data-pressed` styling as well as tap-scale feedback.
+- Updated focused tests, the tap-feedback motion contract, button contract validation, Wiki CSS/UI documentation, redesign status, and this changelog. No connected menu motion, dropdown/expandable section motion, bottom-nav motion, quick-filter selected-state motion, Today loading, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
+# 2026-07-05 — Motion system phase 1 foundation and button noPressEffect alignment
+
+- Audited the current shared motion stack and confirmed the app already has token-driven panel/composer/tap feedback, so this pass starts the modernization by extending the shared token foundation rather than adding screen-specific animation hacks.
+- Added role-based motion tokens in `src/styles/tokens.css` for control reactions, disclosure/expand-collapse, and future connected IconButton-to-menu surfaces, including a controlled soft-spring easing token reserved for shared owners.
+- Updated shared tap feedback to consume the control-reaction easing alias while keeping the actual button tap keyframes compression-only, transform-only, and reduced-motion safe.
+- Aligned shared `Button` with `IconButton` so `noPressEffect` suppresses both pressed styling and tap-scale feedback for anchored controls that need to stay physically stable.
+- Updated button/motion guardrail tests, the button contract validator, Wiki CSS/UI documentation, and redesign status. No Today loading, skeleton readiness, route transitions, bottom-nav behavior, quick-filter behavior, expandable sections, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
+# 2026-07-05 — Wiki rail click-only correction and menu connection plan
+
+- Audited the current Wiki rail interaction after the latest stabilization pass and removed the hover/focus auto-open handlers from the collapsed navigation rail. Wiki navigation now opens only from deliberate click/tap activation while preserving search-driven opening and nav-result internal scrolling.
+- Added focused test coverage proving hover and focus leave the Wiki navigation closed until the rail is clicked.
+- Updated the Wiki CSS/UI documentation so the durable interaction contract says click/tap only, not hover/focus. No shared menu, IconButton, Firebase, billing, auth, native configuration, onboarding, simulator, macro math, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-05 — Corrective audit follow-up: single Today skeleton owner and scrollable Wiki nav results
 
 - Audited the delivered Today startup path and found stacked loading ownership: AppShell Suspense fallback, `InitialScreenReadinessBoundary`, and Today hero fallback could all participate during startup. AppShell now lets the readiness boundary own the visible skeleton for readiness-gated screens while the active lazy screen module loads behind it, preventing a second visible Today skeleton phase before release.
@@ -683,3 +714,12 @@ For current implementation ownership, use `docs/README.md` first.
 - Changed `InitialScreenReadinessBoundary` to remember released screen keys for the current app session, so skeletons protect first unresolved loads but do not reappear as a wall on every return to the same authenticated tab.
 - Fixed the Wiki workspace to resize with the available app frame, trap gap/padding scroll at the Wiki surface, and delay TOC jumps until after the nav layout closes.
 - Kept the More menu stable, shadowless, and non-drifting while preserving the small active trigger icon cue.
+
+## 2026-07-05 — Motion phases 4-7 shared disclosure, filters, and bottom nav
+
+- Added the shared `DisclosureMotion` / `useDisclosurePresence` primitive for dropdown and expandable-section motion.
+- Applied the shared disclosure primitive to common expandable surfaces including log section cards, guidance details, smart insight rows, history day expansion, and Wiki navigation groups.
+- Added tokenized quick-filter selected-state motion for range chips and inline filter tabs without delaying filter changes.
+- Added a shared BottomNav active indicator driven by the active tab index plus subtle active icon motion, without route/page animation.
+- Documented the motion contracts in the admin Wiki CSS/UI system and redesign status notes.
+- Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.

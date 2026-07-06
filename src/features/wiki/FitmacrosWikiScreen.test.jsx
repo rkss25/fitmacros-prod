@@ -121,6 +121,20 @@ describe('FitmacrosWikiScreen', () => {
     expect(within(rail).getByText('10')).toBeInTheDocument();
   });
 
+  it('keeps wiki navigation closed on hover or focus until the rail is clicked', () => {
+    render(<FitmacrosWikiScreen />);
+
+    const rail = screen.getByRole('button', { name: 'Open wiki navigation' });
+    fireEvent.mouseEnter(rail);
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+
+    fireEvent.focus(rail);
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+
+    fireEvent.click(rail);
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+  });
+
   it('keeps the expanded navigation open when scrolling the navigation results list', async () => {
     render(<FitmacrosWikiScreen />);
 

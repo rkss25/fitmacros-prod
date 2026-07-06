@@ -50,9 +50,22 @@ export const cssAndUiSystemArticle = {
             [code('--motion-duration-fast'), '140ms for very small feedback where motion must be nearly immediate.', 'Use for small state feedback only; do not use it to rush larger panels.'],
             [code('--motion-duration-standard'), '180ms default transition duration.', 'Use as the default for tab/screen polish and most shared UI transitions.'],
             [code('--motion-duration-deliberate'), '220ms upper-bound shared duration for interactions that need a little more perceptual clarity.', 'Use sparingly and keep new motion inside the approved 150–250ms range unless a future audit justifies otherwise.'],
+            [code('--motion-duration-control-reaction'), 'Shared control reaction timing mapped to the deliberate duration.', 'Use for Button, IconButton, bottom nav, and quick-filter press feedback instead of inventing per-component tap durations.'],
+            [code('--motion-duration-disclosure-enter / --motion-duration-disclosure-exit'), 'Reserved shared timing pair for heavy dropdown and expandable-section motion.', 'Future expandable-section work should consume these tokens from shared primitives, not screen CSS height hacks.'],
+            [code('--motion-duration-connected-menu-enter / --motion-duration-connected-menu-exit'), 'Shared timing pair for connected IconButton-to-ActionMenu surfaces.', 'Use only from the shared ActionMenu/menuPanelMotion owner so menus feel attached to their trigger without detached popover drift.'],
+            [code('--motion-duration-filter-selection'), 'Shared selected-state timing for quick filters and segmented controls.', 'Use from shared filter controls only; do not create screen-owned chip animation timings.'],
+            [code('--motion-duration-bottom-nav-selection'), 'Shared selected-state timing for the bottom navigation active indicator.', 'Use only inside BottomNav so navigation remains immediate and route content does not animate.'],
             [code('--motion-duration-screen-transition'), 'Screen transition duration currently mapped to the standard duration.', 'AppShell screen transitions consume this token instead of owning a private timing value.'],
             [code('--motion-distance-screen-transition'), 'Small directional tab transition distance, currently 6px.', 'Use only for subtle app-screen orientation. Do not create broad slides or route drawers.'],
+            [code('--motion-scale-control-press'), 'Shared default press compression scale mapped to the existing tap feedback scale.', 'Button-like controls should press through this token unless a shared component intentionally overrides the scale for density.'],
+            [code('--motion-scale-connected-menu-start / --motion-scale-connected-menu-overshoot'), 'Shared transform scale pair for connected ActionMenu entrance motion.', 'This is the approved place for a tiny ChatGPT-like spring/overshoot; do not add old long bounce keyframes or per-screen menu motion.'],
+            [code('--motion-scale-disclosure-content'), 'Subtle content scale for dropdown/expandable reveal.', 'Use only through DisclosureMotion so layout snapping and text scaling stay restrained.'],
+            [code('--motion-scale-filter-selection'), 'Small starting scale for active quick-filter selected-state highlights.', 'Use for chip/underline selected-state motion, not normal button press feedback.'],
+            [code('--motion-scale-bottom-nav-active'), 'Tiny selected icon scale for the active bottom nav item.', 'Keep it subtle; the moving indicator carries the main selected-state motion.'],
             [code('--motion-easing-standard'), 'Primary easing curve for new motion.', 'Use this curve consistently for new transition work instead of inventing per-component curves.'],
+            [code('--motion-easing-control / --motion-easing-disclosure'), 'Role-specific aliases for control reactions and expandable-section motion.', 'Components should consume role aliases so future tuning stays centralized.'],
+            [code('--motion-easing-filter-selection / --motion-easing-bottom-nav-selection'), 'Role-specific aliases for selected-state motion in filters and bottom nav.', 'Keep selected-state motion in shared owners rather than feature CSS.'],
+            [code('--motion-easing-spring-soft'), 'A short, controlled spring-like curve reserved for connected menu and selected-state motion.', 'This is not a license for broad page bounce. Use only from shared owners with reduced-motion fallbacks.'],
             [code('src/stores/uiStore.navigationActions.js'), 'Computes a neutral, forward, or back tab-transition direction from appTabs when the active bottom tab changes.', 'Keep this as UI state only. Do not put product or business logic into the transition direction.'],
             [code('src/components/layout/AppShell.jsx'), 'Consumes the active tab-transition direction and wraps only the active screen area.', 'TopNav and ContentFrame scroll behavior remain shared shell responsibilities.'],
             [code('src/components/layout/AppShell.module.css'), 'Owns the restrained active-screen fade/translate transition and reduced-motion fallback.', 'Animate transform and opacity only; do not animate layout properties for tab switching.'],
@@ -72,26 +85,26 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Menu-like overlay surfaces now share the same restrained motion primitive. The goal is a confident, quick panel entrance/exit that clarifies where a surface came from without adding bounce, wobble, backdrop drama, or interaction delay.',
+          text: 'Menu-like overlay surfaces share one restrained motion primitive. ActionMenu now opts into the connected menu mode so contextual menus grow from the measured IconButton trigger with a tiny tokenized spring cue, while More overlay, custom range, value popovers, and chart tooltip wrappers keep the calmer shared panel/plain variants. Existing overlay panels must not regain detached bounce, wobble, backdrop drama, shadow jumps, or interaction delay.',
         },
         {
           type: 'table',
           columns: ['File or token', 'Current role', 'Implementation rule'],
           rows: [
-            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. Menu-scale motion is vertical-only so panels can feel anchored without sideways drift.', 'Keep the animation transform/opacity-only, token-driven, and under the shared 150–250ms target range. Do not reintroduce bounce keyframes, horizontal settle, or one-off easing curves.'],
-            [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names and the plain variant for sheet-style surfaces.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence.'],
+            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. The default panel mode remains vertical-only; connected mode adds ActionMenu-only scale from the trigger origin.', 'Keep animation transform/opacity-only, token-driven, and under the shared 150–250ms target range. Do not reintroduce long bounce keyframes, horizontal settle, or one-off easing curves.'],
+            [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names plus plain and connected variants.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence or connected trigger motion.'],
             [code('src/components/ui/useMenuPresence.js'), 'Keeps panels mounted only long enough for close motion and exits immediately when reduced motion is preferred.', 'Do not let motion presence delay interaction. Reduced motion must skip close-presence timing rather than merely shortening the same animation.'],
             [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
             [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
             [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
             [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared menu-motion primitive with zero Y offset while keeping More placement anchored to the measured top More trigger.', 'More may use a tiny vertical scale cue from the trigger, but it must not translate, shadow, horizontally settle, or smooth-scroll internal accent positioning on open.'],
-            [code('src/components/ui/ActionMenu.jsx'), 'Consumes the same motion and trigger gap as More for contextual menu panels, with rounded pixel placement so anchored menus do not visibly nudge left after opening.', 'Rows/items should not bounce; only the panel shell moves. ActionMenu panels must stay shadowless and avoid post-open repositioning drift.'],
+            [code('src/components/ui/ActionMenu.jsx'), 'Consumes connected menu motion, passes connected trigger props to default/custom IconButton triggers, and keeps rounded pixel placement so anchored menus do not visibly nudge left after opening.', 'Rows/items should not animate independently; only the panel shell grows from the trigger origin. ActionMenu panels must stay shadowless and avoid post-open repositioning drift.'],
           ],
         },
         {
           type: 'note',
-          title: 'No Bounce Rule',
-          text: 'Overlay/menu motion should use one entrance and one exit animation with the shared easing curve. Do not add overshoot, wobble, spring physics, delayed settle phases, or multiple accent motions to these surfaces.',
+          title: 'Connected ActionMenu Rule',
+          text: 'ActionMenu is the connected IconButton-to-menu owner. Its trigger props keep menu IconButtons physically stable with noPressEffect while the panel shell grows from the measured trigger origin using the connected shared motion mode. Do not add per-screen menu keyframes, row/item bounce, detached shadows, horizontal nudges, delayed settle phases, or a second competing trigger animation.',
         },
       ],
     },
@@ -130,16 +143,18 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The final transition polish pass keeps fitmacros alive through small shared feedback rather than through bouncy panels or one-off screen animations. Tap feedback, app loading indicators, and motion-related performance safeguards now share the same token-first, reduced-motion-aware contract.',
+          text: 'The motion modernization pass keeps fitmacros alive through small shared feedback and component-owned transitions rather than random per-screen animations. Tap feedback, app loading indicators, and motion-related performance safeguards now share the same token-first, reduced-motion-aware contract. Shared Button and IconButton controls start press feedback on pointerdown/keyboard press so controls feel immediate without waiting for click release.',
         },
         {
           type: 'table',
           columns: ['File or token', 'Current role', 'Implementation rule'],
           rows: [
             [code('--motion-duration-tap-feedback'), 'Shared tap feedback duration mapped to the deliberate duration.', 'Use for Button, IconButton, bottom navigation, approved quick filter controls, and the shared More menu rows. Do not add a second success/error tap animation after async actions finish.'],
-            [code('--motion-scale-tap-feedback'), 'Default press scale for normal shared buttons.', 'Keep this as a small compression cue. Do not reintroduce expansion, rebound, bounce, or multi-step settle phases.'],
+            [code('--motion-scale-tap-feedback / --motion-scale-control-press'), 'Default press scale for normal shared buttons and the phase-one control-reaction alias.', 'Keep normal tap feedback as a small compression cue. Connected menu and disclosure motion must use their own shared tokens instead of changing button tap keyframes.'],
             [code('--motion-scale-icon-tap-feedback'), 'Slightly stronger press scale for compact circular IconButton controls.', 'Use only through the shared IconButton/tap feedback path so compact actions stay readable without becoming cartoonish.'],
-            [code('src/components/ui/tapFeedback.module.css'), 'Owns the shared tap press animation.', 'Keep the animation transform-only, token-driven, pointerdown-responsive, and reduced-motion safe. Feature CSS should override only approved feedback scale tokens, not keyframes.'],
+            [code('src/components/ui/tapFeedback.module.css'), 'Owns the shared tap press animation and now consumes the control-reaction easing alias.', 'Keep the animation transform-only, token-driven, pointerdown-responsive, and reduced-motion safe. Feature CSS should override only approved feedback scale tokens, not keyframes.'],
+            [code('src/components/ui/Button.jsx'), 'Owns text/CTA press timing, hover/pressed visual state, anchor rendering, disabled behavior, and noPressEffect suppression.', 'Trigger tap feedback from pointerdown and keyboard press, not click release. noPressEffect must keep anchored controls physically still by suppressing both tap-scale feedback and pressed styling.'],
+            [code('src/components/ui/IconButton.jsx'), 'Owns compact icon-only press timing, circular shape, hover/focus/pressed state, accessibility labels, and menu-trigger stability.', 'Trigger compact tap feedback from pointerdown and keyboard press. noPressEffect must keep menu/action triggers stable and must also suppress data-pressed styling.'],
             [code('src/components/ui/CenteredLoader.jsx'), 'Owns the branded app loader structure and uses the shared Spinner in place of the old three-dot element.', 'Keep the fitmacros mark/wordmark screen intact. Only the loading indicator should be the spinner; do not replace the whole login screen with a plain loader.'],
             [code('src/components/ui/Spinner.module.css'), 'Owns the shared spinner used by compact busy states and the centered branded loader indicator.', 'Reduced-motion users should get a static spinner fallback, not merely a slower rotation.'],
             [code('src/components/layout/AppShell.jsx'), 'Lazy-loads screen modules and keeps readiness-owned screens under one visible first-load skeleton by using the readiness boundary as the module-plus-data gate.', 'Do not stack a Suspense screen skeleton in front of a readiness skeleton for Today; readiness screens should keep one visible skeleton until their lazy module and required startup data are ready. Closed overlays still lazy-load behind a null Suspense fallback.'],
@@ -168,6 +183,65 @@ export const cssAndUiSystemArticle = {
         },
       ],
     },
+
+    {
+      id: 'disclosure-motion-contract',
+      title: 'Disclosure and Expand/Collapse Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'fitmacros uses many dropdown and expandable sections, so expand/collapse motion must be shared. DisclosureMotion owns the reusable reveal/collapse shell, useDisclosurePresence owns close presence, and feature components only decide whether a section is open.',
+        },
+        {
+          type: 'table',
+          columns: ['Owner', 'Contract', 'Guardrail'],
+          rows: [
+            [code('src/components/ui/DisclosureMotion.jsx'), 'Shared wrapper for expandable content using data-disclosure-motion and data-motion-state.', 'Do not add per-screen height keyframes or custom max-height timing hacks.'],
+            [code('src/components/ui/useDisclosurePresence.js'), 'Keeps closing content mounted briefly so collapse can animate out without losing content immediately.', 'Do not use presence timing for loading states or page transitions.'],
+            [code('src/components/ui/DisclosureMotion.module.css'), 'Uses tokenized grid-template-rows, opacity, and a tiny vertical/scale cue with reduced-motion fallback.', 'Keep motion restrained and layout-safe; do not animate large transforms or text size.'],
+            [code('LogSectionCard / GuidanceSummaryCard / EngineSmartInsightsList / HistoryResultsDayCard / Wiki nav groups'), 'Initial adopters use the shared primitive for section bodies and nested navigation groups.', 'Future expandable sections should reuse this primitive before adding local CSS.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'quick-filter-motion-contract',
+      title: 'Quick Filter and Segmented Control Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Quick filters should feel selected, not just recolored. Shared filter controls may animate the active chip fill or underline using filter-selection tokens while preserving existing tap feedback and immediate filtering behavior.',
+        },
+        {
+          type: 'table',
+          columns: ['Surface', 'Current motion', 'Guardrail'],
+          rows: [
+            [code('src/components/ui/RangeQuickFilterBar.module.css'), 'Active range chips use a pseudo-element fill that scales/fades into place from shared filter-selection tokens.', 'Do not move the whole toolbar or delay filter changes.'],
+            [code('src/components/ui/SearchFilterQuickAddHeader.module.css'), 'Inline filters use a tokenized active underline reveal.', 'Keep horizontal scrolling usable on mobile and avoid screen-specific selected-state CSS.'],
+            [code('--motion-duration-filter-selection / --motion-easing-filter-selection'), 'Central timing/easing for selected-state filter motion.', 'Feature screens should not invent private durations.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bottom-navigation-motion-contract',
+      title: 'Bottom Navigation Motion Contract',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Bottom navigation motion is limited to selected-state feedback. A single shared active indicator moves between tabs, and the active icon gets a tiny lift/scale. Route content, skeletons, and page modules must not animate because of bottom-nav selection.',
+        },
+        {
+          type: 'table',
+          columns: ['Owner', 'Contract', 'Guardrail'],
+          rows: [
+            [code('src/components/layout/BottomNav.jsx'), 'Computes the active tab index and exposes it as CSS variables for the shared active indicator.', 'Do not add route-delay animation or block navigation while the indicator moves.'],
+            [code('src/components/layout/BottomNav.module.css'), 'Moves one active indicator with tokenized selected-state timing and reduced-motion fallback.', 'Do not make icons bounce aggressively or move the nav shell itself during normal tab changes.'],
+            [code('--motion-duration-bottom-nav-selection / --motion-easing-bottom-nav-selection'), 'Central selected-state motion for bottom nav.', 'Keep this separate from page transitions and Today readiness.'],
+          ],
+        },
+      ],
+    },
     {
       id: 'wiki-clean-documentation-motion-contract',
       title: 'Wiki Clean Documentation Motion Contract',
@@ -181,7 +255,7 @@ export const cssAndUiSystemArticle = {
           columns: ['Area', 'Current rule', 'Implementation boundary'],
           rows: [
             [code('src/features/wiki/FitmacrosWikiScreen.module.css'), 'Wiki card shells are borderless, shadowless, and height-bound to the usable app frame by subtracting content-frame top inset, top nav height, bottom nav height, and bottom-nav content clearance.', 'Do not reintroduce bordered Wiki document cards, panel shadows, fixed viewport minimum heights, or content that passes under the bottom navigation.'],
-            [code('src/features/wiki/FitmacrosWikiScreen.jsx'), 'The collapsed rail owns Wiki navigation open behavior, while table-of-contents selection scrolls the internal Wiki document pane directly after the nav layout closes. The Wiki content body and Wiki surface gaps close the expanded panel on vertical scroll intent; the navigation results list remains internally scrollable. Non-interactive blank navigation space still closes the panel.', 'Do not reintroduce a separate floating arrow toggle beside the rail. The active section bullet should be the only orange rail cue, TOC selection must scroll the owned document pane after layout changes, nav result scrolling must remain usable, and blank navigation/surface interaction may close the panel.'],
+            [code('src/features/wiki/FitmacrosWikiScreen.jsx'), 'The collapsed rail owns Wiki navigation open behavior through deliberate click/tap activation only, while table-of-contents selection scrolls the internal Wiki document pane directly after the nav layout closes. Hover and focus must not open the panel because that makes the documentation workspace feel too eager. The Wiki content body and Wiki surface gaps close the expanded panel on vertical scroll intent; the navigation results list remains internally scrollable. Non-interactive blank navigation space still closes the panel.', 'Do not reintroduce a separate floating arrow toggle beside the rail. The active section bullet should be the only orange rail cue, opening must require click/tap activation, TOC selection must scroll the owned document pane after layout changes, nav result scrolling must remain usable, and blank navigation/surface interaction may close the panel.'],
             [code('src/styles/globals.css'), 'Public route and public mobile overlay transitions consume shared motion tokens.', 'Overall motion polish must include public surfaces too. Do not keep separate public-only curves or exaggerated mobile overlay distances.'],
           ],
         },
@@ -398,7 +472,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Button is the shared text/action button primitive. Screens should use its existing variant, size, and shape props instead of styling a button from scratch. The component also supports anchor rendering through href while keeping the same visual system.',
+          text: 'Button is the shared text/action button primitive. Screens should use its existing variant, size, and shape props instead of styling a button from scratch. The component also supports anchor rendering through href while keeping the same visual system. Press feedback starts from pointerdown or keyboard press so actions feel immediate, while click still owns activation.',
         },
         {
           type: 'table',
@@ -419,6 +493,7 @@ export const cssAndUiSystemArticle = {
             ['size', 'small, normal, medium, large, toast', 'compact and md aliases resolve to small and normal.'],
             ['shape', 'rounded, pill', 'rounded uses the shared button radius; pill is for fully rounded actions.'],
             ['state helpers', 'disabled, fullWidth, noPressEffect, accentBorderOnInteraction', 'Use the prop instead of custom CSS when the behavior already exists. noPressEffect must suppress both press styling and tap-scale feedback for anchored menu/action triggers that need to stay physically still.'],
+            ['reaction timing', 'pointerdown, Enter, Space', 'Button starts shared tap feedback immediately on primary pointer press or keyboard press; click should not start a second feedback cycle.'],
             ['link support', 'href, target, rel', 'Button renders as an anchor while preserving shared visual treatment.'],
           ],
         },
@@ -430,7 +505,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'IconButton is the shared icon-only control for normal icon actions. The Wiki card-edge toggle intentionally uses ScrollDownIndicator because that is the existing shared content-indicator visual language requested for this edge control. Do not create Wiki-specific icon-button variants for left/right arrows, close buttons, menu buttons, or nav controls.',
+          text: 'IconButton is the shared icon-only control for normal icon actions. Its compact press feedback starts from pointerdown or keyboard press so icon actions feel immediate without waiting for click release. The Wiki card-edge toggle intentionally uses ScrollDownIndicator because that is the existing shared content-indicator visual language requested for this edge control. Do not create Wiki-specific icon-button variants for left/right arrows, close buttons, menu buttons, or nav controls.',
         },
         {
           type: 'table',
@@ -442,6 +517,8 @@ export const cssAndUiSystemArticle = {
             ['highlightSurface', 'none, accent, danger', 'Controls whether the highlight is only an inset ring or uses an accent/danger filled result surface.'],
             ['sizing', 'size, allowCustomSize, --icon-button-size, --icon-button-icon-size', 'Default icon size comes from compactActionIconConfig unless custom sizing is explicitly allowed.'],
             ['accessibility', 'title and aria-label', 'Icon-only controls must have a useful accessible name.'],
+            ['reaction timing', 'pointerdown, Enter, Space', 'IconButton starts compact tap feedback immediately on primary pointer press or keyboard press; click owns activation only and must not start a second feedback cycle.'],
+            ['stable menu triggers', 'noPressEffect', 'Use for anchored menu triggers that must not wobble while opening; it suppresses tap-scale feedback and data-pressed styling.'],
           ],
         },
         {
@@ -538,7 +615,7 @@ export const cssAndUiSystemArticle = {
           rows: [
             ['Navigation panel', 'subtle-dark background', 'Rendered through the shared Card primitive with a subtle-dark tone. Collapsed state shows the numbered rail; expanded state shows search and the expandable contents list inside a scrollable panel body.'],
             ['Main content panel', 'main background', 'Rendered through the shared Card primitive on the main background. Owns the documentation content inside a scrollable body while the outer rounded card remains stable. Text wraps normally and wide tables scroll inside DocumentationTable.'],
-            ['Rail-owned toggle', 'numbered rail control', 'The collapsed rail itself opens navigation. There is no separate floating arrow toggle, so the active section bullet remains the only orange rail cue. Opening navigation must remain available after the reading card has already been scrolled.'],
+            ['Rail-owned toggle', 'numbered rail control', 'The collapsed rail itself opens navigation on click/tap only. It must not open on hover or focus. There is no separate floating arrow toggle, so the active section bullet remains the only orange rail cue. Opening navigation must remain available after the reading card has already been scrolled.'],
             ['Rail', 'divider gradient + outlined numbered markers', 'Full-height/fading orientation line in collapsed state only. Numbers live inside consistent outline markers instead of popping outside the rail; the rail is hidden while the full navigation panel is expanded.'],
             ['Auto-collapse rule', 'content/surface scroll intent, not nav-list scrolling', 'Expanded navigation closes on nav target selection, vertical scroll intent inside the Wiki content body, vertical scroll intent on Wiki surface gap/padding, or tapping non-interactive blank navigation panel space. The navigation results list is intentionally scrollable and must not close the panel while the user is browsing the contents. Layout scroll events created by opening the panel must not immediately close it. Horizontal table/content scrolling does not close it.'],
             ['Top nav behavior', 'route-scoped ContentFrame option', 'Top nav remains visible only on Wiki to avoid documentation page movement. Other screens keep existing scroll-hide/peek behavior.'],

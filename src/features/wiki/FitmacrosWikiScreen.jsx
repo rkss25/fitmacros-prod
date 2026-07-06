@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card';
 import SearchField from '../../components/ui/SearchField';
 import DocumentationTable from './components/DocumentationTable';
 import TapFeedbackButton from '../../components/ui/TapFeedbackButton';
+import DisclosureMotion from '../../components/ui/DisclosureMotion';
 import { appIcons } from '../../components/ui/appIcons';
 import {
   useAdminClaims,
@@ -886,8 +887,6 @@ export default function FitmacrosWikiScreen() {
                 aria-expanded={navOpen}
                 aria-controls="fitmacros-wiki-navigation-panel"
                 onClick={handleOpenNavigation}
-                onFocus={openNavigationPanel}
-                onMouseEnter={openNavigationPanel}
               >
                 <RailProgress
                   visibleArticles={visibleArticles}
@@ -945,7 +944,7 @@ export default function FitmacrosWikiScreen() {
                             </span>
                           </WikiNavButton>
 
-                          {expanded ? (
+                          <DisclosureMotion open={expanded} className={styles.sectionLinksMotion}>
                             <div className={styles.sectionLinks}>
                               <TapFeedbackButton
                                 type="button"
@@ -965,7 +964,7 @@ export default function FitmacrosWikiScreen() {
                                 </WikiNavButton>
                               ))}
                             </div>
-                          ) : null}
+                          </DisclosureMotion>
                         </div>
                       );
                     })

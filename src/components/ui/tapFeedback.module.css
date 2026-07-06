@@ -1,6 +1,7 @@
 .tapFeedbackSurface {
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
-  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 0.985);
+  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 0.985));
+  --tap-feedback-easing: var(--motion-easing-control, var(--motion-easing-standard, ease-out));
   --tap-feedback-base-transform: translateZ(0);
   transform: var(--tap-feedback-base-transform);
   transform-origin: center;
@@ -8,7 +9,7 @@
 }
 
 .tapFeedbackSurface[data-tap-feedback-active='true'] {
-  animation: fmTapFeedbackPress var(--tap-feedback-duration) var(--motion-easing-standard, ease-out);
+  animation: fmTapFeedbackPress var(--tap-feedback-duration) var(--tap-feedback-easing);
 }
 
 @keyframes fmTapFeedbackPress {

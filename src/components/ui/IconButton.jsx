@@ -44,9 +44,19 @@ function normalizeHighlightSurface(highlightSurface) {
   return VALID_HIGHLIGHT_SURFACES.has(highlightSurface) ? highlightSurface : 'none';
 }
 
+function isPrimaryPointerPress(event) {
+  return (event.button ?? 0) === 0;
+}
+
+function isKeyboardPress(event) {
+  return event.key === 'Enter' || event.key === ' ';
+}
+
 export default function IconButton({
   icon: Icon,
   onClick,
+  onPointerDown,
+  onKeyDown,
   disabled = false,
   title,
   active = false,
@@ -79,7 +89,7 @@ export default function IconButton({
     ? toCssLength(size)
     : `var(--icon-button-icon-size, ${DEFAULT_ICON_SIZE})`;
   const showInteractiveState = !disabled && (hovered || focused);
-  const showPressedState = !disabled && pressed;
+  const showPressedState = !disabled && !noPressEffect && pressed;
   const resolvedSurface = normalizeSurface(surface, resolvedVariant);
   const resolvedHighlight = normalizeHighlight(highlight);
   const resolvedHighlightSurface = normalizeHighlightSurface(highlightSurface);
@@ -94,14 +104,36 @@ export default function IconButton({
     ...style,
   };
 
-  function handleClick(event) {
-    if (!noPressEffect) {
+  function handlePointerDown(event) {
+    interactionHandlers.onPointerDown?.(event);
+
+    if (!noPressEffect && !disabled && isPrimaryPointerPress(event)) {
       triggerTapFeedback();
     }
 
-    onClick?.(event);
-    event.currentTarget.blur();
+    onPointerDown?.(event);
   }
+
+  function handleKeyDown(event) {
+    interactionHandlers.onKeyDown?.(event);
+
+    if (!noPressEffect && !disabled && !event.repeat && isKeyboardPress(event)) {
+      triggerTapFeedback();
+    }
+
+    onKeyDown?.(event);
+  }
+
+  function handleClick(event) {
+    onClick?.(event);
+    event.currentTarget?.blur?.();
+  }
+
+  const sharedInteractionHandlers = {
+    ...interactionHandlers,
+    onPointerDown: handlePointerDown,
+    onKeyDown: handleKeyDown,
+  };
 
   return (
     <button
@@ -126,7 +158,7 @@ export default function IconButton({
       data-variant={resolvedVariant}
       className={[styles.button, tapStyles.tapFeedbackSurface, className].filter(Boolean).join(' ')}
       {...buttonProps}
-      {...interactionHandlers}
+      {...sharedInteractionHandlers}
       style={styleVars}
     >
       <span className={styles.centeringShell}>

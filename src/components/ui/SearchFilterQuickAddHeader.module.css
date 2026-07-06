@@ -32,6 +32,7 @@
 }
 
 .filterButton {
+  position: relative;
   border: none;
   background: transparent;
   min-height: 28px;
@@ -46,14 +47,39 @@
   text-transform: none;
   cursor: pointer;
   font-family: inherit;
-  transition: color 160ms ease;
+  transition:
+    color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
+    font-weight var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft));
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
   --tap-feedback-scale-press: 0.955;
+}
+
+.filterButton::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  opacity: 0;
+  transform: translateY(var(--motion-distance-filter-selection, 2px)) scaleX(0.48);
+  transform-origin: center;
+  transition:
+    opacity var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
+    transform var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft));
+  pointer-events: none;
 }
 
 .filterButtonActive {
   color: var(--accent);
   font-weight: var(--font-weight-semibold);
+}
+
+.filterButtonActive::after {
+  opacity: 1;
+  transform: translateY(0) scaleX(1);
 }
 
 
@@ -87,5 +113,13 @@
 
   .filterButton {
     flex: 0 0 auto;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .filterButton,
+  .filterButton::after {
+    transition-duration: var(--motion-duration-instant, 1ms);
   }
 }

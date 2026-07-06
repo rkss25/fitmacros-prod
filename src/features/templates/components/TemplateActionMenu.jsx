@@ -29,9 +29,10 @@ export default function TemplateActionMenu({
       onOpenChange={onOpenChange}
       triggerTitle={`Open ${templateName} actions`}
       disabled={disabled}
-      renderTrigger={({ open, toggle, title }) =>
+      renderTrigger={({ open, toggle, title, triggerProps }) =>
         triggerState === 'idle' ? (
           <IconButton
+            {...triggerProps}
             icon={appIcons.templates.menu}
             onClick={toggle}
             disabled={disabled}
@@ -39,7 +40,6 @@ export default function TemplateActionMenu({
             size={16}
             strokeWidth={2.15}
             variant="bordered"
-            noPressEffect
           />
         ) : (
           <AsyncIconActionButton

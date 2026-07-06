@@ -59,8 +59,9 @@ export default function SearchFilterQuickAddHeader({
             triggerTitle={quickAddTriggerTitle}
             disabled={quickAddDisabled}
             align="right"
-            renderTrigger={({ open: menuOpen, disabled, title, toggle }) => (
+            renderTrigger={({ open: menuOpen, disabled, title, toggle, triggerProps }) => (
               <IconButton
+                {...triggerProps}
                 icon={PlusIcon}
                 onClick={toggle}
                 disabled={disabled}

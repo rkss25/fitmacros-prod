@@ -35,6 +35,13 @@ export default function ActionMenu({
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
   const enabledItems = items.filter((item) => !item.disabled);
+  const connectedTriggerProps = {
+    'aria-haspopup': 'menu',
+    'aria-expanded': open,
+    'data-connected-menu-trigger': 'true',
+    noPressEffect: true,
+    surface: open ? 'always' : 'hover',
+  };
 
   // Focus first item when menu opens
   useEffect(() => {
@@ -217,13 +224,14 @@ export default function ActionMenu({
 
   return (
     <div ref={rootRef} className={styles.menuWrap}>
-      <span ref={triggerRef} className={styles.triggerWrap}>
+      <span ref={triggerRef} className={styles.triggerWrap} data-menu-open={open ? 'true' : 'false'}>
         {typeof renderTrigger === 'function' ? (
           renderTrigger({
             open,
             disabled,
             title: triggerTitle,
             toggle: () => onOpenChange?.(!open),
+            triggerProps: connectedTriggerProps,
           })
         ) : (
           <IconButton
@@ -231,8 +239,7 @@ export default function ActionMenu({
             onClick={() => onOpenChange?.(!open)}
             disabled={disabled}
             title={triggerTitle}
-            aria-haspopup="menu"
-            aria-expanded={open}
+            {...connectedTriggerProps}
             size={compactActionMenuConfig.triggerIconSize}
             strokeWidth={compactActionMenuConfig.triggerStrokeWidth}
             noPressEffect
@@ -253,8 +260,9 @@ export default function ActionMenu({
               className={[
                 styles.panel,
                 panelPosition ? styles.panelReady : '',
-                getMenuPanelMotionClassName({ isExiting }),
+                getMenuPanelMotionClassName({ isExiting, motion: 'connected' }),
               ].filter(Boolean).join(' ')}
+              data-connected-menu="true"
               data-menu-motion={motionState}
               style={{
                 '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
@@ -264,6 +272,7 @@ export default function ActionMenu({
                 '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
                 '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${panelPosition?.placement === 'top' ? '100%' : '0'}`,
                 '--action-menu-motion-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
+                '--action-menu-connected-origin-x': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px`,
                 '--fm-menu-panel-enter-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
                 '--fm-menu-panel-exit-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
               }}

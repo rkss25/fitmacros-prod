@@ -48,11 +48,37 @@
   align-items: stretch;
   gap: 4px;
   box-sizing: border-box;
+  --bottom-nav-track-gap: 4px;
   border-radius: 24px;
   border: 1px solid var(--bottom-nav-border);
   background: var(--main-background);
   box-shadow: var(--bottom-nav-shadow);
   pointer-events: auto;
+}
+
+
+.activeIndicator {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 8px;
+  z-index: 0;
+  width: calc(
+    (
+      100% - 16px - (var(--bottom-nav-track-gap, 4px) * (var(--bottom-nav-item-count, 5) - 1))
+    ) / var(--bottom-nav-item-count, 5)
+  );
+  border-radius: 18px;
+  background: var(--button-background);
+  opacity: 1;
+  transform: translateX(
+    calc(
+      var(--bottom-nav-active-index, 0) *
+      (100% + var(--bottom-nav-track-gap, 4px))
+    )
+  );
+  transition: transform var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
+  pointer-events: none;
 }
 
 .item {
@@ -70,14 +96,17 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard), opacity var(--motion-duration-fast) var(--motion-easing-standard);
+  z-index: 1;
+  transition:
+    color var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft)),
+    opacity var(--motion-duration-fast) var(--motion-easing-standard);
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
   --tap-feedback-scale-press: 0.965;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .item:hover {
-    background: var(--button-background);
+    background: color-mix(in srgb, var(--button-background) 72%, transparent);
   }
 }
 
@@ -90,8 +119,11 @@
   width: var(--bottom-nav-icon-size, 18px);
   height: var(--bottom-nav-icon-size, 18px);
   shape-rendering: geometricPrecision;
-  transition: none;
+  transition:
+    transform var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft)),
+    stroke-width var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
 }
+
 
 .itemActive {
   background: transparent;
@@ -108,6 +140,7 @@
 .itemActive svg {
   stroke-width: 2.35;
   filter: none;
+  transform: translateY(calc(var(--motion-distance-bottom-nav-icon, 1px) * -1)) scale(var(--motion-scale-bottom-nav-active, 1.02));
 }
 
 .label {
@@ -118,7 +151,9 @@
   white-space: nowrap;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
+  transition: color var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
 }
+
 
 .labelActive {
   color: var(--bottom-nav-label-active);
@@ -131,8 +166,33 @@
     border-radius: 26px;
   }
 
+  .activeIndicator {
+    top: 8px;
+    bottom: 8px;
+    left: 10px;
+    width: calc(
+      (
+        100% - 20px - (var(--bottom-nav-track-gap, 4px) * (var(--bottom-nav-item-count, 5) - 1))
+      ) / var(--bottom-nav-item-count, 5)
+    );
+  }
+
   .item {
     min-height: 52px;
     gap: 5px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .activeIndicator,
+  .item,
+  .item svg,
+  .label {
+    transition-duration: var(--motion-duration-instant, 1ms);
+  }
+
+  .itemActive svg {
+    transform: none;
   }
 }

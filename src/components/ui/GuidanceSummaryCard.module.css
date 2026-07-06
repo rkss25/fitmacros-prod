@@ -82,6 +82,10 @@
   justify-self: end;
 }
 
+.bodyMotion {
+  min-width: 0;
+}
+
 .body {
   display: grid;
   padding: 0 18px 18px;

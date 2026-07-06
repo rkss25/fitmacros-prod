@@ -96,6 +96,7 @@ function validateCssContract() {
   const globalsCssPath = join(ROOT, 'src/styles/globals.css');
   const tapFeedbackCssPath = join(ROOT, 'src/components/ui/tapFeedback.module.css');
   const spinnerCssPath = join(ROOT, 'src/components/ui/Spinner.module.css');
+  const tokenCss = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
   const buttonCss = readFileSync(buttonCssPath, 'utf8');
   const iconButtonCss = readFileSync(iconButtonCssPath, 'utf8');
   const globalsCss = readFileSync(globalsCssPath, 'utf8');
@@ -151,17 +152,70 @@ function validateCssContract() {
     failures.push('src/styles/globals.css must not keep the old global Lucide spinner keyframes; use the shared Spinner component.');
   }
 
+  const requiredPhaseOneMotionTokens = [
+    '--motion-duration-micro-interaction: var(--motion-duration-fast);',
+    '--motion-duration-control-reaction: var(--motion-duration-deliberate);',
+    '--motion-duration-disclosure-enter: var(--motion-duration-deliberate);',
+    '--motion-duration-disclosure-exit: var(--motion-duration-standard);',
+    '--motion-duration-connected-menu-enter: var(--motion-duration-deliberate);',
+    '--motion-duration-connected-menu-exit: var(--motion-duration-fast);',
+    '--motion-duration-filter-selection: var(--motion-duration-standard);',
+    '--motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);',
+    '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
+    '--motion-scale-connected-menu-start: 0.92;',
+    '--motion-scale-connected-menu-overshoot: 1.015;',
+    '--motion-scale-disclosure-content: 0.99;',
+    '--motion-scale-filter-selection: 0.94;',
+    '--motion-scale-bottom-nav-active: 1.02;',
+    '--motion-easing-control: var(--motion-easing-standard);',
+    '--motion-easing-disclosure: var(--motion-easing-soft);',
+    '--motion-easing-filter-selection: var(--motion-easing-soft);',
+    '--motion-easing-bottom-nav-selection: var(--motion-easing-spring-soft);',
+    '--motion-easing-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);',
+  ];
+
+  for (const token of requiredPhaseOneMotionTokens) {
+    if (!tokenCss.includes(token)) {
+      failures.push(`src/styles/tokens.css must keep the phase-one shared motion token: ${token}`);
+    }
+  }
+
   if (!/fmTapFeedbackPress/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-tap-feedback, 0\.985\)\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-press\)/.test(tapFeedbackCss)) {
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.985\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-easing:\s*var\(--motion-easing-control,\s*var\(--motion-easing-standard, ease-out\)\)\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-press\)/.test(tapFeedbackCss)) {
     failures.push('src/components/ui/tapFeedback.module.css must keep token-driven, one-accent tap press feedback so larger buttons do not feel aggressive.');
+  }
+
+
+
+  const disclosureSource = readFileSync(join(ROOT, 'src/components/ui/DisclosureMotion.jsx'), 'utf8');
+  const disclosureCss = readFileSync(join(ROOT, 'src/components/ui/DisclosureMotion.module.css'), 'utf8');
+  const disclosureHookSource = readFileSync(join(ROOT, 'src/components/ui/useDisclosurePresence.js'), 'utf8');
+  if (!/data-disclosure-motion="true"/.test(disclosureSource) || !/useDisclosurePresence/.test(disclosureSource)) {
+    failures.push('src/components/ui/DisclosureMotion.jsx must keep the shared disclosure motion primitive instead of screen-owned expand/collapse wrappers.');
+  }
+  if (!/grid-template-rows/.test(disclosureCss) || !/motion-duration-disclosure-enter/.test(disclosureCss) || !/motion-duration-disclosure-exit/.test(disclosureCss) || !/motion-distance-disclosure/.test(disclosureCss) || !/prefers-reduced-motion:\s*reduce/.test(disclosureCss)) {
+    failures.push('src/components/ui/DisclosureMotion.module.css must keep token-driven grid-row disclosure motion with reduced-motion support.');
+  }
+  if (!/motionState/.test(disclosureHookSource) || !/shouldRender/.test(disclosureHookSource) || !/requestAnimationFrame/.test(disclosureHookSource)) {
+    failures.push('src/components/ui/useDisclosurePresence.js must keep close-presence state so disclosure content can animate out safely.');
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
   if (!/DEFAULT_TAP_FEEDBACK_MS = 220/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
+  }
+
+  const buttonSource = readFileSync(join(ROOT, 'src/components/ui/Button.jsx'), 'utf8');
+  if (!/disabled:\s*disabled \|\| noPressEffect/.test(buttonSource) || !/showPressedState = !noPressEffect && pressed/.test(buttonSource) || !/onPointerDown: handlePointerDown/.test(buttonSource) || !/isPrimaryPointerPress\(event\)/.test(buttonSource) || !/isKeyboardPress\(event\)/.test(buttonSource)) {
+    failures.push('src/components/ui/Button.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared Button feedback starts on pointerdown/keyboard press for immediate reactions.');
+  }
+
+  const iconButtonSource = readFileSync(join(ROOT, 'src/components/ui/IconButton.jsx'), 'utf8');
+  if (!/disabled:\s*disabled \|\| noPressEffect/.test(iconButtonSource) || !/showPressedState = !disabled && !noPressEffect && pressed/.test(iconButtonSource) || !/onPointerDown: handlePointerDown/.test(iconButtonSource) || !/isPrimaryPointerPress\(event\)/.test(iconButtonSource) || !/isKeyboardPress\(event\)/.test(iconButtonSource)) {
+    failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
   if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.94\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(iconButtonCss)) {

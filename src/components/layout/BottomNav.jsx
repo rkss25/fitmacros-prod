@@ -12,6 +12,7 @@ export default function BottomNav() {
   const activeTab = useActiveTab();
   const setActiveTab = useSetActiveTabAction();
   const tabRefs = useRef({});
+  const activeIndex = Math.max(0, appTabs.findIndex((tab) => tab.key === activeTab));
 
   function handleTab(tabKey) {
     if (tabKey === activeTab) {
@@ -64,7 +65,16 @@ export default function BottomNav() {
 
   return (
     <nav className={["fitmacros-bottom-nav", styles.shell].join(' ')} aria-label="Main navigation">
-      <div className={styles.inner} role="tablist" aria-label="App sections">
+      <div
+        className={styles.inner}
+        role="tablist"
+        aria-label="App sections"
+        style={{
+          '--bottom-nav-active-index': activeIndex,
+          '--bottom-nav-item-count': appTabs.length,
+        }}
+      >
+        <span className={styles.activeIndicator} aria-hidden="true" />
         {appTabs.map((tab) => {
           const active = activeTab === tab.key;
 

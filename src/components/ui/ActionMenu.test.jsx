@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 
 import ActionMenu from './ActionMenu';
+import IconButton from './IconButton';
 
 function MenuIcon(props) {
   return <svg aria-hidden="true" {...props} />;
@@ -87,6 +88,40 @@ describe('ActionMenu', () => {
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('630px');
     expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 100%');
     expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('var(--motion-distance-panel, 4px)');
+    expect(panel).toHaveAttribute('data-connected-menu', 'true');
+    expect(panel.className).toContain('fm-menu-panel-connected');
+
+    const trigger = screen.getByRole('button', { name: 'Template actions' });
+    expect(trigger).toHaveAttribute('data-connected-menu-trigger', 'true');
+    expect(trigger).toHaveAttribute('data-no-press', 'true');
+    expect(trigger).toHaveAttribute('data-surface', 'always');
+  });
+
+  it('passes connected trigger props to custom ActionMenu triggers', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Custom actions"
+        renderTrigger={({ title, toggle, triggerProps }) => (
+          <IconButton
+            {...triggerProps}
+            icon={MenuIcon}
+            onClick={toggle}
+            title={title}
+            variant="bordered"
+          />
+        )}
+        items={[{ key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Custom actions' });
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('data-connected-menu-trigger', 'true');
+    expect(trigger).toHaveAttribute('data-no-press', 'true');
+    expect(trigger).toHaveAttribute('data-surface', 'always');
   });
 
   it('keeps the panel mounted briefly with exit motion when the menu closes', () => {

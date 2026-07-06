@@ -108,6 +108,10 @@
   flex-shrink: 0;
 }
 
+.expandedMotion {
+  min-width: 0;
+}
+
 .expanded {
   display: grid;
   gap: 8px;

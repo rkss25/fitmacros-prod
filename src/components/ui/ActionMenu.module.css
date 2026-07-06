@@ -9,6 +9,10 @@
   align-items: center;
 }
 
+.triggerWrap[data-menu-open='true'] {
+  isolation: isolate;
+}
+
 .panel {
   position: fixed;
   width: var(--action-menu-panel-width, 196px);

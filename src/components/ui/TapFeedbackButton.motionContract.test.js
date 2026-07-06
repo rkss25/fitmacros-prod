@@ -7,6 +7,8 @@ const tokenCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), '
 const tapFeedbackCss = readFileSync(resolve(process.cwd(), 'src/components/ui/tapFeedback.module.css'), 'utf8');
 const tapFeedbackHook = readFileSync(resolve(process.cwd(), 'src/lib/hooks/useTapFeedback.js'), 'utf8');
 const tapFeedbackButtonSource = readFileSync(resolve(process.cwd(), 'src/components/ui/TapFeedbackButton.jsx'), 'utf8');
+const buttonSource = readFileSync(resolve(process.cwd(), 'src/components/ui/Button.jsx'), 'utf8');
+const iconButtonSource = readFileSync(resolve(process.cwd(), 'src/components/ui/IconButton.jsx'), 'utf8');
 const iconButtonCss = readFileSync(resolve(process.cwd(), 'src/components/ui/IconButton.module.css'), 'utf8');
 const bottomNavCss = readFileSync(resolve(process.cwd(), 'src/components/layout/BottomNav.module.css'), 'utf8');
 const rangeQuickFilterCss = readFileSync(resolve(process.cwd(), 'src/components/ui/RangeQuickFilterBar.module.css'), 'utf8');
@@ -14,17 +16,33 @@ const searchFilterCss = readFileSync(resolve(process.cwd(), 'src/components/ui/S
 const validationScript = readFileSync(resolve(process.cwd(), 'scripts/validate-button-contract.mjs'), 'utf8');
 
 describe('shared tap feedback motion contract', () => {
-  it('keeps tap feedback token-driven, short, and press-like instead of bouncy', () => {
-    expect(tokenCss).toContain('--motion-duration-tap-feedback: var(--motion-duration-deliberate);');
+  it('keeps tap feedback token-driven, short, and press-like while reserving phase-one motion tokens', () => {
+    expect(tokenCss).toContain('--motion-duration-control-reaction: var(--motion-duration-deliberate);');
+    expect(tokenCss).toContain('--motion-duration-disclosure-enter: var(--motion-duration-deliberate);');
+    expect(tokenCss).toContain('--motion-duration-connected-menu-enter: var(--motion-duration-deliberate);');
+    expect(tokenCss).toContain('--motion-duration-filter-selection: var(--motion-duration-standard);');
+    expect(tokenCss).toContain('--motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);');
+    expect(tokenCss).toContain('--motion-duration-tap-feedback: var(--motion-duration-control-reaction);');
     expect(tokenCss).toContain('--motion-scale-tap-feedback: 0.985;');
+    expect(tokenCss).toContain('--motion-scale-control-press: var(--motion-scale-tap-feedback);');
     expect(tokenCss).toContain('--motion-scale-icon-tap-feedback: 0.94;');
+    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.92;');
+    expect(tokenCss).toContain('--motion-scale-connected-menu-overshoot: 1.015;');
+    expect(tokenCss).toContain('--motion-scale-disclosure-content: 0.99;');
+    expect(tokenCss).toContain('--motion-scale-filter-selection: 0.94;');
+    expect(tokenCss).toContain('--motion-scale-bottom-nav-active: 1.02;');
+    expect(tokenCss).toContain('--motion-easing-control: var(--motion-easing-standard);');
+    expect(tokenCss).toContain('--motion-easing-disclosure: var(--motion-easing-soft);');
+    expect(tokenCss).toContain('--motion-easing-filter-selection: var(--motion-easing-soft);');
+    expect(tokenCss).toContain('--motion-easing-bottom-nav-selection: var(--motion-easing-spring-soft);');
+    expect(tokenCss).toContain('--motion-easing-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);');
     expect(tapFeedbackCss).toContain('fmTapFeedbackPress');
     expect(tapFeedbackCss).toContain('var(--motion-duration-tap-feedback, 220ms)');
-    expect(tapFeedbackCss).toContain('var(--motion-scale-tap-feedback, 0.985)');
-    expect(tapFeedbackCss).toContain('var(--motion-easing-standard, ease-out)');
+    expect(tapFeedbackCss).toContain('var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 0.985))');
+    expect(tapFeedbackCss).toContain('var(--motion-easing-control, var(--motion-easing-standard, ease-out))');
     expect(tapFeedbackCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(tapFeedbackCss).toContain('animation: none;');
-    expect(tapFeedbackCss).not.toMatch(/fmTapBounce|rebound|settle|overshoot|spring/i);
+    expect(tapFeedbackCss).not.toMatch(/fmTapBounce|rebound|settle|overshoot/i);
     expect(tapFeedbackCss).not.toContain('--tap-feedback-scale-expand');
   });
 
@@ -42,6 +60,15 @@ describe('shared tap feedback motion contract', () => {
   it('starts shared press feedback on pointerdown so mobile taps feel immediate', () => {
     expect(tapFeedbackButtonSource).toContain('onPointerDown={handlePointerDown}');
     expect(tapFeedbackButtonSource).toContain('event.detail === 0');
+    expect(buttonSource).toContain('onPointerDown: handlePointerDown');
+    expect(buttonSource).toContain('isPrimaryPointerPress(event)');
+    expect(buttonSource).toContain('isKeyboardPress(event)');
+    expect(buttonSource).not.toMatch(/handleClick[\s\S]*triggerTapFeedback/);
+    expect(iconButtonSource).toContain('onPointerDown: handlePointerDown');
+    expect(iconButtonSource).toContain('isPrimaryPointerPress(event)');
+    expect(iconButtonSource).toContain('isKeyboardPress(event)');
+    expect(iconButtonSource).toContain('showPressedState = !disabled && !noPressEffect && pressed');
+    expect(iconButtonSource).not.toMatch(/handleClick[\s\S]*triggerTapFeedback/);
   });
 
   it('updates validation language away from the old bounce contract', () => {

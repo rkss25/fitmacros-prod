@@ -54,6 +54,10 @@
   cursor: pointer;
 }
 
+.contentMotion {
+  min-width: 0;
+}
+
 .content {
   display: grid;
   gap: 6px;

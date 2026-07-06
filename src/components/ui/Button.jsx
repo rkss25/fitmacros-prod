@@ -51,9 +51,19 @@ function normalizeShape(shape) {
   return SHAPE_CLASSES[shape] !== undefined ? shape : 'rounded';
 }
 
+function isPrimaryPointerPress(event) {
+  return (event.button ?? 0) === 0;
+}
+
+function isKeyboardPress(event) {
+  return event.key === 'Enter' || event.key === ' ';
+}
+
 export default function Button({
   children,
   onClick,
+  onPointerDown,
+  onKeyDown,
   type = 'button',
   disabled = false,
   fullWidth = false,
@@ -76,12 +86,15 @@ export default function Button({
   const resolvedSize = normalizeSize(compact ? 'small' : size);
   const resolvedShape = normalizeShape(shape);
   const { hovered, pressed, interactionHandlers } = useInteractiveSurfaceState({ disabled });
-  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({ disabled });
+  const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({
+    disabled: disabled || noPressEffect,
+  });
+  const showPressedState = !noPressEffect && pressed;
 
   const stateClassName = getStateClassName({
     disabled,
     hovered,
-    pressed,
+    pressed: showPressedState,
     variant: resolvedVariant,
     accentBorderOnInteraction,
   });
@@ -98,16 +111,41 @@ export default function Button({
     className,
   ].filter(Boolean).join(' ');
 
+  function handlePointerDown(event) {
+    interactionHandlers.onPointerDown?.(event);
+
+    if (!noPressEffect && !disabled && isPrimaryPointerPress(event)) {
+      triggerTapFeedback();
+    }
+
+    onPointerDown?.(event);
+  }
+
+  function handleKeyDown(event) {
+    interactionHandlers.onKeyDown?.(event);
+
+    if (!noPressEffect && !disabled && !event.repeat && isKeyboardPress(event)) {
+      triggerTapFeedback();
+    }
+
+    onKeyDown?.(event);
+  }
+
   function handleClick(event) {
     if (disabled) {
       event.preventDefault();
       return;
     }
 
-    triggerTapFeedback();
     onClick?.(event);
     event.currentTarget?.blur?.();
   }
+
+  const sharedInteractionHandlers = {
+    ...interactionHandlers,
+    onPointerDown: handlePointerDown,
+    onKeyDown: handleKeyDown,
+  };
 
   if (href) {
     const resolvedRel = target === '_blank' && !rel ? 'noopener noreferrer' : rel;
@@ -124,7 +162,7 @@ export default function Button({
         data-button-size={resolvedSize}
         data-button-shape={resolvedShape}
         data-button-variant={resolvedVariant}
-        {...interactionHandlers}
+        {...sharedInteractionHandlers}
         {...restProps}
         title={title}
         target={target}
@@ -148,7 +186,7 @@ export default function Button({
       data-button-size={resolvedSize}
       data-button-shape={resolvedShape}
       data-button-variant={resolvedVariant}
-      {...interactionHandlers}
+      {...sharedInteractionHandlers}
       {...restProps}
       title={title}
       className={buttonClassName}

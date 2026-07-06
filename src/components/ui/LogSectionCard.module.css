@@ -164,6 +164,10 @@
   display: block;
 }
 
+.bodyMotion {
+  min-width: 0;
+}
+
 .body {
   min-width: 0;
 }

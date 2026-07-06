@@ -32,8 +32,28 @@
   -webkit-appearance: none;
   appearance: none;
   -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
+    background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
   --tap-feedback-scale-press: 0.955;
+}
+
+.filterButton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--primary-button-background);
+  opacity: 0;
+  transform: translateY(var(--motion-distance-filter-selection, 2px)) scale(var(--motion-scale-filter-selection, 0.94));
+  transition:
+    opacity var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
+    transform var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft));
+  pointer-events: none;
 }
 
 .filterButton:focus-visible {
@@ -43,9 +63,15 @@
 
 .filterButtonActive,
 .filterButtonActive:focus-visible {
-  background: var(--primary-button-background);
+  background: transparent;
   color: var(--primary-button-foreground);
   box-shadow: none;
+}
+
+.filterButtonActive::before,
+.filterButtonActive:focus-visible::before {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -55,7 +81,7 @@
   }
 
   .filterButtonActive:hover {
-    background: var(--primary-button-background);
+    background: transparent;
     color: var(--primary-button-foreground);
     box-shadow: none;
   }
@@ -95,5 +121,13 @@
 
   .filterButton {
     padding-inline: 6px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .filterButton,
+  .filterButton::before {
+    transition-duration: var(--motion-duration-instant, 1ms);
   }
 }

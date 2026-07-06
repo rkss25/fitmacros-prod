@@ -1,0 +1,37 @@
+.root {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(calc(var(--motion-distance-disclosure, 4px) * -1)) scaleY(var(--motion-scale-disclosure-content, 0.99));
+  transform-origin: top center;
+  transition:
+    grid-template-rows var(--motion-duration-disclosure-exit, 180ms) var(--motion-easing-disclosure, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity var(--motion-duration-disclosure-exit, 180ms) var(--motion-easing-disclosure, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform var(--motion-duration-disclosure-exit, 180ms) var(--motion-easing-disclosure, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: grid-template-rows, opacity, transform;
+}
+
+.root[data-motion-state='entering'],
+.root[data-motion-state='entered'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
+  transition-duration: var(--motion-duration-disclosure-enter, 220ms);
+}
+
+.content {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root[data-motion-state='entering'],
+  .root[data-motion-state='entered'] {
+    transition-duration: var(--motion-duration-instant, 1ms);
+    transform: none;
+  }
+}

@@ -6,6 +6,7 @@ import AnalysisStateChip from './AnalysisStateChip';
 import GuidanceSummaryCard from './GuidanceSummaryCard';
 import { appIcons } from './appIcons';
 import TapFeedbackButton from './TapFeedbackButton';
+import DisclosureMotion from './DisclosureMotion';
 import styles from './EngineSmartInsightsList.module.css';
 
 export default function EngineSmartInsightsList({
@@ -87,11 +88,11 @@ export default function EngineSmartInsightsList({
                     <InsightHeader insight={insight} />
                   )}
 
-                  {expanded ? (
+                  <DisclosureMotion open={expanded} className={styles.contentMotion}>
                     <div className={styles.content}>
                       <div className={styles.bodyText}>{insight.description}</div>
                     </div>
-                  ) : null}
+                  </DisclosureMotion>
                 </Card>
               );
             })}

@@ -1,6 +1,7 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 
 import Button from './Button';
 
@@ -119,6 +120,41 @@ describe('Button', () => {
     expect(link.className).toContain('secondary');
   });
 
+
+
+
+  it('starts tap-scale feedback on pointer down for immediate button reaction', async () => {
+    render(React.createElement(Button, { onClick: vi.fn() }, 'Save'));
+
+    const button = screen.getByText('Save').closest('button');
+    expect(button).toHaveAttribute('data-tap-feedback-active', 'false');
+
+    fireEvent.pointerDown(button, { button: 0 });
+
+    await waitFor(() => {
+      expect(button).toHaveAttribute('data-tap-feedback-active', 'true');
+    });
+  });
+
+  it('keeps noPressEffect physically stable on pointer down', async () => {
+    render(React.createElement(Button, { onClick: vi.fn(), noPressEffect: true }, 'Menu trigger'));
+
+    const button = screen.getByText('Menu trigger').closest('button');
+    fireEvent.pointerDown(button, { button: 0 });
+
+    await waitFor(() => {
+      expect(button).toHaveAttribute('data-tap-feedback-active', 'false');
+    });
+  });
+
+  it('keeps noPressEffect from running tap-scale feedback or pressed styling', () => {
+    const source = readFileSync('src/components/ui/Button.jsx', 'utf8');
+
+    expect(source).toContain('disabled: disabled || noPressEffect');
+    expect(source).toContain('const showPressedState = !noPressEffect && pressed;');
+    expect(source).toContain('if (!noPressEffect && !disabled && isPrimaryPointerPress(event))');
+    expect(source).toContain('if (!noPressEffect && !disabled && !event.repeat && isKeyboardPress(event))');
+  });
 
   it('renders with title attribute when provided', () => {
     render(

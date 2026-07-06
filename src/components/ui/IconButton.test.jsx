@@ -1,7 +1,7 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { appIcons } from './appIcons';
 
 import IconButton from './IconButton';
@@ -69,6 +69,45 @@ describe('IconButton', () => {
     expect(button).toHaveAttribute('data-highlight-surface', 'none');
     expect(button).not.toHaveAttribute('data-tone');
     expect(button).not.toHaveAttribute('data-show-border');
+  });
+
+
+  it('starts compact icon tap feedback on pointer down for immediate reaction', async () => {
+    render(
+      <IconButton
+        icon={appIcons.actions.delete}
+        onClick={vi.fn()}
+        title="Immediate action"
+      />
+    );
+
+    const button = screen.getByRole('button', { name: /immediate action/i });
+    expect(button).toHaveAttribute('data-tap-feedback-active', 'false');
+
+    fireEvent.pointerDown(button, { button: 0 });
+
+    await waitFor(() => {
+      expect(button).toHaveAttribute('data-tap-feedback-active', 'true');
+    });
+  });
+
+  it('keeps noPressEffect icon triggers physically stable on pointer down', async () => {
+    render(
+      <IconButton
+        icon={appIcons.actions.delete}
+        onClick={vi.fn()}
+        noPressEffect
+        title="Stable menu trigger"
+      />
+    );
+
+    const button = screen.getByRole('button', { name: /stable menu trigger/i });
+    fireEvent.pointerDown(button, { button: 0 });
+
+    await waitFor(() => {
+      expect(button).toHaveAttribute('data-tap-feedback-active', 'false');
+      expect(button).toHaveAttribute('data-pressed', 'false');
+    });
   });
 
   it('allows a persistent surface without reintroducing a border prop', () => {
@@ -193,7 +232,9 @@ describe('IconButton', () => {
     const source = readFileSync('src/components/ui/IconButton.jsx', 'utf8');
 
     expect(source).toContain('disabled: disabled || noPressEffect');
-    expect(source).toContain('if (!noPressEffect)');
+    expect(source).toContain('if (!noPressEffect && !disabled && isPrimaryPointerPress(event))');
+    expect(source).toContain('if (!noPressEffect && !disabled && !event.repeat && isKeyboardPress(event))');
+    expect(source).toContain('const showPressedState = !disabled && !noPressEffect && pressed;');
   });
 
   it('keeps plain IconButton open/selected styling out of a separate active visual state', () => {

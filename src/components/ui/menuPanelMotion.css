@@ -9,16 +9,19 @@
   --fm-menu-panel-start-scale: var(--motion-scale-panel-enter, 0.98);
   --fm-menu-panel-exit-scale: var(--motion-scale-panel-exit, 0.985);
   --fm-menu-panel-transform-prefix: translateZ(0);
+  --fm-menu-panel-enter-easing: var(--motion-easing-standard);
+  --fm-menu-panel-exit-easing: var(--motion-easing-standard);
+  --fm-menu-panel-overshoot-scale: 1;
   will-change: transform, opacity;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-entering {
-  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) var(--motion-easing-standard) both;
+  animation: fmSharedMenuPanelEnter var(--fm-menu-panel-enter-duration) var(--fm-menu-panel-enter-easing) both;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-exiting {
   pointer-events: none;
-  animation: fmSharedMenuPanelExit var(--fm-menu-panel-exit-duration) var(--motion-easing-standard) both;
+  animation: fmSharedMenuPanelExit var(--fm-menu-panel-exit-duration) var(--fm-menu-panel-exit-easing) both;
 }
 
 @keyframes fmSharedMenuPanelEnter {
@@ -42,6 +45,52 @@
   100% {
     opacity: 0;
     transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scaleY(var(--fm-menu-panel-exit-scale));
+  }
+}
+
+
+.fm-menu-panel-motion.fm-menu-panel-connected {
+  --fm-menu-panel-enter-duration: var(--motion-duration-connected-menu-enter, var(--motion-duration-deliberate, 220ms));
+  --fm-menu-panel-exit-duration: var(--motion-duration-connected-menu-exit, var(--motion-duration-fast, 140ms));
+  --fm-menu-panel-enter-easing: var(--motion-easing-spring-soft, var(--motion-easing-standard));
+  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.92);
+  --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.015);
+}
+
+.fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-entering {
+  animation-name: fmSharedConnectedMenuEnter;
+}
+
+.fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-exiting {
+  animation-name: fmSharedConnectedMenuExit;
+}
+
+@keyframes fmSharedConnectedMenuEnter {
+  0% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
+  }
+
+  72% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-overshoot-scale));
+  }
+
+  100% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+}
+
+@keyframes fmSharedConnectedMenuExit {
+  0% {
+    opacity: 1;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scale(var(--fm-menu-panel-exit-scale));
   }
 }
 

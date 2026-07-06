@@ -362,6 +362,10 @@
   padding-top: 2px;
 }
 
+.sectionLinksMotion {
+  min-width: 0;
+}
+
 .sectionLinks {
   display: grid;
   gap: 3px;

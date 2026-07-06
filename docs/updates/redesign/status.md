@@ -1,10 +1,27 @@
 # fitmacros redesign status
 
+## 2026-07-05 — Motion system phase 3 connected ActionMenu motion
+
+- implemented the connected ActionMenu phase through the shared `menuPanelMotion` primitive instead of adding per-screen keyframes
+- `ActionMenu` now uses the connected motion mode so contextual menus grow from the measured IconButton trigger origin with a tiny tokenized soft-spring cue
+- `ActionMenu` now passes shared `triggerProps` to custom render triggers, keeping menu IconButtons stable through `noPressEffect`, `aria-expanded`, and connected trigger data attributes
+- updated existing ActionMenu custom triggers in History adjustment rows, template actions, LogSectionCard filter menus, and SearchFilterQuickAddHeader quick-add menus to consume the shared trigger props
+- kept More overlay, Custom Range, value popovers, chart tooltip wrappers, Today loading, route transitions, dropdown sections, bottom nav, quick filters, Firebase, billing, food logging, onboarding, simulator, and native project files untouched
+
+
+## 2026-07-05 — Motion system phase 1 foundation
+
+- started the motion-system modernization as a shared-foundation pass, not a broad animation redesign
+- added role-based motion tokens for control reactions, disclosure/expand-collapse, and future connected IconButton-to-menu surfaces in `src/styles/tokens.css`
+- reserved a short soft-spring easing token for future connected menus and selected-state motion while keeping normal button tap feedback compression-only
+- aligned shared Button `noPressEffect` with IconButton so anchored triggers can suppress both pressed styling and tap-scale feedback
+- kept Today loading, skeleton behavior, route transitions, Firebase, billing, food logging, onboarding, simulator, and native project files untouched
+
 
 ## 2026-07-05 — Interaction polish and Wiki rail cleanup
 
 - removed the separate Wiki floating expand/collapse arrow so the collapsed navigation rail itself owns opening the Wiki navigation panel; this keeps the active section bullet as the only orange rail cue
-- made Wiki rail interaction consistent across devices: tap/click/focus/hover opens the panel, while section selection and intentional content scroll still collapse it
+- made Wiki rail interaction deliberate across devices: tap/click opens the panel, hover/focus do not open it, and section selection plus intentional content scroll still collapse it
 - adjusted shared menu panel motion to use vertical-only scale with opacity, giving menu surfaces a more anchored animated feel without sideways drift or bounce
 - restored More overlay onto the shared animated menu path with zero Y offset, no shadow, and instant accent positioning so it feels alive without settling or shifting
 - made shared button/IconButton/TapFeedbackButton press feedback start on pointerdown so mobile taps feel immediate, and extended the approved shared tap feedback path to More menu rows
@@ -193,3 +210,12 @@ This corrective pass removes the remaining chart-animation suppression runtime f
 ### Corrective interaction cleanup: ActionMenu drift, Wiki nav close behavior, and Today placeholder stability
 
 This follow-up removes the remaining contextual menu shadow from `ActionMenu`, rounds anchored panel placement to whole pixels, and keeps menu positioning from doing an extra visible post-open requestAnimationFrame settle. Wiki navigation now closes when the expanded nav panel itself scrolls or when users tap non-interactive nav panel space, while preserving section-button and search interactions. Today's hero fallback no longer uses animated `SkeletonBlock` rings; it stays as a static hero-shaped placeholder until summary/profile/target inputs are usable, preventing the skeleton → broken skeleton → final UI sequence seen on deploy.
+
+### 2026-07-05 — Motion phase 2 shared control reaction polish
+
+Shared `Button` and `IconButton` now start tap feedback from primary pointerdown and keyboard press instead of waiting for click release, while click remains the activation point. `noPressEffect` remains the stability contract for anchored menu/action triggers: it suppresses tap-scale feedback and pressed styling so future connected-menu work can attach a surface to the trigger without button wobble. This phase is limited to shared controls and does not change connected menu motion, dropdown/expandable sections, bottom-nav motion, quick-filter selected-state motion, Today loading, route transitions, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, or analytics.
+
+
+### 2026-07-05 — Motion phases 4-7 shared interaction surfaces
+
+The remaining motion modernization phases are now covered through shared interaction owners rather than screen-specific animation hacks. `DisclosureMotion` and `useDisclosurePresence` own dropdown/expand-collapse section motion for common expandable surfaces. Quick filter selected states consume the shared filter-selection tokens, and BottomNav owns a single moving active indicator with subtle active icon feedback. Composer/modal/bottom-sheet motion remains under the existing shared `BottomComposer` and menu-panel presence contracts; this pass intentionally does not animate route transitions, Today loading, skeletons, or business logic flows.
