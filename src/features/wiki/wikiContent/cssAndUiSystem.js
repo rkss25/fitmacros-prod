@@ -85,26 +85,28 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Menu-like overlay surfaces share one restrained motion primitive. ActionMenu now owns the connected menu mode so contextual menus visibly grow from the measured IconButton trigger center with a tokenized spring cue, while More overlay, custom range, value popovers, and chart tooltip wrappers keep the calmer shared panel/plain variants. Existing overlay panels must not regain detached bounce, wobble, backdrop drama, shadow jumps, or interaction delay.',
+          text: 'Menu-like overlay surfaces share one restrained motion primitive plus one shared ConnectedMenu variant contract. ActionMenu and the authenticated More overlay now consume the same connected menu primitive with variant=action and variant=more: the IconButton remains the close target, its icon transitions to the shared close/X icon, and the menu surface border connects back to the measured trigger instead of appearing as a detached popover. Custom range, value popovers, and chart tooltip wrappers keep the calmer shared panel/plain variants. Existing overlay panels must not regain detached bounce, wobble, backdrop drama, shadow jumps, or interaction delay.',
         },
         {
           type: 'table',
           columns: ['File or token', 'Current role', 'Implementation rule'],
           rows: [
-            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. The default panel mode remains vertical-only; connected mode adds ActionMenu-only scale from the trigger origin.', 'Keep animation transform/opacity-only, token-driven, and short. Connected ActionMenu may use the approved scale-from-trigger spring and content fade; do not reintroduce long bounce keyframes, horizontal settle, shadow jumps, or one-off easing curves.'],
+            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. The default panel mode remains vertical-only; connected mode is reserved for trigger-owned menu surfaces.', 'Keep animation transform/opacity-only, token-driven, and short. Connected ActionMenu and More may use the approved scale-from-trigger spring, trigger bridge, icon-to-X transition, and content fade; do not reintroduce long bounce keyframes, horizontal settle, shadow jumps, or one-off easing curves.'],
             [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names plus plain and connected variants.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence or connected trigger motion.'],
+            [code('src/components/ui/ConnectedMenu.jsx'), 'Shared connected menu primitive for trigger props, panel attributes, panel style variables, and action/more variants.', 'Use variant=action for fixed-width contextual menus and variant=more for the larger authenticated More menu. Keep sizing/content variant-specific, but keep trigger state, icon-to-X, bridge variables, and panel data attributes shared.'],
+            [code('src/components/ui/ConnectedMenu.module.css'), 'Single owner of the trigger-to-menu border bridge used by ActionMenu and More.', 'Do not duplicate ::before border bridges in ActionMenu.module.css or MoreOverlay.module.css. The bridge must read --connected-menu-origin-x, --connected-menu-trigger-width, and --connected-menu-trigger-gap so both variants connect to their measured trigger.'],
             [code('src/components/ui/useMenuPresence.js'), 'Keeps panels mounted only long enough for close motion and exits immediately when reduced motion is preferred.', 'Do not let motion presence delay interaction. Reduced motion must skip close-presence timing rather than merely shortening the same animation.'],
             [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
             [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
             [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
-            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared menu-motion primitive with zero Y offset while keeping More placement anchored to the measured top More trigger.', 'More may use a tiny vertical scale cue from the trigger, but it must not translate, shadow, horizontally settle, or smooth-scroll internal accent positioning on open.'],
-            [code('src/components/ui/ActionMenu.jsx'), 'Consumes connected menu motion, passes connected trigger props to default/custom IconButton triggers, and places the panel so its transform origin sits on the measured trigger center.', 'The panel shell grows from the trigger center and the list content fades in as the shell expands. ActionMenu panels must stay shadowless and avoid post-open repositioning drift.'],
+            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared ConnectedMenu more variant while keeping More placement anchored to the measured top More trigger.', 'More should remain visually connected to the top trigger through the shared border bridge and icon-to-X trigger state; it must not own a separate connected-panel CSS bridge, translate, shadow, horizontally settle, or smooth-scroll internal accent positioning on open.'],
+            [code('src/components/ui/ActionMenu.jsx'), 'Consumes the shared ConnectedMenu action variant, passes connected trigger props to default/custom IconButton triggers, and places the panel so its transform origin and bridge align to the measured trigger.', 'The trigger visually presses, transitions to the shared close/X icon while open, and the panel shell connects its border back to the trigger through ConnectedMenu.module.css. ActionMenu panels must stay fixed-width, shadowless, and free of post-open repositioning drift.'],
           ],
         },
         {
           type: 'note',
-          title: 'Connected ActionMenu Rule',
-          text: 'ActionMenu is the connected IconButton-to-menu owner. Its trigger props must not suppress the trigger; the IconButton should visibly press, then the panel shell should scale out from the measured trigger center so the icon feels like it becomes the menu. Do not add per-screen menu keyframes, detached shadows, horizontal nudges, delayed settle phases, or a second competing trigger animation.',
+          title: 'Connected Menu Variant Rule',
+          text: 'ConnectedMenu is the shared IconButton-to-menu owner. ActionMenu uses variant=action for fixed-width contextual actions; More uses variant=more for the larger authenticated navigation surface. Their trigger props must not suppress the trigger; the IconButton should visibly press, transition to the shared close/X icon while open, and connect to the panel border through the shared bridge so the control reads as one menu surface. Do not add per-screen menu keyframes, local border bridges, detached shadows, horizontal nudges, delayed settle phases, or a second competing trigger animation.',
         },
       ],
     },
@@ -155,7 +157,7 @@ export const cssAndUiSystemArticle = {
             [code('src/components/ui/tapFeedback.module.css'), 'Owns the shared visible press-and-release animation and consumes the control-reaction easing alias.', 'Keep the animation transform-only, token-driven, pointerdown-responsive, and reduced-motion safe. The pressed state must be visible while the pointer/key is down; feature CSS should override only approved feedback scale tokens, not keyframes.'],
             [code('src/components/ui/Button.jsx'), 'Owns text/CTA press timing, hover/pressed visual state, anchor rendering, disabled behavior, and noPressEffect suppression.', 'Trigger tap feedback from pointerdown and keyboard press, not click release. noPressEffect must be reserved for controls that truly need no physical press; menu triggers should use the connected ActionMenu contract instead of suppressing feedback.'],
             [code('src/components/ui/IconButton.jsx'), 'Owns compact icon-only press timing, circular shape, hover/focus/pressed state, accessibility labels, and connected menu trigger data attributes.', 'Trigger compact tap feedback from pointerdown and keyboard press. ActionMenu triggers should stay connected through data-connected-menu-trigger/open and should not be silenced with noPressEffect.'],
-            [code('src/components/ui/TapFeedbackButton.jsx'), 'Owns shared row-like press feedback for custom button surfaces such as nav rows, cards, filters, and menu rows.', 'Feedback is enabled by default so tappable custom rows visibly respond; use enableTapFeedback={false} or noPressEffect only for deliberately static or anchored controls.'],
+            [code('src/components/ui/TapFeedbackButton.jsx'), 'Owns shared row-like press feedback for custom button surfaces such as nav rows, cards, filters, and menu rows.', 'Feedback is enabled by default so tappable custom rows visibly respond; legacy data-no-press attributes are ignored by TapFeedbackButton, and enableTapFeedback={false} or noPressEffect are the only approved escape hatches for deliberately static controls.'],
             [code('src/components/ui/CenteredLoader.jsx'), 'Owns the branded app loader structure and uses the shared Spinner in place of the old three-dot element.', 'Keep the fitmacros mark/wordmark screen intact. Only the loading indicator should be the spinner; do not replace the whole login screen with a plain loader.'],
             [code('src/components/ui/Spinner.module.css'), 'Owns the shared spinner used by compact busy states and the centered branded loader indicator.', 'Reduced-motion users should get a static spinner fallback, not merely a slower rotation.'],
             [code('src/components/layout/AppShell.jsx'), 'Lazy-loads screen modules and keeps readiness-owned screens under one visible first-load skeleton by using the readiness boundary as the module-plus-data gate.', 'Do not stack a Suspense screen skeleton in front of a readiness skeleton for Today; readiness screens should keep one visible skeleton until their lazy module and required startup data are ready. Closed overlays still lazy-load behind a null Suspense fallback.'],
@@ -211,14 +213,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Quick filters should feel selected, not just recolored. Shared filter controls may animate the active chip fill or underline using filter-selection tokens while preserving existing tap feedback and immediate filtering behavior.',
+          text: 'Quick filters should feel selected, not just recolored. Shared filter controls now use one measured moving selection highlight behind the active option, similar to bottom navigation, while preserving visible tap feedback and immediate filtering behavior. The highlight layer must never intercept pointer, wheel, or touch movement.',
         },
         {
           type: 'table',
           columns: ['Surface', 'Current motion', 'Guardrail'],
           rows: [
-            [code('src/components/ui/RangeQuickFilterBar.module.css'), 'Active range chips use a pseudo-element fill that scales/fades into place from shared filter-selection tokens.', 'Do not move the whole toolbar or delay filter changes.'],
-            [code('src/components/ui/SearchFilterQuickAddHeader.module.css'), 'Inline filters use a tokenized active underline reveal.', 'Keep horizontal scrolling usable on mobile and avoid screen-specific selected-state CSS.'],
+            [code('src/components/ui/RangeQuickFilterBar.jsx / .module.css'), 'Range chips expose measured selection variables and render one pointer-events-none moving highlight behind the active chip.', 'Do not add per-chip overlay layers that can block horizontal movement or delay filter changes.'],
+            [code('src/components/ui/SearchFilterQuickAddHeader.jsx / .module.css'), 'Inline filters share the measured moving highlight pattern used by range filters.', 'Keep horizontal scrolling usable on mobile, keep the highlight behind the buttons, and avoid screen-specific selected-state CSS.'],
             [code('--motion-duration-filter-selection / --motion-easing-filter-selection'), 'Central timing/easing for selected-state filter motion.', 'Feature screens should not invent private durations.'],
           ],
         },
@@ -230,14 +232,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Bottom navigation motion is limited to selected-state feedback. A single shared active indicator moves between tabs, and the active icon gets a tiny lift/scale. Route content, skeletons, and page modules must not animate because of bottom-nav selection.',
+          text: 'Bottom navigation motion is limited to selected-state feedback. A single glasslike active indicator moves between primary tabs, and the active icon gets a tiny lift/scale. Utility destinations such as notifications must not reset the visual active primary tab; route content, skeletons, and page modules must not animate because of bottom-nav selection.',
         },
         {
           type: 'table',
           columns: ['Owner', 'Contract', 'Guardrail'],
           rows: [
-            [code('src/components/layout/BottomNav.jsx'), 'Computes the active tab index and exposes it as CSS variables for the shared active indicator.', 'Do not add route-delay animation or block navigation while the indicator moves.'],
-            [code('src/components/layout/BottomNav.module.css'), 'Moves one active indicator with tokenized selected-state timing and reduced-motion fallback.', 'Do not make icons bounce aggressively or move the nav shell itself during normal tab changes.'],
+            [code('src/components/layout/BottomNav.jsx'), 'Computes the visual active primary tab, preserves that selection while utility routes such as notifications are active, and exposes the index as CSS variables for the shared active indicator.', 'Do not add route-delay animation, do not let notifications force the indicator back to Today, and do not block navigation while the indicator moves.'],
+            [code('src/components/layout/BottomNav.module.css'), 'Moves one glasslike active indicator with tokenized selected-state timing and reduced-motion fallback.', 'Do not make icons bounce aggressively, do not style every button as glass at rest, and do not move the nav shell itself during normal tab changes.'],
             [code('--motion-duration-bottom-nav-selection / --motion-easing-bottom-nav-selection'), 'Central selected-state motion for bottom nav.', 'Keep this separate from page transitions and Today readiness.'],
           ],
         },
@@ -519,7 +521,7 @@ export const cssAndUiSystemArticle = {
             ['sizing', 'size, allowCustomSize, --icon-button-size, --icon-button-icon-size', 'Default icon size comes from compactActionIconConfig unless custom sizing is explicitly allowed.'],
             ['accessibility', 'title and aria-label', 'Icon-only controls must have a useful accessible name.'],
             ['reaction timing', 'pointerdown, Enter, Space', 'IconButton starts compact tap feedback immediately on primary pointer press or keyboard press; click owns activation only and must not start a second feedback cycle.'],
-            ['connected menu triggers', 'data-connected-menu-trigger/open', 'ActionMenu triggers visibly press, then the panel scales from the trigger center so the icon feels like it becomes the menu. Do not silence these triggers with noPressEffect.'],
+            ['connected menu triggers', 'ConnectedMenu trigger props + data-connected-menu-trigger/open', 'ActionMenu and More triggers visibly press, transition to X while open, then their panels connect back to the trigger through the shared ConnectedMenu bridge. Do not silence these triggers with noPressEffect or duplicate bridge CSS locally.'],
           ],
         },
         {

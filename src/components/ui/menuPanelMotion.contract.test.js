@@ -9,6 +9,8 @@ const menuMotionSource = readFileSync(resolve(process.cwd(), 'src/components/ui/
 const menuPresenceSource = readFileSync(resolve(process.cwd(), 'src/components/ui/useMenuPresence.js'), 'utf8');
 const moreOverlaySource = readFileSync(resolve(process.cwd(), 'src/features/more/MoreOverlay.jsx'), 'utf8');
 const moreOverlayCss = readFileSync(resolve(process.cwd(), 'src/features/more/MoreOverlay.module.css'), 'utf8');
+const connectedMenuSource = readFileSync(resolve(process.cwd(), 'src/components/ui/ConnectedMenu.jsx'), 'utf8');
+const connectedMenuCss = readFileSync(resolve(process.cwd(), 'src/components/ui/ConnectedMenu.module.css'), 'utf8');
 const actionMenuSource = readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.jsx'), 'utf8');
 const customRangeSource = readFileSync(resolve(process.cwd(), 'src/components/ui/CustomRangeModal.jsx'), 'utf8');
 const valueInfoSource = readFileSync(resolve(process.cwd(), 'src/components/ui/ValueInfoPopover.jsx'), 'utf8');
@@ -21,8 +23,8 @@ describe('shared menu panel motion contract', () => {
     expect(tokenCss).toContain('--motion-duration-panel-exit: var(--motion-duration-fast);');
     expect(tokenCss).toContain('--motion-distance-panel: 4px;');
     expect(tokenCss).toContain('--motion-scale-panel-enter: 0.98;');
-    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.22;');
-    expect(tokenCss).toContain('--motion-scale-connected-trigger: 0.9;');
+    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.72;');
+    expect(tokenCss).toContain('--motion-scale-connected-trigger: 0.96;');
     expect(tokenCss).toContain('--motion-scale-panel-exit: 0.985;');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-enter');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-exit');
@@ -40,7 +42,7 @@ describe('shared menu panel motion contract', () => {
     expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));');
     expect(menuMotionCss).toContain('scale(var(--fm-menu-panel-overshoot-scale))');
     expect(menuMotionCss).toContain('border-radius: 999px;');
-    expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.22)');
+    expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.72)');
     expect(menuMotionCss).not.toContain('left:');
     expect(menuMotionCss).not.toContain('margin');
     expect(menuMotionSource).toContain("motion === 'plain'");
@@ -58,21 +60,30 @@ describe('shared menu panel motion contract', () => {
   });
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
-    expect(moreOverlaySource).toContain('getMenuPanelMotionClassName({ isExiting })');
-    expect(moreOverlaySource).toContain("'--fm-menu-panel-enter-y': '0px'");
-    expect(moreOverlaySource).toContain("'--fm-menu-panel-exit-y': '0px'");
+    expect(moreOverlaySource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'connected' })");
+    expect(moreOverlaySource).toContain('getConnectedMenuPanelClassName');
+    expect(moreOverlaySource).toContain('getConnectedMenuPanelAttributes');
+    expect(moreOverlaySource).toContain('getConnectedMenuPanelStyle');
+    expect(moreOverlaySource).toContain("enterY: '0px'");
+    expect(moreOverlaySource).toContain("exitY: '0px'");
     expect(moreOverlayCss).toContain('box-shadow: none;');
     expect(readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.module.css'), 'utf8')).toContain('box-shadow: none;');
+    expect(connectedMenuSource).toContain('getConnectedMenuTriggerProps');
+    expect(connectedMenuSource).toContain('getConnectedMenuPanelClassName');
+    expect(connectedMenuCss).toContain('.panel::before');
     expect(actionMenuSource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'connected' })");
+    expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
+    expect(actionMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(actionMenuSource).toContain('Math.round(clamp(');
     expect(customRangeSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(valueInfoSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(chartFrameSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(moreOverlaySource).toContain("behavior: 'auto'");
-    expect(actionMenuSource).toContain('data-connected-menu-trigger');
+    expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(actionMenuSource).toContain('triggerProps: connectedTriggerProps');
-    expect(actionMenuSource).toContain("'--fm-menu-panel-enter-y': '0px'");
+    expect(actionMenuSource).toContain("enterY: '0px'");
     expect(actionMenuSource).toContain('originY');
+    expect(actionMenuSource).toContain('CONNECTED_MENU_VARIANTS.action');
     expect(customRangeSource).toContain('var(--motion-distance-panel, 4px)');
     expect(valueInfoSource).toContain('var(--motion-distance-panel, 4px)');
     expect(chartFrameSource).toContain('var(--motion-distance-panel, 4px)');
@@ -82,6 +93,6 @@ describe('shared menu panel motion contract', () => {
     expect(wikiCssDocs).toContain("id: 'overlay-and-menu-motion-contract'");
     expect(wikiCssDocs).toContain('src/components/ui/menuPanelMotion.css');
     expect(wikiCssDocs).toContain('src/components/ui/useMenuPresence.js');
-    expect(wikiCssDocs).toContain('Connected ActionMenu Rule');
+    expect(wikiCssDocs).toContain('Connected Menu Variant Rule');
   });
 });

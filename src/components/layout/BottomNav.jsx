@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useActiveTab,
   useSetActiveTabAction,
@@ -8,11 +8,26 @@ import TapFeedbackButton from '../ui/TapFeedbackButton';
 
 import styles from './BottomNav.module.css';
 
+const primaryTabKeys = new Set(appTabs.map((tab) => tab.key));
+
 export default function BottomNav() {
   const activeTab = useActiveTab();
   const setActiveTab = useSetActiveTabAction();
   const tabRefs = useRef({});
-  const activeIndex = Math.max(0, appTabs.findIndex((tab) => tab.key === activeTab));
+  const [lastPrimaryTab, setLastPrimaryTab] = useState(
+    primaryTabKeys.has(activeTab) ? activeTab : appTabs[0]?.key || 'dashboard'
+  );
+
+  useEffect(() => {
+    if (primaryTabKeys.has(activeTab)) {
+      setLastPrimaryTab(activeTab);
+    }
+  }, [activeTab]);
+
+  const visualActiveTab = primaryTabKeys.has(activeTab)
+    ? activeTab
+    : lastPrimaryTab || appTabs[0]?.key || 'dashboard';
+  const activeIndex = Math.max(0, appTabs.findIndex((tab) => tab.key === visualActiveTab));
 
   function handleTab(tabKey) {
     if (tabKey === activeTab) {
@@ -32,7 +47,7 @@ export default function BottomNav() {
 
   const handleKeyDown = useCallback(
     (event) => {
-      const currentIndex = appTabs.findIndex((t) => t.key === activeTab);
+      const currentIndex = appTabs.findIndex((t) => t.key === visualActiveTab);
 
       if (currentIndex === -1) {
         return;
@@ -60,7 +75,7 @@ export default function BottomNav() {
         tabRefs.current[nextTab.key]?.focus();
       }
     },
-    [activeTab, setActiveTab]
+    [setActiveTab, visualActiveTab]
   );
 
   return (
@@ -76,7 +91,7 @@ export default function BottomNav() {
       >
         <span className={styles.activeIndicator} aria-hidden="true" />
         {appTabs.map((tab) => {
-          const active = activeTab === tab.key;
+          const active = visualActiveTab === tab.key;
 
           return (
             <TapFeedbackButton
@@ -91,8 +106,6 @@ export default function BottomNav() {
               onPointerDown={(event) => handleTabPointerDown(event, tab.key)}
               onClick={() => handleTab(tab.key)}
               onKeyDown={handleKeyDown}
-              enableTapFeedback
-              data-no-press="true"
               className={[styles.item, active ? styles.itemActive : ''].filter(Boolean).join(' ')}
               title={tab.label}
             >

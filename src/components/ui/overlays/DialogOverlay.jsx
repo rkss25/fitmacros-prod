@@ -20,6 +20,7 @@ export default function DialogOverlay({
   panelLayerClassName = '',
   panelClassName = '',
   panelStyle,
+  panelProps = {},
   panelRef = null,
   panelAs: PanelElement = 'div',
   panelRole,
@@ -71,6 +72,7 @@ export default function DialogOverlay({
   }
 
   const handleBackdropPress = closeOnBackdrop ? onClose : undefined;
+  const { onMouseDown: panelPropsOnMouseDown, ...resolvedPanelProps } = panelProps || {};
   const backdrop =
     backdropAs === 'button' ? (
       <TapFeedbackButton
@@ -107,6 +109,7 @@ export default function DialogOverlay({
         )}
       >
         <PanelElement
+          {...resolvedPanelProps}
           ref={resolvedPanelRef}
           className={panelClassName}
           style={panelStyle}
@@ -115,6 +118,7 @@ export default function DialogOverlay({
           aria-labelledby={panelAriaLabelledBy}
           onMouseDown={(event) => {
             event.stopPropagation();
+            panelPropsOnMouseDown?.(event);
             onPanelMouseDown?.(event);
           }}
         >

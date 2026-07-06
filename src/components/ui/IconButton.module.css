@@ -25,8 +25,8 @@
   --icon-button-result-danger-background: var(--color-feedback-error-neon);
   --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
   --icon-button-base-shadow: 0 0 0 0 transparent;
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 140ms);
-  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.84);
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
+  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.88);
   width: var(--icon-button-size);
   height: var(--icon-button-size);
   min-width: var(--icon-button-size);
@@ -51,7 +51,8 @@
     border-color var(--motion-duration-fast) var(--motion-easing-standard),
     color var(--motion-duration-fast) var(--motion-easing-standard),
     box-shadow var(--motion-duration-fast) var(--motion-easing-standard),
-    opacity var(--motion-duration-fast) var(--motion-easing-standard);
+    opacity var(--motion-duration-fast) var(--motion-easing-standard),
+    transform var(--motion-duration-tap-feedback, 170ms) var(--motion-easing-control, var(--motion-easing-standard));
 }
 
 .button[data-variant='plain'] {
@@ -194,6 +195,16 @@
   pointer-events: none;
 }
 
+.iconStack {
+  position: relative;
+  width: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  height: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  pointer-events: none;
+}
+
 .iconWrap {
   width: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
   height: var(--icon-button-resolved-icon-size, var(--icon-button-icon-size, 18px));
@@ -203,14 +214,36 @@
   place-items: center;
   align-self: center;
   justify-self: center;
+  grid-area: 1 / 1;
   line-height: 0;
   flex-shrink: 0;
   pointer-events: none;
-  transition: transform var(--motion-duration-standard) var(--motion-easing-standard);
+  transition:
+    opacity var(--motion-duration-standard) var(--motion-easing-soft, var(--motion-easing-standard)),
+    transform var(--motion-duration-standard) var(--motion-easing-spring-soft, var(--motion-easing-standard));
 }
 
-.button[data-more-overlay-trigger='true'][data-active='true'] .iconWrap {
-  transform: scale(1.08);
+.activeIconWrap {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: rotate(-42deg) scale(0.62);
+}
+
+.button[data-active-icon='true'][data-active='true'] .baseIconWrap {
+  opacity: 0;
+  transform: rotate(42deg) scale(0.62);
+}
+
+.button[data-active-icon='true'][data-active='true'] .activeIconWrap {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.button[data-connected-menu-trigger='true'][data-connected-menu-open='true'],
+.button[data-more-overlay-trigger='true'][data-active='true'] {
+  background: var(--main-background);
+  border-color: var(--divider);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -218,7 +251,12 @@
     transition: none;
   }
 
-  .button[data-more-overlay-trigger='true'][data-active='true'] .iconWrap {
+  .activeIconWrap {
+    transform: none;
+  }
+
+  .button[data-active-icon='true'][data-active='true'] .baseIconWrap,
+  .button[data-active-icon='true'][data-active='true'] .activeIconWrap {
     transform: none;
   }
 }

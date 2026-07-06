@@ -1,6 +1,7 @@
 import FitmacrosBrand from '../brand/FitmacrosBrand';
 import { appIcons } from '../ui/appIcons';
 
+import { CONNECTED_MENU_VARIANTS, getConnectedMenuTriggerProps } from '../ui/ConnectedMenu';
 import IconButton from '../ui/IconButton';
 import {
   useMoreOverlayOpen,
@@ -15,6 +16,13 @@ export default function TopNav() {
   const moreOverlayOpen = useMoreOverlayOpen();
   const setActiveTab = useSetActiveTabAction();
   const toggleMoreOverlay = useToggleMoreOverlayAction();
+  const connectedMoreTriggerProps = getConnectedMenuTriggerProps({
+    open: moreOverlayOpen,
+    variant: CONNECTED_MENU_VARIANTS.more,
+    popup: 'dialog',
+    activeIcon: appIcons.actions.close,
+    surface: 'hover',
+  });
 
   return (
     <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header">
@@ -24,14 +32,11 @@ export default function TopNav() {
           onClick={toggleMoreOverlay}
           title={moreOverlayOpen ? 'Close more' : 'Open more'}
           aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
-          aria-haspopup="dialog"
-          aria-expanded={moreOverlayOpen}
-          active={moreOverlayOpen}
+          {...connectedMoreTriggerProps}
           data-more-overlay-trigger="true"
           size={22}
           strokeWidth={2.25}
           allowCustomSize
-          noPressEffect
           variant="plain"
           className={styles.profileButton}
         />
@@ -54,7 +59,6 @@ export default function TopNav() {
           size={22}
           strokeWidth={2.2}
           allowCustomSize
-          noPressEffect
           variant="plain"
           className={styles.notificationButton}
         />

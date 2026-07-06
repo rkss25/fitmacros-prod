@@ -1,0 +1,53 @@
+.panel {
+  --connected-menu-background: var(--main-background);
+  --connected-menu-border-color: var(--divider);
+  --connected-menu-origin-x: 20px;
+  --connected-menu-origin-y: 0px;
+  --connected-menu-trigger-width: 38px;
+  --connected-menu-trigger-height: 38px;
+  --connected-menu-trigger-gap: 0px;
+  --connected-menu-bridge-height: calc(var(--connected-menu-trigger-gap, 0px) + 2px);
+  overflow: visible;
+  border: 1px solid var(--connected-menu-border-color);
+  background: var(--connected-menu-background);
+  box-shadow: none;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--connected-menu-origin-x, 20px) - (var(--connected-menu-trigger-width, 38px) / 2));
+  width: var(--connected-menu-trigger-width, 38px);
+  height: var(--connected-menu-bridge-height);
+  border-left: 1px solid var(--connected-menu-border-color);
+  border-right: 1px solid var(--connected-menu-border-color);
+  background: var(--connected-menu-background);
+  pointer-events: none;
+}
+
+.bottom::before {
+  top: calc((var(--connected-menu-trigger-gap, 0px) + 1px) * -1);
+}
+
+.top::before {
+  bottom: calc((var(--connected-menu-trigger-gap, 0px) + 1px) * -1);
+}
+
+.action {
+  --connected-menu-trigger-gap: 0px;
+}
+
+.more {
+  --connected-menu-trigger-gap: 12px;
+}
+
+.panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel::before {
+    transition: none;
+  }
+}

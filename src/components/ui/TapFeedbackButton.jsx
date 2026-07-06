@@ -1,6 +1,14 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
 import useTapFeedback from '../../lib/hooks/useTapFeedback';
 import tapStyles from './tapFeedback.module.css';
+
+function isPrimaryPointerPress(event) {
+  return (event.button ?? 0) === 0;
+}
+
+function isKeyboardPress(event) {
+  return event.key === 'Enter' || event.key === ' ';
+}
 
 const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   children,
@@ -10,21 +18,71 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   noPressEffect = false,
   onClick,
   onPointerDown,
+  onPointerUp,
+  onPointerCancel,
+  onPointerLeave,
+  onKeyDown,
+  onKeyUp,
   type = 'button',
   ...props
 }, ref) {
-  const { ['data-no-press']: dataNoPress, ...buttonProps } = props;
+  const { ['data-no-press']: _legacyDataNoPress, ...buttonProps } = props;
   const feedbackEnabled = enableTapFeedback && !noPressEffect;
+  const [pressed, setPressed] = useState(false);
   const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({
     disabled: disabled || !feedbackEnabled,
   });
 
-  function handlePointerDown(event) {
-    if (feedbackEnabled && !disabled && (event.button ?? 0) === 0) {
+  function startPressFeedback() {
+    if (feedbackEnabled && !disabled) {
+      setPressed(true);
       triggerTapFeedback();
+    }
+  }
+
+  function endPressFeedback() {
+    if (pressed) {
+      setPressed(false);
+    }
+  }
+
+  function handlePointerDown(event) {
+    if (isPrimaryPointerPress(event)) {
+      startPressFeedback();
     }
 
     onPointerDown?.(event);
+  }
+
+  function handlePointerUp(event) {
+    endPressFeedback();
+    onPointerUp?.(event);
+  }
+
+  function handlePointerCancel(event) {
+    endPressFeedback();
+    onPointerCancel?.(event);
+  }
+
+  function handlePointerLeave(event) {
+    endPressFeedback();
+    onPointerLeave?.(event);
+  }
+
+  function handleKeyDown(event) {
+    if (!event.repeat && isKeyboardPress(event)) {
+      startPressFeedback();
+    }
+
+    onKeyDown?.(event);
+  }
+
+  function handleKeyUp(event) {
+    if (isKeyboardPress(event)) {
+      endPressFeedback();
+    }
+
+    onKeyUp?.(event);
   }
 
   function handleClick(event) {
@@ -42,10 +100,16 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
       type={type}
       disabled={disabled}
       onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onPointerLeave={handlePointerLeave}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
       onClick={handleClick}
-      data-no-press={noPressEffect ? 'true' : dataNoPress}
+      data-no-press={noPressEffect ? 'true' : 'false'}
       data-tap-feedback={feedbackEnabled ? 'true' : 'false'}
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
+      data-pressed={feedbackEnabled && pressed ? 'true' : 'false'}
       className={feedbackEnabled ? `${tapStyles.tapFeedbackSurface} ${className}`.trim() : className}
     >
       {children}

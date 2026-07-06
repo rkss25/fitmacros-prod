@@ -69,7 +69,18 @@
     ) / var(--bottom-nav-item-count, 5)
   );
   border-radius: 18px;
-  background: var(--button-background);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--divider));
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--main-background) 82%, transparent),
+      color-mix(in srgb, var(--button-background) 78%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 20%, transparent),
+    inset 0 -10px 22px color-mix(in srgb, var(--accent) 8%, transparent),
+    0 10px 24px color-mix(in srgb, var(--accent) 10%, transparent);
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
   opacity: 1;
   transform: translateX(
     calc(
@@ -100,8 +111,8 @@
   transition:
     color var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft)),
     opacity var(--motion-duration-fast) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 140ms);
-  --tap-feedback-scale-press: 0.965;
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
+  --tap-feedback-scale-press: 0.94;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -140,7 +151,7 @@
 .itemActive svg {
   stroke-width: 2.35;
   filter: none;
-  transform: translateY(calc(var(--motion-distance-bottom-nav-icon, 1px) * -1)) scale(var(--motion-scale-bottom-nav-active, 1.02));
+  transform: translateY(calc(var(--motion-distance-bottom-nav-icon, 1px) * -1)) scale(var(--motion-scale-bottom-nav-active, 1.035));
 }
 
 .label {

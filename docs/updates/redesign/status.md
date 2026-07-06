@@ -1,4 +1,21 @@
+
+# 2026-07-06 — Shared ConnectedMenu action/more variant correction
+
+- Replaced the duplicated ActionMenu/More connected-border bridge ownership with `src/components/ui/ConnectedMenu.jsx` and `src/components/ui/ConnectedMenu.module.css`.
+- `ActionMenu` now consumes `variant=action` for fixed-width contextual menus while `MoreOverlay` and `TopNav` consume `variant=more` for the larger authenticated More menu. The variants keep different sizing/content but share trigger props, icon-to-X state, panel attributes, bridge variables, and connected motion language.
+- Preserved the current visible behavior goals: menu-opening IconButtons press visibly, transition to the close/X icon while open, and remain visually connected to their menu border. No loading, skeleton, route transition, Today, Firebase, billing, native, onboarding, simulator, food logging, scanner, ads, or analytics logic was changed.
+
 # fitmacros redesign status
+
+
+## 2026-07-06 — Corrective shared motion architecture pass
+
+- corrected the motion architecture so visible press feedback is owned by shared `Button`, `IconButton`, and `TapFeedbackButton` controls instead of being suppressed by legacy `data-no-press` attributes on row-like buttons
+- changed History/Insights quick-filter selected-state motion to one measured, pointer-events-none moving highlight behind the active option, matching the bottom-nav selection model without blocking horizontal movement
+- updated BottomNav to preserve the last active primary tab while utility destinations such as Notifications are open, so the active highlight no longer jumps back to Today
+- refined the bottom-nav selected highlight into a restrained glasslike capsule while keeping ordinary buttons non-glassy at rest
+- advanced connected menu behavior so ActionMenu and More triggers visibly press, transition to the shared close/X icon while open, and connect to their menu border instead of opening as detached floating panels
+- preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
 
 ## 2026-07-05 — Motion corrective follow-up: visible tap feedback and safe disclosure presence
 
@@ -81,10 +98,10 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - `bordered` and `secondary` must keep their resting background stable on hover/focus/press; only the border/accent line should change. Do not reintroduce hover darkening for these variants.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
-- Shared tap/bounce feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`, but bounce is intentionally scoped. It should run on shared `Button`, shared `IconButton`, Quick Text/filter controls, and bottom nav tabs only. `TapFeedbackButton` now provides the shared press cue by default for row-like controls, while `enableTapFeedback={false}` and `noPressEffect` remain available for deliberately static or anchored controls.
+- Shared tap/press feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. It should run on shared `Button`, shared `IconButton`, quick-filter controls, bottom nav tabs, menu rows, and other row-like TapFeedbackButton controls by default. `enableTapFeedback={false}` and `noPressEffect` are the approved escape hatches for deliberately static controls; legacy `data-no-press` must not be used as the behavior switch for TapFeedbackButton.
 - Shared loading indicators should use `src/components/ui/Spinner.jsx` instead of one-off Lucide loader animations. The scanner/camera spinner treatment is the visual source for the shared spinner.
 - Async action buttons should bounce only on the initial user tap. Success/error confirmation states should still be shown, and delete flows should keep the row visible for the confirmation/check state before starting the removal-collapse animation, but the final success/error transition should not trigger a second bounce.
-- Shared `ActionMenu` owns a fixed 196px panel width based on the Quick Add action menu; callers should not provide per-menu widths unless a future shared variant is deliberately introduced. The authenticated More overlay remains a separate overlay, not an `ActionMenu`, and should open below the top More icon without background blur or background darkening. More and contextual menu triggers must remain normal shared IconButtons; open menus must not add a separate active/pressed visual state outside hover, focus, and click feedback. Long More lists must stay above the bottom nav with margin.
+- Shared contextual menus and the authenticated More overlay must follow the connected menu family: the trigger remains a shared IconButton, visibly presses, transitions to the close/X icon while open, and connects to the menu border through shared motion/bridge styling. `ActionMenu` still owns the compact contextual action variant and its fixed 196px width; More remains the larger overlay variant. Neither variant should add backdrop blur/darkening, detached shadows, horizontal settle, or screen-specific menu keyframes. Long More lists must stay above the bottom nav with margin.
 - Legacy route/style aliases such as `publicPrimary`, `publicSecondary`, `compactUtility`, `ghost`, `subtle`, and `round` should not be introduced in new app code; run `npm run button:validate` to catch them.
 
 ## Future redesign approach

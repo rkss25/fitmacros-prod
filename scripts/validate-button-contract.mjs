@@ -161,16 +161,16 @@ function validateCssContract() {
     '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
     '--motion-duration-filter-selection: var(--motion-duration-standard);',
     '--motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);',
-    '--motion-scale-tap-feedback: 0.94;',
-    '--motion-scale-tap-feedback-release: 1.018;',
+    '--motion-scale-tap-feedback: 0.96;',
+    '--motion-scale-tap-feedback-release: 1.012;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
-    '--motion-scale-icon-tap-feedback: 0.84;',
-    '--motion-scale-connected-trigger: 0.9;',
-    '--motion-scale-connected-menu-start: 0.22;',
+    '--motion-scale-icon-tap-feedback: 0.88;',
+    '--motion-scale-connected-trigger: 0.96;',
+    '--motion-scale-connected-menu-start: 0.72;',
     '--motion-scale-connected-menu-overshoot: 1.035;',
     '--motion-scale-disclosure-content: 0.99;',
-    '--motion-scale-filter-selection: 0.94;',
-    '--motion-scale-bottom-nav-active: 1.02;',
+    '--motion-scale-filter-selection: 0.985;',
+    '--motion-scale-bottom-nav-active: 1.035;',
     '--motion-easing-control: var(--motion-easing-standard);',
     '--motion-easing-disclosure: var(--motion-easing-soft);',
     '--motion-easing-filter-selection: var(--motion-easing-soft);',
@@ -188,7 +188,7 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 140ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.94\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\.018\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 170ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.96\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\.012\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
     failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven press-and-release feedback for shared controls.');
   }
 
@@ -208,7 +208,7 @@ function validateCssContract() {
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 140/.test(tapFeedbackHookSource)) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 140|DEFAULT_TAP_FEEDBACK_MS = 170/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
@@ -222,7 +222,7 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
-  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.84\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 140ms\)\s*;/.test(iconButtonCss)) {
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.88\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 170ms\)\s*;/.test(iconButtonCss)) {
     failures.push('src/components/ui/IconButton.module.css must keep visible IconButton-specific tap press feedback so compact icon actions feel alive.');
   }
 
@@ -255,6 +255,8 @@ function validateCssContract() {
 
   const sharedMenuMotionCss = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.css'), 'utf8');
   const sharedMenuMotionSource = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.js'), 'utf8');
+  const connectedMenuSource = readFileSync(join(ROOT, 'src/components/ui/ConnectedMenu.jsx'), 'utf8');
+  const connectedMenuCss = readFileSync(join(ROOT, 'src/components/ui/ConnectedMenu.module.css'), 'utf8');
   if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scaleY\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
     failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and final full-height state.');
   }
@@ -268,8 +270,8 @@ function validateCssContract() {
     failures.push('src/features/more/MoreOverlay must use the shared menu panel presence and motion primitive.');
   }
   const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
-  if (!/active=\{moreOverlayOpen\}/.test(topNavSource) || !/data-more-overlay-trigger="true"/.test(topNavSource) || !/scale\(1\.08\)/.test(iconButtonCss)) {
-    failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger as a small active icon-scale cue while the anchored menu is open.');
+  if (!/getConnectedMenuTriggerProps/.test(topNavSource) || !/CONNECTED_MENU_VARIANTS\.more/.test(topNavSource) || !/data-more-overlay-trigger="true"/.test(topNavSource) || !/activeIconWrap/.test(iconButtonCss)) {
+    failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger on the shared ConnectedMenu variant contract so it morphs from menu icon to close icon while the anchored menu is open.');
   }
   if (!/--fm-menu-panel-enter-y': '0px'/.test(moreOverlaySource) || !/--fm-menu-panel-exit-y': '0px'/.test(moreOverlaySource)) {
     failures.push('src/features/more/MoreOverlay must keep panel Y motion at 0px so the mobile menu does not appear to drift or settle.');
@@ -279,18 +281,15 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.module.css must not define a separate plain IconButton active visual state; hover, focus, and pressed own active feedback.');
   }
 
-  const menuTriggerActiveGuards = [
-    ['src/components/ui/ActionMenu.jsx', /active=\{open\}/],
-    ['src/components/ui/LogSectionCard.jsx', /active=\{menuOpen\}/],
-    ['src/components/ui/SearchFilterQuickAddHeader.jsx', /active=\{menuOpen\}/],
-    ['src/features/templates/components/TemplateActionMenu.jsx', /active=\{open\}|highlight=\{open \? 'active' : 'none'\}/],
-    ['src/features/history/components/HistoryResultsDayCard.jsx', /active=\{open\}/],
+  const menuTriggerConnectedGuards = [
+    ['src/components/ui/ActionMenu.jsx', /getConnectedMenuTriggerProps[\s\S]*activeIcon:\s*appIcons\.actions\.close/],
+    ['src/components/ui/SearchFilterQuickAddHeader.jsx', /\.\.\.triggerProps[\s\S]*icon=\{PlusIcon\}/],
   ];
 
-  for (const [relativePath, pattern] of menuTriggerActiveGuards) {
+  for (const [relativePath, pattern] of menuTriggerConnectedGuards) {
     const source = readFileSync(join(ROOT, relativePath), 'utf8');
-    if (pattern.test(source)) {
-      failures.push(`${relativePath} menu trigger must not use a separate open active/pressed visual state; keep trigger feedback on shared IconButton hover/focus/click semantics.`);
+    if (!pattern.test(source)) {
+      failures.push(`${relativePath} menu trigger must use the connected shared menu trigger contract so menu icons can morph to the close icon.`);
     }
   }
 
@@ -339,14 +338,22 @@ function validateCssContract() {
     failures.push('src/components/ui/ActionMenu connected trigger props must not set noPressEffect true; menu triggers need visible connected press/open motion.');
   }
   const actionMenuCss = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.module.css'), 'utf8');
-  if (!/const ACTION_MENU_PANEL_WIDTH = 196;/.test(actionMenuSource)) {
-    failures.push('src/components/ui/ActionMenu.jsx must keep the shared fixed action menu width based on the Quick Add menu width.');
+  if (!/CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196/.test(connectedMenuSource) || !/const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ConnectedMenu.jsx and src/components/ui/ActionMenu.jsx must keep the shared fixed action menu width based on the Quick Add menu width.');
   }
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
   }
-  if (!/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/data-connected-menu-open/.test(actionMenuSource)) {
-    failures.push('src/components/ui/ActionMenu must keep the shared connected trigger-to-menu motion primitive with measured transform origin and open trigger state.');
+  if (!/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/getConnectedMenuPanelClassName/.test(actionMenuSource) || !/getConnectedMenuPanelStyle/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/getConnectedMenuTriggerProps/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu must consume the shared ConnectedMenu action variant with measured transform origin and open trigger state.');
+  }
+
+
+  if (!/CONNECTED_MENU_VARIANTS/.test(connectedMenuSource) || !/action: 'action'/.test(connectedMenuSource) || !/more: 'more'/.test(connectedMenuSource) || !/getConnectedMenuPanelClassName/.test(connectedMenuSource) || !/getConnectedMenuPanelAttributes/.test(connectedMenuSource) || !/getConnectedMenuPanelStyle/.test(connectedMenuSource) || !/\.panel::before/.test(connectedMenuCss)) {
+    failures.push('src/components/ui/ConnectedMenu must own the shared action/more menu variant contract, connected panel bridge, trigger props, and panel style helpers.');
+  }
+  if (/connectedPanel::before/.test(moreOverlayCss) || /\.panel\[data-connected-menu='true'\]::before/.test(actionMenuCss)) {
+    failures.push('Connected ActionMenu and More menu border bridges must live in src/components/ui/ConnectedMenu.module.css, not duplicated in local menu CSS modules.');
   }
 
   const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');

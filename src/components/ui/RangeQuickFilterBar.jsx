@@ -1,6 +1,7 @@
 import Card from './Card';
 import TapFeedbackButton from './TapFeedbackButton';
 import { appIcons } from './appIcons';
+import useMovingSelectionHighlight from './useMovingSelectionHighlight';
 
 import styles from './RangeQuickFilterBar.module.css';
 
@@ -23,14 +24,22 @@ export default function RangeQuickFilterBar({
   gridColumns = '',
 }) {
   const columns = gridColumns || `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))`;
+  const activeKey = customActive ? customValue : selectedValue;
+  const { containerRef, highlightStyle } = useMovingSelectionHighlight([
+    activeKey,
+    options.length,
+    columns,
+  ]);
 
   return (
     <Card variant="subtle" padding="10px" className={[styles.card, className].filter(Boolean).join(' ')}>
       <div
+        ref={containerRef}
         className={styles.quickFilters}
-        style={{ '--range-quick-filter-columns': columns }}
+        style={{ '--range-quick-filter-columns': columns, ...highlightStyle }}
         aria-label={ariaLabel}
       >
+        <span className={styles.selectionHighlight} aria-hidden="true" />
         {options.map((option) => {
           const locked = Boolean(option.locked);
           const isCustom = option.value === customValue;
@@ -54,12 +63,12 @@ export default function RangeQuickFilterBar({
             <TapFeedbackButton
               key={option.value}
               type="button"
-              data-no-press="true"
-              enableTapFeedback
               className={[styles.filterButton, selected ? styles.filterButtonActive : '']
                 .filter(Boolean)
                 .join(' ')}
               onClick={handleClick}
+              data-selection-key={option.value}
+              data-selection-active={selected ? 'true' : 'false'}
               aria-label={isCustom ? customAriaLabel : option.ariaLabel || `Show ${option.label}`}
               aria-pressed={selected}
               title={isCustom ? customTitle : option.title || option.label}

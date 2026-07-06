@@ -1,3 +1,11 @@
+# 2026-07-06 — Shared ConnectedMenu action/more variant correction
+
+- Audited the latest corrective shared-motion pass and confirmed ActionMenu and More still had separate connected-border bridge implementations even though their behavior should belong to one shared menu family.
+- Added `src/components/ui/ConnectedMenu.jsx` and `src/components/ui/ConnectedMenu.module.css` as the shared connected menu primitive with `action` and `more` variants. The variants preserve different sizing and content but share trigger props, panel attributes, bridge variables, icon-to-X state, and the connected trigger-to-menu border bridge.
+- Refactored `ActionMenu`, `TopNav`, and `MoreOverlay` to consume the shared ConnectedMenu contract instead of duplicating trigger/menu connection details locally.
+- Removed the local `ActionMenu.module.css` and `MoreOverlay.module.css` bridge pseudo-elements so the connected border is owned in one shared UI layer.
+- Updated focused menu contracts, button validation guardrails, Wiki CSS/UI documentation, and redesign status. No Today loading, skeleton, route transition, Firebase, billing, auth, native, onboarding, simulator, food logging, scanner, ads, or analytics logic was changed.
+
 # 2026-07-05 — Motion system phase 3 connected ActionMenu motion
 
 - Audited the current shared ActionMenu/IconButton/menuPanelMotion path and confirmed the connected menu work belongs in the existing shared menu panel primitive, not in screen-specific menu keyframes.
@@ -741,3 +749,14 @@ For current implementation ownership, use `docs/README.md` first.
 - Added connected menu content fade timing so menu rows appear as the panel expands, while the panel remains shadowless and uses reduced-motion fallbacks.
 - Updated motion contract tests, button validator guardrails, redesign status, and admin Wiki CSS/UI documentation.
 - Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
+
+## 2026-07-06 — Corrective shared motion architecture: filters, nav state, and connected menus
+
+- Fixed the quick-filter motion approach by replacing per-chip selected overlays with one measured, pointer-events-none moving highlight for RangeQuickFilterBar and SearchFilterQuickAddHeader, keeping History/Insights horizontal movement usable.
+- Made shared TapFeedbackButton controls visibly press by default and ignore legacy `data-no-press` suppression, while preserving `enableTapFeedback={false}` and `noPressEffect` as explicit escape hatches.
+- Updated BottomNav to preserve the last active primary-tab highlight while utility destinations such as Notifications are active, preventing notification opens from visually resetting the nav to Today.
+- Refined the bottom-nav selected indicator into a restrained glasslike moving capsule without making ordinary buttons glassy at rest.
+- Advanced the connected menu system so ActionMenu and More triggers visibly press, transition to the shared close/X icon while open, and connect their borders to the menu surface instead of behaving like detached popovers.
+- Updated motion contract tests, button validator guardrails, redesign status, and admin Wiki CSS/UI documentation.
+- Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
+

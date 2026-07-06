@@ -53,7 +53,7 @@
   --fm-menu-panel-enter-duration: var(--motion-duration-connected-menu-enter, 260ms);
   --fm-menu-panel-exit-duration: var(--motion-duration-connected-menu-exit, var(--motion-duration-standard, 180ms));
   --fm-menu-panel-enter-easing: var(--motion-easing-spring-soft, var(--motion-easing-standard));
-  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.22);
+  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.72);
   --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.035);
   overflow: hidden;
 }

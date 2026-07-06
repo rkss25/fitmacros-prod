@@ -54,6 +54,7 @@ function isKeyboardPress(event) {
 
 export default function IconButton({
   icon: Icon,
+  activeIcon: ActiveIcon,
   onClick,
   onPointerDown,
   onKeyDown,
@@ -99,6 +100,7 @@ export default function IconButton({
     (resolvedHighlight === 'hover' && showInteractiveState) ||
     (resolvedHighlight === 'active' && Boolean(highlighted || active))
   );
+  const hasActiveIcon = Boolean(ActiveIcon);
   const styleVars = {
     ...(allowCustomSize ? { '--icon-button-resolved-icon-size': resolvedIconSize } : null),
     ...style,
@@ -144,6 +146,7 @@ export default function IconButton({
       aria-label={buttonProps['aria-label'] || title}
       aria-pressed={active ? 'true' : undefined}
       data-active={active ? 'true' : 'false'}
+      data-active-icon={hasActiveIcon ? 'true' : 'false'}
       data-allow-disabled-highlight={allowDisabledHighlight ? 'true' : 'false'}
       data-highlight={resolvedHighlight}
       data-highlight-surface={resolvedHighlightSurface}
@@ -162,13 +165,25 @@ export default function IconButton({
       style={styleVars}
     >
       <span className={styles.centeringShell}>
-        <span className={styles.iconWrap}>
-          <Icon
-            size={resolvedIconSize}
-            width={resolvedIconSize}
-            height={resolvedIconSize}
-            strokeWidth={strokeWidth}
-          />
+        <span className={styles.iconStack}>
+          <span className={[styles.iconWrap, hasActiveIcon ? styles.baseIconWrap : ''].filter(Boolean).join(' ')}>
+            <Icon
+              size={resolvedIconSize}
+              width={resolvedIconSize}
+              height={resolvedIconSize}
+              strokeWidth={strokeWidth}
+            />
+          </span>
+          {hasActiveIcon ? (
+            <span className={[styles.iconWrap, styles.activeIconWrap].join(' ')} aria-hidden="true">
+              <ActiveIcon
+                size={resolvedIconSize}
+                width={resolvedIconSize}
+                height={resolvedIconSize}
+                strokeWidth={strokeWidth}
+              />
+            </span>
+          ) : null}
         </span>
       </span>
     </button>

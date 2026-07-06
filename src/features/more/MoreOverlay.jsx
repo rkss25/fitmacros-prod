@@ -1,4 +1,11 @@
 import { appIcons } from '../../components/ui/appIcons';
+import {
+  CONNECTED_MENU_MORE_PANEL_WIDTH_PX,
+  CONNECTED_MENU_VARIANTS,
+  getConnectedMenuPanelAttributes,
+  getConnectedMenuPanelClassName,
+  getConnectedMenuPanelStyle,
+} from '../../components/ui/ConnectedMenu';
 import { MENU_PANEL_TRIGGER_GAP_PX } from '../../components/ui/menuPanelGeometry';
 import { getMenuPanelMotionClassName } from '../../components/ui/menuPanelMotion';
 import useMenuPresence from '../../components/ui/useMenuPresence';
@@ -40,7 +47,7 @@ const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 const MORE_OVERLAY_TRIGGER_SELECTOR = '[data-more-overlay-trigger="true"]';
 const MORE_OVERLAY_VIEWPORT_PADDING_PX = 10;
 const MORE_OVERLAY_BOTTOM_MARGIN_PX = 12;
-const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = 330;
+const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = CONNECTED_MENU_MORE_PANEL_WIDTH_PX;
 const MORE_OVERLAY_MOBILE_WIDTH_RATIO = 0.75;
 
 function clamp(value, min, max) {
@@ -137,6 +144,13 @@ function getMoreOverlayLayoutVars() {
     '--more-overlay-top': `${Math.round(top)}px`,
     '--more-overlay-max-height': `${Math.round(maxHeight)}px`,
     '--more-overlay-origin-x': `${Math.round(originX)}px`,
+    '--more-overlay-trigger-width': `${Math.round(triggerRect.width)}px`,
+    '--more-overlay-trigger-gap': `${MENU_PANEL_TRIGGER_GAP_PX}px`,
+    '--connected-menu-origin-x': `${Math.round(originX)}px`,
+    '--connected-menu-origin-y': '0px',
+    '--connected-menu-trigger-width': `${Math.round(triggerRect.width)}px`,
+    '--connected-menu-trigger-height': `${Math.round(triggerRect.height)}px`,
+    '--connected-menu-trigger-gap': `${MENU_PANEL_TRIGGER_GAP_PX}px`,
   };
 }
 
@@ -452,7 +466,7 @@ export default function MoreOverlay() {
 
   const panelLayoutReady = Boolean(layoutVars);
   const panelMotionClassName = panelLayoutReady || isExiting
-    ? getMenuPanelMotionClassName({ isExiting })
+    ? getMenuPanelMotionClassName({ isExiting, motion: 'connected' })
     : '';
   const panelMotionStyle = {
     '--fm-menu-panel-enter-y': '0px',
@@ -657,15 +671,31 @@ export default function MoreOverlay() {
       className={styles.root}
       rootStyle={layoutVars || undefined}
       backdropClassName={styles.backdrop}
-      panelClassName={[
-        styles.panel,
-        !panelLayoutReady && !isExiting ? styles.panelMeasuring : '',
-        panelMotionClassName,
-        dragOffset > 0 ? styles.panelDragging : '',
-      ].filter(Boolean).join(' ')}
-      panelStyle={dragOffset > 0
-        ? { ...panelMotionStyle, transform: `translateX(-${dragOffset}px)` }
-        : panelMotionStyle}
+      panelClassName={getConnectedMenuPanelClassName({
+        variant: CONNECTED_MENU_VARIANTS.more,
+        placement: 'bottom',
+        className: [
+          styles.panel,
+          !panelLayoutReady && !isExiting ? styles.panelMeasuring : '',
+          panelMotionClassName,
+          dragOffset > 0 ? styles.panelDragging : '',
+        ].filter(Boolean).join(' '),
+      })}
+      panelStyle={getConnectedMenuPanelStyle({
+        originX: 'var(--more-overlay-origin-x, 20px)',
+        originY: '0px',
+        triggerWidth: 'var(--more-overlay-trigger-width, 38px)',
+        triggerGap: 'var(--more-overlay-trigger-gap, 12px)',
+        enterY: '0px',
+        exitY: '0px',
+        style: dragOffset > 0
+          ? { ...panelMotionStyle, transform: `translateX(-${dragOffset}px)` }
+          : panelMotionStyle,
+      })}
+      panelProps={getConnectedMenuPanelAttributes({
+        variant: CONNECTED_MENU_VARIANTS.more,
+        placement: 'bottom',
+      })}
       panelRef={panelRef}
       panelAs="aside"
       panelRole="dialog"

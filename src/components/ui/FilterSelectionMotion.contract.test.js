@@ -10,14 +10,14 @@ const searchCss = readFileSync(resolve(process.cwd(), 'src/components/ui/SearchF
 describe('quick filter selected-state motion contract', () => {
   it('keeps quick filter active-state motion token-driven and reduced-motion safe', () => {
     expect(tokenCss).toContain('--motion-duration-filter-selection: var(--motion-duration-standard);');
-    expect(tokenCss).toContain('--motion-scale-filter-selection: 0.94;');
+    expect(tokenCss).toContain('--motion-scale-filter-selection: 0.985;');
     expect(tokenCss).toContain('--motion-easing-filter-selection: var(--motion-easing-soft);');
-    expect(rangeCss).toContain('.filterButton::before');
+    expect(rangeCss).toContain('.selectionHighlight');
     expect(rangeCss).toContain('var(--motion-duration-filter-selection');
-    expect(rangeCss).toContain('var(--motion-scale-filter-selection');
+    expect(rangeCss).toContain('pointer-events: none;');
     expect(rangeCss).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(searchCss).toContain('.filterButton::after');
-    expect(searchCss).toContain('scaleX(1)');
+    expect(searchCss).toContain('.selectionHighlight');
+    expect(searchCss).toContain('pointer-events: none;');
     expect(searchCss).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

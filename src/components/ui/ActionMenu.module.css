@@ -15,7 +15,7 @@
 
 
 .triggerWrap :global([data-connected-menu-trigger='true']) {
-  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.84);
+  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.88);
   transition:
     background-color var(--motion-duration-fast) var(--motion-easing-standard),
     border-color var(--motion-duration-fast) var(--motion-easing-standard),
@@ -28,7 +28,6 @@
 .triggerWrap[data-menu-open='true'] :global([data-connected-menu-trigger='true']) {
   background: var(--main-background);
   border-color: var(--divider);
-  transform: scale(var(--motion-scale-connected-trigger, 0.9));
 }
 
 .panel {
@@ -38,9 +37,8 @@
   left: var(--action-menu-left, -9999px);
   visibility: var(--action-menu-visibility, hidden);
   max-height: var(--action-menu-max-height, calc(100dvh - 16px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  contain: layout paint;
+  overflow: visible;
+  contain: layout;
   transform-origin: var(--action-menu-transform-origin, top right);
   padding: 8px;
   border-radius: var(--radius-app-card, var(--radius-lg));
@@ -54,10 +52,14 @@
   visibility: visible;
 }
 
+
 .list {
   display: grid;
   gap: 2px;
   padding: 8px;
+  max-height: var(--action-menu-max-height, calc(100dvh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .item {

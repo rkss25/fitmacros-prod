@@ -4,6 +4,14 @@ import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
 import TapFeedbackButton from './TapFeedbackButton';
+import {
+  CONNECTED_MENU_ACTION_PANEL_WIDTH_PX,
+  CONNECTED_MENU_VARIANTS,
+  getConnectedMenuPanelAttributes,
+  getConnectedMenuPanelClassName,
+  getConnectedMenuPanelStyle,
+  getConnectedMenuTriggerProps,
+} from './ConnectedMenu';
 import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import useMenuPresence from './useMenuPresence';
@@ -11,7 +19,7 @@ import styles from './ActionMenu.module.css';
 
 const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
-const ACTION_MENU_PANEL_WIDTH = 196;
+const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;
 
 function scheduleFrame(callback) {
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
@@ -55,14 +63,13 @@ export default function ActionMenu({
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
   const enabledItems = items.filter((item) => !item.disabled);
-  const connectedTriggerProps = {
-    'aria-haspopup': 'menu',
-    'aria-expanded': open,
-    'data-connected-menu-trigger': 'true',
-    'data-connected-menu-open': open ? 'true' : 'false',
-    noPressEffect: false,
+  const connectedTriggerProps = getConnectedMenuTriggerProps({
+    open,
+    variant: CONNECTED_MENU_VARIANTS.action,
+    popup: 'menu',
+    activeIcon: appIcons.actions.close,
     surface: open ? 'always' : 'hover',
-  };
+  });
 
   // Focus first item when menu opens
   useEffect(() => {
@@ -127,8 +134,8 @@ export default function ActionMenu({
       const viewportHeight = window.innerHeight;
       const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
       const panelHeight = getPanelNaturalHeight(panelRef.current, items.length);
-      const spaceBelow = Math.max(0, lowerViewportBoundary - rect.top);
-      const spaceAbove = Math.max(0, rect.bottom - VIEWPORT_PADDING);
+      const spaceBelow = Math.max(0, lowerViewportBoundary - rect.bottom);
+      const spaceAbove = Math.max(0, rect.top - VIEWPORT_PADDING);
       const placement = resolvePanelPlacement({
         panelHeight,
         spaceAbove,
@@ -138,8 +145,8 @@ export default function ActionMenu({
       const maxHeight = Math.max(1, availableHeight);
       const visiblePanelHeight = Math.min(panelHeight, maxHeight);
       const top = placement === 'top'
-        ? Math.round(rect.bottom - visiblePanelHeight)
-        : Math.round(rect.top);
+        ? Math.round(rect.top - visiblePanelHeight + 1)
+        : Math.round(rect.bottom - 1);
 
       const preferredLeft =
         align === 'center'
@@ -162,8 +169,8 @@ export default function ActionMenu({
       );
 
       const originY = placement === 'top'
-        ? clamp(visiblePanelHeight - rect.height / 2, 16, Math.max(16, visiblePanelHeight - 16))
-        : clamp(rect.height / 2, 16, Math.max(16, visiblePanelHeight - 16));
+        ? Math.max(16, visiblePanelHeight)
+        : 0;
 
       setPanelPosition({
         top,
@@ -172,6 +179,8 @@ export default function ActionMenu({
         originX,
         originY,
         placement,
+        triggerWidth: rect.width,
+        triggerHeight: rect.height,
       });
     }
 
@@ -282,25 +291,42 @@ export default function ActionMenu({
               aria-label={triggerTitle}
               onKeyDown={handleMenuKeyDown}
               aria-hidden={open ? undefined : true}
-              className={[
-                styles.panel,
-                panelPosition ? styles.panelReady : '',
-                getMenuPanelMotionClassName({ isExiting, motion: 'connected' }),
-              ].filter(Boolean).join(' ')}
-              data-connected-menu="true"
+              className={getConnectedMenuPanelClassName({
+                variant: CONNECTED_MENU_VARIANTS.action,
+                placement: panelPosition?.placement || 'bottom',
+                className: [
+                  styles.panel,
+                  panelPosition ? styles.panelReady : '',
+                  getMenuPanelMotionClassName({ isExiting, motion: 'connected' }),
+                ].filter(Boolean).join(' '),
+              })}
+              {...getConnectedMenuPanelAttributes({
+                variant: CONNECTED_MENU_VARIANTS.action,
+                placement: panelPosition?.placement || 'bottom',
+              })}
               data-menu-motion={motionState}
-              style={{
-                '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
-                '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
-                '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
-                '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
-                '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
-                '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${Math.round(panelPosition?.originY ?? 18)}px`,
-                '--action-menu-motion-y': '0px',
-                '--action-menu-connected-origin-x': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px`,
-                '--fm-menu-panel-enter-y': '0px',
-                '--fm-menu-panel-exit-y': '0px',
-              }}
+              data-menu-placement={panelPosition?.placement || 'bottom'}
+              style={getConnectedMenuPanelStyle({
+                originX: panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18,
+                originY: panelPosition?.originY ?? 0,
+                triggerWidth: panelPosition?.triggerWidth ?? compactActionMenuConfig.triggerButtonSize,
+                triggerHeight: panelPosition?.triggerHeight ?? compactActionMenuConfig.triggerButtonSize,
+                triggerGap: 0,
+                enterY: '0px',
+                exitY: '0px',
+                style: {
+                  '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
+                  '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
+                  '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
+                  '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
+                  '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
+                  '--action-menu-trigger-width': `${Math.round(panelPosition?.triggerWidth ?? compactActionMenuConfig.triggerButtonSize)}px`,
+                  '--action-menu-trigger-height': `${Math.round(panelPosition?.triggerHeight ?? compactActionMenuConfig.triggerButtonSize)}px`,
+                  '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${Math.round(panelPosition?.originY ?? 0)}px`,
+                  '--action-menu-motion-y': '0px',
+                  '--action-menu-connected-origin-x': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px`,
+                },
+              })}
             >
               <div className={styles.list}>
               {items.map((item, index) => {

@@ -6,6 +6,7 @@ import Card from './Card';
 import IconButton from './IconButton';
 import SearchField from './SearchField';
 import { appIcons } from './appIcons';
+import useMovingSelectionHighlight from './useMovingSelectionHighlight';
 import styles from './SearchFilterQuickAddHeader.module.css';
 
 const PlusIcon = appIcons.actions.add;
@@ -29,6 +30,10 @@ export default function SearchFilterQuickAddHeader({
   const [quickAddMenuOpen, setQuickAddMenuOpen] = useState(false);
   const searchInputId = 'quick-add-search';
   const hasQuickAddMenu = quickAddMenuItems.length > 0;
+  const { containerRef: filterRowRef, highlightStyle } = useMovingSelectionHighlight([
+    activeFilter,
+    filterOptions.length,
+  ]);
 
   function handleSearchClear() {
     onSearchChange?.('');
@@ -92,7 +97,8 @@ export default function SearchFilterQuickAddHeader({
       </div>
 
       <div className={styles.filterActionRow}>
-        <div className={styles.inlineFilterRow}>
+        <div ref={filterRowRef} className={styles.inlineFilterRow} style={highlightStyle}>
+          <span className={styles.selectionHighlight} aria-hidden="true" />
           {filterOptions.map((option) => {
             const active = activeFilter === option.key;
 
@@ -100,9 +106,9 @@ export default function SearchFilterQuickAddHeader({
               <TapFeedbackButton
                 key={option.key}
                 type="button"
-                data-no-press="true"
                 onClick={() => onFilterChange?.(option.key)}
-                enableTapFeedback
+                data-selection-key={option.key}
+                data-selection-active={active ? 'true' : 'false'}
                 className={[
                   styles.filterButton,
                   active ? styles.filterButtonActive : '',
