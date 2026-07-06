@@ -6,18 +6,21 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   children,
   className = '',
   disabled = false,
-  enableTapFeedback = false,
+  enableTapFeedback = true,
+  noPressEffect = false,
   onClick,
   onPointerDown,
   type = 'button',
   ...props
 }, ref) {
+  const { ['data-no-press']: dataNoPress, ...buttonProps } = props;
+  const feedbackEnabled = enableTapFeedback && !noPressEffect;
   const { tapFeedbackActive, triggerTapFeedback } = useTapFeedback({
-    disabled: disabled || !enableTapFeedback,
+    disabled: disabled || !feedbackEnabled,
   });
 
   function handlePointerDown(event) {
-    if (enableTapFeedback && !disabled && (event.button ?? 0) === 0) {
+    if (feedbackEnabled && !disabled && (event.button ?? 0) === 0) {
       triggerTapFeedback();
     }
 
@@ -25,7 +28,7 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
   }
 
   function handleClick(event) {
-    if (enableTapFeedback && event.detail === 0) {
+    if (feedbackEnabled && !disabled && event.detail === 0) {
       triggerTapFeedback();
     }
 
@@ -34,14 +37,16 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
 
   return (
     <button
-      {...props}
+      {...buttonProps}
       ref={ref}
       type={type}
       disabled={disabled}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
+      data-no-press={noPressEffect ? 'true' : dataNoPress}
+      data-tap-feedback={feedbackEnabled ? 'true' : 'false'}
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
-      className={enableTapFeedback ? `${tapStyles.tapFeedbackSurface} ${className}`.trim() : className}
+      className={feedbackEnabled ? `${tapStyles.tapFeedbackSurface} ${className}`.trim() : className}
     >
       {children}
     </button>

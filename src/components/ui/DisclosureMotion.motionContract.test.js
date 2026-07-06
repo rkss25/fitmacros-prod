@@ -19,7 +19,9 @@ describe('DisclosureMotion shared expand/collapse contract', () => {
     expect(source).toContain('data-motion-state={motionState}');
     expect(hook).toContain('shouldRender');
     expect(hook).toContain('motionState');
-    expect(hook).toContain('requestAnimationFrame');
+    expect(hook).toContain('scheduleFrame');
+    expect(hook).toContain('cancelFrame');
+    expect(hook).toContain('clearScheduledWork');
     expect(css).toContain('grid-template-rows');
     expect(css).toContain('var(--motion-duration-disclosure-enter');
     expect(css).toContain('var(--motion-duration-disclosure-exit');

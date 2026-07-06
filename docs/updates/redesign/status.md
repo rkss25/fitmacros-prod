@@ -1,5 +1,13 @@
 # fitmacros redesign status
 
+## 2026-07-05 — Motion corrective follow-up: visible tap feedback and safe disclosure presence
+
+- corrected the Phase 4-7 motion follow-up so `TapFeedbackButton` provides shared press feedback by default for row-like controls instead of requiring each caller to opt in manually
+- retuned the shared tap scale tokens from nearly invisible compression to a still-restrained but visible press cue for normal buttons and compact icon buttons
+- kept `enableTapFeedback={false}` and `noPressEffect` as the explicit escape hatches for deliberately static or anchored controls
+- hardened `useDisclosurePresence` so disclosure close-presence uses guarded animation-frame helpers instead of direct `window.requestAnimationFrame/cancelAnimationFrame` calls
+- preserved Today loading, route transitions, skeletons, Firebase, billing, native files, onboarding, simulator, and food logging logic
+
 ## 2026-07-05 — Motion system phase 3 connected ActionMenu motion
 
 - implemented the connected ActionMenu phase through the shared `menuPanelMotion` primitive instead of adding per-screen keyframes
@@ -73,7 +81,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - `bordered` and `secondary` must keep their resting background stable on hover/focus/press; only the border/accent line should change. Do not reintroduce hover darkening for these variants.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
-- Shared tap/bounce feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`, but bounce is intentionally scoped. It should run on shared `Button`, shared `IconButton`, Quick Text/filter controls, and bottom nav tabs only. `TapFeedbackButton` must keep bounce opt-in so specialized controls such as food row/detail triggers, history day expanders, menus, camera controls, date reels, article cards, More overlay rows, and picker rows do not become noisy.
+- Shared tap/bounce feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`, but bounce is intentionally scoped. It should run on shared `Button`, shared `IconButton`, Quick Text/filter controls, and bottom nav tabs only. `TapFeedbackButton` now provides the shared press cue by default for row-like controls, while `enableTapFeedback={false}` and `noPressEffect` remain available for deliberately static or anchored controls.
 - Shared loading indicators should use `src/components/ui/Spinner.jsx` instead of one-off Lucide loader animations. The scanner/camera spinner treatment is the visual source for the shared spinner.
 - Async action buttons should bounce only on the initial user tap. Success/error confirmation states should still be shown, and delete flows should keep the row visible for the confirmation/check state before starting the removal-collapse animation, but the final success/error transition should not trigger a second bounce.
 - Shared `ActionMenu` owns a fixed 196px panel width based on the Quick Add action menu; callers should not provide per-menu widths unless a future shared variant is deliberately introduced. The authenticated More overlay remains a separate overlay, not an `ActionMenu`, and should open below the top More icon without background blur or background darkening. More and contextual menu triggers must remain normal shared IconButtons; open menus must not add a separate active/pressed visual state outside hover, focus, and click feedback. Long More lists must stay above the bottom nav with margin.
@@ -181,7 +189,7 @@ Shared composer surfaces now use a dedicated `BottomComposer` motion contract in
 
 ### 2026-07-04 — Final motion micro-interaction and loading polish pass
 
-Shared tap feedback now uses a restrained press-style animation instead of the older multi-step bounce/rebound sequence. The motion is token-driven through `src/styles/tokens.css`, scoped through the existing shared Button/IconButton/TapFeedbackButton path, and remains opt-in for specialized row/menu controls so the app keeps a little life without making every surface animated. Branded loading dots now pulse quietly with scale/opacity instead of jumping vertically, and shared spinners stop rotating for reduced-motion users rather than merely slowing down. `MoreOverlay` is lazy-loaded behind the app shell with idle preload so the closed overlay no longer has to sit inside the initial App shell bundle; this preserves overlay behavior while improving motion-performance hygiene for web and Capacitor shells.
+Shared tap feedback now uses a restrained press-style animation instead of the older multi-step bounce/rebound sequence. The motion is token-driven through `src/styles/tokens.css`, scoped through the existing shared Button/IconButton/TapFeedbackButton path, and now applies to row-like TapFeedbackButton controls by default so actual taps feel alive, while static escape hatches remain available for deliberately anchored controls. Branded loading dots now pulse quietly with scale/opacity instead of jumping vertically, and shared spinners stop rotating for reduced-motion users rather than merely slowing down. `MoreOverlay` is lazy-loaded behind the app shell with idle preload so the closed overlay no longer has to sit inside the initial App shell bundle; this preserves overlay behavior while improving motion-performance hygiene for web and Capacitor shells.
 
 
 

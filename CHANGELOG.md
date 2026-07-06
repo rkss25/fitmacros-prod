@@ -723,3 +723,12 @@ For current implementation ownership, use `docs/README.md` first.
 - Added a shared BottomNav active indicator driven by the active tab index plus subtle active icon motion, without route/page animation.
 - Documented the motion contracts in the admin Wiki CSS/UI system and redesign status notes.
 - Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
+
+## 2026-07-05 — Motion corrective follow-up: visible control feedback and Wiki disclosure stability
+
+- Made `TapFeedbackButton` feedback enabled by default so row-like custom controls, menu rows, picker rows, Wiki nav controls, and expandable triggers visibly respond to tap/press without requiring every caller to remember an opt-in prop.
+- Retuned shared control press tokens so normal buttons and compact IconButtons have a visible but restrained compression cue instead of a near-invisible press.
+- Preserved `enableTapFeedback={false}` and `noPressEffect` as explicit escape hatches for deliberately static or anchored controls.
+- Hardened `useDisclosurePresence` with safe frame/timer helpers so Wiki navigation and other disclosure surfaces do not directly depend on unguarded `window.requestAnimationFrame` / `window.cancelAnimationFrame` calls.
+- Updated motion validators, motion contract tests, redesign status, and Wiki CSS/UI documentation.
+- Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
