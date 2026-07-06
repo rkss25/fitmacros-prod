@@ -149,6 +149,28 @@ describe('ActionMenu', () => {
     expect(trigger).toHaveAttribute('data-connected-menu-active-variant', 'primary');
   });
 
+
+
+  it('can open filter-style panels without an active X icon or panel transition class', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Filter templates"
+        activeIcon={null}
+        motion="none"
+        items={[{ key: 'breakfast', label: 'Breakfast', onSelect: vi.fn() }]}
+      />
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Filter templates' });
+    const panel = screen.getByRole('menu', { name: 'Filter templates' });
+
+    expect(trigger).toHaveAttribute('data-active-icon', 'false');
+    expect(panel.className).not.toContain('fm-menu-panel-entering');
+    expect(panel.className).not.toContain('fm-menu-panel-motion');
+  });
+
   it('keeps the panel mounted briefly with exit motion when the menu closes', () => {
     vi.useFakeTimers();
     const { rerender } = render(

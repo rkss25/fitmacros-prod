@@ -168,9 +168,7 @@
   line-height: 0;
   flex-shrink: 0;
   pointer-events: none;
-  transition:
-    opacity var(--motion-duration-standard) var(--motion-easing-soft, var(--motion-easing-standard)),
-    transform var(--motion-duration-standard) var(--motion-easing-soft, var(--motion-easing-standard));
+  transition: none;
 }
 
 .activeIconWrap {

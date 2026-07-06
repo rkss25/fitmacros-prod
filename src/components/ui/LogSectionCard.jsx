@@ -127,6 +127,8 @@ export default function LogSectionCard({
               triggerTitle={filterTitle}
               disabled={disabled}
               align="right"
+              activeIcon={null}
+              motion="none"
               renderTrigger={({ open: menuOpen, disabled: triggerDisabled, title, toggle, triggerProps }) => (
                 <IconButton
                   {...triggerProps}

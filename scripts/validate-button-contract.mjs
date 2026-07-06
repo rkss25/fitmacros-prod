@@ -261,8 +261,8 @@ function validateCssContract() {
   const sharedMenuMotionSource = readFileSync(join(ROOT, 'src/components/ui/menuPanelMotion.js'), 'utf8');
   const connectedMenuSource = readFileSync(join(ROOT, 'src/components/ui/ConnectedMenu.jsx'), 'utf8');
   const connectedMenuCss = readFileSync(join(ROOT, 'src/components/ui/ConnectedMenu.module.css'), 'utf8');
-  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*scaleY\(1\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
-    failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and final full-height state.');
+  if (!/fmSharedMenuPanelEnter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-enter/.test(sharedMenuMotionCss) || !/var\(--motion-duration-panel-exit/.test(sharedMenuMotionCss) || !/var\(--motion-easing-standard\)/.test(sharedMenuMotionCss) || !/100%[\s\S]*transform:\s*var\(--fm-menu-panel-transform-prefix\)/.test(sharedMenuMotionCss) || /scaleY\(var\(--fm-menu-panel-start-scale\)\)/.test(sharedMenuMotionCss) || !/fmSharedMenuPanelExit/.test(sharedMenuMotionCss) || !/prefers-reduced-motion:\s*reduce/.test(sharedMenuMotionCss) || !/getMenuPanelMotionClassName/.test(sharedMenuMotionSource)) {
+    failures.push('src/components/ui/menuPanelMotion must keep the restrained shared panel open/close motion: token-driven timing, shared easing, reduced-motion guardrail, and no menu-position scale/slide drift.');
   }
 
   if (/fm-menu-panel-bounce-scale|fm-menu-panel-settle-scale|540ms/.test(sharedMenuMotionCss)) {
@@ -275,7 +275,7 @@ function validateCssContract() {
   }
   const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
   if (!/getConnectedMenuTriggerProps/.test(topNavSource) || !/CONNECTED_MENU_VARIANTS\.more/.test(topNavSource) || !/data-more-overlay-trigger="true"/.test(topNavSource) || !/activeIconWrap/.test(iconButtonCss)) {
-    failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger on the shared ConnectedMenu variant contract so it morphs from menu icon to close icon while the anchored menu is open.');
+    failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger on the shared ConnectedMenu variant contract while preserving one shared active icon box.');
   }
   if (!/--fm-menu-panel-enter-y': '0px'/.test(moreOverlaySource) || !/--fm-menu-panel-exit-y': '0px'/.test(moreOverlaySource)) {
     failures.push('src/features/more/MoreOverlay must keep panel Y motion at 0px so the mobile menu does not appear to drift or settle.');
@@ -286,14 +286,14 @@ function validateCssContract() {
   }
 
   const menuTriggerConnectedGuards = [
-    ['src/components/ui/ActionMenu.jsx', /getConnectedMenuTriggerProps[\s\S]*activeIcon:\s*appIcons\.actions\.close/],
+    ['src/components/ui/ActionMenu.jsx', /activeIcon = appIcons\.actions\.close[\s\S]*getConnectedMenuTriggerProps[\s\S]*activeIcon,/],
     ['src/components/ui/SearchFilterQuickAddHeader.jsx', /\.\.\.triggerProps[\s\S]*icon=\{PlusIcon\}/],
   ];
 
   for (const [relativePath, pattern] of menuTriggerConnectedGuards) {
     const source = readFileSync(join(ROOT, relativePath), 'utf8');
     if (!pattern.test(source)) {
-      failures.push(`${relativePath} menu trigger must use the connected shared menu trigger contract so menu icons can morph to the close icon.`);
+      failures.push(`${relativePath} menu trigger must use the shared ConnectedMenu trigger contract so menu active icon behavior stays centralized.`);
     }
   }
 
@@ -348,8 +348,8 @@ function validateCssContract() {
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
   }
-  if (!/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/getConnectedMenuPanelClassName/.test(actionMenuSource) || !/getConnectedMenuPanelStyle/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/getConnectedMenuTriggerProps/.test(actionMenuSource)) {
-    failures.push('src/components/ui/ActionMenu must consume the shared ConnectedMenu action variant with measured transform origin and open trigger state.');
+  if (!/useMenuPresence/.test(actionMenuSource) || !/motion === 'none' \? 0 : undefined/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/getConnectedMenuPanelClassName/.test(actionMenuSource) || !/getConnectedMenuPanelStyle/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/getConnectedMenuTriggerProps/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu must consume the shared ConnectedMenu action variant with measured transform origin, optional no-motion filter panels, and open trigger state.');
   }
 
 

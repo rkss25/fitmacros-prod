@@ -50,10 +50,12 @@ export default function ActionMenu({
   onOpenChange,
   triggerTitle = 'Open actions',
   triggerIcon: TriggerIcon = appIcons.actions.menu,
+  activeIcon = appIcons.actions.close,
   disabled = false,
   align = 'right',
   renderTrigger,
   menuVariant = CONNECTED_MENU_ACTIVE_VARIANTS.secondary,
+  motion = 'menu',
 }) {
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -61,7 +63,10 @@ export default function ActionMenu({
   const frameRef = useRef(0);
   const timeoutRef = useRef(0);
   const itemRefs = useRef([]);
-  const { isPresent: menuPresent, motionState, isExiting } = useMenuPresence(open);
+  const { isPresent: menuPresent, motionState, isExiting } = useMenuPresence(
+    open,
+    motion === 'none' ? 0 : undefined
+  );
   const [panelPosition, setPanelPosition] = useState(null);
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
@@ -72,7 +77,7 @@ export default function ActionMenu({
     activeVariant: menuVariant,
     placement: panelPosition?.placement || 'bottom',
     popup: 'menu',
-    activeIcon: appIcons.actions.close,
+    activeIcon,
     surface: open ? 'always' : 'hover',
   });
 
@@ -302,7 +307,7 @@ export default function ActionMenu({
                 className: [
                   styles.panel,
                   panelPosition ? styles.panelReady : '',
-                  getMenuPanelMotionClassName({ isExiting }),
+                  getMenuPanelMotionClassName({ isExiting, motion }),
                 ].filter(Boolean).join(' '),
               })}
               {...getConnectedMenuPanelAttributes({

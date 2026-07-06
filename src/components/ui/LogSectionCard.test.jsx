@@ -112,6 +112,7 @@ describe('LogSectionCard', () => {
 
     expect(filterButton).toHaveAttribute('data-surface', 'always');
     expect(filterButton).toHaveAttribute('data-no-press', 'false');
+    expect(filterButton).toHaveAttribute('data-active-icon', 'false');
     expect(headerToggle.tagName).toBe('DIV');
 
     fireEvent.click(headerToggle);

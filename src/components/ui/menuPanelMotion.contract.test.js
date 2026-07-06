@@ -24,13 +24,14 @@ describe('shared menu panel motion contract', () => {
     expect(tokenCss).toContain('--motion-distance-panel: 4px;');
     expect(tokenCss).toContain('--motion-scale-panel-enter: 0.98;');
     expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.92;');
-    expect(tokenCss).toContain('--motion-scale-connected-trigger: 0.96;');
+    expect(tokenCss).toContain('--motion-scale-connected-trigger: 1.035;');
     expect(tokenCss).toContain('--motion-scale-panel-exit: 0.985;');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-enter');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-exit');
     expect(menuMotionCss).toContain('var(--motion-easing-standard)');
     expect(menuMotionCss).not.toContain('540ms');
     expect(menuMotionCss).toContain('fmSharedConnectedMenuContentEnter');
+    expect(menuMotionSource).toContain("motion === 'none'");
   });
 
   it('keeps menu-like panel motion restrained and transform/opacity-only', () => {
@@ -39,7 +40,8 @@ describe('shared menu panel motion contract', () => {
     expect(menuMotionCss).toContain('@keyframes fmSharedConnectedMenuEnter');
     expect(menuMotionCss).toContain('@keyframes fmSharedConnectedMenuExit');
     expect(menuMotionCss).toContain('opacity: 0;');
-    expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));');
+    expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix);');
+    expect(menuMotionCss).not.toContain('scaleY(var(--fm-menu-panel-start-scale))');
     expect(menuMotionCss).toContain('scale(var(--fm-menu-panel-overshoot-scale))');
     expect(menuMotionCss).not.toContain('border-radius: 999px;');
     expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.92)');
@@ -69,7 +71,7 @@ describe('shared menu panel motion contract', () => {
     expect(connectedMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(connectedMenuCss).not.toContain('.panel::before');
-    expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting })');
+    expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting, motion })');
     expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(actionMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(actionMenuSource).toContain('Math.round(clamp(');

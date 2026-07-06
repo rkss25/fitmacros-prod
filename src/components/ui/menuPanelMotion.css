@@ -4,10 +4,10 @@
 .fm-menu-panel-motion {
   --fm-menu-panel-enter-duration: var(--motion-duration-panel-enter, var(--motion-duration-standard, 180ms));
   --fm-menu-panel-exit-duration: var(--motion-duration-panel-exit, var(--motion-duration-fast, 140ms));
-  --fm-menu-panel-enter-y: calc(var(--motion-distance-panel, 4px) * -1);
-  --fm-menu-panel-exit-y: var(--fm-menu-panel-enter-y);
-  --fm-menu-panel-start-scale: var(--motion-scale-panel-enter, 0.98);
-  --fm-menu-panel-exit-scale: var(--motion-scale-panel-exit, 0.985);
+  --fm-menu-panel-enter-y: 0px;
+  --fm-menu-panel-exit-y: 0px;
+  --fm-menu-panel-start-scale: 1;
+  --fm-menu-panel-exit-scale: 1;
   --fm-menu-panel-transform-prefix: translateZ(0);
   --fm-menu-panel-enter-easing: var(--motion-easing-standard);
   --fm-menu-panel-exit-easing: var(--motion-easing-standard);
@@ -27,24 +27,24 @@
 @keyframes fmSharedMenuPanelEnter {
   0% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));
+    transform: var(--fm-menu-panel-transform-prefix);
   }
 
   100% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scaleY(1);
+    transform: var(--fm-menu-panel-transform-prefix);
   }
 }
 
 @keyframes fmSharedMenuPanelExit {
   0% {
     opacity: 1;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(0) scaleY(1);
+    transform: var(--fm-menu-panel-transform-prefix);
   }
 
   100% {
     opacity: 0;
-    transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-exit-y)) scaleY(var(--fm-menu-panel-exit-scale));
+    transform: var(--fm-menu-panel-transform-prefix);
   }
 }
 

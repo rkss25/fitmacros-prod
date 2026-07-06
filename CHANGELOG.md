@@ -809,3 +809,12 @@ For current implementation ownership, use `docs/README.md` first.
 - Updated motion contract tests, button validator guardrails, redesign status, and admin Wiki CSS/UI documentation.
 - Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
 
+
+
+## 2026-07-06 — Corrective menu motion rollback and filter-panel exception
+
+- Changed the shared menu-panel default motion to opacity-only so top-placed meal/template action menus no longer appear to start at the bottom and shoot upward.
+- Added an explicit no-motion ActionMenu path and used it for LogSectionCard filter panels, because filters are selection panels and should not transition like action menus or swap their trigger icon to X.
+- Removed animated active-icon transitions from IconButton so the close/X path uses the same shared icon box without size, rotation, or crossfade drift.
+- Updated shared menu motion contracts, button validation guardrails, LogSectionCard coverage, ActionMenu coverage, redesign status, and admin Wiki CSS/UI documentation.
+- Preserved the no-chevron section-header behavior, History/Insights moving range quick-filter fill, bottom-nav active fill, detached menu placement, More handle removal, Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.

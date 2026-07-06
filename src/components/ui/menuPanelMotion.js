@@ -7,6 +7,10 @@ export const MENU_PANEL_MOTION_PLAIN_CLASS = 'fm-menu-panel-plain';
 export const MENU_PANEL_MOTION_CONNECTED_CLASS = 'fm-menu-panel-connected';
 
 export function getMenuPanelMotionClassName({ isExiting = false, motion = 'menu' } = {}) {
+  if (motion === 'none') {
+    return '';
+  }
+
   return [
     MENU_PANEL_MOTION_BASE_CLASS,
     motion === 'plain' ? MENU_PANEL_MOTION_PLAIN_CLASS : '',

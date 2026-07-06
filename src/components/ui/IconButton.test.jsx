@@ -133,6 +133,7 @@ describe('IconButton', () => {
     expect(source).not.toContain('--icon-button-connected-active-icon-scale');
     expect(source).not.toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
     expect(source).toContain(".button[data-active-icon='true'][data-active='true'] .activeIconWrap");
+    expect(source).toContain('transition: none;');
     expect(source).toContain('transform: none;');
   });
 
