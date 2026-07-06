@@ -1,3 +1,10 @@
+# 2026-07-06 — IconButton active-icon consistency correction
+
+- Removed the connected-menu active-icon size override and rotation/scale transition from shared `IconButton`; menu triggers now crossfade to the X inside the same shared icon box instead of changing visual size.
+- Kept the active menu color variants only: Quick Add can use the primary accent surface, while More/filter/meal/action menus remain neutral.
+- Retuned shared tap feedback to a bolder but smoother expansion using `--motion-duration-tap-feedback: 360ms`, normal controls scale to `1.08`, and compact IconButtons scale to `1.14`.
+- Updated focused IconButton/tap-feedback tests, the button contract validator, Wiki CSS/UI documentation, redesign status, and this changelog. No section-header toggle behavior, quick-filter movement, bottom nav active fill, detached menu placement, Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — Section header expand target correction
 
 - Removed standalone expand/collapse chevron controls from shared expandable section headers so users toggle sections by tapping/clicking the header itself.
@@ -10,8 +17,8 @@
 
 - Scoped the backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons, so controls sitting on top of section headers no longer show stacked grey circular fills.
 - Removed the accidental accent-colored icon-only highlight fallback from shared `IconButton`; removing accent borders should not be replaced by accent icon drift. Accent-filled result states and primary Quick Add remain explicit opt-in states.
-- Retuned shared tap feedback to a slower, more noticeable expansion: shared controls now use `--motion-duration-tap-feedback: 300ms`, normal controls scale to `1.06`, and compact IconButtons scale to `1.08`.
-- Reduced the connected menu close/X glyph scale further so open menu triggers do not make the X look oversized.
+- Retuned shared tap feedback to a slower, more noticeable expansion: shared controls now use `--motion-duration-tap-feedback: 360ms`, normal controls scale to `1.08`, and compact IconButtons scale to `1.14`.
+- Superseded later: connected menu close/X glyphs now use the same shared icon box and crossfade without size overrides.
 - Kept the History/Insights range quick-filter bottom-nav-style moving accent fill and kept inline quick filters as active accent text only; no glass UI or fake connected menu shape was reintroduced.
 - Updated focused tests, the button contract validator, Wiki CSS/UI documentation, redesign status, and this changelog. No Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
 
@@ -19,7 +26,7 @@
 
 - Simplified shared `IconButton` variants so plain, secondary, and bordered icon buttons all use the shared background surface with transparent borders; accent interaction borders were removed from IconButton hover/press/highlight behavior to avoid inconsistent outlines.
 - Retuned shared tap feedback from rushed compression to a smoother slight expansion on press/release, including `Button`, `IconButton`, `TapFeedbackButton`, bottom nav items, and range quick filters.
-- Scaled connected-menu active close/X icons through the shared IconButton active-icon path so More and ActionMenu close glyphs do not look oversized.
+- Changed connected-menu active close/X icons to use the same shared icon box and a simple crossfade so More and ActionMenu close glyphs do not drift in size.
 - Restored History/Insights range quick-filter selected-state movement with one bottom-nav-style moving accent fill that stays pointer-events-none and non-glassy; inline quick filters remain text-accent only.
 - Updated focused motion tests, the button contract validator, Wiki CSS/UI documentation, redesign status, and this changelog. No fake connected menu shape, glass UI, Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
 

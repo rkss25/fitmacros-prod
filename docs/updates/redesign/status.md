@@ -1,3 +1,11 @@
+# 2026-07-06 — IconButton active-icon consistency correction
+
+- stopped special-casing connected-menu close/X icons with size overrides, rotation, or active-icon transforms
+- simplified `IconButton` active-icon transitions to a same-size crossfade inside one shared icon box so menu icons do not drift in size
+- kept menu active color variants intact: Quick Add can use the primary accent surface, while More/filter/meal/action menus stay neutral
+- retuned shared tap feedback to use a bolder but smoother expansion: `--motion-duration-tap-feedback: 360ms`, `--motion-scale-tap-feedback: 1.08`, and `--motion-scale-icon-tap-feedback: 1.14`
+- preserved detached menus, no-chevron section headers, bottom-nav active fill, History/Insights moving range-filter fill, Today readiness/loading, route transitions, skeletons, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
+
 # 2026-07-06 — Section header expand target correction
 
 - removed standalone dropdown/chevron IconButtons from expandable section headers and made the section header itself the toggle target
@@ -10,14 +18,14 @@
 - scoped backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons so controls sitting on existing section headers do not show stacked grey circular fills
 - removed the accidental accent-colored icon-only highlight fallback from `IconButton.module.css`; removing accent borders must not be replaced by accent icon drift
 - kept strong accent states explicit through `variant="primary"` or `highlightSurface="accent"`, rather than generic IconButton highlight color changes
-- retuned shared press feedback to a slower, more noticeable expansion using `--motion-duration-tap-feedback: 300ms`, `--motion-scale-tap-feedback: 1.06`, and `--motion-scale-icon-tap-feedback: 1.08`
+- retuned shared press feedback to a slower, more noticeable expansion using `--motion-duration-tap-feedback: 360ms`, `--motion-scale-tap-feedback: 1.08`, and `--motion-scale-icon-tap-feedback: 1.14`
 - kept History/Insights range quick-filter bottom-nav-style movement and kept inline quick filters active text-accent only; no glass UI, fake connected menu shape, Today loading, route transitions, skeleton, Firebase, billing, native, onboarding, simulator, food logging, scanner, ads, or analytics logic was changed
 
 # 2026-07-06 — IconButton simplification and quick-filter movement correction
 
 - simplified shared IconButton visuals so non-primary variants use a consistent background surface with transparent borders instead of accent interaction borders
 - kept primary IconButtons for strong accent actions such as Quick Add active menu triggers, while secondary active menu triggers stay neutral
-- scaled connected-menu close/X icons through the shared IconButton active-icon path so menu close glyphs no longer look oversized
+- superseded later: connected-menu close/X icons now use the same shared IconButton icon box and crossfade without size overrides
 - retuned shared tap feedback from rushed compression to a smoother slight expansion on press/release for Button, IconButton, TapFeedbackButton, bottom nav, and range quick filters
 - restored History/Insights range quick-filter movement through one bottom-nav-style moving accent fill that is pointer-events-none and non-glassy, while inline filters remain text-accent only
 - preserved detached anchored menus, bottom-nav active fill, More handle/drag removal, Today readiness/loading, skeletons, route transitions, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
@@ -99,7 +107,7 @@ Updated: 2026-07-01
 
 - `IconButton` surface behavior is simplified but not global-background-everywhere: default icon buttons keep shared background surfaces, while dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons explicitly use `surface="none"` plus transparent header-button CSS so section headers do not show stacked grey circular controls.
 - Removed the accidental accent-colored icon-only highlight fallback from `IconButton.module.css`; removing accent borders must not be replaced by accent icon drift. Strong accent remains opt-in through `variant="primary"` or `highlightSurface="accent"`.
-- Shared press feedback now uses slower, more noticeable expansion tokens: `--motion-duration-tap-feedback: 300ms`, `--motion-scale-tap-feedback: 1.06`, and `--motion-scale-icon-tap-feedback: 1.08`.
+- Shared press feedback now uses slower, more noticeable expansion tokens: `--motion-duration-tap-feedback: 360ms`, `--motion-scale-tap-feedback: 1.08`, and `--motion-scale-icon-tap-feedback: 1.14`.
 - Range quick filters keep the bottom-nav-style moving accent fill, while inline quick filters remain active accent text only.
 
 ## Current status
@@ -145,7 +153,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Section header/dropdown controls that sit on an existing card/header surface should opt into `surface="none"` or a shared header-button class instead of showing another grey circular background on top of the section.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
-- Shared tap/press feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. It should run on shared `Button`, shared `IconButton`, quick-filter controls, bottom nav tabs, menu rows, and other row-like TapFeedbackButton controls by default, using the current smoother expansion tokens (`300ms`, normal scale `1.06`, compact IconButton scale `1.08`). `enableTapFeedback={false}` and `noPressEffect` are the approved escape hatches for deliberately static controls; legacy `data-no-press` must not be used as the behavior switch for TapFeedbackButton.
+- Shared tap/press feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. It should run on shared `Button`, shared `IconButton`, quick-filter controls, bottom nav tabs, menu rows, and other row-like TapFeedbackButton controls by default, using the current smoother expansion tokens (`360ms`, normal scale `1.08`, compact IconButton scale `1.14`). `enableTapFeedback={false}` and `noPressEffect` are the approved escape hatches for deliberately static controls; legacy `data-no-press` must not be used as the behavior switch for TapFeedbackButton.
 - Shared loading indicators should use `src/components/ui/Spinner.jsx` instead of one-off Lucide loader animations. The scanner/camera spinner treatment is the visual source for the shared spinner.
 - Async action buttons should bounce only on the initial user tap. Success/error confirmation states should still be shown, and delete flows should keep the row visible for the confirmation/check state before starting the removal-collapse animation, but the final success/error transition should not trigger a second bounce.
 - Shared contextual menus and the authenticated More overlay must follow the connected menu family: the trigger remains a shared IconButton, visibly presses, transitions to the close/X icon while open, and connects to the menu border through shared motion/bridge styling. `ActionMenu` still owns the compact contextual action variant and its fixed 196px width; More remains the larger overlay variant. Neither variant should add backdrop blur/darkening, detached shadows, horizontal settle, or screen-specific menu keyframes. Long More lists must stay above the bottom nav with margin.

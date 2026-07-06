@@ -70,8 +70,8 @@
   transition:
     color var(--motion-duration-filter-selection, 220ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
-  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.06);
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 360ms);
+  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.08);
 }
 
 .filterButton:focus-visible {

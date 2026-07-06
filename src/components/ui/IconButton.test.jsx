@@ -127,11 +127,13 @@ describe('IconButton', () => {
   });
 
 
-  it('scales connected menu close icons down so X controls do not look oversized', () => {
+  it('keeps active icons on the same shared icon box without connected-menu size overrides', () => {
     const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
 
-    expect(source).toContain('--icon-button-connected-active-icon-scale: 0.76;');
-    expect(source).toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
+    expect(source).not.toContain('--icon-button-connected-active-icon-scale');
+    expect(source).not.toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
+    expect(source).toContain(".button[data-active-icon='true'][data-active='true'] .activeIconWrap");
+    expect(source).toContain('transform: none;');
   });
 
   it('supports an accent highlighter on hover separately from the surface', () => {

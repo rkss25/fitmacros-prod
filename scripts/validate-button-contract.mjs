@@ -162,10 +162,10 @@ function validateCssContract() {
     '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
     '--motion-duration-filter-selection: 220ms;',
     '--motion-duration-bottom-nav-selection: 240ms;',
-    '--motion-scale-tap-feedback: 1.06;',
+    '--motion-scale-tap-feedback: 1.08;',
     '--motion-scale-tap-feedback-release: 1;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
-    '--motion-scale-icon-tap-feedback: 1.08;',
+    '--motion-scale-icon-tap-feedback: 1.14;',
     '--motion-scale-connected-trigger: 1.035;',
     '--motion-scale-connected-menu-start: 0.92;',
     '--motion-scale-connected-menu-overshoot: 1.018;',
@@ -189,7 +189,7 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 230ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 1\.06\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 360ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 1\.08\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
     failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven smooth press expansion feedback for shared controls.');
   }
 
@@ -209,7 +209,7 @@ function validateCssContract() {
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 300/.test(tapFeedbackHookSource)) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 360/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
@@ -223,11 +223,11 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
-  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 1\.08\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 230ms\)\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must keep visible IconButton-specific tap press feedback so compact icon actions feel alive.');
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 1\.14\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 360ms\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep bold but smooth IconButton-specific tap expansion feedback so compact icon actions feel alive.');
   }
-  if (!/--icon-button-connected-active-icon-scale:\s*0\.76\s*;/.test(iconButtonCss) || !/data-connected-menu-trigger='true'\]\[data-connected-menu-open='true'\] \.activeIconWrap/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must scale connected menu X icons down through the shared active icon path so menu close icons do not look oversized.');
+  if (/--icon-button-connected-active-icon-scale/.test(iconButtonCss) || /data-connected-menu-trigger='true'\]\[data-connected-menu-open='true'\] \.activeIconWrap/.test(iconButtonCss) || /rotate\(/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must not size-shift, rotate, or special-case connected-menu active icons; active icons must use the same shared icon box and a simple crossfade.');
   }
 
   const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');
