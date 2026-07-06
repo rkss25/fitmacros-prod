@@ -1,3 +1,10 @@
+# 2026-07-06 — Section header expand target correction
+
+- removed standalone dropdown/chevron IconButtons from expandable section headers and made the section header itself the toggle target
+- kept remaining section-header action icons such as filter/menu/add buttons on the normal shared IconButton background surface now that the competing dropdown icon is gone
+- updated `LogSectionCard`, `GuidanceSummaryCard`, `HighlightsSection`, and `HistoryResultsDayCard` so shared dropdown-style cards follow the same no-chevron header interaction
+- preserved the approved History/Insights quick-filter movement, bottom-nav active fill, detached menu panels, smoother icon/button press feedback, Today loading/readiness, skeletons, route transitions, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
+
 # 2026-07-06 — Corrective IconButton surface scope and smoother tap expansion
 
 - scoped backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons so controls sitting on existing section headers do not show stacked grey circular fills

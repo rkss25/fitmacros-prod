@@ -9,10 +9,18 @@
 .header {
   width: 100%;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 14px;
+  border: none;
+  background: transparent;
   padding: 18px;
+  color: inherit;
+  text-align: left;
+}
+
+.headerInteractive {
+  cursor: pointer;
 }
 
 .iconWrap {
@@ -64,22 +72,6 @@
   font-size: var(--guidance-type-body-size);
   line-height: var(--type-line-height-app-guidance-body);
   font-weight: var(--guidance-type-body-weight);
-}
-
-.toggleButton {
-  --icon-button-size: 38px;
-  --icon-button-icon-size: 18px;
-  color: var(--text-secondary);
-  align-self: start;
-  justify-self: end;
-  margin-top: -1px;
-}
-
-.toggleSpacer {
-  width: 38px;
-  height: 38px;
-  align-self: start;
-  justify-self: end;
 }
 
 .bodyMotion {

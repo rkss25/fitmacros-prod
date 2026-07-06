@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 
 import Card from './Card';
-import IconButton from './IconButton';
 import AnalysisStateChip from './AnalysisStateChip';
 import CountPill from './CountPill';
+import TapFeedbackButton from './TapFeedbackButton';
 import DisclosureMotion from './DisclosureMotion';
 import { appIcons } from './appIcons';
 
@@ -36,12 +36,23 @@ export default function GuidanceSummaryCard({
   );
   const detailCount = detailLines.length;
   const detailCountLabel = detailCount === 1 ? '1 item' : `${detailCount} items`;
-  const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
   const canExpand = detailCount > 0;
+
+  const HeaderElement = canExpand ? TapFeedbackButton : 'div';
+  const headerProps = canExpand
+    ? {
+        onClick: () => setExpanded((current) => !current),
+        'aria-label': expanded ? collapseLabel : expandLabel,
+        'aria-expanded': expanded,
+      }
+    : {};
 
   return (
     <Card variant="subtle" padding="0" className={[styles.card, className].filter(Boolean).join(' ')}>
-      <div className={styles.header}>
+      <HeaderElement
+        className={[styles.header, canExpand ? styles.headerInteractive : ''].filter(Boolean).join(' ')}
+        {...headerProps}
+      >
         <span className={styles.iconWrap} aria-hidden="true">
           <Icon size={30} strokeWidth={2.45} />
         </span>
@@ -62,24 +73,7 @@ export default function GuidanceSummaryCard({
           ) : null}
           <div className={styles.title}>{title}</div>
         </div>
-
-        {canExpand ? (
-          <IconButton
-            icon={ToggleIcon}
-            onClick={() => setExpanded((current) => !current)}
-            title={expanded ? collapseLabel : expandLabel}
-            aria-label={expanded ? collapseLabel : expandLabel}
-            aria-expanded={expanded}
-            size={18}
-            strokeWidth={2.25}
-            noPressEffect
-            variant="plain"
-            className={styles.toggleButton}
-          />
-        ) : (
-          <span aria-hidden="true" className={styles.toggleSpacer} />
-        )}
-      </div>
+      </HeaderElement>
 
       <DisclosureMotion open={expanded && canExpand} className={styles.bodyMotion}>
         <div className={styles.body} role="list" aria-label={detailsLabel}>

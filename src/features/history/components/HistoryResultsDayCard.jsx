@@ -54,7 +54,6 @@ export default function HistoryResultsDayCard({
   const dayId = day?.dayId;
   const entryCount = getDayEntryCount(day);
   const adjustmentEntry = adjustmentDeleteAction.visibleItems[0] || null;
-  const ToggleIcon = isExpanded ? appIcons.history.collapse : appIcons.history.expand;
   const safeExpandedEntries = Array.isArray(expandedEntries) ? expandedEntries : [];
 
   return (
@@ -64,9 +63,9 @@ export default function HistoryResultsDayCard({
         .join(' ')}
     >
       <TapFeedbackButton
-        data-no-press="true"
         onClick={() => onToggle(dayId)}
         className={styles.header}
+        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${formatHistoryDayHeaderDate(dayId)}`}
         aria-expanded={isExpanded}
       >
         <div className={styles.headerContent}>
@@ -80,9 +79,6 @@ export default function HistoryResultsDayCard({
           <HistoryDayMacroSummary totals={totals} />
         </div>
 
-        <span className={styles.expandIcon} aria-hidden="true">
-          <ToggleIcon size={16} strokeWidth={2.25} />
-        </span>
       </TapFeedbackButton>
 
       <DisclosureMotion open={isExpanded} className={styles.expandedMotion}>

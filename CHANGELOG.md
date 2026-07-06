@@ -1,3 +1,11 @@
+# 2026-07-06 — Section header expand target correction
+
+- Removed standalone expand/collapse chevron controls from shared expandable section headers so users toggle sections by tapping/clicking the header itself.
+- Updated `LogSectionCard` so the header is the expand/collapse target while real header actions such as filters and custom action icons keep normal IconButton background surfaces and do not trigger the section toggle.
+- Updated `GuidanceSummaryCard`, `HighlightsSection`, and `HistoryResultsDayCard` to follow the same no-chevron section-header pattern.
+- Preserved the approved bottom-nav-style movement for History/Insights range quick filters, normal IconButton backgrounds for real header actions, and the smoother press/tap expansion timing.
+- Updated focused tests, Wiki CSS/UI documentation, redesign status, and this changelog. No Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — Corrective IconButton surface scope and smoother press motion
 
 - Scoped the backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons, so controls sitting on top of section headers no longer show stacked grey circular fills.

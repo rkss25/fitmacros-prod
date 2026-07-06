@@ -71,6 +71,16 @@
   padding: 16px 18px;
 }
 
+.headerInteractive {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.headerInteractive:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--interactive-focus-ring, var(--accent)) 62%, transparent);
+}
+
 .iconWrap {
   width: 42px;
   height: 42px;
@@ -141,15 +151,6 @@
 .headerButton {
   --icon-button-size: 38px;
   --icon-button-icon-size: 18px;
-  --icon-button-surface-background: transparent;
-  --icon-button-hover-background: transparent;
-  --icon-button-pressed-background: transparent;
-  color: var(--text-secondary);
-}
-
-.headerButton[data-connected-menu-open='true'],
-.headerButton[data-highlighted='true'][data-highlight-surface='none'] {
-  background: transparent;
   color: var(--text-secondary);
 }
 

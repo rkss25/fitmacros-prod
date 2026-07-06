@@ -91,7 +91,7 @@ describe('LogSectionCard', () => {
   });
 
 
-  it('keeps dropdown header icon buttons backgroundless while preserving press feedback', () => {
+  it('uses the whole header as the expand target and keeps header action icons surfaced', () => {
     const onToggle = vi.fn();
 
     render(
@@ -107,13 +107,18 @@ describe('LogSectionCard', () => {
       />
     );
 
+    const headerToggle = screen.getByRole('button', { name: 'Expand templates' });
     const filterButton = screen.getByRole('button', { name: 'Filter templates' });
-    const toggleButton = screen.getByRole('button', { name: 'Expand templates' });
 
-    expect(filterButton).toHaveAttribute('data-surface', 'none');
+    expect(filterButton).toHaveAttribute('data-surface', 'always');
     expect(filterButton).toHaveAttribute('data-no-press', 'false');
-    expect(toggleButton).toHaveAttribute('data-surface', 'none');
-    expect(toggleButton).toHaveAttribute('data-no-press', 'false');
+    expect(headerToggle.tagName).toBe('DIV');
+
+    fireEvent.click(headerToggle);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(filterButton);
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
 });

@@ -41,12 +41,6 @@
   font-size: var(--type-size-micro);
 }
 
-.toggleButton {
-  --icon-button-size: 38px;
-  --icon-button-icon-size: 18px;
-  color: var(--text-secondary);
-}
-
 .valueBlock {
   display: grid;
   align-content: start;

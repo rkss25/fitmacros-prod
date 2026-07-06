@@ -41,12 +41,31 @@ export default function LogSectionCard({
   children = null,
 }) {
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
-  const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
   const FilterIcon = activeFilterLabel ? appIcons.controls.filterActive : appIcons.controls.filter;
   const hasFilterMenu = filterOptions.length > 0 && typeof onFilterSelect === 'function';
   const canToggle = typeof onToggle === 'function' && !disabled;
   const resolvedToggleTitle =
     toggleTitle || `${expanded ? 'Collapse' : 'Expand'} ${String(title || 'section').toLowerCase()}`;
+
+  function handleHeaderClick(event) {
+    if (!canToggle || event.defaultPrevented) return;
+
+    const interactiveTarget = event.target.closest?.(
+      'button, a, input, textarea, select, [role="menuitem"], [data-section-header-action="true"]'
+    );
+
+    if (interactiveTarget) return;
+
+    onToggle();
+  }
+
+  function handleHeaderKeyDown(event) {
+    if (!canToggle || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (event.target !== event.currentTarget) return;
+
+    event.preventDefault();
+    onToggle();
+  }
 
   return (
     <Card
@@ -55,7 +74,15 @@ export default function LogSectionCard({
       className={joinClassNames(styles.card, topRightMeta ? styles.hasTopRightMeta : '', compact ? styles.compact : '', disabled ? styles.disabled : '', className)}
     >
       {topRightMeta ? <div className={styles.topRightMeta}>{topRightMeta}</div> : null}
-      <div className={styles.header}>
+      <div
+        className={joinClassNames(styles.header, canToggle ? styles.headerInteractive : '')}
+        role={canToggle ? 'button' : undefined}
+        tabIndex={canToggle ? 0 : undefined}
+        aria-label={canToggle ? resolvedToggleTitle : undefined}
+        aria-expanded={canToggle ? expanded : undefined}
+        onClick={handleHeaderClick}
+        onKeyDown={handleHeaderKeyDown}
+      >
         {Icon ? (
           <div
             className={joinClassNames(styles.iconWrap, iconClassName)}
@@ -74,7 +101,7 @@ export default function LogSectionCard({
           {metaText ? <p className={joinClassNames(styles.meta, metaClassName)}>{metaText}</p> : null}
         </div>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} data-section-header-action="true">
           {headerExtras}
           {hasFilterMenu ? (
             <ActionMenu
@@ -113,7 +140,7 @@ export default function LogSectionCard({
                   size={18}
                   strokeWidth={2.25}
                   variant="plain"
-                  surface="none"
+                  surface="always"
                   className={styles.headerButton}
                 />
               )}
@@ -137,7 +164,6 @@ export default function LogSectionCard({
                 size={action.size || 18}
                 strokeWidth={action.strokeWidth || 2.25}
                 variant="plain"
-                surface="none"
                 className={joinClassNames(styles.headerButton, action.className)}
               />
               {action.locked ? (
@@ -149,21 +175,6 @@ export default function LogSectionCard({
             );
           })}
 
-          {onToggle ? (
-            <IconButton
-              icon={ToggleIcon}
-              onClick={canToggle ? onToggle : undefined}
-              title={resolvedToggleTitle}
-              aria-label={resolvedToggleTitle}
-              aria-expanded={expanded}
-              disabled={!canToggle}
-              size={18}
-              strokeWidth={2.25}
-              variant="plain"
-              surface="none"
-              className={styles.headerButton}
-            />
-          ) : null}
         </div>
       </div>
 

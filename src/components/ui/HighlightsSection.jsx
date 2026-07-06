@@ -2,9 +2,7 @@ import { useState } from 'react';
 
 import LogSectionCard from './LogSectionCard';
 import Card from './Card';
-import IconButton from './IconButton';
 import AnalysisStateChip from './AnalysisStateChip';
-import { appIcons } from './appIcons';
 
 import styles from './HighlightsSection.module.css';
 
@@ -17,8 +15,6 @@ export default function HighlightsSection({
   defaultExpanded = true,
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const ToggleIcon = expanded ? appIcons.controls.collapse : appIcons.controls.expand;
-
   return (
     <LogSectionCard
       icon={icon}
@@ -27,20 +23,7 @@ export default function HighlightsSection({
       expanded={expanded}
       className={[styles.sectionCard, className].filter(Boolean).join(' ')}
       bodyClassName={styles.sectionBody}
-      headerExtras={(
-        <IconButton
-          icon={ToggleIcon}
-          onClick={() => setExpanded((current) => !current)}
-          title={expanded ? `Collapse ${title}` : `Expand ${title}`}
-          aria-label={expanded ? `Collapse ${title}` : `Expand ${title}`}
-          aria-expanded={expanded}
-          size={18}
-          strokeWidth={2.25}
-          noPressEffect
-          variant="plain"
-          className={styles.toggleButton}
-        />
-      )}
+      onToggle={() => setExpanded((current) => !current)}
     >
       <div className={styles.grid}>
         {items.map((item) => (

@@ -13,7 +13,7 @@
   background: transparent;
   color: var(--text);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   text-align: left;
@@ -96,16 +96,6 @@
   font-size: var(--food-type-detail-size);
   line-height: var(--food-type-line-height);
   font-weight: var(--food-type-detail-weight);
-}
-
-.expandIcon {
-  width: 32px;
-  height: 32px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  flex-shrink: 0;
 }
 
 .expandedMotion {
