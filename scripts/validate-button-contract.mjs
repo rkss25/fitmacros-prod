@@ -335,7 +335,7 @@ function validateCssContract() {
 
   const actionMenuSource = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.jsx'), 'utf8');
   if (/noPressEffect:\s*true/.test(actionMenuSource)) {
-    failures.push('src/components/ui/ActionMenu connected trigger props must not set noPressEffect true; menu triggers need visible connected press/open motion.');
+    failures.push('src/components/ui/ActionMenu connected trigger props must not set noPressEffect true; menu triggers need visible press/open motion.');
   }
   const actionMenuCss = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.module.css'), 'utf8');
   if (!/CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196/.test(connectedMenuSource) || !/const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;/.test(actionMenuSource)) {
@@ -349,11 +349,11 @@ function validateCssContract() {
   }
 
 
-  if (!/CONNECTED_MENU_VARIANTS/.test(connectedMenuSource) || !/action: 'action'/.test(connectedMenuSource) || !/more: 'more'/.test(connectedMenuSource) || !/getConnectedMenuPanelClassName/.test(connectedMenuSource) || !/getConnectedMenuPanelAttributes/.test(connectedMenuSource) || !/getConnectedMenuPanelStyle/.test(connectedMenuSource) || !/\.panel::before/.test(connectedMenuCss)) {
-    failures.push('src/components/ui/ConnectedMenu must own the shared action/more menu variant contract, connected panel cap/notch, trigger props, and panel style helpers.');
+  if (!/CONNECTED_MENU_VARIANTS/.test(connectedMenuSource) || !/action: 'action'/.test(connectedMenuSource) || !/more: 'more'/.test(connectedMenuSource) || !/CONNECTED_MENU_ACTIVE_VARIANTS/.test(connectedMenuSource) || !/primary: 'primary'/.test(connectedMenuSource) || !/secondary: 'secondary'/.test(connectedMenuSource) || !/getConnectedMenuPanelClassName/.test(connectedMenuSource) || !/getConnectedMenuPanelAttributes/.test(connectedMenuSource) || !/getConnectedMenuPanelStyle/.test(connectedMenuSource)) {
+    failures.push('src/components/ui/ConnectedMenu must own the shared action/more size variants, primary/secondary active icon variants, trigger props, and panel style helpers.');
   }
-  if (/connectedPanel::before/.test(moreOverlayCss) || /\.panel\[data-connected-menu='true'\]::before/.test(actionMenuCss)) {
-    failures.push('Connected ActionMenu and More menu cap/notch styling must live in src/components/ui/ConnectedMenu.module.css, not duplicated in local menu CSS modules.');
+  if (/connectedPanel::before/.test(moreOverlayCss) || /\.panel\[data-connected-menu='true'\]::before/.test(actionMenuCss) || /\.panel::before/.test(connectedMenuCss) || /--connected-menu-cap-left/.test(connectedMenuCss)) {
+    failures.push('ActionMenu and More must not fake connected bodies through bridge/cap/notch CSS; menus should open as detached anchored panels until the real connected-shape design is rebuilt.');
   }
 
   const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');

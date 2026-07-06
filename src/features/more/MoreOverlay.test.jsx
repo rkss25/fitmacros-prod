@@ -242,15 +242,14 @@ describe('MoreOverlay layout behavior', () => {
     const overlay = screen.getByTestId('more-overlay');
     const panel = screen.getByTestId('more-panel');
 
-    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('49px');
+    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('58px');
     expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
-    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('659px');
+    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('650px');
     expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).toContain('fm-menu-panel-entering');
     expect(panel.className).not.toContain('fm-menu-panel-plain');
-    expect(panel.style.getPropertyValue('--fm-menu-panel-enter-y')).toBe('0px');
-    expect(panel.style.getPropertyValue('--fm-menu-panel-exit-y')).toBe('0px');
+    expect(panel.className).not.toContain('fm-menu-panel-connected');
   });
 
   it('does not render the old draggable sheet handle now that More is a connected menu', () => {

@@ -45,6 +45,7 @@ const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
 const MORE_OVERLAY_TRIGGER_SELECTOR = '[data-more-overlay-trigger="true"]';
 const MORE_OVERLAY_VIEWPORT_PADDING_PX = 10;
 const MORE_OVERLAY_BOTTOM_MARGIN_PX = 12;
+const MORE_OVERLAY_TRIGGER_GAP_PX = 8;
 const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = CONNECTED_MENU_MORE_PANEL_WIDTH_PX;
 const MORE_OVERLAY_MOBILE_WIDTH_RATIO = 0.75;
 
@@ -127,7 +128,7 @@ function getMoreOverlayLayoutVars() {
   );
   const top = Math.max(
     MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    triggerRect.bottom - 1
+    triggerRect.bottom + MORE_OVERLAY_TRIGGER_GAP_PX
   );
   const bottomBoundary = getBottomBoundary(viewportHeight);
   const maxHeight = Math.max(1, bottomBoundary - top);
@@ -143,12 +144,12 @@ function getMoreOverlayLayoutVars() {
     '--more-overlay-max-height': `${Math.round(maxHeight)}px`,
     '--more-overlay-origin-x': `${Math.round(originX)}px`,
     '--more-overlay-trigger-width': `${Math.round(triggerRect.width)}px`,
-    '--more-overlay-trigger-gap': '0px',
+    '--more-overlay-trigger-gap': `${MORE_OVERLAY_TRIGGER_GAP_PX}px`,
     '--connected-menu-origin-x': `${Math.round(originX)}px`,
     '--connected-menu-origin-y': '0px',
     '--connected-menu-trigger-width': `${Math.round(triggerRect.width)}px`,
     '--connected-menu-trigger-height': `${Math.round(triggerRect.height)}px`,
-    '--connected-menu-trigger-gap': '0px',
+    '--connected-menu-trigger-gap': `${MORE_OVERLAY_TRIGGER_GAP_PX}px`,
   };
 }
 
@@ -454,7 +455,7 @@ export default function MoreOverlay() {
 
   const panelLayoutReady = Boolean(layoutVars);
   const panelMotionClassName = panelLayoutReady || isExiting
-    ? getMenuPanelMotionClassName({ isExiting, motion: 'connected' })
+    ? getMenuPanelMotionClassName({ isExiting })
     : '';
   const panelMotionStyle = {
     '--fm-menu-panel-enter-y': '0px',
@@ -617,8 +618,6 @@ export default function MoreOverlay() {
         originY: '0px',
         triggerWidth: 'var(--more-overlay-trigger-width, 38px)',
         triggerGap: 'var(--more-overlay-trigger-gap, 12px)',
-        enterY: '0px',
-        exitY: '0px',
         style: panelMotionStyle,
       })}
       panelProps={getConnectedMenuPanelAttributes({

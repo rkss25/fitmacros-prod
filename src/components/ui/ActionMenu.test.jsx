@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 describe('ActionMenu', () => {
-  it('opens upward from the trigger center so the icon visually becomes the menu', () => {
+  it('opens as a detached anchored menu with shared trigger active variants', () => {
     render(
       <ActionMenu
         open
@@ -84,19 +84,19 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('461px');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('452px');
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('642px');
     expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 190px');
-    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('0px');
-    expect(panel).toHaveAttribute('data-connected-menu', 'true');
+        expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel).toHaveAttribute('data-connected-menu-variant', 'action');
     expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');
-    expect(panel.className).toContain('fm-menu-panel-connected');
+    expect(panel.className).toContain('fm-menu-panel-entering');
+    expect(panel.className).not.toContain('fm-menu-panel-connected');
 
     const trigger = screen.getByRole('button', { name: 'Template actions' });
     expect(trigger).toHaveAttribute('data-connected-menu-trigger', 'true');
     expect(trigger).toHaveAttribute('data-connected-menu-variant', 'action');
-    expect(trigger).toHaveAttribute('data-connected-menu-variant', 'action');
+    expect(trigger).toHaveAttribute('data-connected-menu-active-variant', 'secondary');
     expect(trigger).toHaveAttribute('data-no-press', 'false');
     expect(trigger).toHaveAttribute('data-connected-menu-open', 'true');
     expect(trigger).toHaveAttribute('data-surface', 'always');
@@ -130,6 +130,23 @@ describe('ActionMenu', () => {
     expect(trigger).toHaveAttribute('data-connected-menu-open', 'true');
     expect(trigger).toHaveAttribute('data-surface', 'always');
     expect(trigger).toHaveAttribute('data-active-icon', 'true');
+  });
+
+
+
+  it('supports a primary active icon variant for Quick Add menus', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Quick add"
+        menuVariant="primary"
+        items={[{ key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Quick add' });
+    expect(trigger).toHaveAttribute('data-connected-menu-active-variant', 'primary');
   });
 
   it('keeps the panel mounted briefly with exit motion when the menu closes', () => {

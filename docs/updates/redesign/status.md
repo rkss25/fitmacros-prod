@@ -1,3 +1,10 @@
+# 2026-07-06 — Motion rollback correction: menus and filters
+
+- Rolled back the fake connected cap/notch menu shape. `ActionMenu` and More still share the `ConnectedMenu` sizing/trigger helper, but their panels now open as detached anchored menus while the real seamless connected-body design is deferred.
+- Added active icon color variants: `activeVariant=primary` for Quick Add menu triggers, which turns the active icon button to the strong accent surface, and `activeVariant=secondary` for More, meal, filter, and other normal action menus, which keeps the active icon neutral.
+- Rolled quick filters back to the accepted direct selected-state design: range chips such as 1W/1M use accent background fill, while inline filter text uses accent-colored active text only. The rejected moving/glass quick-filter highlight was removed.
+- Removed the transition-only glass treatment from bottom navigation and kept the active background fill plus preserved-primary-tab behavior for utility routes such as Notifications.
+
 
 # 2026-07-06 — Shared ConnectedMenu action/more variant correction
 

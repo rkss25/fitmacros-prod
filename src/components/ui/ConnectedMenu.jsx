@@ -6,14 +6,26 @@ export const CONNECTED_MENU_VARIANTS = Object.freeze({
   more: 'more',
 });
 
+export const CONNECTED_MENU_ACTIVE_VARIANTS = Object.freeze({
+  primary: 'primary',
+  secondary: 'secondary',
+});
+
 export const CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196;
 export const CONNECTED_MENU_MORE_PANEL_WIDTH_PX = 330;
 
 const VALID_VARIANTS = new Set(Object.values(CONNECTED_MENU_VARIANTS));
+const VALID_ACTIVE_VARIANTS = new Set(Object.values(CONNECTED_MENU_ACTIVE_VARIANTS));
 const VALID_PLACEMENTS = new Set(['top', 'bottom']);
 
 export function normalizeConnectedMenuVariant(variant) {
   return VALID_VARIANTS.has(variant) ? variant : CONNECTED_MENU_VARIANTS.action;
+}
+
+export function normalizeConnectedMenuActiveVariant(activeVariant) {
+  return VALID_ACTIVE_VARIANTS.has(activeVariant)
+    ? activeVariant
+    : CONNECTED_MENU_ACTIVE_VARIANTS.secondary;
 }
 
 export function normalizeConnectedMenuPlacement(placement) {
@@ -23,12 +35,14 @@ export function normalizeConnectedMenuPlacement(placement) {
 export function getConnectedMenuTriggerProps({
   open = false,
   variant = CONNECTED_MENU_VARIANTS.action,
+  activeVariant = CONNECTED_MENU_ACTIVE_VARIANTS.secondary,
   placement = 'bottom',
   popup = 'menu',
   activeIcon = appIcons.actions.close,
   surface = open ? 'always' : 'hover',
 } = {}) {
   const resolvedVariant = normalizeConnectedMenuVariant(variant);
+  const resolvedActiveVariant = normalizeConnectedMenuActiveVariant(activeVariant);
   const resolvedPlacement = normalizeConnectedMenuPlacement(placement);
 
   return {
@@ -36,6 +50,7 @@ export function getConnectedMenuTriggerProps({
     'aria-expanded': open,
     'data-connected-menu-trigger': 'true',
     'data-connected-menu-variant': resolvedVariant,
+    'data-connected-menu-active-variant': resolvedActiveVariant,
     'data-connected-menu-placement': resolvedPlacement,
     'data-connected-menu-open': open ? 'true' : 'false',
     active: open,
@@ -77,17 +92,17 @@ export function getConnectedMenuPanelStyle({
   originY,
   triggerWidth,
   triggerHeight,
-  triggerGap = 0,
-  enterY = '0px',
-  exitY = '0px',
+  triggerGap,
+  enterY,
+  exitY,
   style = {},
 } = {}) {
   const nextStyle = {
-    '--fm-menu-panel-enter-y': enterY,
-    '--fm-menu-panel-exit-y': exitY,
     ...style,
   };
 
+  assignCssLength(nextStyle, '--fm-menu-panel-enter-y', enterY);
+  assignCssLength(nextStyle, '--fm-menu-panel-exit-y', exitY);
   assignCssLength(nextStyle, '--connected-menu-origin-x', originX);
   assignCssLength(nextStyle, '--connected-menu-origin-y', originY);
   assignCssLength(nextStyle, '--connected-menu-trigger-width', triggerWidth);

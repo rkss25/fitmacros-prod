@@ -1,3 +1,11 @@
+# 2026-07-06 — Motion rollback correction for menu variants and filters
+
+- Rolled back the rejected fake connected menu cap/notch shape so ActionMenu and More open again as detached anchored menu panels while preserving the shared `ConnectedMenu` helper for sizing and trigger contracts.
+- Added shared active icon variants: `activeVariant=primary` for Quick Add menu triggers with strong accent active state, and `activeVariant=secondary` for More, meal, filter, and normal action menus with neutral active state.
+- Removed the rejected moving/glass quick-filter highlight and restored direct selected states: range filter chips use accent background fill and inline quick-filter text uses accent color only.
+- Removed bottom-nav transition glass styling while keeping the active background fill and the previously approved preserved-primary-tab behavior when utility routes such as Notifications open.
+- Deleted the now-unused `src/components/ui/useMovingSelectionHighlight.js`; no Firebase, billing, auth, native, Today loading, skeletons, route transitions, food logging, ads, or analytics logic was changed.
+
 # 2026-07-06 — Connected menu cap/notch and transition-only glass correction
 
 - Removed the authenticated More menu handlebar and all More drag-to-close state/handlers so More behaves like a connected top-nav menu, not a draggable mobile sheet.

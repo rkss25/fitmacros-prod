@@ -6,7 +6,6 @@ import Card from './Card';
 import IconButton from './IconButton';
 import SearchField from './SearchField';
 import { appIcons } from './appIcons';
-import useMovingSelectionHighlight from './useMovingSelectionHighlight';
 import styles from './SearchFilterQuickAddHeader.module.css';
 
 const PlusIcon = appIcons.actions.add;
@@ -30,11 +29,6 @@ export default function SearchFilterQuickAddHeader({
   const [quickAddMenuOpen, setQuickAddMenuOpen] = useState(false);
   const searchInputId = 'quick-add-search';
   const hasQuickAddMenu = quickAddMenuItems.length > 0;
-  const { containerRef: filterRowRef, highlightMoving, highlightStyle } = useMovingSelectionHighlight([
-    activeFilter,
-    filterOptions.length,
-  ]);
-
   function handleSearchClear() {
     onSearchChange?.('');
     searchInputRef.current?.focus();
@@ -64,6 +58,7 @@ export default function SearchFilterQuickAddHeader({
             triggerTitle={quickAddTriggerTitle}
             disabled={quickAddDisabled}
             align="right"
+            menuVariant="primary"
             renderTrigger={({ open: menuOpen, disabled, title, toggle, triggerProps }) => (
               <IconButton
                 {...triggerProps}
@@ -97,8 +92,7 @@ export default function SearchFilterQuickAddHeader({
       </div>
 
       <div className={styles.filterActionRow}>
-        <div ref={filterRowRef} className={styles.inlineFilterRow} data-selection-highlight-moving={highlightMoving ? 'true' : 'false'} style={highlightStyle}>
-          <span className={styles.selectionHighlight} aria-hidden="true" />
+        <div className={styles.inlineFilterRow}>
           {filterOptions.map((option) => {
             const active = activeFilter === option.key;
 

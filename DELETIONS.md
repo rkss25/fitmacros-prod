@@ -176,3 +176,7 @@ Removed the former standalone redesign standards doc after merging its durable s
 ## Corrective chart suppression removal
 
 - Deleted `src/lib/charts/chartAnimationRuntime.js` because the user explicitly rejected chart-animation suppression as a navigation responsiveness strategy. Recharts primitives are now exported directly through `src/lib/charts/rechartsAdapter.jsx`; chart animations remain enabled while navigation/taps stay free.
+
+## 2026-07-06 — Motion rollback cleanup
+
+- `src/components/ui/useMovingSelectionHighlight.js` — removed after rolling quick filters back to their direct accent selected-state behavior. The hook was only used by the rejected moving/glass quick-filter highlight implementation and had no remaining imports.

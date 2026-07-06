@@ -1,7 +1,7 @@
 import FitmacrosBrand from '../brand/FitmacrosBrand';
 import { appIcons } from '../ui/appIcons';
 
-import { CONNECTED_MENU_VARIANTS, getConnectedMenuTriggerProps } from '../ui/ConnectedMenu';
+import { CONNECTED_MENU_ACTIVE_VARIANTS, CONNECTED_MENU_VARIANTS, getConnectedMenuTriggerProps } from '../ui/ConnectedMenu';
 import IconButton from '../ui/IconButton';
 import {
   useMoreOverlayOpen,
@@ -19,6 +19,7 @@ export default function TopNav() {
   const connectedMoreTriggerProps = getConnectedMenuTriggerProps({
     open: moreOverlayOpen,
     variant: CONNECTED_MENU_VARIANTS.more,
+    activeVariant: CONNECTED_MENU_ACTIVE_VARIANTS.secondary,
     placement: 'bottom',
     popup: 'dialog',
     activeIcon: appIcons.actions.close,

@@ -15,7 +15,6 @@
   z-index: 1000;
 }
 
-
 .triggerWrap :global([data-connected-menu-trigger='true']) {
   --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.88);
   transition:
@@ -27,11 +26,6 @@
     transform var(--motion-duration-fast) var(--motion-easing-control, var(--motion-easing-standard));
 }
 
-.triggerWrap[data-menu-open='true'] :global([data-connected-menu-trigger='true']) {
-  background: var(--main-background);
-  border-color: var(--divider);
-}
-
 .panel {
   position: fixed;
   width: var(--action-menu-panel-width, 196px);
@@ -39,7 +33,7 @@
   left: var(--action-menu-left, -9999px);
   visibility: var(--action-menu-visibility, hidden);
   max-height: var(--action-menu-max-height, calc(100dvh - 16px));
-  overflow: visible;
+  overflow: hidden;
   contain: layout;
   transform-origin: var(--action-menu-transform-origin, top right);
   padding: 8px;

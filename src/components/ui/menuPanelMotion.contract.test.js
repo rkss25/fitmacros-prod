@@ -60,18 +60,16 @@ describe('shared menu panel motion contract', () => {
   });
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
-    expect(moreOverlaySource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'connected' })");
+    expect(moreOverlaySource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(moreOverlaySource).toContain('getConnectedMenuPanelClassName');
     expect(moreOverlaySource).toContain('getConnectedMenuPanelAttributes');
     expect(moreOverlaySource).toContain('getConnectedMenuPanelStyle');
-    expect(moreOverlaySource).toContain("enterY: '0px'");
-    expect(moreOverlaySource).toContain("exitY: '0px'");
     expect(moreOverlayCss).toContain('box-shadow: none;');
     expect(readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.module.css'), 'utf8')).toContain('box-shadow: none;');
     expect(connectedMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelClassName');
-    expect(connectedMenuCss).toContain('.panel::before');
-    expect(actionMenuSource).toContain("getMenuPanelMotionClassName({ isExiting, motion: 'connected' })");
+    expect(connectedMenuCss).not.toContain('.panel::before');
+    expect(actionMenuSource).toContain('getMenuPanelMotionClassName({ isExiting })');
     expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(actionMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(actionMenuSource).toContain('Math.round(clamp(');
@@ -81,7 +79,6 @@ describe('shared menu panel motion contract', () => {
     expect(moreOverlaySource).toContain("behavior: 'auto'");
     expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(actionMenuSource).toContain('triggerProps: connectedTriggerProps');
-    expect(actionMenuSource).toContain("enterY: '0px'");
     expect(actionMenuSource).toContain('originY');
     expect(actionMenuSource).toContain('CONNECTED_MENU_VARIANTS.action');
     expect(customRangeSource).toContain('var(--motion-distance-panel, 4px)');
@@ -93,6 +90,6 @@ describe('shared menu panel motion contract', () => {
     expect(wikiCssDocs).toContain("id: 'overlay-and-menu-motion-contract'");
     expect(wikiCssDocs).toContain('src/components/ui/menuPanelMotion.css');
     expect(wikiCssDocs).toContain('src/components/ui/useMenuPresence.js');
-    expect(wikiCssDocs).toContain('Connected Menu Variant Rule');
+    expect(wikiCssDocs).toContain('Menu Variant Rule');
   });
 });

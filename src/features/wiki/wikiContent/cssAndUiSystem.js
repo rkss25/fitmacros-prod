@@ -85,28 +85,28 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Menu-like overlay surfaces share one restrained motion primitive plus one shared ConnectedMenu variant contract. ActionMenu and the authenticated More overlay now consume the same connected menu primitive with variant=action and variant=more: the IconButton remains the close target, its icon transitions to the shared close/X icon, and the menu surface border connects back to the measured trigger instead of appearing as a detached popover. Custom range, value popovers, and chart tooltip wrappers keep the calmer shared panel/plain variants. Existing overlay panels must not regain detached bounce, wobble, backdrop drama, shadow jumps, or interaction delay.',
+          text: 'Menu-like overlay surfaces share one restrained motion primitive plus one shared menu variant contract. ActionMenu and the authenticated More overlay consume the same helper for trigger props, measured placement, panel attributes, and size variants, but the rejected fake connected cap/notch shape has been rolled back. Menus should open as detached anchored panels until a real seamless connected-body design is intentionally rebuilt. Custom range, value popovers, and chart tooltip wrappers keep the calmer shared panel/plain variants. Existing overlay panels must not regain detached bounce, wobble, backdrop drama, shadow jumps, or interaction delay.',
         },
         {
           type: 'table',
           columns: ['File or token', 'Current role', 'Implementation rule'],
           rows: [
-            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. The default panel mode remains vertical-only; connected mode is reserved for trigger-owned menu surfaces.', 'Keep animation transform/opacity-only, token-driven, and short. Connected ActionMenu and More may use the approved scale-from-trigger spring, trigger cap/notch, icon-to-X transition, and content fade; do not reintroduce long bounce keyframes, horizontal settle, shadow jumps, or one-off easing curves.'],
-            [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names plus plain and connected variants.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence or connected trigger motion.'],
-            [code('src/components/ui/ConnectedMenu.jsx'), 'Shared connected menu primitive for trigger props, panel attributes, panel style variables, and action/more variants.', 'Use variant=action for fixed-width contextual menus and variant=more for the larger authenticated More menu. Keep sizing/content variant-specific, but keep trigger state, icon-to-X, cap/notch variables, and panel data attributes shared.'],
-            [code('src/components/ui/ConnectedMenu.module.css'), 'Single owner of the trigger-to-menu cap/notch used by ActionMenu and More.', 'Do not duplicate local bridge strips in ActionMenu.module.css or MoreOverlay.module.css. The shared cap/notch must read --connected-menu-origin-x, --connected-menu-trigger-width, and --connected-menu-trigger-height so both variants look like one continuous puzzle-like body connected to their measured trigger.'],
+            [code('src/components/ui/menuPanelMotion.css'), 'Shared CSS animation for More overlay, ActionMenu, Custom Range, value popovers, and chart tooltip wrappers. The default panel mode remains the approved menu behavior for ActionMenu and More after the fake connected shape rollback.', 'Keep animation transform/opacity-only, token-driven, and short. Do not reintroduce fake bridge strips, cap/notch CSS, long bounce keyframes, horizontal settle, shadow jumps, or one-off easing curves.'],
+            [code('src/components/ui/menuPanelMotion.js'), 'Small helper that returns the shared motion class names plus plain/default variants. The previous connected mode is not the current ActionMenu/More contract.', 'Use this helper instead of local panel keyframes when a menu-like panel needs close presence.'],
+            [code('src/components/ui/ConnectedMenu.jsx'), 'Shared menu helper for trigger props, panel attributes, panel style variables, action/more size variants, and primary/secondary active icon variants.', 'Use size variant=action for fixed-width contextual menus and size variant=more for the larger authenticated More menu. Use activeVariant=primary for Quick Add menu triggers that should shift to the strong accent active state, and activeVariant=secondary for More, meal, filter, and normal action menus that should keep a neutral active icon state.'],
+            [code('src/components/ui/ConnectedMenu.module.css'), 'Shared CSS owner for the menu helper\'s neutral panel defaults.', 'Do not add local bridge strips in ActionMenu.module.css or MoreOverlay.module.css. The rejected fake connected cap/notch has been removed; panels should remain detached anchored menus until a better seamless connected-body design is implemented.'],
             [code('src/components/ui/useMenuPresence.js'), 'Keeps panels mounted only long enough for close motion and exits immediately when reduced motion is preferred.', 'Do not let motion presence delay interaction. Reduced motion must skip close-presence timing rather than merely shortening the same animation.'],
             [code('--motion-duration-panel-enter'), 'Shared panel entrance duration mapped to the standard motion duration.', 'Use for menu-like panel entrance; do not hardcode 540ms or other private timings in panel CSS.'],
             [code('--motion-duration-panel-exit'), 'Shared panel exit duration mapped to the fast motion duration.', 'Use for close transitions so panels leave quickly and do not block the next action.'],
             [code('--motion-distance-panel'), 'Shared small vertical panel offset, currently 4px.', 'Use for anchored panels opening above or below their trigger. Do not create large slides or drawer-like movement for More/menu panels.'],
-            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared ConnectedMenu more variant while keeping More placement anchored to the measured top More trigger.', 'More should remain visually connected to the top trigger through the shared cap/notch and icon-to-X trigger state; it must not own a drag handle, drag-to-close logic, separate connected-panel CSS bridge, translate, shadow, horizontally settle, or smooth-scroll internal accent positioning on open.'],
-            [code('src/components/ui/ActionMenu.jsx'), 'Consumes the shared ConnectedMenu action variant, passes connected trigger props to default/custom IconButton triggers, and places the panel so its transform origin and bridge align to the measured trigger.', 'The trigger visually presses, transitions to the shared close/X icon while open, and the panel shell connects its border back to the trigger through the shared ConnectedMenu cap/notch. ActionMenu panels must stay fixed-width, shadowless, and free of post-open repositioning drift.'],
+            [code('src/features/more/MoreOverlay.jsx'), 'Consumes the shared ConnectedMenu more variant while keeping More placement anchored to the measured top More trigger.', 'More should remain anchored to the top trigger through measured placement and icon-to-X trigger state; it must not own a drag handle, drag-to-close logic, separate connected-panel CSS bridge, translate, shadow, horizontally settle, or smooth-scroll internal accent positioning on open.'],
+            [code('src/components/ui/ActionMenu.jsx'), 'Consumes the shared action size variant, passes shared trigger props to default/custom IconButton triggers, and places the detached panel from the measured trigger.', 'The trigger visually presses and transitions to the shared close/X icon while open. ActionMenu panels must stay fixed-width, detached, shadowless, and free of post-open repositioning drift.'],
           ],
         },
         {
           type: 'note',
-          title: 'Connected Menu Variant Rule',
-          text: 'ConnectedMenu is the shared IconButton-to-menu owner. ActionMenu uses variant=action for fixed-width contextual actions; More uses variant=more for the larger authenticated navigation surface. Their trigger props must not suppress the trigger; the IconButton should visibly press, transition to the shared close/X icon while open, and connect to the panel border through the shared cap/notch so the control reads as one continuous menu body. Do not add per-screen menu keyframes, local border bridges, detached shadows, horizontal nudges, delayed settle phases, or a second competing trigger animation.',
+          title: 'Menu Variant Rule',
+          text: 'ConnectedMenu remains the shared menu helper despite the legacy name. ActionMenu uses size variant=action for fixed-width contextual actions; More uses size variant=more for the larger authenticated navigation surface. Quick Add menus use activeVariant=primary so the open trigger shifts to the strong accent state. More, meal, filter, and normal action menus use activeVariant=secondary so the open trigger stays neutral. Do not add fake bridge/cap/notch CSS, per-screen menu keyframes, detached shadows, horizontal nudges, delayed settle phases, or a second competing trigger animation.',
         },
       ],
     },
@@ -213,14 +213,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Quick filters should feel selected, not just recolored. Shared filter controls now use one measured moving selection highlight behind the active option, similar to bottom navigation, while preserving visible tap feedback and immediate filtering behavior. The highlight layer must never intercept pointer, wheel, or touch movement. Its stronger neutral glass treatment is transition-only while the highlight is moving, not a permanent accent-tinted selected state.',
+          text: 'Quick filters have been rolled back to the accepted direct selected-state design. Range chips such as 1W/1M use an accent background fill when active. Inline filter text uses accent-colored active text only. The rejected measured moving/glass highlight is removed so it cannot block horizontal movement or feel visually heavy.',
         },
         {
           type: 'table',
           columns: ['Surface', 'Current motion', 'Guardrail'],
           rows: [
-            [code('src/components/ui/RangeQuickFilterBar.jsx / .module.css'), 'Range chips expose measured selection variables and render one pointer-events-none moving highlight behind the active chip. The resting highlight is neutral; the temporary glass treatment appears only while the highlight is moving.', 'Do not add per-chip overlay layers that can block horizontal movement or delay filter changes.'],
-            [code('src/components/ui/SearchFilterQuickAddHeader.jsx / .module.css'), 'Inline filters share the measured moving highlight pattern used by range filters. The resting highlight is neutral; the temporary glass treatment appears only while the highlight is moving.', 'Keep horizontal scrolling usable on mobile, keep the highlight behind the buttons, and avoid screen-specific selected-state CSS.'],
+            [code('src/components/ui/RangeQuickFilterBar.jsx / .module.css'), 'Range chips render direct active states: selected options use the accent background fill and contrast text.', 'Do not add moving highlight layers or glass overlays that can block horizontal movement or delay filter changes.'],
+            [code('src/components/ui/SearchFilterQuickAddHeader.jsx / .module.css'), 'Inline filters render direct active states: selected text uses the accent color while the background remains transparent.', 'Keep horizontal scrolling usable on mobile and avoid screen-specific selected-state CSS.'],
             [code('--motion-duration-filter-selection / --motion-easing-filter-selection'), 'Central timing/easing for selected-state filter motion.', 'Feature screens should not invent private durations.'],
           ],
         },
@@ -232,14 +232,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Bottom navigation motion is limited to selected-state feedback. A single neutral active indicator moves between primary tabs, and the active icon gets a tiny lift/scale. The stronger glasslike treatment is transition-only while the indicator is moving, not a permanent selected style. Utility destinations such as notifications must not reset the visual active primary tab; route content, skeletons, and page modules must not animate because of bottom-nav selection.',
+          text: 'Bottom navigation motion is limited to selected-state feedback. A single active background fill moves between primary tabs, and the active icon gets a tiny lift/scale. The rejected glasslike movement treatment has been removed. Utility destinations such as notifications must not reset the visual active primary tab; route content, skeletons, and page modules must not animate because of bottom-nav selection.',
         },
         {
           type: 'table',
           columns: ['Owner', 'Contract', 'Guardrail'],
           rows: [
             [code('src/components/layout/BottomNav.jsx'), 'Computes the visual active primary tab, preserves that selection while utility routes such as notifications are active, and exposes the index as CSS variables for the shared active indicator.', 'Do not add route-delay animation, do not let notifications force the indicator back to Today, and do not block navigation while the indicator moves.'],
-            [code('src/components/layout/BottomNav.module.css'), 'Moves one neutral active indicator with tokenized selected-state timing, transition-only neutral glass treatment, and reduced-motion fallback.', 'Do not make icons bounce aggressively, do not style every button as glass at rest, and do not move the nav shell itself during normal tab changes.'],
+            [code('src/components/layout/BottomNav.module.css'), 'Moves one active background-fill indicator with tokenized selected-state timing and reduced-motion fallback.', 'Do not add glass treatment, do not make icons bounce aggressively, and do not move the nav shell itself during normal tab changes.'],
             [code('--motion-duration-bottom-nav-selection / --motion-easing-bottom-nav-selection'), 'Central selected-state motion for bottom nav.', 'Keep this separate from page transitions and Today readiness.'],
           ],
         },
@@ -521,7 +521,7 @@ export const cssAndUiSystemArticle = {
             ['sizing', 'size, allowCustomSize, --icon-button-size, --icon-button-icon-size', 'Default icon size comes from compactActionIconConfig unless custom sizing is explicitly allowed.'],
             ['accessibility', 'title and aria-label', 'Icon-only controls must have a useful accessible name.'],
             ['reaction timing', 'pointerdown, Enter, Space', 'IconButton starts compact tap feedback immediately on primary pointer press or keyboard press; click owns activation only and must not start a second feedback cycle.'],
-            ['connected menu triggers', 'ConnectedMenu trigger props + data-connected-menu-trigger/open', 'ActionMenu and More triggers visibly press, transition to X while open, then their panels connect back to the trigger through the shared ConnectedMenu cap/notch. Do not silence these triggers with noPressEffect or duplicate bridge CSS locally.'],
+            ['connected menu triggers', 'ConnectedMenu trigger props + data-connected-menu-trigger/open', 'ActionMenu and More triggers visibly press and transition to X while open. Quick Add uses activeVariant=primary; More, meal, filter, and normal action menus use activeVariant=secondary. Do not silence these triggers with noPressEffect and do not duplicate bridge/cap/notch CSS locally.'],
           ],
         },
         {

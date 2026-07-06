@@ -13,31 +13,33 @@ const topNavSource = readFileSync(resolve(process.cwd(), 'src/components/layout/
 const wikiCssDocs = readFileSync(resolve(process.cwd(), 'src/features/wiki/wikiContent/cssAndUiSystem.js'), 'utf8');
 
 describe('ConnectedMenu shared menu contract', () => {
-  it('defines one shared connected menu primitive with action and more variants', () => {
+  it('keeps one shared menu primitive with size variants and active icon color variants', () => {
     expect(connectedMenuSource).toContain('CONNECTED_MENU_VARIANTS');
     expect(connectedMenuSource).toContain("action: 'action'");
     expect(connectedMenuSource).toContain("more: 'more'");
+    expect(connectedMenuSource).toContain('CONNECTED_MENU_ACTIVE_VARIANTS');
+    expect(connectedMenuSource).toContain("primary: 'primary'");
+    expect(connectedMenuSource).toContain("secondary: 'secondary'");
     expect(connectedMenuSource).toContain('CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196');
     expect(connectedMenuSource).toContain('CONNECTED_MENU_MORE_PANEL_WIDTH_PX = 330');
     expect(connectedMenuSource).toContain('getConnectedMenuTriggerProps');
-    expect(connectedMenuSource).toContain('data-connected-menu-placement');
+    expect(connectedMenuSource).toContain('data-connected-menu-active-variant');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelAttributes');
     expect(connectedMenuSource).toContain('getConnectedMenuPanelStyle');
   });
 
-  it('owns the connected trigger-to-panel cap/notch instead of duplicating it in ActionMenu and MoreOverlay CSS', () => {
-    expect(connectedMenuCss).toContain('.panel::before');
-    expect(connectedMenuCss).toContain('--connected-menu-origin-x');
-    expect(connectedMenuCss).toContain('--connected-menu-trigger-width');
-    expect(connectedMenuCss).toContain('--connected-menu-cap-left');
-    expect(connectedMenuCss).toContain('border-bottom: 0;');
-    expect(connectedMenuCss).toContain('border-top: 0;');
+  it('does not fake a connected border through shared cap/notch or bridge CSS', () => {
+    expect(connectedMenuCss).not.toContain('.panel::before');
+    expect(connectedMenuCss).not.toContain('.panel::after');
+    expect(connectedMenuCss).not.toContain('--connected-menu-cap-left');
+    expect(connectedMenuCss).not.toContain('border-bottom: 0;');
+    expect(connectedMenuCss).not.toContain('border-top: 0;');
     expect(actionMenuCss).not.toContain(".panel[data-connected-menu='true']::before");
     expect(moreOverlayCss).not.toContain('.connectedPanel::before');
   });
 
-  it('has both ActionMenu and More consume the shared connected menu primitive', () => {
+  it('has ActionMenu and More consume the shared menu primitive without sharing fake border connection CSS', () => {
     expect(actionMenuSource).toContain('getConnectedMenuTriggerProps');
     expect(actionMenuSource).toContain('getConnectedMenuPanelClassName');
     expect(actionMenuSource).toContain('getConnectedMenuPanelAttributes');
@@ -51,9 +53,11 @@ describe('ConnectedMenu shared menu contract', () => {
     expect(topNavSource).toContain('CONNECTED_MENU_VARIANTS.more');
   });
 
-  it('documents the shared variant model in the admin Wiki', () => {
+  it('documents the shared size and active icon color variant model in the admin Wiki', () => {
     expect(wikiCssDocs).toContain('src/components/ui/ConnectedMenu.jsx');
-    expect(wikiCssDocs).toContain('variant=action');
-    expect(wikiCssDocs).toContain('variant=more');
+    expect(wikiCssDocs).toContain('size variant=action');
+    expect(wikiCssDocs).toContain('size variant=more');
+    expect(wikiCssDocs).toContain('activeVariant=primary');
+    expect(wikiCssDocs).toContain('activeVariant=secondary');
   });
 });
