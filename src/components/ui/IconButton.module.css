@@ -16,9 +16,9 @@
   --icon-button-result-danger-background: var(--color-feedback-error-neon);
   --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
   --icon-button-base-shadow: 0 0 0 0 transparent;
-  --icon-button-connected-active-icon-scale: 0.84;
+  --icon-button-connected-active-icon-scale: 0.76;
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
-  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.045);
+  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.08);
   width: var(--icon-button-size);
   height: var(--icon-button-size);
   min-width: var(--icon-button-size);
@@ -95,7 +95,7 @@
 }
 
 .button[data-highlighted='true'][data-highlight-surface='none'] {
-  color: var(--icon-button-highlight-color);
+  color: var(--icon-button-hover-color-resolved);
   box-shadow: var(--icon-button-base-shadow);
 }
 

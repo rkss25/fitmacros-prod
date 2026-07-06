@@ -113,6 +113,7 @@ export default function LogSectionCard({
                   size={18}
                   strokeWidth={2.25}
                   variant="plain"
+                  surface="none"
                   className={styles.headerButton}
                 />
               )}
@@ -135,8 +136,8 @@ export default function LogSectionCard({
                 disabled={disabled || action.disabled}
                 size={action.size || 18}
                 strokeWidth={action.strokeWidth || 2.25}
-                noPressEffect
                 variant="plain"
+                surface="none"
                 className={joinClassNames(styles.headerButton, action.className)}
               />
               {action.locked ? (
@@ -158,8 +159,8 @@ export default function LogSectionCard({
               disabled={!canToggle}
               size={18}
               strokeWidth={2.25}
-              noPressEffect
               variant="plain"
+              surface="none"
               className={styles.headerButton}
             />
           ) : null}

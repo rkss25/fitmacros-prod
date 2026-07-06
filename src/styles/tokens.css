@@ -123,7 +123,7 @@
   --motion-duration-connected-menu-exit: var(--motion-duration-standard);
   --motion-duration-filter-selection: 220ms;
   --motion-duration-bottom-nav-selection: 240ms;
-  --motion-duration-tap-feedback: 230ms;
+  --motion-duration-tap-feedback: 300ms;
   --motion-duration-loading-pulse: 960ms;
   --motion-distance-screen-transition: 6px;
   --motion-distance-panel: 4px;
@@ -136,10 +136,10 @@
   --motion-scale-panel-exit: 0.985;
   --motion-scale-composer-enter: 0.985;
   --motion-scale-composer-exit: 0.992;
-  --motion-scale-tap-feedback: 1.028;
+  --motion-scale-tap-feedback: 1.06;
   --motion-scale-tap-feedback-release: 1;
   --motion-scale-control-press: var(--motion-scale-tap-feedback);
-  --motion-scale-icon-tap-feedback: 1.045;
+  --motion-scale-icon-tap-feedback: 1.08;
   --motion-scale-connected-menu-start: 0.92;
   --motion-scale-connected-menu-overshoot: 1.018;
   --motion-scale-connected-trigger: 1.035;

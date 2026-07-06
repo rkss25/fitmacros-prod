@@ -90,4 +90,30 @@ describe('LogSectionCard', () => {
     expect(screen.getByRole('menuitem', { name: 'Breakfast' })).toBeInTheDocument();
   });
 
+
+  it('keeps dropdown header icon buttons backgroundless while preserving press feedback', () => {
+    const onToggle = vi.fn();
+
+    render(
+      <LogSectionCard
+        icon={TestIcon}
+        title="Templates"
+        statusText="5 items"
+        filterTitle="Filter templates"
+        filterOptions={categoryOptions}
+        onFilterSelect={vi.fn()}
+        expanded={false}
+        onToggle={onToggle}
+      />
+    );
+
+    const filterButton = screen.getByRole('button', { name: 'Filter templates' });
+    const toggleButton = screen.getByRole('button', { name: 'Expand templates' });
+
+    expect(filterButton).toHaveAttribute('data-surface', 'none');
+    expect(filterButton).toHaveAttribute('data-no-press', 'false');
+    expect(toggleButton).toHaveAttribute('data-surface', 'none');
+    expect(toggleButton).toHaveAttribute('data-no-press', 'false');
+  });
+
 });

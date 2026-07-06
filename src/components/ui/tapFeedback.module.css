@@ -1,6 +1,6 @@
 .tapFeedbackSurface {
   --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
-  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 1.028));
+  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 1.06));
   --tap-feedback-scale-release: var(--motion-scale-tap-feedback-release, 1);
   --tap-feedback-easing: var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard, ease-out)));
   --tap-feedback-base-transform: translateZ(0);

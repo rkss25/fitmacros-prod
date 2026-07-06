@@ -1,3 +1,11 @@
+# 2026-07-06 — Corrective IconButton surface scope and smoother tap expansion
+
+- scoped backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons so controls sitting on existing section headers do not show stacked grey circular fills
+- removed the accidental accent-colored icon-only highlight fallback from `IconButton.module.css`; removing accent borders must not be replaced by accent icon drift
+- kept strong accent states explicit through `variant="primary"` or `highlightSurface="accent"`, rather than generic IconButton highlight color changes
+- retuned shared press feedback to a slower, more noticeable expansion using `--motion-duration-tap-feedback: 300ms`, `--motion-scale-tap-feedback: 1.06`, and `--motion-scale-icon-tap-feedback: 1.08`
+- kept History/Insights range quick-filter bottom-nav-style movement and kept inline quick filters active text-accent only; no glass UI, fake connected menu shape, Today loading, route transitions, skeleton, Firebase, billing, native, onboarding, simulator, food logging, scanner, ads, or analytics logic was changed
+
 # 2026-07-06 — IconButton simplification and quick-filter movement correction
 
 - simplified shared IconButton visuals so non-primary variants use a consistent background surface with transparent borders instead of accent interaction borders
@@ -80,6 +88,13 @@
 
 Updated: 2026-07-01
 
+## 2026-07-06 — Corrective IconButton surface scope and smoother tap expansion
+
+- `IconButton` surface behavior is simplified but not global-background-everywhere: default icon buttons keep shared background surfaces, while dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons explicitly use `surface="none"` plus transparent header-button CSS so section headers do not show stacked grey circular controls.
+- Removed the accidental accent-colored icon-only highlight fallback from `IconButton.module.css`; removing accent borders must not be replaced by accent icon drift. Strong accent remains opt-in through `variant="primary"` or `highlightSurface="accent"`.
+- Shared press feedback now uses slower, more noticeable expansion tokens: `--motion-duration-tap-feedback: 300ms`, `--motion-scale-tap-feedback: 1.06`, and `--motion-scale-icon-tap-feedback: 1.08`.
+- Range quick filters keep the bottom-nav-style moving accent fill, while inline quick filters remain active accent text only.
+
 ## Current status
 
 
@@ -118,13 +133,12 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - Shared button language is centralized in `src/components/ui/Button.jsx` and `src/components/ui/IconButton.jsx`.
 - Base visual intent variants should be `plain`, `secondary`, `bordered`, and `primary` for both Button and IconButton.
 - `IconButton` shape is always circular and is owned by `src/components/ui/IconButton.module.css`; screen-level classes may set size variables, but must not override icon-button radius, width/height shape logic, or convert icon buttons into rounded-square controls.
-- `secondary` means a transparent/blurred background with a visible border at rest and accent border feedback on hover/focus/press.
-- `bordered` means a more tactile surfaced control with its surface/background visible at rest, but its border remains transparent/quiet until hover, focus, press, active, or async highlight feedback.
-- `primary` means the main accent-forward action, used sparingly for confirm/save/continue style actions.
-- `bordered` and `secondary` must keep their resting background stable on hover/focus/press; only the border/accent line should change. Do not reintroduce hover darkening for these variants.
+- `secondary` and `bordered` now share the quiet surfaced IconButton language with transparent borders; do not reintroduce accent-border interaction styling or replace it with accent-colored icon drift.
+- `primary` means the explicit accent-forward icon action, used sparingly for strong actions such as Quick Add/confirm/save.
+- Section header/dropdown controls that sit on an existing card/header surface should opt into `surface="none"` or a shared header-button class instead of showing another grey circular background on top of the section.
 - Button shape is separate from variant: `rounded` is the current fitmacros rounded rectangle shape, while `pill` is reserved only for true capsule controls.
 - Button size is separate from variant. Current supported sizes are `small`, `normal`, `medium`, `large`, and the existing internal `toast` size for toast actions.
-- Shared tap/press feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. It should run on shared `Button`, shared `IconButton`, quick-filter controls, bottom nav tabs, menu rows, and other row-like TapFeedbackButton controls by default. `enableTapFeedback={false}` and `noPressEffect` are the approved escape hatches for deliberately static controls; legacy `data-no-press` must not be used as the behavior switch for TapFeedbackButton.
+- Shared tap/press feedback is centralized through `src/lib/hooks/useTapFeedback.js`, `src/components/ui/tapFeedback.module.css`, and `src/components/ui/TapFeedbackButton.jsx`. It should run on shared `Button`, shared `IconButton`, quick-filter controls, bottom nav tabs, menu rows, and other row-like TapFeedbackButton controls by default, using the current smoother expansion tokens (`300ms`, normal scale `1.06`, compact IconButton scale `1.08`). `enableTapFeedback={false}` and `noPressEffect` are the approved escape hatches for deliberately static controls; legacy `data-no-press` must not be used as the behavior switch for TapFeedbackButton.
 - Shared loading indicators should use `src/components/ui/Spinner.jsx` instead of one-off Lucide loader animations. The scanner/camera spinner treatment is the visual source for the shared spinner.
 - Async action buttons should bounce only on the initial user tap. Success/error confirmation states should still be shown, and delete flows should keep the row visible for the confirmation/check state before starting the removal-collapse animation, but the final success/error transition should not trigger a second bounce.
 - Shared contextual menus and the authenticated More overlay must follow the connected menu family: the trigger remains a shared IconButton, visibly presses, transitions to the close/X icon while open, and connects to the menu border through shared motion/bridge styling. `ActionMenu` still owns the compact contextual action variant and its fixed 196px width; More remains the larger overlay variant. Neither variant should add backdrop blur/darkening, detached shadows, horizontal settle, or screen-specific menu keyframes. Long More lists must stay above the bottom nav with margin.

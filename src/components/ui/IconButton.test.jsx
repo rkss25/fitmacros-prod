@@ -130,7 +130,7 @@ describe('IconButton', () => {
   it('scales connected menu close icons down so X controls do not look oversized', () => {
     const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
 
-    expect(source).toContain('--icon-button-connected-active-icon-scale: 0.84;');
+    expect(source).toContain('--icon-button-connected-active-icon-scale: 0.76;');
     expect(source).toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
   });
 
@@ -253,6 +253,7 @@ describe('IconButton', () => {
     expect(source).toContain(".button[data-variant='plain'][data-interactive='true'][data-surface='hover']");
     expect(source).toContain("border-color: transparent;");
     expect(source).not.toContain("color-mix(in srgb, var(--icon-button-interaction-border)");
+    expect(source).not.toContain("color: var(--icon-button-highlight-color);");
   });
 
 });

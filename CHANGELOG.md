@@ -1,3 +1,12 @@
+# 2026-07-06 — Corrective IconButton surface scope and smoother press motion
+
+- Scoped the backgroundless IconButton treatment to dropdown/section header controls such as `LogSectionCard` filter and expand/collapse buttons, so controls sitting on top of section headers no longer show stacked grey circular fills.
+- Removed the accidental accent-colored icon-only highlight fallback from shared `IconButton`; removing accent borders should not be replaced by accent icon drift. Accent-filled result states and primary Quick Add remain explicit opt-in states.
+- Retuned shared tap feedback to a slower, more noticeable expansion: shared controls now use `--motion-duration-tap-feedback: 300ms`, normal controls scale to `1.06`, and compact IconButtons scale to `1.08`.
+- Reduced the connected menu close/X glyph scale further so open menu triggers do not make the X look oversized.
+- Kept the History/Insights range quick-filter bottom-nav-style moving accent fill and kept inline quick filters as active accent text only; no glass UI or fake connected menu shape was reintroduced.
+- Updated focused tests, the button contract validator, Wiki CSS/UI documentation, redesign status, and this changelog. No Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — IconButton surface and quick-filter motion correction
 
 - Simplified shared `IconButton` variants so plain, secondary, and bordered icon buttons all use the shared background surface with transparent borders; accent interaction borders were removed from IconButton hover/press/highlight behavior to avoid inconsistent outlines.

@@ -141,6 +141,15 @@
 .headerButton {
   --icon-button-size: 38px;
   --icon-button-icon-size: 18px;
+  --icon-button-surface-background: transparent;
+  --icon-button-hover-background: transparent;
+  --icon-button-pressed-background: transparent;
+  color: var(--text-secondary);
+}
+
+.headerButton[data-connected-menu-open='true'],
+.headerButton[data-highlighted='true'][data-highlight-surface='none'] {
+  background: transparent;
   color: var(--text-secondary);
 }
 
