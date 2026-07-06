@@ -4,7 +4,6 @@ import { appIcons } from './appIcons';
 import PremiumLockBadge from '../premium/PremiumLockBadge';
 import IconButton from './IconButton';
 import TapFeedbackButton from './TapFeedbackButton';
-import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
 import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import useMenuPresence from './useMenuPresence';
@@ -13,6 +12,27 @@ import styles from './ActionMenu.module.css';
 const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
 const ACTION_MENU_PANEL_WIDTH = 196;
+
+function scheduleFrame(callback) {
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    return window.requestAnimationFrame(callback);
+  }
+
+  return window.setTimeout(callback, 0);
+}
+
+function cancelFrame(frameId) {
+  if (!frameId) {
+    return;
+  }
+
+  if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(frameId);
+    return;
+  }
+
+  window.clearTimeout(frameId);
+}
 
 export default function ActionMenu({
   items = [],
@@ -39,7 +59,8 @@ export default function ActionMenu({
     'aria-haspopup': 'menu',
     'aria-expanded': open,
     'data-connected-menu-trigger': 'true',
-    noPressEffect: true,
+    'data-connected-menu-open': open ? 'true' : 'false',
+    noPressEffect: false,
     surface: open ? 'always' : 'hover',
   };
 
@@ -49,7 +70,7 @@ export default function ActionMenu({
       setFocusedIndex(0);
       const firstRef = itemRefs.current[0];
       if (firstRef) {
-        requestAnimationFrame(() => firstRef.focus());
+        scheduleFrame(() => firstRef.focus());
       }
     } else if (!open) {
       setFocusedIndex(-1);
@@ -106,8 +127,8 @@ export default function ActionMenu({
       const viewportHeight = window.innerHeight;
       const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
       const panelHeight = getPanelNaturalHeight(panelRef.current, items.length);
-      const spaceBelow = Math.max(0, lowerViewportBoundary - rect.bottom - MENU_PANEL_TRIGGER_GAP_PX);
-      const spaceAbove = Math.max(0, rect.top - VIEWPORT_PADDING - MENU_PANEL_TRIGGER_GAP_PX);
+      const spaceBelow = Math.max(0, lowerViewportBoundary - rect.top);
+      const spaceAbove = Math.max(0, rect.bottom - VIEWPORT_PADDING);
       const placement = resolvePanelPlacement({
         panelHeight,
         spaceAbove,
@@ -117,8 +138,8 @@ export default function ActionMenu({
       const maxHeight = Math.max(1, availableHeight);
       const visiblePanelHeight = Math.min(panelHeight, maxHeight);
       const top = placement === 'top'
-        ? Math.round(rect.top - MENU_PANEL_TRIGGER_GAP_PX - visiblePanelHeight)
-        : Math.round(rect.bottom + MENU_PANEL_TRIGGER_GAP_PX);
+        ? Math.round(rect.bottom - visiblePanelHeight)
+        : Math.round(rect.top);
 
       const preferredLeft =
         align === 'center'
@@ -140,18 +161,23 @@ export default function ActionMenu({
         ACTION_MENU_PANEL_WIDTH - 16
       );
 
+      const originY = placement === 'top'
+        ? clamp(visiblePanelHeight - rect.height / 2, 16, Math.max(16, visiblePanelHeight - 16))
+        : clamp(rect.height / 2, 16, Math.max(16, visiblePanelHeight - 16));
+
       setPanelPosition({
         top,
         left: clampedLeft,
         maxHeight,
         originX,
+        originY,
         placement,
       });
     }
 
     function queuePositionUpdate() {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = window.requestAnimationFrame(() => {
+      cancelFrame(frameRef.current);
+      frameRef.current = scheduleFrame(() => {
         updatePosition();
       });
     }
@@ -175,7 +201,7 @@ export default function ActionMenu({
     window.addEventListener('scroll', queuePositionUpdate, true);
 
     return () => {
-      cancelAnimationFrame(frameRef.current);
+      cancelFrame(frameRef.current);
       window.clearTimeout(timeoutRef.current);
       resizeObserver?.disconnect();
       window.removeEventListener('resize', queuePositionUpdate);
@@ -242,7 +268,6 @@ export default function ActionMenu({
             {...connectedTriggerProps}
             size={compactActionMenuConfig.triggerIconSize}
             strokeWidth={compactActionMenuConfig.triggerStrokeWidth}
-            noPressEffect
             variant="plain"
             style={triggerButtonVars}
           />
@@ -270,11 +295,11 @@ export default function ActionMenu({
                 '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
                 '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
                 '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
-                '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${panelPosition?.placement === 'top' ? '100%' : '0'}`,
-                '--action-menu-motion-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
+                '--action-menu-transform-origin': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px ${Math.round(panelPosition?.originY ?? 18)}px`,
+                '--action-menu-motion-y': '0px',
                 '--action-menu-connected-origin-x': `${Math.round(panelPosition?.originX ?? ACTION_MENU_PANEL_WIDTH - 18)}px`,
-                '--fm-menu-panel-enter-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
-                '--fm-menu-panel-exit-y': panelPosition?.placement === 'top' ? 'var(--motion-distance-panel, 4px)' : 'calc(var(--motion-distance-panel, 4px) * -1)',
+                '--fm-menu-panel-enter-y': '0px',
+                '--fm-menu-panel-exit-y': '0px',
               }}
             >
               <div className={styles.list}>

@@ -159,6 +159,7 @@ export default function Button({
         data-no-press={noPressEffect ? 'true' : 'false'}
         data-tap-feedback="true"
         data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
+        data-pressed={showPressedState ? 'true' : 'false'}
         data-button-size={resolvedSize}
         data-button-shape={resolvedShape}
         data-button-variant={resolvedVariant}
@@ -183,6 +184,7 @@ export default function Button({
       data-no-press={noPressEffect ? 'true' : 'false'}
       data-tap-feedback="true"
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}
+      data-pressed={showPressedState ? 'true' : 'false'}
       data-button-size={resolvedSize}
       data-button-shape={resolvedShape}
       data-button-variant={resolvedVariant}

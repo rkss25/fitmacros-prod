@@ -50,7 +50,7 @@
   transition:
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     font-weight var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft));
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 140ms);
   --tap-feedback-scale-press: 0.955;
 }
 

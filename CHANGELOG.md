@@ -732,3 +732,12 @@ For current implementation ownership, use `docs/README.md` first.
 - Hardened `useDisclosurePresence` with safe frame/timer helpers so Wiki navigation and other disclosure surfaces do not directly depend on unguarded `window.requestAnimationFrame` / `window.cancelAnimationFrame` calls.
 - Updated motion validators, motion contract tests, redesign status, and Wiki CSS/UI documentation.
 - Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.
+
+## 2026-07-06 — Corrective motion pass: visible press feedback and true connected ActionMenu
+
+- Corrected shared control motion so `Button`, `IconButton`, and `TapFeedbackButton` surfaces visibly compress while pressed and release with a short tokenized rebound instead of relying on near-invisible tap feedback.
+- Changed `ActionMenu` connected triggers so menu-opening IconButtons are no longer silenced with `noPressEffect`; triggers now keep visible press/open state and pass `data-connected-menu-open` into the shared trigger contract.
+- Reworked connected ActionMenu placement and transform origin so the panel overlaps the trigger area and scales from the measured IconButton center, making the icon feel like it becomes the menu instead of opening a detached popover.
+- Added connected menu content fade timing so menu rows appear as the panel expands, while the panel remains shadowless and uses reduced-motion fallbacks.
+- Updated motion contract tests, button validator guardrails, redesign status, and admin Wiki CSS/UI documentation.
+- Preserved Today loading/readiness, route transitions, skeletons, Firebase, billing, auth, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic.

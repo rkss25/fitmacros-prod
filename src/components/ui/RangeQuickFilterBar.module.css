@@ -37,7 +37,7 @@
   transition:
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 220ms);
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 140ms);
   --tap-feedback-scale-press: 0.955;
 }
 

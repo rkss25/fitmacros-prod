@@ -50,11 +50,12 @@
 
 
 .fm-menu-panel-motion.fm-menu-panel-connected {
-  --fm-menu-panel-enter-duration: var(--motion-duration-connected-menu-enter, var(--motion-duration-deliberate, 220ms));
-  --fm-menu-panel-exit-duration: var(--motion-duration-connected-menu-exit, var(--motion-duration-fast, 140ms));
+  --fm-menu-panel-enter-duration: var(--motion-duration-connected-menu-enter, 260ms);
+  --fm-menu-panel-exit-duration: var(--motion-duration-connected-menu-exit, var(--motion-duration-standard, 180ms));
   --fm-menu-panel-enter-easing: var(--motion-easing-spring-soft, var(--motion-easing-standard));
-  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.92);
-  --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.015);
+  --fm-menu-panel-start-scale: var(--motion-scale-connected-menu-start, 0.22);
+  --fm-menu-panel-overshoot-scale: var(--motion-scale-connected-menu-overshoot, 1.035);
+  overflow: hidden;
 }
 
 .fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-entering {
@@ -67,18 +68,54 @@
 
 @keyframes fmSharedConnectedMenuEnter {
   0% {
-    opacity: 0;
+    opacity: 1;
+    border-radius: 999px;
     transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scale(var(--fm-menu-panel-start-scale));
   }
 
   72% {
     opacity: 1;
+    border-radius: var(--radius-app-card, var(--radius-lg));
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(var(--fm-menu-panel-overshoot-scale));
   }
 
   100% {
     opacity: 1;
+    border-radius: var(--radius-app-card, var(--radius-lg));
     transform: var(--fm-menu-panel-transform-prefix) translateY(0) scale(1);
+  }
+}
+
+.fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-entering > * {
+  animation: fmSharedConnectedMenuContentEnter var(--fm-menu-panel-enter-duration) var(--motion-easing-soft, var(--fm-menu-panel-enter-easing)) both;
+}
+
+.fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-exiting > * {
+  animation: fmSharedConnectedMenuContentExit var(--fm-menu-panel-exit-duration) var(--motion-easing-standard) both;
+}
+
+@keyframes fmSharedConnectedMenuContentEnter {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fmSharedConnectedMenuContentExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
   }
 }
 
@@ -128,7 +165,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fm-menu-panel-motion.fm-menu-panel-entering,
-  .fm-menu-panel-motion.fm-menu-panel-exiting {
+  .fm-menu-panel-motion.fm-menu-panel-exiting,
+  .fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-entering > *,
+  .fm-menu-panel-motion.fm-menu-panel-connected.fm-menu-panel-exiting > * {
     animation: none;
     opacity: 1;
     transform: none;

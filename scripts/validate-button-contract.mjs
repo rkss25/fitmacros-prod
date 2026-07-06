@@ -154,16 +154,20 @@ function validateCssContract() {
 
   const requiredPhaseOneMotionTokens = [
     '--motion-duration-micro-interaction: var(--motion-duration-fast);',
-    '--motion-duration-control-reaction: var(--motion-duration-standard);',
+    '--motion-duration-control-reaction: var(--motion-duration-fast);',
     '--motion-duration-disclosure-enter: var(--motion-duration-deliberate);',
     '--motion-duration-disclosure-exit: var(--motion-duration-standard);',
-    '--motion-duration-connected-menu-enter: var(--motion-duration-deliberate);',
-    '--motion-duration-connected-menu-exit: var(--motion-duration-fast);',
+    '--motion-duration-connected-menu-enter: 260ms;',
+    '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
     '--motion-duration-filter-selection: var(--motion-duration-standard);',
     '--motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);',
+    '--motion-scale-tap-feedback: 0.94;',
+    '--motion-scale-tap-feedback-release: 1.018;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
-    '--motion-scale-connected-menu-start: 0.92;',
-    '--motion-scale-connected-menu-overshoot: 1.015;',
+    '--motion-scale-icon-tap-feedback: 0.84;',
+    '--motion-scale-connected-trigger: 0.9;',
+    '--motion-scale-connected-menu-start: 0.22;',
+    '--motion-scale-connected-menu-overshoot: 1.035;',
     '--motion-scale-disclosure-content: 0.99;',
     '--motion-scale-filter-selection: 0.94;',
     '--motion-scale-bottom-nav-active: 1.02;',
@@ -184,8 +188,8 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.972\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-easing:\s*var\(--motion-easing-control,\s*var\(--motion-easing-standard, ease-out\)\)\s*;/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-press\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep token-driven, one-accent tap press feedback so larger buttons do not feel aggressive.');
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 140ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.94\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\.018\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven press-and-release feedback for shared controls.');
   }
 
 
@@ -204,7 +208,7 @@ function validateCssContract() {
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 220/.test(tapFeedbackHookSource)) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 140/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
@@ -218,8 +222,8 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
-  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.92\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 220ms\)\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must keep visible but restrained IconButton-specific tap press feedback so compact icon actions stay clear without bounce.');
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.84\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 140ms\)\s*;/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep visible IconButton-specific tap press feedback so compact icon actions feel alive.');
   }
 
   const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');
@@ -331,6 +335,9 @@ function validateCssContract() {
   }
 
   const actionMenuSource = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.jsx'), 'utf8');
+  if (/noPressEffect:\s*true/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu connected trigger props must not set noPressEffect true; menu triggers need visible connected press/open motion.');
+  }
   const actionMenuCss = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.module.css'), 'utf8');
   if (!/const ACTION_MENU_PANEL_WIDTH = 196;/.test(actionMenuSource)) {
     failures.push('src/components/ui/ActionMenu.jsx must keep the shared fixed action menu width based on the Quick Add menu width.');
@@ -338,8 +345,8 @@ function validateCssContract() {
   if (!/width:\s*var\(--action-menu-panel-width, 196px\);/.test(actionMenuCss)) {
     failures.push('src/components/ui/ActionMenu.module.css must keep the fixed 196px action menu width fallback.');
   }
-  if (!/MENU_PANEL_TRIGGER_GAP_PX/.test(actionMenuSource) || !/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource)) {
-    failures.push('src/components/ui/ActionMenu must keep the shared menu gap plus the shared open/close panel motion primitive.');
+  if (!/useMenuPresence/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/data-connected-menu-open/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu must keep the shared connected trigger-to-menu motion primitive with measured transform origin and open trigger state.');
   }
 
   const bottomComposerSource = readFileSync(join(ROOT, 'src/components/ui/BottomComposer.jsx'), 'utf8');

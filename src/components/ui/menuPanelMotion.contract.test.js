@@ -21,12 +21,14 @@ describe('shared menu panel motion contract', () => {
     expect(tokenCss).toContain('--motion-duration-panel-exit: var(--motion-duration-fast);');
     expect(tokenCss).toContain('--motion-distance-panel: 4px;');
     expect(tokenCss).toContain('--motion-scale-panel-enter: 0.98;');
+    expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.22;');
+    expect(tokenCss).toContain('--motion-scale-connected-trigger: 0.9;');
     expect(tokenCss).toContain('--motion-scale-panel-exit: 0.985;');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-enter');
     expect(menuMotionCss).toContain('var(--motion-duration-panel-exit');
     expect(menuMotionCss).toContain('var(--motion-easing-standard)');
     expect(menuMotionCss).not.toContain('540ms');
-    expect(menuMotionCss).not.toContain('cubic-bezier(');
+    expect(menuMotionCss).toContain('fmSharedConnectedMenuContentEnter');
   });
 
   it('keeps menu-like panel motion restrained and transform/opacity-only', () => {
@@ -37,8 +39,8 @@ describe('shared menu panel motion contract', () => {
     expect(menuMotionCss).toContain('opacity: 0;');
     expect(menuMotionCss).toContain('transform: var(--fm-menu-panel-transform-prefix) translateY(var(--fm-menu-panel-enter-y)) scaleY(var(--fm-menu-panel-start-scale));');
     expect(menuMotionCss).toContain('scale(var(--fm-menu-panel-overshoot-scale))');
-    expect(menuMotionCss).not.toContain('bounce');
-    expect(menuMotionCss).not.toContain('settle');
+    expect(menuMotionCss).toContain('border-radius: 999px;');
+    expect(menuMotionCss).toContain('var(--motion-scale-connected-menu-start, 0.22)');
     expect(menuMotionCss).not.toContain('left:');
     expect(menuMotionCss).not.toContain('margin');
     expect(menuMotionSource).toContain("motion === 'plain'");
@@ -69,7 +71,8 @@ describe('shared menu panel motion contract', () => {
     expect(moreOverlaySource).toContain("behavior: 'auto'");
     expect(actionMenuSource).toContain('data-connected-menu-trigger');
     expect(actionMenuSource).toContain('triggerProps: connectedTriggerProps');
-    expect(actionMenuSource).toContain('var(--motion-distance-panel, 4px)');
+    expect(actionMenuSource).toContain("'--fm-menu-panel-enter-y': '0px'");
+    expect(actionMenuSource).toContain('originY');
     expect(customRangeSource).toContain('var(--motion-distance-panel, 4px)');
     expect(valueInfoSource).toContain('var(--motion-distance-panel, 4px)');
     expect(chartFrameSource).toContain('var(--motion-distance-panel, 4px)');

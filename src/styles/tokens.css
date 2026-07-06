@@ -111,7 +111,7 @@
   --motion-duration-standard: 180ms;
   --motion-duration-deliberate: 220ms;
   --motion-duration-micro-interaction: var(--motion-duration-fast);
-  --motion-duration-control-reaction: var(--motion-duration-standard);
+  --motion-duration-control-reaction: var(--motion-duration-fast);
   --motion-duration-screen-transition: var(--motion-duration-standard);
   --motion-duration-panel-enter: var(--motion-duration-standard);
   --motion-duration-panel-exit: var(--motion-duration-fast);
@@ -119,8 +119,8 @@
   --motion-duration-composer-exit: var(--motion-duration-standard);
   --motion-duration-disclosure-enter: var(--motion-duration-deliberate);
   --motion-duration-disclosure-exit: var(--motion-duration-standard);
-  --motion-duration-connected-menu-enter: var(--motion-duration-deliberate);
-  --motion-duration-connected-menu-exit: var(--motion-duration-fast);
+  --motion-duration-connected-menu-enter: 260ms;
+  --motion-duration-connected-menu-exit: var(--motion-duration-standard);
   --motion-duration-filter-selection: var(--motion-duration-standard);
   --motion-duration-bottom-nav-selection: var(--motion-duration-deliberate);
   --motion-duration-tap-feedback: var(--motion-duration-control-reaction);
@@ -136,11 +136,13 @@
   --motion-scale-panel-exit: 0.985;
   --motion-scale-composer-enter: 0.985;
   --motion-scale-composer-exit: 0.992;
-  --motion-scale-tap-feedback: 0.972;
+  --motion-scale-tap-feedback: 0.94;
+  --motion-scale-tap-feedback-release: 1.018;
   --motion-scale-control-press: var(--motion-scale-tap-feedback);
-  --motion-scale-icon-tap-feedback: 0.92;
-  --motion-scale-connected-menu-start: 0.92;
-  --motion-scale-connected-menu-overshoot: 1.015;
+  --motion-scale-icon-tap-feedback: 0.84;
+  --motion-scale-connected-menu-start: 0.22;
+  --motion-scale-connected-menu-overshoot: 1.035;
+  --motion-scale-connected-trigger: 0.9;
   --motion-scale-disclosure-content: 0.99;
   --motion-scale-filter-selection: 0.94;
   --motion-scale-bottom-nav-active: 1.02;

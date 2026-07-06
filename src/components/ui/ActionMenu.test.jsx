@@ -66,7 +66,7 @@ afterEach(() => {
 });
 
 describe('ActionMenu', () => {
-  it('opens upward with shared trigger clearance so the panel does not overlap the trigger icon', () => {
+  it('opens upward from the trigger center so the icon visually becomes the menu', () => {
     render(
       <ActionMenu
         open
@@ -84,16 +84,17 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('448px');
-    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('630px');
-    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 100%');
-    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('var(--motion-distance-panel, 4px)');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('498px');
+    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('680px');
+    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 171px');
+    expect(panel.style.getPropertyValue('--action-menu-motion-y')).toBe('0px');
     expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel.className).toContain('fm-menu-panel-connected');
 
     const trigger = screen.getByRole('button', { name: 'Template actions' });
     expect(trigger).toHaveAttribute('data-connected-menu-trigger', 'true');
-    expect(trigger).toHaveAttribute('data-no-press', 'true');
+    expect(trigger).toHaveAttribute('data-no-press', 'false');
+    expect(trigger).toHaveAttribute('data-connected-menu-open', 'true');
     expect(trigger).toHaveAttribute('data-surface', 'always');
   });
 
@@ -120,7 +121,8 @@ describe('ActionMenu', () => {
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(trigger).toHaveAttribute('data-connected-menu-trigger', 'true');
-    expect(trigger).toHaveAttribute('data-no-press', 'true');
+    expect(trigger).toHaveAttribute('data-no-press', 'false');
+    expect(trigger).toHaveAttribute('data-connected-menu-open', 'true');
     expect(trigger).toHaveAttribute('data-surface', 'always');
   });
 
