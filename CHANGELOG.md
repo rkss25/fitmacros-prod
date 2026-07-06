@@ -1,3 +1,11 @@
+# 2026-07-06 — IconButton surface and quick-filter motion correction
+
+- Simplified shared `IconButton` variants so plain, secondary, and bordered icon buttons all use the shared background surface with transparent borders; accent interaction borders were removed from IconButton hover/press/highlight behavior to avoid inconsistent outlines.
+- Retuned shared tap feedback from rushed compression to a smoother slight expansion on press/release, including `Button`, `IconButton`, `TapFeedbackButton`, bottom nav items, and range quick filters.
+- Scaled connected-menu active close/X icons through the shared IconButton active-icon path so More and ActionMenu close glyphs do not look oversized.
+- Restored History/Insights range quick-filter selected-state movement with one bottom-nav-style moving accent fill that stays pointer-events-none and non-glassy; inline quick filters remain text-accent only.
+- Updated focused motion tests, the button contract validator, Wiki CSS/UI documentation, redesign status, and this changelog. No fake connected menu shape, glass UI, Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — Motion rollback correction for menu variants and filters
 
 - Rolled back the rejected fake connected menu cap/notch shape so ActionMenu and More open again as detached anchored menu panels while preserving the shared `ConnectedMenu` helper for sizing and trigger contracts.

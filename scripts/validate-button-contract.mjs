@@ -119,8 +119,8 @@ function validateCssContract() {
     failures.push('src/components/ui/Button.module.css .accentInteractiveBorder must keep its default border transparent; accent border should appear only on interaction/focus.');
   }
 
-  if (!/--icon-button-bordered-border:\s*var\(--icon-button-border-color,\s*transparent\)\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css bordered default border must resolve to transparent unless explicitly overridden.');
+  if (!/--icon-button-surface-background-resolved:/.test(iconButtonCss) || !/button\[data-variant='plain'\],[\s\S]*button\[data-variant='secondary'\],[\s\S]*button\[data-variant='bordered'\][\s\S]*background:\s*var\(--icon-button-surface-background-resolved\)/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must keep the simplified non-primary IconButton variants on the shared background surface.');
   }
 
   if (!/--icon-button-radius:\s*999px\s*;/.test(iconButtonCss) || !/border-radius:\s*var\(--icon-button-radius\)\s*!important\s*;/.test(iconButtonCss)) {
@@ -137,11 +137,8 @@ function validateCssContract() {
     failures.push('src/components/ui/Button.module.css .borderedPressed must keep the same background as bordered; only the border/accent line should change.');
   }
 
-  if (!/--icon-button-bordered-hover-background:\s*var\(--icon-button-bordered-background\)\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css bordered hover background must stay equal to the bordered resting background.');
-  }
-  if (!/--icon-button-bordered-pressed-background:\s*var\(--icon-button-bordered-background\)\s*;/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css bordered pressed background must stay equal to the bordered resting background.');
+  if (/color-mix\(in srgb, var\(--icon-button-interaction-border\)/.test(iconButtonCss) || /inset 0 0 0 1px var\(--icon-button-highlight-color\)/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must not use accent-border interaction styling; IconButton active/hover feedback should come from background, color, and shared tap motion.');
   }
 
   if (/button:not\(:disabled\):active/.test(globalsCss)) {
@@ -154,24 +151,24 @@ function validateCssContract() {
 
   const requiredPhaseOneMotionTokens = [
     '--motion-duration-micro-interaction: var(--motion-duration-fast);',
-    '--motion-duration-control-reaction: var(--motion-duration-fast);',
+    '--motion-duration-control-reaction: var(--motion-duration-deliberate);',
     '--motion-duration-disclosure-enter: var(--motion-duration-deliberate);',
     '--motion-duration-disclosure-exit: var(--motion-duration-standard);',
     '--motion-duration-connected-menu-enter: 240ms;',
     '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
     '--motion-duration-filter-selection: 220ms;',
     '--motion-duration-bottom-nav-selection: 240ms;',
-    '--motion-scale-tap-feedback: 0.96;',
-    '--motion-scale-tap-feedback-release: 1.012;',
+    '--motion-scale-tap-feedback: 1.028;',
+    '--motion-scale-tap-feedback-release: 1;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
-    '--motion-scale-icon-tap-feedback: 0.88;',
-    '--motion-scale-connected-trigger: 0.96;',
+    '--motion-scale-icon-tap-feedback: 1.045;',
+    '--motion-scale-connected-trigger: 1.035;',
     '--motion-scale-connected-menu-start: 0.92;',
     '--motion-scale-connected-menu-overshoot: 1.018;',
     '--motion-scale-disclosure-content: 0.99;',
     '--motion-scale-filter-selection: 0.985;',
     '--motion-scale-bottom-nav-active: 1.035;',
-    '--motion-easing-control: var(--motion-easing-standard);',
+    '--motion-easing-control: var(--motion-easing-soft);',
     '--motion-easing-disclosure: var(--motion-easing-soft);',
     '--motion-easing-filter-selection: var(--motion-easing-soft);',
     '--motion-easing-bottom-nav-selection: var(--motion-easing-spring-soft);',
@@ -188,8 +185,8 @@ function validateCssContract() {
     failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 170ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 0\.96\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\.012\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven press-and-release feedback for shared controls.');
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 230ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 1\.028\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven smooth press expansion feedback for shared controls.');
   }
 
 
@@ -208,7 +205,7 @@ function validateCssContract() {
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 140|DEFAULT_TAP_FEEDBACK_MS = 170/.test(tapFeedbackHookSource)) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 240/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
@@ -222,8 +219,11 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
-  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 0\.88\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 170ms\)\s*;/.test(iconButtonCss)) {
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 1\.045\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 230ms\)\s*;/.test(iconButtonCss)) {
     failures.push('src/components/ui/IconButton.module.css must keep visible IconButton-specific tap press feedback so compact icon actions feel alive.');
+  }
+  if (!/--icon-button-connected-active-icon-scale:\s*0\.84\s*;/.test(iconButtonCss) || !/data-connected-menu-trigger='true'\]\[data-connected-menu-open='true'\] \.activeIconWrap/.test(iconButtonCss)) {
+    failures.push('src/components/ui/IconButton.module.css must scale connected menu X icons down through the shared active icon path so menu close icons do not look oversized.');
   }
 
   const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');

@@ -33,7 +33,7 @@ function normalizeSurface(surface, variant) {
     return surface;
   }
 
-  return variant === 'plain' ? 'hover' : 'always';
+  return 'always';
 }
 
 function normalizeHighlight(highlight) {

@@ -103,8 +103,8 @@
   transition:
     color var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft)),
     opacity var(--motion-duration-fast) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
-  --tap-feedback-scale-press: 0.94;
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
+  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.028);
 }
 
 @media (hover: hover) and (pointer: fine) {

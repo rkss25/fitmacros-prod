@@ -2,31 +2,23 @@
   --icon-button-size: 38px;
   --icon-button-radius: 999px;
   --icon-button-color-resolved: var(--icon-button-color, var(--text-secondary, var(--text)));
-  --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--icon-button-color-resolved));
-  --icon-button-plain-background: transparent;
-  --icon-button-plain-hover-background: var(--icon-button-hover-background, var(--button-background));
-  --icon-button-plain-pressed-background: var(--icon-button-pressed-background, var(--button-background));
-  --icon-button-secondary-background: var(--icon-button-surface-background, color-mix(in srgb, var(--main-background) 80%, transparent));
-  --icon-button-secondary-border: color-mix(in srgb, var(--border) 86%, transparent);
-  --icon-button-secondary-hover-background: var(--icon-button-secondary-background);
-  --icon-button-secondary-pressed-background: var(--icon-button-secondary-background);
-  --icon-button-bordered-background: var(--icon-button-surface-background, var(--button-background, var(--main-background)));
-  --icon-button-bordered-border: var(--icon-button-border-color, transparent);
-  --icon-button-bordered-hover-background: var(--icon-button-bordered-background);
-  --icon-button-bordered-pressed-background: var(--icon-button-bordered-background);
+  --icon-button-hover-color-resolved: var(--icon-button-hover-color, var(--text));
+  --icon-button-surface-background-resolved: var(--icon-button-surface-background, var(--button-background, color-mix(in srgb, var(--main-background) 88%, var(--border))));
+  --icon-button-surface-hover-background: var(--icon-button-hover-background, color-mix(in srgb, var(--button-background) 82%, var(--main-background)));
+  --icon-button-surface-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--button-background) 68%, var(--main-background)));
   --icon-button-primary-background: var(--icon-button-surface-background, var(--primary-button-background));
   --icon-button-primary-color: var(--icon-button-primary-foreground, var(--primary-button-foreground));
   --icon-button-primary-hover-background: var(--icon-button-hover-background, var(--icon-button-primary-background));
   --icon-button-primary-pressed-background: var(--icon-button-pressed-background, var(--icon-button-primary-background));
-  --icon-button-interaction-border: var(--icon-button-highlight-color, var(--color-brand-accent));
   --icon-button-highlight-color: var(--color-brand-accent);
   --icon-button-result-accent-background: var(--color-brand-accent);
   --icon-button-result-accent-color: var(--color-brand-accent-contrast);
   --icon-button-result-danger-background: var(--color-feedback-error-neon);
   --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
   --icon-button-base-shadow: 0 0 0 0 transparent;
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
-  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 0.88);
+  --icon-button-connected-active-icon-scale: 0.84;
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
+  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.045);
   width: var(--icon-button-size);
   height: var(--icon-button-size);
   min-width: var(--icon-button-size);
@@ -35,7 +27,7 @@
   border: 1px solid transparent;
   border-radius: var(--icon-button-radius) !important;
   aspect-ratio: 1 / 1;
-  background: transparent;
+  background: var(--icon-button-surface-background-resolved);
   color: var(--icon-button-color-resolved);
   box-shadow: var(--icon-button-base-shadow);
   display: grid;
@@ -52,26 +44,15 @@
     color var(--motion-duration-fast) var(--motion-easing-standard),
     box-shadow var(--motion-duration-fast) var(--motion-easing-standard),
     opacity var(--motion-duration-fast) var(--motion-easing-standard),
-    transform var(--motion-duration-tap-feedback, 170ms) var(--motion-easing-control, var(--motion-easing-standard));
+    transform var(--motion-duration-tap-feedback, 230ms) var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard)));
 }
 
-.button[data-variant='plain'] {
-  background: var(--icon-button-plain-background);
-  border-color: transparent;
-}
-
-.button[data-variant='secondary'] {
-  background: var(--icon-button-secondary-background);
-  border-color: var(--icon-button-secondary-border);
-  box-shadow: none;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
+.button[data-variant='plain'],
+.button[data-variant='secondary'],
 .button[data-variant='bordered'] {
-  background: var(--icon-button-bordered-background);
-  border-color: var(--icon-button-bordered-border);
-  box-shadow: var(--icon-button-base-shadow, var(--shadow-xs));
+  background: var(--icon-button-surface-background-resolved);
+  border-color: transparent;
+  box-shadow: var(--icon-button-base-shadow);
 }
 
 .button[data-variant='primary'] {
@@ -80,17 +61,7 @@
   color: var(--icon-button-primary-color);
 }
 
-.button[data-variant='plain'][data-surface='always'] {
-  background: var(--icon-button-plain-hover-background);
-}
-
-.button[data-variant='plain'][data-surface='none'] {
-  background: transparent;
-}
-
-
-.button[data-variant='secondary'][data-surface='none'],
-.button[data-variant='bordered'][data-surface='none'] {
+.button[data-surface='none']:not([data-connected-menu-open='true']) {
   background: transparent;
 }
 
@@ -99,18 +70,11 @@
 }
 
 .button[data-variant='plain'][data-interactive='true'][data-surface='hover'],
-.button[data-variant='plain'][data-interactive='true'][data-surface='always'] {
-  background: var(--icon-button-plain-hover-background);
-}
-
-.button[data-variant='secondary'][data-interactive='true'] {
-  background: var(--icon-button-secondary-hover-background);
-  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 48%, var(--border));
-}
-
+.button[data-variant='plain'][data-interactive='true'][data-surface='always'],
+.button[data-variant='secondary'][data-interactive='true'],
 .button[data-variant='bordered'][data-interactive='true'] {
-  background: var(--icon-button-bordered-hover-background);
-  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 48%, var(--border));
+  background: var(--icon-button-surface-hover-background);
+  border-color: transparent;
 }
 
 .button[data-variant='primary'][data-interactive='true'] {
@@ -118,18 +82,11 @@
   color: var(--icon-button-primary-color);
 }
 
-.button[data-variant='plain'][data-pressed='true']:not([data-no-press='true']) {
-  background: var(--icon-button-plain-pressed-background);
-}
-
-.button[data-variant='secondary'][data-pressed='true']:not([data-no-press='true']) {
-  background: var(--icon-button-secondary-pressed-background);
-  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 58%, var(--border));
-}
-
+.button[data-variant='plain'][data-pressed='true']:not([data-no-press='true']),
+.button[data-variant='secondary'][data-pressed='true']:not([data-no-press='true']),
 .button[data-variant='bordered'][data-pressed='true']:not([data-no-press='true']) {
-  background: var(--icon-button-bordered-pressed-background);
-  border-color: color-mix(in srgb, var(--icon-button-interaction-border) 58%, var(--border));
+  background: var(--icon-button-surface-pressed-background);
+  border-color: transparent;
 }
 
 .button[data-variant='primary'][data-pressed='true']:not([data-no-press='true']) {
@@ -137,16 +94,16 @@
   color: var(--icon-button-primary-color);
 }
 
-.button[data-highlighted='true'] {
-  box-shadow:
-    var(--icon-button-base-shadow),
-    inset 0 0 0 1px var(--icon-button-highlight-color);
+.button[data-highlighted='true'][data-highlight-surface='none'] {
+  color: var(--icon-button-highlight-color);
+  box-shadow: var(--icon-button-base-shadow);
 }
 
 .button[data-highlighted='true'][data-highlight-surface='accent'] {
   background: var(--icon-button-result-accent-background);
   border-color: transparent;
   color: var(--icon-button-result-accent-color);
+  box-shadow: var(--icon-button-base-shadow);
 }
 
 .button[data-highlighted='true'][data-highlight-surface='danger'] {
@@ -154,6 +111,7 @@
   border-color: transparent;
   color: var(--icon-button-result-danger-color);
   --icon-button-highlight-color: var(--icon-button-result-danger-background);
+  box-shadow: var(--icon-button-base-shadow);
 }
 
 .button[data-highlighted='true'][data-highlight-surface='accent'][data-pressed='true'] {
@@ -161,15 +119,8 @@
   color: var(--icon-button-result-accent-color);
 }
 
-.button[data-highlighted='true'][data-highlight-surface='none'][data-pressed='true'] {
-  box-shadow:
-    var(--icon-button-base-shadow),
-    inset 0 0 0 1px var(--icon-button-highlight-color);
-}
-
-
 .button:focus-visible {
-  border-color: var(--icon-button-interaction-border);
+  border-color: transparent;
   box-shadow:
     var(--icon-button-base-shadow),
     var(--interactive-press-ring);
@@ -220,35 +171,39 @@
   pointer-events: none;
   transition:
     opacity var(--motion-duration-standard) var(--motion-easing-soft, var(--motion-easing-standard)),
-    transform var(--motion-duration-standard) var(--motion-easing-spring-soft, var(--motion-easing-standard));
+    transform var(--motion-duration-standard) var(--motion-easing-soft, var(--motion-easing-standard));
 }
 
 .activeIconWrap {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: rotate(-42deg) scale(0.62);
+  transform: rotate(-36deg) scale(0.7);
 }
 
 .button[data-active-icon='true'][data-active='true'] .baseIconWrap {
   opacity: 0;
-  transform: rotate(42deg) scale(0.62);
+  transform: rotate(36deg) scale(0.72);
 }
 
 .button[data-active-icon='true'][data-active='true'] .activeIconWrap {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(0.92);
+}
+
+.button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap {
+  transform: rotate(0deg) scale(var(--icon-button-connected-active-icon-scale));
 }
 
 .button[data-connected-menu-trigger='true'][data-connected-menu-open='true'],
 .button[data-more-overlay-trigger='true'][data-active='true'] {
   box-shadow: none;
+  border-color: transparent;
 }
 
 .button[data-connected-menu-trigger='true'][data-connected-menu-open='true'][data-connected-menu-active-variant='secondary'],
 .button[data-more-overlay-trigger='true'][data-active='true'] {
-  background: var(--icon-button-plain-hover-background);
-  border-color: transparent;
+  background: var(--icon-button-surface-hover-background);
   color: var(--icon-button-hover-color-resolved);
 }
 
@@ -268,7 +223,8 @@
   }
 
   .button[data-active-icon='true'][data-active='true'] .baseIconWrap,
-  .button[data-active-icon='true'][data-active='true'] .activeIconWrap {
+  .button[data-active-icon='true'][data-active='true'] .activeIconWrap,
+  .button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap {
     transform: none;
   }
 }

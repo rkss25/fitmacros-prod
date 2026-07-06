@@ -6,14 +6,44 @@
 }
 
 .quickFilters {
+  --range-quick-filter-gap: 8px;
   position: relative;
   display: grid;
   grid-template-columns: var(--range-quick-filter-columns, repeat(1, minmax(0, 1fr)));
-  gap: 8px;
+  gap: var(--range-quick-filter-gap);
   align-items: center;
   touch-action: manipulation;
 }
 
+.selectionIndicator {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(
+    (
+      100% - (var(--range-quick-filter-gap, 8px) * (var(--range-quick-filter-count, 1) - 1))
+    ) / var(--range-quick-filter-count, 1)
+  );
+  border-radius: var(--radius-md);
+  background: var(--color-brand-accent);
+  opacity: 0;
+  transform: translateX(
+    calc(
+      var(--range-quick-filter-active-index, 0) *
+      (100% + var(--range-quick-filter-gap, 8px))
+    )
+  );
+  transition:
+    transform var(--motion-duration-bottom-nav-selection, 240ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft)),
+    opacity var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
+  pointer-events: none;
+}
+
+.selectionIndicatorVisible {
+  opacity: 1;
+}
 
 .filterButton {
   position: relative;
@@ -38,10 +68,10 @@
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
   transition:
-    color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
+    color var(--motion-duration-filter-selection, 220ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
-  --tap-feedback-scale-press: 0.945;
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
+  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.028);
 }
 
 .filterButton:focus-visible {
@@ -51,7 +81,7 @@
 
 .filterButtonActive,
 .filterButtonActive:focus-visible {
-  background: var(--color-brand-accent);
+  background: transparent;
   color: var(--color-brand-accent-contrast);
   box-shadow: none;
 }
@@ -63,7 +93,7 @@
   }
 
   .filterButtonActive:hover {
-    background: var(--color-brand-accent);
+    background: transparent;
     color: var(--color-brand-accent-contrast);
     box-shadow: none;
   }
@@ -77,7 +107,7 @@
   height: 12px;
   display: inline-grid;
   place-items: center;
-  color: var(--premium);
+  color: currentColor;
 }
 
 .lockedIcon svg {
@@ -86,7 +116,7 @@
 
 @media (max-width: 520px) {
   .quickFilters {
-    gap: 6px;
+    --range-quick-filter-gap: 6px;
   }
 
   .filterButton {
@@ -98,7 +128,7 @@
 
 @media (max-width: 420px) {
   .quickFilters {
-    gap: 5px;
+    --range-quick-filter-gap: 5px;
   }
 
   .filterButton {
@@ -107,6 +137,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .selectionIndicator,
   .filterButton {
     transition-duration: var(--motion-duration-instant, 1ms);
   }

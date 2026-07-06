@@ -1,3 +1,13 @@
+# 2026-07-06 — IconButton simplification and quick-filter movement correction
+
+- simplified shared IconButton visuals so non-primary variants use a consistent background surface with transparent borders instead of accent interaction borders
+- kept primary IconButtons for strong accent actions such as Quick Add active menu triggers, while secondary active menu triggers stay neutral
+- scaled connected-menu close/X icons through the shared IconButton active-icon path so menu close glyphs no longer look oversized
+- retuned shared tap feedback from rushed compression to a smoother slight expansion on press/release for Button, IconButton, TapFeedbackButton, bottom nav, and range quick filters
+- restored History/Insights range quick-filter movement through one bottom-nav-style moving accent fill that is pointer-events-none and non-glassy, while inline filters remain text-accent only
+- preserved detached anchored menus, bottom-nav active fill, More handle/drag removal, Today readiness/loading, skeletons, route transitions, Firebase, billing, native files, onboarding, simulator, food logging, scanner, ads, and analytics logic
+
+
 # 2026-07-06 — Motion rollback correction: menus and filters
 
 - Rolled back the fake connected cap/notch menu shape. `ActionMenu` and More still share the `ConnectedMenu` sizing/trigger helper, but their panels now open as detached anchored menus while the real seamless connected-body design is deferred.

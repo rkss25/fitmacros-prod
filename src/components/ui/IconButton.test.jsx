@@ -53,7 +53,7 @@ describe('IconButton', () => {
     });
   });
 
-  it('uses hover surface and no highlight by default', () => {
+  it('uses a background surface and no highlight by default', () => {
     render(
       <IconButton
         icon={appIcons.actions.delete}
@@ -63,7 +63,7 @@ describe('IconButton', () => {
     );
 
     const button = screen.getByRole('button', { name: /delete entry/i });
-    expect(button).toHaveAttribute('data-surface', 'hover');
+    expect(button).toHaveAttribute('data-surface', 'always');
     expect(button).toHaveAttribute('data-highlight', 'none');
     expect(button).toHaveAttribute('data-highlighted', 'false');
     expect(button).toHaveAttribute('data-highlight-surface', 'none');
@@ -124,6 +124,14 @@ describe('IconButton', () => {
     expect(button).toHaveAttribute('data-surface', 'always');
     expect(button).not.toHaveAttribute('data-tone');
     expect(button).not.toHaveAttribute('data-show-border');
+  });
+
+
+  it('scales connected menu close icons down so X controls do not look oversized', () => {
+    const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
+
+    expect(source).toContain('--icon-button-connected-active-icon-scale: 0.84;');
+    expect(source).toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
   });
 
   it('supports an accent highlighter on hover separately from the surface', () => {
@@ -237,12 +245,14 @@ describe('IconButton', () => {
     expect(source).toContain('const showPressedState = !disabled && !noPressEffect && pressed;');
   });
 
-  it('keeps plain IconButton open/selected styling out of a separate active visual state', () => {
+  it('keeps IconButton variants simplified with background surfaces and no accent interaction border', () => {
     const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
 
     expect(source).not.toContain(".button[data-variant='plain'][data-active='true']");
+    expect(source).toContain("background: var(--icon-button-surface-background-resolved);");
     expect(source).toContain(".button[data-variant='plain'][data-interactive='true'][data-surface='hover']");
-    expect(source).toContain(".button[data-variant='plain'][data-pressed='true']:not([data-no-press='true'])");
+    expect(source).toContain("border-color: transparent;");
+    expect(source).not.toContain("color-mix(in srgb, var(--icon-button-interaction-border)");
   });
 
 });

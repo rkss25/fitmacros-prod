@@ -1,13 +1,13 @@
 .tapFeedbackSurface {
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 170ms);
-  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 0.96));
-  --tap-feedback-scale-release: var(--motion-scale-tap-feedback-release, 1.012);
-  --tap-feedback-easing: var(--motion-easing-control, var(--motion-easing-standard, ease-out));
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 230ms);
+  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 1.028));
+  --tap-feedback-scale-release: var(--motion-scale-tap-feedback-release, 1);
+  --tap-feedback-easing: var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard, ease-out)));
   --tap-feedback-base-transform: translateZ(0);
   transform: var(--tap-feedback-base-transform);
   transform-origin: center;
   will-change: transform;
-  transition: transform var(--motion-duration-fast) var(--motion-easing-control, var(--motion-easing-standard));
+  transition: transform var(--tap-feedback-duration) var(--tap-feedback-easing);
 }
 
 .tapFeedbackSurface[data-pressed='true']:not([data-no-press='true']) {
@@ -20,19 +20,11 @@
 
 @keyframes fmTapFeedbackPress {
   0% {
-    transform: var(--tap-feedback-base-transform) scale(1);
-  }
-
-  34% {
     transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-press));
   }
 
-  72% {
-    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
-  }
-
   100% {
-    transform: var(--tap-feedback-base-transform) scale(1);
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
   }
 }
 

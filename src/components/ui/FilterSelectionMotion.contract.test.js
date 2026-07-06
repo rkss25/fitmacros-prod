@@ -10,14 +10,20 @@ const searchSource = readFileSync(resolve(process.cwd(), 'src/components/ui/Sear
 const searchCss = readFileSync(resolve(process.cwd(), 'src/components/ui/SearchFilterQuickAddHeader.module.css'), 'utf8');
 
 describe('quick filter selected-state contract', () => {
-  it('restores direct accent selected states instead of moving glass highlights', () => {
+  it('uses bottom-nav-style movement for range filters while inline filters stay text-accent only', () => {
     expect(tokenCss).toContain('--motion-duration-filter-selection: 220ms;');
     expect(rangeSource).not.toContain('useMovingSelectionHighlight');
     expect(searchSource).not.toContain('useMovingSelectionHighlight');
-    expect(rangeCss).not.toContain('.selectionHighlight');
-    expect(searchCss).not.toContain('.selectionHighlight');
+    expect(rangeSource).toContain('styles.selectionIndicator');
+    expect(rangeSource).toContain('--range-quick-filter-active-index');
+    expect(rangeSource).toContain('--range-quick-filter-count');
+    expect(rangeCss).toContain('.selectionIndicator');
+    expect(rangeCss).toContain('pointer-events: none;');
     expect(rangeCss).toContain('background: var(--color-brand-accent);');
-    expect(rangeCss).toContain('color: var(--color-brand-accent-contrast);');
+    expect(rangeCss).toContain('var(--motion-duration-bottom-nav-selection');
+    expect(rangeCss).toContain('var(--motion-easing-bottom-nav-selection');
+    expect(rangeCss).not.toContain('backdrop-filter');
+    expect(searchCss).not.toContain('.selectionIndicator');
     expect(searchCss).toContain('color: var(--color-brand-accent);');
     expect(searchSource).toContain('menuVariant="primary"');
     expect(rangeCss).toContain('@media (prefers-reduced-motion: reduce)');

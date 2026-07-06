@@ -23,13 +23,33 @@ export default function RangeQuickFilterBar({
   gridColumns = '',
 }) {
   const columns = gridColumns || `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))`;
+  const activeIndex = Math.max(0, options.findIndex((option) => {
+    const isCustom = option.value === customValue;
+    return isCustom ? customActive : !customActive && option.value === selectedValue;
+  }));
+  const hasActiveSelection = options.some((option) => {
+    const isCustom = option.value === customValue;
+    return isCustom ? customActive : !customActive && option.value === selectedValue;
+  });
+
   return (
     <Card variant="subtle" padding="10px" className={[styles.card, className].filter(Boolean).join(' ')}>
       <div
         className={styles.quickFilters}
-        style={{ '--range-quick-filter-columns': columns }}
+        style={{
+          '--range-quick-filter-columns': columns,
+          '--range-quick-filter-active-index': activeIndex,
+          '--range-quick-filter-count': Math.max(options.length, 1),
+        }}
         aria-label={ariaLabel}
       >
+        <span
+          className={[
+            styles.selectionIndicator,
+            hasActiveSelection ? styles.selectionIndicatorVisible : '',
+          ].filter(Boolean).join(' ')}
+          aria-hidden="true"
+        />
         {options.map((option) => {
           const locked = Boolean(option.locked);
           const isCustom = option.value === customValue;
