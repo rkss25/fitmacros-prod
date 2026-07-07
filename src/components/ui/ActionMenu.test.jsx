@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
@@ -90,7 +93,8 @@ describe('ActionMenu', () => {
         expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel).toHaveAttribute('data-connected-menu-variant', 'action');
     expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');
-    expect(panel.className).toContain('fm-menu-panel-entering');
+    expect(panel.className).not.toContain('fm-menu-panel-motion');
+    expect(panel.className).not.toContain('fm-menu-panel-entering');
     expect(panel.className).not.toContain('fm-menu-panel-connected');
 
     const trigger = screen.getByRole('button', { name: 'Template actions' });
@@ -171,7 +175,30 @@ describe('ActionMenu', () => {
     expect(panel.className).not.toContain('fm-menu-panel-motion');
   });
 
-  it('keeps the panel mounted briefly with exit motion when the menu closes', () => {
+
+
+  it('opens normal action menus without panel motion to avoid placement drift', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Meal actions"
+        items={[{ key: 'edit', label: 'Edit', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    const panel = screen.getByRole('menu', { name: 'Meal actions' });
+    expect(panel.className).not.toContain('fm-menu-panel-motion');
+    expect(panel.className).not.toContain('fm-menu-panel-entering');
+  });
+
+  it('resets stale panel position before measuring a newly opened action menu', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/components/ui/ActionMenu.jsx'), 'utf8');
+    expect(source).toContain('setPanelPosition(null);');
+    expect(source).toContain('updatePosition();');
+  });
+
+  it('unmounts normal action menus immediately when no panel motion is requested', () => {
     vi.useFakeTimers();
     const { rerender } = render(
       <ActionMenu
@@ -193,13 +220,11 @@ describe('ActionMenu', () => {
       />
     );
 
-    const closingPanel = document.querySelector('[data-menu-motion="exiting"]');
-    expect(closingPanel).toBeInTheDocument();
-
     act(() => {
       vi.runAllTimers();
     });
     expect(document.querySelector('[data-menu-motion="exiting"]')).not.toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name: 'Template actions' })).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 });

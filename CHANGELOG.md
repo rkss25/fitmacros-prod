@@ -1,3 +1,12 @@
+# 2026-07-06 — ActionMenu placement and IconButton motion correction
+
+- Corrected the remaining Meals/template ActionMenu opening drift by making normal ActionMenu panels no-motion by default and resetting stale panel placement before each measurement. This prevents a previous/bottom placement from flashing before the final top placement is calculated.
+- Kept utility filter panels on the existing no-motion/no-X path; filter selectors are still selection panels, not action menus.
+- Removed the fast transform override from connected ActionMenu triggers so IconButton press feedback is controlled by the shared tap-feedback system instead of a rushed local menu rule.
+- Retuned shared tap feedback to a slower, smoother visible expansion: `--motion-duration-tap-feedback: 440ms`, normal controls `1.08`, compact IconButtons `1.16`, with keyframes that grow then settle instead of snapping from a fully scaled state.
+- Restored a same-size active-icon transition for menu X states using opacity plus rotation only; no X size overrides, no connected-menu scaling, and no per-menu icon transforms were added.
+- Updated focused tests, button validation, Wiki CSS/UI documentation, redesign status, and this changelog. No section-header no-chevron behavior, History/Insights quick-filter movement, bottom-nav active fill, Today loading/readiness, skeletons, Firebase, billing, auth, native configuration, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — IconButton active-icon consistency correction
 
 - Removed the connected-menu active-icon size override and rotation/scale transition from shared `IconButton`; menu triggers now crossfade to the X inside the same shared icon box instead of changing visual size.

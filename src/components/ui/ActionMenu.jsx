@@ -55,7 +55,7 @@ export default function ActionMenu({
   align = 'right',
   renderTrigger,
   menuVariant = CONNECTED_MENU_ACTIVE_VARIANTS.secondary,
-  motion = 'menu',
+  motion = 'none',
 }) {
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -201,6 +201,11 @@ export default function ActionMenu({
       });
     }
 
+    // Keep newly opened menus hidden until the current trigger geometry has been
+    // measured. This prevents a stale previous placement from flashing first
+    // (for example a bottom placement briefly appearing before a top placement).
+    setPanelPosition(null);
+    updatePosition();
     queuePositionUpdate();
     window.clearTimeout(timeoutRef.current);
     timeoutRef.current = window.setTimeout(updatePosition, 0);
