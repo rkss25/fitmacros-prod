@@ -1,3 +1,13 @@
+# 2026-07-06 — Corrective motion scope and menu stability repair
+
+- Removed shared press/tap feedback from high-level expandable section headers such as Today analysis, Insights smart-guidance groups, and History day sections; those headers still toggle expand/collapse, but they no longer physically scale like individual logged-food rows.
+- Kept press feedback for true controls and row-level actions, while quick filters now opt out of tap scaling so selection never feels delayed or blocked for aesthetics.
+- Stabilized ActionMenu placement by estimating panel height before visible placement, clearing stale coordinates before open, and keeping action/filter panels on no-motion by default so Meals/template menus do not animate from a previous bottom placement to a top placement.
+- Removed menu-panel presence/motion from the authenticated More panel so it mounts at its measured anchored position without the visible left-settle movement.
+- Reworked shared tap feedback from a pulse keyframe to a held transform transition: controls grow while pressed and settle on release using `--motion-duration-tap-feedback: 320ms`, normal scale `1.06`, and compact IconButton scale `1.12`.
+- Updated the IconButton active-icon path so X/menu swaps use one shared icon box with same-size opacity/rotation movement, without connected-menu-only size overrides or per-menu transforms.
+- Updated focused tests, button validation, Wiki CSS/UI documentation, redesign status, and this changelog. No Today loading/readiness, skeletons, route transitions, Firebase, billing, auth, native configuration, food logging, scanner, ads, or analytics behavior was changed.
+
 # 2026-07-06 — ActionMenu placement and IconButton motion correction
 
 - Corrected the remaining Meals/template ActionMenu opening drift by making normal ActionMenu panels no-motion by default and resetting stale panel placement before each measurement. This prevents a previous/bottom placement from flashing before the final top placement is calculated.
