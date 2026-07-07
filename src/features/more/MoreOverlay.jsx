@@ -6,8 +6,6 @@ import {
   getConnectedMenuPanelClassName,
   getConnectedMenuPanelStyle,
 } from '../../components/ui/ConnectedMenu';
-import { getMenuPanelMotionClassName } from '../../components/ui/menuPanelMotion';
-import useMenuPresence from '../../components/ui/useMenuPresence';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import ConsentPreferencesSheet from '../../components/consent/ConsentPreferencesSheet';
@@ -42,6 +40,7 @@ import styles from './MoreOverlay.module.css';
 const rowIconProps = { size: 15, strokeWidth: 2.1 };
 const preferenceIconProps = { size: 16, strokeWidth: 2.15 };
 const ACCENT_DRAG_CLICK_THRESHOLD_PX = 24;
+const MORE_OVERLAY_TRIGGER_ANCHOR_SELECTOR = '[data-more-overlay-anchor="true"]';
 const MORE_OVERLAY_TRIGGER_SELECTOR = '[data-more-overlay-trigger="true"]';
 const MORE_OVERLAY_VIEWPORT_PADDING_PX = 10;
 const MORE_OVERLAY_BOTTOM_MARGIN_PX = 12;
@@ -64,6 +63,11 @@ function getElementRect(element) {
     width: Number(rect.width),
     height: Number(rect.height),
   };
+}
+
+function getMoreOverlayTriggerElement() {
+  return document.querySelector(MORE_OVERLAY_TRIGGER_ANCHOR_SELECTOR) ||
+    document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR);
 }
 
 function getViewportSize() {
@@ -106,7 +110,7 @@ function getMoreOverlayLayoutVars() {
     return null;
   }
 
-  const triggerRect = getElementRect(document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR));
+  const triggerRect = getElementRect(getMoreOverlayTriggerElement());
   if (!triggerRect) {
     return null;
   }
@@ -205,7 +209,7 @@ export default function MoreOverlay() {
   const installSurfaceRecordedRef = useRef(false);
   const accentClickSuppressTimerRef = useRef(null);
   const open = useMoreOverlayOpen();
-  const { isPresent: overlayPresent, isExiting } = useMenuPresence(open);
+  const overlayPresent = open;
   const closeMoreOverlay = useCloseMoreOverlayAction();
   const setActiveTab = useSetActiveTabAction();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
@@ -269,7 +273,7 @@ export default function MoreOverlay() {
     updateLayoutVars();
     queueLayoutVarsUpdate();
 
-    const trigger = document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR);
+    const trigger = getMoreOverlayTriggerElement();
     const bottomNav = document.querySelector('nav[aria-label="Main navigation"]');
     const resizeObserver = typeof ResizeObserver === 'function'
       ? new ResizeObserver(queueLayoutVarsUpdate)
@@ -454,13 +458,7 @@ export default function MoreOverlay() {
   }
 
   const panelLayoutReady = Boolean(layoutVars);
-  const panelMotionClassName = panelLayoutReady || isExiting
-    ? getMenuPanelMotionClassName({ isExiting })
-    : '';
-  const panelMotionStyle = {
-    '--fm-menu-panel-enter-y': '0px',
-    '--fm-menu-panel-exit-y': '0px',
-  };
+  const panelMotionClassName = '';
 
   function navigateToTab(tabKey) {
     closeMoreOverlay();
@@ -609,7 +607,7 @@ export default function MoreOverlay() {
         placement: 'bottom',
         className: [
           styles.panel,
-          !panelLayoutReady && !isExiting ? styles.panelMeasuring : '',
+          !panelLayoutReady ? styles.panelMeasuring : '',
           panelMotionClassName,
         ].filter(Boolean).join(' '),
       })}
@@ -618,7 +616,7 @@ export default function MoreOverlay() {
         originY: '0px',
         triggerWidth: 'var(--more-overlay-trigger-width, 38px)',
         triggerGap: 'var(--more-overlay-trigger-gap, 12px)',
-        style: panelMotionStyle,
+        style: {},
       })}
       panelProps={getConnectedMenuPanelAttributes({
         variant: CONNECTED_MENU_VARIANTS.more,

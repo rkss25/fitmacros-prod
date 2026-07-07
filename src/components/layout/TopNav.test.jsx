@@ -27,6 +27,7 @@ describe('TopNav More trigger', () => {
     render(<TopNav />);
 
     const moreButton = screen.getByRole('button', { name: /close more/i });
+    expect(moreButton.closest('[data-more-overlay-anchor="true"]')).toBeInTheDocument();
     expect(moreButton).toHaveAttribute('data-more-overlay-trigger', 'true');
     expect(moreButton).toHaveAttribute('data-connected-menu-trigger', 'true');
     expect(moreButton).toHaveAttribute('data-connected-menu-variant', 'more');
@@ -45,6 +46,7 @@ describe('TopNav More trigger', () => {
     render(<TopNav />);
 
     const moreButton = screen.getByRole('button', { name: /open more/i });
+    expect(moreButton.closest('[data-more-overlay-anchor="true"]')).toBeInTheDocument();
     expect(moreButton).toHaveAttribute('data-more-overlay-trigger', 'true');
     expect(moreButton).toHaveAttribute('data-variant', 'plain');
     expect(moreButton).toHaveAttribute('data-surface', 'hover');

@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
@@ -81,7 +82,9 @@ describe('SearchFilterQuickAddHeader', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Templates' })).toBeInTheDocument();
+    const templatesButton = screen.getByRole('button', { name: 'Templates' });
+    expect(templatesButton).toBeInTheDocument();
+    expect(templatesButton).toHaveAttribute('data-tap-feedback', 'true');
     expect(screen.getByRole('button', { name: 'Recent' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Favorites' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Curated' })).toBeInTheDocument();
@@ -90,6 +93,15 @@ describe('SearchFilterQuickAddHeader', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Recent' }));
     expect(onFilterChange).toHaveBeenCalledWith('recent');
+  });
+
+  it('keeps inline filter active styling text-only without active font-weight layout shift', () => {
+    const sourceCss = readFileSync('src/components/ui/SearchFilterQuickAddHeader.module.css', 'utf8');
+    expect(sourceCss).toContain('.filterButtonActive');
+    expect(sourceCss).toContain('color: var(--color-brand-accent);');
+    expect(sourceCss).toContain('font-weight: var(--font-weight-regular);');
+    expect(sourceCss).not.toContain('font-weight var(--motion-duration-filter-selection');
+    expect(sourceCss).not.toContain('.selectionIndicator');
   });
 
 });

@@ -526,7 +526,7 @@ export default function QuickLogScreen() {
     <section className={screenStyles.page}>
       <div className={screenStyles.stickyStack}>
         <SearchFilterQuickAddHeader
-          searchPlaceholder="Search food"
+          searchPlaceholder="Search foods"
           searchValue={searchText}
           onSearchChange={setSearchText}
           filterOptions={sourceFilterOptions}

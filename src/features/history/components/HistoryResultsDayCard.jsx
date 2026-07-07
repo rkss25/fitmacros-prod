@@ -63,6 +63,7 @@ export default function HistoryResultsDayCard({
         .join(' ')}
     >
       <TapFeedbackButton
+        noPressEffect
         onClick={() => onToggle(dayId)}
         className={styles.header}
         aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${formatHistoryDayHeaderDate(dayId)}`}

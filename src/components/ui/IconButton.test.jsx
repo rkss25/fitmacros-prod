@@ -131,6 +131,7 @@ describe('IconButton', () => {
     const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
 
     expect(source).not.toContain('--icon-button-connected-active-icon-scale');
+    expect(source).not.toContain('--icon-button-active-icon-scale: 0.9');
     expect(source).not.toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
     expect(source).toContain(".button[data-active-icon='true'][data-active='true'] .activeIconWrap");
     expect(source).toContain('transition:');

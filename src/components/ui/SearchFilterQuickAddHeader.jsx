@@ -100,7 +100,6 @@ export default function SearchFilterQuickAddHeader({
               <TapFeedbackButton
                 key={option.key}
                 type="button"
-                noPressEffect
                 onClick={() => onFilterChange?.(option.key)}
                 data-selection-key={option.key}
                 data-selection-active={active ? 'true' : 'false'}

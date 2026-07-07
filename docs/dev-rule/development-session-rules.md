@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-07-04
+Updated: 2026-07-07
 
 Use these rules for every fitmacros development, audit, cleanup, documentation, deployment, and handoff session.
 
@@ -38,6 +38,31 @@ Never:
 - remove intended product features unless explicitly asked
 - mix unrelated cleanup into a small requested fix
 - introduce broad refactors unless strictly necessary and approved
+
+## Verified diagnosis and implementation discipline
+
+Do not guess when diagnosing issues or implementing fixes. Every diagnosis, root-cause statement, implementation plan, and claim that something is fixed must be verified against the actual current repo.
+
+Before changing code, inspect the real component, CSS module, hook, caller path, shared primitive, store/domain owner, and relevant test or validator coverage. Do not make a “likely” fix from symptoms alone.
+
+Required rules:
+
+- verify the exact current code path before explaining the root cause
+- verify all relevant callers before assuming a shared component is or is not being used
+- verify component CSS and shared token behavior before making visual or motion claims
+- verify hooks and event handlers before diagnosing tap, pointer, keyboard, scroll, or mobile behavior
+- verify existing tests and validators before adding or changing behavior
+- do not claim an issue is fixed unless the changed code directly addresses the verified root cause
+- if the actual code disproves the reported hypothesis, explain what the code shows and fix only the verified issue
+- if verification is incomplete, say exactly what was and was not verified instead of filling gaps with assumptions
+
+## Cross-platform implementation requirement
+
+All fitmacros implementations must be designed and validated for desktop web, mobile web, iOS native shell, and Android native shell unless the user explicitly limits the scope.
+
+For UI and interaction work, always consider pointer, mouse, touch, keyboard, viewport, safe-area, scrolling, reduced-motion, and Capacitor/WebView behavior. A solution is not complete if it only works correctly on one platform, viewport, or input type.
+
+For native-sensitive work, distinguish a web/Vercel deployment from Capacitor native builds. If a change affects bundled web assets, safe-area layout, native plugins, Capacitor config, native auth, native billing, native Firebase config, app links, URL schemes, permissions, or platform assets, include the required native sync/rebuild validation and deployment notes.
 
 
 ## Wiki documentation maintenance

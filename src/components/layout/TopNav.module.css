@@ -59,6 +59,15 @@
   --icon-button-icon-size: 22px;
 }
 
+.profileButtonAnchor {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+}
+
 .profileButton {
   justify-self: start;
 }

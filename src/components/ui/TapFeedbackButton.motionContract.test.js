@@ -26,7 +26,7 @@ describe('shared tap feedback motion contract', () => {
     expect(tokenCss).toContain('--motion-scale-tap-feedback: 1.06;');
     expect(tokenCss).toContain('--motion-scale-tap-feedback-release: 1;');
     expect(tokenCss).toContain('--motion-scale-control-press: var(--motion-scale-tap-feedback);');
-    expect(tokenCss).toContain('--motion-scale-icon-tap-feedback: 1.12;');
+    expect(tokenCss).toContain('--motion-scale-icon-tap-feedback: 1.14;');
     expect(tokenCss).toContain('--motion-scale-connected-menu-start: 0.92;');
     expect(tokenCss).toContain('--motion-scale-connected-menu-overshoot: 1.018;');
     expect(tokenCss).toContain('--motion-scale-connected-trigger: 1.035;');
@@ -50,7 +50,7 @@ describe('shared tap feedback motion contract', () => {
   it('keeps shared tap timing aligned across the hook and shared row/control surfaces', () => {
     expect(tapFeedbackHook).toContain('DEFAULT_TAP_FEEDBACK_MS = 320');
     expect(iconButtonCss).toContain('--tap-feedback-duration: var(--motion-duration-tap-feedback, 320ms);');
-    expect(iconButtonCss).toContain('--tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.12);');
+    expect(iconButtonCss).toContain('--tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.14);');
     expect(bottomNavCss).toContain('--tap-feedback-duration: var(--motion-duration-tap-feedback, 320ms);');
     expect(bottomNavCss).toContain('--tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.06);');
     expect(rangeQuickFilterCss).not.toContain('--tap-feedback-scale-press');
@@ -59,9 +59,10 @@ describe('shared tap feedback motion contract', () => {
 
 
   it('starts shared press feedback on pointerdown so mobile taps feel immediate', () => {
-    expect(tapFeedbackButtonSource).toContain('onPointerDown={handlePointerDown}');
+    expect(tapFeedbackButtonSource).toContain('const feedbackHandlers = feedbackEnabled');
+    expect(tapFeedbackButtonSource).toContain('onPointerDown: handlePointerDown');
     expect(tapFeedbackButtonSource).toContain('data-pressed={feedbackEnabled && pressed ?');
-    expect(tapFeedbackButtonSource).toContain('onPointerUp={handlePointerUp}');
+    expect(tapFeedbackButtonSource).toContain('onPointerUp: handlePointerUp');
     expect(buttonSource).toContain('onPointerDown: handlePointerDown');
     expect(buttonSource).toContain('isPrimaryPointerPress(event)');
     expect(buttonSource).toContain('isKeyboardPress(event)');
@@ -71,6 +72,16 @@ describe('shared tap feedback motion contract', () => {
     expect(iconButtonSource).toContain('isKeyboardPress(event)');
     expect(iconButtonSource).toContain('showPressedState = !disabled && !noPressEffect && pressed');
     expect(iconButtonSource).not.toMatch(/handleClick[\s\S]*triggerTapFeedback/);
+  });
+
+
+
+  it('keeps noPressEffect controls free of internal pointer feedback handlers', () => {
+    expect(tapFeedbackButtonSource).toContain('const feedbackHandlers = feedbackEnabled');
+    expect(tapFeedbackButtonSource).toContain('onPointerDown,');
+    expect(tapFeedbackButtonSource).toContain('onKeyDown,');
+    expect(tapFeedbackButtonSource).toContain('data-tap-feedback={feedbackEnabled ?');
+    expect(rangeQuickFilterCss).toContain('pointer-events: none;');
   });
 
   it('updates validation language away from the old bounce contract', () => {

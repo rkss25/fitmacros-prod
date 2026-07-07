@@ -22,6 +22,7 @@ const VIEWPORT_PADDING = 8;
 const FALLBACK_BOTTOM_CLEARANCE = 88;
 const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;
 const ACTION_MENU_TRIGGER_GAP = 8;
+const ACTION_MENU_MIN_USABLE_BELOW_SPACE = 112;
 
 function scheduleFrame(callback) {
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
@@ -165,12 +166,19 @@ export default function ActionMenu({
         spaceAbove,
         spaceBelow,
       });
-      const availableHeight = placement === 'top' ? spaceAbove : spaceBelow;
+      const availableHeight = placement === 'top'
+        ? Math.max(1, spaceAbove - ACTION_MENU_TRIGGER_GAP)
+        : Math.max(1, spaceBelow - ACTION_MENU_TRIGGER_GAP);
       const maxHeight = Math.max(1, availableHeight);
       const visiblePanelHeight = Math.min(panelHeight, maxHeight);
-      const top = placement === 'top'
-        ? Math.round(rect.top - visiblePanelHeight - ACTION_MENU_TRIGGER_GAP)
-        : Math.round(rect.bottom + ACTION_MENU_TRIGGER_GAP);
+      const unclampedTop = placement === 'top'
+        ? rect.top - visiblePanelHeight - ACTION_MENU_TRIGGER_GAP
+        : rect.bottom + ACTION_MENU_TRIGGER_GAP;
+      const top = Math.round(clamp(
+        unclampedTop,
+        VIEWPORT_PADDING,
+        Math.max(VIEWPORT_PADDING, lowerViewportBoundary - visiblePanelHeight)
+      ));
 
       const preferredLeft =
         align === 'center'
@@ -423,9 +431,16 @@ export default function ActionMenu({
 }
 
 function getTriggerShapeRect(triggerNode) {
-  const button = triggerNode?.querySelector?.('button');
-  const rect = button?.getBoundingClientRect?.() || triggerNode?.getBoundingClientRect?.();
+  const stableRect = toFiniteRect(triggerNode?.getBoundingClientRect?.());
 
+  if (stableRect && stableRect.width > 0 && stableRect.height > 0) {
+    return stableRect;
+  }
+
+  return toFiniteRect(triggerNode?.querySelector?.('button')?.getBoundingClientRect?.());
+}
+
+function toFiniteRect(rect) {
   if (!rect || !Number.isFinite(rect.top) || !Number.isFinite(rect.bottom)) {
     return null;
   }
@@ -449,6 +464,10 @@ function getPanelNaturalHeight(panelNode, items) {
 
 function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
   if (spaceBelow >= panelHeight) {
+    return 'bottom';
+  }
+
+  if (spaceBelow >= ACTION_MENU_MIN_USABLE_BELOW_SPACE) {
     return 'bottom';
   }
 

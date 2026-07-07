@@ -88,7 +88,7 @@ describe('ActionMenu', () => {
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
     expect(panel.style.getPropertyValue('--action-menu-top')).toBe('392px');
-    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('642px');
+    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('634px');
     expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 250px');
         expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel).toHaveAttribute('data-connected-menu-variant', 'action');
@@ -105,6 +105,62 @@ describe('ActionMenu', () => {
     expect(trigger).toHaveAttribute('data-connected-menu-open', 'true');
     expect(trigger).toHaveAttribute('data-surface', 'always');
     expect(trigger).toHaveAttribute('data-active-icon', 'true');
+  });
+
+
+
+  it('prefers opening below when below has usable space and clamps height instead of flipping early', () => {
+    Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+      if (this.getAttribute?.('role') === 'menu') {
+        return {
+          top: 0,
+          right: 196,
+          bottom: 250,
+          left: 0,
+          width: 196,
+          height: 250,
+          x: 0,
+          y: 0,
+          toJSON: () => {},
+        };
+      }
+
+      if (this.tagName === 'SPAN' || this.tagName === 'BUTTON') {
+        return {
+          top: 500,
+          right: 360,
+          bottom: 538,
+          left: 322,
+          width: 38,
+          height: 38,
+          x: 322,
+          y: 500,
+          toJSON: () => {},
+        };
+      }
+
+      return originalGetBoundingClientRect.call(this);
+    };
+
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Meal actions"
+        items={[
+          { key: 'log', label: 'Log', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'edit', label: 'Edit', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'favorite', label: 'Favorite', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'auto-log', label: 'Auto-log', icon: MenuIcon, onSelect: vi.fn() },
+          { key: 'delete', label: 'Delete', icon: MenuIcon, onSelect: vi.fn() },
+        ]}
+      />
+    );
+
+    const panel = screen.getByRole('menu', { name: 'Meal actions' });
+    expect(panel).toHaveAttribute('data-connected-menu-placement', 'bottom');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('546px');
+    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('126px');
   });
 
   it('passes connected trigger props to custom ActionMenu triggers', () => {

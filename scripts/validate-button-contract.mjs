@@ -162,10 +162,10 @@ function validateCssContract() {
     '--motion-duration-connected-menu-exit: var(--motion-duration-standard);',
     '--motion-duration-filter-selection: 220ms;',
     '--motion-duration-bottom-nav-selection: 240ms;',
-    '--motion-scale-tap-feedback: 1.08;',
+    '--motion-scale-tap-feedback: 1.06;',
     '--motion-scale-tap-feedback-release: 1;',
     '--motion-scale-control-press: var(--motion-scale-tap-feedback);',
-    '--motion-scale-icon-tap-feedback: 1.16;',
+    '--motion-scale-icon-tap-feedback: 1.14;',
     '--motion-scale-connected-trigger: 1.035;',
     '--motion-scale-connected-menu-start: 0.92;',
     '--motion-scale-connected-menu-overshoot: 1.018;',
@@ -185,12 +185,12 @@ function validateCssContract() {
     }
   }
 
-  if (!/fmTapFeedbackPress/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep the shared tap press feedback animation and reduced-motion guardrail.');
+  if (/fmTapFeedbackPress/.test(tapFeedbackCss) || !/prefers-reduced-motion:\s*reduce/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep tap feedback as a held active scale transition with a reduced-motion guardrail, not a separate pulse keyframe.');
   }
 
-  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 440ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 1\.08\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
-    failures.push('src/components/ui/tapFeedback.module.css must keep visible token-driven smooth press expansion feedback for shared controls.');
+  if (!/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 320ms\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-press:\s*var\(--motion-scale-control-press,\s*var\(--motion-scale-tap-feedback, 1\.06\)\)\s*;/.test(tapFeedbackCss) || !/--tap-feedback-scale-release:\s*var\(--motion-scale-tap-feedback-release, 1\)\s*;/.test(tapFeedbackCss) || !/\[data-pressed='true'\]:not\(\[data-no-press='true'\]\)/.test(tapFeedbackCss) || !/var\(--tap-feedback-scale-release\)/.test(tapFeedbackCss)) {
+    failures.push('src/components/ui/tapFeedback.module.css must keep tap feedback holds scale while active for shared controls.');
   }
 
 
@@ -209,7 +209,7 @@ function validateCssContract() {
   }
 
   const tapFeedbackHookSource = readFileSync(join(ROOT, 'src/lib/hooks/useTapFeedback.js'), 'utf8');
-  if (!/DEFAULT_TAP_FEEDBACK_MS = 440/.test(tapFeedbackHookSource)) {
+  if (!/DEFAULT_TAP_FEEDBACK_MS = 320/.test(tapFeedbackHookSource)) {
     failures.push('src/lib/hooks/useTapFeedback.js must keep the shared tap feedback duration aligned with --motion-duration-tap-feedback.');
   }
 
@@ -223,11 +223,11 @@ function validateCssContract() {
     failures.push('src/components/ui/IconButton.jsx noPressEffect must suppress pressed styling and tap-scale feedback while shared IconButton feedback starts on pointerdown/keyboard press for immediate reactions.');
   }
 
-  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 1\.16\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 440ms\)\s*;/.test(iconButtonCss)) {
+  if (!/--tap-feedback-scale-press:\s*var\(--motion-scale-icon-tap-feedback, 1\.14\)\s*;/.test(iconButtonCss) || !/--tap-feedback-duration:\s*var\(--motion-duration-tap-feedback, 320ms\)\s*;/.test(iconButtonCss)) {
     failures.push('src/components/ui/IconButton.module.css must keep bold but smooth IconButton-specific tap expansion feedback so compact icon actions feel alive.');
   }
   if (/--icon-button-connected-active-icon-scale/.test(iconButtonCss) || /data-connected-menu-trigger='true'\]\[data-connected-menu-open='true'\] \.activeIconWrap/.test(iconButtonCss)) {
-    failures.push('src/components/ui/IconButton.module.css must not size-shift or special-case connected-menu active icons; active icons must use the same shared icon box with one shared same-size transition.');
+    failures.push('src/components/ui/IconButton.module.css must not reintroduce old connected-menu active-icon overrides; menu icons use the shared active icon transform path.');
   }
 
   const asyncIconActionSource = readFileSync(join(ROOT, 'src/components/ui/AsyncIconActionButton.jsx'), 'utf8');
@@ -270,15 +270,12 @@ function validateCssContract() {
   }
 
   const moreOverlaySource = readFileSync(join(ROOT, 'src/features/more/MoreOverlay.jsx'), 'utf8');
-  if (!/useMenuPresence/.test(moreOverlaySource) || !/getMenuPanelMotionClassName/.test(moreOverlaySource)) {
-    failures.push('src/features/more/MoreOverlay must use the shared menu panel presence and motion primitive.');
+  if (/useMenuPresence/.test(moreOverlaySource) || /getMenuPanelMotionClassName/.test(moreOverlaySource)) {
+    failures.push('src/features/more/MoreOverlay must not use menu panel presence/motion; the More panel should mount at its measured position with no settle movement.');
   }
   const topNavSource = readFileSync(join(ROOT, 'src/components/layout/TopNav.jsx'), 'utf8');
   if (!/getConnectedMenuTriggerProps/.test(topNavSource) || !/CONNECTED_MENU_VARIANTS\.more/.test(topNavSource) || !/data-more-overlay-trigger="true"/.test(topNavSource) || !/activeIconWrap/.test(iconButtonCss)) {
     failures.push('src/components/layout/TopNav.jsx and src/components/ui/IconButton.module.css must keep the More trigger on the shared ConnectedMenu variant contract while preserving one shared active icon box.');
-  }
-  if (!/--fm-menu-panel-enter-y': '0px'/.test(moreOverlaySource) || !/--fm-menu-panel-exit-y': '0px'/.test(moreOverlaySource)) {
-    failures.push('src/features/more/MoreOverlay must keep panel Y motion at 0px so the mobile menu does not appear to drift or settle.');
   }
 
   if (/\.button\[data-variant='plain'\]\[data-active='true'\]/.test(iconButtonCss)) {

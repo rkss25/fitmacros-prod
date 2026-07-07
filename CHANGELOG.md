@@ -1,3 +1,14 @@
+# 2026-07-07 — Shared tap/menu interaction correction
+
+- Updated `docs/dev-rule/development-session-rules.md` to explicitly require code-based diagnosis/no guessing and cross-platform implementations for desktop web, mobile web, iOS, and Android.
+- Corrected `TapFeedbackButton` so `noPressEffect` controls do not attach internal pointer/keyboard feedback handlers; high-level expandable headers and range filters can still toggle/click without hidden press-feedback paths.
+- Changed the Quick Log search placeholder from “Search food” to “Search foods”.
+- Restored smooth shared press feedback for Quick Log/Meals inline text filters while keeping active text accent-colored, transparent backgrounds, and regular-weight text to avoid layout shift.
+- Adjusted shared `ActionMenu` placement to measure the stable trigger wrapper, prefer below placement when usable space exists, clamp within the viewport, and avoid flipping Meals/template menus above too eagerly.
+- Added a stable More trigger anchor so `MoreOverlay` measures an untransformed wrapper instead of a pressed/active IconButton, preventing left/right settle after open.
+- Removed connected-menu-specific active-icon scale overrides and retuned compact IconButton press scale to `--motion-scale-icon-tap-feedback: 1.14` while preserving same-size X/menu icon transitions.
+- Updated focused tests, button validation contracts, Wiki CSS/UI documentation, redesign status, and this changelog. No Today readiness/loading, route transitions, Firebase, billing, auth, native configuration, onboarding, simulator, scanner, ads, analytics, or food logging business logic was changed.
+
 # 2026-07-06 — Corrective motion scope and menu stability repair
 
 - Removed shared press/tap feedback from high-level expandable section headers such as Today analysis, Insights smart-guidance groups, and History day sections; those headers still toggle expand/collapse, but they no longer physically scale like individual logged-food rows.

@@ -54,8 +54,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
-    font-weight var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
-    background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
+    background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard),
+    transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft));
 }
 
 .filterButton:focus-visible {
@@ -65,7 +65,7 @@
 
 .filterButtonActive {
   color: var(--color-brand-accent);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
 }
 
 .quickAddMenuButton.quickAddMenuButton {

@@ -247,9 +247,50 @@ describe('MoreOverlay layout behavior', () => {
     expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('650px');
     expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
     expect(panel.className).not.toContain('panelMeasuring');
-    expect(panel.className).toContain('fm-menu-panel-entering');
+    expect(panel.className).not.toContain('fm-menu-panel-entering');
     expect(panel.className).not.toContain('fm-menu-panel-plain');
     expect(panel.className).not.toContain('fm-menu-panel-connected');
+  });
+
+
+
+  it('prefers the stable More trigger anchor over the transformed icon button for placement', () => {
+    const anchor = document.createElement('span');
+    anchor.setAttribute('data-more-overlay-anchor', 'true');
+    anchor.getBoundingClientRect = vi.fn(() => ({
+      top: 12,
+      right: 52,
+      bottom: 50,
+      left: 14,
+      width: 38,
+      height: 38,
+      x: 14,
+      y: 12,
+      toJSON: () => {},
+    }));
+    document.body.appendChild(anchor);
+
+    const transformedButton = document.createElement('button');
+    transformedButton.setAttribute('data-more-overlay-trigger', 'true');
+    transformedButton.getBoundingClientRect = vi.fn(() => ({
+      top: 10,
+      right: 61,
+      bottom: 53,
+      left: 18,
+      width: 43,
+      height: 43,
+      x: 18,
+      y: 10,
+      toJSON: () => {},
+    }));
+    document.body.appendChild(transformedButton);
+
+    render(<MoreOverlay />);
+
+    const overlay = screen.getByTestId('more-overlay');
+    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
+    expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('58px');
+    expect(overlay.style.getPropertyValue('--more-overlay-trigger-width')).toBe('38px');
   });
 
   it('does not render the old draggable sheet handle now that More is a connected menu', () => {

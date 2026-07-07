@@ -93,19 +93,33 @@ const TapFeedbackButton = forwardRef(function TapFeedbackButton({
     onClick?.(event);
   }
 
+  const feedbackHandlers = feedbackEnabled
+    ? {
+        onPointerDown: handlePointerDown,
+        onPointerUp: handlePointerUp,
+        onPointerCancel: handlePointerCancel,
+        onPointerLeave: handlePointerLeave,
+        onKeyDown: handleKeyDown,
+        onKeyUp: handleKeyUp,
+        onClick: handleClick,
+      }
+    : {
+        onPointerDown,
+        onPointerUp,
+        onPointerCancel,
+        onPointerLeave,
+        onKeyDown,
+        onKeyUp,
+        onClick,
+      };
+
   return (
     <button
       {...buttonProps}
       ref={ref}
       type={type}
       disabled={disabled}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      onPointerLeave={handlePointerLeave}
-      onKeyDown={handleKeyDown}
-      onKeyUp={handleKeyUp}
-      onClick={handleClick}
+      {...feedbackHandlers}
       data-no-press={noPressEffect ? 'true' : 'false'}
       data-tap-feedback={feedbackEnabled ? 'true' : 'false'}
       data-tap-feedback-active={tapFeedbackActive ? 'true' : 'false'}

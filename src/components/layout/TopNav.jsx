@@ -29,19 +29,21 @@ export default function TopNav() {
   return (
     <header className={["fitmacros-top-nav", styles.header].join(' ')} aria-label="App header" data-more-menu-open={moreOverlayOpen ? 'true' : 'false'}>
       <div className={styles.inner}>
-        <IconButton
-          icon={appIcons.layout.menu}
-          onClick={toggleMoreOverlay}
-          title={moreOverlayOpen ? 'Close more' : 'Open more'}
-          aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
-          {...connectedMoreTriggerProps}
-          data-more-overlay-trigger="true"
-          size={22}
-          strokeWidth={2.25}
-          allowCustomSize
-          variant="plain"
-          className={styles.profileButton}
-        />
+        <span className={styles.profileButtonAnchor} data-more-overlay-anchor="true">
+          <IconButton
+            icon={appIcons.layout.menu}
+            onClick={toggleMoreOverlay}
+            title={moreOverlayOpen ? 'Close more' : 'Open more'}
+            aria-label={moreOverlayOpen ? 'Close more' : 'Open more'}
+            {...connectedMoreTriggerProps}
+            data-more-overlay-trigger="true"
+            size={22}
+            strokeWidth={2.25}
+            allowCustomSize
+            variant="plain"
+            className={styles.profileButton}
+          />
+        </span>
 
         <FitmacrosBrand
           as="button"
