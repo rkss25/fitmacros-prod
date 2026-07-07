@@ -12,7 +12,6 @@
   grid-template-columns: var(--range-quick-filter-columns, repeat(1, minmax(0, 1fr)));
   gap: var(--range-quick-filter-gap);
   align-items: center;
-  touch-action: manipulation;
 }
 
 .selectionIndicator {
@@ -70,8 +69,6 @@
   transition:
     color var(--motion-duration-filter-selection, 220ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 440ms);
-  --tap-feedback-scale-press: var(--motion-scale-tap-feedback, 1.08);
 }
 
 .filterButton:focus-visible {

@@ -78,6 +78,7 @@ export default function EngineSmartInsightsList({
                 <Card key={insight.id} variant="subtle" padding="12px" className={styles.itemCard}>
                   {collapsible ? (
                     <TapFeedbackButton
+                      noPressEffect
                       className={styles.toggleButton}
                       onClick={() => toggleItem(insight.id)}
                       aria-expanded={expanded}

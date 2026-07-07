@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import EngineSmartInsightsList from './EngineSmartInsightsList';
 
@@ -64,7 +64,7 @@ describe('EngineSmartInsightsList', () => {
     expect(screen.getByText('Info')).toHaveAttribute('data-state', 'adherence');
   });
 
-  it('supports grouped today guidance that opens by default and can be tucked', () => {
+  it('supports grouped today guidance that opens by default and can be tucked', async () => {
     render(
       <EngineSmartInsightsList
         label="GUIDANCE"
@@ -91,6 +91,9 @@ describe('EngineSmartInsightsList', () => {
     expect(screen.getByText(/You still have about 150 kcal left/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /collapse analysis/i }));
-    expect(screen.queryByText(/You still have about 150 kcal left/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /expand analysis/i })).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => {
+      expect(screen.queryByText(/You still have about 150 kcal left/)).not.toBeInTheDocument();
+    });
   });
 });

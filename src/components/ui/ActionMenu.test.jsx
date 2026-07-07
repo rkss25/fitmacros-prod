@@ -87,9 +87,9 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('452px');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('392px');
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('642px');
-    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 190px');
+    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 250px');
         expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel).toHaveAttribute('data-connected-menu-variant', 'action');
     expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');

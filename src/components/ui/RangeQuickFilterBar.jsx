@@ -73,6 +73,7 @@ export default function RangeQuickFilterBar({
             <TapFeedbackButton
               key={option.value}
               type="button"
+              noPressEffect
               className={[styles.filterButton, selected ? styles.filterButtonActive : '']
                 .filter(Boolean)
                 .join(' ')}

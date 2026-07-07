@@ -1,1 +1,0 @@
-function m(e,{loading:n=!1,loadingLabel:r="",emptyLabel:o="Empty",singularLabel:u="item",pluralLabel:i="items"}={}){if(n)return r;const t=Number(e||0);return t<=0?o:`${t} ${t===1?u:i}`}export{m as g};

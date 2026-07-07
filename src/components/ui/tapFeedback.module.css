@@ -1,10 +1,10 @@
 .tapFeedbackSurface {
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 440ms);
-  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 1.08));
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 320ms);
+  --tap-feedback-scale-press: var(--motion-scale-control-press, var(--motion-scale-tap-feedback, 1.06));
   --tap-feedback-scale-release: var(--motion-scale-tap-feedback-release, 1);
   --tap-feedback-easing: var(--motion-easing-control, cubic-bezier(0.16, 1, 0.3, 1));
   --tap-feedback-base-transform: translateZ(0);
-  transform: var(--tap-feedback-base-transform);
+  transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
   transform-origin: center;
   will-change: transform;
   transition: transform var(--tap-feedback-duration) var(--tap-feedback-easing);
@@ -14,28 +14,14 @@
   transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-press));
 }
 
-.tapFeedbackSurface[data-tap-feedback-active='true']:not([data-pressed='true']):not([data-no-press='true']) {
-  animation: fmTapFeedbackPress var(--tap-feedback-duration) var(--tap-feedback-easing);
-}
-
-@keyframes fmTapFeedbackPress {
-  0% {
-    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
-  }
-
-  42% {
-    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-press));
-  }
-
-  100% {
-    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
-  }
+.tapFeedbackSurface[data-tap-feedback-active='true']:not([data-no-press='true']) {
+  transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-press));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tapFeedbackSurface[data-tap-feedback-active='true'],
   .tapFeedbackSurface[data-pressed='true']:not([data-no-press='true']) {
     animation: none;
-    transform: var(--tap-feedback-base-transform);
+    transform: var(--tap-feedback-base-transform) scale(var(--tap-feedback-scale-release));
   }
 }

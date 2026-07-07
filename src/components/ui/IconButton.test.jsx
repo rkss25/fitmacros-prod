@@ -134,8 +134,9 @@ describe('IconButton', () => {
     expect(source).not.toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'] .activeIconWrap");
     expect(source).toContain(".button[data-active-icon='true'][data-active='true'] .activeIconWrap");
     expect(source).toContain('transition:');
-    expect(source).toContain('rotate(70deg)');
-    expect(source).toContain('rotate(-70deg)');
+    expect(source).toContain('rotate(-90deg)');
+    expect(source).toContain('rotate(90deg)');
+    expect(source).toContain('--icon-button-active-icon-scale');
   });
 
   it('supports an accent highlighter on hover separately from the surface', () => {

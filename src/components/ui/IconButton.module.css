@@ -16,8 +16,10 @@
   --icon-button-result-danger-background: var(--color-feedback-error-neon);
   --icon-button-result-danger-color: var(--color-feedback-error-neon-contrast);
   --icon-button-base-shadow: 0 0 0 0 transparent;
-  --tap-feedback-duration: var(--motion-duration-tap-feedback, 440ms);
-  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.16);
+  --icon-button-active-icon-scale: 1;
+  --icon-button-active-icon-start-scale: 0.86;
+  --tap-feedback-duration: var(--motion-duration-tap-feedback, 320ms);
+  --tap-feedback-scale-press: var(--motion-scale-icon-tap-feedback, 1.12);
   width: var(--icon-button-size);
   height: var(--icon-button-size);
   min-width: var(--icon-button-size);
@@ -43,7 +45,7 @@
     color var(--motion-duration-fast) var(--motion-easing-standard),
     box-shadow var(--motion-duration-fast) var(--motion-easing-standard),
     opacity var(--motion-duration-fast) var(--motion-easing-standard),
-    transform var(--motion-duration-tap-feedback, 440ms) var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard)));
+    transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard)));
 }
 
 .button[data-variant='plain'],
@@ -169,25 +171,31 @@
   flex-shrink: 0;
   pointer-events: none;
   transition:
-    opacity var(--motion-duration-deliberate, 220ms) var(--motion-easing-soft, var(--motion-easing-standard)),
-    transform var(--motion-duration-deliberate, 220ms) var(--motion-easing-soft, var(--motion-easing-standard));
+    opacity var(--motion-duration-active-icon, 300ms) var(--motion-easing-soft, var(--motion-easing-standard)),
+    transform var(--motion-duration-active-icon, 300ms) var(--motion-easing-soft, var(--motion-easing-standard));
 }
 
 .activeIconWrap {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: rotate(70deg);
+  transform: rotate(-90deg) scale(var(--icon-button-active-icon-start-scale));
 }
 
 .button[data-active-icon='true'][data-active='true'] .baseIconWrap {
   opacity: 0;
-  transform: rotate(-70deg);
+  transform: rotate(90deg) scale(var(--icon-button-active-icon-start-scale));
 }
 
 .button[data-active-icon='true'][data-active='true'] .activeIconWrap {
   opacity: 1;
-  transform: rotate(0deg);
+  transform: rotate(0deg) scale(var(--icon-button-active-icon-scale));
+}
+
+.button[data-connected-menu-trigger='true'],
+.button[data-more-overlay-trigger='true'] {
+  --icon-button-active-icon-scale: 0.9;
+  --icon-button-active-icon-start-scale: 0.82;
 }
 
 .button[data-connected-menu-trigger='true'][data-connected-menu-open='true'],

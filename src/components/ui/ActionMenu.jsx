@@ -63,10 +63,13 @@ export default function ActionMenu({
   const frameRef = useRef(0);
   const timeoutRef = useRef(0);
   const itemRefs = useRef([]);
-  const { isPresent: menuPresent, motionState, isExiting } = useMenuPresence(
+  const menuPresence = useMenuPresence(
     open,
     motion === 'none' ? 0 : undefined
   );
+  const menuPresent = motion === 'none' ? open : menuPresence.isPresent;
+  const motionState = motion === 'none' ? (open ? 'entered' : 'exited') : menuPresence.motionState;
+  const isExiting = motion === 'none' ? false : menuPresence.isExiting;
   const [panelPosition, setPanelPosition] = useState(null);
   const [focusedIndex, setFocusedIndex] = useState(-1);
 
@@ -81,6 +84,16 @@ export default function ActionMenu({
     surface: open ? 'always' : 'hover',
   });
 
+  const closeMenu = useCallback(() => {
+    setPanelPosition(null);
+    onOpenChange?.(false);
+  }, [onOpenChange]);
+
+  const toggleMenu = useCallback(() => {
+    setPanelPosition(null);
+    onOpenChange?.(!open);
+  }, [onOpenChange, open]);
+
   // Focus first item when menu opens
   useEffect(() => {
     if (open && panelPosition) {
@@ -91,6 +104,7 @@ export default function ActionMenu({
       }
     } else if (!open) {
       setFocusedIndex(-1);
+      setPanelPosition(null);
     }
   }, [open, panelPosition]);
 
@@ -119,13 +133,13 @@ export default function ActionMenu({
         itemRefs.current[last]?.focus();
       } else if (event.key === 'Escape') {
         event.preventDefault();
-        onOpenChange?.(false);
+        closeMenu();
         triggerRef.current?.querySelector('button')?.focus();
       } else if (event.key === 'Tab') {
-        onOpenChange?.(false);
+        closeMenu();
       }
     },
-    [focusedIndex, items, onOpenChange]
+    [closeMenu, focusedIndex, items]
   );
 
   useLayoutEffect(() => {
@@ -143,7 +157,7 @@ export default function ActionMenu({
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
-      const panelHeight = getPanelNaturalHeight(panelRef.current, items.length);
+      const panelHeight = getPanelNaturalHeight(panelRef.current, items);
       const spaceBelow = Math.max(0, lowerViewportBoundary - rect.bottom);
       const spaceAbove = Math.max(0, rect.top - VIEWPORT_PADDING);
       const placement = resolvePanelPlacement({
@@ -231,7 +245,7 @@ export default function ActionMenu({
       window.removeEventListener('resize', queuePositionUpdate);
       window.removeEventListener('scroll', queuePositionUpdate, true);
     };
-  }, [align, items.length, menuPresent]);
+  }, [align, items, menuPresent]);
 
   useEffect(() => {
     if (!open) {
@@ -249,12 +263,12 @@ export default function ActionMenu({
         return;
       }
 
-      onOpenChange?.(false);
+      closeMenu();
     }
 
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        onOpenChange?.(false);
+        closeMenu();
         triggerRef.current?.querySelector('button')?.focus();
       }
     }
@@ -270,7 +284,9 @@ export default function ActionMenu({
       document.removeEventListener('touchstart', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, onOpenChange]);
+  }, [closeMenu, open]);
+
+  const panelReady = Boolean(open && panelPosition);
 
   return (
     <div ref={rootRef} className={styles.menuWrap}>
@@ -280,13 +296,13 @@ export default function ActionMenu({
             open,
             disabled,
             title: triggerTitle,
-            toggle: () => onOpenChange?.(!open),
+            toggle: toggleMenu,
             triggerProps: connectedTriggerProps,
           })
         ) : (
           <IconButton
             icon={TriggerIcon}
-            onClick={() => onOpenChange?.(!open)}
+            onClick={toggleMenu}
             disabled={disabled}
             title={triggerTitle}
             {...connectedTriggerProps}
@@ -311,7 +327,7 @@ export default function ActionMenu({
                 placement: panelPosition?.placement || 'bottom',
                 className: [
                   styles.panel,
-                  panelPosition ? styles.panelReady : '',
+                  panelReady ? styles.panelReady : '',
                   getMenuPanelMotionClassName({ isExiting, motion }),
                 ].filter(Boolean).join(' '),
               })}
@@ -329,7 +345,7 @@ export default function ActionMenu({
                 triggerGap: ACTION_MENU_TRIGGER_GAP,
                 style: {
                   '--action-menu-panel-width': `${ACTION_MENU_PANEL_WIDTH}px`,
-                  '--action-menu-visibility': panelPosition ? 'visible' : 'hidden',
+                  '--action-menu-visibility': panelReady ? 'visible' : 'hidden',
                   '--action-menu-top': `${panelPosition?.top ?? -9999}px`,
                   '--action-menu-left': `${panelPosition?.left ?? -9999}px`,
                   '--action-menu-max-height': `${Math.round(panelPosition?.maxHeight ?? 1)}px`,
@@ -354,7 +370,7 @@ export default function ActionMenu({
                     role="menuitem"
                     tabIndex={focusedIndex === index ? 0 : -1}
                     onClick={() => {
-                      onOpenChange?.(false);
+                      closeMenu();
                       item.onSelect?.();
                       triggerRef.current?.querySelector('button')?.blur?.();
                     }}
@@ -417,23 +433,18 @@ function getTriggerShapeRect(triggerNode) {
   return rect;
 }
 
-function getPanelNaturalHeight(panelNode, itemCount) {
+function getPanelNaturalHeight(panelNode, items) {
+  const estimatedHeight = estimatePanelHeight(items);
   const scrollHeight = Number(panelNode?.scrollHeight || 0);
-  if (Number.isFinite(scrollHeight) && scrollHeight > 0) {
-    return scrollHeight;
-  }
-
   const rectHeight = Number(panelNode?.getBoundingClientRect?.().height || 0);
-  if (Number.isFinite(rectHeight) && rectHeight > 0) {
-    return rectHeight;
-  }
-
   const offsetHeight = Number(panelNode?.offsetHeight || 0);
-  if (Number.isFinite(offsetHeight) && offsetHeight > 0) {
-    return offsetHeight;
-  }
 
-  return estimatePanelHeight(itemCount);
+  return Math.max(
+    estimatedHeight,
+    Number.isFinite(scrollHeight) ? scrollHeight : 0,
+    Number.isFinite(rectHeight) ? rectHeight : 0,
+    Number.isFinite(offsetHeight) ? offsetHeight : 0
+  );
 }
 
 function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
@@ -448,14 +459,19 @@ function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
   return spaceAbove > spaceBelow ? 'top' : 'bottom';
 }
 
-function estimatePanelHeight(itemCount) {
-  if (!itemCount) {
+function estimatePanelHeight(items) {
+  if (!Array.isArray(items) || items.length === 0) {
     return 0;
   }
 
-  const estimatedItemHeight = 42;
-  const estimatedPadding = 8;
-  return itemCount * estimatedItemHeight + estimatedPadding;
+  const panelPadding = 32;
+  const itemGap = Math.max(0, items.length - 1) * 2;
+  const itemHeights = items.reduce((total, item) => {
+    if (item?.description) return total + 56;
+    return total + 42;
+  }, 0);
+
+  return panelPadding + itemGap + itemHeights;
 }
 
 function getLowerViewportBoundary(viewportHeight) {
