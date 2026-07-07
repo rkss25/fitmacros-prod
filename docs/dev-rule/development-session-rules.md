@@ -62,6 +62,8 @@ All fitmacros implementations must be designed and validated for desktop web, mo
 
 For UI and interaction work, always consider pointer, mouse, touch, keyboard, viewport, safe-area, scrolling, reduced-motion, and Capacitor/WebView behavior. A solution is not complete if it only works correctly on one platform, viewport, or input type.
 
+Do not trade one approved platform behavior for another. For example, a menu-placement fix must preserve desktop and mobile/WebView space awareness; do not replace an approved flip-above/full-fit behavior with scrolling unless the current viewport cannot fit the menu on either side. Shared button, menu, navigation, and filter changes must be verified across their actual callers before delivery.
+
 For native-sensitive work, distinguish a web/Vercel deployment from Capacitor native builds. If a change affects bundled web assets, safe-area layout, native plugins, Capacitor config, native auth, native billing, native Firebase config, app links, URL schemes, permissions, or platform assets, include the required native sync/rebuild validation and deployment notes.
 
 

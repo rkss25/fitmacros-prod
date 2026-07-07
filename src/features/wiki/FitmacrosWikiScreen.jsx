@@ -81,30 +81,70 @@ function articleToSearchText(article = {}) {
   ].filter(Boolean).join(' ');
 }
 
+function getWikiSearchMatch(article = {}, normalizedQuery = '') {
+  const sections = article.sections || [];
+
+  if (!normalizedQuery) {
+    return {
+      matched: true,
+      matchedSectionIds: sections.map((section) => section.id),
+      firstMatchedSectionId: getFirstSectionId(article),
+    };
+  }
+
+  const articleLevelMatch = normalizeSearchText(articleToSearchText(article)).includes(normalizedQuery);
+  const matchedSectionIds = sections
+    .filter((section) => normalizeSearchText(sectionToSearchText(section)).includes(normalizedQuery))
+    .map((section) => section.id);
+
+  if (articleLevelMatch) {
+    return {
+      matched: true,
+      matchedSectionIds: matchedSectionIds.length
+        ? matchedSectionIds
+        : sections.map((section) => section.id),
+      firstMatchedSectionId: matchedSectionIds[0] || getFirstSectionId(article),
+    };
+  }
+
+  if (matchedSectionIds.length) {
+    return {
+      matched: true,
+      matchedSectionIds,
+      firstMatchedSectionId: matchedSectionIds[0],
+    };
+  }
+
+  return {
+    matched: false,
+    matchedSectionIds: [],
+    firstMatchedSectionId: '',
+  };
+}
+
 function getVisibleWikiArticles(articles = [], query = '') {
   const normalizedQuery = normalizeSearchText(query);
 
-  if (!normalizedQuery) {
-    return articles.map((article) => ({
-      article,
-      sections: article.sections || [],
-    }));
-  }
-
   return articles
     .map((article) => {
-      const articleLevelMatch = normalizeSearchText(articleToSearchText(article)).includes(normalizedQuery);
-      const matchingSections = (article.sections || []).filter((section) => {
-        if (articleLevelMatch) return true;
-        return normalizeSearchText(sectionToSearchText(section)).includes(normalizedQuery);
-      });
+      const searchMatch = getWikiSearchMatch(article, normalizedQuery);
+
+      if (!searchMatch.matched) {
+        return null;
+      }
 
       return {
         article,
-        sections: matchingSections,
+        sections: article.sections || [],
+        matchedSectionIds: searchMatch.matchedSectionIds,
+        firstMatchedSectionId: searchMatch.firstMatchedSectionId,
       };
     })
-    .filter(({ sections }) => sections.length > 0);
+    .filter(Boolean);
+}
+
+function getFirstVisibleSearchMatchSectionId(visibleArticles = []) {
+  return visibleArticles.map(({ firstMatchedSectionId }) => firstMatchedSectionId).filter(Boolean)[0] || '';
 }
 
 function getFirstSectionId(article = {}) {
@@ -288,6 +328,7 @@ function WikiNavButton({ children, active, secondary = false, onClick, expanded 
       data-active={active ? 'true' : 'false'}
       aria-current={active && secondary ? 'location' : undefined}
       aria-expanded={expanded}
+      noPressEffect
       onClick={onClick}
     >
       {children}
@@ -445,8 +486,14 @@ export default function FitmacrosWikiScreen() {
       return;
     }
 
+    const firstMatchedSectionId = getFirstVisibleSearchMatchSectionId(visibleArticles);
+
     setNavOpen(true);
     setExpandedArticleIds(new Set(visibleArticles.map(({ article }) => article.id)));
+
+    if (firstMatchedSectionId) {
+      setActiveSectionId(firstMatchedSectionId);
+    }
   }, [normalizedQuery, visibleArticles]);
 
   useEffect(() => {
@@ -886,6 +933,7 @@ export default function FitmacrosWikiScreen() {
                 aria-label="Open wiki navigation"
                 aria-expanded={navOpen}
                 aria-controls="fitmacros-wiki-navigation-panel"
+                noPressEffect
                 onClick={handleOpenNavigation}
               >
                 <RailProgress
@@ -949,6 +997,7 @@ export default function FitmacrosWikiScreen() {
                               <TapFeedbackButton
                                 type="button"
                                 className={styles.navArticleJump}
+                                noPressEffect
                                 onClick={(event) => handleSelectArticle(article.id, event)}
                               >
                                 Start of section

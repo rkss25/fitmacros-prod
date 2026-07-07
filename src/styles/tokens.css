@@ -40,6 +40,8 @@
   --color-on-media-body: rgb(244 247 245 / 0.82);
   --color-status-active-dot: #22c55e;
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --premium: #d79a16;
   --premium-soft: rgba(215, 154, 22, 0.16);
@@ -798,6 +800,8 @@ html[data-ios-standalone-pwa='true'] {
   --color-feedback-badge-glyph: #06110a;
   --success: #00f77f;
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --color-app-text: #f5f5f5;
   --color-app-text-muted: #a8a8ad;
@@ -849,6 +853,8 @@ html[data-accent='green'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);
@@ -865,6 +871,8 @@ html[data-accent='blue'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);
@@ -881,6 +889,8 @@ html[data-accent='pink'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);
@@ -897,6 +907,8 @@ html[data-accent='breakfast'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);
@@ -913,6 +925,8 @@ html[data-accent='lunch'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);
@@ -929,6 +943,8 @@ html[data-accent='dinner'] {
   --text-accent: var(--color-brand-accent);
   --text-on-accent: var(--color-brand-accent-contrast);
   --primary-button-background: linear-gradient(180deg, var(--color-brand-accent) 0%, var(--color-brand-accent-strong) 100%);
+  --primary-button-background-hover: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 92%, var(--text) 8%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 88%, var(--text) 12%) 100%);
+  --primary-button-background-pressed: linear-gradient(180deg, color-mix(in srgb, var(--color-brand-accent) 84%, var(--text) 16%) 0%, color-mix(in srgb, var(--color-brand-accent-strong) 78%, var(--text) 22%) 100%);
   --primary-button-foreground: var(--color-brand-accent-contrast);
   --bottom-nav-icon-active: var(--color-brand-accent);
   --bottom-nav-label-active: var(--color-brand-accent);

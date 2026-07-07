@@ -1,3 +1,10 @@
+# 2026-07-07 — Accent controls, full-fit menus, and Wiki nav correction
+
+- Primary accent buttons and primary IconButtons now use shared hover/pressed accent-gradient tokens (`--primary-button-background-hover` and `--primary-button-background-pressed`) so accent controls darken smoothly on interaction across web and native WebViews.
+- Connected ActionMenu triggers keep the shared IconButton transform transition, so Quick Add remains a primary IconButton variant with the same press/release feel instead of using a separate transition path.
+- ActionMenu placement restores the approved full-fit priority: below when the whole menu fits below, above when it fits above but not below, and internal scrolling only when neither side can fit the natural menu height.
+- Wiki navigation rows and the collapsed rail use `noPressEffect`, keeping the documentation navigator selection-only instead of physically scaling; Wiki search keeps full sibling section links visible for matched articles and only moves the highlighted section to the first match.
+
 # 2026-07-07 — Shared tap/menu interaction correction
 
 - Added development-rule guardrails requiring code-based diagnosis/no guessing and cross-platform implementations for desktop web, mobile web, iOS, and Android.

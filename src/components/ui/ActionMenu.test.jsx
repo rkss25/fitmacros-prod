@@ -107,9 +107,19 @@ describe('ActionMenu', () => {
     expect(trigger).toHaveAttribute('data-active-icon', 'true');
   });
 
+  it('keeps connected trigger transitions aligned with IconButton tap transform feedback', () => {
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/components/ui/ActionMenu.module.css'),
+      'utf8'
+    );
+
+    expect(css).toContain(".triggerWrap :global([data-connected-menu-trigger='true'])");
+    expect(css).toContain('transform var(--motion-duration-tap-feedback, 320ms)');
+  });
 
 
-  it('prefers opening below when below has usable space and clamps height instead of flipping early', () => {
+
+  it('flips above when the full menu does not fit below but fits above', () => {
     Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
       if (this.getAttribute?.('role') === 'menu') {
         return {
@@ -158,9 +168,9 @@ describe('ActionMenu', () => {
     );
 
     const panel = screen.getByRole('menu', { name: 'Meal actions' });
-    expect(panel).toHaveAttribute('data-connected-menu-placement', 'bottom');
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('546px');
-    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('126px');
+    expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('242px');
+    expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('484px');
   });
 
   it('passes connected trigger props to custom ActionMenu triggers', () => {

@@ -8,8 +8,8 @@
   --icon-button-surface-pressed-background: var(--icon-button-pressed-background, color-mix(in srgb, var(--button-background) 68%, var(--main-background)));
   --icon-button-primary-background: var(--icon-button-surface-background, var(--primary-button-background));
   --icon-button-primary-color: var(--icon-button-primary-foreground, var(--primary-button-foreground));
-  --icon-button-primary-hover-background: var(--icon-button-hover-background, var(--icon-button-primary-background));
-  --icon-button-primary-pressed-background: var(--icon-button-pressed-background, var(--icon-button-primary-background));
+  --icon-button-primary-hover-background: var(--icon-button-hover-background, var(--primary-button-background-hover, var(--icon-button-primary-background)));
+  --icon-button-primary-pressed-background: var(--icon-button-pressed-background, var(--primary-button-background-pressed, var(--icon-button-primary-background)));
   --icon-button-highlight-color: var(--color-brand-accent);
   --icon-button-result-accent-background: var(--color-brand-accent);
   --icon-button-result-accent-color: var(--color-brand-accent-contrast);
@@ -206,9 +206,9 @@
 }
 
 .button[data-connected-menu-trigger='true'][data-connected-menu-open='true'][data-connected-menu-active-variant='primary'] {
-  background: var(--color-brand-accent);
+  background: var(--primary-button-background);
   border-color: transparent;
-  color: var(--color-brand-accent-contrast);
+  color: var(--primary-button-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

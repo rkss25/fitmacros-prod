@@ -140,6 +140,17 @@ describe('IconButton', () => {
     expect(source).toContain('--icon-button-active-icon-scale');
   });
 
+
+  it('keeps primary IconButton hover, pressed, and connected-open states on the shared accent button tokens', () => {
+    const source = readFileSync('src/components/ui/IconButton.module.css', 'utf8');
+
+    expect(source).toContain('--icon-button-primary-hover-background: var(--icon-button-hover-background, var(--primary-button-background-hover');
+    expect(source).toContain('--icon-button-primary-pressed-background: var(--icon-button-pressed-background, var(--primary-button-background-pressed');
+    expect(source).toContain(".button[data-connected-menu-trigger='true'][data-connected-menu-open='true'][data-connected-menu-active-variant='primary']");
+    expect(source).toContain('background: var(--primary-button-background);');
+    expect(source).toContain('color: var(--primary-button-foreground);');
+  });
+
   it('supports an accent highlighter on hover separately from the surface', () => {
     render(
       <IconButton

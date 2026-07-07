@@ -42,9 +42,12 @@
   border-color: transparent;
 }
 
-.primaryHovered,
+.primaryHovered {
+  background: var(--primary-button-background-hover);
+}
+
 .primaryPressed {
-  background: var(--primary-button-background);
+  background: var(--primary-button-background-pressed);
 }
 
 .premium {

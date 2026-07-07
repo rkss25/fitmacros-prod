@@ -70,6 +70,17 @@ describe('Button', () => {
     expect(button.className).toContain('accentInteractiveBorder');
   });
 
+
+  it('uses separate primary accent hover and pressed backgrounds', () => {
+    const css = readFileSync('src/components/ui/Button.module.css', 'utf8');
+    const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+
+    expect(css).toContain('background: var(--primary-button-background-hover);');
+    expect(css).toContain('background: var(--primary-button-background-pressed);');
+    expect(tokens).toContain('--primary-button-background-hover: linear-gradient');
+    expect(tokens).toContain('--primary-button-background-pressed: linear-gradient');
+  });
+
   it('supports the shared premium variant', () => {
     render(
       React.createElement(Button, { onClick: vi.fn(), variant: 'premium' }, 'Go Premium')

@@ -21,7 +21,8 @@
     border-color var(--motion-duration-standard) var(--motion-easing-standard),
     color var(--motion-duration-standard) var(--motion-easing-standard),
     box-shadow var(--motion-duration-standard) var(--motion-easing-standard),
-    opacity var(--motion-duration-standard) var(--motion-easing-standard);
+    opacity var(--motion-duration-standard) var(--motion-easing-standard),
+    transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft, var(--motion-easing-standard)));
 }
 
 .panel {

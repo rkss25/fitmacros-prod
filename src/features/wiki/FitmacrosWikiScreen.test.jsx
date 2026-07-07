@@ -135,6 +135,20 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
   });
 
+
+  it('keeps wiki navigation controls free of tap-scale press feedback', () => {
+    render(<FitmacrosWikiScreen />);
+
+    const rail = screen.getByRole('button', { name: 'Open wiki navigation' });
+    expect(rail).toHaveAttribute('data-no-press', 'true');
+
+    fireEvent.click(rail);
+    const nav = screen.getByLabelText('Wiki sections');
+
+    expect(within(nav).getByRole('button', { name: /Product Overview/i })).toHaveAttribute('data-no-press', 'true');
+    expect(within(nav).getByRole('button', { name: /Start of section/i })).toHaveAttribute('data-no-press', 'true');
+  });
+
   it('keeps the expanded navigation open when scrolling the navigation results list', async () => {
     render(<FitmacrosWikiScreen />);
 
@@ -173,18 +187,21 @@ describe('FitmacrosWikiScreen', () => {
     expect(within(nav).queryByRole('button', { name: /BMR Formula/i })).not.toBeInTheDocument();
   });
 
-  it('searches local wiki titles, summaries, keywords, formulas, and body text from the expanded panel', async () => {
+  it('searches local wiki titles, summaries, keywords, formulas, and body text without trimming sibling navigation sections', async () => {
     render(<FitmacrosWikiScreen />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open wiki navigation' }));
     const searchInput = screen.getByRole('searchbox', { name: 'Search wiki' });
-    fireEvent.change(searchInput, { target: { value: 'RevenueCat' } });
+    fireEvent.change(searchInput, { target: { value: 'RevenueCat Config' } });
 
     await waitFor(() => expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument());
     const nav = screen.getByLabelText('Wiki sections');
 
     expect(within(nav).getByText('Billing')).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: /RevenueCat Config/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Provider Split/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Runtime Policy/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /RevenueCat Config/i })).toHaveAttribute('aria-current', 'location');
+    expect(within(nav).getByRole('button', { name: /Entitlement Read Path/i })).toBeInTheDocument();
     expect(within(nav).queryByText('Product Overview')).not.toBeInTheDocument();
   });
 

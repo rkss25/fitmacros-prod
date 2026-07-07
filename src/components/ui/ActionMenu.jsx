@@ -467,12 +467,12 @@ function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
     return 'bottom';
   }
 
-  if (spaceBelow >= ACTION_MENU_MIN_USABLE_BELOW_SPACE) {
-    return 'bottom';
-  }
-
   if (spaceAbove >= panelHeight) {
     return 'top';
+  }
+
+  if (spaceBelow >= ACTION_MENU_MIN_USABLE_BELOW_SPACE && spaceBelow >= spaceAbove) {
+    return 'bottom';
   }
 
   return spaceAbove > spaceBelow ? 'top' : 'bottom';

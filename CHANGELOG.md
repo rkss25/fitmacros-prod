@@ -1,3 +1,13 @@
+# 2026-07-07 — Accent button, menu fit, and Wiki navigation follow-up
+
+- Added the cross-platform implementation rule with an explicit guard against fixing one platform by weakening another approved behavior, including menu space awareness across desktop web, mobile web, iOS, and Android WebViews.
+- Added shared hover/pressed accent-gradient backgrounds for primary buttons and primary IconButtons so accent controls darken smoothly using `--primary-button-background-hover` and `--primary-button-background-pressed` instead of staying visually flat.
+- Corrected Quick Add menu trigger motion by keeping the shared IconButton transform transition on connected menu triggers; Quick Add remains a primary IconButton variant instead of a local button implementation.
+- Restored ActionMenu full-fit placement priority: menus open below when the full panel fits, flip above when the full panel fits above but not below, and only fall back to internal scrolling when neither side can fit the natural menu height.
+- Removed tap-scale press feedback from the Wiki navigation rail, article rows, section rows, and start-of-section row while preserving click/tap selection and expansion behavior.
+- Changed Wiki search so matching articles keep their full section list visible in the navigation panel while the first matching section becomes the highlighted item; search no longer trims the nav to a single matching section.
+- Updated focused tests, button/menu contracts, Wiki CSS/UI documentation, redesign status, and this changelog. No Firebase, billing, auth, native config, onboarding, simulator, scanner, ads, analytics, Today readiness/loading, route transitions, or food logging business logic was changed.
+
 # 2026-07-07 — Shared tap/menu interaction correction
 
 - Updated `docs/dev-rule/development-session-rules.md` to explicitly require code-based diagnosis/no guessing and cross-platform implementations for desktop web, mobile web, iOS, and Android.
