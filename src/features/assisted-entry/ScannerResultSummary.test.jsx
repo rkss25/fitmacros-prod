@@ -30,11 +30,11 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Apple')).toBeInTheDocument();
-    expect(metricCard('kcal')).toHaveTextContent('104');
+    expect(metricCard('Calorie')).toHaveTextContent('104');
     expect(metricCard('Protein')).toHaveTextContent('0.3g');
     expect(metricCard('Carbs')).toHaveTextContent('27.8g');
     expect(metricCard('Fat')).toHaveTextContent('0.2g');
-    expect(metricCard('kcal')).toHaveAttribute('data-tone', 'calories');
+    expect(metricCard('Calorie')).toHaveAttribute('data-tone', 'calories');
     expect(metricCard('Protein')).toHaveAttribute('data-tone', 'protein');
     expect(metricIcon(metricCard('Carbs'))).toBeInTheDocument();
     expect(screen.getByLabelText('Apple. 104 calories, 0.3g protein, 27.8g carbs, 0.2g fat.')).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Protein Bar')).toBeInTheDocument();
-    expect(metricCard('kcal')).toHaveTextContent('220');
+    expect(metricCard('Calorie')).toHaveTextContent('220');
     expect(metricCard('Protein')).toHaveTextContent('20g');
     expect(metricCard('Carbs')).toHaveTextContent('24g');
     expect(metricCard('Fat')).toHaveTextContent('7g');
@@ -84,7 +84,7 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Apple + Century Tuna Caldereta + 1 more')).toBeInTheDocument();
-    expect(metricCard('kcal')).toHaveTextContent('380');
+    expect(metricCard('Calorie')).toHaveTextContent('380');
     expect(metricCard('Protein')).toHaveTextContent('12.5g');
     expect(metricCard('Carbs')).toHaveTextContent('78g');
     expect(metricCard('Fat')).toHaveTextContent('3.2g');

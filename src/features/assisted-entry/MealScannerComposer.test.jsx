@@ -55,8 +55,12 @@ vi.mock('../../components/ui/CameraComposerView', () => ({
             Retake
           </button>
         ) : null}
-        <button type="button" onClick={props.onCancel}>{props.cancelTitle || 'Cancel'}</button>
-        <button type="button" onClick={props.onConfirm}>Use photo</button>
+        {!props.interactionLocked ? (
+          <button type="button" onClick={props.onCancel}>{props.cancelTitle || 'Cancel'}</button>
+        ) : null}
+        {!props.interactionLocked ? (
+          <button type="button" onClick={props.onConfirm}>Use photo</button>
+        ) : null}
       </section>
     ) : null;
   },
@@ -198,7 +202,7 @@ describe('MealScannerComposer', () => {
     }));
   });
 
-  it('asks for confirmation before closing while a meal scan is estimating', async () => {
+  it('locks close and confirm actions while a meal scan is estimating', async () => {
     const onClose = vi.fn();
     const onCapture = vi.fn(() => new Promise(() => {}));
 
@@ -217,13 +221,9 @@ describe('MealScannerComposer', () => {
       expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close meal scanner' }));
-
-    expect(await screen.findByText('Close meal scan?')).toBeInTheDocument();
-    expect(screen.getByText(/Closing won’t cancel the submitted scan/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close meal scanner' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use photo' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Close meal scan?')).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close scan' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

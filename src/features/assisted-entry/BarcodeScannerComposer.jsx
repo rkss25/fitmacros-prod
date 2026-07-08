@@ -365,6 +365,7 @@ export default function BarcodeScannerComposer({
       successTitle="Ready"
       confirmState="idle"
       confirmDisabled={confirmDisabled}
+      interactionLocked={statusText === STATUS.lookup || statusText === STATUS.scanning || confirmState === 'loading'}
       videoRef={videoRef}
       frozenFrame={frozenFrame}
       frozenFrameAlt="Detected barcode preview"
@@ -391,7 +392,7 @@ export default function BarcodeScannerComposer({
             ariaLabel="Barcode"
             inputMode="numeric"
             pattern="[0-9]*"
-            disabled={confirmState === 'loading'}
+            disabled={statusText === STATUS.lookup || statusText === STATUS.scanning || confirmState === 'loading'}
             variant="cameraOverlay"
           />
         </div>

@@ -4,7 +4,7 @@ import { getScannerResultDisplayName } from './scannerResultMapping';
 import styles from './ScannerResultSummary.module.css';
 
 const METRIC_ITEMS = Object.freeze([
-  { tone: 'calories', label: 'Calories', unit: 'kcal', icon: appIcons.onboarding.plan.calories },
+  { tone: 'calories', label: 'Calorie', icon: appIcons.onboarding.plan.calories },
   { tone: 'protein', label: 'Protein', icon: appIcons.onboarding.plan.protein },
   { tone: 'carbs', label: 'Carbs', icon: appIcons.onboarding.plan.carbs },
   { tone: 'fat', label: 'Fat', icon: appIcons.onboarding.plan.fat },
@@ -31,7 +31,7 @@ export default function ScannerResultSummary({ result }) {
   );
 }
 
-function MetricCard({ value, label, unit = '', icon: Icon, tone }) {
+function MetricCard({ value, label, icon: Icon, tone }) {
   return (
     <span className={styles.metricCard} data-tone={tone}>
       <span className={styles.metricCorner} aria-hidden="true" />
@@ -39,7 +39,7 @@ function MetricCard({ value, label, unit = '', icon: Icon, tone }) {
         <Icon size={14} strokeWidth={2.2} />
       </span>
       <span className={styles.metricValue}>{value}</span>
-      <span className={styles.metricLabel}>{unit || label}</span>
+      <span className={styles.metricLabel}>{label}</span>
     </span>
   );
 }

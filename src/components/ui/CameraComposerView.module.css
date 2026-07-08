@@ -27,61 +27,50 @@
   bottom: clamp(10px, 3.4cqh, 18px);
   z-index: 5;
   display: grid;
-  gap: clamp(8px, 2.2cqh, 12px);
+  gap: clamp(10px, 2.6cqh, 16px);
   pointer-events: none;
 }
 
-.zoomControlRow,
-.primaryControlRow,
-.decisionControlRow {
+.utilityControlRow,
+.bottomControlRow {
   min-width: 0;
   display: grid;
   align-items: center;
   pointer-events: none;
 }
 
-.zoomControlRow {
-  justify-items: center;
-  min-height: 30px;
+.utilityControlRow {
+  display: inline-flex;
+  justify-self: center;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 3cqw, 16px);
+  min-height: 34px;
 }
 
-.primaryControlRow {
+.bottomControlRow {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: clamp(12px, 4.2cqw, 26px);
-}
-
-.decisionControlRow {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(12px, 4.2cqw, 24px);
 }
 
-.sideControlsStart,
-.sideControlsEnd,
 .captureControlCenter,
 .decisionSlotStart,
 .decisionSlotEnd {
   min-width: 0;
   display: flex;
+  align-items: center;
   pointer-events: none;
 }
 
-.sideControlsStart,
-.sideControlsEnd {
-  align-items: center;
-}
-
-.sideControlsStart,
 .decisionSlotStart {
   justify-content: flex-start;
 }
 
-.sideControlsEnd,
 .decisionSlotEnd {
   justify-content: flex-end;
 }
 
 .captureControlCenter {
-  align-items: center;
   justify-content: center;
 }
 
@@ -161,12 +150,17 @@
 .cameraDecisionButton {
   --icon-button-size: 46px;
   --icon-button-icon-size: 19px;
+  --icon-button-surface-background: color-mix(in srgb, #101010 66%, transparent);
+  --icon-button-hover-background: color-mix(in srgb, #101010 76%, transparent);
+  --icon-button-pressed-background: color-mix(in srgb, #101010 84%, transparent);
+  --icon-button-color: #fff;
+  --icon-button-hover-color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   pointer-events: auto;
 }
 
 .cameraCancelButton {
   color: #fff;
-  background: color-mix(in srgb, #101010 72%, transparent);
 }
 
 .cameraConfirmButton {

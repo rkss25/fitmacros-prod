@@ -24,6 +24,7 @@ export default function AsyncIconActionButton({
   loadingHighlight = false,
   style = {},
   className = '',
+  ...buttonProps
 }) {
   const loading = state === 'loading';
   const success = state === 'success';
@@ -55,6 +56,7 @@ export default function AsyncIconActionButton({
         highlightSurface={highlightSurface}
         style={style}
         className={className}
+        {...buttonProps}
       />
     );
   }
@@ -85,6 +87,7 @@ export default function AsyncIconActionButton({
       preserveDisabledVisual={solidResultFeedback && Boolean(resultStatus)}
       style={resultStyle}
       className={className}
+      {...buttonProps}
     />
   );
 }

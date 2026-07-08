@@ -50,6 +50,7 @@ export default function BottomComposer({
   heightRatio = 0.82,
   minHeightRatio = 0.54,
   ariaLabel = '',
+  hideDragHandle = false,
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -586,14 +587,16 @@ export default function BottomComposer({
               : undefined,
           }}
         >
-          <EdgeDragHandle
-            edge="top"
-            ariaLabel="Drag to resize or drag down to close"
-            onPointerDown={handleDragStart}
-            onPointerMove={handleDragMove}
-            onPointerUp={handleDragEnd}
-            onPointerCancel={handleDragCancel}
-          />
+          {!hideDragHandle ? (
+            <EdgeDragHandle
+              edge="top"
+              ariaLabel="Drag to resize or drag down to close"
+              onPointerDown={handleDragStart}
+              onPointerMove={handleDragMove}
+              onPointerUp={handleDragEnd}
+              onPointerCancel={handleDragCancel}
+            />
+          ) : null}
           {hasHeader ? (
             <div
               className={[

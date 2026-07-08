@@ -1,3 +1,10 @@
+## 2026-07-08 — Camera control placement correction
+
+- Corrected the shared camera shell so flash, zoom, and flip/switch sit together above the bottom controls, while capture stays centered at the bottom between lower-left X and lower-right check.
+- Moved X/check onto the same shared camera-control opacity behavior as flash, zoom, and flip, while hiding X/check and the handlebar during active scan estimation/lookup so users cannot interrupt processing.
+- Raised the camera status area back near the accent handlebar and merged scanner result metrics into the same neutral status surface with seamless L-corner Calorie/Protein/Carbs/Fat cards.
+- Moved the barcode manual input above the lower action buttons so it no longer competes with the bottom camera controls.
+
 ## 2026-07-08 — Shared camera shell correction and quick-filter spacing repair
 
 - Shared camera composers now use a full-camera surface across scanner and image-capture flows, with the capture button centered and camera utility/decision controls arranged inside the camera view.
