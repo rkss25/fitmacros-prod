@@ -27,16 +27,39 @@
   bottom: clamp(10px, 3.4cqh, 18px);
   z-index: 5;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(8px, 2.4cqw, 14px);
+  gap: clamp(8px, 2.2cqh, 12px);
   pointer-events: none;
+}
+
+.zoomControlRow,
+.primaryControlRow,
+.decisionControlRow {
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+}
+
+.zoomControlRow {
+  justify-items: center;
+  min-height: 30px;
+}
+
+.primaryControlRow {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(12px, 4.2cqw, 26px);
+}
+
+.decisionControlRow {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(12px, 4.2cqw, 24px);
 }
 
 .sideControlsStart,
 .sideControlsEnd,
-.centerControls,
-.captureControlCenter {
+.captureControlCenter,
+.decisionSlotStart,
+.decisionSlotEnd {
   min-width: 0;
   display: flex;
   pointer-events: none;
@@ -44,22 +67,17 @@
 
 .sideControlsStart,
 .sideControlsEnd {
-  align-items: flex-end;
+  align-items: center;
 }
 
-.sideControlsStart {
+.sideControlsStart,
+.decisionSlotStart {
   justify-content: flex-start;
 }
 
-.sideControlsEnd {
+.sideControlsEnd,
+.decisionSlotEnd {
   justify-content: flex-end;
-}
-
-.centerControls {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: clamp(8px, 2.4cqh, 12px);
 }
 
 .captureControlCenter {
@@ -140,6 +158,21 @@
   cursor: pointer;
 }
 
+.cameraDecisionButton {
+  --icon-button-size: 46px;
+  --icon-button-icon-size: 19px;
+  pointer-events: auto;
+}
+
+.cameraCancelButton {
+  color: #fff;
+  background: color-mix(in srgb, #101010 72%, transparent);
+}
+
+.cameraConfirmButton {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
+}
+
 .retakeButton {
   display: grid;
   place-items: center;
@@ -159,7 +192,8 @@
 .zoomPresetActive:disabled,
 .captureButton:disabled,
 .retakeButton:disabled,
-.utilityButton:disabled {
+.utilityButton:disabled,
+.cameraDecisionButton:disabled {
   cursor: not-allowed;
   opacity: 0.44;
 }
@@ -167,6 +201,7 @@
 .captureButton:focus-visible,
 .retakeButton:focus-visible,
 .utilityButton:focus-visible,
+.cameraDecisionButton:focus-visible,
 .fallbackButton:focus-visible,
 .zoomPreset:focus-visible,
 .zoomPresetActive:focus-visible {

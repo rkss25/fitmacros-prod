@@ -69,6 +69,44 @@ describe('BottomComposer mobile smoke automation', () => {
 
 
 
+  it('does not leave the nav-hidden document flag stuck when one composer opens during another composer exit', () => {
+    function Harness() {
+      const [firstOpen, setFirstOpen] = React.useState(true);
+      const [secondOpen, setSecondOpen] = React.useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => {
+            setFirstOpen(false);
+            setSecondOpen(true);
+          }}>Switch composers</button>
+          <button type="button" onClick={() => setSecondOpen(false)}>Close second</button>
+          <BottomComposer open={firstOpen} title="Meal scan" onClose={() => setFirstOpen(false)}>
+            <p>First composer</p>
+          </BottomComposer>
+          <BottomComposer open={secondOpen} title="Quick add" onClose={() => setSecondOpen(false)}>
+            <p>Second composer</p>
+          </BottomComposer>
+        </>
+      );
+    }
+
+    render(<Harness />);
+    expect(document.documentElement).toHaveAttribute('data-bottom-composer-open', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch composers' }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
+    expect(document.documentElement).toHaveAttribute('data-bottom-composer-open', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close second' }));
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
+    expect(document.documentElement).not.toHaveAttribute('data-bottom-composer-open');
+  });
+
   it('keeps the shared composer mounted long enough to play the close motion', () => {
     const { rerender } = render(
       <BottomComposer open title="Quick Log" onClose={vi.fn()}>

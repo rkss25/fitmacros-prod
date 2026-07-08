@@ -9,16 +9,12 @@ vi.mock('./BottomComposer', () => ({
     bottomComposerProps.push({ open, title, footer, ...props });
 
     return open ? (
-      <section aria-label={title}>
+      <section aria-label={props.ariaLabel || title}>
         {children}
         {footer ? <footer data-testid="camera-composer-footer">{footer}</footer> : null}
       </section>
     ) : null;
   },
-}));
-
-vi.mock('./ComposerActionBar', () => ({
-  default: () => <div data-testid="camera-footer" />,
 }));
 
 import CameraComposerView from './CameraComposerView';
@@ -87,16 +83,50 @@ describe('CameraComposerView', () => {
     const zoomSurface = screen.getByLabelText('Camera zoom controls');
 
     expect(flashButton.closest('[class*="sideControlsStart"]')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="centerControls"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="zoomControlRow"]')).toBeTruthy();
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
-    expect(captureButton.closest('[class*="centerControls"]')).toBeTruthy();
+    expect(captureButton.closest('[class*="primaryControlRow"]')).toBeTruthy();
     expect(switchButton.closest('[class*="sideControlsEnd"]')).toBeTruthy();
     expect(flashButton.className).toContain('cameraControlSurface');
     expect(switchButton.className).toContain('cameraControlSurface');
     expect(onToggleFlash).toHaveBeenCalledTimes(1);
     expect(onSwitchCamera).toHaveBeenCalledTimes(1);
     expect(onCapture).toHaveBeenCalledTimes(1);
+    expect(bottomComposerProps.at(-1)).toMatchObject({
+      surface: 'camera',
+      showHeader: false,
+      footer: null,
+    });
+  });
+
+  it('keeps cancel and confirm in the lower decision row with matched availability behavior', () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+
+    render(
+      <CameraComposerView
+        open
+        title="Set meal image"
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+        confirmTitle="Use photo"
+      />
+    );
+
+    const cancelButton = screen.getByRole('button', { name: 'Cancel' });
+    const confirmButton = screen.getByRole('button', { name: 'Use photo' });
+
+    expect(cancelButton.closest('[class*="decisionControlRow"]')).toBeTruthy();
+    expect(confirmButton.closest('[class*="decisionControlRow"]')).toBeTruthy();
+    expect(cancelButton.closest('[class*="decisionSlotStart"]')).toBeTruthy();
+    expect(confirmButton.closest('[class*="decisionSlotEnd"]')).toBeTruthy();
+
+    fireEvent.click(cancelButton);
+    fireEvent.click(confirmButton);
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
 
@@ -282,7 +312,7 @@ describe('CameraComposerView', () => {
     });
   });
 
-  it('keeps the shared composer body flush against its footer', () => {
+  it('keeps the shared camera composer body flush without the normal composer footer', () => {
     bottomComposerProps.length = 0;
 
     render(
@@ -299,10 +329,11 @@ describe('CameraComposerView', () => {
     expect(bottomComposerProps[0]).toMatchObject({
       bodyPadding: 'none',
       heightMode: 'fixed',
-      surface: 'card',
+      surface: 'camera',
+      footer: null,
     });
     expect(bottomComposerProps[0]).not.toHaveProperty('heightRatio');
     expect(bottomComposerProps[0]).not.toHaveProperty('minHeightRatio');
-    expect(screen.getByTestId('camera-composer-footer')).toBeInTheDocument();
+    expect(screen.queryByTestId('camera-composer-footer')).not.toBeInTheDocument();
   });
 });

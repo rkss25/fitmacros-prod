@@ -1,3 +1,10 @@
+## 2026-07-08 — Shared camera shell correction and quick-filter spacing repair
+
+- Shared camera composers now use a full-camera surface across scanner and image-capture flows, with the capture button centered and camera utility/decision controls arranged inside the camera view.
+- Scanner summaries now use colored L-corner macro cards so meal/barcode results read as fitmacros data instead of plain solid blocks.
+- Quick Log and Meals text filters keep active bold accent styling without the oversized spacing caused by hidden width reservation.
+- Bottom composer nav-hidden state is now reference-counted to prevent the bottom nav from staying hidden after scanner-to-log composer transitions.
+
 # 2026-07-08 — Scanner composer result layout, tooltip alignment, and Premium Wiki limits
 
 - Clicked chart metric value popovers now center their label and value in the shared `ValueInfoPopover` path, matching the Insights mini-card popup shown from chart footer metrics without creating a separate screen-specific tooltip system.

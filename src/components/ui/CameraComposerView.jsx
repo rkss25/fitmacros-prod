@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { appIcons } from './appIcons';
+import AsyncIconActionButton from './AsyncIconActionButton';
 import BottomComposer from './BottomComposer';
-import ComposerActionBar from './ComposerActionBar';
+import IconButton from './IconButton';
 import InAppCameraPanel from './InAppCameraPanel';
 import TapFeedbackButton from './TapFeedbackButton';
 import styles from './CameraComposerView.module.css';
@@ -44,7 +45,6 @@ export default function CameraComposerView({
   onClose,
   title = '',
   ariaLabel = '',
-  showHeader = true,
   variant = 'mealScan',
   width = '460px',
   zIndex = 1200,
@@ -209,6 +209,15 @@ export default function CameraComposerView({
     activeControlSurfaces,
     buildControlSurfaceInteractionProps,
     controlsAriaLabel,
+    onCancel: onCancel || onClose,
+    onConfirm,
+    cancelTitle,
+    confirmTitle,
+    loadingTitle,
+    successTitle,
+    confirmDisabled,
+    cancelDisabled,
+    confirmState,
   });
   const visibleCameraControls = unavailable ? null : cameraControls;
   const hasInteractiveLayer = Boolean(overlay || resolvedFallback || visibleCameraControls);
@@ -290,9 +299,9 @@ export default function CameraComposerView({
       onClose={onClose || onCancel}
       title={title}
       width={width}
-      surface="card"
+      surface="camera"
       showCloseButton={false}
-      showHeader={showHeader}
+      showHeader={false}
       ariaLabel={ariaLabel}
       dismissOnBackdrop={dismissOnBackdrop}
       headerAlign={headerAlign}
@@ -300,20 +309,7 @@ export default function CameraComposerView({
       initialFocusTarget={initialFocusTarget}
       bodyPadding="none"
       zIndex={zIndex}
-      footer={(
-        <ComposerActionBar
-          onCancel={onCancel || onClose}
-          onConfirm={onConfirm}
-          cancelTitle={cancelTitle}
-          confirmTitle={confirmTitle}
-          loadingTitle={loadingTitle}
-          successTitle={successTitle}
-          disabled={disabled}
-          confirmDisabled={confirmDisabled}
-          cancelDisabled={cancelDisabled}
-          confirmState={confirmState}
-        />
-      )}
+      footer={null}
     >
       <div className={joinClassNames(styles.view, styles[`view${capitalize(normalizedVariant)}`])}>
         <div
@@ -385,6 +381,15 @@ function buildCameraControls({
   activeControlSurfaces,
   buildControlSurfaceInteractionProps,
   controlsAriaLabel,
+  onCancel,
+  onConfirm,
+  cancelTitle,
+  confirmTitle,
+  loadingTitle,
+  successTitle,
+  confirmDisabled,
+  cancelDisabled,
+  confirmState,
 }) {
   const visibleZoomPresets = Array.isArray(zoomPresets) ? zoomPresets : [];
   const shouldShowZoom = showZoomControls && visibleZoomPresets.length > 0;
@@ -393,8 +398,10 @@ function buildCameraControls({
   const shouldShowFlash = showFlashToggle && typeof onToggleFlash === 'function';
   const shouldShowSwitch = showCameraSwitch && typeof onSwitchCamera === 'function';
   const hasCaptureSlot = shouldShowCapture || shouldShowRetake;
+  const shouldShowCancel = typeof onCancel === 'function';
+  const shouldShowConfirm = typeof onConfirm === 'function';
 
-  if (!hasCaptureSlot && !shouldShowZoom && !shouldShowFlash && !shouldShowSwitch) {
+  if (!hasCaptureSlot && !shouldShowZoom && !shouldShowFlash && !shouldShowSwitch && !shouldShowCancel && !shouldShowConfirm) {
     return null;
   }
 
@@ -405,39 +412,24 @@ function buildCameraControls({
   const zoomSurfaceClassName = buildSurfaceClassName(Boolean(activeControlSurfaces?.zoom));
   const flashSurfaceClassName = buildSurfaceClassName(Boolean(activeControlSurfaces?.flash));
   const switchSurfaceClassName = buildSurfaceClassName(Boolean(activeControlSurfaces?.switch));
+  const zoomSurfaceInteractionProps = buildControlSurfaceInteractionProps?.('zoom') || {};
 
   return (
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
-      <div className={styles.sideControlsStart}>
-        {shouldShowFlash ? (
-          <TapFeedbackButton
-            className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
-            {...buildControlSurfaceInteractionProps?.('flash', onToggleFlash)}
-            aria-label={flashTitle}
-            title={flashTitle}
-            aria-pressed={Boolean(flashEnabled)}
-            disabled={disabled || flashDisabled || !flashSupported}
-            data-camera-control="true"
-          >
-            <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
-          </TapFeedbackButton>
-        ) : null}
-      </div>
-
-      <div className={styles.centerControls}>
+      <div className={styles.zoomControlRow}>
         {shouldShowZoom ? (
           <div
             className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}
             aria-label="Camera zoom controls"
             data-camera-control="true"
-            {...buildControlSurfaceInteractionProps?.('zoom')}
+            {...zoomSurfaceInteractionProps}
           >
             {visibleZoomPresets.map((preset) => (
               <TapFeedbackButton
                 key={preset.label}
                 className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
-                onClick={() => {
-                  buildControlSurfaceInteractionProps?.('zoom')?.onClick?.();
+                onClick={(event) => {
+                  zoomSurfaceInteractionProps.onClick?.(event);
                   onZoomPreset?.(preset.value);
                 }}
                 aria-pressed={Boolean(preset.active)}
@@ -449,6 +441,24 @@ function buildCameraControls({
             ))}
           </div>
         ) : null}
+      </div>
+
+      <div className={styles.primaryControlRow}>
+        <div className={styles.sideControlsStart}>
+          {shouldShowFlash ? (
+            <TapFeedbackButton
+              className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
+              {...buildControlSurfaceInteractionProps?.('flash', onToggleFlash)}
+              aria-label={flashTitle}
+              title={flashTitle}
+              aria-pressed={Boolean(flashEnabled)}
+              disabled={disabled || flashDisabled || !flashSupported}
+              data-camera-control="true"
+            >
+              <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
+            </TapFeedbackButton>
+          ) : null}
+        </div>
 
         <div className={styles.captureControlCenter}>
           {shouldShowRetake ? (
@@ -475,26 +485,66 @@ function buildCameraControls({
             />
           ) : null}
         </div>
+
+        <div className={styles.sideControlsEnd}>
+          {shouldShowSwitch ? (
+            <TapFeedbackButton
+              className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
+              {...buildControlSurfaceInteractionProps?.('switch', onSwitchCamera)}
+              aria-label={switchCameraTitle}
+              title={switchCameraTitle}
+              disabled={disabled || cameraSwitchDisabled || !cameraSwitchSupported}
+              data-camera-control="true"
+            >
+              <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+            </TapFeedbackButton>
+          ) : null}
+        </div>
       </div>
 
-      <div className={styles.sideControlsEnd}>
-        {shouldShowSwitch ? (
-          <TapFeedbackButton
-            className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
-            {...buildControlSurfaceInteractionProps?.('switch', onSwitchCamera)}
-            aria-label={switchCameraTitle}
-            title={switchCameraTitle}
-            disabled={disabled || cameraSwitchDisabled || !cameraSwitchSupported}
-            data-camera-control="true"
-          >
-            <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-          </TapFeedbackButton>
-        ) : null}
+      <div className={styles.decisionControlRow}>
+        <div className={styles.decisionSlotStart}>
+          {shouldShowCancel ? (
+            <IconButton
+              icon={appIcons.composer.close}
+              className={joinClassNames(styles.cameraDecisionButton, styles.cameraCancelButton)}
+              onClick={onCancel}
+              title={cancelTitle}
+              variant="bordered"
+              size={19}
+              strokeWidth={2.2}
+              disabled={disabled || cancelDisabled}
+              data-camera-control="true"
+            />
+          ) : null}
+        </div>
+
+        <div className={styles.decisionSlotEnd}>
+          {shouldShowConfirm ? (
+            <AsyncIconActionButton
+              className={joinClassNames(styles.cameraDecisionButton, styles.cameraConfirmButton)}
+              state={confirmState}
+              onClick={onConfirm}
+              disabled={disabled || confirmDisabled}
+              idleIcon={appIcons.composer.confirm}
+              successIcon={appIcons.composer.confirm}
+              idleTitle={confirmTitle}
+              loadingTitle={loadingTitle}
+              successTitle={successTitle}
+              variant="primary"
+              size={19}
+              strokeWidth={2.3}
+              highlight="always"
+              highlightSurface="accent"
+              loadingHighlight
+              data-camera-control="true"
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );
 }
-
 
 function buildSurfaceClassName(isActive) {
   return joinClassNames(

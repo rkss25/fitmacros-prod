@@ -135,6 +135,11 @@
   background: var(--main-background);
 }
 
+.sheetCamera {
+  --edge-drag-handle-color: color-mix(in srgb, var(--accent) 78%, transparent);
+  background: #050505;
+}
+
 .sheetCentered {
   border-radius: var(--radius-lg);
 }

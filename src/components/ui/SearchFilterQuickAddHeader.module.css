@@ -26,9 +26,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: clamp(14px, 3.4vw, 24px);
   row-gap: 8px;
   flex-wrap: wrap;
+  justify-content: flex-start;
   min-width: 0;
 }
 
@@ -56,14 +57,6 @@
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard),
     transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft));
-}
-
-.filterButton::after {
-  content: attr(data-filter-label);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: var(--font-weight-semibold);
 }
 
 .filterButton:focus-visible {
@@ -111,7 +104,7 @@
   .inlineFilterRow {
     flex-wrap: nowrap;
     overflow-x: auto;
-    gap: 6px;
+    gap: clamp(16px, 7vw, 28px);
     padding-block: 1px;
     scrollbar-width: none;
   }

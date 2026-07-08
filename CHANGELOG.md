@@ -1,3 +1,10 @@
+## 2026-07-08 — Shared camera shell correction and quick-filter spacing repair
+
+- Reworked the shared camera composer shell so Meal Scan, Barcode Scan, meal image capture, and profile image capture use the same full-camera surface: accent handle bar, lowered status area, centered capture control, flash/flip beside capture, and lower-corner cancel/confirm actions.
+- Fixed the Meal Scan composer lifecycle that could leave the mobile bottom nav hidden after logging by reference-counting overlapping bottom composer visibility.
+- Repaired Quick Log / Meals quick text filter spacing so active filters remain bold/accent without the oversized hidden width reservation.
+- Updated scanner result summaries with colored L-corner metric cards using the onboarding calorie/protein/carb/fat icon language.
+
 # 2026-07-08 — Scanner composer layout, tooltip alignment, and Premium Wiki limits
 
 - Centered clicked chart metric value popover label/value content in the shared `ValueInfoPopover` path; the Insights mini-card popup now aligns title and value centrally without creating a screen-specific tooltip implementation.

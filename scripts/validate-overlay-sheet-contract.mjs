@@ -47,7 +47,9 @@ includes('src/components/ui/overlays/DialogOverlay.jsx', 'closeOnBackdrop', 'Dia
 includes('src/components/ui/BottomComposer.module.css', '.sheetWithFooter .bodyFlush', 'BottomComposer keeps flush-body footer override selector');
 includes('src/components/ui/BottomComposer.module.css', 'padding-bottom: 0', 'BottomComposer keeps flush-body footer padding at zero');
 includes('src/components/ui/CameraComposerView.jsx', 'bodyPadding="none"', 'CameraComposerView opts into shared flush-body composer padding');
-includes('src/components/ui/CameraComposerView.jsx', '<ComposerActionBar', 'CameraComposerView keeps shared ComposerActionBar footer');
+includes('src/components/ui/CameraComposerView.jsx', 'surface="camera"', 'CameraComposerView uses the dedicated full-camera composer surface');
+includes('src/components/ui/CameraComposerView.jsx', 'footer={null}', 'CameraComposerView disables the normal composer footer so camera actions live inside the camera view');
+notIncludes('src/components/ui/CameraComposerView.jsx', '<ComposerActionBar', 'CameraComposerView keeps camera cancel/confirm inside the camera control layer instead of the shared footer');
 includes('src/components/ui/InAppCameraPanel.module.css', '--camera-accent: var(--accent);', 'InAppCameraPanel camera accent follows selected app accent');
 includes('src/components/ui/CameraComposerView.module.css', 'var(--camera-accent, var(--accent))', 'CameraComposerView camera controls inherit camera accent token');
 includes('src/components/ui/SearchField.module.css', 'color-mix(in srgb, var(--accent) 54%', 'SearchField camera overlay focus follows selected app accent');
@@ -56,7 +58,8 @@ includes('src/components/ui/CameraComposerView.jsx', 'captureFlashKey', 'CameraC
 includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'CameraComposerView keeps shared pointer-down tap focus entry point');
 includes('src/components/ui/CameraComposerView.jsx', 'focusApplied !== true', 'CameraComposerView shows tap-focus guide only after confirmed hardware focus');
 includes('src/components/ui/CameraComposerView.module.css', '.captureControlCenter', 'CameraComposerView keeps capture button in the centered control slot');
-includes('src/components/ui/CameraComposerView.module.css', '.centerControls', 'CameraComposerView keeps zoom stacked above the centered capture button');
+includes('src/components/ui/CameraComposerView.module.css', '.zoomControlRow', 'CameraComposerView keeps zoom stacked above the centered capture button');
+includes('src/components/ui/CameraComposerView.module.css', '.decisionControlRow', 'CameraComposerView keeps lower-corner camera decision controls inside the camera view');
 includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurface', 'CameraComposerView shares the transparent surface styling between zoom, flash, and switch controls');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to flash control');

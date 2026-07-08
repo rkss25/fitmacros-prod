@@ -96,13 +96,14 @@ describe('SearchFilterQuickAddHeader', () => {
     expect(onFilterChange).toHaveBeenCalledWith('recent');
   });
 
-  it('keeps inline filter active styling text-only with reserved semibold active width', () => {
+  it('keeps inline filter active styling bold and text-only without artificial width reservation', () => {
     const sourceCss = readFileSync('src/components/ui/SearchFilterQuickAddHeader.module.css', 'utf8');
     expect(sourceCss).toContain('.filterButtonActive');
     expect(sourceCss).toContain('color: var(--color-brand-accent);');
-    expect(sourceCss).toContain('.filterButton::after');
-    expect(sourceCss).toContain('content: attr(data-filter-label);');
     expect(sourceCss).toContain('font-weight: var(--font-weight-semibold);');
+    expect(sourceCss).toContain('justify-content: flex-start;');
+    expect(sourceCss).not.toContain('.filterButton::after');
+    expect(sourceCss).not.toContain('content: attr(data-filter-label);');
     expect(sourceCss).not.toContain('font-weight var(--motion-duration-filter-selection');
     expect(sourceCss).not.toContain('.selectionIndicator');
   });

@@ -20,6 +20,8 @@ const KEYBOARD_RESIZE_TOLERANCE_PX = 120;
 const KEYBOARD_RESIZE_RELEASE_DELAY_MS = 900;
 const COMPOSER_EXIT_MS = 180;
 const COMPOSER_MOBILE_INTERACTION_GUARD_MS = 240;
+let bottomComposerOpenCount = 0;
+let previousBottomComposerOpenValue = null;
 const FOCUSABLE_COMPOSER_FIELD_SELECTOR = [
   'input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"])',
   'textarea',
@@ -330,17 +332,25 @@ export default function BottomComposer({
     }
 
     const { documentElement } = document;
-    const previousComposerOpen = documentElement.getAttribute('data-bottom-composer-open');
-
-    documentElement.setAttribute('data-bottom-composer-open', 'true');
+    if (bottomComposerOpenCount === 0) {
+      previousBottomComposerOpenValue = documentElement.getAttribute('data-bottom-composer-open');
+      documentElement.setAttribute('data-bottom-composer-open', 'true');
+    }
+    bottomComposerOpenCount += 1;
 
     return () => {
-      if (previousComposerOpen == null) {
-        documentElement.removeAttribute('data-bottom-composer-open');
+      bottomComposerOpenCount = Math.max(0, bottomComposerOpenCount - 1);
+      if (bottomComposerOpenCount > 0) {
+        documentElement.setAttribute('data-bottom-composer-open', 'true');
         return;
       }
 
-      documentElement.setAttribute('data-bottom-composer-open', previousComposerOpen);
+      if (previousBottomComposerOpenValue == null) {
+        documentElement.removeAttribute('data-bottom-composer-open');
+      } else {
+        documentElement.setAttribute('data-bottom-composer-open', previousBottomComposerOpenValue);
+      }
+      previousBottomComposerOpenValue = null;
     };
   }, [composerPresent, isBottomSheet]);
 
@@ -519,7 +529,9 @@ export default function BottomComposer({
     ? styles.sheetFoodEntry
     : surface === 'card'
       ? styles.sheetCard
-      : '';
+      : surface === 'camera'
+        ? styles.sheetCamera
+        : '';
   const sheetGeometry = getSheetGeometry({ isBottomSheet, heightRatio, minHeightRatio });
   const resolvedSheetHeight = Math.max(
     sheetHeight || sheetGeometry.defaultHeight,
