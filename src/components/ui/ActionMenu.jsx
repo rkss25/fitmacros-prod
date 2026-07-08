@@ -23,6 +23,7 @@ const FALLBACK_BOTTOM_CLEARANCE = 88;
 const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;
 const ACTION_MENU_TRIGGER_GAP = 8;
 const ACTION_MENU_MIN_USABLE_BELOW_SPACE = 112;
+const ACTION_MENU_PANEL_VERTICAL_PADDING = 16;
 
 function scheduleFrame(callback) {
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
@@ -383,6 +384,7 @@ export default function ActionMenu({
                       triggerRef.current?.querySelector('button')?.blur?.();
                     }}
                     disabled={disabled || item.disabled}
+                    noPressEffect
                     className={[
                       styles.item,
                       index > 0 ? styles.itemDivided : '',
@@ -449,17 +451,19 @@ function toFiniteRect(rect) {
 }
 
 function getPanelNaturalHeight(panelNode, items) {
-  const estimatedHeight = estimatePanelHeight(items);
-  const scrollHeight = Number(panelNode?.scrollHeight || 0);
-  const rectHeight = Number(panelNode?.getBoundingClientRect?.().height || 0);
-  const offsetHeight = Number(panelNode?.offsetHeight || 0);
+  const measuredListHeight = Number(panelNode?.firstElementChild?.scrollHeight || 0);
 
-  return Math.max(
-    estimatedHeight,
-    Number.isFinite(scrollHeight) ? scrollHeight : 0,
-    Number.isFinite(rectHeight) ? rectHeight : 0,
-    Number.isFinite(offsetHeight) ? offsetHeight : 0
-  );
+  if (Number.isFinite(measuredListHeight) && measuredListHeight > 0) {
+    return Math.ceil(measuredListHeight + ACTION_MENU_PANEL_VERTICAL_PADDING);
+  }
+
+  const scrollHeight = Number(panelNode?.scrollHeight || 0);
+
+  if (Number.isFinite(scrollHeight) && scrollHeight > 0) {
+    return Math.ceil(scrollHeight);
+  }
+
+  return estimatePanelHeight(items);
 }
 
 function resolvePanelPlacement({ panelHeight, spaceAbove, spaceBelow }) {
@@ -487,7 +491,7 @@ function estimatePanelHeight(items) {
   const itemGap = Math.max(0, items.length - 1) * 2;
   const itemHeights = items.reduce((total, item) => {
     if (item?.description) return total + 56;
-    return total + 42;
+    return total + 36;
   }, 0);
 
   return panelPadding + itemGap + itemHeights;

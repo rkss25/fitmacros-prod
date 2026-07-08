@@ -70,11 +70,18 @@
   color: var(--type-color-body);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .item:focus-visible {
   background: var(--button-background);
   outline: none;
+}
+
+.item:active:not(:disabled):not(.itemDisabled) {
+  background: color-mix(in srgb, var(--button-background) 82%, var(--main-background));
 }
 
 @media (hover: hover) and (pointer: fine) {

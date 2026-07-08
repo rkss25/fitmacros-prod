@@ -87,9 +87,9 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Template actions' });
 
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('392px');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('422px');
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('634px');
-    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 250px');
+    expect(panel.style.getPropertyValue('--action-menu-transform-origin')).toBe('177px 220px');
         expect(panel).toHaveAttribute('data-connected-menu', 'true');
     expect(panel).toHaveAttribute('data-connected-menu-variant', 'action');
     expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');
@@ -169,7 +169,7 @@ describe('ActionMenu', () => {
 
     const panel = screen.getByRole('menu', { name: 'Meal actions' });
     expect(panel).toHaveAttribute('data-connected-menu-placement', 'top');
-    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('242px');
+    expect(panel.style.getPropertyValue('--action-menu-top')).toBe('272px');
     expect(panel.style.getPropertyValue('--action-menu-max-height')).toBe('484px');
   });
 
@@ -256,6 +256,21 @@ describe('ActionMenu', () => {
     const panel = screen.getByRole('menu', { name: 'Meal actions' });
     expect(panel.className).not.toContain('fm-menu-panel-motion');
     expect(panel.className).not.toContain('fm-menu-panel-entering');
+  });
+
+  it('keeps action menu rows responsive without physical tap-scale feedback', () => {
+    render(
+      <ActionMenu
+        open
+        onOpenChange={vi.fn()}
+        triggerTitle="Meal actions"
+        items={[{ key: 'edit', label: 'Edit', icon: MenuIcon, onSelect: vi.fn() }]}
+      />
+    );
+
+    const item = screen.getByRole('menuitem', { name: /Edit/i });
+    expect(item).toHaveAttribute('data-no-press', 'true');
+    expect(item).toHaveAttribute('data-tap-feedback', 'false');
   });
 
   it('resets stale panel position before measuring a newly opened action menu', () => {

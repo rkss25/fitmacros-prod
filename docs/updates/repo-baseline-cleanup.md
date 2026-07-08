@@ -1,6 +1,6 @@
 # fitmacros repo baseline cleanup status
 
-Last updated: 2026-06-30
+Last updated: 2026-07-07
 
 This document defines the current cleanup baseline. It is intentionally short and practical so future sessions do not reintroduce old files, stale docs, or mismatched generated assets.
 
@@ -14,6 +14,12 @@ This document defines the current cleanup baseline. It is intentionally short an
 - `scripts/generate-og-image.mjs` regenerates that SVG asset and must stay aligned with `index.html`.
 - `npm run baseline:validate` is the repo-level cleanup guardrail.
 - `npm run seo:validate` also checks that the configured Open Graph/Twitter image asset exists in `public/`.
+
+## 2026-07-07 safe cleanup audit
+
+A follow-up interaction pass included a repo cleanup audit before packaging. The audit checked for generated/local artifacts, stale baseline cleanup paths, unexpected durable-rule docs, duplicate deletion ledgers, and current cleanup guardrails. No additional files were removed because the repo did not contain verified stale artifacts or orphan baseline files that could be safely deleted without product risk.
+
+Cleanup principle confirmed: full repo cleanup does not mean broad refactoring or deleting product placeholders. Remove only files that are proven stale through source, test, script, config, validator, and documentation-reference checks.
 
 ## Removed stale runtime/source files
 

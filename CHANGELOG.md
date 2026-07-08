@@ -1,3 +1,12 @@
+# 2026-07-07 — Menu row, premium lock, Wiki outside-close, and cleanup audit
+
+- Removed physical tap-scale feedback from shared ActionMenu rows while preserving responsive hover/focus/active background feedback, so menu selections feel alive without moving like buttons.
+- Tightened ActionMenu natural-height measurement and fallback estimates so menus that flip above stay anchored with the same standard trigger gap instead of floating too far from the icon.
+- Restored History/Insights premium range lock icons to the premium accent by preventing the lock glyph from inheriting selected range text color.
+- Added expanded Wiki navigation outside-click/touch close behavior while keeping taps inside the navigation panel active and non-closing.
+- Performed a safe repo cleanup audit for generated artifacts, stale baseline paths, and protected cleanup guardrails; no additional files were removed because the verified repo did not contain safe stale artifacts to delete.
+- Updated focused tests, Wiki CSS/UI documentation, redesign status, repo cleanup status, and this changelog. No Firebase, billing, auth, native config, onboarding, simulator, scanner, ads, analytics, Today readiness/loading, route transitions, or food logging business logic was changed.
+
 # 2026-07-07 — Accent button, menu fit, and Wiki navigation follow-up
 
 - Added the cross-platform implementation rule with an explicit guard against fixing one platform by weakening another approved behavior, including menu space awareness across desktop web, mobile web, iOS, and Android WebViews.

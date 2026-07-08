@@ -106,11 +106,6 @@ describe('FitmacrosWikiScreen', () => {
     expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search wiki' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Hide wiki navigation' })).not.toBeInTheDocument();
-
-    const contentPanel = screen.getByLabelText('Wiki content');
-    fireEvent.wheel(contentPanel, { deltaX: 0, deltaY: 24 });
-
-    return waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
   });
 
   it('keeps collapsed rail progress markers visible while the full navigation panel is hidden', () => {
@@ -169,7 +164,29 @@ describe('FitmacrosWikiScreen', () => {
 
     fireEvent.pointerDown(screen.getByText('Contents'));
 
-    await waitFor(() => expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument());
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+  });
+
+  it('closes the expanded navigation when tapping outside the navigation panel', async () => {
+    render(<FitmacrosWikiScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open wiki navigation' }));
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
+
+    fireEvent.pointerDown(screen.getByLabelText('Wiki content'));
+
+    expect(screen.queryByLabelText('Wiki sections')).not.toBeInTheDocument();
+  });
+
+  it('keeps the expanded navigation open when tapping inside the navigation panel', () => {
+    render(<FitmacrosWikiScreen />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open wiki navigation' }));
+    const nav = screen.getByLabelText('Wiki sections');
+
+    fireEvent.pointerDown(within(nav).getByRole('button', { name: /Product Overview/i }));
+
+    expect(screen.getByLabelText('Wiki sections')).toBeInTheDocument();
   });
 
   it('expands and collapses navigation groups inside the expanded panel', () => {

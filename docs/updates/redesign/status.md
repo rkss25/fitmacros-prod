@@ -1,3 +1,13 @@
+# fitmacros redesign status
+
+## 2026-07-07 — Menu row feedback, anchored flip gap, and Wiki outside close
+
+- ActionMenu rows no longer use physical tap-scale feedback. They remain real menu items with hover, focus, and subtle active background feedback, but the menu body no longer moves under the finger/cursor like an IconButton.
+- ActionMenu placement still preserves the approved full-fit rule: below when the full menu fits below, above when it fits above but not below, and scroll only when neither side fits. The natural-height measurement now prefers the rendered list scroll height so top-flipped menus keep the standard trigger gap instead of using an overestimated panel height.
+- Range quick-filter premium locks use the premium token rather than inheriting range button text color, so locked 1M/3M/6M/1Y/custom controls stay visually premium in light/dark themes and across accent choices.
+- Expanded Wiki navigation now closes from outside pointer/touch interactions while preserving inside-panel taps, internal nav scrolling, and existing section selection behavior.
+- Safe cleanup audit found no generated artifacts or verified orphan baseline files to delete, so cleanup was limited to touched shared code and documentation guardrails rather than broad risky refactors.
+
 # 2026-07-07 — Accent controls, full-fit menus, and Wiki nav correction
 
 - Primary accent buttons and primary IconButtons now use shared hover/pressed accent-gradient tokens (`--primary-button-background-hover` and `--primary-button-background-pressed`) so accent controls darken smoothly on interaction across web and native WebViews.

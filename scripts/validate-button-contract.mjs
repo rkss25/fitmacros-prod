@@ -339,6 +339,7 @@ function validateCssContract() {
     failures.push('src/components/ui/ActionMenu connected trigger props must not set noPressEffect true; menu triggers need visible press/open motion.');
   }
   const actionMenuCss = readFileSync(join(ROOT, 'src/components/ui/ActionMenu.module.css'), 'utf8');
+  const rangeQuickFilterCss = readFileSync(join(ROOT, 'src/components/ui/RangeQuickFilterBar.module.css'), 'utf8');
   if (!/CONNECTED_MENU_ACTION_PANEL_WIDTH_PX = 196/.test(connectedMenuSource) || !/const ACTION_MENU_PANEL_WIDTH = CONNECTED_MENU_ACTION_PANEL_WIDTH_PX;/.test(actionMenuSource)) {
     failures.push('src/components/ui/ConnectedMenu.jsx and src/components/ui/ActionMenu.jsx must keep the shared fixed action menu width based on the Quick Add menu width.');
   }
@@ -347,6 +348,15 @@ function validateCssContract() {
   }
   if (!/useMenuPresence/.test(actionMenuSource) || !/motion === 'none' \? 0 : undefined/.test(actionMenuSource) || !/panelReady/.test(actionMenuSource) || !/getMenuPanelMotionClassName/.test(actionMenuSource) || !/getConnectedMenuPanelClassName/.test(actionMenuSource) || !/getConnectedMenuPanelStyle/.test(actionMenuSource) || !/originY/.test(actionMenuSource) || !/getConnectedMenuTriggerProps/.test(actionMenuSource)) {
     failures.push('src/components/ui/ActionMenu must consume the shared ConnectedMenu action variant with measured transform origin, optional no-motion filter panels, and open trigger state.');
+  }
+  if (!/role="menuitem"[\s\S]*?noPressEffect/.test(actionMenuSource)) {
+    failures.push('src/components/ui/ActionMenu rows must use noPressEffect so menu items do not physically tap-scale like IconButtons.');
+  }
+  if (!/\.item:active:not\(:disabled\):not\(\.itemDisabled\)/.test(actionMenuCss)) {
+    failures.push('src/components/ui/ActionMenu.module.css must keep subtle active background feedback for menu rows after tap-scale feedback is removed.');
+  }
+  if (!/\.lockedIcon[\s\S]*color:\s*var\(--premium\)\s*;/.test(rangeQuickFilterCss)) {
+    failures.push('src/components/ui/RangeQuickFilterBar.module.css premium locks must use --premium instead of inheriting selected range text color.');
   }
 
 

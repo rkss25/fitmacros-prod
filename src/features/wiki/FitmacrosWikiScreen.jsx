@@ -367,6 +367,7 @@ export default function FitmacrosWikiScreen() {
   const articleRefs = useRef({});
   const sectionRefs = useRef({});
   const documentPaneRef = useRef(null);
+  const navCardRef = useRef(null);
   const lastDocumentScrollTopRef = useRef(0);
   const ignoreScrollCollapseRef = useRef(false);
   const ignoreScrollCollapseTimerRef = useRef(0);
@@ -518,6 +519,36 @@ export default function FitmacrosWikiScreen() {
     if (navOpen && documentPaneRef.current) {
       lastDocumentScrollTopRef.current = documentPaneRef.current.scrollTop;
     }
+  }, [navOpen]);
+
+  useEffect(() => {
+    if (!navOpen || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    function handleOutsideNavigationPointer(event) {
+      if (navCardRef.current?.contains(event.target)) {
+        return;
+      }
+
+      userVerticalScrollIntentRef.current = false;
+      window.clearTimeout(userVerticalScrollIntentTimerRef.current);
+      userVerticalScrollIntentTimerRef.current = 0;
+      setNavOpen(false);
+    }
+
+    document.addEventListener('pointerdown', handleOutsideNavigationPointer, true);
+    document.addEventListener('mousedown', handleOutsideNavigationPointer, true);
+    document.addEventListener('touchstart', handleOutsideNavigationPointer, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideNavigationPointer, true);
+      document.removeEventListener('mousedown', handleOutsideNavigationPointer, true);
+      document.removeEventListener('touchstart', handleOutsideNavigationPointer, true);
+    };
   }, [navOpen]);
 
   useEffect(() => {
@@ -922,6 +953,7 @@ export default function FitmacrosWikiScreen() {
       >
         <aside className={styles.navRegion} aria-label="Wiki navigation region">
           <Card
+            ref={navCardRef}
             variant={navOpen ? 'soft' : 'subtle'}
             padding="0"
             className={styles.navCard}
