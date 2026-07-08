@@ -1,9 +1,13 @@
 .summary {
+  --scanner-result-radius: var(--radius-app-card, var(--radius-lg));
+  --scanner-metric-corner-radius: var(--radius-sm);
+
   min-width: 0;
   max-width: 100%;
   display: grid;
   gap: 6px;
   padding: 8px;
+  border-radius: var(--scanner-result-radius);
   text-align: center;
 }
 
@@ -36,7 +40,7 @@
   align-content: center;
   justify-items: center;
   gap: 1px;
-  border-radius: 0;
+  border-radius: var(--scanner-result-radius);
   padding: 6px 5px;
   color: #fff;
   background: transparent;
@@ -61,92 +65,49 @@
 
 .metricCorner {
   --scanner-metric-corner-size: 10px;
-  --scanner-metric-corner-length: 8px;
   --scanner-metric-corner-weight: 1px;
 
   position: absolute;
   width: var(--scanner-metric-corner-size);
   height: var(--scanner-metric-corner-size);
+  border-style: solid;
+  border-color: currentColor;
+  border-width: 0;
   color: var(--scanner-metric-color);
-  pointer-events: none;
-}
-
-.metricCorner::before,
-.metricCorner::after {
-  content: '';
-  position: absolute;
-  background: currentColor;
   opacity: 0.9;
+  pointer-events: none;
 }
 
 .metricCornerTopLeft {
   top: 1px;
   left: 1px;
+  border-top-width: var(--scanner-metric-corner-weight);
+  border-left-width: var(--scanner-metric-corner-weight);
+  border-top-left-radius: var(--scanner-metric-corner-radius);
 }
 
 .metricCornerTopRight {
   top: 1px;
   right: 1px;
+  border-top-width: var(--scanner-metric-corner-weight);
+  border-right-width: var(--scanner-metric-corner-weight);
+  border-top-right-radius: var(--scanner-metric-corner-radius);
 }
 
 .metricCornerBottomLeft {
   left: 1px;
   bottom: 1px;
+  border-bottom-width: var(--scanner-metric-corner-weight);
+  border-left-width: var(--scanner-metric-corner-weight);
+  border-bottom-left-radius: var(--scanner-metric-corner-radius);
 }
 
 .metricCornerBottomRight {
   right: 1px;
   bottom: 1px;
-}
-
-.metricCornerTopLeft::before,
-.metricCornerBottomLeft::before {
-  left: 0;
-}
-
-.metricCornerTopRight::before,
-.metricCornerBottomRight::before {
-  right: 0;
-}
-
-.metricCornerTopLeft::after,
-.metricCornerTopRight::after {
-  top: 0;
-}
-
-.metricCornerBottomLeft::after,
-.metricCornerBottomRight::after {
-  bottom: 0;
-}
-
-.metricCornerTopLeft::before,
-.metricCornerTopRight::before {
-  top: 0;
-}
-
-.metricCornerBottomLeft::before,
-.metricCornerBottomRight::before {
-  bottom: 0;
-}
-
-.metricCornerTopLeft::after,
-.metricCornerBottomLeft::after {
-  left: 0;
-}
-
-.metricCornerTopRight::after,
-.metricCornerBottomRight::after {
-  right: 0;
-}
-
-.metricCorner::before {
-  width: var(--scanner-metric-corner-weight);
-  height: var(--scanner-metric-corner-length);
-}
-
-.metricCorner::after {
-  width: var(--scanner-metric-corner-length);
-  height: var(--scanner-metric-corner-weight);
+  border-right-width: var(--scanner-metric-corner-weight);
+  border-bottom-width: var(--scanner-metric-corner-weight);
+  border-bottom-right-radius: var(--scanner-metric-corner-radius);
 }
 
 .metricIcon {

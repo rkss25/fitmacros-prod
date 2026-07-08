@@ -385,3 +385,7 @@ The previous motion pass left too many controls feeling static because menu trig
 ### 2026-07-06 — Corrective menu motion rollback and filter-panel exception
 
 ActionMenu and More remain on the shared ConnectedMenu variant helper, but the visible panel motion has been corrected to the calmer opacity-only menu-panel path. This avoids the bad upward-launch perception on top-placed meal/template action menus. `src/components/ui/ActionMenu.jsx` now accepts `motion="none"` and `activeIcon={null}` for utility filter panels; `LogSectionCard` uses that path so filters open as selection panels without an X transition or menu animation. `IconButton.module.css` keeps active icons in the same shared icon box with no animated rotate/scale/crossfade transition, preventing the X path from drifting away from normal icon sizing. Do not reintroduce fake connected-body motion, scaleY menu launch, filter X transitions, or per-screen menu keyframes.
+
+### 2026-07-08 — Scanner result rounded-edge correction
+
+Scanner result presentation now keeps the camera composer, status surface, and metric frames on the shared rounded-edge system. `src/components/ui/InAppCameraPanel.module.css` uses `--radius-app-card` for rich scanner status surfaces, while `src/features/assisted-entry/ScannerResultSummary.module.css` uses the same result radius plus `--radius-sm` for the small transparent L-corner metric marks. Metric cells remain neutral with no independent filled mini-card background.

@@ -1,3 +1,10 @@
+## 2026-07-08 — Scanner result rounded-edge alignment
+
+- Aligned scanner result status and transparent metric L-corners to shared app radius tokens so the camera composer, status surface, and mini metric frames use the same rounded-edge language.
+- Replaced the scanner metric pseudo-line corner implementation with tokenized rounded border-corner marks, keeping the metric cells neutral with no filled mini-card background.
+- Added a focused scanner CSS contract test covering shared status radius and rounded metric corner tokens.
+- Preserved camera control placement, Quick Log/Meals compact filters, scan/log business logic, Firebase, auth, billing, ads, analytics, onboarding, simulator, and native config.
+
 ## 2026-07-08 — Scanner result corner polish and compact quick filters
 
 - Refined scanner result metric cells so the Calorie, Protein, Carbs, and Fat groups stay transparent inside the shared status surface while using smaller colored L-corners on all four corners for a more intentional scanner-frame treatment.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -94,4 +96,22 @@ describe('ScannerResultSummary', () => {
     expect(metricCard('Carbs')).toHaveTextContent('78g');
     expect(metricCard('Fat')).toHaveTextContent('3.2g');
   });
+  it('keeps scanner status and metric corners on shared rounded radius tokens', () => {
+    const summaryCss = readFileSync('src/features/assisted-entry/ScannerResultSummary.module.css', 'utf8');
+    const cameraCss = readFileSync('src/components/ui/InAppCameraPanel.module.css', 'utf8');
+
+    expect(summaryCss).toContain('--scanner-result-radius: var(--radius-app-card, var(--radius-lg));');
+    expect(summaryCss).toContain('--scanner-metric-corner-radius: var(--radius-sm);');
+    expect(summaryCss).toContain('border-radius: var(--scanner-result-radius);');
+    expect(summaryCss).toContain('border-top-left-radius: var(--scanner-metric-corner-radius);');
+    expect(summaryCss).toContain('border-top-right-radius: var(--scanner-metric-corner-radius);');
+    expect(summaryCss).toContain('border-bottom-left-radius: var(--scanner-metric-corner-radius);');
+    expect(summaryCss).toContain('border-bottom-right-radius: var(--scanner-metric-corner-radius);');
+    expect(summaryCss).not.toContain('border-radius: 0;');
+    expect(summaryCss).not.toContain('border-radius: 999px;');
+    expect(cameraCss).toContain('--camera-status-radius: var(--radius-app-card, var(--radius-lg));');
+    expect(cameraCss).toContain('border-radius: var(--camera-status-radius);');
+    expect(cameraCss).not.toContain("border-radius: 20px;");
+  });
+
 });

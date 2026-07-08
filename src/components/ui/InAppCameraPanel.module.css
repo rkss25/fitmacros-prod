@@ -332,8 +332,10 @@
 }
 
 .statusOverlay[data-has-status-content='true'] {
+  --camera-status-radius: var(--radius-app-card, var(--radius-lg));
+
   align-items: stretch;
-  border-radius: 20px;
+  border-radius: var(--camera-status-radius);
   padding: 0;
   background: color-mix(in srgb, #101010 68%, transparent);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
