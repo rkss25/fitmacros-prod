@@ -1,4 +1,5 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
@@ -132,6 +133,15 @@ describe('CameraComposerView', () => {
 
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('keeps barcode/no-capture decision controls aligned to the shared capture row height', () => {
+    const css = readFileSync('src/components/ui/CameraComposerView.module.css', 'utf8');
+
+    expect(css).toContain('.bottomControlRow');
+    expect(css).toContain('min-height: 58px;');
+    expect(css).toContain('grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);');
   });
 
 

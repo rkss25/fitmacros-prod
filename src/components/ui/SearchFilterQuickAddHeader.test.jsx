@@ -84,7 +84,8 @@ describe('SearchFilterQuickAddHeader', () => {
 
     const templatesButton = screen.getByRole('button', { name: 'Templates' });
     expect(templatesButton).toBeInTheDocument();
-    expect(templatesButton).toHaveAttribute('data-tap-feedback', 'true');
+    expect(templatesButton).toHaveAttribute('data-tap-feedback', 'false');
+    expect(templatesButton).toHaveAttribute('data-no-press', 'true');
     expect(templatesButton).toHaveAttribute('data-filter-label', 'Templates');
     expect(screen.getByRole('button', { name: 'Recent' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Favorites' })).toBeInTheDocument();
@@ -96,7 +97,7 @@ describe('SearchFilterQuickAddHeader', () => {
     expect(onFilterChange).toHaveBeenCalledWith('recent');
   });
 
-  it('keeps inline filter active styling bold and text-only without artificial width reservation', () => {
+  it('keeps inline filter active styling bold, compact, and free of blocking tap feedback', () => {
     const sourceCss = readFileSync('src/components/ui/SearchFilterQuickAddHeader.module.css', 'utf8');
     expect(sourceCss).toContain('.filterButtonActive');
     expect(sourceCss).toContain('color: var(--color-brand-accent);');
@@ -105,6 +106,8 @@ describe('SearchFilterQuickAddHeader', () => {
     expect(sourceCss).not.toContain('.filterButton::after');
     expect(sourceCss).not.toContain('content: attr(data-filter-label);');
     expect(sourceCss).not.toContain('font-weight var(--motion-duration-filter-selection');
+    expect(sourceCss).not.toContain('transform var(--motion-duration-tap-feedback');
+    expect(sourceCss).toContain('touch-action: manipulation;');
     expect(sourceCss).toContain('gap: clamp(5px, 1.7vw, 9px);');
     expect(sourceCss).toContain('overflow: hidden;');
     expect(sourceCss).not.toContain('overflow-x: auto;');

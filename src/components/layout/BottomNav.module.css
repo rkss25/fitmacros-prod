@@ -78,7 +78,8 @@
       var(--bottom-nav-active-index, 0) *
       (100% + var(--bottom-nav-track-gap, 4px))
     )
-  );
+  ) scale(var(--motion-scale-bottom-nav-active, 1.035));
+  transform-origin: center;
   transition: transform var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
   pointer-events: none;
 }

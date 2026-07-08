@@ -69,6 +69,7 @@
 .bottomControlRow {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: clamp(12px, 4.2cqw, 24px);
+  min-height: 58px;
 }
 
 .captureControlCenter,
@@ -142,7 +143,7 @@
       var(--camera-zoom-active-index, 0) *
       (100% + var(--camera-zoom-gap, 4px))
     )
-  );
+  ) scale(var(--motion-scale-bottom-nav-active, 1.035));
   transition: transform var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
   pointer-events: none;
 }

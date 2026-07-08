@@ -96,7 +96,7 @@ describe('ScannerResultSummary', () => {
     expect(metricCard('Carbs')).toHaveTextContent('78g');
     expect(metricCard('Fat')).toHaveTextContent('3.2g');
   });
-  it('keeps scanner status and metric corners on shared rounded radius tokens', () => {
+  it('keeps the whole scanner status surface and metric corners on shared rounded radius tokens', () => {
     const summaryCss = readFileSync('src/features/assisted-entry/ScannerResultSummary.module.css', 'utf8');
     const cameraCss = readFileSync('src/components/ui/InAppCameraPanel.module.css', 'utf8');
 
@@ -110,7 +110,9 @@ describe('ScannerResultSummary', () => {
     expect(summaryCss).not.toContain('border-radius: 0;');
     expect(summaryCss).not.toContain('border-radius: 999px;');
     expect(cameraCss).toContain('--camera-status-radius: var(--radius-app-card, var(--radius-lg));');
+    expect(cameraCss).toContain('--camera-status-background: color-mix(in srgb, #101010 64%, transparent);');
     expect(cameraCss).toContain('border-radius: var(--camera-status-radius);');
+    expect(cameraCss).toContain(".statusOverlay[data-busy='true']");
     expect(cameraCss).not.toContain("border-radius: 20px;");
   });
 

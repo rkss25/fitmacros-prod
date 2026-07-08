@@ -1,3 +1,9 @@
+## 2026-07-08 — Camera status/quick-filter polish
+
+- Camera status overlays now use the shared app-card radius for all states, including ready/estimating/result, so the camera composer shell, status bar, and scanner metric frames stay visually synchronized.
+- Quick Log / Meals inline filters now avoid physical tap-scale feedback while keeping compact no-scroll spacing and bold accent active text, reducing the chance of mobile taps feeling blocked.
+- Bottom nav active fill now carries the same subtle selected-state scale as the active tab while keeping immediate navigation and no animation-delay gate.
+
 ## 2026-07-08 — Scanner metric frame and quick-filter compactness
 
 - Scanner result metrics now keep a seamless transparent cell treatment inside the shared status surface, using smaller colored L-corners on all four corners so the frame reads intentionally without adding mini-card backgrounds.

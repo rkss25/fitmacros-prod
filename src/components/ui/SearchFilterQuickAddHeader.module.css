@@ -51,12 +51,12 @@
   letter-spacing: 0;
   text-transform: none;
   cursor: pointer;
+  touch-action: manipulation;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
   transition:
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
-    background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard),
-    transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft));
+    background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
 }
 
 .filterButton:focus-visible {

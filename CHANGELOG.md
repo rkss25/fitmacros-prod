@@ -1,3 +1,11 @@
+## 2026-07-08 — Camera status and quick-filter tap correction
+
+- Applied the shared rounded-edge radius to the whole camera status surface, not only scanner results, and softened the busy/estimating status background so it no longer appears as a broken solid black bar.
+- Kept barcode scanner lower X/check controls aligned with the shared camera capture row height even when no capture button is rendered.
+- Removed internal tap-scale feedback from Quick Log / Meals inline text filters so filter selection updates immediately without a hidden pointerdown feedback path, while preserving compact spacing and bold accent active text.
+- Tuned the bottom navigation active fill to scale subtly with the active item while preserving the existing moving background highlight, reduced-motion guardrail, and no route-delay behavior.
+- Preserved camera capture/result logic, scanner logging, Firebase, billing, auth, onboarding, simulator, ads, analytics, route transitions, native config, and food logging business logic.
+
 ## 2026-07-08 — Scanner result rounded-edge alignment
 
 - Aligned scanner result status and transparent metric L-corners to shared app radius tokens so the camera composer, status surface, and mini metric frames use the same rounded-edge language.

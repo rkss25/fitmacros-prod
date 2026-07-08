@@ -71,6 +71,7 @@ export default function InAppCameraPanel({
           role="status"
           aria-live="polite"
           data-has-status-content={statusContent && !error ? 'true' : 'false'}
+          data-busy={busy ? 'true' : 'false'}
         >
           {statusContent && !error ? (
             <span className={styles.statusContent}>{statusContent}</span>

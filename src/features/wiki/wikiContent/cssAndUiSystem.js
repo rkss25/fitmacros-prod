@@ -216,14 +216,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Quick filters split by control type. Range chips such as 1W/1M use selected-state movement only: a bottom-nav-style moving accent fill sits behind the active option and the buttons keep no physical press feedback or internal pointerdown/touch feedback path. Inline Quick Log and Meals text filters are real quick controls, so they may use the shared TapFeedbackButton press feedback while preserving accent-colored active text, transparent backgrounds, and smooth horizontal movement. Action menus must preserve full-fit placement: below when the full panel fits, above when it fits above but not below, and internal scrolling only when neither side can fit the natural panel height. Menu rows should not use physical tap-scale feedback; use subtle hover/focus/active background feedback so menus feel responsive without moving like buttons.',
+          text: 'Quick filters split by control type. Range chips such as 1W/1M use selected-state movement only: a bottom-nav-style moving accent fill sits behind the active option and the buttons keep no physical press feedback or internal pointerdown/touch feedback path. Inline Quick Log and Meals text filters are immediate text selectors: they keep accent-colored semibold active text and transparent backgrounds, but they use noPressEffect so no internal pointerdown/tap-scale path can sit between the user tap and selection. Action menus must preserve full-fit placement: below when the full panel fits, above when it fits above but not below, and internal scrolling only when neither side can fit the natural panel height. Menu rows should not use physical tap-scale feedback; use subtle hover/focus/active background feedback so menus feel responsive without moving like buttons.',
         },
         {
           type: 'table',
           columns: ['Surface', 'Current motion', 'Guardrail'],
           rows: [
             [code('src/components/ui/RangeQuickFilterBar.jsx / .module.css'), 'Range chips use one bottom-nav-style moving selected indicator: selected options keep the accent fill/contrast look, but the fill moves between 1W/1M-style options instead of each chip owning an isolated background.', 'The moving fill must stay pointer-events:none, token-driven, non-glassy, and free of tap-scale feedback/touch-action overrides or internal pointerdown handlers so it cannot block tapping or movement. Premium lock glyphs must use --premium instead of inheriting selected label color.'],
-            [code('src/components/ui/SearchFilterQuickAddHeader.jsx / .module.css'), 'Inline filters render direct active states: selected text uses the accent color and semibold weight while the background remains transparent. The control reserves the semibold label width so active text can feel intentional without shifting nearby filters.', 'Keep horizontal scrolling usable on mobile, keep active text accent-colored and bold with transparent backgrounds, reserve active text width to avoid layout shift, and avoid screen-specific selected-state CSS.'],
+            [code('src/components/ui/SearchFilterQuickAddHeader.jsx / .module.css'), 'Inline filters render direct active states: selected text uses the accent color and semibold weight while the background remains transparent. They intentionally avoid tap-scale feedback and artificial width reservation so taps stay immediate and compact rows can fit on mobile.', 'Keep active text accent-colored and bold with transparent backgrounds, compact no-scroll spacing on mobile, no internal pointerdown/tap-scale feedback path, and no screen-specific selected-state CSS.'],
             [code('--motion-duration-filter-selection / --motion-easing-filter-selection'), 'Central timing/easing for selected-state filter motion.', 'Feature screens should not invent private durations.'],
           ],
         },
@@ -235,14 +235,14 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Bottom navigation motion is limited to selected-state feedback. A single active background fill moves between primary tabs, and the active icon gets a tiny lift/scale. The rejected glasslike movement treatment has been removed. Utility destinations such as notifications must not reset the visual active primary tab; route content, skeletons, and page modules must not animate because of bottom-nav selection.',
+          text: 'Bottom navigation motion is limited to selected-state feedback. A single active background fill moves between primary tabs and now shares the active item’s subtle scale, while the active icon gets a tiny lift/scale. The rejected glasslike movement treatment has been removed. Utility destinations such as notifications must not reset the visual active primary tab; route content, skeletons, and page modules must not animate because of bottom-nav selection.',
         },
         {
           type: 'table',
           columns: ['Owner', 'Contract', 'Guardrail'],
           rows: [
             [code('src/components/layout/BottomNav.jsx'), 'Computes the visual active primary tab, preserves that selection while utility routes such as notifications are active, and exposes the index as CSS variables for the shared active indicator.', 'Do not add route-delay animation, do not let notifications force the indicator back to Today, and do not block navigation while the indicator moves.'],
-            [code('src/components/layout/BottomNav.module.css'), 'Moves one active background-fill indicator with tokenized selected-state timing and reduced-motion fallback.', 'Do not add glass treatment, do not make icons bounce aggressively, and do not move the nav shell itself during normal tab changes.'],
+            [code('src/components/layout/BottomNav.module.css'), 'Moves one active background-fill indicator with tokenized selected-state timing, subtle scale, and reduced-motion fallback.', 'Do not add glass treatment, do not make icons bounce aggressively, and do not move the nav shell itself during normal tab changes.'],
             [code('--motion-duration-bottom-nav-selection / --motion-easing-bottom-nav-selection'), 'Central selected-state motion for bottom nav.', 'Keep this separate from page transitions and Today readiness.'],
           ],
         },

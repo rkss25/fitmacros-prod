@@ -21,6 +21,8 @@ describe('bottom nav selected-state motion contract', () => {
     expect(css).toContain('background: var(--button-background);');
     expect(css).toContain('var(--motion-duration-bottom-nav-selection');
     expect(css).toContain('var(--motion-easing-bottom-nav-selection');
+    expect(css).toContain('scale(var(--motion-scale-bottom-nav-active, 1.035))');
+    expect(css).toContain('transform-origin: center;');
     expect(css).not.toContain('backdrop-filter: blur(14px) saturate(1.16);');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
   });

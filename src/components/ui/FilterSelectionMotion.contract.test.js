@@ -25,6 +25,8 @@ describe('quick filter selected-state contract', () => {
     expect(rangeCss).not.toContain('backdrop-filter');
     expect(searchCss).not.toContain('.selectionIndicator');
     expect(searchCss).toContain('color: var(--color-brand-accent);');
+    expect(searchSource).toContain('noPressEffect');
+    expect(searchCss).not.toContain('transform var(--motion-duration-tap-feedback');
     expect(searchSource).toContain('menuVariant="primary"');
     expect(rangeCss).toContain('@media (prefers-reduced-motion: reduce)');
     expect(searchCss).toContain('@media (prefers-reduced-motion: reduce)');
