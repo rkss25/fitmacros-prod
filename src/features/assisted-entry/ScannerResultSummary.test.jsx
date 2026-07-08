@@ -1,10 +1,18 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import ScannerResultSummary from './ScannerResultSummary';
 
+afterEach(() => {
+  cleanup();
+});
+
+function metricCard(label) {
+  return screen.getByText(label).closest('[class*="metricCard"]');
+}
+
 describe('ScannerResultSummary', () => {
-  it('renders compact name and macro summary from scanner result fields', () => {
+  it('renders the scanner result name and four metric cards from direct fields', () => {
     render(
       <ScannerResultSummary
         result={{
@@ -18,10 +26,14 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Apple')).toBeInTheDocument();
-    expect(screen.getByText('104 kcal · 0.3g P · 27.8g C · 0.2g F')).toBeInTheDocument();
+    expect(metricCard('kcal')).toHaveTextContent('104');
+    expect(metricCard('Protein')).toHaveTextContent('0.3g');
+    expect(metricCard('Carbs')).toHaveTextContent('27.8g');
+    expect(metricCard('Fat')).toHaveTextContent('0.2g');
+    expect(screen.getByLabelText('Apple. 104 calories, 0.3g protein, 27.8g carbs, 0.2g fat.')).toBeInTheDocument();
   });
 
-  it('formats compact scanner result names and falls back to totals fields', () => {
+  it('formats scanner result names and falls back to totals fields', () => {
     render(
       <ScannerResultSummary
         result={{
@@ -37,7 +49,10 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Protein Bar')).toBeInTheDocument();
-    expect(screen.getByText('220 kcal · 20g P · 24g C · 7g F')).toBeInTheDocument();
+    expect(metricCard('kcal')).toHaveTextContent('220');
+    expect(metricCard('Protein')).toHaveTextContent('20g');
+    expect(metricCard('Carbs')).toHaveTextContent('24g');
+    expect(metricCard('Fat')).toHaveTextContent('7g');
   });
 
   it('uses component foods for generic multi-food scanner names', () => {
@@ -62,7 +77,9 @@ describe('ScannerResultSummary', () => {
     );
 
     expect(screen.getByText('Apple + Century Tuna Caldereta + 1 more')).toBeInTheDocument();
-    expect(screen.getByText('380 kcal · 12.5g P · 78g C · 3.2g F')).toBeInTheDocument();
+    expect(metricCard('kcal')).toHaveTextContent('380');
+    expect(metricCard('Protein')).toHaveTextContent('12.5g');
+    expect(metricCard('Carbs')).toHaveTextContent('78g');
+    expect(metricCard('Fat')).toHaveTextContent('3.2g');
   });
-
 });

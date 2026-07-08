@@ -294,6 +294,15 @@ export default function MealScannerComposer({
     }
   }
 
+
+  function handleRetakePhoto() {
+    if (busy || confirmState === 'loading') {
+      return;
+    }
+
+    startCamera();
+  }
+
   async function estimateCapturedPhoto(file) {
     setConfirmState('loading');
     setBusy(true);
@@ -479,70 +488,73 @@ export default function MealScannerComposer({
     ? { transform: `scale(${visualZoom})`, transformOrigin: 'center center' }
     : null;
   const showCameraRecovery = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
+
   return (
     <>
-    <CameraComposerView
-      open={open}
-      onClose={handleClose}
-      title="Meal Scanner"
-      variant="mealScan"
-      onCancel={handleClose}
-      onConfirm={handleUsePhoto}
-      cancelTitle="Close meal scanner"
-      confirmTitle="Use photo"
-      loadingTitle="Estimating…"
-      successTitle="Ready"
-      confirmState="idle"
-      confirmDisabled={false}
-      videoRef={videoRef}
-      frozenFrame={capturedPreviewUrl}
-      frozenFrameAlt="Captured meal photo preview"
-      status={statusText}
-      statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-      error={error}
-      busy={busy || confirmState === 'loading'}
-      unavailable={showCameraRecovery}
-      previewStyle={previewStyle}
-      showFocusGuide={!hasReadyResult}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
-      showZoomControls={!hasCapturedPhoto}
-      zoomPresets={zoomPresets}
-      zoomControlsActive={zoomControlsActive}
-      zoomDisabled={busy || confirmState === 'loading'}
-      onZoomPreset={applyZoom}
-      showFlashToggle={!hasCapturedPhoto}
-      flashEnabled={cameraFlashEnabled}
-      flashSupported={cameraFlashSupported}
-      flashDisabled={busy || confirmState === 'loading'}
-      onToggleFlash={handleToggleFlash}
-      showCameraSwitch={!hasCapturedPhoto}
-      cameraSwitchSupported={cameraSwitchSupported}
-      cameraSwitchDisabled={busy || confirmState === 'loading'}
-      onSwitchCamera={handleSwitchCamera}
-      onTapFocus={handleTapFocus}
-      showCaptureButton={!hasCapturedPhoto}
-      onCapture={handleCapturePhoto}
-      captureTitle="Capture meal photo"
-      captureDisabled={busy || confirmState === 'loading'}
-      showRetakeButton={Boolean(error && hasCapturedPhoto && !hasReadyResult && !busy && confirmState !== 'loading')}
-      onRetake={handleCapturePhoto}
-      retakeTitle="Retake meal photo"
-      retakeDisabled={busy || confirmState === 'loading'}
-      fallbackActionLabel={showCameraRecovery ? 'Refresh camera' : ''}
-      onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
-    />
-    <ConfirmActionSheet
-      open={closeConfirmOpen}
-      title="Close meal scan?"
-      onCancel={() => setCloseConfirmOpen(false)}
-      onConfirm={completeClose}
-      confirmTitle="Close scan"
-    >
-      <p>Scan is still estimating. Closing won’t cancel the submitted scan. If it completes successfully, it may still count toward your scan usage.</p>
-    </ConfirmActionSheet>
+      <CameraComposerView
+        open={open}
+        onClose={handleClose}
+        title=""
+        ariaLabel="Meal Scanner"
+        showHeader={false}
+        variant="mealScan"
+        onCancel={handleClose}
+        onConfirm={handleUsePhoto}
+        cancelTitle="Close meal scanner"
+        confirmTitle="Use photo"
+        loadingTitle="Estimating…"
+        successTitle="Ready"
+        confirmState="idle"
+        confirmDisabled={false}
+        videoRef={videoRef}
+        frozenFrame={capturedPreviewUrl}
+        frozenFrameAlt="Captured meal photo preview"
+        status={statusText}
+        statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
+        error={error}
+        busy={busy || confirmState === 'loading'}
+        unavailable={showCameraRecovery}
+        previewStyle={previewStyle}
+        showFocusGuide={!hasReadyResult}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        showZoomControls={!hasCapturedPhoto}
+        zoomPresets={zoomPresets}
+        zoomControlsActive={zoomControlsActive}
+        zoomDisabled={busy || confirmState === 'loading'}
+        onZoomPreset={applyZoom}
+        showFlashToggle={!hasCapturedPhoto}
+        flashEnabled={cameraFlashEnabled}
+        flashSupported={cameraFlashSupported}
+        flashDisabled={busy || confirmState === 'loading'}
+        onToggleFlash={handleToggleFlash}
+        showCameraSwitch={!hasCapturedPhoto}
+        cameraSwitchSupported={cameraSwitchSupported}
+        cameraSwitchDisabled={busy || confirmState === 'loading'}
+        onSwitchCamera={handleSwitchCamera}
+        onTapFocus={handleTapFocus}
+        showCaptureButton={!hasCapturedPhoto}
+        onCapture={handleCapturePhoto}
+        captureTitle="Capture meal photo"
+        captureDisabled={busy || confirmState === 'loading'}
+        showRetakeButton={Boolean(error && hasCapturedPhoto && !hasReadyResult && !busy && confirmState !== 'loading')}
+        onRetake={handleRetakePhoto}
+        retakeTitle="Retake meal photo"
+        retakeDisabled={busy || confirmState === 'loading'}
+        fallbackActionLabel={showCameraRecovery ? 'Refresh camera' : ''}
+        onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
+      />
+      <ConfirmActionSheet
+        open={closeConfirmOpen}
+        title="Close meal scan?"
+        onCancel={() => setCloseConfirmOpen(false)}
+        onConfirm={completeClose}
+        confirmTitle="Close scan"
+      >
+        <p>Scan is still estimating. Closing won’t cancel the submitted scan. If it completes successfully, it may still count toward your scan usage.</p>
+      </ConfirmActionSheet>
     </>
   );
 }

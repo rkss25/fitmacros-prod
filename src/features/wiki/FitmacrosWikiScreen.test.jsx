@@ -219,6 +219,8 @@ describe('FitmacrosWikiScreen', () => {
     expect(within(nav).getByRole('button', { name: /Runtime Policy/i })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: /RevenueCat Config/i })).toHaveAttribute('aria-current', 'location');
     expect(within(nav).getByRole('button', { name: /Entitlement Read Path/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Premium Gating & Free Limits/i })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /Scanner Usage Limits/i })).toBeInTheDocument();
     expect(within(nav).queryByText('Product Overview')).not.toBeInTheDocument();
   });
 

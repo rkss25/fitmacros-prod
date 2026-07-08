@@ -39,7 +39,9 @@
   width: var(--value-info-popover-width);
   max-width: min(calc(100vw - 20px), var(--value-info-popover-max-width));
   display: grid;
+  justify-items: center;
   gap: 5px;
+  text-align: center;
   padding: 10px 12px;
   border-radius: var(--radius-app-row, var(--radius-lg));
   border: 1px solid color-mix(in srgb, var(--divider) 84%, transparent);
@@ -55,6 +57,8 @@
 
 .label {
   min-width: 0;
+  max-width: 100%;
+  text-align: center;
   font-size: var(--chart-type-label-size);
   line-height: 1.2;
   font-weight: var(--font-weight-medium);
@@ -63,6 +67,8 @@
 
 .value {
   min-width: 0;
+  max-width: 100%;
+  text-align: center;
   overflow-wrap: anywhere;
   font-size: var(--chart-type-footer-value-size);
   line-height: 1.15;

@@ -103,6 +103,7 @@ export default function SearchFilterQuickAddHeader({
                 onClick={() => onFilterChange?.(option.key)}
                 data-selection-key={option.key}
                 data-selection-active={active ? 'true' : 'false'}
+                data-filter-label={option.label}
                 className={[
                   styles.filterButton,
                   active ? styles.filterButtonActive : '',

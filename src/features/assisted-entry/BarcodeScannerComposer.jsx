@@ -338,11 +338,25 @@ export default function BarcodeScannerComposer({
   }
 
 
+  function handleRetakeScan() {
+    if (scannerBusy || confirmState === 'loading') {
+      return;
+    }
+
+    setManualBarcode('');
+    setPendingResult(null);
+    setPendingBarcode('');
+    detectedBarcodeRef.current = '';
+    startScanner();
+  }
+
   return (
     <CameraComposerView
       open={open}
       onClose={handleClose}
-      title="Barcode Scanner"
+      title=""
+      ariaLabel="Barcode Scanner"
+      showHeader={false}
       variant="barcode"
       onCancel={handleClose}
       onConfirm={handleConfirm}
@@ -360,25 +374,32 @@ export default function BarcodeScannerComposer({
       busy={scannerBusy || confirmState === 'loading'}
       unavailable={statusText === STATUS.unavailable}
       showFocusGuide={!hasReadyResult}
+      showRetakeButton={Boolean(error && frozenFrame && !hasReadyResult && !scannerBusy && confirmState !== 'loading')}
+      onRetake={handleRetakeScan}
+      retakeTitle="Retake barcode scan"
+      retakeDisabled={scannerBusy || confirmState === 'loading'}
+      fallbackActionLabel={statusText === STATUS.unavailable ? 'Refresh camera' : ''}
+      onFallbackAction={statusText === STATUS.unavailable ? handleRetakeScan : undefined}
       overlay={(
-          <div className={styles.barcodeFieldOverlay}>
-            <SearchField
-              id="barcode-scanner-barcode-input"
-              value={manualBarcode}
-              onChange={handleManualBarcodeChange}
-              onClear={() => handleManualBarcodeChange('')}
-              placeholder="scan barcode or enter number"
-              ariaLabel="Barcode"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              disabled={confirmState === 'loading'}
-              variant="cameraOverlay"
-            />
-          </div>
-        )}
+        <div className={styles.barcodeFieldOverlay}>
+          <SearchField
+            id="barcode-scanner-barcode-input"
+            value={manualBarcode}
+            onChange={handleManualBarcodeChange}
+            onClear={() => handleManualBarcodeChange('')}
+            placeholder="scan barcode or enter number"
+            ariaLabel="Barcode"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            disabled={confirmState === 'loading'}
+            variant="cameraOverlay"
+          />
+        </div>
+      )}
     />
   );
 }
+
 async function buildBarcodeFoodImageDraft(file) {
   const optimizedImage = await optimizeFoodImage(file);
   const previewUrl = await blobToObjectUrl(optimizedImage.blob);

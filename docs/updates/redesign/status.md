@@ -1,3 +1,12 @@
+# 2026-07-08 — Scanner composer result layout, tooltip alignment, and Premium Wiki limits
+
+- Clicked chart metric value popovers now center their label and value in the shared `ValueInfoPopover` path, matching the Insights mini-card popup shown from chart footer metrics without creating a separate screen-specific tooltip system.
+- Scanner composers hide the visible title row through the shared `CameraComposerView` while preserving accessible dialog labels, giving Meal Scan and Barcode Scan more camera preview space across desktop web, mobile web, iOS, and Android WebViews.
+- Scanner result summaries now split the detected item name into its own status row and render calories, protein, carbs, and fat as four compact square cards in one row.
+- Meal Scan and Barcode Scan retake flows now restart the camera/scanner stream immediately after failed results instead of leaving users on a frozen frame that requires manual refresh or composer reopen.
+- Quick Log and Meals inline text filters now make the active filter semibold while reserving the semibold label width so the active state is clearer without horizontal jump.
+- Billing Wiki content now includes a Premium Gating & Free Limits section plus Scanner Usage Limits so premium locks, free ranges, template limits, and scanner quotas are documented in the app.
+
 # fitmacros redesign status
 
 ## 2026-07-07 — Menu row feedback, anchored flip gap, and Wiki outside close

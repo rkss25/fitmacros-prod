@@ -1,3 +1,13 @@
+# 2026-07-08 — Scanner composer layout, tooltip alignment, and Premium Wiki limits
+
+- Centered clicked chart metric value popover label/value content in the shared `ValueInfoPopover` path; the Insights mini-card popup now aligns title and value centrally without creating a screen-specific tooltip implementation.
+- Removed the visible Meal Scan and Barcode Scan composer title rows through shared `CameraComposerView` props while preserving accessible dialog labels, giving scanner camera previews more vertical room across web, mobile web, iOS, and Android WebViews.
+- Reworked scanner result presentation so the detected/scanned food name owns the status row and calories, protein, carbs, and fat render as four compact square cards in one row.
+- Fixed failed Meal Scan and Barcode Scan retake flows so Retake clears the failed/frozen state and restarts the relevant camera/scanner stream immediately instead of requiring a manual refresh or composer reopen.
+- Restored semibold active text for Quick Log and Meals quick text filters while reserving semibold label width to avoid the previous active-state layout jump.
+- Added detailed Billing Wiki coverage for Premium Gating & Free Limits and Scanner Usage Limits, including free/premium ranges, template limits, premium locks, and current scanner daily quotas.
+- Updated focused tests, Wiki CSS/UI documentation, redesign status, and this changelog. No Firebase, functions, rules, billing provider config, auth, native config, onboarding, simulator, ads, analytics, route transitions, Today readiness/loading, or food logging business logic was changed.
+
 # 2026-07-07 — Menu row, premium lock, Wiki outside-close, and cleanup audit
 
 - Removed physical tap-scale feedback from shared ActionMenu rows while preserving responsive hover/focus/active background feedback, so menu selections feel alive without moving like buttons.

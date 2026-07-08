@@ -74,5 +74,63 @@ export const billingArticle = {
         },
       ],
     },
+
+    {
+      id: 'premium-gating-and-free-limits',
+      title: 'Premium Gating & Free Limits',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Premium gates are defined centrally in src/domain/features.js and consumed through src/domain/subscription.js plus src/stores/billingStore.selectors.js. Screens should ask for feature access through selectors/hooks such as useFeatureAccess(), useFeatureAllowed(), usePremiumGateState(), useUsageLimit(), or useUsageState() instead of hardcoding plan checks in UI code.',
+        },
+        {
+          type: 'table',
+          columns: ['Feature key / quota', 'Free behavior', 'Premium behavior', 'Primary callers'],
+          rows: [
+            ['advancedInsights', 'Locked by default.', 'Unlocked through premium entitlement.', 'Future deeper guidance surfaces.'],
+            ['charts', 'Insights range toolbar allows 1W only; 1M, 3M, 6M, 1Y, and custom range show premium locks.', 'Full range controls unlock.', 'src/features/insights/components/InsightsRangeToolbar.jsx'],
+            ['unlimitedHistory', 'Extended history is limited to 14 days.', 'Unlimited history access.', 'src/features/history/HistoryScreen.jsx and history controller.'],
+            ['historyAdjustment', 'Available on the free plan.', 'Still available.', 'History adjustment editor.'],
+            ['unlimitedTemplates', 'Saved template library is limited to 10 templates.', 'Unlimited saved templates.', 'src/features/quick-log/QuickLogScreen.jsx and src/features/templates/FoodLibraryScreen.jsx'],
+            ['template_management quota', 'Template edits/deletes are limited to 10 per week by usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/stores/templateStore.writeActions.js and functions/index.js'],
+            ['foodPhotoScan', 'Premium feature key exists; scanner usage is also protected by backend daily quotas.', 'Premium entitlement unlocks feature access where the gate is used.', 'src/domain/features.js plus scanner composers/callers.'],
+            ['autoLog', 'Locked.', 'Unlocked.', 'src/features/templates/FoodLibraryScreen.jsx'],
+            ['simulator', 'Locked.', 'Unlocked.', 'src/features/projection/ProjectionSimulatorScreen.jsx and More overlay.'],
+            ['exports', 'Locked.', 'Unlocked.', 'Projection PDF export button.'],
+            ['adFree', 'Ads can render when placement config allows.', 'Ads are hidden when premium adFree access is active.', 'src/components/ads/AdSlot.jsx'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Visual Lock Rule',
+          text: 'Locked controls should stay visible, stable, and tappable enough to explain the upgrade path. Lock icons must use the premium accent token, not inherited white text or one-off hardcoded colors.',
+        },
+      ],
+    },
+    {
+      id: 'scanner-usage-limits',
+      title: 'Scanner Usage Limits',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Scanner usage is protected by Cloud Functions usage quotas in functions/index.js and read from the frontend through scanner API helpers. The frontend scanner composers own camera lifecycle and result UI; the backend owns quota enforcement and scanner provider calls.',
+        },
+        {
+          type: 'table',
+          columns: ['Quota type', 'Default free limit', 'Default premium limit', 'Signup bonus', 'Reset period'],
+          rows: [
+            ['food_photo / Meal Scan', '3 per day', '30 per day', '10', 'Daily UTC reset'],
+            ['barcode / Barcode Scan', '5 per day', '50 per day', '25', 'Daily UTC reset'],
+            ['voice_log / Voice Log', '3 per day', '30 per day', '10', 'Daily UTC reset'],
+            ['meal_photo_edit_change', '10 per day', '30 per day', 'None', 'Daily UTC reset'],
+            ['profile_photo_change', '3 per day', '10 per day', 'None', 'Daily UTC reset'],
+          ],
+        },
+        {
+          type: 'paragraph',
+          text: 'Environment variables can override the defaults: FOOD_SCAN_FREE_DAILY_LIMIT, FOOD_SCAN_PREMIUM_DAILY_LIMIT, FOOD_SCAN_SIGNUP_BONUS, BARCODE_SCAN_FREE_DAILY_LIMIT, BARCODE_SCAN_PREMIUM_DAILY_LIMIT, BARCODE_SCAN_SIGNUP_BONUS, VOICE_LOG_FREE_DAILY_LIMIT, VOICE_LOG_PREMIUM_DAILY_LIMIT, and VOICE_LOG_SIGNUP_BONUS.',
+        },
+      ],
+    },
   ],
 };

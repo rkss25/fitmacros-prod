@@ -80,6 +80,7 @@
 
 .tooltip {
   background: var(--main-background);
+  text-align: center;
   border: 1px solid color-mix(in srgb, var(--divider) 80%, transparent);
   border-radius: var(--radius-md);
   padding: 7px 10px;
@@ -87,12 +88,14 @@
 }
 
 .tooltipLabel {
+  text-align: center;
   font-size: var(--chart-type-tooltip-label-size);
   font-weight: var(--font-weight-medium);
   color: var(--chart-type-muted-color);
 }
 
 .tooltipValue {
+  text-align: center;
   font-size: var(--chart-type-badge-size);
   font-weight: var(--chart-type-value-weight);
   color: var(--chart-type-title-color);
@@ -100,6 +103,7 @@
 }
 
 .tooltipTag {
+  text-align: center;
   font-size: var(--chart-type-badge-size);
   font-weight: var(--font-weight-medium);
   color: var(--hero-tooltip-tag-color, var(--chart-type-muted-color));
@@ -134,6 +138,7 @@
 }
 
 .tooltipTotal {
+  text-align: center;
   margin-top: 5px;
   padding-top: 5px;
   border-top: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
@@ -143,6 +148,7 @@
 }
 
 .tooltipNoData {
+  text-align: center;
   font-size: var(--chart-type-badge-size);
   font-weight: var(--font-weight-medium);
   color: var(--chart-type-muted-color);

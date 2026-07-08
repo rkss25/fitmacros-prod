@@ -66,7 +66,12 @@ export default function InAppCameraPanel({
       {captureFlashKey ? <span key={captureFlashKey} className={styles.captureFlashOverlay} aria-hidden="true" /> : null}
 
       {showStatus ? (
-        <div className={styles.statusOverlay} role="status" aria-live="polite">
+        <div
+          className={styles.statusOverlay}
+          role="status"
+          aria-live="polite"
+          data-has-status-content={statusContent && !error ? 'true' : 'false'}
+        >
           {statusContent && !error ? (
             <span className={styles.statusContent}>{statusContent}</span>
           ) : (

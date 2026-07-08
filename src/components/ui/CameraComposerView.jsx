@@ -43,6 +43,8 @@ export default function CameraComposerView({
   open = false,
   onClose,
   title = '',
+  ariaLabel = '',
+  showHeader = true,
   variant = 'mealScan',
   width = '460px',
   zIndex = 1200,
@@ -290,6 +292,8 @@ export default function CameraComposerView({
       width={width}
       surface="card"
       showCloseButton={false}
+      showHeader={showHeader}
+      ariaLabel={ariaLabel}
       dismissOnBackdrop={dismissOnBackdrop}
       headerAlign={headerAlign}
       heightMode={heightMode}

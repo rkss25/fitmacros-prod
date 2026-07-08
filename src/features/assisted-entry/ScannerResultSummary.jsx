@@ -8,13 +8,26 @@ export default function ScannerResultSummary({ result }) {
   const protein = formatMacro(readNumeric(result, ['proteinG', 'protein'], ['totals', 'protein']));
   const carbs = formatMacro(readNumeric(result, ['carbsG', 'carbs'], ['totals', 'carbs']));
   const fat = formatMacro(readNumeric(result, ['fatG', 'fat'], ['totals', 'fat']));
+  const summaryLabel = `${title}. ${calories} calories, ${protein} protein, ${carbs} carbs, ${fat} fat.`;
 
   return (
-    <span className={styles.summary} aria-label={`${title}. ${calories} calories, ${protein} protein, ${carbs} carbs, ${fat} fat.`}>
+    <span className={styles.summary} aria-label={summaryLabel}>
       <span className={styles.title}>{title}</span>
-      <span className={styles.macros}>
-        {calories} kcal · {protein} P · {carbs} C · {fat} F
+      <span className={styles.metrics} aria-hidden="true">
+        <MetricCard value={calories} label="Calories" unit="kcal" />
+        <MetricCard value={protein} label="Protein" />
+        <MetricCard value={carbs} label="Carbs" />
+        <MetricCard value={fat} label="Fat" />
       </span>
+    </span>
+  );
+}
+
+function MetricCard({ value, label, unit = '' }) {
+  return (
+    <span className={styles.metricCard}>
+      <span className={styles.metricValue}>{value}</span>
+      <span className={styles.metricLabel}>{unit || label}</span>
     </span>
   );
 }

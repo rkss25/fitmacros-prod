@@ -58,6 +58,14 @@
     transform var(--motion-duration-tap-feedback, 320ms) var(--motion-easing-control, var(--motion-easing-soft));
 }
 
+.filterButton::after {
+  content: attr(data-filter-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--font-weight-semibold);
+}
+
 .filterButton:focus-visible {
   background: color-mix(in srgb, var(--button-background) 70%, transparent);
   outline: none;
@@ -65,7 +73,7 @@
 
 .filterButtonActive {
   color: var(--color-brand-accent);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-semibold);
 }
 
 .quickAddMenuButton.quickAddMenuButton {

@@ -327,6 +327,12 @@
   text-align: center;
 }
 
+.statusOverlay[data-has-status-content='true'] {
+  align-items: stretch;
+  border-radius: 18px;
+  padding: 10px;
+}
+
 .statusText,
 .statusContent {
   min-width: 0;
@@ -342,6 +348,11 @@
 .statusContent {
   flex: 1 1 auto;
   overflow: hidden;
+}
+
+.statusOverlay[data-has-status-content='true'] .statusContent {
+  display: block;
+  overflow: visible;
 }
 
 .spinner {

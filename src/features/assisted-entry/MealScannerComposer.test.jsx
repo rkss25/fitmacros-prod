@@ -42,7 +42,7 @@ vi.mock('../../components/ui/CameraComposerView', () => ({
     }
 
     return props.open ? (
-      <section aria-label={props.title}>
+      <section aria-label={props.ariaLabel || props.title}>
         <p>{props.status}</p>
         {props.error ? <p>{props.error}</p> : null}
         {props.showCaptureButton ? (
@@ -74,10 +74,11 @@ const optimizedImage = {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 beforeEach(() => {
-    cleanup();
+  cleanup();
   vi.clearAllMocks();
   vi.stubGlobal('URL', {
     ...URL,
@@ -102,6 +103,15 @@ beforeEach(() => {
 });
 
 describe('MealScannerComposer', () => {
+  it('uses an accessible scanner label while hiding the composer title row', async () => {
+    render(<MealScannerComposer open onClose={vi.fn()} onCapture={vi.fn()} onResult={vi.fn()} />);
+
+    expect(screen.getByRole('region', { name: 'Meal Scanner' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(startScannerCameraStreamMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('hides retake while a captured photo is still being estimated', async () => {
     const onCapture = vi.fn(() => new Promise(() => {}));
 
@@ -120,7 +130,36 @@ describe('MealScannerComposer', () => {
       expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
     });
     expect(screen.queryByRole('button', { name: 'Retake' })).not.toBeInTheDocument();
+  });
 
+  it('restarts the camera immediately when retaking after a failed meal estimate', async () => {
+    render(
+      <MealScannerComposer
+        open
+        onClose={vi.fn()}
+        onCapture={vi.fn(async () => ({
+          ok: false,
+          error: 'Unable to estimate this photo. Try again or use Manual.',
+        }))}
+        onResult={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(startScannerCameraStreamMock).toHaveBeenCalledTimes(1);
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Retake' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retake' }));
+
+    await waitFor(() => {
+      expect(startScannerCameraStreamMock).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('passes the captured Meal Scanner photo into the result for the composer photo section', async () => {
@@ -158,33 +197,33 @@ describe('MealScannerComposer', () => {
       pendingFoodImage: optimizedImage,
     }));
   });
-});
 
-it('asks for confirmation before closing while a meal scan is estimating', async () => {
-  const onClose = vi.fn();
-  const onCapture = vi.fn(() => new Promise(() => {}));
+  it('asks for confirmation before closing while a meal scan is estimating', async () => {
+    const onClose = vi.fn();
+    const onCapture = vi.fn(() => new Promise(() => {}));
 
-  render(
-    <MealScannerComposer
-      open
-      onClose={onClose}
-      onCapture={onCapture}
-      onResult={vi.fn()}
-    />
-  );
+    render(
+      <MealScannerComposer
+        open
+        onClose={onClose}
+        onCapture={onCapture}
+        onResult={vi.fn()}
+      />
+    );
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
 
-  await waitFor(() => {
-    expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close meal scanner' }));
+
+    expect(await screen.findByText('Close meal scan?')).toBeInTheDocument();
+    expect(screen.getByText(/Closing won’t cancel the submitted scan/i)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close scan' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Close meal scanner' }));
-
-  expect(await screen.findByText('Close meal scan?')).toBeInTheDocument();
-  expect(screen.getByText(/Closing won’t cancel the submitted scan/i)).toBeInTheDocument();
-  expect(onClose).not.toHaveBeenCalled();
-
-  fireEvent.click(screen.getByRole('button', { name: 'Close scan' }));
-  expect(onClose).toHaveBeenCalledTimes(1);
 });

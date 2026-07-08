@@ -260,6 +260,28 @@ describe('CameraComposerView', () => {
     expect(document.querySelector('[class*="tapFocusIndicator"]')).toBeFalsy();
   });
 
+
+  it('can hide the composer title row while preserving an accessible dialog label', () => {
+    bottomComposerProps.length = 0;
+
+    render(
+      <CameraComposerView
+        open
+        title=""
+        ariaLabel="Meal Scanner"
+        showHeader={false}
+        variant="mealScan"
+      />
+    );
+
+    expect(bottomComposerProps).toHaveLength(1);
+    expect(bottomComposerProps[0]).toMatchObject({
+      title: '',
+      ariaLabel: 'Meal Scanner',
+      showHeader: false,
+    });
+  });
+
   it('keeps the shared composer body flush against its footer', () => {
     bottomComposerProps.length = 0;
 

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -51,6 +53,15 @@ describe('ChartMetricFooter', () => {
     await waitFor(() => {
       expect(screen.queryByLabelText('TDEE details')).not.toBeInTheDocument();
     });
+  });
+
+  it('keeps clicked value popover label and value centered', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/components/ui/ValueInfoPopover.module.css'), 'utf8');
+
+    expect(css).toContain('text-align: center');
+    expect(css).toMatch(/\.panel\s*\{[\s\S]*justify-items:\s*center/);
+    expect(css).toMatch(/\.label\s*\{[\s\S]*text-align:\s*center/);
+    expect(css).toMatch(/\.value\s*\{[\s\S]*text-align:\s*center/);
   });
 
   it('keeps overview metrics non-button content unless overflow is detected', () => {
