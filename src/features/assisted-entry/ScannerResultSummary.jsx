@@ -34,7 +34,8 @@ export default function ScannerResultSummary({ result }) {
 function MetricCard({ value, label, icon: Icon, tone }) {
   return (
     <span className={styles.metricCard} data-tone={tone}>
-      <span className={styles.metricCorner} aria-hidden="true" />
+      <span className={`${styles.metricCorner} ${styles.metricCornerTopLeft}`} aria-hidden="true" />
+      <span className={`${styles.metricCorner} ${styles.metricCornerBottomRight}`} aria-hidden="true" />
       <span className={styles.metricIcon} aria-hidden="true">
         <Icon size={14} strokeWidth={2.2} />
       </span>

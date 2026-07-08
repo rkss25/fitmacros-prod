@@ -15,6 +15,10 @@ function metricIcon(card) {
   return card.querySelector('[class*="metricIcon"] svg');
 }
 
+function metricCorners(card) {
+  return card.querySelectorAll('[class*="metricCorner"]');
+}
+
 describe('ScannerResultSummary', () => {
   it('renders the scanner result name and four metric cards from direct fields', () => {
     render(
@@ -37,6 +41,7 @@ describe('ScannerResultSummary', () => {
     expect(metricCard('Calorie')).toHaveAttribute('data-tone', 'calories');
     expect(metricCard('Protein')).toHaveAttribute('data-tone', 'protein');
     expect(metricIcon(metricCard('Carbs'))).toBeInTheDocument();
+    expect(metricCorners(metricCard('Calorie'))).toHaveLength(2);
     expect(screen.getByLabelText('Apple. 104 calories, 0.3g protein, 27.8g carbs, 0.2g fat.')).toBeInTheDocument();
   });
 

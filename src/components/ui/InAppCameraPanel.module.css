@@ -305,7 +305,7 @@
 
 .statusOverlay {
   position: absolute;
-  top: clamp(24px, 4.6cqh, 34px);
+  top: clamp(22px, 3.2cqh, 26px);
   left: 10px;
   right: 10px;
   z-index: 3;
@@ -328,7 +328,7 @@
 }
 
 .panelComposerMedia .statusOverlay {
-  top: clamp(24px, 4.6cqh, 34px);
+  top: clamp(22px, 3.2cqh, 26px);
 }
 
 .statusOverlay[data-has-status-content='true'] {

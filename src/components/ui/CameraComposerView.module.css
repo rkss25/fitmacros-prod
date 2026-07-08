@@ -40,12 +40,30 @@
 }
 
 .utilityControlRow {
-  display: inline-flex;
-  justify-self: center;
-  justify-content: center;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  gap: clamp(10px, 4cqw, 22px);
+  min-height: 44px;
+}
+
+.utilitySlotStart,
+.utilitySlotCenter,
+.utilitySlotEnd {
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: clamp(10px, 3cqw, 16px);
-  min-height: 34px;
+  pointer-events: none;
+}
+
+.utilitySlotStart {
+  justify-content: flex-start;
+}
+
+.utilitySlotCenter {
+  justify-content: center;
+}
+
+.utilitySlotEnd {
+  justify-content: flex-end;
 }
 
 .bottomControlRow {
@@ -91,15 +109,48 @@
 }
 
 .zoomControls {
-  display: inline-flex;
+  --camera-zoom-gap: 4px;
+  --camera-zoom-option-count: 1;
+  --camera-zoom-active-index: 0;
+
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(38px, 1fr);
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--camera-zoom-gap);
   padding: 4px;
+  overflow: hidden;
+}
+
+.zoomSelectionIndicator {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(
+    (
+      100% - 8px - (var(--camera-zoom-gap, 4px) * (var(--camera-zoom-option-count, 1) - 1))
+    ) / var(--camera-zoom-option-count, 1)
+  );
+  border-radius: 999px;
+  background: var(--camera-accent, var(--accent));
+  transform: translateX(
+    calc(
+      var(--camera-zoom-active-index, 0) *
+      (100% + var(--camera-zoom-gap, 4px))
+    )
+  );
+  transition: transform var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
+  pointer-events: none;
 }
 
 .zoomPreset,
 .zoomPresetActive {
+  position: relative;
+  z-index: 1;
   min-width: 38px;
   min-height: 28px;
   border: 0;
@@ -111,11 +162,12 @@
   line-height: var(--line-height-tight);
   font-weight: var(--type-weight-control);
   cursor: pointer;
+  transition: color var(--motion-duration-bottom-nav-selection, 220ms) var(--motion-easing-bottom-nav-selection, var(--motion-easing-spring-soft));
 }
 
 .zoomPresetActive {
   color: var(--text-on-accent);
-  background: var(--camera-accent, var(--accent));
+  background: transparent;
 }
 
 .captureButton,
@@ -156,6 +208,9 @@
   --icon-button-color: #fff;
   --icon-button-hover-color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   pointer-events: auto;
 }
 
@@ -231,4 +286,12 @@
   pointer-events: auto;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomSelectionIndicator,
+  .zoomPreset,
+  .zoomPresetActive {
+    transition-duration: var(--motion-duration-instant, 1ms);
+  }
 }

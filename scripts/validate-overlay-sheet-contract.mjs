@@ -58,10 +58,17 @@ includes('src/components/ui/CameraComposerView.jsx', 'captureFlashKey', 'CameraC
 includes('src/components/ui/CameraComposerView.jsx', 'onCameraPointerDown', 'CameraComposerView keeps shared pointer-down tap focus entry point');
 includes('src/components/ui/CameraComposerView.jsx', 'focusApplied !== true', 'CameraComposerView shows tap-focus guide only after confirmed hardware focus');
 includes('src/components/ui/CameraComposerView.module.css', '.captureControlCenter', 'CameraComposerView keeps capture button in the centered control slot');
-includes('src/components/ui/CameraComposerView.module.css', '.utilityControlRow', 'CameraComposerView keeps flash, zoom, and switch seated together above the capture button');
+includes('src/components/ui/CameraComposerView.module.css', '.utilityControlRow', 'CameraComposerView keeps the camera utility row above the capture button');
+includes('src/components/ui/CameraComposerView.module.css', '.utilitySlotStart', 'CameraComposerView keeps flash edge-anchored outside the zoom selector');
+includes('src/components/ui/CameraComposerView.module.css', '.utilitySlotCenter', 'CameraComposerView keeps zoom centered so option width changes do not shift flash/switch');
+includes('src/components/ui/CameraComposerView.module.css', '.utilitySlotEnd', 'CameraComposerView keeps switch-camera edge-anchored outside the zoom selector');
+includes('src/components/ui/CameraComposerView.module.css', '.zoomSelectionIndicator', 'CameraComposerView zoom uses a moving selected fill instead of per-button background jumps');
+includes('src/components/ui/CameraComposerView.module.css', 'var(--motion-duration-bottom-nav-selection', 'CameraComposerView zoom selected fill uses the same motion family as Insights range filters and bottom nav');
 includes('src/components/ui/CameraComposerView.module.css', '.bottomControlRow', 'CameraComposerView keeps lower-corner decision controls and centered capture inside the camera view');
 includes('src/components/ui/CameraComposerView.module.css', '.cameraControlSurface', 'CameraComposerView shares the transparent surface styling between zoom, flash, and switch controls');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}', 'CameraComposerView applies shared transparent surface styling to zoom controls');
+includes('src/components/ui/CameraComposerView.jsx', 'styles.zoomSelectionIndicator', 'CameraComposerView renders a non-blocking zoom selection indicator behind zoom buttons');
+includes('src/components/ui/CameraComposerView.jsx', 'surface="always"', 'CameraComposerView camera cancel button keeps the camera-only circular surface instead of the plain global close style');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to flash control');
 includes('src/components/ui/CameraComposerView.jsx', 'className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}', 'CameraComposerView applies shared transparent surface styling to switch control');
 includes('src/components/ui/CameraComposerView.jsx', 'CONTROL_SURFACE_VISIBLE_MS = 1000', 'CameraComposerView keeps shared delayed fade timing aligned with zoom controls');

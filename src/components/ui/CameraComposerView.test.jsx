@@ -83,11 +83,14 @@ describe('CameraComposerView', () => {
     const zoomSurface = screen.getByLabelText('Camera zoom controls');
 
     expect(flashButton.closest('[class*="utilityControlRow"]')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="utilityControlRow"]')).toBeTruthy();
+    expect(flashButton.closest('[class*="utilitySlotStart"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '1x' }).closest('[class*="utilitySlotCenter"]')).toBeTruthy();
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
+    expect(zoomSurface.querySelector('[class*="zoomSelectionIndicator"]')).toBeTruthy();
+    expect(zoomSurface).toHaveStyle('--camera-zoom-active-index: 0');
     expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
     expect(captureButton.closest('[class*="bottomControlRow"]')).toBeTruthy();
-    expect(switchButton.closest('[class*="utilityControlRow"]')).toBeTruthy();
+    expect(switchButton.closest('[class*="utilitySlotEnd"]')).toBeTruthy();
     expect(flashButton.className).toContain('cameraControlSurface');
     expect(switchButton.className).toContain('cameraControlSurface');
     expect(onToggleFlash).toHaveBeenCalledTimes(1);
@@ -121,6 +124,8 @@ describe('CameraComposerView', () => {
     expect(confirmButton.closest('[class*="bottomControlRow"]')).toBeTruthy();
     expect(cancelButton.closest('[class*="decisionSlotStart"]')).toBeTruthy();
     expect(confirmButton.closest('[class*="decisionSlotEnd"]')).toBeTruthy();
+    expect(cancelButton).toHaveAttribute('data-surface', 'always');
+    expect(cancelButton.className).toContain('cameraControlSurface');
 
     fireEvent.click(cancelButton);
     fireEvent.click(confirmButton);

@@ -1,3 +1,7 @@
+## 2026-07-08 — Protein icon correction
+
+- Replaced the shared protein macro icon from Lucide `Beef` to Lucide `Ham` through `src/components/ui/appIcons.js`, so onboarding recommendations, scanner result summaries, and every shared macro-icon caller now use the meat-shaped protein glyph consistently.
+
 ## 2026-07-08 — Camera control placement correction
 
 - Corrected the shared camera shell so flash, zoom, and flip/switch sit together above the bottom controls, while capture stays centered at the bottom between lower-left X and lower-right check.

@@ -1,3 +1,14 @@
+## 2026-07-08 — Protein icon correction
+
+- The shared protein macro icon now uses Lucide `Ham` instead of `Beef` through `src/components/ui/appIcons.js`, so onboarding plan summaries and scanner result metric cells inherit the same meat-shaped protein glyph without per-screen overrides.
+
+## 2026-07-08 — Camera control alignment correction
+
+- Camera cancel/X now keeps its approved size while using a camera-only circular control surface so it visually belongs with flash, zoom, flip/switch, and check without changing global close buttons.
+- Flash and flip/switch are edge-anchored outside the centered zoom selector, preventing zoom option text width from shifting side controls or the centered capture button.
+- Camera zoom now uses a non-blocking moving selected fill with the same motion token family as Insights range filters and bottom navigation.
+- Scanner result metric cells no longer have separate card backgrounds or rounded mini-card bodies; they sit inside the same neutral status surface and use L-corners at upper-left and lower-right only.
+
 ## 2026-07-08 — Camera control placement correction
 
 - Corrected the shared camera shell so flash, zoom, and flip/switch sit together above the bottom controls, while capture stays centered at the bottom between lower-left X and lower-right check.

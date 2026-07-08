@@ -429,57 +429,69 @@ function buildCameraControls({
   return (
     <div className={styles.cameraControls} role="group" aria-label={controlsAriaLabel} data-camera-control="true">
       <div className={styles.utilityControlRow}>
-        {shouldShowFlash ? (
-          <TapFeedbackButton
-            className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
-            {...buildControlSurfaceInteractionProps?.('flash', onToggleFlash)}
-            aria-label={flashTitle}
-            title={flashTitle}
-            aria-pressed={Boolean(flashEnabled)}
-            disabled={disabled || flashDisabled || !flashSupported}
-            data-camera-control="true"
-          >
-            <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
-          </TapFeedbackButton>
-        ) : null}
+        <div className={styles.utilitySlotStart}>
+          {shouldShowFlash ? (
+            <TapFeedbackButton
+              className={joinClassNames(flashSurfaceClassName, styles.utilityButton)}
+              {...buildControlSurfaceInteractionProps?.('flash', onToggleFlash)}
+              aria-label={flashTitle}
+              title={flashTitle}
+              aria-pressed={Boolean(flashEnabled)}
+              disabled={disabled || flashDisabled || !flashSupported}
+              data-camera-control="true"
+            >
+              <FlashIcon size={19} strokeWidth={2.2} aria-hidden="true" />
+            </TapFeedbackButton>
+          ) : null}
+        </div>
 
-        {shouldShowZoom ? (
-          <div
-            className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}
-            aria-label="Camera zoom controls"
-            data-camera-control="true"
-            {...zoomSurfaceInteractionProps}
-          >
-            {visibleZoomPresets.map((preset) => (
-              <TapFeedbackButton
-                key={preset.label}
-                className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
-                onClick={(event) => {
-                  zoomSurfaceInteractionProps.onClick?.(event);
-                  onZoomPreset?.(preset.value);
-                }}
-                aria-pressed={Boolean(preset.active)}
-                disabled={disabled || zoomDisabled}
-                data-camera-control="true"
-              >
-                {preset.label}
-              </TapFeedbackButton>
-            ))}
-          </div>
-        ) : null}
+        <div className={styles.utilitySlotCenter}>
+          {shouldShowZoom ? (
+            <div
+              className={joinClassNames(zoomSurfaceClassName, styles.zoomControls)}
+              aria-label="Camera zoom controls"
+              data-camera-control="true"
+              style={{
+                '--camera-zoom-active-index': Math.max(0, visibleZoomPresets.findIndex((preset) => preset.active)),
+                '--camera-zoom-option-count': Math.max(visibleZoomPresets.length, 1),
+              }}
+              {...zoomSurfaceInteractionProps}
+            >
+              <span className={styles.zoomSelectionIndicator} aria-hidden="true" />
+              {visibleZoomPresets.map((preset) => (
+                <TapFeedbackButton
+                  key={preset.label}
+                  noPressEffect
+                  className={preset.active ? styles.zoomPresetActive : styles.zoomPreset}
+                  onClick={(event) => {
+                    zoomSurfaceInteractionProps.onClick?.(event);
+                    onZoomPreset?.(preset.value);
+                  }}
+                  aria-pressed={Boolean(preset.active)}
+                  disabled={disabled || zoomDisabled}
+                  data-camera-control="true"
+                >
+                  {preset.label}
+                </TapFeedbackButton>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
-        {shouldShowSwitch ? (
-          <TapFeedbackButton
-            className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
-            {...buildControlSurfaceInteractionProps?.('switch', onSwitchCamera)}
-            aria-label={switchCameraTitle}
-            title={switchCameraTitle}
-            disabled={disabled || cameraSwitchDisabled || !cameraSwitchSupported}
-            data-camera-control="true"
-          >
-            <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
-          </TapFeedbackButton>
-        ) : null}
+        <div className={styles.utilitySlotEnd}>
+          {shouldShowSwitch ? (
+            <TapFeedbackButton
+              className={joinClassNames(switchSurfaceClassName, styles.utilityButton)}
+              {...buildControlSurfaceInteractionProps?.('switch', onSwitchCamera)}
+              aria-label={switchCameraTitle}
+              title={switchCameraTitle}
+              disabled={disabled || cameraSwitchDisabled || !cameraSwitchSupported}
+              data-camera-control="true"
+            >
+              <SwitchCameraIcon size={20} strokeWidth={2.2} aria-hidden="true" />
+            </TapFeedbackButton>
+          ) : null}
+        </div>
       </div>
 
       <div className={styles.bottomControlRow}>
@@ -491,7 +503,7 @@ function buildCameraControls({
               {...cancelSurfaceInteractionProps}
               title={cancelTitle}
               variant="plain"
-              surface="none"
+              surface="always"
               size={19}
               strokeWidth={2.2}
               disabled={disabled || cancelDisabled}
