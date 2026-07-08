@@ -1,3 +1,8 @@
+## 2026-07-08 — Scanner metric frame and quick-filter compactness
+
+- Scanner result metrics now keep a seamless transparent cell treatment inside the shared status surface, using smaller colored L-corners on all four corners so the frame reads intentionally without adding mini-card backgrounds.
+- Shared Quick Log and Meals inline text filters are compact again on mobile while preserving the approved active bold + accent selected state.
+
 ## 2026-07-08 — Protein icon correction
 
 - The shared protein macro icon now uses Lucide `Ham` instead of `Beef` through `src/components/ui/appIcons.js`, so onboarding plan summaries and scanner result metric cells inherit the same meat-shaped protein glyph without per-screen overrides.
@@ -7,7 +12,7 @@
 - Camera cancel/X now keeps its approved size while using a camera-only circular control surface so it visually belongs with flash, zoom, flip/switch, and check without changing global close buttons.
 - Flash and flip/switch are edge-anchored outside the centered zoom selector, preventing zoom option text width from shifting side controls or the centered capture button.
 - Camera zoom now uses a non-blocking moving selected fill with the same motion token family as Insights range filters and bottom navigation.
-- Scanner result metric cells no longer have separate card backgrounds or rounded mini-card bodies; they sit inside the same neutral status surface and use L-corners at upper-left and lower-right only.
+- Scanner result metric cells no longer have separate card backgrounds or rounded mini-card bodies; they sit inside the same neutral status surface and use smaller L-corners on all four corners.
 
 ## 2026-07-08 — Camera control placement correction
 

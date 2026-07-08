@@ -23,7 +23,7 @@
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  gap: clamp(7px, 1.8vw, 12px);
 }
 
 .metricCard {
@@ -31,13 +31,13 @@
 
   position: relative;
   min-width: 0;
-  min-height: 52px;
+  min-height: 50px;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 1px;
   border-radius: 0;
-  padding: 5px 3px;
+  padding: 6px 5px;
   color: #fff;
   background: transparent;
   overflow: hidden;
@@ -60,9 +60,13 @@
 }
 
 .metricCorner {
+  --scanner-metric-corner-size: 10px;
+  --scanner-metric-corner-length: 8px;
+  --scanner-metric-corner-weight: 1px;
+
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: var(--scanner-metric-corner-size);
+  height: var(--scanner-metric-corner-size);
   color: var(--scanner-metric-color);
   pointer-events: none;
 }
@@ -72,39 +76,77 @@
   content: '';
   position: absolute;
   background: currentColor;
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .metricCornerTopLeft {
-  top: 0;
-  left: 0;
+  top: 1px;
+  left: 1px;
 }
 
-.metricCornerTopLeft::before,
-.metricCornerTopLeft::after {
-  top: 0;
-  left: 0;
+.metricCornerTopRight {
+  top: 1px;
+  right: 1px;
+}
+
+.metricCornerBottomLeft {
+  left: 1px;
+  bottom: 1px;
 }
 
 .metricCornerBottomRight {
+  right: 1px;
+  bottom: 1px;
+}
+
+.metricCornerTopLeft::before,
+.metricCornerBottomLeft::before {
+  left: 0;
+}
+
+.metricCornerTopRight::before,
+.metricCornerBottomRight::before {
   right: 0;
+}
+
+.metricCornerTopLeft::after,
+.metricCornerTopRight::after {
+  top: 0;
+}
+
+.metricCornerBottomLeft::after,
+.metricCornerBottomRight::after {
   bottom: 0;
 }
 
-.metricCornerBottomRight::before,
+.metricCornerTopLeft::before,
+.metricCornerTopRight::before {
+  top: 0;
+}
+
+.metricCornerBottomLeft::before,
+.metricCornerBottomRight::before {
+  bottom: 0;
+}
+
+.metricCornerTopLeft::after,
+.metricCornerBottomLeft::after {
+  left: 0;
+}
+
+.metricCornerTopRight::after,
 .metricCornerBottomRight::after {
   right: 0;
-  bottom: 0;
 }
 
 .metricCorner::before {
-  width: 1px;
-  height: 18px;
+  width: var(--scanner-metric-corner-weight);
+  height: var(--scanner-metric-corner-length);
 }
 
 .metricCorner::after {
-  width: 18px;
-  height: 1px;
+  width: var(--scanner-metric-corner-length);
+  height: var(--scanner-metric-corner-weight);
 }
 
 .metricIcon {

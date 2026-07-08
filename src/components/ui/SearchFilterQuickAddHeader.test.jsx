@@ -105,6 +105,10 @@ describe('SearchFilterQuickAddHeader', () => {
     expect(sourceCss).not.toContain('.filterButton::after');
     expect(sourceCss).not.toContain('content: attr(data-filter-label);');
     expect(sourceCss).not.toContain('font-weight var(--motion-duration-filter-selection');
+    expect(sourceCss).toContain('gap: clamp(5px, 1.7vw, 9px);');
+    expect(sourceCss).toContain('overflow: hidden;');
+    expect(sourceCss).not.toContain('overflow-x: auto;');
+    expect(sourceCss).not.toContain('scrollbar-width: none;');
     expect(sourceCss).not.toContain('.selectionIndicator');
   });
 

@@ -1,3 +1,9 @@
+## 2026-07-08 — Scanner result corner polish and compact quick filters
+
+- Refined scanner result metric cells so the Calorie, Protein, Carbs, and Fat groups stay transparent inside the shared status surface while using smaller colored L-corners on all four corners for a more intentional scanner-frame treatment.
+- Tightened shared Quick Log / Meals inline text filter spacing so active filters remain bold + accent without forcing horizontal scroll or oversized gaps on mobile.
+- Preserved camera control placement, scanner result data, food logging logic, Firebase, billing, auth, onboarding, ads, analytics, and native config behavior.
+
 ## 2026-07-08 — Protein icon correction
 
 - Replaced the shared protein macro icon from Lucide `Beef` to Lucide `Ham` through `src/components/ui/appIcons.js`, so onboarding recommendations, scanner result summaries, and every shared macro-icon caller now use the meat-shaped protein glyph consistently.
