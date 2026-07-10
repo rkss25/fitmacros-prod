@@ -108,6 +108,20 @@ export const billingArticle = {
       ],
     },
     {
+      id: 'display-ads-and-ad-free-boundary',
+      title: 'Display Ads & Ad-Free Boundary',
+      body: [
+        { type: 'paragraph', text: 'The web display-ad layer is intentionally separate from billing and native purchase logic. Manual AdSlot placements are allowed only in approved authenticated content screens for eligible free web users after marketing consent and after the ad-free entitlement has resolved.' },
+        { type: 'table', columns: ['Owner', 'Responsibility', 'Boundary'], rows: [
+          ['src/lib/config/adsConfig.js', 'Central publisher ID, live kill switch, runtime host rules, placement records, and per-placement slot environment keys.', 'Feature screens must not hardcode publisher IDs or slot IDs.'],
+          ['src/lib/ads/adRuntimeGuards.js', 'Blocks live AdSense on localhost, WebContainer/StackBlitz, Vercel previews, staging, and Capacitor native shells; allows only fitmacros.app and www.fitmacros.app.', 'Do not duplicate host/native checks inside screens.'],
+          ['src/components/ads/AdSlot.jsx', 'Keeps consent and premium/ad-free gates ahead of script loading.', 'No consent, pending entitlement, or ad-free access means no script or ad request.'],
+          ['src/lib/ads/adsQaRuntime.js', 'Allows placeholder preview only in dev/local/WebContainer-style environments.', 'QA bypass must not work on production hosts.'],
+        ] },
+        { type: 'note', title: 'Ad-Free Promise', text: 'Premium/ad-free access must prevent ad shells, placeholders, live scripts, and ad requests. Do not hide ads with CSS after requesting live inventory.' },
+      ],
+    },
+    {
       id: 'scanner-usage-limits',
       title: 'Scanner Usage Limits',
       body: [

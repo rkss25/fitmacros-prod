@@ -1,3 +1,13 @@
+# 2026-07-10 — AdSense runtime hardening and cleanup audit
+
+- Added production-safe AdSense runtime guards with live ads disabled by default, approved-host allowlisting, native-shell blocking, preview/staging/local/WebContainer blocking, and per-placement slot environment ownership.
+- Added `public/ads.txt` for the current publisher ID and documented rollout/rollback, crawler account, invalid-traffic, and future rewarded-ads separation rules.
+- Updated AdSlot gating so consent, pending entitlement, and premium/ad-free checks happen before live script loading; production placeholders are no longer rendered as a fallback after blocked live states.
+- Hardened QA placeholder controls and tests so consent/premium bypass helpers stay unavailable on production hosts.
+- Updated Privacy/Cookies copy and Wiki/dev-rule/hardening docs for Google/third-party ad cookies, personalized advertising choices, consent revisiting, premium ad-free boundaries, and future ads safety rules.
+- Removed duplicated QA environment helper code in `GlobalFeedbackLayer` and stale AdSlot placeholder-layer CSS; no standalone source files were deleted because the cleanup audit found no additional file safe to remove without product risk.
+- Stabilized shared Quick Log / Meals inline filter labels by reserving semibold active label width without adding tap-scale feedback or tap-blocking selected fills.
+
 ## 2026-07-08 — Camera status and quick-filter tap correction
 
 - Applied the shared rounded-edge radius to the whole camera status surface, not only scanner results, and softened the busy/estimating status background so it no longer appears as a broken solid black bar.

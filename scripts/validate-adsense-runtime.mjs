@@ -1,0 +1,40 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+const root = process.cwd();
+const failures = [];
+function read(relativePath) { return readFileSync(join(root, relativePath), 'utf8'); }
+function assert(condition, message) { if (!condition) failures.push(message); }
+function contains(relativePath, expected, message) { assert(read(relativePath).includes(expected), `${relativePath}: ${message}`); }
+assert(existsSync(join(root, 'public/ads.txt')), 'public/ads.txt must exist.');
+if (existsSync(join(root, 'public/ads.txt'))) assert(read('public/ads.txt').trim() === 'google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0', 'public/ads.txt must contain the exact authorized seller line.');
+contains('src/lib/config/adsConfig.js', 'liveAdsEnabled', 'must expose global live ads kill switch.');
+contains('src/lib/config/adsConfig.js', "'fitmacros.app'", 'must allow canonical production host only.');
+contains('src/lib/config/adsConfig.js', "'www.fitmacros.app'", 'must allow www production host only.');
+contains('src/lib/config/adsConfig.js', 'blockNativeShell: true', 'must block native shells.');
+contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_DASHBOARD_MAIN', 'must centralize Today slot env key.');
+contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_HISTORY_MAIN', 'must centralize History slot env key.');
+contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_INSIGHTS_MAIN', 'must centralize Insights slot env key.');
+contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_QUICK_LOG_AFTER_STICKY', 'must centralize Quick Log slot env key.');
+contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_TEMPLATES_MAIN', 'must centralize Meals slot env key.');
+assert(!read('src/lib/config/adsConfig.js').includes("adsenseSlotId: '8332511736'"), 'adsConfig.js must not reuse the old shared slot ID.');
+assert(existsSync(join(root, 'src/lib/ads/adRuntimeGuards.js')), 'central adRuntimeGuards.js must exist.');
+contains('src/lib/ads/adRuntimeGuards.js', 'getIsCapacitorNativeContext', 'must use native shell runtime detection.');
+contains('src/lib/ads/adRuntimeGuards.js', 'isPreviewDeploymentAdsRuntime', 'must block preview deployments.');
+contains('src/lib/ads/adRuntimeGuards.js', 'isWebContainerAdsRuntime', 'must block WebContainer/StackBlitz hosts for live ads.');
+contains('src/lib/ads/adRuntimeGuards.js', "['staging', 'fitmacros.app'].join('.')", 'must block staging without reintroducing hardcoded staging host strings into active source.');
+contains('src/components/ads/AdSlot.jsx', 'getAdSenseRuntimeDecision', 'must use runtime guard before live rendering.');
+contains('src/components/ads/AdSlot.jsx', 'canUseAdsQaControls', 'must keep QA bypass behind QA controls.');
+contains('src/components/ads/AdSlot.jsx', '!placementKey || !hasMarketingConsent', 'must block no-consent render before script loading.');
+contains('src/components/ads/AdSlot.jsx', 'adFreeGate.pending', 'must block while entitlement is pending.');
+assert(!read('src/components/ads/AdSlot.jsx').includes('placeholderLayer'), 'AdSlot must not use production placeholder layer after live requests.');
+assert(!read('src/components/ads/AdSlot.module.css').includes('placeholderLayer'), 'AdSlot CSS must not keep stale placeholder layer styles.');
+for (const screen of ['src/features/dashboard/DashboardScreen.jsx','src/features/history/HistoryScreen.jsx','src/features/insights/InsightsScreen.jsx','src/features/quick-log/QuickLogScreen.jsx','src/features/templates/FoodLibraryScreen.jsx']) { const source = read(screen); assert(!source.includes('data-ad-client'), `${screen} must not hardcode data-ad-client.`); assert(!source.includes('data-ad-slot'), `${screen} must not hardcode data-ad-slot.`); assert(!source.includes('ca-pub-'), `${screen} must not hardcode publisher IDs.`); }
+contains('src/lib/ads/adsQaRuntime.test.js', 'production hosts outside dev builds', 'must test production QA lockout.');
+contains('src/components/ads/AdSlot.test.jsx', 'ignores QA bypass state when QA controls are unavailable on production', 'must test production QA bypass lockout.');
+contains('src/lib/ads/adRuntimeGuards.test.js', 'blocks localhost, WebContainer, preview, staging, and unknown hosts', 'must test blocked environments.');
+contains('src/features/legal/PrivacyScreen.jsx', 'Google AdSense', 'privacy copy must disclose Google ads.');
+contains('src/features/public/infoPages.js', 'Google AdSense', 'cookies copy must disclose Google ads.');
+contains('docs/ads/adsense-phased-implementation.md', 'Rewarded or gamified ads', 'rollout docs must separate rewarded ads.');
+contains('docs/dev-rule/development-session-rules.md', 'AdSense and ads safety guardrails', 'dev rules must protect future ads changes.');
+if (failures.length > 0) { console.error('AdSense runtime validation failed:'); failures.forEach((failure) => console.error(`- ${failure}`)); process.exit(1); }
+console.log('AdSense runtime validation passed.');

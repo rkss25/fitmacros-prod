@@ -25,8 +25,7 @@
   padding: 10px 12px;
 }
 
-.placeholderContent,
-.placeholderLayer {
+.placeholderContent {
   width: 100%;
   min-width: 0;
   display: grid;
@@ -36,16 +35,6 @@
   overflow: hidden;
 }
 
-.placeholderLayer {
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  box-sizing: border-box;
-}
-
-.placeholderLayerHidden {
-  visibility: hidden;
-}
 
 .sponsoredLabel {
   display: inline-flex;

@@ -17,7 +17,7 @@ export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
   const clearFeedbackToast = useUiStore((state) => state.clearFeedbackToast);
 
   useEffect(() => {
-    if (!shouldInstallFeedbackQaHelpers()) return undefined;
+    if (!canUseAdsQaControls()) return undefined;
 
     const previousQa = window.fitmacrosQa && typeof window.fitmacrosQa === 'object'
       ? window.fitmacrosQa
@@ -75,16 +75,4 @@ export default function GlobalFeedbackLayer({ suppressLoading = false } = {}) {
       toastKey={feedback.toast.id}
     />
   );
-}
-
-function shouldInstallFeedbackQaHelpers() {
-  if (typeof window === 'undefined') return false;
-  if (import.meta.env.DEV) return true;
-
-  const hostname = window.location.hostname;
-
-  return hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname.endsWith('.local-credentialless.webcontainer.io') ||
-    hostname.endsWith('.webcontainer.io');
 }

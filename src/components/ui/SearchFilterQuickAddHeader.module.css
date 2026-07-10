@@ -41,8 +41,8 @@
   border-radius: var(--radius-pill);
   background: transparent;
   min-height: 30px;
-  display: inline-flex;
-  align-items: center;
+  display: inline-grid;
+  place-items: center;
   padding: 4px 10px;
   color: var(--type-color-control-muted);
   font-size: var(--type-size-meta);
@@ -57,6 +57,25 @@
   transition:
     color var(--motion-duration-filter-selection, 180ms) var(--motion-easing-filter-selection, var(--motion-easing-soft)),
     background-color var(--motion-duration-fast, 140ms) var(--motion-easing-standard);
+}
+
+.filterButton::after {
+  content: attr(data-filter-label);
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+.filterLabel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .filterButton:focus-visible {

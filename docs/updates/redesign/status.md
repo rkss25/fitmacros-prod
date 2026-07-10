@@ -1,5 +1,15 @@
 ## 2026-07-08 — Camera status/quick-filter polish
 
+## 2026-07-10 — AdSense runtime hardening, cleanup audit, and quick-filter width stabilization
+
+- Added a centralized AdSense runtime guard so live web ads can be enabled only on `fitmacros.app` / `www.fitmacros.app`, never on localhost, WebContainer/StackBlitz, Vercel preview hosts, staging, or Capacitor native shells.
+- Added `public/ads.txt`, per-placement slot environment keys, and a live-off default kill switch so the implementation can deploy safely before site approval.
+- Kept display ads separate from rewarded/gamified ads, AdMob/native ads, Auto Ads, public-page ads, and restricted flows such as camera/scanner/composers/modals.
+- Hardened QA placeholder controls so production hosts cannot use consent or premium bypass helpers.
+- Removed the duplicate QA-environment helper in `GlobalFeedbackLayer` and stale AdSlot placeholder-layer code instead of adding another competing helper.
+- Stabilized shared Quick Log / Meals inline filter labels by reserving semibold label width without restoring press-scale feedback or a moving fill.
+
+
 - Camera status overlays now use the shared app-card radius for all states, including ready/estimating/result, so the camera composer shell, status bar, and scanner metric frames stay visually synchronized.
 - Quick Log / Meals inline filters now avoid physical tap-scale feedback while keeping compact no-scroll spacing and bold accent active text, reducing the chance of mobile taps feeling blocked.
 - Bottom nav active fill now carries the same subtle selected-state scale as the active tab while keeping immediate navigation and no animation-delay gate.

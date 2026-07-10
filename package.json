@@ -31,6 +31,7 @@
     "test:recent-work": "vitest run src/components/ui/CameraComposerView.test.jsx src/components/ui/BottomComposer.mobileSmoke.test.jsx src/features/templates/FoodLibraryScreen.test.jsx --pool=forks --poolOptions.forks.singleFork=true && vitest run src/stores/templateLimit.integration.test.js --pool=forks --poolOptions.forks.singleFork=true",
     "pwa:screen-access": "node ./scripts/validate-pwa-screen-access.mjs",
     "baseline:validate": "node ./scripts/check-generated-artifacts.mjs && node ./scripts/validate-baseline-cleanup.mjs && npm run button:validate",
+    "ads:validate": "node ./scripts/validate-adsense-runtime.mjs",
     "capacitor:validate": "node ./scripts/validate-capacitor-baseline.mjs",
     "cap:copy": "npm run build && npx cap copy",
     "cap:sync": "npm run build && npx cap sync",

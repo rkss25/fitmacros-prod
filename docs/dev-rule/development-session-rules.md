@@ -612,3 +612,18 @@ For future native app work:
 6. If Android signing changes, capture the correct debug/release/Play SHA-1 and SHA-256 fingerprints and update Firebase before testing Google login.
 
 The native app does not automatically consume the current Vercel deployment. A normal Capacitor app uses the Vite build copied into the native projects by `npm run cap:sync`. Live updates are a separate future architecture decision and are not currently configured.
+
+
+## AdSense and ads safety guardrails
+
+Any future ads implementation must preserve the production safety model:
+
+- Live AdSense may load only on `fitmacros.app` and `www.fitmacros.app`.
+- Live AdSense must stay blocked on localhost, StackBlitz/WebContainer, Vercel preview hosts, staging, and Capacitor native shells.
+- Marketing/ads consent and premium/ad-free entitlement checks must happen before any live AdSense script or ad request.
+- Ads must stay out of onboarding, login/signup, checkout/premium, account deletion, privacy-sensitive settings, camera/scanner flows, composers, modals, and native app shells.
+- QA placeholder and bypass tools must remain local/dev/WebContainer only and must not work on production hosts.
+- Do not use CSS hiding as the safety gate after a live ad request. Prevent the live script/request from loading when a gate fails.
+- Rewarded/gamified ads and AdMob/native ads are separate future systems and must not be mixed into the display `AdSlot` layer.
+- Keep publisher IDs and slot IDs centralized in config/environment ownership; feature screens should only use placement keys.
+- Do not click live ads or ask anyone to click live ads for testing.

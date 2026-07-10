@@ -1,6 +1,6 @@
 # fitmacros repo baseline cleanup status
 
-Last updated: 2026-07-07
+Last updated: 2026-07-10
 
 This document defines the current cleanup baseline. It is intentionally short and practical so future sessions do not reintroduce old files, stale docs, or mismatched generated assets.
 
@@ -14,6 +14,15 @@ This document defines the current cleanup baseline. It is intentionally short an
 - `scripts/generate-og-image.mjs` regenerates that SVG asset and must stay aligned with `index.html`.
 - `npm run baseline:validate` is the repo-level cleanup guardrail.
 - `npm run seo:validate` also checks that the configured Open Graph/Twitter image asset exists in `public/`.
+
+
+## 2026-07-10 AdSense and recent UI cleanup audit
+
+The cleanup audit inspected recent menu, quick-filter, camera, ads, docs, and generated-artifact areas before packaging. No source files were deleted in this pass because no additional file met the safe-deletion threshold after checking imports, route ownership, package scripts, validators, native projects, Firebase surfaces, and documentation references.
+
+Verified cleanup changes were limited to stale code inside active owners: removed the duplicate local QA-environment helper from `GlobalFeedbackLayer`, removed stale AdSlot placeholder-layer CSS/rendering paths, and kept Quick Log / Meals inline filter drift prevention in the shared `SearchFilterQuickAddHeader` owner.
+
+Intentionally preserved despite cleanup suspicion: `docs/updates/redesign/status.md`, AdMob config placeholders, native `ios/` and `android/` projects, scanner/camera helper split files, and existing menu geometry helpers. These are messy/risky areas, not proven stale deletion targets.
 
 ## 2026-07-07 safe cleanup audit
 

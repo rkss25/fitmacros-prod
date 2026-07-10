@@ -110,7 +110,7 @@ export default function SearchFilterQuickAddHeader({
                   active ? styles.filterButtonActive : '',
                 ].filter(Boolean).join(' ')}
               >
-                {option.label}
+                <span className={styles.filterLabel}>{option.label}</span>
               </TapFeedbackButton>
             );
           })}

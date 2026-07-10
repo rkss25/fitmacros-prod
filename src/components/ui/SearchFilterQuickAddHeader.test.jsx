@@ -103,8 +103,10 @@ describe('SearchFilterQuickAddHeader', () => {
     expect(sourceCss).toContain('color: var(--color-brand-accent);');
     expect(sourceCss).toContain('font-weight: var(--font-weight-semibold);');
     expect(sourceCss).toContain('justify-content: flex-start;');
-    expect(sourceCss).not.toContain('.filterButton::after');
-    expect(sourceCss).not.toContain('content: attr(data-filter-label);');
+    expect(sourceCss).toContain('.filterButton::after');
+    expect(sourceCss).toContain('content: attr(data-filter-label);');
+    expect(sourceCss).toContain('visibility: hidden;');
+    expect(sourceCss).toContain('pointer-events: none;');
     expect(sourceCss).not.toContain('font-weight var(--motion-duration-filter-selection');
     expect(sourceCss).not.toContain('transform var(--motion-duration-tap-feedback');
     expect(sourceCss).toContain('touch-action: manipulation;');

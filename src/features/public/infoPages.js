@@ -287,15 +287,15 @@ export const infoPages = {
       },
       {
         title: 'Marketing cookies',
-        body: 'fitmacros may show sponsored placements inside the signed-in product, but only after you explicitly allow the marketing category. Marketing cookies and advertising requests stay blocked by default until that consent exists. Retargeting remains off unless it is introduced later and clearly disclosed first.',
+        body: 'fitmacros may show controlled sponsored placements inside eligible signed-in web screens for free users, but only after you explicitly allow the marketing category. Marketing cookies and advertising requests stay blocked by default until that consent exists, and they remain blocked for premium/ad-free users, native app shells, restricted flows, camera/scanner/composer surfaces, and public pages in this phase. When enabled, Google AdSense or similar advertising partners may use cookies or similar technologies to deliver, measure, personalize, frequency-cap, and protect display ads. Retargeting remains off unless it is introduced later and clearly disclosed first.',
       },
       {
         title: 'Third-party services',
-        body: 'fitmacros relies on third-party providers for authentication (Google Sign-In), hosting, and potentially analytics. These services may set their own cookies as part of their normal operation. fitmacros does not control third-party cookie behavior, but aims to use providers that handle data responsibly.',
+        body: 'fitmacros relies on third-party providers for authentication (Google Sign-In), hosting, analytics where consented, billing, email, bot protection, and advertising where marketing consent is granted. These services may set their own cookies as part of their normal operation. For advertising, Google and other partners may use cookies or similar technologies for ad delivery, measurement, personalization, fraud prevention, and frequency controls. fitmacros does not give advertisers direct access to your meal logs, saved templates, account records, or premium billing records.',
       },
       {
         title: 'Managing your preferences',
-        body: 'You can manage your cookie preferences using the controls below. You can also clear cookies through your browser settings at any time. Note that clearing essential cookies will sign you out and may reset your theme and consent preferences.',
+        body: 'You can manage your cookie preferences using the controls below and can revisit them later from the More menu while signed in. Rejecting or withdrawing the marketing category blocks future sponsored placements and ad-cookie requests from fitmacros. You can also clear cookies through your browser settings and use Google or browser advertising settings to manage personalized advertising choices where those controls are available. Note that clearing essential cookies will sign you out and may reset your theme and consent preferences.',
       },
     ],
   },
