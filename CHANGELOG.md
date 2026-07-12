@@ -1,12 +1,9 @@
-# 2026-07-10 — AdSense runtime hardening and cleanup audit
+# 2026-07-10 — AdSense review-state handoff and post-approval checklist
 
-- Added production-safe AdSense runtime guards with live ads disabled by default, approved-host allowlisting, native-shell blocking, preview/staging/local/WebContainer blocking, and per-placement slot environment ownership.
-- Added `public/ads.txt` for the current publisher ID and documented rollout/rollback, crawler account, invalid-traffic, and future rewarded-ads separation rules.
-- Updated AdSlot gating so consent, pending entitlement, and premium/ad-free checks happen before live script loading; production placeholders are no longer rendered as a fallback after blocked live states.
-- Hardened QA placeholder controls and tests so consent/premium bypass helpers stay unavailable on production hosts.
-- Updated Privacy/Cookies copy and Wiki/dev-rule/hardening docs for Google/third-party ad cookies, personalized advertising choices, consent revisiting, premium ad-free boundaries, and future ads safety rules.
-- Removed duplicated QA environment helper code in `GlobalFeedbackLayer` and stale AdSlot placeholder-layer CSS; no standalone source files were deleted because the cleanup audit found no additional file safe to remove without product risk.
-- Stabilized shared Quick Log / Meals inline filter labels by reserving semibold active label width without adding tap-scale feedback or tap-blocking selected fills.
+- Documented the user-confirmed Google AdSense operational state after deployment: `ads.txt` is live, site ownership is verified, site review is requested, Google CMP was selected for the European regulations message, and Auto Ads should remain off.
+- Added `docs/updates/adsense-site-review-status.md` so the next development session knows what to wait for and exactly what to do once AdSense marks `fitmacros.app` as Ready.
+- Expanded `docs/ads/adsense-phased-implementation.md`, `docs/README.md`, `README.md`, and the admin Billing Wiki AdSense section with the Vercel env requirements, post-approval slot-ID rollout, authenticated-page crawler/demo-account follow-up, and rollback steps.
+- Preserved the existing guarded AdSlot implementation, live-off default, manual-placement strategy, premium/ad-free promise, consent gate, native-shell block, public-page ad-free scope, Firebase rules/functions, billing logic, scanner/camera flows, onboarding, simulator, and native project files.
 
 ## 2026-07-08 — Camera status and quick-filter tap correction
 

@@ -27,6 +27,8 @@ Core docs kept intentionally:
 CHANGELOG.md
 DELETIONS.md
 docs/dev-rule/development-session-rules.md
+docs/ads/adsense-phased-implementation.md
+docs/updates/adsense-site-review-status.md
 docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md
 docs/updates/mobile/pwa-installability-and-offline-shell.md
 docs/updates/mobile/capacitor-native-baseline.md
@@ -86,6 +88,20 @@ The authenticated app includes an internal `Wiki` route at `/wiki`. It is a prot
 The current implementation is static and local to the frontend: content lives under `src/features/wiki/wikiContent/`, renders through `src/features/wiki/FitmacrosWikiScreen.jsx`, and renders the subtle-dark navigation panel and main-background reading panel through the shared Card primitive so radius/edge styling stays aligned with the rest of the app. The card shells remain visually fixed while their inner content areas scroll, so the top rounded edges remain visible. The shared ScrollDownIndicator expand/collapse control is attached to the navigation card's right edge, remains above both panels, and remains usable after the reading panel has already been scrolled. Navigation auto-collapse is tied to intentional vertical scrolling inside the Wiki content panel, not layout-scroll noise from opening the panel. Expandable/collapsible navigation groups live inside the nav panel, and selecting a navigation target collapses the panel. Wiki content is ordered around product purpose, nutrition science, calculation logic, and engine/brain behavior before deeper technical system documentation. Tables are contained inside the shared DocumentationTable horizontal scroll wrapper. The CSS/UI documentation records concrete token names, color swatches, literal color values, typography role mappings, shared component variants, table rules, and semantic usage boundaries so future work is not based on guesses. It does not add Firebase Functions, Firestore writes, backend storage, markdown dependencies, Paddle, RevenueCat, ads, onboarding, simulator, or food-logging changes.
 
 Future implementation work that changes product behavior, calculation logic, shared UI/CSS architecture, Firebase data paths, billing/runtime policy, routing, deployment rules, or admin operations should update the matching wiki content module in the same delivery once this wiki structure is accepted. Wiki updates should avoid summary-only notes: include code owners, exact token/variant names, values where the repo defines them, and the reason the rule exists.
+
+
+## AdSense display-ad rollout status
+
+Google AdSense site ownership is verified for `fitmacros.app`, review has been requested, Google CMP was selected for European regulations messaging, and `/ads.txt` is live. The code is still intentionally configured for review-safe deployment: live AdSense requests must stay disabled until AdSense marks the site **Ready**.
+
+Current Vercel Production env vars should be:
+
+```env
+VITE_ADSENSE_LIVE_ENABLED=false
+VITE_ADSENSE_PUBLISHER_ID=ca-pub-1133564146278621
+```
+
+Do not add placeholder slot IDs. After AdSense marks the site **Ready**, create real manual Display ad units and add only the real numeric slot IDs for the placements being enabled. Keep Auto Ads off and use the manual `AdSlot` system only. The durable checklist lives in `docs/ads/adsense-phased-implementation.md`; the current external setup status lives in `docs/updates/adsense-site-review-status.md`.
 
 ## Deployment notes
 

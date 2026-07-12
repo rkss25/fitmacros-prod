@@ -119,6 +119,13 @@ export const billingArticle = {
           ['src/lib/ads/adsQaRuntime.js', 'Allows placeholder preview only in dev/local/WebContainer-style environments.', 'QA bypass must not work on production hosts.'],
         ] },
         { type: 'note', title: 'Ad-Free Promise', text: 'Premium/ad-free access must prevent ad shells, placeholders, live scripts, and ad requests. Do not hide ads with CSS after requesting live inventory.' },
+        { type: 'note', title: 'Current AdSense Review State', text: 'As of 2026-07-10, fitmacros.app ownership is verified in AdSense, site review is requested, Google CMP was selected for the European regulations message, /ads.txt is live, Auto Ads should remain off, and VITE_ADSENSE_LIVE_ENABLED should remain false until AdSense marks the site Ready.' },
+        { type: 'table', columns: ['After AdSense says Ready', 'Why it matters'], rows: [
+          ['Create one manual Display ad unit per placement and copy real numeric slot IDs into Vercel Production.', 'The current implementation intentionally does not use the old shared slot ID or placeholder slot values.'],
+          ['Enable only one low-risk placement first, preferably insightsMain.', 'This limits UX, accidental-click, and policy risk while fill and layout are verified.'],
+          ['Create a non-admin free crawler/demo account with fake data if AdSense needs authenticated-page crawler access.', 'Current placements are inside authenticated screens, so Google may need a safe login path after approval.'],
+          ['Rollback by setting VITE_ADSENSE_LIVE_ENABLED=false and redeploying.', 'The global live kill switch should stop all live AdSense script requests.'],
+        ] },
       ],
     },
     {

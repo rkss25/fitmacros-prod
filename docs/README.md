@@ -8,6 +8,7 @@ This folder is intentionally lean. The current codebase is always the implementa
 | --- | --- |
 | `docs/dev-rule/` | evergreen development rules and durable standards only |
 | `docs/updates/` | implementation status, phase notes, audit follow-ups, and current project work history |
+| `docs/ads/` | AdSense display-ad rollout, runtime safety, account setup, crawler access, testing, and rollback notes |
 | `docs/updates/brain/` | Product Intelligence / simulator / guidance engine notes |
 | `docs/updates/firebase/` | Firebase setup, rules/functions/deployment notes, and Firebase operation inventory |
 | `docs/updates/mobile/` | PWA, Capacitor, native iOS/Android, auth-provider, and mobile-shell status notes |
@@ -42,11 +43,14 @@ This folder is intentionally lean. The current codebase is always the implementa
 | `updates/brain/status.md` | current Product Intelligence/brain status summary |
 | `updates/redesign/status.md` | current redesign status |
 | `../src/features/wiki/wikiContent/` | modular product-purpose, core science, calculation, engine/brain, route, detailed CSS/UI token/variant and wiki table/layout, billing, Firebase data-model, and admin content for the admin-only fitmacros Wiki screen |
+| `ads/adsense-phased-implementation.md` | production-safe manual AdSense display AdSlot rollout, runtime gates, external account state, and post-approval checklist |
+| `updates/adsense-site-review-status.md` | current AdSense site-review, Vercel env, Google CMP, and post-ready operational checklist |
 | `updates/repo-baseline-cleanup.md` | current cleanup baseline and stale-file guardrail |
 
 ## Kept docs by folder
 
 ```text
+docs/ads/adsense-phased-implementation.md
 docs/dev-rule/development-session-rules.md
 docs/updates/brain/status.md
 docs/updates/firebase/email-link-auth-setup.md
@@ -68,6 +72,7 @@ docs/updates/mobile/capacitor-native-baseline.md
 docs/updates/mobile/pwa-installability-and-offline-shell.md
 docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md
 docs/updates/redesign/status.md
+docs/updates/adsense-site-review-status.md
 docs/updates/repo-baseline-cleanup.md
 ```
 
