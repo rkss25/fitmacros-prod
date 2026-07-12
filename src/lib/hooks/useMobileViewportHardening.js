@@ -11,6 +11,7 @@ import {
   shouldEnableMobileViewportHardening,
   isFocusableTextInput,
   shouldRecenterFocusedField,
+  shouldUseVisualViewportKeyboardState,
   supportsVisualViewport,
 } from '../ui/mobileViewport';
 
@@ -237,6 +238,14 @@ export default function useMobileViewportHardening() {
         viewportHeight: viewport?.height ?? window.innerHeight,
         viewportOffsetTop: viewport?.offsetTop ?? 0,
       });
+      const activeElement = document.activeElement;
+      const isNativeShell = root.getAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE) === 'true';
+      const useVisualViewportKeyboardState =
+        !isNativeShell &&
+        shouldUseVisualViewportKeyboardState({
+          keyboardOpen: viewportState.keyboardOpen,
+          activeElement,
+        });
       const nextState = nativeKeyboardOpen
         ? {
             ...viewportState,
@@ -246,7 +255,13 @@ export default function useMobileViewportHardening() {
             ),
             keyboardOpen: true,
           }
-        : viewportState;
+        : {
+            ...viewportState,
+            keyboardInsetHeight: useVisualViewportKeyboardState
+              ? viewportState.keyboardInsetHeight
+              : 0,
+            keyboardOpen: useVisualViewportKeyboardState,
+          };
 
       setRootNativeKeyboardOpenAttribute(root, nativeKeyboardOpen);
       setRootViewportVariables(root, nextState);

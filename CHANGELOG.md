@@ -1,3 +1,10 @@
+# 2026-07-12 — Native keyboard event source correction
+
+- Corrected the native keyboard/chrome contract so Capacitor native shells no longer treat visualViewport-only movement as keyboard-open; Android emulator scrolling or viewport movement should not hide TopNav and BottomNav unless Capacitor Keyboard reports an actual keyboard show event.
+- Changed the shared native keyboard bridge to attempt the safe `Keyboard.show()` request for any Capacitor native platform after a focused text input receives focus, instead of limiting that request to Android only.
+- Blocked AdSlot QA placeholder previews inside Capacitor native shells so native builds remain ad-free while AdSense review/live rollout stays web-only.
+- Updated tests, native Phase 3 validation, AdSense validation, Wiki/docs, and this changelog. No Firebase, billing, auth, food logging, scanner/camera business logic, simulator math, onboarding, live AdSense rollout, or public-page ads were changed.
+
 # 2026-07-12 — Native keyboard focus chrome guard fix
 
 - Corrected a native shell regression where Capacitor focused-input state could hide both TopNav and BottomNav before the iOS/Android soft keyboard was actually visible.

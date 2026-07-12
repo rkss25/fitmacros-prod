@@ -79,6 +79,8 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain('addNativeKeyboardListeners');
     expect(viewportHook).toContain('configureNativeKeyboard');
     expect(viewportHook).toContain('requestNativeKeyboardForFocusedInput');
+    expect(viewportHook).toContain('shouldUseVisualViewportKeyboardState');
+    expect(viewportHook).toContain("root.getAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE) === 'true'");
     expect(viewportHook).toContain('isFocusableTextInput(document.activeElement)');
     expect(viewportHook).toContain('setRootNativeViewportAttributes(root)');
     expect(viewportHook).toContain('resetRootNativeViewportAttributes(root)');
@@ -108,6 +110,7 @@ describe('PWA safe-area layout contract', () => {
     expect(keyboardBridge).toContain('Keyboard.setAccessoryBarVisible');
     expect(keyboardBridge).toContain('Keyboard.setResizeMode');
     expect(keyboardBridge).toContain('Keyboard.show');
+    expect(keyboardBridge).not.toContain('platform !== ANDROID_PLATFORM');
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {

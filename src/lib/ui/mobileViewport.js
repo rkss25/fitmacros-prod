@@ -86,6 +86,13 @@ function isWithinBottomComposer(element) {
   return Boolean(element?.closest?.('[data-bottom-composer-root="true"]'));
 }
 
+export function shouldUseVisualViewportKeyboardState({
+  keyboardOpen = false,
+  activeElement,
+} = {}) {
+  return Boolean(keyboardOpen && isFocusableTextInput(activeElement));
+}
+
 export function shouldRecenterFocusedField({
   keyboardOpen = false,
   activeElement,

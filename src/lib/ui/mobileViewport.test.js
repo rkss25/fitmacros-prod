@@ -3,6 +3,7 @@ import {
   isFocusableTextInput,
   shouldEnableMobileViewportHardening,
   shouldRecenterFocusedField,
+  shouldUseVisualViewportKeyboardState,
   supportsVisualViewport,
 } from './mobileViewport';
 
@@ -96,6 +97,36 @@ describe('mobileViewport', () => {
     ).toBe(false);
   });
 
+
+  it('keeps visual viewport keyboard state tied to focused text input', () => {
+    const inputElement = {
+      matches: (selector) => selector.includes('input:not'),
+    };
+    const buttonElement = {
+      matches: () => false,
+    };
+
+    expect(
+      shouldUseVisualViewportKeyboardState({
+        keyboardOpen: true,
+        activeElement: inputElement,
+      })
+    ).toBe(true);
+
+    expect(
+      shouldUseVisualViewportKeyboardState({
+        keyboardOpen: true,
+        activeElement: buttonElement,
+      })
+    ).toBe(false);
+
+    expect(
+      shouldUseVisualViewportKeyboardState({
+        keyboardOpen: false,
+        activeElement: inputElement,
+      })
+    ).toBe(false);
+  });
 
   it('treats keyboard-open layouts as zero bottom-nav offset', () => {
     const keyboardOpenState = calculateMobileViewportState({

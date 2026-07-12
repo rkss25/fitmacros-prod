@@ -106,7 +106,12 @@ includes(
 includes(
   'src/lib/native/capacitorKeyboardBridge.js',
   'Keyboard.show()',
-  'Native keyboard bridge may request Android soft keyboard display through Capacitor Keyboard when a text input receives focus.'
+  'Native keyboard bridge may request native soft keyboard display through Capacitor Keyboard when a text input receives focus.'
+);
+notIncludes(
+  'src/lib/native/capacitorKeyboardBridge.js',
+  'platform !== ANDROID_PLATFORM',
+  'Native keyboard bridge must not keep the soft-keyboard request limited to Android only.'
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
@@ -138,6 +143,16 @@ includes(
   'src/lib/hooks/useMobileViewportHardening.js',
   "const ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE = 'data-native-input-focused';",
   'mobile viewport hardening may publish native focused-input state for diagnostics/recentering without hiding app chrome.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  'shouldUseVisualViewportKeyboardState',
+  'mobile viewport hardening must gate visual-viewport keyboard state behind focused text input checks.'
+);
+includes(
+  'src/lib/hooks/useMobileViewportHardening.js',
+  "root.getAttribute(ROOT_CAPACITOR_NATIVE_ATTRIBUTE) === 'true'",
+  'mobile viewport hardening must not treat native visualViewport-only changes as keyboard-open without Capacitor keyboard events.'
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
@@ -255,9 +270,10 @@ includes(
 const phaseThreeDoc = read('docs/updates/mobile/native-phase-3-ui-shell-hardening.md');
 for (const phrase of [
   'Phase 3 native UI shell hardening is implemented',
-  'No auth, billing, ads, analytics, Firebase rules, simulator math, food logging, or profile data logic changed',
+  'No auth, billing, analytics, Firebase rules, simulator math, food logging, or profile data logic changed',
   'Blueberries image issue remains deferred',
   'native input focus is tracked but no longer hides app chrome by itself',
+  'Native visualViewport-only changes are ignored for keyboard chrome hiding',
   'Capacitor Keyboard plugin is now the primary native keyboard integration',
   'Keyboard accessory bar is hidden on iPhone through the Capacitor Keyboard API',
   'native:phase3:validate',

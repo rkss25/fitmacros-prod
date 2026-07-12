@@ -24,12 +24,15 @@ contains('src/lib/ads/adRuntimeGuards.js', 'isWebContainerAdsRuntime', 'must blo
 contains('src/lib/ads/adRuntimeGuards.js', "['staging', 'fitmacros.app'].join('.')", 'must block staging without reintroducing hardcoded staging host strings into active source.');
 contains('src/components/ads/AdSlot.jsx', 'getAdSenseRuntimeDecision', 'must use runtime guard before live rendering.');
 contains('src/components/ads/AdSlot.jsx', 'canUseAdsQaControls', 'must keep QA bypass behind QA controls.');
+contains('src/lib/ads/adsQaRuntime.js', 'getIsCapacitorNativeContext', 'must block QA ad placeholder controls in native shells.');
+contains('src/lib/ads/adsQaRuntime.js', 'if (getIsCapacitorNativeContext(environment)) return false;', 'must return false for native-shell QA controls before dev-build fallback.');
 contains('src/components/ads/AdSlot.jsx', '!placementKey || !hasMarketingConsent', 'must block no-consent render before script loading.');
 contains('src/components/ads/AdSlot.jsx', 'adFreeGate.pending', 'must block while entitlement is pending.');
 assert(!read('src/components/ads/AdSlot.jsx').includes('placeholderLayer'), 'AdSlot must not use production placeholder layer after live requests.');
 assert(!read('src/components/ads/AdSlot.module.css').includes('placeholderLayer'), 'AdSlot CSS must not keep stale placeholder layer styles.');
 for (const screen of ['src/features/dashboard/DashboardScreen.jsx','src/features/history/HistoryScreen.jsx','src/features/insights/InsightsScreen.jsx','src/features/quick-log/QuickLogScreen.jsx','src/features/templates/FoodLibraryScreen.jsx']) { const source = read(screen); assert(!source.includes('data-ad-client'), `${screen} must not hardcode data-ad-client.`); assert(!source.includes('data-ad-slot'), `${screen} must not hardcode data-ad-slot.`); assert(!source.includes('ca-pub-'), `${screen} must not hardcode publisher IDs.`); }
 contains('src/lib/ads/adsQaRuntime.test.js', 'production hosts outside dev builds', 'must test production QA lockout.');
+contains('src/lib/ads/adsQaRuntime.test.js', 'Capacitor native shells', 'must test native-shell QA placeholder lockout.');
 contains('src/components/ads/AdSlot.test.jsx', 'ignores QA bypass state when QA controls are unavailable on production', 'must test production QA bypass lockout.');
 contains('src/lib/ads/adRuntimeGuards.test.js', 'blocks localhost, WebContainer, preview, staging, and unknown hosts', 'must test blocked environments.');
 contains('src/features/legal/PrivacyScreen.jsx', 'Google AdSense', 'privacy copy must disclose Google ads.');

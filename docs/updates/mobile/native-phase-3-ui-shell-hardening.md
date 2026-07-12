@@ -13,11 +13,12 @@ This phase is intentionally limited to native/mobile shell safety:
 - The authenticated top and bottom navs hide through shared CSS while the virtual keyboard is open.
 - Capacitor Keyboard plugin is now the primary native keyboard integration for native keyboard show/hide events, iOS resize mode, iPhone accessory-bar visibility, and Android fullscreen resize resilience.
 - Native keyboard events publish `data-native-keyboard-open="true"` and still feed the existing `data-virtual-keyboard-open="true"` app-chrome contract.
-- Native input focus is tracked with `data-native-input-focused="true"` for diagnostics and focus-state awareness, but it no longer hides app chrome by itself. Top/bottom nav chrome now waits for a real keyboard-open state or composer-open state before moving away.
+- Native input focus is tracked with `data-native-input-focused="true"` for diagnostics and focus-state awareness, but it no longer hides app chrome by itself. Top/bottom nav chrome now waits for a Capacitor Keyboard show event or composer-open state before moving away.
+- Native visualViewport-only changes are ignored for keyboard chrome hiding. This prevents Android emulator scroll/viewport movement from being misclassified as a keyboard-open state and hiding the top/bottom nav while no keyboard is open.
 - The authenticated top and bottom navs also hide while a mobile `BottomComposer` bottom sheet is present.
 - Existing safe-area, dynamic viewport, fixed bottom nav, sticky top nav, composer drag/close, panel motion, and overlay scroll-lock ownership remain in shared layout primitives.
 
-No auth, billing, ads, analytics, Firebase rules, simulator math, food logging, or profile data logic changed.
+No auth, billing, analytics, Firebase rules, simulator math, food logging, or profile data logic changed. The only ads-related adjustment in the follow-up native fix is that dev QA ad placeholders are also blocked inside Capacitor native shells, preserving the no-native-AdSense contract.
 
 ## What changed
 
@@ -60,7 +61,7 @@ data-native-keyboard-open="true"
 data-virtual-keyboard-open="true"
 ```
 
-This makes native keyboard visibility the primary source of truth in Capacitor sessions instead of relying only on `visualViewport` size changes.
+This makes native keyboard visibility the primary source of truth in Capacitor sessions instead of relying on `visualViewport` size changes. In native shells, `visualViewport` deltas by themselves must not set `data-virtual-keyboard-open="true"`; only Capacitor Keyboard events should move app chrome for keyboard state.
 
 ### Keyboard, input-focus, and composer chrome hiding
 
@@ -74,9 +75,9 @@ data-bottom-composer-open="true"
 
 When one of those states is active, the app chrome moves out of the way through shared layout CSS. This protects real native WebView keyboard sessions and mobile bottom composers without adding screen-specific hacks.
 
-The hook may still publish `data-native-input-focused="true"` in Capacitor sessions, but that state is no longer a chrome-hide trigger. The previous focused-input fallback hid the top and bottom navs as soon as a native text field received focus, even when iOS Simulator or Android Emulator did not actually show the software keyboard. That created a broken native state where app chrome disappeared while the keyboard was absent. The safer contract is now: focus alone is not enough; app chrome hides only when Capacitor Keyboard/visual viewport reports a real keyboard-open state, or when a bottom composer is open.
+The hook may still publish `data-native-input-focused="true"` in Capacitor sessions, but that state is no longer a chrome-hide trigger. The previous focused-input fallback hid the top and bottom navs as soon as a native text field received focus, even when iOS Simulator or Android Emulator did not actually show the software keyboard. A second follow-up also prevents native visualViewport movement from being treated as keyboard-open by itself; this fixes Android emulator scroll/viewport movement hiding both navs while no keyboard exists. The safer native contract is now: focus alone is not enough, and native visualViewport deltas alone are not enough; app chrome hides only when Capacitor Keyboard reports a real keyboard-open state, or when a bottom composer is open.
 
-On Android, the shared native bridge may request `Keyboard.show()` after a focused text input receives focus. This uses the official Capacitor Keyboard API, not a screen-specific Quick Log workaround. Emulator hardware-keyboard settings can still affect whether the soft keyboard is displayed automatically; real-device testing remains required.
+On native platforms, the shared native bridge may request `Keyboard.show()` after a focused text input receives focus. This uses the official Capacitor Keyboard API, not a screen-specific Quick Log workaround. Emulator hardware-keyboard settings can still affect whether the soft keyboard is displayed automatically; real-device testing remains required.
 
 ## What was intentionally not changed
 
@@ -86,7 +87,7 @@ On Android, the shared native bridge may request `Keyboard.show()` after a focus
 - Email magic-link native return-to-app handling.
 - Firebase Functions, Firestore rules, Storage rules, or indexes.
 - Billing or premium entitlement logic.
-- Ads, analytics, consent, or cookie behavior.
+- Live ads, analytics, consent, or cookie behavior. Dev QA ad placeholders are intentionally blocked in Capacitor native shells so native testing does not show web AdSlot placeholders.
 - Food logging/template persistence logic.
 - Simulator math and guidance engine logic.
 - Profile data logic.
@@ -111,6 +112,7 @@ This validator runs after Phase 2 and guards:
 - native root shell attributes remain present
 - top/bottom navs hide during keyboard-open sessions
 - top/bottom navs do not hide merely because a native input is focused
+- native visualViewport-only changes do not hide app chrome without Capacitor Keyboard events
 - top/bottom navs hide while mobile BottomComposer is open
 - Phase 3 docs remain present
 - `@capacitor/keyboard` stays installed and locked
