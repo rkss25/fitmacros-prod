@@ -71,7 +71,7 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain('window.screen?.height || 0');
   });
 
-  it('records Capacitor native shell state and hides app chrome around native keyboard/composers', () => {
+  it('records Capacitor native shell state and hides app chrome only around real keyboard/composer states', () => {
     expect(viewportHook).toContain('data-capacitor-native');
     expect(viewportHook).toContain('data-native-platform');
     expect(viewportHook).toContain('data-native-input-focused');
@@ -84,12 +84,13 @@ describe('PWA safe-area layout contract', () => {
     expect(viewportHook).toContain('resetRootNativeViewportAttributes(root)');
     expect(topNavCss).toContain("data-virtual-keyboard-open='true'");
     expect(topNavCss).toContain("data-native-keyboard-open='true'");
-    expect(topNavCss).toContain("data-native-input-focused='true'");
+    expect(topNavCss).not.toContain("data-native-input-focused='true'");
     expect(topNavCss).toContain("data-bottom-composer-open='true'");
     expect(bottomNavCss).toContain("data-virtual-keyboard-open='true'");
     expect(bottomNavCss).toContain("data-native-keyboard-open='true'");
-    expect(bottomNavCss).toContain("data-native-input-focused='true'");
+    expect(bottomNavCss).not.toContain("data-native-input-focused='true'");
     expect(bottomNavCss).toContain("data-bottom-composer-open='true'");
+    expect(contentFrameCss).not.toContain("data-native-input-focused='true'");
     expect(bottomNavCss).toContain('translateY(calc(100% + max(12px, var(--safe-area-bottom))))');
   });
 

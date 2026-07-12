@@ -137,12 +137,12 @@ includes(
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
   "const ROOT_NATIVE_INPUT_FOCUSED_ATTRIBUTE = 'data-native-input-focused';",
-  'mobile viewport hardening must publish native focused-input fallback state for hardware-keyboard simulator sessions.'
+  'mobile viewport hardening may publish native focused-input state for diagnostics/recentering without hiding app chrome.'
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
   'isFocusableTextInput(document.activeElement)',
-  'mobile viewport hardening must derive native focused-input fallback state from shared focusable-field detection.'
+  'mobile viewport hardening must derive native focused-input state from shared focusable-field detection.'
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
@@ -175,10 +175,10 @@ includes(
   ":global(html[data-native-keyboard-open='true']) .header",
   'TopNav must hide from Capacitor Keyboard native show/hide events.'
 );
-includes(
+notIncludes(
   'src/components/layout/TopNav.module.css',
   ":global(html[data-native-input-focused='true']) .header",
-  'TopNav must hide during native focused-input sessions where the simulator/hardware keyboard does not resize the visual viewport.'
+  'TopNav must not hide merely because a native text input has focus; wait for a real keyboard-open or composer-open state.'
 );
 includes(
   'src/components/layout/TopNav.module.css',
@@ -195,10 +195,10 @@ includes(
   ":global(html[data-native-keyboard-open='true']) .shell",
   'BottomNav must hide from Capacitor Keyboard native show/hide events.'
 );
-includes(
+notIncludes(
   'src/components/layout/BottomNav.module.css',
   ":global(html[data-native-input-focused='true']) .shell",
-  'BottomNav must hide during native focused-input sessions where the simulator/hardware keyboard does not resize the visual viewport.'
+  'BottomNav must not hide merely because a native text input has focus; wait for a real keyboard-open or composer-open state.'
 );
 includes(
   'src/components/layout/BottomNav.module.css',
@@ -239,7 +239,7 @@ includes(
 includes(
   'src/components/layout/PwaSafeArea.layout.test.js',
   "data-native-input-focused",
-  'PWA/native safe-area layout test must guard the native focused-input root fallback.'
+  'PWA/native safe-area layout test must guard the native focused-input root state without using it as a chrome-hide trigger.'
 );
 includes(
   'src/components/layout/PwaSafeArea.layout.test.js',
@@ -257,7 +257,7 @@ for (const phrase of [
   'Phase 3 native UI shell hardening is implemented',
   'No auth, billing, ads, analytics, Firebase rules, simulator math, food logging, or profile data logic changed',
   'Blueberries image issue remains deferred',
-  'native focused-input fallback for simulator/hardware-keyboard sessions',
+  'native input focus is tracked but no longer hides app chrome by itself',
   'Capacitor Keyboard plugin is now the primary native keyboard integration',
   'Keyboard accessory bar is hidden on iPhone through the Capacitor Keyboard API',
   'native:phase3:validate',

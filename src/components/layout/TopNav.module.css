@@ -19,7 +19,6 @@
 
 :global(html[data-virtual-keyboard-open='true']) .header,
 :global(html[data-native-keyboard-open='true']) .header,
-:global(html[data-native-input-focused='true']) .header,
 :global(html[data-bottom-composer-open='true']) .header {
   transform: translateY(calc(-100% - 8px));
   opacity: 0;

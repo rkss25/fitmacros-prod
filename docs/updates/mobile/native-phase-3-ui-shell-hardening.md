@@ -1,6 +1,6 @@
 # fitmacros native Phase 3 UI shell hardening
 
-Updated: 2026-07-01
+Updated: 2026-07-12
 
 ## Status
 
@@ -13,7 +13,7 @@ This phase is intentionally limited to native/mobile shell safety:
 - The authenticated top and bottom navs hide through shared CSS while the virtual keyboard is open.
 - Capacitor Keyboard plugin is now the primary native keyboard integration for native keyboard show/hide events, iOS resize mode, iPhone accessory-bar visibility, and Android fullscreen resize resilience.
 - Native keyboard events publish `data-native-keyboard-open="true"` and still feed the existing `data-virtual-keyboard-open="true"` app-chrome contract.
-- Native focused-input sessions also use a shared `data-native-input-focused="true"` fallback so simulator/hardware-keyboard cases still move app chrome away even when the visual viewport does not resize or the emulator chooses not to show the soft keyboard.
+- Native input focus is tracked with `data-native-input-focused="true"` for diagnostics and focus-state awareness, but it no longer hides app chrome by itself. Top/bottom nav chrome now waits for a real keyboard-open state or composer-open state before moving away.
 - The authenticated top and bottom navs also hide while a mobile `BottomComposer` bottom sheet is present.
 - Existing safe-area, dynamic viewport, fixed bottom nav, sticky top nav, composer drag/close, panel motion, and overlay scroll-lock ownership remain in shared layout primitives.
 
@@ -64,18 +64,17 @@ This makes native keyboard visibility the primary source of truth in Capacitor s
 
 ### Keyboard, input-focus, and composer chrome hiding
 
-The top and bottom authenticated navs now respond to shared root state:
+The top and bottom authenticated navs now respond to these shared chrome-hide root states:
 
 ```text
 data-virtual-keyboard-open="true"
 data-native-keyboard-open="true"
-data-native-input-focused="true"
 data-bottom-composer-open="true"
 ```
 
-When any of these are active, the app chrome moves out of the way through shared layout CSS. This protects native WebView keyboard sessions, simulator/hardware-keyboard focused-input sessions, and mobile bottom composers without adding screen-specific hacks.
+When one of those states is active, the app chrome moves out of the way through shared layout CSS. This protects real native WebView keyboard sessions and mobile bottom composers without adding screen-specific hacks.
 
-The native focused-input fallback is intentionally scoped to Capacitor native sessions and is now a backup layer, not the primary keyboard integration. It exists because iOS Simulator and Android Emulator can keep a hardware keyboard connected, show only a keyboard accessory/toolbar, or use a floating keyboard without shrinking `visualViewport`. In those cases, relying only on viewport resize can leave the bottom nav underneath the native keyboard/accessory UI.
+The hook may still publish `data-native-input-focused="true"` in Capacitor sessions, but that state is no longer a chrome-hide trigger. The previous focused-input fallback hid the top and bottom navs as soon as a native text field received focus, even when iOS Simulator or Android Emulator did not actually show the software keyboard. That created a broken native state where app chrome disappeared while the keyboard was absent. The safer contract is now: focus alone is not enough; app chrome hides only when Capacitor Keyboard/visual viewport reports a real keyboard-open state, or when a bottom composer is open.
 
 On Android, the shared native bridge may request `Keyboard.show()` after a focused text input receives focus. This uses the official Capacitor Keyboard API, not a screen-specific Quick Log workaround. Emulator hardware-keyboard settings can still affect whether the soft keyboard is displayed automatically; real-device testing remains required.
 
@@ -93,7 +92,7 @@ On Android, the shared native bridge may request `Keyboard.show()` after a focus
 - Profile data logic.
 - Shared Button/IconButton contract, bounce rules, spinner behavior, toast behavior, skeleton release behavior, More menu backdrop rule, ActionMenu width rule, or chart popover motion.
 
-The native focused-input fallback for simulator/hardware-keyboard sessions is included in this phase.
+native input focus is tracked but no longer hides app chrome by itself.
 
 The Blueberries image issue remains deferred. It looks like a separate food icon/image metadata or WebP/native asset display follow-up and should not be mixed into native shell hardening.
 
@@ -111,7 +110,7 @@ This validator runs after Phase 2 and guards:
 - Capacitor native sessions enable mobile viewport hardening
 - native root shell attributes remain present
 - top/bottom navs hide during keyboard-open sessions
-- top/bottom navs hide during native focused-input fallback sessions
+- top/bottom navs do not hide merely because a native input is focused
 - top/bottom navs hide while mobile BottomComposer is open
 - Phase 3 docs remain present
 - `@capacitor/keyboard` stays installed and locked
@@ -142,7 +141,7 @@ npm run cap:sync
 After syncing this phase locally, retest on iOS simulator and Android emulator:
 
 1. Open Today and confirm top/bottom navs sit correctly inside safe areas.
-2. Open Quick Log search/input and confirm the keyboard or native input accessory does not leave the bottom nav floating above it. On iOS, confirm the app no longer leaves the full fitmacros bottom nav behind the input accessory bar. On Android, confirm a focused input either opens the soft keyboard or moves app chrome away while the emulator hardware keyboard is active.
+2. Open Quick Log search/input and confirm focus alone does not hide the top or bottom nav. If the software keyboard opens, confirm the app chrome moves away because the real keyboard-open state is active. If the simulator/emulator fails to show the keyboard, confirm the nav remains visible instead of disappearing into an empty state.
 3. Open Meals add/edit composer and confirm the mobile bottom sheet covers/hides app chrome without a snap.
 4. Open Quick Log add composer and confirm focused fields remain visible while the keyboard is open.
 5. Open More menu and confirm its transparent outside-click backdrop rule remains unchanged.

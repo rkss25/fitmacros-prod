@@ -1,3 +1,10 @@
+# 2026-07-12 — Native keyboard focus chrome guard fix
+
+- Corrected a native shell regression where Capacitor focused-input state could hide both TopNav and BottomNav before the iOS/Android soft keyboard was actually visible.
+- Removed `data-native-input-focused="true"` as a chrome-hide selector from TopNav, BottomNav, and ContentFrame masking while preserving real keyboard-open hiding through `data-virtual-keyboard-open="true"` and `data-native-keyboard-open="true"` plus composer hiding through `data-bottom-composer-open="true"`.
+- Updated native Phase 3 validation/docs and the CSS/UI Wiki contract so future native fixes do not reintroduce focus-only nav hiding.
+- No AdSense runtime, Firebase, billing, auth, food logging, scanner/camera business logic, simulator math, or onboarding behavior was changed.
+
 # 2026-07-10 — AdSense review-state handoff and post-approval checklist
 
 - Documented the user-confirmed Google AdSense operational state after deployment: `ads.txt` is live, site ownership is verified, site review is requested, Google CMP was selected for the European regulations message, and Auto Ads should remain off.

@@ -17,7 +17,6 @@
 
 :global(html[data-virtual-keyboard-open='true']) .scrollArea,
 :global(html[data-native-keyboard-open='true']) .scrollArea,
-:global(html[data-native-input-focused='true']) .scrollArea,
 :global(html[data-bottom-composer-open='true']) .scrollArea {
   -webkit-mask-image: none;
   mask-image: none;

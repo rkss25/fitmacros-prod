@@ -33,6 +33,11 @@ export const cssAndUiSystemArticle = {
           title: 'Decision Rule',
           text: 'If the same visual behavior would be useful in two screens, it should be shared. If it only exists to place Wiki content in the Wiki layout, it can stay inside the Wiki feature.',
         },
+        {
+          type: 'note',
+          title: 'Native Keyboard Chrome Contract',
+          text: 'Capacitor native input focus is tracked by useMobileViewportHardening, but focus alone must not hide TopNav or BottomNav. App chrome should move only when data-virtual-keyboard-open, data-native-keyboard-open, or data-bottom-composer-open is active, so iOS/Android simulator sessions cannot lose both navs when the soft keyboard fails to appear.',
+        },
       ],
     },
     {
