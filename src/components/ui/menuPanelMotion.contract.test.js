@@ -62,7 +62,7 @@ describe('shared menu panel motion contract', () => {
   });
 
   it('keeps More, menu, range, value popover, and chart tooltip surfaces on the shared primitive', () => {
-    expect(moreOverlaySource).toContain('getMenuPanelMotionClassName({ isExiting })');
+    expect(moreOverlaySource).toContain("const panelMotionClassName = '';");
     expect(moreOverlaySource).toContain('getConnectedMenuPanelClassName');
     expect(moreOverlaySource).toContain('getConnectedMenuPanelAttributes');
     expect(moreOverlaySource).toContain('getConnectedMenuPanelStyle');

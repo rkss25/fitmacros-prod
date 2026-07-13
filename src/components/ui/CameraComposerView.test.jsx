@@ -1,6 +1,6 @@
 import React from 'react';
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const bottomComposerProps = [];
@@ -21,6 +21,11 @@ vi.mock('./BottomComposer', () => ({
 import CameraComposerView from './CameraComposerView';
 
 describe('CameraComposerView', () => {
+  beforeEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+  });
+
   afterEach(() => {
     cleanup();
     bottomComposerProps.length = 0;
@@ -88,7 +93,7 @@ describe('CameraComposerView', () => {
     expect(screen.getByRole('button', { name: '1x' }).closest('[class*="utilitySlotCenter"]')).toBeTruthy();
     expect(zoomSurface.className).toContain('cameraControlSurfaceFaded');
     expect(zoomSurface.querySelector('[class*="zoomSelectionIndicator"]')).toBeTruthy();
-    expect(zoomSurface).toHaveStyle('--camera-zoom-active-index: 0');
+    expect(zoomSurface.style.getPropertyValue('--camera-zoom-active-index')).toBe('0');
     expect(captureButton.closest('[class*="captureControlCenter"]')).toBeTruthy();
     expect(captureButton.closest('[class*="bottomControlRow"]')).toBeTruthy();
     expect(switchButton.closest('[class*="utilitySlotEnd"]')).toBeTruthy();

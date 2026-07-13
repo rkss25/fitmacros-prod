@@ -1,26 +1,19 @@
 import {
   collection,
-  deleteDoc,
-  doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
+  limit,
 } from 'firebase/firestore/lite';
 import { sanitizeTemplateForWrite } from '../../domain/templates';
-import { readWithFirebaseSession, writeWithFirebaseSession } from './operationRunner';
+import { readWithFirebaseSession } from './operationRunner';
 import { FIREBASE_READ_PRIORITY, FIREBASE_STALE_DATA_POLICY } from './readPolicy';
-import { FIREBASE_WRITE_PRIORITY } from './writePolicy';
-import { assertFirebaseWriteSucceeded, unwrapFirebaseReadResult } from './operationResultHelpers';
-import {
-  assertNoProtectedUserFields,
-  buildTemplateDocumentPayload,
-} from './securityContract';
+import { assertNoProtectedUserFields } from './securityContract';
+import { unwrapFirebaseReadResult } from './operationResultHelpers';
 import { normalizeTemplateDocumentForRead } from './schemaCompatibility';
-import { db } from './client';
+import { auth, db, appRuntimeConfig } from './client';
+
+export const MAX_TEMPLATE_LIBRARY_SIZE = 250;
 
 export async function listTemplates(uid) {
   const result = await readWithFirebaseSession({
@@ -33,7 +26,7 @@ export async function listTemplates(uid) {
     maxRetries: 2,
     run: async () => {
       const ref = collection(db, 'users', uid, 'templates');
-      const q = query(ref, orderBy('createdAt', 'desc'));
+      const q = query(ref, orderBy('createdAt', 'desc'), limit(MAX_TEMPLATE_LIBRARY_SIZE));
       const snap = await getDocs(q);
 
       return snap.docs
@@ -49,7 +42,6 @@ export async function listTemplates(uid) {
 
   return unwrapFirebaseReadResult(result, []);
 }
-
 
 function normalizeCreateActionId(value) {
   const normalized = String(value || '')
@@ -79,186 +71,105 @@ function buildTemplateCreateDocumentId(clientActionId) {
   return `fm_template_${normalizeCreateActionId(clientActionId)}`.slice(0, 140);
 }
 
-function getFoodImageStoragePath(template = null) {
-  return String(template?.foodImage?.storagePath || '').trim();
-}
+function getFunctionsHttpUrl(functionName) {
+  const { firebase } = appRuntimeConfig;
+  const region = firebase.functionsRegion || 'us-central1';
+  const projectId = firebase.config.projectId;
 
-function shouldHealImageCreateCollision(existingTemplate = null, nextTemplate = null) {
-  const nextImagePath = getFoodImageStoragePath(nextTemplate);
-
-  if (!nextImagePath) {
-    return false;
+  if (firebase.useEmulators) {
+    return `http://${firebase.emulatorHost}:${firebase.functionsEmulatorPort}/${projectId}/${region}/${functionName}`;
   }
 
-  return getFoodImageStoragePath(existingTemplate) !== nextImagePath;
+  return `https://${region}-${projectId}.cloudfunctions.net/${functionName}`;
+}
+
+async function postTemplateMutation(functionName, body = {}) {
+  const user = auth.currentUser;
+
+  if (!user || typeof user.getIdToken !== 'function') {
+    const error = new Error('Sign in to continue.');
+    error.code = 'template_auth_required';
+    throw error;
+  }
+
+  const response = await fetch(getFunctionsHttpUrl(functionName), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${await user.getIdToken()}`,
+    },
+    body: JSON.stringify(body || {}),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok || payload?.ok === false) {
+    const error = new Error(payload?.error || 'Unable to update saved meals right now.');
+    error.code = payload?.code || 'template_mutation_failed';
+    error.status = response.status;
+    throw error;
+  }
+
+  return payload;
 }
 
 export async function createTemplate(uid, templateInput, options = {}) {
   assertNoProtectedUserFields(templateInput, 'Template save');
 
+  if (!uid) {
+    throw new Error('Template save requires a signed-in user.');
+  }
+
   const safeTemplate = sanitizeTemplateForWrite(templateInput);
   const clientActionId = normalizeCreateActionId(
     options?.clientActionId || options?.idempotencyKey
   );
-  const templateId = buildTemplateCreateDocumentId(clientActionId);
-  const ref = doc(db, 'users', uid, 'templates', templateId);
-  const now = new Date();
-
-  const payload = {
-    ...buildTemplateDocumentPayload(safeTemplate),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-
-  const optimisticTemplate = normalizeTemplateDocumentForRead({
-    id: templateId,
-    ...buildTemplateDocumentPayload(safeTemplate),
-    createdAt: now,
-    updatedAt: now,
+  const fallbackTemplateId = buildTemplateCreateDocumentId(clientActionId);
+  const payload = await postTemplateMutation('createTemplate', {
+    templateInput: safeTemplate,
+    clientActionId,
   });
 
-  const writeResult = await writeWithFirebaseSession({
-    operationName: 'create_template',
-    uid,
-    dedupeKeyParts: [uid, clientActionId],
-    priority: FIREBASE_WRITE_PRIORITY.userAction,
-    idempotencyKey: `template:create:${uid}:${clientActionId}`,
-    requireIdempotencyForRetry: true,
-    isAlreadyApplied: (result) => Boolean(result?.alreadyApplied),
-    run: async () => {
-      const existingSnapshot = await getDoc(ref);
-
-      if (existingSnapshot.exists()) {
-        const existingTemplate = normalizeTemplateDocumentForRead({
-          id: existingSnapshot.id,
-          ...existingSnapshot.data(),
-        });
-
-        if (shouldHealImageCreateCollision(existingTemplate, safeTemplate)) {
-          const healingPatch = {
-            ...buildTemplateDocumentPayload(safeTemplate),
-            updatedAt: serverTimestamp(),
-          };
-          await updateDoc(ref, healingPatch);
-
-          return {
-            alreadyApplied: true,
-            template: normalizeTemplateDocumentForRead({
-              ...existingTemplate,
-              ...buildTemplateDocumentPayload(safeTemplate),
-              id: existingSnapshot.id,
-              createdAt: existingTemplate?.createdAt || now,
-              updatedAt: now,
-            }) || optimisticTemplate,
-          };
-        }
-
-        return {
-          alreadyApplied: true,
-          template: existingTemplate || optimisticTemplate,
-        };
-      }
-
-      await setDoc(ref, payload);
-
-      return {
-        template: optimisticTemplate,
-      };
-    },
+  return normalizeTemplateDocumentForRead(payload?.template) || normalizeTemplateDocumentForRead({
+    id: fallbackTemplateId,
+    ...safeTemplate,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   });
-  const writePayload = assertFirebaseWriteSucceeded(
-    writeResult,
-    'Unable to create the saved meal right now.'
-  );
-
-  return writePayload?.template || optimisticTemplate;
 }
 
-export async function updateTemplate(
-  uid,
-  templateId,
-  templateInput,
-  existingTemplate = null
-) {
+export async function updateTemplate(uid, templateId, templateInput) {
   assertNoProtectedUserFields(templateInput, 'Template update');
 
   if (!uid || !templateId) {
     throw new Error('Template update requires a user and template id.');
   }
 
-  const ref = doc(db, 'users', uid, 'templates', templateId);
   const safeTemplate = sanitizeTemplateForWrite(templateInput);
-  const now = new Date();
-  const patch = {
-    ...buildTemplateDocumentPayload(safeTemplate),
-    updatedAt: serverTimestamp(),
-  };
+  const payload = await postTemplateMutation('updateTemplate', {
+    templateId,
+    templateInput: safeTemplate,
+  });
 
-  const resolvedExistingTemplate =
-    existingTemplate && existingTemplate.id === templateId
-      ? normalizeTemplateDocumentForRead(existingTemplate)
-      : null;
-
-  let fallbackExistingTemplate = resolvedExistingTemplate;
-
-  if (!fallbackExistingTemplate) {
-    const existingResult = await readWithFirebaseSession({
-      operationName: 'get_template_before_update',
-      uid,
-      dedupeKeyParts: [uid, templateId],
-      priority: FIREBASE_READ_PRIORITY.critical,
-      staleDataPolicy: FIREBASE_STALE_DATA_POLICY.none,
-      maxRetries: 2,
-      missingAsNull: false,
-      run: async () => getDoc(ref),
-    });
-    const existingSnapshot = unwrapFirebaseReadResult(existingResult, null);
-
-    if (!existingSnapshot?.exists?.()) {
-      throw new Error('This saved meal no longer exists.');
-    }
-
-    fallbackExistingTemplate = normalizeTemplateDocumentForRead({
-      id: existingSnapshot.id,
-      ...existingSnapshot.data(),
-    });
-  }
-
-  if (!fallbackExistingTemplate) {
-    throw new Error('Unable to read the existing saved meal.');
-  }
-
-  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
-    operationName: 'update_template',
-    uid,
-    dedupeKeyParts: [uid, templateId, safeTemplate],
-    priority: FIREBASE_WRITE_PRIORITY.userAction,
-    idempotencyKey: `template:update:${uid}:${templateId}`,
-    run: () => updateDoc(ref, patch),
-  }), 'Unable to update the saved meal right now.');
-
-  return normalizeTemplateDocumentForRead({
-    ...fallbackExistingTemplate,
-    ...buildTemplateDocumentPayload(safeTemplate),
+  return normalizeTemplateDocumentForRead(payload?.template) || normalizeTemplateDocumentForRead({
     id: templateId,
-    createdAt: fallbackExistingTemplate.createdAt || null,
-    updatedAt: now,
+    ...safeTemplate,
+    updatedAt: new Date(),
   });
 }
 
 export async function deleteTemplate(uid, templateId) {
-  const ref = doc(db, 'users', uid, 'templates', templateId);
+  if (!uid || !templateId) {
+    throw new Error('Template delete requires a user and template id.');
+  }
 
-  assertFirebaseWriteSucceeded(await writeWithFirebaseSession({
-    operationName: 'delete_template',
-    uid,
-    dedupeKeyParts: [uid, templateId],
-    priority: FIREBASE_WRITE_PRIORITY.userAction,
-    idempotencyKey: `template:delete:${uid}:${templateId}`,
-    run: () => deleteDoc(ref),
-  }), 'Unable to delete the saved meal right now.');
-
-  return templateId;
+  const payload = await postTemplateMutation('deleteTemplate', { templateId });
+  return payload?.templateId || templateId;
 }
 
-// FILE: /src/lib/firebase/templateRepo.js
+export const templateRepoInternals = {
+  buildTemplateCreateDocumentId,
+  getFunctionsHttpUrl,
+  normalizeCreateActionId,
+  postTemplateMutation,
+};

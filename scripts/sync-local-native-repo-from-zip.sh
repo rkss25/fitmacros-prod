@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCAL_REPO="${FITMACROS_LOCAL_REPO:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros}"
-BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories}"
+LOCAL_REPO="${FITMACROS_LOCAL_REPO:-$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros}"
+BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-$HOME/myFiles/Micro SaaS/fitmacros/Backup/Repositories}"
 ZIP_PATH="${1:-${FITMACROS_REPO_ZIP:-}}"
 OPEN_PLATFORM="${FITMACROS_OPEN_PLATFORM:-ios}"
 

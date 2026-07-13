@@ -97,6 +97,7 @@ const iosInfo = read('ios/App/App/Info.plist');
 const iosAppDelegate = read('ios/App/App/AppDelegate.swift');
 const iosGoogleService = read('ios/App/App/GoogleService-Info.plist');
 const androidBuild = read('android/app/build.gradle');
+const androidManifest = read('android/app/src/main/AndroidManifest.xml');
 const androidVariables = read('android/variables.gradle');
 const androidPlugins = read('android/app/src/main/assets/capacitor.plugins.json');
 const nativeAuth = read('src/lib/firebase/nativeGoogleAuth.js');
@@ -115,6 +116,11 @@ const nativePhaseFourDoc = read('docs/updates/mobile/native-phase-4-firebase-bac
 
 assert(iosProject.includes('PRODUCT_BUNDLE_IDENTIFIER = app.fitmacros.app;'), 'iOS bundle identifier must remain app.fitmacros.app.');
 assert(iosInfo.includes('<string>fitmacros</string>'), 'iOS display name must remain lowercase fitmacros.');
+assert(iosInfo.includes('<key>NSCameraUsageDescription</key>'), 'iOS Info.plist must include NSCameraUsageDescription for barcode and meal photo camera access.');
+assert(iosInfo.includes('<key>NSPhotoLibraryUsageDescription</key>'), 'iOS Info.plist must include NSPhotoLibraryUsageDescription for photo picker access.');
+assert(iosInfo.includes('<key>NSPhotoLibraryAddUsageDescription</key>'), 'iOS Info.plist must include NSPhotoLibraryAddUsageDescription for photo save/export access.');
+assert(androidManifest.includes('android.permission.CAMERA'), 'AndroidManifest.xml must include android.permission.CAMERA for barcode and meal photo camera access.');
+assert(androidManifest.includes('android.hardware.camera') && androidManifest.includes('android:required="false"'), 'AndroidManifest.xml must declare the camera feature as optional so non-camera devices are not excluded.');
 const reversedClientIdMatch = iosGoogleService.match(/<key>REVERSED_CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/);
 const reversedClientId = String(reversedClientIdMatch?.[1] || '').trim();
 assert(Boolean(reversedClientId), 'GoogleService-Info.plist must include REVERSED_CLIENT_ID.');

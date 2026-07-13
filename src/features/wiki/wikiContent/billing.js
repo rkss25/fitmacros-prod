@@ -11,14 +11,14 @@ export const billingArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'fitmacros currently separates checkout provider from entitlement source. Web/PWA checkout stays with Paddle. Native iOS/Android purchase preparation uses RevenueCat. The durable app-wide unlock is still read from the Firebase entitlement document, which means UI purchase results should not directly grant permanent access without backend entitlement sync.',
+          text: 'fitmacros separates checkout provider from entitlement source. Web/PWA checkout stays with Paddle. Native iOS/Android purchase preparation uses RevenueCat. The durable app-wide unlock is read from the Firebase entitlement document, and both Paddle and RevenueCat are now expected to sync to that backend entitlement path instead of letting UI purchase results permanently grant access by themselves.',
         },
         {
           type: 'table',
           columns: ['Runtime', 'Checkout provider', 'Entitlement source', 'Current boundary'],
           rows: [
             ['Browser / PWA', 'Paddle', 'users/{uid}/entitlements/premium', 'Paddle checkout and portal are allowed outside native runtime.'],
-            ['Capacitor iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore can refresh account state but backend sync is still a separate phase.'],
+            ['Capacitor iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore remains client-side, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
           ],
         },
       ],
@@ -65,12 +65,12 @@ export const billingArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Premium access is normalized from users/{uid}/entitlements/premium. The billing repository reads the document, normalizes active/status/plan/provider fields, and the billing store interprets that state for feature gating. This is why checkout UI and feature access should remain separated.',
+          text: 'Premium access is normalized from users/{uid}/entitlements/premium. The billing repository reads the document, normalizes active/status/plan/provider fields for Paddle and RevenueCat, and the billing store interprets that state for feature gating. This is why checkout UI and feature access must remain separated.',
         },
         {
           type: 'note',
           title: 'Do Not Bypass This',
-          text: 'A successful native purchase button result should not permanently unlock the app by itself. Durable access must flow through the entitlement source so web, PWA, iOS, and Android stay consistent for the same account.',
+          text: 'A successful native purchase button result should not permanently unlock the app by itself. Durable RevenueCat access must flow through functions/index.js → revenueCatWebhook → users/{uid}/entitlements/premium so web, PWA, iOS, and Android stay consistent for the same account. Backend entitlement resolution now treats Paddle and RevenueCat as active providers and ignores inactive cross-provider downgrades when another provider still has active access.',
         },
       ],
     },
@@ -89,10 +89,10 @@ export const billingArticle = {
           rows: [
             ['advancedInsights', 'Locked by default.', 'Unlocked through premium entitlement.', 'Future deeper guidance surfaces.'],
             ['charts', 'Insights range toolbar allows 1W only; 1M, 3M, 6M, 1Y, and custom range show premium locks.', 'Full range controls unlock.', 'src/features/insights/components/InsightsRangeToolbar.jsx'],
-            ['unlimitedHistory', 'Extended history is limited to 14 days.', 'Unlimited history access.', 'src/features/history/HistoryScreen.jsx and history controller.'],
-            ['historyAdjustment', 'Available on the free plan.', 'Still available.', 'History adjustment editor.'],
-            ['unlimitedTemplates', 'Saved template library is limited to 10 templates.', 'Unlimited saved templates.', 'src/features/quick-log/QuickLogScreen.jsx and src/features/templates/FoodLibraryScreen.jsx'],
-            ['template_management quota', 'Template edits/deletes are limited to 10 per week by usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/stores/templateStore.writeActions.js and functions/index.js'],
+            ['unlimitedHistory', 'Backend history reads are limited to the most recent 7 days for free users.', 'Unlimited history access through server entitlement resolution.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js listDailyLogSummariesPage'],
+            ['historyAdjustment', 'Daily-log adjustments/deletes are limited to 10 per week by server-side usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js upsertDailyAdjustment/deleteDailyEntry'],
+            ['unlimitedTemplates', 'Saved template library is limited to 10 templates and server creation is enforced by Firebase Functions.', 'Unlimited saved templates.', 'src/lib/firebase/templateRepo.js → functions/index.js createTemplate'],
+            ['template_management quota', 'Template edits/deletes are limited to 10 per week by server-side usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/lib/firebase/templateRepo.js → functions/index.js updateTemplate/deleteTemplate'],
             ['foodPhotoScan', 'Premium feature key exists; scanner usage is also protected by backend daily quotas.', 'Premium entitlement unlocks feature access where the gate is used.', 'src/domain/features.js plus scanner composers/callers.'],
             ['autoLog', 'Locked.', 'Unlocked.', 'src/features/templates/FoodLibraryScreen.jsx'],
             ['simulator', 'Locked.', 'Unlocked.', 'src/features/projection/ProjectionSimulatorScreen.jsx and More overlay.'],
@@ -119,7 +119,8 @@ export const billingArticle = {
           ['src/lib/ads/adsQaRuntime.js', 'Allows placeholder preview only in dev/local/WebContainer-style environments.', 'QA bypass must not work on production hosts.'],
         ] },
         { type: 'note', title: 'Ad-Free Promise', text: 'Premium/ad-free access must prevent ad shells, placeholders, live scripts, and ad requests. Do not hide ads with CSS after requesting live inventory.' },
-        { type: 'note', title: 'Current AdSense Review State', text: 'As of 2026-07-10, fitmacros.app ownership is verified in AdSense, site review is requested, Google CMP was selected for the European regulations message, /ads.txt is live, Auto Ads should remain off, and VITE_ADSENSE_LIVE_ENABLED should remain false until AdSense marks the site Ready.' },
+        { type: 'note', title: 'Phase 4 release gates', text: 'Live display ads remain controlled by marketing consent, premium/ad-free entitlement restoration, the production hostname allowlist, and the global live flag. npm run ads:release:validate additionally requires an explicit production publisher id and all five placement slot ids whenever VITE_ADSENSE_LIVE_ENABLED is true. public/ads.txt must match the configured publisher. Rewarded ads and AdMob remain separate systems.' },
+        { type: 'note', title: 'Current AdSense Review State', text: 'As of 2026-07-10, fitmacros.app ownership is verified in AdSense, site review is requested, Google CMP was selected for the European regulations message, /ads.txt is live, Auto Ads should remain off, and VITE_ADSENSE_LIVE_ENABLED should remain false until AdSense marks the site Ready. The publisher id is environment-owned through VITE_ADSENSE_PUBLISHER_ID and does not have a source-code fallback.' },
         { type: 'table', columns: ['After AdSense says Ready', 'Why it matters'], rows: [
           ['Create one manual Display ad unit per placement and copy real numeric slot IDs into Vercel Production.', 'The current implementation intentionally does not use the old shared slot ID or placeholder slot values.'],
           ['Enable only one low-risk placement first, preferably insightsMain.', 'This limits UX, accidental-click, and policy risk while fill and layout are verified.'],

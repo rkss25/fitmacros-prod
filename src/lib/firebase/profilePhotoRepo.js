@@ -1,4 +1,4 @@
-const MAX_EMBEDDED_PROFILE_PHOTO_BYTES = 850 * 1024;
+const MAX_EMBEDDED_PROFILE_PHOTO_BYTES = 560 * 1024;
 
 export function getProfilePhotoStoragePath(uid) {
   return `profile_photos/${uid}/avatar.webp`;

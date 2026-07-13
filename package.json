@@ -49,7 +49,12 @@
     "native:phase5:validate": "npm run native:phase5b:validate",
     "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs",
     "repo:zip-local": "bash ./scripts/package-local-repo-zip.sh",
-    "native:phase5b:validate": "npm run native:phase5a:validate && node ./scripts/validate-native-phase-05b.mjs"
+    "native:phase5b:validate": "npm run native:phase5a:validate && node ./scripts/validate-native-phase-05b.mjs",
+    "release:validate": "npm run repo:hygiene:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate",
+    "native:release:validate": "npm run native:phase5:validate && node ./scripts/validate-native-release-readiness.mjs",
+    "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
+    "observability:validate": "node ./scripts/validate-observability-release.mjs",
+    "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
@@ -64,7 +69,8 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "recharts": "^3.8.1",
-    "zustand": "^5.0.11"
+    "zustand": "^5.0.11",
+    "@capacitor/app": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.4.1",

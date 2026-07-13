@@ -214,6 +214,7 @@ export const useAuthStore = create((set, get) => ({
   emailLinkStatus: 'idle',
   emailLinkEmail: '',
   emailLinkRetryAfterSeconds: 0,
+  pendingEmailLinkUrl: '',
   authProviderInProgress: '',
   authLastProvider: '',
   authLoginHandoffActive: false,
@@ -1003,9 +1004,82 @@ export const useAuthStore = create((set, get) => ({
   },
 
 
+  completeEmailLinkFromUrl: async (link) => {
+    const trustedLink = String(link || '').trim();
+
+    if (!trustedLink || !isCurrentEmailSignInLink(trustedLink)) {
+      return null;
+    }
+
+    safeSetStoreState(
+      set,
+      {
+        authError: '',
+        emailLinkStatus: 'completing',
+        pendingEmailLinkUrl: trustedLink,
+        authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        authLoginHandoffActive: true,
+      },
+      {
+        storeName: 'authStore',
+        actionName: 'native_email_link_opened',
+      }
+    );
+
+    const result = await completePendingEmailLinkSignIn(trustedLink);
+
+    if (result?.needsEmail) {
+      safeSetStoreState(
+        set,
+        {
+          emailLinkStatus: 'needs_email',
+          pendingEmailLinkUrl: trustedLink,
+          authProviderInProgress: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          authLoginHandoffActive: false,
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'native_email_link_needs_email',
+        }
+      );
+
+      return result;
+    }
+
+    if (result?.user) {
+      trackEvent(analyticsEvents.loginSucceeded, {
+        provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+        method: 'native_app_link',
+      });
+
+      safeSetStoreState(
+        set,
+        {
+          emailLinkStatus: 'idle',
+          emailLinkEmail: result.email || '',
+          emailLinkRetryAfterSeconds: 0,
+          pendingEmailLinkUrl: '',
+          authProviderInProgress: '',
+          authLastProvider: AUTH_PROVIDER_IDS.EMAIL_LINK,
+          authLoginHandoffActive: true,
+        },
+        {
+          storeName: 'authStore',
+          actionName: 'native_email_link_complete',
+        }
+      );
+    }
+
+    return result;
+  },
+
+
   loginWithEmailLink: async (email) => {
     const normalizedEmail = normalizeEmailInput(email);
-    const isCompletingLink = isCurrentEmailSignInLink();
+    const pendingEmailLinkUrl = get().pendingEmailLinkUrl || '';
+    const isCompletingLink = isCurrentEmailSignInLink(pendingEmailLinkUrl || undefined);
     const method = isCompletingLink ? 'email_link_complete' : 'email_link_send';
 
     if (!isValidEmailInput(normalizedEmail)) {
@@ -1055,7 +1129,9 @@ export const useAuthStore = create((set, get) => ({
 
     try {
       if (isCompletingLink) {
-        const result = await completeEmailLinkSignIn(normalizedEmail);
+        const result = pendingEmailLinkUrl
+          ? await completeEmailLinkSignIn(normalizedEmail, pendingEmailLinkUrl)
+          : await completeEmailLinkSignIn(normalizedEmail);
 
         trackEvent(analyticsEvents.loginSucceeded, {
           provider: AUTH_PROVIDER_IDS.EMAIL_LINK,
@@ -1067,6 +1143,7 @@ export const useAuthStore = create((set, get) => ({
           {
             emailLinkStatus: 'idle',
             emailLinkRetryAfterSeconds: 0,
+            pendingEmailLinkUrl: '',
             authProviderInProgress: '',
             authLoginHandoffActive: true,
           },

@@ -6,6 +6,7 @@ export const usageQuotaTypes = Object.freeze({
   mealPhotoEditChange: 'meal_photo_edit_change',
   profilePhotoChange: 'profile_photo_change',
   templateManagement: 'template_management',
+  dailyLogManagement: 'daily_log_management',
   foodPhoto: 'food_photo',
   barcode: 'barcode',
   voiceLog: 'voice_log',

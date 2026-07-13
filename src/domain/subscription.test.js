@@ -43,6 +43,24 @@ describe('subscription domain', () => {
     expect(result.accessMode).toBe('verified');
   });
 
+  it('builds a verified backend subscription from an active RevenueCat entitlement', () => {
+    const result = buildBackendSubscription({
+      active: true,
+      provider: 'revenuecat',
+      currentPeriodEnd: '2999-01-01T00:00:00.000Z',
+      revenueCatAppUserId: 'user_123',
+      revenueCatEventId: 'event_123',
+      updatedAt: '2026-07-13T00:00:00.000Z',
+    });
+
+    expect(result.plan).toBe('premium');
+    expect(result.status).toBe('active');
+    expect(result.source).toBe(ENTITLEMENT_SOURCES.BACKEND);
+    expect(result.isVerified).toBe(true);
+    expect(result.revenueCatAppUserId).toBe('user_123');
+    expect(result.revenueCatEventId).toBe('event_123');
+  });
+
   it('preserves backend entitlements when supplied explicitly', () => {
     const result = buildBackendSubscription({
       plan: 'premium',

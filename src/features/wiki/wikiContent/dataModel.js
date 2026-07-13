@@ -6,6 +6,14 @@ export const dataModelArticle = {
   keywords: ['firestore', 'profile', 'daily logs', 'templates', 'program phases', 'entitlements', 'weight logs'],
   sections: [
     {
+      id: 'server-owned-template-writes',
+      title: 'Server-owned template writes',
+      body: [
+        { type: 'paragraph', text: 'Saved meal template reads remain under users/{uid}/templates and are bounded to 250 records per user. Create, update, and delete operations are owned by Firebase Functions. The server rejects creates above the 250-template capacity for every plan, while the existing lower free-plan library limit still applies. Firestore rules intentionally deny direct client template mutations so limits cannot be bypassed.' },
+        { type: 'code', text: 'Client: src/lib/firebase/templateRepo.js\nServer: functions/index.js createTemplate / updateTemplate / deleteTemplate\nRules: firestore.rules users/{uid}/templates create/update/delete = false' },
+      ],
+    },
+    {
       id: 'repository-rule',
       title: 'Repository Rule',
       body: [
@@ -24,10 +32,10 @@ export const dataModelArticle = {
           columns: ['Path', 'What it stores', 'Verified owner'],
           rows: [
             ['users/{uid}', 'Main user/profile document and selected account-level state.', 'src/lib/firebase/profileRepo.js'],
-            ['users/{uid}/daily_logs/{dayId}', 'Daily summary document keyed by local day id.', 'src/lib/firebase/dailyLogs/dailyLogShared.js'],
-            ['users/{uid}/daily_logs/{dayId}/entries/{entryId}', 'Detailed food entries under a day summary.', 'src/lib/firebase/dailyLogs/dailyLogShared.js'],
+            ['users/{uid}/daily_logs/{dayId}', 'Daily summary document keyed by local day id. Backend-owned read/write path.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js'],
+            ['users/{uid}/daily_logs/{dayId}/entries/{entryId}', 'Detailed food entries under a day summary. Backend-owned read/write path.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js'],
             ['users/{uid}/templates/{templateId}', 'Saved meal templates.', 'src/lib/firebase/templateRepo.js'],
-            ['users/{uid}/auto_log_slots/{slotKey}', 'Auto-log slot records.', 'src/lib/firebase/dailyLogs/dailyLogShared.js'],
+            ['users/{uid}/auto_log_slots/{slotKey}', 'Auto-log slot records. Owner-readable, server-owned writes.', 'functions/index.js'],
             ['users/{uid}/weight_logs/{dayId}', 'Weight history records.', 'src/lib/firebase/weightLogRepo.js'],
             ['users/{uid}/program_phases/{phaseId}', 'Program phase records used by the engine/program phase context.', 'src/lib/firebase/programPhaseRepo.js'],
             ['users/{uid}/entitlements/premium', 'Premium entitlement document.', 'src/lib/firebase/billingRepo.js'],
@@ -41,7 +49,7 @@ export const dataModelArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The day summary and entries are separated so the app can quickly read daily totals while still supporting detailed entry lists. Summary writes merge totals and entry counts; entry reads order individual entries by loggedAt. This split is why deleting or adjusting entries must also preserve summary consistency.',
+          text: 'The day summary and entries are separated so the app can quickly read daily totals while still supporting detailed entry lists. Function-owned summary writes merge totals and entry counts; Function-owned entry reads order individual entries by loggedAt. This split is why deleting or adjusting entries must also preserve summary consistency.',
         },
         {
           type: 'code',

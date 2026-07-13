@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCAL_REPO="${FITMACROS_LOCAL_REPO:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros}"
-BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories}"
+LOCAL_REPO="${FITMACROS_LOCAL_REPO:-$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros}"
+BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-$HOME/myFiles/Micro SaaS/fitmacros/Backup/Repositories}"
 BACKUP_TO_RESTORE="${1:-}"
 
 if [[ -z "$BACKUP_TO_RESTORE" ]]; then

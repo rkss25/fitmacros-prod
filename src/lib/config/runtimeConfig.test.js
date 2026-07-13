@@ -1,4 +1,4 @@
-import { buildRuntimeConfig, resolveFirebaseAuthDomain } from './runtimeConfig';
+import { buildRuntimeConfig, getRuntimeConfigIssues, resolveFirebaseAuthDomain } from './runtimeConfig';
 
 function createBrowserEnvironment({
   hostname = 'fitmacros.app',
@@ -82,8 +82,6 @@ describe('runtimeConfig', () => {
     ).toBe('fitmacros-219b1.firebaseapp.com');
   });
 
-
-
   it('exposes the optional Firebase email link domain', () => {
     const config = buildRuntimeConfig({
       ...baseEnv,
@@ -104,5 +102,20 @@ describe('runtimeConfig', () => {
         },
       })
     ).toBe('fitmacros-219b1.firebaseapp.com');
+  });
+
+  it('requires a production observability sink', () => {
+    const missingConfig = buildRuntimeConfig(baseEnv);
+    expect(getRuntimeConfigIssues(missingConfig)).toContain(
+      'Production builds must configure either VITE_SENTRY_DSN or VITE_OBSERVABILITY_INGEST_URL.'
+    );
+
+    const configured = buildRuntimeConfig({
+      ...baseEnv,
+      VITE_OBSERVABILITY_INGEST_URL: 'https://observability.fitmacros.app/ingest',
+    });
+    expect(getRuntimeConfigIssues(configured)).not.toContain(
+      'Production builds must configure either VITE_SENTRY_DSN or VITE_OBSERVABILITY_INGEST_URL.'
+    );
   });
 });

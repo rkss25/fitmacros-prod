@@ -1,6 +1,7 @@
 import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 import { prepareFoodImageVariantsForUpload } from '../images/imageUtility';
 import { appRuntimeConfig, auth } from './client';
+import { logWarn } from '../observability/logger';
 
 const FOOD_IMAGE_PATH_PREFIX = 'meal_images/';
 const FOOD_IMAGE_REQUEST_TIMEOUT_MS = 15000;
@@ -288,7 +289,7 @@ async function getFoodImageDataUrlForStoragePath(storagePath = '') {
     .catch((error) => {
       failedFoodImageUrlCache.set(storagePath, Date.now() + FOOD_IMAGE_DISPLAY_FAILURE_TTL_MS);
       if (appRuntimeConfig?.firebase?.logLevel === 'debug') {
-        console.warn('[fitmacros] food image unavailable', {
+        logWarn('Food image unavailable.', {
           storagePath,
           code: error?.code || '',
           message: error?.message || '',

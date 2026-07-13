@@ -17,6 +17,7 @@ contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_INSIGHTS_MAIN', 'must
 contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_QUICK_LOG_AFTER_STICKY', 'must centralize Quick Log slot env key.');
 contains('src/lib/config/adsConfig.js', 'VITE_ADSENSE_SLOT_TEMPLATES_MAIN', 'must centralize Meals slot env key.');
 assert(!read('src/lib/config/adsConfig.js').includes("adsenseSlotId: '8332511736'"), 'adsConfig.js must not reuse the old shared slot ID.');
+assert(!read('src/lib/config/adsConfig.js').includes("readEnvValue(ADSENSE_PUBLISHER_ID_ENV_KEY, 'ca-pub-"), 'adsConfig.js must not use a hardcoded AdSense publisher fallback; VITE_ADSENSE_PUBLISHER_ID owns live publisher config.');
 assert(existsSync(join(root, 'src/lib/ads/adRuntimeGuards.js')), 'central adRuntimeGuards.js must exist.');
 contains('src/lib/ads/adRuntimeGuards.js', 'getIsCapacitorNativeContext', 'must use native shell runtime detection.');
 contains('src/lib/ads/adRuntimeGuards.js', 'isPreviewDeploymentAdsRuntime', 'must block preview deployments.');

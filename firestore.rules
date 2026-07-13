@@ -858,36 +858,31 @@ service cloud.firestore {
 
       match /templates/{templateId} {
         allow read: if isOwner(uid);
-        allow create: if isOwner(uid)
-          && validTemplateDocument(request.resource.data)
-          && !request.resource.data.keys().hasAny(templateAccessServerFields());
-        allow update: if isOwner(uid)
-          && validTemplateDocument(request.resource.data)
-          && validCreatedAtAfterUpdate()
-          && templateAccessServerFieldsUnchanged();
-        allow delete: if isOwner(uid);
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
       }
 
       match /daily_logs/{dayId} {
-        allow read: if isOwner(uid);
-        allow create: if isOwner(uid) && validDailyLogSummary(request.resource.data, dayId);
-        allow update: if isOwner(uid)
-          && validDailyLogSummary(request.resource.data, dayId)
-          && validCreatedAtAfterUpdate();
+        // Daily-log reads and writes are server-owned so free-tier history/edit
+        // limits are enforced in Cloud Functions instead of by trusted client UI.
+        allow read: if false;
+        allow create: if false;
+        allow update: if false;
         allow delete: if false;
 
         match /entries/{entryId} {
-          allow read: if isOwner(uid);
-          allow create: if isOwner(uid) && validDailyLogEntry(request.resource.data);
+          allow read: if false;
+          allow create: if false;
           allow update: if false;
-          allow delete: if isOwner(uid);
+          allow delete: if false;
         }
       }
 
       match /auto_log_slots/{slotKey} {
         allow read: if isOwner(uid);
-        allow create: if isOwner(uid) && validAutoLogSlot(request.resource.data);
-        allow update: if isOwner(uid) && validAutoLogSlot(request.resource.data);
+        allow create: if false;
+        allow update: if false;
         allow delete: if false;
       }
 

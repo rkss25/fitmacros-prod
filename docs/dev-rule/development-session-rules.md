@@ -141,16 +141,18 @@ latest approved StackBlitz/GitHub state
 The user's current local native repo path is:
 
 ```text
-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros
+$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros
 ```
 
 The user's local native backup folder is:
 
 ```text
-/Users/rkss25/myFiles/Micro SaaS/fitmacros/Backup/Repositories
+$HOME/myFiles/Micro SaaS/fitmacros/Backup/Repositories
 ```
 
 For native/local ZIP handoffs, include and maintain script support so the user does not have to manually replace the repo folder.
+
+The helper scripts derive these defaults from `$HOME`; override them with `FITMACROS_LOCAL_REPO` and `FITMACROS_BACKUP_ROOT` when the local folder layout differs. Do not commit usernames or machine-specific absolute paths.
 
 Current helper scripts:
 
@@ -217,7 +219,7 @@ This workflow does not bypass source-of-truth rules. The generated ZIP must be u
 Use the repo-owned script from the repo root:
 
 ```bash
-cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 npm run repo:zip-local
 ```
 
@@ -278,7 +280,7 @@ When the local native sync helper exists, prefer giving the one-command ZIP sync
 
 ```bash
 ZIP="$HOME/Downloads/<latest-full-repo>.zip"
-LOCAL_REPO="/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+LOCAL_REPO="$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 
 unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
 chmod +x /tmp/fitmacros-sync-local-native-repo.sh
@@ -293,7 +295,7 @@ The sync helper itself also prints this `cd "$LOCAL_REPO"` command at the end be
 Then include the restore command when native/local sync is part of the handoff:
 
 ```bash
-cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 bash scripts/restore-local-native-repo-backup.sh
 ```
 

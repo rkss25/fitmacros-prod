@@ -13,7 +13,7 @@ export const ENTITLEMENT_SOURCES = {
   BACKEND: 'backend',
 };
 
-const ACTIVE_BILLING_PROVIDER = 'paddle';
+const ACTIVE_BILLING_PROVIDERS = new Set(['paddle', 'revenuecat']);
 
 function normalizeProviderValue(value = '') {
   return String(value || '').trim().toLowerCase();
@@ -21,7 +21,7 @@ function normalizeProviderValue(value = '') {
 
 function isActiveBillingProvider(input = {}) {
   const provider = normalizeProviderValue(input.provider || input.billingProvider);
-  return provider === ACTIVE_BILLING_PROVIDER;
+  return ACTIVE_BILLING_PROVIDERS.has(provider);
 }
 
 function normalizeSourceValue(source = ENTITLEMENT_SOURCES.DEFAULT) {
@@ -192,6 +192,14 @@ export function normalizeSubscription(input = {}) {
     paddleCustomerId: input.paddleCustomerId || null,
     paddleSubscriptionId: input.paddleSubscriptionId || null,
     paddlePriceId: input.paddlePriceId || null,
+    revenueCatAppUserId: input.revenueCatAppUserId || null,
+    revenueCatEventId: input.revenueCatEventId || null,
+    revenueCatEventType: input.revenueCatEventType || null,
+    revenueCatProductId: input.revenueCatProductId || null,
+    revenueCatTransactionId: input.revenueCatTransactionId || null,
+    revenueCatStore: input.revenueCatStore || null,
+    revenueCatEnvironment: input.revenueCatEnvironment || null,
+    lastRevenueCatSyncAt: input.lastRevenueCatSyncAt || null,
     pastDueGraceDays: input.pastDueGraceDays ?? null,
     source,
     isVerified,
@@ -267,6 +275,14 @@ export function getFeatureAccessState(subscription, featureKey) {
     lastSyncedAt: normalizedSubscription.lastSyncedAt,
     paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
     paddleCustomerId: normalizedSubscription.paddleCustomerId,
+    revenueCatAppUserId: normalizedSubscription.revenueCatAppUserId,
+    revenueCatEventId: normalizedSubscription.revenueCatEventId,
+    revenueCatEventType: normalizedSubscription.revenueCatEventType,
+    revenueCatProductId: normalizedSubscription.revenueCatProductId,
+    revenueCatTransactionId: normalizedSubscription.revenueCatTransactionId,
+    revenueCatStore: normalizedSubscription.revenueCatStore,
+    revenueCatEnvironment: normalizedSubscription.revenueCatEnvironment,
+    lastRevenueCatSyncAt: normalizedSubscription.lastRevenueCatSyncAt,
   };
 }
 
@@ -341,6 +357,14 @@ export function getPlanPresentation(subscription = {}) {
     lastSyncedAt: normalizedSubscription.lastSyncedAt,
     paddleSubscriptionId: normalizedSubscription.paddleSubscriptionId,
     paddleCustomerId: normalizedSubscription.paddleCustomerId,
+    revenueCatAppUserId: normalizedSubscription.revenueCatAppUserId,
+    revenueCatEventId: normalizedSubscription.revenueCatEventId,
+    revenueCatEventType: normalizedSubscription.revenueCatEventType,
+    revenueCatProductId: normalizedSubscription.revenueCatProductId,
+    revenueCatTransactionId: normalizedSubscription.revenueCatTransactionId,
+    revenueCatStore: normalizedSubscription.revenueCatStore,
+    revenueCatEnvironment: normalizedSubscription.revenueCatEnvironment,
+    lastRevenueCatSyncAt: normalizedSubscription.lastRevenueCatSyncAt,
   };
 }
 

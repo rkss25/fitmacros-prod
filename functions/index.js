@@ -87,6 +87,42 @@ const {
   verifyPaddleWebhookSignature,
 } = require('./paddleBillingHelpers');
 const {
+  DEFAULT_REVENUECAT_ENTITLEMENT_ID,
+  buildRevenueCatSubscriptionSyncPayload,
+  verifyRevenueCatWebhookAuthorization,
+} = require('./revenueCatBillingHelpers');
+const {
+  FREE_TEMPLATE_LIMIT,
+  buildTemplateCreateDocumentId,
+  buildTemplateReadModel,
+  normalizeCreateActionId,
+  normalizeTemplateMutationInput,
+} = require('./templateMutationHelpers');
+const {
+  DAILY_ADJUSTMENT_ENTRY_ID,
+  ENTRY_SOURCE_TYPES: DAILY_LOG_ENTRY_SOURCE_TYPES,
+  assertCanAccessDay,
+  buildAdjustmentEntry,
+  buildAutoLogSlotPayload: buildServerAutoLogSlotPayload,
+  buildDailyLogEntryPayload: buildServerDailyLogEntryPayload,
+  buildDailyLogSummaryPayload: buildServerDailyLogSummaryPayload,
+  buildDaySummary: buildServerDaySummary,
+  buildLoggedEntryFromTemplate: buildServerLoggedEntryFromTemplate,
+  buildManualLogEntryId,
+  buildManualLogIdempotencyKey,
+  getEntryTotals: getServerDailyLogEntryTotals,
+  getUtcDayKey,
+  isZeroDayTotals: isZeroServerDayTotals,
+  mergeDayTotals: mergeServerDayTotals,
+  normalizeDailyContextSnapshot: normalizeServerDailyContextSnapshot,
+  normalizeDayKey,
+  normalizeDayTotals: normalizeServerDayTotals,
+  normalizeHistoryPageSize: normalizeServerHistoryPageSize,
+  resolveHistoryAccessWindow,
+  serializeDailyLogEntry,
+  serializeDailyLogSummary,
+} = require('./dailyLogMutationHelpers');
+const {
   buildAccountDeletionOpsContext,
   buildPublicSubmissionOpsContext,
   isObservabilityOriginAllowed,
@@ -109,6 +145,7 @@ const db = admin.firestore();
 const REGION = process.env.PADDLE_FUNCTIONS_REGION || 'us-central1';
 const paddleApiKeySecret = defineSecret('PADDLE_API_KEY');
 const paddleWebhookSecretSecret = defineSecret('PADDLE_WEBHOOK_SECRET');
+const revenueCatWebhookAuthorizationSecret = defineSecret('REVENUECAT_WEBHOOK_AUTHORIZATION');
 const geminiApiKeySecret = defineSecret('GEMINI_API_KEY');
 const ADMIN_JOB_RUN_RETENTION_LIMIT = 48;
 const ADMIN_JOB_RUN_DEFAULT_RETENTION_LIMIT = 10;
@@ -196,6 +233,16 @@ const USAGE_QUOTA_LIMITS = Object.freeze({
     code: 'template_management_weekly_limit_reached',
     error: 'Weekly template management limit reached. Premium unlocks more template changes.',
   }),
+  daily_log_management: Object.freeze({
+    type: 'daily_log_management',
+    period: 'weekly',
+    countField: 'dailyLogManagementCount',
+    freeLimit: clampInteger(process.env.DAILY_LOG_MANAGEMENT_FREE_WEEKLY_LIMIT, 10, 0, 100),
+    premiumLimit: Infinity,
+    label: 'Daily log edits and deletes',
+    code: 'daily_log_management_weekly_limit_reached',
+    error: 'Weekly daily-log edit limit reached. Premium unlocks more history changes.',
+  }),
 });
 const SCANNER_USAGE_LIMITS = USAGE_QUOTA_LIMITS;
 const ADMIN_CUSTOM_CLAIM_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -209,6 +256,9 @@ const ADMIN_JOB_RUN_RETENTION_LIMIT_BY_TYPE = {
 const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_MULTIPLIER = 2;
 const ADMIN_AUDIT_LOG_RETENTION_DAYS = 90;
 const PADDLE_WEBHOOK_EVENT_RETENTION_DAYS = 90;
+const REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS = 90;
+const ACCOUNT_DELETION_SWEEPER_SCHEDULE = 'every 24 hours';
+const ACCOUNT_DELETION_SWEEPER_BATCH_LIMIT = 100;
 const SERVER_RETENTION_CLEANUP_SCHEDULE = 'every 24 hours';
 const SERVER_RETENTION_CLEANUP_BATCH_LIMIT = 250;
 const SERVER_RETENTION_CLEANUP_MAX_BATCH_LIMIT = 500;
@@ -224,6 +274,7 @@ const TEMPLATE_ACCESS_RECONCILIATION_BATCH_LIMIT = 250;
 const TEMPLATE_ACCESS_RECONCILIATION_MAX_BATCH_LIMIT = 500;
 const TEMPLATE_ACCESS_QUEUE_LOCK_TTL_MS = 20 * 60 * 1000;
 const FREE_TEMPLATE_ACCESS_LIMIT = 10;
+const MAX_TEMPLATE_LIBRARY_SIZE = 250;
 const TEMPLATE_ACCESS_LOCK_REASON = 'free_template_limit';
 const TRIAL_IDENTITY_RESERVATION_TTL_MS = 60 * 60 * 1000;
 const OBSERVABILITY_THROTTLE_WINDOW_MS = 60 * 1000;
@@ -285,6 +336,20 @@ function readPaddleWebhookConfig() {
       process.env.PADDLE_WEBHOOK_TOLERANCE_SECONDS || '300',
       10
     ),
+  };
+}
+
+function readRevenueCatWebhookConfig() {
+  return {
+    webhookAuthorization: readSecretValue(
+      revenueCatWebhookAuthorizationSecret,
+      'REVENUECAT_WEBHOOK_AUTHORIZATION'
+    ),
+    entitlementId: String(
+      process.env.REVENUECAT_PREMIUM_ENTITLEMENT_ID ||
+        process.env.VITE_REVENUECAT_PREMIUM_ENTITLEMENT_ID ||
+        DEFAULT_REVENUECAT_ENTITLEMENT_ID
+    ).trim() || DEFAULT_REVENUECAT_ENTITLEMENT_ID,
   };
 }
 
@@ -380,8 +445,40 @@ function accountDeletionStateDocRef(uid) {
   return db.doc(`account_deletion_states/${uid}`);
 }
 
+function accountDeletionStatesCollectionRef() {
+  return db.collection('account_deletion_states');
+}
+
 function paddleWebhookEventDocRef(eventId) {
   return db.doc(`paddle_webhook_events/${eventId}`);
+}
+
+function revenueCatWebhookEventDocRef(eventId) {
+  return db.doc(`revenuecat_webhook_events/${eventId}`);
+}
+
+function userTemplatesCollectionRef(uid) {
+  return db.collection(`users/${uid}/templates`);
+}
+
+function userTemplateDocRef(uid, templateId) {
+  return db.doc(`users/${uid}/templates/${templateId}`);
+}
+
+function userDailyLogDocRef(uid, dayId) {
+  return db.doc(`users/${uid}/daily_logs/${dayId}`);
+}
+
+function userDailyLogEntriesCollectionRef(uid, dayId) {
+  return db.collection(`users/${uid}/daily_logs/${dayId}/entries`);
+}
+
+function userDailyLogEntryDocRef(uid, dayId, entryId) {
+  return db.doc(`users/${uid}/daily_logs/${dayId}/entries/${entryId}`);
+}
+
+function userAutoLogSlotDocRef(uid, slotKey) {
+  return db.doc(`users/${uid}/auto_log_slots/${slotKey}`);
 }
 
 async function findPaddleCustomerByEmail(email = '') {
@@ -486,8 +583,67 @@ function toTimestampFromIsoOrNull(value) {
   return admin.firestore.Timestamp.fromMillis(millis);
 }
 
-async function writePremiumEntitlement(uid, payload) {
-  await entitlementDocRef(uid).set(
+function getBillingProviderFromEntitlement(data = {}) {
+  return String(data.billingProvider || data.provider || '').trim().toLowerCase();
+}
+
+function isRevenueCatEntitlementCurrentlyActive(data = {}, options = {}) {
+  const nowMs = Number(options.nowMs || Date.now());
+  const provider = getBillingProviderFromEntitlement(data);
+
+  if (provider !== 'revenuecat') {
+    return false;
+  }
+
+  if (data.active !== true || data.plan !== 'premium') {
+    return false;
+  }
+
+  const accessExpiresAtMs = timestampToMillis(data.accessExpiresAt || data.currentPeriodEnd || data.trialEndsAt || null);
+  if (accessExpiresAtMs > 0 && accessExpiresAtMs <= nowMs) {
+    return false;
+  }
+
+  const status = String(data.accessStatus || data.status || '').trim().toLowerCase();
+  return ['active', 'trialing', 'past_due', 'canceled', 'paused_pending'].includes(status);
+}
+
+function isEntitlementCurrentlyActive(data = {}, options = {}) {
+  return isPaddleEntitlementCurrentlyActive(data, options)
+    || isRevenueCatEntitlementCurrentlyActive(data, options);
+}
+
+async function writePremiumEntitlement(uid, payload, options = {}) {
+  const ref = entitlementDocRef(uid);
+  const incomingProvider = getBillingProviderFromEntitlement(payload);
+  const incomingActive = isEntitlementCurrentlyActive(payload, { nowMs: options.nowMs || Date.now() });
+  const snapshot = incomingActive || options.skipProviderConflictCheck
+    ? null
+    : await ref.get();
+  const existing = snapshot?.exists ? snapshot.data() || {} : null;
+  const existingProvider = getBillingProviderFromEntitlement(existing || {});
+  const existingActive = existing ? isEntitlementCurrentlyActive(existing, { nowMs: options.nowMs || Date.now() }) : false;
+
+  if (
+    existingActive &&
+    !incomingActive &&
+    incomingProvider &&
+    existingProvider &&
+    incomingProvider !== existingProvider
+  ) {
+    await ref.set(
+      {
+        lastIgnoredDowngradeProvider: incomingProvider,
+        lastIgnoredDowngradeStatus: String(payload?.accessStatus || payload?.status || '').trim(),
+        lastIgnoredDowngradeAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastSyncedAt: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+    return { ignoredDowngrade: true, existingProvider, incomingProvider };
+  }
+
+  await ref.set(
     {
       ...payload,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -495,6 +651,7 @@ async function writePremiumEntitlement(uid, payload) {
     },
     { merge: true }
   );
+  return { ignoredDowngrade: false, incomingProvider };
 }
 
 async function writeSubscriptionState(uid, payload) {
@@ -1133,6 +1290,15 @@ async function readJsonBody(req) {
   }
 }
 
+async function readHttpJsonBody(req) {
+  const rawBody = await readJsonBody(req);
+  if (rawBody && typeof rawBody === 'object' && Object.keys(rawBody).length > 0) {
+    return rawBody;
+  }
+
+  return req.body && typeof req.body === 'object' ? req.body : {};
+}
+
 async function authenticateHttpRequest(req) {
   const authorizationHeader = String(req.headers.authorization || '').trim();
 
@@ -1420,7 +1586,7 @@ async function deleteStaleCollectionDocs({
 
 async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATCH_LIMIT } = {}) {
   const startedAtMs = Date.now();
-  const [adminAuditLogs, paddleWebhookEvents] = await Promise.all([
+  const [adminAuditLogs, paddleWebhookEvents, revenueCatWebhookEvents] = await Promise.all([
     deleteStaleCollectionDocs({
       collectionRef: adminAuditCollectionRef(),
       collectionName: 'adminAuditLogs',
@@ -1433,6 +1599,12 @@ async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATC
       retentionDays: PADDLE_WEBHOOK_EVENT_RETENTION_DAYS,
       limit,
     }),
+    deleteStaleCollectionDocs({
+      collectionRef: db.collection('revenuecat_webhook_events'),
+      collectionName: 'revenuecat_webhook_events',
+      retentionDays: REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS,
+      limit,
+    }),
   ]);
 
   const completedAtMs = Date.now();
@@ -1440,11 +1612,15 @@ async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATC
     status: 'completed',
     adminAuditLogs,
     paddleWebhookEvents,
-    deleted: Number(adminAuditLogs.deleted || 0) + Number(paddleWebhookEvents.deleted || 0),
-    hasMore: Boolean(adminAuditLogs.hasMore || paddleWebhookEvents.hasMore),
+    revenueCatWebhookEvents,
+    deleted: Number(adminAuditLogs.deleted || 0)
+      + Number(paddleWebhookEvents.deleted || 0)
+      + Number(revenueCatWebhookEvents.deleted || 0),
+    hasMore: Boolean(adminAuditLogs.hasMore || paddleWebhookEvents.hasMore || revenueCatWebhookEvents.hasMore),
     retentionDays: {
       adminAuditLogs: ADMIN_AUDIT_LOG_RETENTION_DAYS,
       paddleWebhookEvents: PADDLE_WEBHOOK_EVENT_RETENTION_DAYS,
+      revenueCatWebhookEvents: REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS,
     },
     durationMs: completedAtMs - startedAtMs,
     completedAt: new Date(completedAtMs).toISOString(),
@@ -1651,7 +1827,7 @@ function isSnapshotFresh(snapshot, nowMs = Date.now()) {
 }
 
 function isPremiumEntitlementData(data = {}, options = {}) {
-  return isPaddleEntitlementCurrentlyActive(data, options);
+  return isEntitlementCurrentlyActive(data, options);
 }
 
 function timestampFromMillisOrNull(ms) {
@@ -2687,7 +2863,7 @@ async function syncAutoLogSchedulesForUser(uid, options = {}) {
     }
     templateDocs.push(templateSnap);
   } else {
-    const templateSnap = await db.collection(`users/${safeUid}/templates`).get();
+    const templateSnap = await db.collection(`users/${safeUid}/templates`).limit(MAX_TEMPLATE_LIBRARY_SIZE).get();
     templateDocs.push(...templateSnap.docs);
   }
 
@@ -2806,7 +2982,7 @@ async function listPremiumUserIdsForAutoBackfill(limit = AUTO_LOG_JOB_DEFAULT_US
 }
 
 async function listRecurringTemplatesForUser(uid) {
-  const snapshot = await db.collection(`users/${uid}/templates`).get();
+  const snapshot = await db.collection(`users/${uid}/templates`).limit(MAX_TEMPLATE_LIBRARY_SIZE).get();
   return snapshot.docs
     .map((templateDoc) => normalizeTemplateForServer(templateDoc.id, templateDoc.data() || {}))
     .filter(Boolean);
@@ -3612,7 +3788,7 @@ async function reconcileTemplateAccessForUser(uid, options = {}) {
   const startedAtMs = Date.now();
   const serverAccess = await resolveServerFeatureAccessForUser(safeUid, { nowMs: startedAtMs });
   const premiumActive = Boolean(serverAccess.hasFullAccess);
-  const templateSnapshot = await db.collection(`users/${safeUid}/templates`).get();
+  const templateSnapshot = await db.collection(`users/${safeUid}/templates`).limit(MAX_TEMPLATE_LIBRARY_SIZE).get();
   const templates = templateSnapshot.docs
     .map((templateDoc) => ({
       id: templateDoc.id,
@@ -4268,6 +4444,114 @@ async function markPaddleWebhookEventFailed(eventId, error) {
     },
     { merge: true }
   );
+}
+
+async function markRevenueCatWebhookEventProcessingStarted(event) {
+  const eventId = String(event?.id || '').trim();
+
+  if (!eventId) {
+    return { shouldProcess: true, duplicate: false };
+  }
+
+  const eventRef = revenueCatWebhookEventDocRef(eventId);
+
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(eventRef);
+
+    if (!snapshot.exists) {
+      transaction.set(eventRef, {
+        eventId,
+        type: String(event?.type || '').trim(),
+        appUserId: String(event?.app_user_id || '').trim(),
+        status: 'processing',
+        attempts: 1,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        expiresAt: buildRetentionExpiresAt(REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS),
+      });
+
+      return { shouldProcess: true, duplicate: false };
+    }
+
+    const status = String(snapshot.get('status') || '').trim();
+    const attempts = Number(snapshot.get('attempts') || 0);
+
+    if (status === 'processed') {
+      return { shouldProcess: false, duplicate: true };
+    }
+
+    transaction.set(eventRef, {
+      type: String(event?.type || '').trim(),
+      appUserId: String(event?.app_user_id || '').trim(),
+      status: 'processing',
+      attempts: attempts + 1,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt: buildRetentionExpiresAt(REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS),
+    }, { merge: true });
+
+    return { shouldProcess: true, duplicate: false };
+  });
+}
+
+async function markRevenueCatWebhookEventProcessed(eventId, payload = {}) {
+  if (!eventId) {
+    return;
+  }
+
+  await revenueCatWebhookEventDocRef(eventId).set({
+    status: 'processed',
+    processedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: buildRetentionExpiresAt(REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS),
+    ...payload,
+  }, { merge: true });
+}
+
+async function markRevenueCatWebhookEventFailed(eventId, error) {
+  if (!eventId) {
+    return;
+  }
+
+  await revenueCatWebhookEventDocRef(eventId).set({
+    status: 'failed',
+    errorMessage: String(error?.message || 'RevenueCat webhook processing failed.').slice(0, 500),
+    failedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    expiresAt: buildRetentionExpiresAt(REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS),
+  }, { merge: true });
+}
+
+async function handleRevenueCatWebhookEvent(event) {
+  const { entitlementId } = readRevenueCatWebhookConfig();
+  const payload = buildRevenueCatSubscriptionSyncPayload(
+    event,
+    PREMIUM_ENTITLEMENTS,
+    FREE_ENTITLEMENTS,
+    { entitlementId }
+  );
+
+  if (!payload.entitlementMatched) {
+    logger.info('revenuecat_webhook_ignored_entitlement', {
+      eventId: payload.eventId,
+      type: payload.eventType,
+      entitlementId,
+    });
+    return { ignored: true, reason: 'entitlement_not_matched', uid: payload.uid || '' };
+  }
+
+  if (!payload.uid) {
+    const error = new Error('RevenueCat webhook did not include a stable Firebase uid.');
+    error.code = 'revenuecat_missing_uid';
+    throw error;
+  }
+
+  await writePremiumEntitlement(payload.uid, payload.entitlement);
+  await writeSubscriptionState(payload.uid, payload.subscriptionState);
+  await refreshPremiumBillingReconciliationQueue(payload.uid, payload.entitlement, {
+    source: 'revenuecat_webhook',
+  });
+
+  return { ignored: false, uid: payload.uid, active: payload.entitlement.active, status: payload.entitlement.status };
 }
 
 
@@ -5129,6 +5413,643 @@ exports.estimateFoodPhoto = onRequest(
 );
 
 
+function createHttpError(status, code, message) {
+  const error = new Error(message || code || 'Request failed.');
+  error.status = Number(status || 500);
+  error.code = String(code || 'request_failed');
+  return error;
+}
+
+function sendMutationError(res, error, fallback = 'Unable to complete this request right now.') {
+  const status = Number(error?.status || 500);
+  const code = String(error?.code || 'request_failed');
+  const message = status >= 500 ? fallback : String(error?.message || fallback);
+  res.status(status).json({ ok: false, code, error: message });
+}
+
+function assertTemplateId(value = '') {
+  const templateId = String(value || '').trim();
+  if (
+    !templateId ||
+    templateId.length > 140 ||
+    templateId.includes('/') ||
+    !/^[A-Za-z0-9_-]+$/.test(templateId)
+  ) {
+    throw createHttpError(400, 'template_invalid_id', 'Saved meal id is invalid.');
+  }
+  return templateId;
+}
+
+async function assertTemplateMutationAccess(uid, action, serverAccess) {
+  if (serverAccess?.hasFullAccess) {
+    return { allowed: true };
+  }
+
+  if (action === 'create') {
+    const snapshot = await userTemplatesCollectionRef(uid).limit(FREE_TEMPLATE_LIMIT + 1).get();
+    if (snapshot.size >= FREE_TEMPLATE_LIMIT) {
+      throw createHttpError(429, 'template_library_limit_reached', 'Free saved meal limit reached. Premium unlocks more saved meals.');
+    }
+    return { allowed: true };
+  }
+
+  if (action === 'manage') {
+    const usage = await reserveUsageQuota(uid, 'template_management', serverAccess);
+    if (!usage.allowed) {
+      const error = createHttpError(429, usage.code || 'template_management_weekly_limit_reached', usage.error || 'Weekly template management limit reached. Premium unlocks more template changes.');
+      error.usage = usage;
+      throw error;
+    }
+    return usage;
+  }
+
+  return { allowed: true };
+}
+
+
+function getMutableServerCreatedAt(snapshot) {
+  if (!snapshot?.exists) {
+    return admin.firestore.FieldValue.serverTimestamp();
+  }
+  return snapshot.get('createdAt') || admin.firestore.FieldValue.serverTimestamp();
+}
+
+function getDailyLogEntryDocForManualLog(uid, dayId, idempotencyKey) {
+  const stableEntryId = buildManualLogEntryId(idempotencyKey);
+  return stableEntryId
+    ? userDailyLogEntryDocRef(uid, dayId, stableEntryId)
+    : userDailyLogEntriesCollectionRef(uid, dayId).doc();
+}
+
+function buildServerEntryWritePayload(entry) {
+  return {
+    ...buildServerDailyLogEntryPayload(entry),
+    loggedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function buildServerSummaryWritePayload(dayId, totals, entryCount, contextSnapshot = null, snapshot = null) {
+  const payload = {
+    ...buildServerDailyLogSummaryPayload(dayId, totals, entryCount, contextSnapshot),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  if (!snapshot?.exists || !snapshot.get('createdAt')) {
+    payload.createdAt = admin.firestore.FieldValue.serverTimestamp();
+  }
+
+  return payload;
+}
+
+async function assertDailyLogManagementAccess(uid, serverAccess) {
+  if (serverAccess?.hasFullAccess) {
+    return { allowed: true };
+  }
+
+  const usage = await reserveUsageQuota(uid, 'daily_log_management', serverAccess);
+  if (!usage.allowed) {
+    const error = createHttpError(429, usage.code || 'daily_log_management_weekly_limit_reached', usage.error || 'Weekly daily-log edit limit reached. Premium unlocks more history changes.');
+    error.usage = usage;
+    throw error;
+  }
+  return usage;
+}
+
+async function logDailyEntryFromTemplateServer(uid, template, servings = 1, dayId = getUtcDayKey(), options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw createHttpError(401, 'daily_log_auth_required', 'Sign in to log food.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  const todayKey = normalizeDayKey(options.todayKey) || getUtcDayKey();
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, todayKey);
+  const source = options?.source || DAILY_LOG_ENTRY_SOURCE_TYPES.MANUAL;
+  const idempotencyKey = buildManualLogIdempotencyKey({
+    uid: safeUid,
+    dayId: safeDayId,
+    source,
+    clientActionId: options?.clientActionId || options?.idempotencyKey,
+  });
+  const dayRef = userDailyLogDocRef(safeUid, safeDayId);
+  const entryRef = getDailyLogEntryDocForManualLog(safeUid, safeDayId, idempotencyKey);
+  const entry = buildServerLoggedEntryFromTemplate(template, servings, {
+    id: entryRef.id,
+    source,
+    loggedAt: new Date(),
+  });
+  const contextSnapshot = normalizeServerDailyContextSnapshot(options?.contextSnapshot || null);
+
+  return db.runTransaction(async (transaction) => {
+    const daySnap = await transaction.get(dayRef);
+    const existingEntrySnap = await transaction.get(entryRef);
+    const currentSummary = daySnap.exists
+      ? serializeDailyLogSummary(daySnap.id, daySnap.data() || {}) || buildServerDaySummary(safeDayId)
+      : buildServerDaySummary(safeDayId);
+
+    if (existingEntrySnap.exists) {
+      return {
+        alreadyApplied: true,
+        entry: serializeDailyLogEntry(existingEntrySnap.id, existingEntrySnap.data() || {}),
+        summary: currentSummary,
+      };
+    }
+
+    const nextTotals = mergeServerDayTotals(currentSummary?.totals, getServerDailyLogEntryTotals(entry), 'add');
+    const nextEntryCount = Math.max(0, Number(currentSummary?.entryCount || 0)) + 1;
+    const resolvedContextSnapshot = contextSnapshot || currentSummary?.contextSnapshot || null;
+
+    transaction.set(entryRef, buildServerEntryWritePayload(entry));
+    transaction.set(dayRef, buildServerSummaryWritePayload(safeDayId, nextTotals, nextEntryCount, resolvedContextSnapshot, daySnap), { merge: true });
+
+    return {
+      alreadyApplied: false,
+      entry: {
+        ...entry,
+        id: entryRef.id,
+        schemaVersion: 1,
+        writeScope: 'daily_log_entry',
+        loggedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      summary: buildServerDaySummary(safeDayId, nextTotals, nextEntryCount, { contextSnapshot: resolvedContextSnapshot }),
+    };
+  });
+}
+
+async function logCustomDailyEntryServer(uid, entryInput, dayId = getUtcDayKey(), options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw createHttpError(401, 'daily_log_auth_required', 'Sign in to log food.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  const todayKey = normalizeDayKey(options.todayKey) || getUtcDayKey();
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, todayKey);
+  const source = options?.source || entryInput?.source || DAILY_LOG_ENTRY_SOURCE_TYPES.QUICK_LOG;
+  const idempotencyKey = buildManualLogIdempotencyKey({
+    uid: safeUid,
+    dayId: safeDayId,
+    source,
+    clientActionId: options?.clientActionId || options?.idempotencyKey,
+  });
+  const dayRef = userDailyLogDocRef(safeUid, safeDayId);
+  const entryRef = getDailyLogEntryDocForManualLog(safeUid, safeDayId, idempotencyKey);
+  const entry = buildServerDailyLogEntryPayload({
+    ...(entryInput || {}),
+    id: entryRef.id,
+    source,
+    loggedAt: new Date(),
+  });
+  const contextSnapshot = normalizeServerDailyContextSnapshot(options?.contextSnapshot || null);
+
+  return db.runTransaction(async (transaction) => {
+    const daySnap = await transaction.get(dayRef);
+    const existingEntrySnap = await transaction.get(entryRef);
+    const currentSummary = daySnap.exists
+      ? serializeDailyLogSummary(daySnap.id, daySnap.data() || {}) || buildServerDaySummary(safeDayId)
+      : buildServerDaySummary(safeDayId);
+
+    if (existingEntrySnap.exists) {
+      return {
+        alreadyApplied: true,
+        entry: serializeDailyLogEntry(existingEntrySnap.id, existingEntrySnap.data() || {}),
+        summary: currentSummary,
+      };
+    }
+
+    const nextTotals = mergeServerDayTotals(currentSummary?.totals, getServerDailyLogEntryTotals(entry), 'add');
+    const nextEntryCount = Math.max(0, Number(currentSummary?.entryCount || 0)) + 1;
+    const resolvedContextSnapshot = contextSnapshot || currentSummary?.contextSnapshot || null;
+
+    transaction.set(entryRef, buildServerEntryWritePayload(entry));
+    transaction.set(dayRef, buildServerSummaryWritePayload(safeDayId, nextTotals, nextEntryCount, resolvedContextSnapshot, daySnap), { merge: true });
+
+    return {
+      alreadyApplied: false,
+      entry: {
+        ...entry,
+        id: entryRef.id,
+        schemaVersion: 1,
+        writeScope: 'daily_log_entry',
+        loggedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      summary: buildServerDaySummary(safeDayId, nextTotals, nextEntryCount, { contextSnapshot: resolvedContextSnapshot }),
+    };
+  });
+}
+
+async function upsertDailyAdjustmentServer(uid, targetTotals, dayId = getUtcDayKey(), options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw createHttpError(401, 'daily_log_auth_required', 'Sign in to adjust this day.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  await assertDailyLogManagementAccess(safeUid, serverAccess);
+  const todayKey = normalizeDayKey(options.todayKey) || getUtcDayKey();
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, todayKey);
+  const dayRef = userDailyLogDocRef(safeUid, safeDayId);
+  const entryRef = userDailyLogEntryDocRef(safeUid, safeDayId, DAILY_ADJUSTMENT_ENTRY_ID);
+  const contextSnapshot = normalizeServerDailyContextSnapshot(options?.contextSnapshot || null);
+
+  return db.runTransaction(async (transaction) => {
+    const daySnap = await transaction.get(dayRef);
+    const adjustmentSnap = await transaction.get(entryRef);
+    const currentSummary = daySnap.exists
+      ? serializeDailyLogSummary(daySnap.id, daySnap.data() || {}) || buildServerDaySummary(safeDayId)
+      : buildServerDaySummary(safeDayId);
+    const existingAdjustment = adjustmentSnap.exists
+      ? serializeDailyLogEntry(adjustmentSnap.id, adjustmentSnap.data() || {})
+      : null;
+    const baseTotals = existingAdjustment
+      ? mergeServerDayTotals(currentSummary?.totals, getServerDailyLogEntryTotals(existingAdjustment), 'subtract')
+      : normalizeServerDayTotals(currentSummary?.totals || {});
+    const baseEntryCount = Math.max(Number(currentSummary?.entryCount || 0) - (existingAdjustment ? 1 : 0), 0);
+    const adjustmentEntry = buildAdjustmentEntry(targetTotals, baseTotals);
+    const deltaTotals = getServerDailyLogEntryTotals(adjustmentEntry);
+
+    if (isZeroServerDayTotals(deltaTotals)) {
+      if (existingAdjustment) {
+        transaction.delete(entryRef);
+      }
+      const nextSummary = buildServerDaySummary(safeDayId, baseEntryCount === 0 ? normalizeServerDayTotals() : baseTotals, baseEntryCount, { contextSnapshot: contextSnapshot || currentSummary?.contextSnapshot || null });
+      transaction.set(dayRef, buildServerSummaryWritePayload(safeDayId, nextSummary.totals, nextSummary.entryCount, nextSummary.contextSnapshot, daySnap), { merge: true });
+      return { entry: null, removedEntryId: existingAdjustment ? DAILY_ADJUSTMENT_ENTRY_ID : '', summary: nextSummary };
+    }
+
+    const nextTotals = mergeServerDayTotals(baseTotals, deltaTotals, 'add');
+    const nextEntryCount = baseEntryCount + 1;
+    const resolvedContextSnapshot = contextSnapshot || currentSummary?.contextSnapshot || null;
+    const nextSummary = buildServerDaySummary(safeDayId, nextTotals, nextEntryCount, { contextSnapshot: resolvedContextSnapshot });
+
+    transaction.set(entryRef, {
+      ...buildServerEntryWritePayload(adjustmentEntry),
+      loggedAt: adjustmentSnap.exists ? (adjustmentSnap.get('loggedAt') || admin.firestore.FieldValue.serverTimestamp()) : admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: getMutableServerCreatedAt(adjustmentSnap),
+    }, { merge: true });
+    transaction.set(dayRef, buildServerSummaryWritePayload(safeDayId, nextTotals, nextEntryCount, resolvedContextSnapshot, daySnap), { merge: true });
+
+    return {
+      entry: {
+        ...adjustmentEntry,
+        id: DAILY_ADJUSTMENT_ENTRY_ID,
+        schemaVersion: 1,
+        writeScope: 'daily_log_entry',
+        loggedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      removedEntryId: '',
+      summary: nextSummary,
+    };
+  });
+}
+
+async function deleteDailyEntryServer(uid, entry, dayId = getUtcDayKey()) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw createHttpError(401, 'daily_log_auth_required', 'Sign in to delete this logged item.');
+  const entryId = String(entry?.id || '').trim();
+  if (!entryId) throw createHttpError(400, 'daily_log_entry_id_required', 'Daily log entry id is required for deletion.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  await assertDailyLogManagementAccess(safeUid, serverAccess);
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, getUtcDayKey());
+  const entryRef = userDailyLogEntryDocRef(safeUid, safeDayId, entryId);
+  const dayRef = userDailyLogDocRef(safeUid, safeDayId);
+
+  return db.runTransaction(async (transaction) => {
+    const entrySnap = await transaction.get(entryRef);
+    const daySnap = await transaction.get(dayRef);
+    if (!entrySnap.exists) throw createHttpError(404, 'daily_log_entry_not_found', 'This daily log entry no longer exists.');
+
+    const persistedEntry = serializeDailyLogEntry(entrySnap.id, entrySnap.data() || {});
+    const currentSummary = daySnap.exists
+      ? serializeDailyLogSummary(daySnap.id, daySnap.data() || {}) || buildServerDaySummary(safeDayId)
+      : buildServerDaySummary(safeDayId);
+    const nextEntryCount = Math.max(Number(currentSummary?.entryCount || 0) - 1, 0);
+    const nextTotals = mergeServerDayTotals(currentSummary?.totals, getServerDailyLogEntryTotals(persistedEntry), 'subtract');
+    const nextSummary = buildServerDaySummary(safeDayId, nextEntryCount === 0 ? normalizeServerDayTotals() : nextTotals, nextEntryCount, { contextSnapshot: currentSummary?.contextSnapshot || null });
+
+    transaction.delete(entryRef);
+
+    if (persistedEntry?.source === DAILY_LOG_ENTRY_SOURCE_TYPES.AUTO_LOG && persistedEntry?.autoLogSlotKey) {
+      transaction.set(userAutoLogSlotDocRef(safeUid, persistedEntry.autoLogSlotKey), {
+        ...buildServerAutoLogSlotPayload({
+          templateId: persistedEntry.templateId || '',
+          dayId: persistedEntry.autoLoggedForDayKey || safeDayId,
+          status: 'deleted',
+          entryId: persistedEntry.id,
+        }),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        deletedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+
+    transaction.set(dayRef, buildServerSummaryWritePayload(safeDayId, nextSummary.totals, nextSummary.entryCount, nextSummary.contextSnapshot, daySnap), { merge: true });
+    return { entryId: persistedEntry.id, summary: nextSummary };
+  });
+}
+
+async function getDailyLogDaySummaryServer(uid, dayId = getUtcDayKey()) {
+  const serverAccess = await resolveServerFeatureAccessForUser(uid);
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, getUtcDayKey());
+  const snapshot = await userDailyLogDocRef(uid, safeDayId).get();
+  return snapshot.exists ? serializeDailyLogSummary(snapshot.id, snapshot.data() || {}) : null;
+}
+
+async function listDailyLogDayEntriesServer(uid, dayId = getUtcDayKey()) {
+  const serverAccess = await resolveServerFeatureAccessForUser(uid);
+  const safeDayId = assertCanAccessDay(dayId, serverAccess, getUtcDayKey());
+  const snapshot = await userDailyLogEntriesCollectionRef(uid, safeDayId).orderBy('loggedAt', 'desc').get();
+  return snapshot.docs.map((docSnap) => serializeDailyLogEntry(docSnap.id, docSnap.data() || {})).filter(Boolean);
+}
+
+async function listDailyLogSummariesPageServer(uid, options = {}) {
+  const serverAccess = await resolveServerFeatureAccessForUser(uid);
+  const pageSize = normalizeServerHistoryPageSize(options.pageSize);
+  const todayKey = normalizeDayKey(options.todayKey) || getUtcDayKey();
+  const accessWindow = resolveHistoryAccessWindow({
+    serverAccess,
+    todayKey,
+    requestedStartDayKey: options.startDayKey,
+    requestedEndDayKey: options.endDayKey,
+  });
+  const cursor = normalizeDayKey(options.cursor);
+  let query = db.collection(`users/${uid}/daily_logs`).orderBy('dayId', 'desc');
+
+  if (accessWindow.startDayKey) query = query.where('dayId', '>=', accessWindow.startDayKey);
+  if (accessWindow.endDayKey) query = query.where('dayId', '<=', accessWindow.endDayKey);
+  if (cursor) query = query.startAfter(cursor);
+  query = query.limit(pageSize + 1);
+
+  const snapshot = await query.get();
+  const normalizedDays = snapshot.docs.map((docSnap) => serializeDailyLogSummary(docSnap.id, docSnap.data() || {})).filter(Boolean);
+  const hasMore = normalizedDays.length > pageSize;
+  const pageDays = hasMore ? normalizedDays.slice(0, pageSize) : normalizedDays;
+  return {
+    days: pageDays.sort((a, b) => String(b.dayId || '').localeCompare(String(a.dayId || ''))),
+    nextCursor: hasMore ? String(pageDays[pageDays.length - 1]?.dayId || '').trim() || null : null,
+    hasMore,
+    pageSize,
+    limited: accessWindow.limited,
+    freeWindowStartDayKey: accessWindow.freeWindowStartDayKey,
+  };
+}
+
+async function runProtectedDailyLogRequest(req, res, action, handler) {
+  const quotaConfig = readScannerRequestConfig('usage_quota');
+  if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+
+  const authToken = await authenticateHttpRequest(req);
+  if (!authToken?.uid) {
+    res.status(401).json({ ok: false, code: 'daily_log_auth_required', error: 'Sign in to continue.' });
+    return;
+  }
+
+  try {
+    const body = await readHttpJsonBody(req);
+    await handler({ uid: authToken.uid, body });
+  } catch (error) {
+    logger.warn('daily_log_request_failed', {
+      action,
+      uid: authToken.uid,
+      status: Number(error?.status || 500),
+      code: String(error?.code || 'daily_log_request_failed'),
+      message: error?.message || '',
+    });
+    sendMutationError(res, error, 'Unable to update daily logs right now.');
+  }
+}
+
+async function createTemplateServer(uid, templateInput, options = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw createHttpError(401, 'template_auth_required', 'Sign in to save meals.');
+
+  const clientActionId = normalizeCreateActionId(options.clientActionId || options.idempotencyKey);
+  const templateId = buildTemplateCreateDocumentId(clientActionId);
+  const templateRef = userTemplateDocRef(safeUid, templateId);
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  const payload = normalizeTemplateMutationInput(templateInput, safeUid);
+  const now = new Date();
+
+  return db.runTransaction(async (transaction) => {
+    const existingSnapshot = await transaction.get(templateRef);
+
+    if (existingSnapshot.exists) {
+      return {
+        alreadyApplied: true,
+        template: buildTemplateReadModel(templateId, existingSnapshot.data() || {}, { createdAt: now, updatedAt: now }),
+      };
+    }
+
+    const maximumCountSnapshot = await transaction.get(
+      userTemplatesCollectionRef(safeUid).limit(MAX_TEMPLATE_LIBRARY_SIZE)
+    );
+    if (maximumCountSnapshot.size >= MAX_TEMPLATE_LIBRARY_SIZE) {
+      throw createHttpError(429, 'template_library_capacity_reached', 'Saved meal library capacity reached. Remove an older saved meal before adding another.');
+    }
+
+    if (!serverAccess.hasFullAccess && maximumCountSnapshot.size >= FREE_TEMPLATE_LIMIT) {
+      throw createHttpError(429, 'template_library_limit_reached', 'Free saved meal limit reached. Premium unlocks more saved meals.');
+    }
+
+    transaction.set(templateRef, {
+      ...payload,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return {
+      alreadyApplied: false,
+      template: buildTemplateReadModel(templateId, payload, { createdAt: now, updatedAt: now }),
+    };
+  });
+}
+
+async function updateTemplateServer(uid, templateId, templateInput) {
+  const safeUid = String(uid || '').trim();
+  const safeTemplateId = assertTemplateId(templateId);
+  if (!safeUid) throw createHttpError(401, 'template_auth_required', 'Sign in to update meals.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  await assertTemplateMutationAccess(safeUid, 'manage', serverAccess);
+
+  const templateRef = userTemplateDocRef(safeUid, safeTemplateId);
+  const payload = normalizeTemplateMutationInput(templateInput, safeUid);
+  const now = new Date();
+
+  return db.runTransaction(async (transaction) => {
+    const existingSnapshot = await transaction.get(templateRef);
+    if (!existingSnapshot.exists) {
+      throw createHttpError(404, 'template_not_found', 'This saved meal no longer exists.');
+    }
+
+    const existingData = existingSnapshot.data() || {};
+    transaction.set(templateRef, {
+      ...payload,
+      createdAt: existingData.createdAt || admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return buildTemplateReadModel(safeTemplateId, {
+      ...existingData,
+      ...payload,
+      createdAt: existingData.createdAt || now,
+      updatedAt: now,
+    }, { createdAt: now, updatedAt: now });
+  });
+}
+
+async function deleteTemplateServer(uid, templateId) {
+  const safeUid = String(uid || '').trim();
+  const safeTemplateId = assertTemplateId(templateId);
+  if (!safeUid) throw createHttpError(401, 'template_auth_required', 'Sign in to delete meals.');
+
+  const serverAccess = await resolveServerFeatureAccessForUser(safeUid);
+  await assertTemplateMutationAccess(safeUid, 'manage', serverAccess);
+
+  await userTemplateDocRef(safeUid, safeTemplateId).delete();
+  return safeTemplateId;
+}
+
+async function runProtectedTemplateMutation(req, res, action, handler) {
+  const quotaConfig = readScannerRequestConfig('usage_quota');
+  if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+
+  const authToken = await authenticateHttpRequest(req);
+  if (!authToken?.uid) {
+    res.status(401).json({ ok: false, code: 'template_auth_required', error: 'Sign in to continue.' });
+    return;
+  }
+
+  try {
+    const body = await readHttpJsonBody(req);
+    await handler({ uid: authToken.uid, body });
+  } catch (error) {
+    logger.warn('template_mutation_failed', {
+      action,
+      uid: authToken.uid,
+      status: Number(error?.status || 500),
+      code: String(error?.code || 'template_mutation_failed'),
+      message: error?.message || '',
+    });
+    sendMutationError(res, error, 'Unable to update saved meals right now.');
+  }
+}
+
+
+exports.getDailyLogDaySummary = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'get_daily_log_day_summary', async ({ uid, body }) => {
+      const summary = await getDailyLogDaySummaryServer(uid, body?.dayId);
+      res.status(200).json({ ok: true, summary });
+    });
+  }
+);
+
+exports.listDailyLogDayEntries = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'list_daily_log_day_entries', async ({ uid, body }) => {
+      const entries = await listDailyLogDayEntriesServer(uid, body?.dayId);
+      res.status(200).json({ ok: true, entries });
+    });
+  }
+);
+
+exports.listDailyLogSummariesPage = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'list_daily_log_summaries_page', async ({ uid, body }) => {
+      const page = await listDailyLogSummariesPageServer(uid, body || {});
+      res.status(200).json({ ok: true, ...page });
+    });
+  }
+);
+
+exports.logDailyEntryFromTemplate = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'log_daily_entry_from_template', async ({ uid, body }) => {
+      const result = await logDailyEntryFromTemplateServer(uid, body?.template || {}, body?.servings, body?.dayId, {
+        source: body?.source,
+        clientActionId: body?.clientActionId || body?.idempotencyKey,
+        contextSnapshot: body?.contextSnapshot || null,
+      });
+      res.status(200).json({ ok: true, ...result });
+    });
+  }
+);
+
+exports.logCustomDailyEntry = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'log_custom_daily_entry', async ({ uid, body }) => {
+      const result = await logCustomDailyEntryServer(uid, body?.entryInput || body?.entry || {}, body?.dayId, {
+        source: body?.source,
+        clientActionId: body?.clientActionId || body?.idempotencyKey,
+        contextSnapshot: body?.contextSnapshot || null,
+      });
+      res.status(200).json({ ok: true, ...result });
+    });
+  }
+);
+
+exports.upsertDailyAdjustment = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'upsert_daily_adjustment', async ({ uid, body }) => {
+      const result = await upsertDailyAdjustmentServer(uid, body?.targetTotals || {}, body?.dayId, {
+        contextSnapshot: body?.contextSnapshot || null,
+      });
+      res.status(200).json({ ok: true, ...result });
+    });
+  }
+);
+
+exports.deleteDailyEntry = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedDailyLogRequest(req, res, 'delete_daily_entry', async ({ uid, body }) => {
+      const result = await deleteDailyEntryServer(uid, body?.entry || {}, body?.dayId);
+      res.status(200).json({ ok: true, ...result });
+    });
+  }
+);
+
+exports.createTemplate = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedTemplateMutation(req, res, 'create_template', async ({ uid, body }) => {
+      const result = await createTemplateServer(uid, body?.templateInput || body?.template || {}, {
+        clientActionId: body?.clientActionId || body?.idempotencyKey,
+      });
+      res.status(200).json({ ok: true, ...result });
+    });
+  }
+);
+
+exports.updateTemplate = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedTemplateMutation(req, res, 'update_template', async ({ uid, body }) => {
+      const template = await updateTemplateServer(uid, body?.templateId, body?.templateInput || body?.template || {});
+      res.status(200).json({ ok: true, template });
+    });
+  }
+);
+
+exports.deleteTemplate = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    await runProtectedTemplateMutation(req, res, 'delete_template', async ({ uid, body }) => {
+      const templateId = await deleteTemplateServer(uid, body?.templateId);
+      res.status(200).json({ ok: true, templateId });
+    });
+  }
+);
+
 exports.checkUsageQuota = onRequest(
   { region: REGION },
   async (req, res) => {
@@ -5260,6 +6181,83 @@ exports.paddleWebhook = onRequest(
         eventId,
         type: eventType,
         message: error?.message || '',
+      });
+      res.status(500).send('Webhook processing failed.');
+    }
+  }
+);
+
+exports.revenueCatWebhook = onRequest(
+  {
+    region: REGION,
+    secrets: [revenueCatWebhookAuthorizationSecret],
+  },
+  async (req, res) => {
+    if (req.method !== 'POST') {
+      res.status(405).send('Method not allowed');
+      return;
+    }
+
+    const { webhookAuthorization } = readRevenueCatWebhookConfig();
+
+    if (!webhookAuthorization) {
+      logger.error('revenuecat_webhook_not_configured');
+      res.status(500).send('RevenueCat webhook is not configured.');
+      return;
+    }
+
+    if (!verifyRevenueCatWebhookAuthorization({
+      authorizationHeader: req.headers.authorization,
+      expectedAuthorization: webhookAuthorization,
+    })) {
+      logger.error('revenuecat_webhook_authorization_failed');
+      res.status(401).send('RevenueCat webhook authorization failed.');
+      return;
+    }
+
+    let body;
+
+    try {
+      body = req.rawBody?.length
+        ? JSON.parse(req.rawBody.toString('utf8'))
+        : req.body || {};
+    } catch (error) {
+      res.status(400).send('Invalid webhook payload.');
+      return;
+    }
+
+    const event = body?.event || body || {};
+    const eventId = String(event?.id || '').trim();
+    const eventType = String(event?.type || '').trim();
+
+    try {
+      const processingDecision = await markRevenueCatWebhookEventProcessingStarted(event);
+
+      if (!processingDecision.shouldProcess) {
+        logger.info('revenuecat_webhook_duplicate_ignored', {
+          eventId,
+          type: eventType,
+        });
+        res.json({ received: true, duplicate: true });
+        return;
+      }
+
+      const result = await handleRevenueCatWebhookEvent(event);
+      await markRevenueCatWebhookEventProcessed(eventId, {
+        type: eventType,
+        uid: result.uid || '',
+        ignored: Boolean(result.ignored),
+        reason: result.reason || '',
+      });
+
+      res.json({ received: true, ignored: Boolean(result.ignored) });
+    } catch (error) {
+      await markRevenueCatWebhookEventFailed(eventId, error);
+      logger.error('revenuecat_webhook_processing_failed', {
+        eventId,
+        type: eventType,
+        message: error?.message || '',
+        code: error?.code || '',
       });
       res.status(500).send('Webhook processing failed.');
     }
@@ -6157,14 +7155,70 @@ async function verifyBearerToken(req) {
   return admin.auth().verifyIdToken(token);
 }
 
+async function deleteUserStoragePrefix(uid, prefixName) {
+  const safeUid = String(uid || '').trim();
+  const safePrefixName = String(prefixName || '').replace(/^\/+|\/+$/g, '');
+  if (!safeUid || !safePrefixName) return { prefix: '', deleted: false };
+
+  const prefix = `${safePrefixName}/${safeUid}/`;
+  await getDefaultStorageBucket().deleteFiles({ prefix, force: true });
+  return { prefix, deleted: true };
+}
+
+async function deleteUserScopedStorage(uid) {
+  const results = await Promise.all([
+    deleteUserStoragePrefix(uid, 'profile_photos'),
+    deleteUserStoragePrefix(uid, 'meal_images'),
+  ]);
+
+  return {
+    deletedPrefixes: results
+      .filter((result) => result.deleted && result.prefix)
+      .map((result) => result.prefix),
+  };
+}
+
 async function purgeUserAccount(uid, existingState = {}) {
-  const stateRef = accountDeletionStateDocRef(uid);
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) {
+    throw new Error('Account deletion requires a user id.');
+  }
+
+  const stateRef = accountDeletionStateDocRef(safeUid);
   const nowMs = Date.now();
 
-  await db.recursiveDelete(db.doc(`users/${uid}`));
+  await stateRef.set({
+    uid: safeUid,
+    email: String(existingState.email || '').trim(),
+    mode: String(existingState.mode || ACCOUNT_DELETION_MODES.IMMEDIATE),
+    status: 'deleting',
+    requestedAtMs: Number(existingState.requestedAtMs || nowMs),
+    expiresAtMs: Number(existingState.expiresAtMs || 0) || null,
+    purgeStage: 'storage',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  const storageCleanup = await deleteUserScopedStorage(safeUid);
+
+  await stateRef.set({
+    storageDeleted: true,
+    storageDeletedAtMs: Date.now(),
+    storageDeletedPrefixes: storageCleanup.deletedPrefixes,
+    purgeStage: 'firestore',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  await db.recursiveDelete(db.doc(`users/${safeUid}`));
+
+  await stateRef.set({
+    firestoreDeleted: true,
+    firestoreDeletedAtMs: Date.now(),
+    purgeStage: 'auth',
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
 
   try {
-    await admin.auth().deleteUser(uid);
+    await admin.auth().deleteUser(safeUid);
   } catch (error) {
     if (error?.code !== 'auth/user-not-found') {
       throw error;
@@ -6172,15 +7226,66 @@ async function purgeUserAccount(uid, existingState = {}) {
   }
 
   await stateRef.set({
-    uid,
+    uid: safeUid,
     email: String(existingState.email || '').trim(),
     mode: String(existingState.mode || ACCOUNT_DELETION_MODES.IMMEDIATE),
     status: 'deleted',
     requestedAtMs: Number(existingState.requestedAtMs || nowMs),
     expiresAtMs: Number(existingState.expiresAtMs || 0) || null,
+    storageDeleted: true,
+    storageDeletedPrefixes: storageCleanup.deletedPrefixes,
+    firestoreDeleted: true,
+    authDeleted: true,
+    purgeStage: 'completed',
     deletedAtMs: nowMs,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: false });
+}
+
+async function runExpiredAccountDeletionSweep({ limit = ACCOUNT_DELETION_SWEEPER_BATCH_LIMIT } = {}) {
+  const safeLimit = Math.min(Math.max(Number(limit || ACCOUNT_DELETION_SWEEPER_BATCH_LIMIT), 1), 500);
+  const nowMs = Date.now();
+  const snapshot = await accountDeletionStatesCollectionRef()
+    .where('status', '==', 'pending')
+    .where('expiresAtMs', '<=', nowMs)
+    .orderBy('expiresAtMs', 'asc')
+    .limit(safeLimit)
+    .get();
+
+  const result = {
+    status: 'completed',
+    checked: snapshot.size,
+    deleted: 0,
+    failures: 0,
+    failedUids: [],
+    hasMore: snapshot.size >= safeLimit,
+  };
+
+  for (const docSnapshot of snapshot.docs) {
+    const uid = String(docSnapshot.id || docSnapshot.get('uid') || '').trim();
+    if (!uid) continue;
+
+    try {
+      await purgeUserAccount(uid, docSnapshot.data() || {});
+      result.deleted += 1;
+    } catch (error) {
+      result.failures += 1;
+      result.failedUids.push(uid);
+      logger.error('scheduled_account_deletion_failed', {
+        uid,
+        message: error?.message || '',
+        code: error?.code || '',
+      });
+      await accountDeletionStateDocRef(uid).set({
+        status: 'delete_failed',
+        purgeStage: 'failed',
+        deleteFailureMessage: String(error?.message || 'Account deletion failed.').slice(0, 500),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true }).catch(() => {});
+    }
+  }
+
+  return result;
 }
 
 function buildDeletionStatusResponse(state = null) {
@@ -6798,6 +7903,21 @@ exports.scheduledServerRetentionCleanup = onSchedule(
     const result = await runServerRetentionCleanup();
 
     logger.info('server_retention_cleanup_completed', result);
+  }
+);
+
+exports.scheduledAccountDeletionSweep = onSchedule(
+  {
+    region: REGION,
+    schedule: ACCOUNT_DELETION_SWEEPER_SCHEDULE,
+    timeZone: 'UTC',
+    memory: '256MiB',
+    timeoutSeconds: 300,
+  },
+  async () => {
+    const result = await runExpiredAccountDeletionSweep();
+
+    logger.info('scheduled_account_deletion_sweep_completed', result);
   }
 );
 

@@ -56,7 +56,7 @@ Do not run `npm run cap:sync` from StackBlitz as the normal office workflow. Cap
 Use this sequence when not using the ZIP sync helper:
 
 ```bash
-cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 
 rm -rf dist
 

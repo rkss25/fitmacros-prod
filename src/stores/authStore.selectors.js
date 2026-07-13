@@ -177,6 +177,10 @@ export function useLoginWithEmailLinkAction() {
   return useAuthStore((state) => state.loginWithEmailLink);
 }
 
+export function useCompleteEmailLinkFromUrlAction() {
+  return useAuthStore((state) => state.completeEmailLinkFromUrl);
+}
+
 export function useLogoutAction() {
   return useAuthStore((state) => state.logout);
 }

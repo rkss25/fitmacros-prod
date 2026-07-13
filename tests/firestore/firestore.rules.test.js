@@ -709,7 +709,7 @@ describe('firestore rules - onboarding and target persistence security', () => {
 });
 
 describe('firestore rules - template security', () => {
-  it('allows a user to create a template in their own account', async () => {
+  it('denies direct client template creation because template mutations are server-owned', async () => {
     const db = authedDb('user1');
     const userRef = doc(db, 'users/user1');
 
@@ -737,7 +737,7 @@ describe('firestore rules - template security', () => {
       })
     );
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, 'users/user1/templates/template1'), {
         name: 'Chicken Rice',
         category: 'meal',
@@ -785,10 +785,10 @@ describe('firestore rules - template security', () => {
 });
 
 describe('firestore rules - daily log security', () => {
-  it('allows a user to create their own day summary', async () => {
+  it('denies direct client day summary creation because daily logs are server-owned', async () => {
     const db = authedDb('user1');
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, 'users/user1/daily_logs/2026-03-11'), {
         dayId: '2026-03-11',
         totals: {
@@ -826,12 +826,11 @@ describe('firestore rules - daily log security', () => {
     );
   });
 
-  it('allows a user to create their own daily log entry', async () => {
+  it('denies direct client daily log entry creation because daily logs are server-owned', async () => {
     const db = authedDb('user1');
-    const summaryRef = doc(db, 'users/user1/daily_logs/2026-03-11');
-
-    await assertSucceeds(
-      setDoc(summaryRef, {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const seededDb = context.firestore();
+      await setDoc(doc(seededDb, 'users/user1/daily_logs/2026-03-11'), {
         dayId: '2026-03-11',
         totals: {
           proteinG: 20,
@@ -844,10 +843,10 @@ describe('firestore rules - daily log security', () => {
         writeScope: 'daily_log_summary',
         createdAt: new Date(),
         updatedAt: new Date(),
-      })
-    );
+      });
+    });
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, 'users/user1/daily_logs/2026-03-11/entries/entry1'), {
         templateId: null,
         templateName: 'Test Food',
@@ -872,10 +871,10 @@ describe('firestore rules - daily log security', () => {
   });
 
 
-  it('allows a signed adjustment entry so day totals can be reduced safely', async () => {
+  it('denies direct signed adjustment entry writes because daily logs are server-owned', async () => {
     const db = authedDb('user1');
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, 'users/user1/daily_logs/2026-03-11/entries/daily-adjustment'), {
         templateId: null,
         templateName: 'Adjustment',
@@ -913,7 +912,7 @@ describe('firestore rules - daily log security', () => {
     );
   });
 
-  it('allows strict summary updates to repair legacy missing createdAt timestamps', async () => {
+  it('denies direct strict summary updates because daily logs are server-owned', async () => {
     await testEnv.withSecurityRulesDisabled(async (context) => {
       const adminDb = context.firestore();
 
@@ -934,7 +933,7 @@ describe('firestore rules - daily log security', () => {
 
     const db = authedDb('user1');
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(
         doc(db, 'users/user1/daily_logs/2026-03-11'),
         {
@@ -1164,10 +1163,10 @@ describe('firestore rules - auto-log security', () => {
     );
   });
 
-  it('allows the owner to create an auto-log slot record', async () => {
+  it('denies direct client auto-log slot creation because auto-log slots are server-owned', async () => {
     const db = authedDb('user1');
 
-    await assertSucceeds(
+    await assertFails(
       setDoc(doc(db, 'users/user1/auto_log_slots/template1__2026-03-20'), {
         templateId: 'template1',
         dayId: '2026-03-20',

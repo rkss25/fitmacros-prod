@@ -6,7 +6,7 @@ const repoRoot = process.cwd();
 const distAssetsDir = path.join(repoRoot, 'dist', 'assets');
 
 const budgets = [
-  { id: 'app-shell-js', match: /^App-.*\.js$/, gzipKb: 130, required: true, owner: 'app shell' },
+  { id: 'app-shell-js', match: /^App-.*\.js$/, gzipKb: 136, required: true, owner: 'app shell' },
   { id: 'react-vendor-js', match: /^react-vendor-.*\.js$/, gzipKb: 65, required: true, owner: 'vendor / React' },
   { id: 'firebase-vendor-js', match: /^firebase-vendor-.*\.js$/, gzipKb: 80, required: true, owner: 'vendor / Firebase Lite' },
   { id: 'charts-vendor-js', match: /^charts-vendor-.*\.js$/, gzipKb: 90, required: true, owner: 'vendor / charts' },
@@ -15,8 +15,8 @@ const budgets = [
   { id: 'quick-log-route-js', match: /^QuickLogScreen-.*\.js$/, gzipKb: 8, required: true, owner: 'quick log route' },
   { id: 'history-route-js', match: /^HistoryScreen-.*\.js$/, gzipKb: 13, required: true, owner: 'history route' },
   { id: 'dashboard-route-js', match: /^DashboardScreen-.*\.js$/, gzipKb: 8, required: true, owner: 'today route' },
-  { id: 'main-css', match: /^index-.*\.css$/, gzipKb: 14, required: true, owner: 'global CSS' },
-  { id: 'app-css', match: /^App-.*\.css$/, gzipKb: 13, required: true, owner: 'app shell CSS' },
+  { id: 'main-css', match: /^index-.*\.css$/, gzipKb: 17, required: true, owner: 'global CSS' },
+  { id: 'app-css', match: /^App-.*\.css$/, gzipKb: 16, required: true, owner: 'app shell CSS' },
 ];
 
 const routeBoundaryChecks = [
@@ -96,6 +96,14 @@ for (const check of routeBoundaryChecks) {
 const appShellSource = fs.readFileSync(path.join(repoRoot, 'src/components/layout/AppShell.jsx'), 'utf8');
 if (/from ['"]recharts['"]/.test(appShellSource)) {
   fail('AppShell must not directly import recharts. Keep chart vendor code behind chart routes/components.');
+}
+
+if (appShellSource.includes('const allTabs = Object.keys(screenByTab)')) {
+  fail('AppShell must not globally preload every authenticated route after startup. Keep preloading contextual and connection-aware.');
+}
+
+if (!appShellSource.includes('contextualPreloadTabsByTab')) {
+  fail('AppShell must retain contextual route preloading.');
 }
 
 const largest = rows

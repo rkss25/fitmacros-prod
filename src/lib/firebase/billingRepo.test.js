@@ -63,6 +63,15 @@ describe('billingRepo', () => {
       paddleCustomerId: 'ctm_123',
       paddleSubscriptionId: 'sub_123',
       paddlePriceId: 'pri_monthly',
+      revenueCatAppUserId: null,
+      revenueCatOriginalAppUserId: null,
+      revenueCatEventId: null,
+      revenueCatEventType: null,
+      revenueCatEnvironment: null,
+      revenueCatStore: null,
+      revenueCatProductId: null,
+      revenueCatTransactionId: null,
+      revenueCatOriginalTransactionId: null,
       billingInterval: 'monthly',
       accessPlan: 'premium',
       accessStatus: 'active',
@@ -75,6 +84,7 @@ describe('billingRepo', () => {
       updatedAt: '2026-06-04T10:00:00.000Z',
       lastSyncedAt: '2026-06-04T10:00:00.000Z',
       lastPaddleSyncAt: null,
+      lastRevenueCatSyncAt: null,
     });
   });
 

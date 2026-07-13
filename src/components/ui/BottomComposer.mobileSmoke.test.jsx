@@ -32,6 +32,8 @@ function installMobileViewport({ width = 390, height = 844, viewportHeight = hei
 
 describe('BottomComposer mobile smoke automation', () => {
   beforeEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
     vi.useFakeTimers();
     installMobileViewport();
   });

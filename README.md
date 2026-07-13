@@ -58,6 +58,7 @@ npm run lint:typography:contrast
 npm run test
 npm run build
 npm run repo:zip-local
+npm run release:validate
 ```
 
 `npm run repo:zip-local` packages the current local repo into a timestamped full repo ZIP while excluding `node_modules`, `functions/node_modules`, and `dist`; it intentionally keeps `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` for source-of-truth handoffs.
@@ -92,7 +93,7 @@ Future implementation work that changes product behavior, calculation logic, sha
 
 ## AdSense display-ad rollout status
 
-Google AdSense site ownership is verified for `fitmacros.app`, review has been requested, Google CMP was selected for European regulations messaging, and `/ads.txt` is live. The code is still intentionally configured for review-safe deployment: live AdSense requests must stay disabled until AdSense marks the site **Ready**.
+Google AdSense site ownership is verified for `fitmacros.app`, review has been requested, Google CMP was selected for European regulations messaging, and `/ads.txt` is live. The code is still intentionally configured for review-safe deployment: live AdSense requests must stay disabled until AdSense marks the site **Ready**. The publisher id is now environment-owned, so live requests require an explicit `VITE_ADSENSE_PUBLISHER_ID` instead of a source-code fallback.
 
 Current Vercel Production env vars should be:
 
@@ -107,13 +108,13 @@ Do not add placeholder slot IDs. After AdSense marks the site **Ready**, create 
 
 Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow.
 
-Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore indexes unless the changed files explicitly require it.
+Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore indexes unless the changed files explicitly require it. The Phase 2 daily-log hardening changes require deploying Firebase Functions and Firestore rules together because daily log reads/writes now route through callable HTTP Functions and direct Firestore daily-log access is blocked.
 
 ## Current mobile status
 
 PWA screen-finalization and the repo-side Capacitor baseline shell are implemented. The repo now includes Capacitor dependencies, `capacitor.config.json`, `ios/`, and `android/`.
 
-Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth is functionally verified on iOS simulator and Android emulator, but real-device QA and store-release work remain pending. Native Firebase/backend compatibility is guarded by `npm run native:phase4:validate`. Native billing separation and RevenueCat Test Store integration are guarded by `npm run native:phase5:validate`; RevenueCat remains native Test Store only until real App Store / Google Play products, sandbox QA, and backend entitlement sync are implemented. Mobile spacing Phase 0–2, including the borderless ad-slot surface, shared bottom-nav lift, scroll-content fade geometry, and top-nav scroll-intent peek behavior, is documented in `docs/updates/mobile/mobile-spacing-refinement.md`; run `npm run cap:sync` before native testing so the native bundles include latest shared shell/ad spacing CSS. Firebase Functions must be redeployed when backend Function code or `functions/.env` allowlists change.
+Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth is functionally verified on iOS simulator and Android emulator, but real-device QA and store-release work remain pending. Native Firebase/backend compatibility is guarded by `npm run native:phase4:validate`. Native billing separation, RevenueCat Test Store integration, and backend RevenueCat entitlement webhook hardening are guarded by `npm run native:phase5:validate` plus `npm run release:validate`; RevenueCat remains native Test Store only until real App Store / Google Play products, sandbox QA, and production webhook dashboard configuration are completed. Mobile spacing Phase 0–2, including the borderless ad-slot surface, shared bottom-nav lift, scroll-content fade geometry, and top-nav scroll-intent peek behavior, is documented in `docs/updates/mobile/mobile-spacing-refinement.md`; run `npm run cap:sync` before native testing so the native bundles include latest shared shell/ad spacing CSS. Firebase Functions must be redeployed when backend Function code or `functions/.env` allowlists change.
 
 ## Cleanup rule
 
@@ -122,3 +123,7 @@ Do not delete files only because they look old. Verify source references first. 
 ## Development rule
 
 Use small, reviewable changes. Prefer shared components, shared helpers, shared route manifests, and shared style owners. Do not mix unrelated refactors into a requested fix.
+
+## Native Phase 3 pre-release status
+
+Repo-side native release hardening now includes branded iOS/Android assets, production login deep-link handling, Android launch/security hardening, and `npm run native:release:validate`. Store-console signing, associated-domain files with real identifiers, real RevenueCat store products, and physical-device QA remain external release requirements. See `docs/updates/mobile/native-phase-6-release-readiness.md`.

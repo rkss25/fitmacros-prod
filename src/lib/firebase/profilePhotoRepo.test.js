@@ -26,4 +26,9 @@ describe('profilePhotoRepo', () => {
     const photo = new Blob(['fm'], { type: 'image/webp' });
     await expect(profilePhotoBlobToDataUrl(photo)).resolves.toMatch(/^data:image\/webp;base64,/);
   });
+
+  it('rejects profile photos that could exceed the Firestore photoURL cap after base64 encoding', async () => {
+    const oversizePhoto = new Blob([new Uint8Array((560 * 1024) + 1)], { type: 'image/webp' });
+    await expect(uploadProfilePhoto('user_123', oversizePhoto)).rejects.toThrow('Choose a smaller profile photo.');
+  });
 });

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 const mockTrackGateView = vi.fn();
 const mockTrackUpgradeClick = vi.fn();
@@ -48,6 +48,10 @@ function PromptHarness() {
 describe('usePremiumPrompt', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
   });
 
   it('keeps the premium prompt mounted when the source overlay unmounts', () => {

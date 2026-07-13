@@ -59,7 +59,7 @@ Before TestFlight or Play internal testing:
 ## Recommended local validation sequence
 
 ```bash
-cd "/Users/rkss25/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 
 rm -rf dist
 

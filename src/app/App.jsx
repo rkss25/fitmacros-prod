@@ -24,6 +24,7 @@ import {
   useFacebookLoginInProgress,
   useInitAuthAction,
   useLoginWithEmailLinkAction,
+  useCompleteEmailLinkFromUrlAction,
   useLoginWithFacebookAction,
   useLoginWithGoogleAction,
   useLogoutAction,
@@ -89,6 +90,7 @@ import {
   requestOfflineRecoveryReload,
 } from '../lib/runtime/deploymentUpdateRecovery';
 import useMobileViewportHardening from '../lib/hooks/useMobileViewportHardening';
+import useNativeAuthDeepLinks from '../lib/hooks/useNativeAuthDeepLinks';
 import useRouteResolution from '../lib/hooks/useRouteResolution';
 import useAnalyticsContext from '../lib/hooks/useAnalyticsContext';
 import useDocumentMetadata from '../lib/hooks/useDocumentMetadata';
@@ -147,6 +149,8 @@ export default function App() {
   const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const initAuth = useInitAuthAction();
   const loginWithEmailLink = useLoginWithEmailLinkAction();
+  const completeEmailLinkFromUrl = useCompleteEmailLinkFromUrlAction();
+  useNativeAuthDeepLinks(completeEmailLinkFromUrl);
   const loginWithFacebook = useLoginWithFacebookAction();
   const loginWithGoogle = useLoginWithGoogleAction();
   const logout = useLogoutAction();

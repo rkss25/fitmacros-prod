@@ -64,7 +64,7 @@ export const adsConfig = {
   },
   premiumGating: { enabled: true, hideAdsForAdFreeUsers: true },
   adsense: {
-    publisherId: readEnvValue(ADSENSE_PUBLISHER_ID_ENV_KEY, 'ca-pub-1133564146278621'),
+    publisherId: readEnvValue(ADSENSE_PUBLISHER_ID_ENV_KEY, ''),
     publisherIdEnvVar: ADSENSE_PUBLISHER_ID_ENV_KEY,
     liveAdsEnabled: readBooleanEnvValue(ADSENSE_LIVE_ENABLED_ENV_KEY, false),
     liveAdsEnabledEnvVar: ADSENSE_LIVE_ENABLED_ENV_KEY,

@@ -6,7 +6,7 @@ Date: 2026-07-03
 
 Native Phase 5A billing separation guardrails remain implemented, and Native Phase 5B RevenueCat Test Store integration is now implemented repo-side.
 
-This phase activates the client-side native RevenueCat boundary for Capacitor iOS/Android Test Store validation only. It does not claim production native billing readiness, does not add RevenueCat webhooks, and does not make the client UI the source of truth for Premium access.
+This phase activates the client-side native RevenueCat boundary for Capacitor iOS/Android Test Store validation and now includes the backend RevenueCat webhook path for durable Firebase entitlement sync. It does not claim production native billing readiness until real App Store / Google Play products, RevenueCat production webhook configuration, and device/store QA are completed. The client UI still is not the source of truth for Premium access.
 
 ## Source-of-truth context
 
@@ -16,7 +16,8 @@ This phase activates the client-side native RevenueCat boundary for Capacitor iO
 - Shared premium access continues to be read from Firebase/Firestore entitlement state at `users/{uid}/entitlements/premium`.
 - Client UI still does not write premium entitlement documents directly.
 - Paddle billing Functions remain web-only and continue to reject Capacitor native origins.
-- RevenueCat Test Store is used for this phase; real App Store / Google Play products remain pending.
+- RevenueCat webhook events are received by Firebase Functions and write the same shared premium entitlement document used by web/PWA.
+- RevenueCat Test Store is used for native purchase testing; real App Store / Google Play products remain pending.
 
 ## What changed in Phase 5A
 
@@ -56,7 +57,7 @@ Firebase/Firestore remains the shared entitlement provider for app-side premium 
 
 Client UI still does not write premium entitlement documents directly.
 
-RevenueCat purchase and restore results may refresh local billing snapshots, but the durable app-wide Premium entitlement remains the backend-owned Firestore document at `users/{uid}/entitlements/premium`.
+RevenueCat purchase and restore results may refresh local billing snapshots, but the durable app-wide Premium entitlement remains the backend-owned Firestore document at `users/{uid}/entitlements/premium`. RevenueCat webhook writes are handled by `functions/index.js` through `exports.revenueCatWebhook` and normalized by `functions/revenueCatBillingHelpers.js`.
 
 ## RevenueCat Test Store configuration
 
@@ -73,7 +74,7 @@ The Test Store public SDK key is stored in the Vite public environment config fo
 
 Do not add RevenueCat secret API keys to frontend, native, or Vite public env files.
 
-Before production native billing, replace Test Store-only validation with real App Store and Google Play products, platform-specific public SDK keys, sandbox testing, store review checks, and a backend entitlement sync strategy.
+Before production native billing, replace Test Store-only validation with real App Store and Google Play products, platform-specific public SDK keys, sandbox testing, store review checks, and production RevenueCat webhook configuration using the `REVENUECAT_WEBHOOK_AUTHORIZATION` Firebase Function secret.
 
 ## User-facing native behavior
 
@@ -92,17 +93,12 @@ Inside web/PWA runtime:
 - RevenueCat is not initialized
 - existing premium entitlement sync behavior is preserved
 
-## Files intentionally not changed
+## Current backend entitlement hardening
 
-- Firebase Functions were not changed.
-- Firestore rules were not changed.
-- Storage rules were not changed.
-- Firestore indexes were not changed.
-- Paddle Functions and webhook behavior were not changed.
-- RevenueCat webhooks were not added.
-- Backend entitlement sync was not added.
-- `src/domain/subscription.js` entitlement interpretation was not changed.
-- Android Gradle, Kotlin, Firebase runtime, and Capacitor major versions were not changed.
+- Firebase Functions now expose `revenueCatWebhook` for RevenueCat subscription events.
+- The webhook requires the configured `REVENUECAT_WEBHOOK_AUTHORIZATION` secret, writes idempotency records to `revenuecat_webhook_events`, and normalizes active/free entitlement payloads through `functions/revenueCatBillingHelpers.js`.
+- `src/domain/subscription.js` now treats backend-verified Paddle and RevenueCat entitlement documents as active billing providers when current period/status rules allow access.
+- Client RevenueCat purchase and restore flows still do not directly write Firestore entitlement documents.
 - Android `launchMode` was not changed in this phase.
 
 ## Validation
@@ -131,17 +127,18 @@ npm run pwa:validate
 npm run mobile:validate
 npm run readiness:firebase-entrypoints
 npm run build
+npm run release:validate
 npm run cap:sync
 ```
 
 ## Deployment and sync
 
-- Firebase Functions deploy: not required for Phase 5B.
-- Firestore rules deploy: not required for Phase 5B.
+- Firebase Functions deploy: required because RevenueCat webhook, account deletion cleanup, template mutation Functions, and dependency hardening changed.
+- Firestore rules deploy: required because direct client template writes are now blocked and template mutations go through Functions.
 - Storage rules deploy: not required for Phase 5B.
 - Firestore indexes deploy: not required for Phase 5B.
 - Vercel deploy: required after approval because frontend source, docs, package files, and bundled web assets changed.
-- `npm install`: required because a native dependency was added.
+- `npm install`: required when syncing a fresh repo because root/package files are part of the release gate; `cd functions && npm install` is required because Functions dependencies changed.
 - `npm run cap:sync`: required before native iOS/Android verification because a native plugin and frontend source changed.
 - Xcode rebuild: required after `npm run cap:sync` for iOS native verification.
 - Android Studio rebuild: required after `npm run cap:sync` for Android native verification.
@@ -165,6 +162,6 @@ Run this after syncing the updated repo locally and rebuilding native apps:
 
 ## Known Phase 5B limitation
 
-Native purchases are Test Store validation only. App-wide Premium unlock still depends on the existing Firestore entitlement read path. Production-ready native purchases require a later approved backend RevenueCat webhook / entitlement sync phase.
+Native purchases are still Test Store validation only until real App Store / Google Play products and production RevenueCat dashboard webhook configuration are completed. App-wide Premium unlock depends on the backend-owned Firestore entitlement read path; the client must not bypass it.
 
 RevenueCat recommends Android purchase flows use `standard` or `singleTop` launch mode. The current Android manifest still uses `singleTask`; this was intentionally not changed in Phase 5B because it can affect native app launch/deep-link behavior and should be approved as a focused native manifest change.

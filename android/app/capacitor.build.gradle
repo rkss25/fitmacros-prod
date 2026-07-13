@@ -12,6 +12,7 @@ dependencies {
     implementation project(':capacitor-firebase-authentication')
     implementation project(':capacitor-keyboard')
     implementation project(':revenuecat-purchases-capacitor')
+    implementation project(':capacitor-app')
 
 }
 

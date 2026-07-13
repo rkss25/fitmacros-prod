@@ -244,24 +244,11 @@ export default function AppShell({ forcedTab = null, pathname = null }) {
 
   useEffect(() => {
     const connectionProfile = getConnectionProfile();
-
-    if (connectionProfile.constrained) {
-      return scheduleBackgroundPreload(() => {
-        preloadMoreOverlaySafely();
-      }, 900);
-    }
-
-    const allowHeavyPreload = shouldRunPwaHeavyPreload();
-    const allTabs = Object.keys(screenByTab).filter((tabKey) =>
-      shouldPreloadTab(tabKey, { allowHeavy: allowHeavyPreload })
-    );
+    const delay = connectionProfile.constrained ? 1400 : 800;
 
     return scheduleBackgroundPreload(() => {
       preloadMoreOverlaySafely();
-      allTabs.forEach((tabKey) => {
-        preloadScreenSafely(tabKey);
-      });
-    }, allowHeavyPreload ? 400 : 900);
+    }, delay);
   }, []);
 
   return (

@@ -1,5 +1,4 @@
 import { buildTemplateMutationInput } from '../domain/templates';
-import { reserveUsageQuota, usageQuotaTypes } from '../lib/firebase/usageQuotaApi';
 import { useDailyLogStore } from './dailyLogStore';
 
 
@@ -215,27 +214,6 @@ export function createTemplateWriteActions({ set, get, deps }) {
     return { allowed: true };
   }
 
-  async function reserveTemplateManagementIfNeeded(manageAccess, options = {}) {
-    if (options.enforceManagementLimit === false || manageAccess?.hasUnlimitedTemplates) {
-      return { allowed: true };
-    }
-
-    const usage = await reserveUsageQuota(usageQuotaTypes.templateManagement);
-    if (!usage.allowed && usage.code === 'usage_quota_auth_required') {
-      return { allowed: true };
-    }
-
-    if (!usage.allowed) {
-      setTemplateLimitError(
-        usage.error || TEMPLATE_MANAGEMENT_LIMIT_ERROR,
-        options.actionName || 'template_management_limit_blocked'
-      );
-      return usage;
-    }
-
-    return usage;
-  }
-
   return {
     addTemplate: async (uid, templateInput) => {
       if (!uid) return null;
@@ -337,14 +315,6 @@ export function createTemplateWriteActions({ set, get, deps }) {
 
       if (!manageAccess.allowed) {
         setTemplateLimitError(TEMPLATE_MANAGEMENT_LIMIT_ERROR, 'update_template_limit_blocked');
-        return null;
-      }
-
-      const managementUsage = await reserveTemplateManagementIfNeeded(manageAccess, {
-        ...options,
-        actionName: 'update_template_limit_blocked',
-      });
-      if (!managementUsage.allowed) {
         return null;
       }
 
@@ -454,13 +424,6 @@ export function createTemplateWriteActions({ set, get, deps }) {
 
       if (!manageAccess.allowed) {
         setTemplateLimitError(TEMPLATE_MANAGEMENT_LIMIT_ERROR, 'remove_template_limit_blocked');
-        return null;
-      }
-
-      const managementUsage = await reserveTemplateManagementIfNeeded(manageAccess, {
-        actionName: 'remove_template_limit_blocked',
-      });
-      if (!managementUsage.allowed) {
         return null;
       }
 

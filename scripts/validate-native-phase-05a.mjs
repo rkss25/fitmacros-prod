@@ -99,8 +99,10 @@ includes('src/features/profile/components/ProfileSubscriptionSection.jsx', 'Sync
 includes('src/features/profile/components/ProfileSubscriptionSection.test.jsx', 'blocks the Paddle portal action inside Capacitor native runtime', 'Profile subscription tests must prove native portal guard behavior.');
 
 notIncludes('src/lib/firebase/paddleBilling.js', 'revenuecat', 'Paddle frontend boundary must not import or call RevenueCat.');
-notIncludes('functions/index.js', 'revenuecat', 'Functions must not add RevenueCat entitlement writes in client-side Phase 5B.');
-notIncludes('functions/.env', 'REVENUECAT', 'Functions env must not receive RevenueCat server config in client-side Phase 5B.');
+includes('functions/index.js', 'exports.revenueCatWebhook', 'Functions must expose the backend RevenueCat webhook for durable entitlement sync.');
+includes('functions/index.js', 'REVENUECAT_WEBHOOK_AUTHORIZATION', 'RevenueCat webhook must be protected by a Firebase Function secret.');
+includes('functions/index.js', 'buildRevenueCatSubscriptionSyncPayload', 'RevenueCat entitlement writes must flow through the shared server normalizer.');
+notIncludes('functions/.env', 'REVENUECAT_WEBHOOK_AUTHORIZATION=', 'Functions env must not commit the RevenueCat webhook authorization secret value.');
 assert(!/^PADDLE_ALLOWED_ORIGINS=.*capacitor:\/\/localhost/m.test(read('functions/.env')), 'Paddle allowed origins must stay web-only and must not include capacitor://localhost.');
 
 const phaseDoc = read('docs/updates/mobile/native-phase-5-billing-separation.md');

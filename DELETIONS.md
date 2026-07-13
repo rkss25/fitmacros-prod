@@ -180,3 +180,18 @@ Removed the former standalone redesign standards doc after merging its durable s
 ## 2026-07-06 — Motion rollback cleanup
 
 - `src/components/ui/useMovingSelectionHighlight.js` — removed after rolling quick filters back to their direct accent selected-state behavior. The hook was only used by the rejected moving/glass quick-filter highlight implementation and had no remaining imports.
+
+## 2026-07-13 — Phase 5 repository consolidation
+
+No production source file or intended product feature was deleted in this pass.
+
+Archived/moved for traceability:
+
+- `docs/updates/phase-4-performance-ads-observability.md` → `docs/archive/2026-pre-release/phase-4-performance-ads-observability.md`
+- Root `CHANGELOG.md` entries through 2026-07-08 → `docs/archive/2026-pre-release/CHANGELOG-through-2026-07-08.md`
+
+Preserved after reference verification:
+
+- `VoiceLogPlaceholderComposer` and other planned-feature placeholders with active inbound references.
+- Native phase documents consumed by current validation scripts.
+- Local native sync/restore helpers, now parameterized rather than removed because they remain part of the approved home workflow.

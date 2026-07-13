@@ -1,6 +1,6 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConsentPreferences = {
   hasDecision: false,
@@ -37,6 +37,12 @@ describe('ConsentBanner', () => {
     mockConsentPreferences.hasDecision = false;
     mockProfile = { onboardingCompleted: true };
     window.sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllTimers();
+    vi.useRealTimers();
   });
 
   it('stays hidden before the delayed eligibility check completes', () => {

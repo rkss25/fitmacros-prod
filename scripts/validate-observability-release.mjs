@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+import fs from 'node:fs'; import path from 'node:path';
+const root=process.cwd(); const failures=[]; const appEnv=String(process.env.VITE_APP_ENV||'').trim().toLowerCase(); const sentry=String(process.env.VITE_SENTRY_DSN||'').trim(); const ingest=String(process.env.VITE_OBSERVABILITY_INGEST_URL||'').trim(); const read=(f)=>fs.readFileSync(path.join(root,f),'utf8'); const assert=(c,m)=>{if(!c)failures.push(m)};
+if(appEnv==='production'){assert(Boolean(sentry||ingest),'Production must configure VITE_SENTRY_DSN or VITE_OBSERVABILITY_INGEST_URL.'); if(ingest)assert(/^https:\/\//i.test(ingest),'Production observability ingest URL must use HTTPS.');}
+for(const file of ['src/lib/firebase/foodImageRepo.js','src/lib/firebase/profileRepo.js'])assert(!/console\.(log|warn|error|info|debug)\s*\(/.test(read(file)),`${file} must route diagnostics through the observability logger.`);
+assert(read('src/lib/observability/logger.js').includes('runtimeConfig.app.isProduction'),'Production console suppression must remain centralized.'); assert(read('src/lib/config/runtimeConfig.js').includes('VITE_OBSERVABILITY_INGEST_URL'),'Runtime config must retain the production sink gate.');
+if(failures.length){console.error('Observability release validation failed:'); failures.forEach(x=>console.error(`- ${x}`)); process.exit(1);} console.log(appEnv==='production'?'Observability production release validation passed.':'Observability release structure validation passed.');

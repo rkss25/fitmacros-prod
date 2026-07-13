@@ -16,9 +16,11 @@ import {
 } from './securityContract';
 import { normalizeUserDocumentForRead } from './schemaCompatibility';
 import { auth, db, appRuntimeConfig } from './client';
+import { logWarn } from '../observability/logger';
 
 const USER_ACTIVITY_TOUCH_THROTTLE_MS = 24 * 60 * 60 * 1000;
 const USER_ACTIVITY_STORAGE_PREFIX = 'fitmacros:last-active-touch';
+const MAX_PROFILE_PHOTO_URL_LENGTH = 800000;
 
 function getUserActivityStorageKey(uid) {
   return `${USER_ACTIVITY_STORAGE_PREFIX}:${uid}`;
@@ -117,7 +119,7 @@ function logUserWriteDiagnostic(eventName, details = {}) {
     return;
   }
 
-  console.warn('[fitmacros:firestore-user-write]', safeDetails);
+  logWarn('Firestore user write diagnostic.', safeDetails);
 }
 
 function buildRulesSafePatch(patch) {
@@ -392,11 +394,15 @@ function clampProfilePhotoFocusPercent(value) {
 }
 
 export async function updateUserPhotoURL(uid, photoURL = '', profilePhotoFocus = null) {
-  const safePhotoURL = String(photoURL || '').trim().slice(0, 800000);
+  const safePhotoURL = String(photoURL || '').trim();
   const safeProfilePhotoFocus = normalizeProfilePhotoFocus(profilePhotoFocus);
 
   if (!uid) {
     return null;
+  }
+
+  if (safePhotoURL.length > MAX_PROFILE_PHOTO_URL_LENGTH) {
+    throw new Error('Choose a smaller profile photo.');
   }
 
   assertFirebaseWriteSucceeded(await writeWithFirebaseSession({

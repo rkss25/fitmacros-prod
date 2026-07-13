@@ -40,6 +40,15 @@ function normalizeEntitlementSnapshot(snapshot) {
     paddleCustomerId: data.paddleCustomerId || null,
     paddleSubscriptionId: data.paddleSubscriptionId || null,
     paddlePriceId: data.paddlePriceId || null,
+    revenueCatAppUserId: data.revenueCatAppUserId || null,
+    revenueCatOriginalAppUserId: data.revenueCatOriginalAppUserId || null,
+    revenueCatEventId: data.revenueCatEventId || null,
+    revenueCatEventType: data.revenueCatEventType || null,
+    revenueCatEnvironment: data.revenueCatEnvironment || null,
+    revenueCatStore: data.revenueCatStore || null,
+    revenueCatProductId: data.revenueCatProductId || null,
+    revenueCatTransactionId: data.revenueCatTransactionId || null,
+    revenueCatOriginalTransactionId: data.revenueCatOriginalTransactionId || null,
     billingInterval: data.billingInterval || null,
     accessPlan: data.accessPlan || data.plan || null,
     accessStatus: data.accessStatus || data.status || null,
@@ -50,8 +59,9 @@ function normalizeEntitlementSnapshot(snapshot) {
     reconcileReason: data.reconcileReason || null,
     lastReconcileStatus: data.lastReconcileStatus || null,
     updatedAt: data.updatedAt || null,
-    lastSyncedAt: data.lastSyncedAt || data.lastPaddleSyncAt || data.updatedAt || null,
+    lastSyncedAt: data.lastSyncedAt || data.lastPaddleSyncAt || data.lastRevenueCatSyncAt || data.updatedAt || null,
     lastPaddleSyncAt: data.lastPaddleSyncAt || null,
+    lastRevenueCatSyncAt: data.lastRevenueCatSyncAt || null,
   };
 
   ['currentPeriodEnd', 'trialEndsAt', 'startedAt', 'cancelAtPeriodEnd', 'pastDueGraceDays', 'accessExpiresAt', 'nextReconcileAt', 'lastReconciledAt'].forEach((key) => {

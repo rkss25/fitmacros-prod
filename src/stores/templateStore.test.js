@@ -7,18 +7,12 @@ const deleteTemplateRepoMock = vi.fn();
 const getUserFacingNetworkMessageMock = vi.fn((_error, fallback) => fallback);
 const reportErrorMock = vi.fn();
 const trackEventMock = vi.fn();
-const reserveUsageQuotaMock = vi.fn();
 
 vi.mock('../lib/firebase/templateRepo', () => ({
   listTemplates: listTemplatesMock,
   createTemplate: createTemplateMock,
   updateTemplate: updateTemplateRepoMock,
   deleteTemplate: deleteTemplateRepoMock,
-}));
-
-vi.mock('../lib/firebase/usageQuotaApi', () => ({
-  reserveUsageQuota: reserveUsageQuotaMock,
-  usageQuotaTypes: { templateManagement: 'template_management' },
 }));
 
 vi.mock('../lib/firebase/billingRepo', () => ({
@@ -76,7 +70,6 @@ describe('templateStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
-    reserveUsageQuotaMock.mockResolvedValue({ allowed: true });
     resetStore();
   });
 
@@ -357,19 +350,17 @@ describe('templateStore', () => {
     expect(updateTemplateRepoMock).toHaveBeenCalledTimes(1);
   });
 
-  it('blocks direct free-plan template edits and deletes after the weekly management limit', async () => {
+  it('surfaces server-side template management quota errors from repository mutations', async () => {
     const templates = [
       { id: 'tpl_1', name: 'Template 1', category: 'lunch' },
       { id: 'tpl_2', name: 'Template 2', category: 'dinner' },
     ];
+    const quotaError = new Error('Free template edits used. Premium unlocks more template changes.');
 
     useTemplateStore.setState({ templates });
-
-    reserveUsageQuotaMock.mockResolvedValue({
-      allowed: false,
-      error: 'Free template edits used. Premium unlocks more template changes.',
-      code: 'template_management_weekly_limit_reached',
-    });
+    getUserFacingNetworkMessageMock.mockImplementation((error, fallback) => error?.message || fallback);
+    updateTemplateRepoMock.mockRejectedValue(quotaError);
+    deleteTemplateRepoMock.mockRejectedValue(quotaError);
 
     const updated = await useTemplateStore.getState().updateTemplate('user_123', 'tpl_1', {
       name: 'Blocked Edit',
@@ -379,8 +370,8 @@ describe('templateStore', () => {
 
     expect(updated).toBeNull();
     expect(removed).toBeNull();
-    expect(updateTemplateRepoMock).not.toHaveBeenCalled();
-    expect(deleteTemplateRepoMock).not.toHaveBeenCalled();
+    expect(updateTemplateRepoMock).toHaveBeenCalledTimes(1);
+    expect(deleteTemplateRepoMock).toHaveBeenCalledTimes(1);
     expect(useTemplateStore.getState().templates).toEqual(templates);
     expect(useTemplateStore.getState().templateError).toBe(
       'Free template edits used. Premium unlocks more template changes.'

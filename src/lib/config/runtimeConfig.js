@@ -285,6 +285,16 @@ export function getRuntimeConfigIssues(config = runtimeConfig) {
     );
   }
 
+  if (
+    config.app.isProduction &&
+    !normalizeText(config.observability?.sentryDsn) &&
+    !normalizeText(config.observability?.ingestUrl)
+  ) {
+    issues.push(
+      'Production builds must configure either VITE_SENTRY_DSN or VITE_OBSERVABILITY_INGEST_URL.'
+    );
+  }
+
   return issues;
 }
 
