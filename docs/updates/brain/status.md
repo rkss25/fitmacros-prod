@@ -1,6 +1,6 @@
 # fitmacros Product Intelligence status
 
-Updated: 2026-06-28
+Updated: 2026-07-14
 
 ## Purpose
 
@@ -19,6 +19,24 @@ This document replaces the old PI1-PI7 phase-note stack with one concise status 
 - Keep physiology, targets, behavior, recommendations, and presentation boundaries clear.
 - Keep adherence capped and target-aware.
 - Keep future coaching/marketplace ideas separate from current tracking logic until explicitly approved.
+
+
+## Brain v2 Phase 1 — Evidence foundation
+
+Implemented: 2026-07-14
+
+The Brain now has an engine-owned evidence foundation under `src/core/engine/evidence/`. The layer introduces deterministic evidence primitives for signals, evidence records, data quality, recommendation decisions, and decision ledgers. Recommendation output remains backward compatible: existing `primary`, `suggestedAdjustment`, `candidates`, `selectedCandidates`, and candidate `payload` fields are preserved.
+
+Adaptive recommendation candidates now also carry additive traceability metadata:
+
+- `evidenceIds` and `signalIds` for deterministic references.
+- `brainSignals` for the contributing target, execution, outcome, and recommendation signals.
+- `brainEvidence` for grouped recommendation-basis records.
+- `dataQuality` for coverage/trend confidence.
+- `decision` and `decisionLedger` for selected recommendation traceability.
+- `confidenceSource` so future QA/debugging can identify the confidence owner.
+
+This phase intentionally does not add UI explainability, persistence, observed TDEE, durable memory, Today decomposition, or Projection decomposition. Those remain later Brain phases.
 
 ## Current risk areas
 

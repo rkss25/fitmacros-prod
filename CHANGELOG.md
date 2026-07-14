@@ -1,3 +1,10 @@
+## 2026-07-14 — Brain v2 Phase 1 evidence foundation
+
+- Added shared Brain evidence primitives for deterministic signals, evidence records, data quality, decisions, and decision ledgers under `src/core/engine/evidence/`.
+- Attached evidence IDs, signal IDs, data-quality metadata, confidence source, and decision metadata to adaptive recommendation candidates without changing existing recommendation payloads or UI behavior.
+- Added focused engine tests for evidence construction, low-logging recommendation blocking, missing weight-trend confidence reduction, manual-target alignment evidence, and conflicting recommendation candidate resolution.
+- Updated Brain/Wiki documentation to record that evidence metadata is now additive and engine-owned. No UI, Firebase, billing, ads, native, Today surface, or Projection behavior was changed.
+
 ## 2026-07-14 — Release decision and orchestration guardrails
 
 ## 2026-07-14 — Phase 8 production readiness gate
