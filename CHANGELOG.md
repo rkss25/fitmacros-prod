@@ -1,3 +1,14 @@
+## 2026-07-13 — Local native sync Node runtime correction
+
+- Corrected `scripts/sync-local-native-repo-from-zip.sh` so root app/Capacitor commands remain on Node 22+ while only `functions/` dependency installation uses Node 20.
+- Added early runtime detection for both requirements to prevent the sync from replacing the local repo before a compatible setup is confirmed.
+
+## 2026-07-13 — Local native sync Node 20 guard
+
+- Updated `scripts/sync-local-native-repo-from-zip.sh` to verify the active Node runtime before replacing the local repo.
+- The helper now switches to Node 20 automatically when nvm is available, matching `functions/package.json`; otherwise it stops before modifying the repo and prints the exact Node 20 command.
+- Preserved the user-supplied root `package-lock.json`. No application, Firebase, UI, billing, ads, or native runtime code was changed.
+
 ## 2026-07-13 — Phase 5 repository cleanup and documentation consolidation
 
 - Archived changelog history through July 8 under `docs/archive/2026-pre-release/` while keeping recent launch work in the active root changelog.
@@ -64,3 +75,10 @@
 - Added `docs/updates/adsense-site-review-status.md` so the next development session knows what to wait for and exactly what to do once AdSense marks `fitmacros.app` as Ready.
 - Expanded `docs/ads/adsense-phased-implementation.md`, `docs/README.md`, `README.md`, and the admin Billing Wiki AdSense section with the Vercel env requirements, post-approval slot-ID rollout, authenticated-page crawler/demo-account follow-up, and rollback steps.
 - Preserved the existing guarded AdSlot implementation, live-off default, manual-placement strategy, premium/ad-free promise, consent gate, native-shell block, public-page ad-free scope, Firebase rules/functions, billing logic, scanner/camera flows, onboarding, simulator, and native project files.
+## 2026-07-13 — Emergency Firebase Backend Deploy Helper
+
+- Removed the Functions-local `firebase-tools` dev dependency from `functions/package.json` so deploy-discovery installs do not pull the full Firebase CLI dependency tree.
+- Pruned `functions/package-lock.json` to production Functions dependencies only.
+- Updated the local native sync helper to install Functions production dependencies with `--omit=dev` for faster, safer Firebase SDK discovery.
+- Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
+

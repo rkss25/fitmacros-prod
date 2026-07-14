@@ -127,3 +127,14 @@ Use small, reviewable changes. Prefer shared components, shared helpers, shared 
 ## Native Phase 3 pre-release status
 
 Repo-side native release hardening now includes branded iOS/Android assets, production login deep-link handling, Android launch/security hardening, and `npm run native:release:validate`. Store-console signing, associated-domain files with real identifiers, real RevenueCat store products, and physical-device QA remain external release requirements. See `docs/updates/mobile/native-phase-6-release-readiness.md`.
+
+### Emergency Firebase backend deployment
+
+If the deployed frontend is calling server-owned daily-log endpoints and the live app shows CORS/function-load failures, deploy the matching backend from the repo root:
+
+```bash
+bash scripts/deploy-firebase-backend.sh fitmacros-219b1
+```
+
+The helper installs only production Firebase Functions dependencies for source discovery, then deploys Functions, Firestore rules, and Firestore indexes together.
+

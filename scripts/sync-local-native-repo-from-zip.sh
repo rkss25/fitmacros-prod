@@ -6,6 +6,53 @@ BACKUP_ROOT="${FITMACROS_BACKUP_ROOT:-$HOME/myFiles/Micro SaaS/fitmacros/Backup/
 ZIP_PATH="${1:-${FITMACROS_REPO_ZIP:-}}"
 OPEN_PLATFORM="${FITMACROS_OPEN_PLATFORM:-ios}"
 
+require_root_node_and_resolve_functions_node() {
+  local root_major=""
+  local candidate=""
+
+  if ! command -v node >/dev/null 2>&1; then
+    echo "Node.js is required for the root app dependency and Capacitor workflow." >&2
+    exit 2
+  fi
+
+  root_major="$(node -p "process.versions.node.split('.')[0]" 2>/dev/null || true)"
+  if [[ -z "$root_major" || "$root_major" -lt 22 ]]; then
+    echo "The root app requires Node 22 or newer because Capacitor CLI 8 requires Node >=22." >&2
+    echo "Open a fresh Terminal session using your normal Node 24 installation, then rerun this command." >&2
+    exit 2
+  fi
+
+  if command -v brew >/dev/null 2>&1; then
+    candidate="$(brew --prefix node@20 2>/dev/null || true)/bin"
+    if [[ -x "$candidate/node" ]] && [[ "$($candidate/node -p "process.versions.node.split('.')[0]" 2>/dev/null || true)" == "20" ]]; then
+      FUNCTIONS_NODE_BIN="$candidate"
+    fi
+  fi
+
+  if [[ -z "${FUNCTIONS_NODE_BIN:-}" ]]; then
+    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+    if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+      # shellcheck disable=SC1090
+      source "$NVM_DIR/nvm.sh"
+      nvm install 20 >/dev/null
+      candidate="$(dirname "$(nvm which 20)")"
+      if [[ -x "$candidate/node" ]]; then
+        FUNCTIONS_NODE_BIN="$candidate"
+      fi
+    fi
+  fi
+
+  if [[ -z "${FUNCTIONS_NODE_BIN:-}" ]]; then
+    echo "Firebase Functions requires Node 20, but a Node 20 installation was not found." >&2
+    echo "Install it once with: brew install node@20" >&2
+    echo "Then open a fresh Terminal window and rerun this same sync command." >&2
+    exit 2
+  fi
+
+  echo "Using root Node $(node -v) for the app, Capacitor, build, and validation commands."
+  echo "Using Functions Node $($FUNCTIONS_NODE_BIN/node -v) only inside functions/."
+}
+
 if [[ -z "$ZIP_PATH" ]]; then
   echo "Usage: $0 /path/to/fitmacros_full_repo.zip" >&2
   echo "You can also set FITMACROS_REPO_ZIP=/path/to/zip before running this script." >&2
@@ -26,6 +73,8 @@ if [[ ! -f "$LOCAL_REPO/package.json" ]]; then
   echo "Local repo does not look like the fitmacros repo because package.json is missing: $LOCAL_REPO" >&2
   exit 2
 fi
+
+require_root_node_and_resolve_functions_node
 
 mkdir -p "$BACKUP_ROOT"
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
@@ -164,9 +213,10 @@ cd "$LOCAL_REPO"
 echo "Installing root dependencies..."
 npm install
 
-echo "Installing Firebase Functions dependencies..."
+echo "Installing Firebase Functions production dependencies for deploy/source discovery..."
 cd functions
-npm install
+env PATH="$FUNCTIONS_NODE_BIN:$PATH" npm install --omit=dev --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+test -f node_modules/firebase-functions/package.json && echo "firebase-functions SDK found"
 cd ..
 
 echo "Running validation before build..."
