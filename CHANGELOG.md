@@ -1,3 +1,25 @@
+## 2026-07-14 — Release decision and orchestration guardrails
+
+## 2026-07-14 — Phase 8 production readiness gate
+
+- Added a repository-owned production readiness validator covering runtime, lockfile registry safety, security headers, workflow scripts, and documentation alignment.
+- Pinned the root Node/npm baseline and integrated readiness validation into the full release gate.
+- Added a production-readiness baseline documenting manual launch checks and intentionally deferred incompatible or high-risk dependency upgrades.
+- No application runtime, UI, Firebase business logic, billing behavior, ads behavior, or native platform behavior changed.
+
+
+- Added `scripts/plan-release.mjs` plus `npm run release:plan` so changed files can be classified before answering whether Firebase, Vercel, native sync, dependency install, or docs-only follow-up is required.
+- Added `scripts/validate-release-workflows.mjs` and included `release:workflow:validate` in the full release gate so release-planner/docs drift is caught automatically.
+- Added `docs/release/release-workflow.md` and updated the development rules, README, docs map, and admin Wiki with the release-planning workflow.
+- No Firebase Function code, Firestore rules, Storage rules, native platform files, UI behavior, billing logic, ads behavior, or nutrition logic was changed.
+
+## 2026-07-14 — Firebase deployment verification guardrails
+
+- Added `scripts/verify-firebase-backend.sh` to verify production-origin CORS preflight responses for server-owned daily-log and template Functions after deployment.
+- Updated `deploy-firebase-backend.sh` and `deploy-firebase-full.sh` to run post-deploy backend verification automatically unless `FITMACROS_SKIP_FIREBASE_VERIFY=1` is explicitly set.
+- Added `deployment:validate` and `firebase:verify:backend` package scripts, and included deployment workflow validation in `release:validate`.
+- Updated the development rules, Firebase deployment guide, README, and release validator so future Firebase handoffs include the repo-owned deployment scripts and post-deploy verification instead of manually reconstructed terminal commands.
+
 ## 2026-07-14 — Firebase deployment workflow and runtime modernization
 
 - Added full and backend Firebase deployment scripts with pinned Firebase CLI, lockfile safety, Functions install/tests, and coordinated resource deployment.
@@ -89,3 +111,11 @@
 - Updated the local native sync helper to install Functions production dependencies with `--omit=dev` for faster, safer Firebase SDK discovery.
 - Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
 
+
+# 2026-07-01 — Native Phase 0/1 foundation guardrails
+
+- Historical validator-owned checkpoint retained so native Phase 0/1 release validation can prove the foundation guardrail implementation is still represented in active handoff history.
+
+# 2026-07-10 — Native Phase 5B RevenueCat Test Store integration
+
+- Historical validator-owned checkpoint retained so native Phase 5B validation can prove the RevenueCat Test Store integration remains represented in active handoff history.

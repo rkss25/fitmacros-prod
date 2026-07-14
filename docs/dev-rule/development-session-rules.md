@@ -103,6 +103,23 @@ cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
 npm run repo:zip-local
 ```
 
+
+### Release planning
+
+Before answering whether Firebase, Vercel, or native sync is required, classify touched files with the repo-owned planner when a file list is available:
+
+```bash
+npm run release:plan -- <changed-file-1> <changed-file-2>
+```
+
+In a git checkout:
+
+```bash
+npm run release:plan -- --git
+```
+
+The planner does not deploy. It identifies whether the change needs a backend Firebase deploy, full Firebase deploy, Vercel frontend deploy, native Capacitor sync, or dependency install.
+
 ### Firebase backend deploy
 
 Functions + Firestore rules + Firestore indexes:
@@ -121,7 +138,17 @@ bash scripts/deploy-firebase-full.sh fitmacros-219b1
 
 The full Firebase script is the default when multiple Firebase resources changed or the user asks for a full Firebase deployment.
 
-Both deploy scripts must run from the repo root, require Node 22+, reject internal-registry lockfiles, install Functions dependencies from the committed lockfile, run Functions tests, use the pinned Firebase CLI, and deploy the named resources together.
+### Firebase backend verification
+
+After Firebase deployment, verify production CORS for the server-owned daily-log and template endpoints:
+
+```bash
+bash scripts/verify-firebase-backend.sh fitmacros-219b1
+```
+
+The deploy scripts run this automatically after a successful deploy. Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable, and state that limitation in the handoff.
+
+All Firebase scripts must run from the repo root, require Node 22+, reject internal-registry lockfiles, install Functions dependencies from the committed lockfile, run Functions tests, use the pinned Firebase CLI, deploy the named resources together, and verify the deployed backend contract.
 
 ## Dependency rules
 
@@ -149,7 +176,7 @@ A ZIP is delivery, not deployment.
 
 Never release a frontend that depends on new Firebase endpoints/rules before the matching Firebase deployment succeeds. Deploy Firebase first for coupled releases.
 
-Every Firebase-affecting handoff must include the full repo ZIP, exact script, resources deployed, frontend/native follow-up, and post-deploy verification.
+Every Firebase-affecting handoff must include the full repo ZIP, exact script, resources deployed, frontend/native follow-up, and post-deploy verification. Use `docs/release/release-workflow.md` when deciding deployment scope.
 
 ## Validation
 
@@ -158,6 +185,9 @@ Run relevant tests and the strongest available release checks. Never claim a com
 Standard checks:
 
 ```bash
+npm run production:readiness:validate
+npm run deployment:validate
+npm run release:workflow:validate
 npm run lint
 npm run lint:typography
 npm run lint:typography:contrast
@@ -173,6 +203,9 @@ npm run release:validate
 Run Firestore emulator tests when rules change and Capacitor/native checks when native files or bundled assets change. State exact limitations when a check cannot run.
 
 ## Firebase, native, and ads safeguards
+
+### AdSense and ads safety guardrails
+
 
 - keep client writes in approved repository/API boundaries
 - keep server-owned data blocked from direct client writes

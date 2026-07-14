@@ -1,0 +1,112 @@
+# fitmacros release workflow
+
+Use this guide to decide what must be deployed after a repo change. A ZIP handoff is not a deployment, and frontend/backend releases must not be uncoupled when the frontend depends on new Firebase behavior.
+
+## Release planner
+
+Run the release planner before answering deployment-scope questions or preparing a handoff from a known change list:
+
+```bash
+npm run release:plan -- <changed-file-1> <changed-file-2>
+```
+
+From a git checkout:
+
+```bash
+npm run release:plan -- --git
+```
+
+From a pasted or generated file list:
+
+```bash
+git diff --name-only HEAD | npm run release:plan -- --stdin
+```
+
+The planner classifies changed paths into Firebase, frontend/PWA, native, dependency, scripts, docs, and env buckets. It prints the required deployment family and the follow-up validation commands.
+
+## Deployment decisions
+
+### Firebase backend deploy
+
+Required when any of these change:
+
+- `functions/**`
+- `firestore.rules`
+- `firebase.indexes.json`
+- `firebase.json`
+- `.firebaserc`
+- `functions/.env` or Functions allowlist/runtime config used by deployed Functions
+
+Command:
+
+```bash
+bash scripts/deploy-firebase-backend.sh fitmacros-219b1
+```
+
+### Full Firebase deploy
+
+Required when Storage rules changed, or when the user explicitly asks for a full Firebase deployment.
+
+Command:
+
+```bash
+bash scripts/deploy-firebase-full.sh fitmacros-219b1
+```
+
+### Frontend deploy
+
+Required when `src/**`, `public/**`, `index.html`, app dependencies, Vite/build configuration, public metadata, ads runtime, PWA assets, or user-visible docs in the deployed app changed.
+
+Office workflow remains:
+
+```text
+ChatGPT full repo ZIP → StackBlitz GitHub-backed project → GitHub → Vercel frontend deploy
+```
+
+Deploy Firebase first when the frontend depends on new Functions, rules, indexes, Storage rules, or backend allowlist behavior.
+
+### Native sync
+
+Required before iOS/Android testing when frontend bundle code, shared CSS, Capacitor config, native helper code, native platform files, dependencies, or native assets changed.
+
+Home workflow remains:
+
+```bash
+ZIP="$HOME/Downloads/<latest-full-repo>.zip"
+LOCAL_REPO="$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
+unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
+chmod +x /tmp/fitmacros-sync-local-native-repo.sh
+FITMACROS_LOCAL_REPO="$LOCAL_REPO" FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
+cd "$LOCAL_REPO"
+```
+
+## Release validation
+
+Before handoff, run the strongest relevant gate:
+
+```bash
+npm run release:validate
+```
+
+For deployment workflow-only changes, also run:
+
+```bash
+npm run deployment:validate
+npm run release:workflow:validate
+```
+
+After Firebase deployment, backend verification should pass automatically from the deploy scripts. Manual verification remains:
+
+```bash
+bash scripts/verify-firebase-backend.sh fitmacros-219b1
+```
+
+## Handoff rule
+
+Every implementation handoff must explicitly state:
+
+- Firebase deploy: Yes/No
+- Vercel frontend deploy: Yes/No
+- Native Capacitor sync: Yes/No
+- exact script/command when deployment is required
+- what validation ran and what could not run

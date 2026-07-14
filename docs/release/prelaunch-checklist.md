@@ -4,6 +4,7 @@ Use this checklist together with the current code and `npm run release:validate`
 
 ## Repository
 
+- Run `npm run release:plan -- --git` or provide the changed-file list to classify required deployments before handoff.
 - Run `npm run repo:hygiene:validate`.
 - Confirm `CHANGELOG.md` contains recent active changes only.
 - Confirm historical notes remain under `docs/archive/`.
@@ -11,6 +12,7 @@ Use this checklist together with the current code and `npm run release:validate`
 
 ## Web release
 
+- Run `npm run production:readiness:validate`.
 - Run `npm run release:validate`.
 - Confirm production observability configuration.
 - Confirm AdSense remains disabled until account/site approval and all production slot IDs are configured.

@@ -58,6 +58,7 @@ npm run lint:typography:contrast
 npm run test
 npm run build
 npm run repo:zip-local
+npm run release:plan -- --git
 npm run release:validate
 ```
 
@@ -106,9 +107,33 @@ Do not add placeholder slot IDs. After AdSense marks the site **Ready**, create 
 
 ## Deployment notes
 
-Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow.
+Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow. Before answering whether Firebase, Vercel, or native sync is required, use the repo-owned release planner when changed files are known:
 
-Do not deploy Firebase Functions, Firestore rules, Storage rules, or Firestore indexes unless the changed files explicitly require it. The Phase 2 daily-log hardening changes require deploying Firebase Functions and Firestore rules together because daily log reads/writes now route through callable HTTP Functions and direct Firestore daily-log access is blocked.
+```bash
+npm run release:plan -- --git
+```
+
+Firebase-affecting changes must use the repo-owned scripts; do not reconstruct deploy commands manually.
+
+Backend-only Firebase deploy:
+
+```bash
+bash scripts/deploy-firebase-backend.sh fitmacros-219b1
+```
+
+Full Firebase deploy, including Storage rules:
+
+```bash
+bash scripts/deploy-firebase-full.sh fitmacros-219b1
+```
+
+Post-deploy backend verification:
+
+```bash
+bash scripts/verify-firebase-backend.sh fitmacros-219b1
+```
+
+The deploy scripts run verification automatically after successful deployment. Deploy Firebase before releasing any frontend that depends on new Functions, Firestore rules, indexes, Storage rules, or allowlist configuration.
 
 ## Current mobile status
 
@@ -136,5 +161,16 @@ If the deployed frontend is calling server-owned daily-log endpoints and the liv
 bash scripts/deploy-firebase-backend.sh fitmacros-219b1
 ```
 
-The helper installs only production Firebase Functions dependencies for source discovery, then deploys Functions, Firestore rules, and Firestore indexes together.
+The helper installs production Firebase Functions dependencies from the committed lockfile, runs Functions tests, deploys Functions/Firestore rules/indexes together, then verifies production-origin CORS on the server-owned daily-log and template endpoints.
 
+
+## Production readiness
+
+Run the repository-owned readiness gate before a production handoff:
+
+```bash
+npm run production:readiness:validate
+npm run release:validate
+```
+
+See `docs/release/production-readiness.md` for the verified baseline and intentionally deferred dependency upgrades.

@@ -1,4 +1,3 @@
-- `docs/release/firebase-deployment.md` — authoritative Firebase deployment scripts and release ordering.
 # fitmacros documentation map
 
 The current codebase is always the implementation source of truth. Documentation explains durable architecture, release requirements, and active operational status; archived phase notes are retained only for traceability.
@@ -10,6 +9,8 @@ The current codebase is always the implementation source of truth. Documentation
 | `dev-rule/development-session-rules.md` | Governing development, delivery, validation, and workflow rules. |
 | `architecture/repository-structure.md` | Repository ownership boundaries and cleanup rules. |
 | `release/prelaunch-checklist.md` | Web, Firebase, native, and store-release checklist. |
+| `release/release-workflow.md` | Deployment decision workflow and release-planner usage. |
+| `release/firebase-deployment.md` | Repo-owned Firebase deployment and backend verification workflow. |
 | `ads/adsense-phased-implementation.md` | AdSense implementation and production rollout rules. |
 | `../README.md` | Repo overview and commands. |
 | `../CHANGELOG.md` | Recent active implementation history only. |
@@ -23,7 +24,7 @@ The current codebase is always the implementation source of truth. Documentation
 | Product Intelligence | `updates/brain/status.md` |
 | Redesign | `updates/redesign/status.md` |
 | Firebase | `updates/firebase/firebase-operation-inventory.md`, provider setup notes, domain migration, and deferred Storage CORS follow-up |
-| Native/mobile | `updates/mobile/native-release-readiness.md`, `updates/mobile/native-phase-6-release-readiness.md`, provider readiness, PWA/native plan, and validator-owned phase contracts |
+| Native/mobile | `updates/mobile/native-release-readiness.md`, `updates/mobile/native-phase-0-1-foundation.md`, `updates/mobile/native-phase-5-billing-separation.md`, `updates/mobile/native-phase-6-release-readiness.md`, provider readiness, PWA/native plan, and validator-owned phase contracts |
 | Ads | `updates/adsense-site-review-status.md` |
 | Cleanup | `updates/repo-baseline-cleanup.md` |
 

@@ -38,10 +38,13 @@ const functionPackageJson = readJson('functions/package.json');
 const scripts = packageJson.scripts || {};
 const rootGitignore = read('.gitignore');
 
+const expectedReleaseValidate = 'npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate';
 assert(
-  scripts['release:validate'] === 'npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate',
+  scripts['release:validate'] === expectedReleaseValidate,
   'package.json must expose the full release:validate gate.'
 );
+assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
+assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'package.json must expose firebase:verify:backend.');
 assert(rootGitignore.includes('.env.local'), '.gitignore must ignore root .env.local overrides.');
 assert(rootGitignore.includes('.env.*.local'), '.gitignore must ignore root .env.*.local overrides.');
 assert(rootGitignore.includes('functions/.env.local'), '.gitignore must ignore functions/.env.local overrides.');
@@ -73,6 +76,10 @@ includes('ios/App/App/Info.plist', '<key>NSPhotoLibraryUsageDescription</key>', 
 includes('android/app/src/main/AndroidManifest.xml', 'android.permission.CAMERA', 'Android camera permission is required.');
 includes('scripts/validate-native-readiness.mjs', 'NSCameraUsageDescription', 'Native readiness validator must gate iOS camera permission metadata.');
 includes('scripts/validate-native-phase-05a.mjs', 'exports.revenueCatWebhook', 'Native phase 5A validator must gate the RevenueCat webhook handoff.');
+
+includes('scripts/deploy-firebase-backend.sh', 'scripts/verify-firebase-backend.sh', 'Backend Firebase deploy must run post-deploy verification.');
+includes('scripts/deploy-firebase-full.sh', 'scripts/verify-firebase-backend.sh', 'Full Firebase deploy must run post-deploy verification.');
+includes('scripts/verify-firebase-backend.sh', 'Access-Control-Allow-Origin', 'Firebase backend verification must check CORS response headers.');
 
 includes('scripts/validate-ads-release-config.mjs', 'Live AdSense may only be enabled', 'Release validation must gate live AdSense production configuration.');
 includes('scripts/validate-observability-release.mjs', 'Production must configure', 'Release validation must gate production observability configuration.');
