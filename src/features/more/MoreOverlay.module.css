@@ -1,0 +1,539 @@
+.root {
+  --more-overlay-left: max(
+    max(14px, var(--safe-area-left)),
+    calc((100vw - var(--content-max-width, 960px)) / 2 + max(14px, var(--safe-area-left)))
+  );
+  --more-overlay-trigger-gap: 0px;
+  --more-overlay-fallback-top: calc(var(--top-nav-safe-padding-top) + 56px + var(--more-overlay-trigger-gap));
+  --more-overlay-top: var(--more-overlay-fallback-top);
+  --more-overlay-bottom-gap: calc(var(--bottom-nav-total-height, 78px) + 12px);
+  --more-overlay-max-height: calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap));
+  --more-overlay-origin-x: 20px;
+  --more-overlay-inner-radius: max(10px, calc(var(--radius-app-card, var(--radius-lg)) - 8px));
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  cursor: default;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: auto;
+}
+
+.panel {
+  position: absolute;
+  top: var(--more-overlay-top);
+  left: var(--more-overlay-left);
+  width: min(330px, calc(100vw - var(--more-overlay-left) - max(14px, var(--safe-area-right))));
+  max-height: min(
+    var(--more-overlay-max-height),
+    calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap))
+  );
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-app-card, var(--radius-lg));
+  background: var(--main-background);
+  background-clip: border-box;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: auto;
+  transform-origin: var(--more-overlay-origin-x) 0;
+}
+
+
+.panelMeasuring {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+
+.scrollBody {
+  max-height: inherit;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: auto;
+  position: relative;
+  z-index: 1;
+  padding: 11px;
+  border-radius: max(0px, calc(var(--radius-app-card, var(--radius-lg)) - 1px));
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.specialMenuItem {
+  border-radius: var(--more-overlay-inner-radius);
+  background: var(--subtle-dark-background);
+  background-clip: border-box;
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  color: var(--type-color-body);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.specialMenuItem[data-has-visual='true'] {
+  grid-template-columns: 38px minmax(0, 1fr);
+}
+
+.specialMenuItem[data-premium='true'] {
+  background: color-mix(in srgb, var(--premium-soft) 58%, var(--subtle-dark-background));
+}
+
+.specialMenuItem:focus-visible,
+.row:focus-visible {
+  background: var(--button-background);
+  outline: none;
+}
+
+.specialMenuItem[data-premium='true']:focus-visible {
+  background: color-mix(in srgb, var(--premium-soft) 74%, var(--button-background));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .specialMenuItem:hover,
+  .row:hover,
+  .preferenceMenuRow:hover {
+    background: var(--button-background);
+    outline: none;
+  }
+
+  .specialMenuItem[data-premium='true']:hover {
+    background: color-mix(in srgb, var(--premium-soft) 74%, var(--button-background));
+  }
+}
+
+.specialMenuVisual {
+  width: 38px;
+  height: 38px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.specialMenuPremiumVisual {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--premium);
+}
+
+.specialMenuPremiumVisual svg {
+  display: block;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--subtle-dark-background);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.specialMenuCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.specialMenuTitleRow {
+  min-width: 0;
+  color: var(--type-color-heading);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.specialMenuItem[data-premium='true'] .specialMenuTitleRow {
+  color: var(--premium);
+}
+
+.specialMenuTitleIcon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.specialMenuTitleIcon svg {
+  display: block;
+}
+
+.specialMenuTitle {
+  overflow: hidden;
+  color: inherit;
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.specialMenuHint {
+  color: var(--type-color-helper);
+  font-size: 12px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-helper);
+}
+
+
+.preferenceMenuRow {
+  --more-preference-option-size: 28px;
+  --more-preference-marker-size: 18px;
+  --more-preference-indicator-height: 2px;
+  --more-accent-count-size: 18px;
+  --more-accent-count-gap: 5px;
+  --more-accent-window-width: calc((var(--more-preference-option-size) * 3) + 16px);
+  --more-settings-controls-width: calc(var(--more-accent-count-size) + var(--more-accent-count-gap) + var(--more-accent-window-width) + var(--more-accent-count-gap) + var(--more-accent-count-size));
+  --more-settings-controls-right-inset: 6px;
+  min-height: 38px;
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  color: var(--type-color-body);
+  overflow: hidden;
+}
+
+.preferenceMenuLabel {
+  min-width: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-control);
+}
+
+.preferenceControls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-end: var(--more-settings-controls-right-inset);
+}
+
+.themeControls {
+  width: var(--more-settings-controls-width);
+  padding-inline: calc(var(--more-accent-count-size) + var(--more-accent-count-gap));
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+
+.preferenceOption,
+.accentOption {
+  position: relative;
+  width: var(--more-preference-option-size);
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--type-color-helper);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.preferenceOption {
+  color: var(--type-color-body);
+}
+
+.preferenceOption svg {
+  display: block;
+}
+
+.preferenceOption::after,
+.accentOption::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-indicator-height);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--type-color-body) 78%, transparent);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.preferenceOption:focus-visible,
+.accentOption:focus-visible {
+  background: var(--button-background);
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .preferenceOption:hover,
+  .accentOption:hover {
+    background: var(--button-background);
+    outline: none;
+  }
+}
+
+.preferenceOption:focus-visible::before,
+.accentOption:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 3px 4px 5px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--type-color-body) 18%, transparent);
+}
+
+.preferenceOption[data-selected='true'],
+.accentOption[data-selected='true'] {
+  color: var(--type-color-body);
+}
+
+.preferenceOption[data-selected='true']::after,
+.accentOption[data-selected='true']::after {
+  opacity: 1;
+}
+
+.accentSwatch {
+  --accent-preview: var(--color-brand-accent);
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-marker-size);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-preview) 0%, color-mix(in srgb, var(--accent-preview) 74%, black 26%) 100%);
+  box-shadow: none;
+  display: block;
+  justify-self: center;
+}
+
+.accentOption[data-accent-option='green'] .accentSwatch {
+  --accent-preview: #00e676;
+}
+
+.accentOption[data-accent-option='blue'] .accentSwatch {
+  --accent-preview: #00c8ff;
+}
+
+.accentOption[data-accent-option='pink'] .accentSwatch {
+  --accent-preview: #ff5ad6;
+}
+
+.list {
+  display: grid;
+  gap: 7px;
+  padding: 10px 10px 0;
+}
+
+.menuSection {
+  display: grid;
+  gap: 3px;
+  padding-top: 2px;
+}
+
+.menuSectionLabel {
+  padding: 0 8px 2px;
+  color: var(--type-color-helper);
+  font-size: var(--type-size-micro);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.menuSectionRows {
+  display: grid;
+  gap: 2px;
+}
+
+.row {
+  min-height: 38px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--type-color-body);
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 0 8px;
+  cursor: pointer;
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rowPremium {
+  color: var(--premium);
+}
+
+.rowDanger {
+  color: var(--danger);
+}
+
+.iconWrap {
+  width: var(--more-preference-marker-size);
+  height: var(--more-preference-marker-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.labelWrap {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.label {
+  color: inherit;
+  font-size: 14px;
+  line-height: var(--line-height-tight);
+  font-weight: var(--type-weight-control);
+}
+
+.rowLockBadge {
+  justify-self: end;
+  align-self: start;
+  margin-top: 7px;
+}
+
+.rowMetaPlaceholder {
+  width: 18px;
+  height: 1px;
+  justify-self: end;
+}
+
+
+.scrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 2;
+}
+
+@media (max-width: 520px) {
+  .root {
+    --more-overlay-left: max(10px, var(--safe-area-left));
+  }
+
+  .panel {
+    width: min(330px, 75vw);
+    max-height: min(
+      var(--more-overlay-max-height),
+      calc(100dvh - var(--more-overlay-top) - var(--more-overlay-bottom-gap))
+    );
+  }
+}
+
+.accentOption[data-accent-option='breakfast'] .accentSwatch {
+  --accent-preview: #c084fc;
+}
+
+.accentOption[data-accent-option='lunch'] .accentSwatch {
+  --accent-preview: #00ced1;
+}
+
+.accentOption[data-accent-option='dinner'] .accentSwatch {
+  --accent-preview: #ff7a45;
+}
+
+.accentRailShell {
+  display: grid;
+  grid-template-columns: var(--more-accent-count-size) var(--more-accent-window-width) var(--more-accent-count-size);
+  align-items: center;
+  justify-content: end;
+  column-gap: var(--more-accent-count-gap);
+  min-width: var(--more-settings-controls-width);
+  max-width: var(--more-settings-controls-width);
+  overflow: hidden;
+  margin-inline-end: var(--more-settings-controls-right-inset);
+}
+
+.accentHiddenCount {
+  width: var(--more-accent-count-size);
+  min-width: var(--more-accent-count-size);
+  color: var(--type-color-helper);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.accentHiddenCount[data-empty='true'] {
+  opacity: 0;
+}
+
+.accentControls {
+  width: var(--more-accent-window-width);
+  max-width: var(--more-accent-window-width);
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  flex: 0 0 var(--more-accent-window-width);
+  cursor: grab;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.accentControls:active {
+  cursor: grabbing;
+}
+
+.accentControls .accentOption {
+  flex: 0 0 var(--more-preference-option-size);
+  scroll-snap-align: start;
+  user-select: none;
+}
+
+.accentControls::-webkit-scrollbar {
+  display: none;
+}
+

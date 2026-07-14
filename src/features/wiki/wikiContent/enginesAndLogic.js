@@ -1,0 +1,154 @@
+export const enginesAndLogicArticle = {
+  id: 'engines-and-logic',
+  title: 'Engines and Logic',
+  category: 'Engines and Logic',
+  summary: 'How the core engine is composed, why logic must stay out of screens, and how behavior/recommendation outputs flow through the app.',
+  keywords: ['core engine', 'behavior', 'adaptive', 'recommendations', 'projection', 'auto-log', 'guidance'],
+  sections: [
+    {
+      id: 'core-engine-orchestration',
+      title: 'Core Engine Orchestration',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'runCoreEngine is the central orchestration layer. It does not render UI. It receives profile, active target, logs, weight history, program phases, date range, and today key, then returns a structured output that the product can present on Today, Insights, History, and planning surfaces.',
+        },
+        {
+          type: 'ordered-list',
+          items: [
+            'Validate the input contract. Invalid input returns an empty engine output rather than partial unreliable analysis.',
+            'Normalize profile and active target inputs so downstream modules work from predictable shapes.',
+            'Compute physiology from profile data: age, BMR, TDEE, and activity multiplier.',
+            'Build target state: recommended target, active target, and target alignment.',
+            'Build program phase state from saved/active phase inputs.',
+            'Compute behavior from daily logs and active target.',
+            'Compute progress from weight history.',
+            'Build context that summarizes range confidence, target state, and program phase state.',
+            'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
+          ],
+        },
+        {
+          type: 'code',
+          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, progress, adaptive, recommendations, coachingReadiness, presentation }',
+        },
+      ],
+    },
+    {
+      id: 'why-screens-should-not-own-logic',
+      title: 'Why Screens Should Not Own Logic',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'If Today, Insights, History, and Simulator each calculate their own interpretation of calories or adherence, the app will eventually contradict itself. The engine exists so multiple surfaces can render the same truth with different presentation. UI should decide layout and interaction, not invent nutrition rules.',
+        },
+        {
+          type: 'table',
+          columns: ['Layer', 'Should own', 'Should avoid'],
+          rows: [
+            ['Domain', 'Pure data normalization, sanitization, and reusable product rules.', 'Screen-specific visual state.'],
+            ['Core engine', 'Physiology, targets, behavior, progress, recommendations, and presentation-ready analysis.', 'Firebase reads/writes and UI event handlers.'],
+            ['Stores', 'Loading, caching, orchestration of repo calls, and bound actions.', 'Hardcoded formulas that should be shared by the engine.'],
+            ['Screens/components', 'Rendering, controls, empty states, and composed interaction.', 'Business logic that would need to be duplicated elsewhere.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'behavior-engine',
+      title: 'Behavior Engine',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The behavior engine reads logged daily data against the active target and selected date range. It produces execution quality signals such as logging coverage, calorie consistency, calorie adherence, macro adherence, highlight cards, and trend-card payloads.',
+        },
+        {
+          type: 'paragraph',
+          text: 'This matters because a recommendation is only as trustworthy as the logged data behind it. A user with strong logging coverage and high adherence can be evaluated differently from a user with sparse logs or inconsistent target execution.',
+        },
+        {
+          type: 'note',
+          title: 'Practical Interpretation',
+          text: 'When a screen says the pattern is readable, drifting, strong, or not ready, that language should be backed by engine outputs. Future copy changes should not bypass those data-quality checks.',
+        },
+      ],
+    },
+    {
+      id: 'adaptive-and-recommendations',
+      title: 'Adaptive and Recommendations',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Adaptive analysis combines physiology, targets, behavior, progress, and program phase context. Recommendation output is then derived from adaptive status rather than isolated screen heuristics. This is why broad guidance changes are risky: they can affect Today, Insights, and projection-related interpretation at the same time.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Adaptive viability checks whether the inputs are usable enough to make meaningful recommendations.',
+            'Aggressiveness and sustainability checks help separate a technically possible target from a realistically executable one.',
+            'Recommendations are downstream of adaptive analysis, so they should not be hardcoded into individual cards.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'brain-evidence-layer',
+      title: 'Brain Evidence Layer',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 1 adds an engine-owned evidence layer under src/core/engine/evidence. It does not change screens or user-facing copy. It makes adaptive recommendation candidates easier to audit by attaching deterministic signal IDs, evidence IDs, data-quality metadata, confidence source, and decision records.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Brain signals describe the target, behavior, progress, data-quality, and recommendation facts that contributed to a decision.',
+            'Brain evidence groups those signals into a recommendation basis with confidence and data quality.',
+            'Brain decisions record the selected recommendation action and the evidence IDs behind it.',
+            'The decision ledger is additive. Existing recommendation payloads remain compatible for Today, Insights, Projection, and presentation consumers.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Boundary',
+          text: 'Screens should not compute evidence or infer coaching intelligence. Future explainability UI can display simplified evidence summaries, but the evidence model itself belongs in the core engine.',
+        },
+      ],
+    },
+    {
+      id: 'brain-scenario-map',
+      title: 'Brain Scenario Map',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The “brain” should be understood as deterministic interpretation layered on top of engine outputs. It should not invent facts that are not present in profile, targets, logs, weight history, program phase, or computed behavior. When inputs are weak, the statement should become cautious instead of confident.',
+        },
+        {
+          type: 'table',
+          columns: ['Verified condition', 'Brain should say', 'Brain should avoid'],
+          rows: [
+            ['Logging coverage is low', '“There is not enough consistent data yet to make a strong pattern claim.”', 'Do not recommend aggressive target changes from sparse logs.'],
+            ['Calories are consistently over target and weight trend is rising during a cut', '“The current intake pattern is likely not aligned with the cut target.”', 'Do not blame one isolated day if the range pattern is the evidence.'],
+            ['Calories are near target but protein is repeatedly low', '“Calories are controlled, but protein execution is the main macro gap.”', 'Do not mark the day/range as complete simply because calories are close.'],
+            ['Manual target materially differs from recommended target', '“You are following an active target that differs from the engine recommendation.”', 'Do not silently compare behavior against the recommended target if active target is different.'],
+            ['Weight trend is unavailable', '“Progress confidence is limited until weight history exists.”', 'Do not infer fat loss or gain from food logs alone.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'auto-log-boundary',
+      title: 'Auto-Log Boundary',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Auto-log is a premium-sensitive feature. Template mutation access checks whether auto-log is allowed, and user-triggered sync is routed through the Firebase HTTP sync helper instead of being hidden in a screen component. This keeps premium gating, template writes, and server sync concerns separated.',
+        },
+        {
+          type: 'note',
+          title: 'Future Documentation Gap',
+          text: 'A deeper auto-log article should document template slots, day-key handling, reconciliation/backfill behavior, pending/unresolved day keys, and Firestore write cost assumptions from the exact domain/store/repo implementation.',
+        },
+      ],
+    },
+  ],
+};

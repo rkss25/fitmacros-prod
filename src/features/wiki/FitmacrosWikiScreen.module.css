@@ -1,0 +1,712 @@
+.screen {
+  --wiki-screen-height: max(
+    280px,
+    calc(
+      var(--visual-viewport-height, 100dvh)
+      - var(--content-frame-top-inset, 0px)
+      - var(--header-height, 60px)
+      - var(--bottom-nav-effective-height, var(--bottom-nav-total-height, 96px))
+      - var(--bottom-nav-content-clearance, 16px)
+    )
+  );
+  width: 100%;
+  max-width: none;
+  height: var(--wiki-screen-height);
+  max-height: var(--wiki-screen-height);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.wikiSurface {
+  --wiki-nav-rail-width: 62px;
+  --wiki-nav-panel-width: clamp(286px, 29vw, 380px);
+  --wiki-panel-gap: clamp(12px, 1.5vw, 18px);
+  --wiki-toggle-size: 38px;
+  --wiki-content-padding-x: clamp(26px, 3.7vw, 50px);
+  position: relative;
+  width: min(100%, 1080px);
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--wiki-nav-rail-width) minmax(0, 1fr);
+  column-gap: var(--wiki-panel-gap);
+  align-items: stretch;
+  isolation: isolate;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+
+.wikiSurface[data-nav-open='true'] {
+  grid-template-columns: var(--wiki-nav-panel-width) minmax(0, 1fr);
+  column-gap: var(--wiki-panel-gap);
+}
+
+.navRegion,
+.navCard,
+.documentScroller {
+  height: 100%;
+  min-height: 0;
+}
+
+.navRegion {
+  position: relative;
+  z-index: 9;
+  min-width: 0;
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+
+.navCard {
+  position: relative;
+  z-index: 9;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: var(--wiki-nav-rail-width);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: visible;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--subtle-dark-background) 54%, var(--main-background));
+  border: 0;
+  box-shadow: none;
+  transition: none;
+}
+
+.wikiSurface[data-nav-open='true'] .navCard {
+  grid-template-columns: minmax(0, 1fr);
+  background: color-mix(in srgb, var(--subtle-dark-background) 72%, var(--main-background));
+  box-shadow: none;
+}
+
+.navRail,
+.navPanel {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: inherit;
+}
+
+.navRail {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: transparent;
+  opacity: 1;
+  transition: none;
+}
+
+.navRailButton {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    opacity var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.navRailButton:hover,
+.navRailButton:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--button-background) 42%, transparent);
+}
+
+
+.wikiSurface[data-nav-open='true'] .navRail {
+  opacity: 0;
+  transform: none;
+  pointer-events: none;
+}
+
+.railProgress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 34px 0;
+}
+
+.railProgress::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--divider) 54%, transparent) 10%,
+    color-mix(in srgb, var(--divider) 74%, transparent) 48%,
+    color-mix(in srgb, var(--divider) 74%, transparent) 52%,
+    color-mix(in srgb, var(--divider) 54%, transparent) 90%,
+    transparent
+  );
+}
+
+.railBullet {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--divider) 72%, transparent);
+  border-radius: 999px;
+  background: var(--main-background);
+  color: var(--type-color-page-description);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: default;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.railBullet[data-active='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.railBullet span {
+  display: block;
+  color: inherit;
+  font: inherit;
+  opacity: 1;
+  transform: none;
+}
+
+.navPanel {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 18px 22px;
+  overflow: hidden;
+  background: transparent;
+  opacity: 1;
+  transform: translateX(0);
+  transition: none;
+}
+
+.searchField {
+  min-width: 0;
+}
+
+.navPanelMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.navPanelMeta p,
+.eyebrow,
+.category {
+  margin: 0;
+  color: var(--type-color-page-section-eyebrow);
+  font-size: var(--type-size-caption);
+  line-height: 1.2;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.category {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.category span,
+.navArticleIndex {
+  color: var(--accent);
+}
+
+.navPanelMeta span {
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.2;
+}
+
+.navResults {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 2px 4px 88px 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.navGroup {
+  display: grid;
+  gap: 4px;
+}
+
+.navButton {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.navButton:hover,
+.navButton:focus-visible {
+  outline: none;
+  background: var(--button-background);
+}
+
+.navButton[data-active='true'] {
+  background: var(--button-background);
+}
+
+.navButton[data-active='true'] .navArticleTitle,
+.navButton[data-active='true'] .navArticleIndex {
+  color: var(--accent);
+}
+
+.navButtonSecondary {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 7px 9px 7px 12px;
+  border-radius: 10px;
+}
+
+.navButtonSecondary[data-active='true'] {
+  color: var(--accent);
+  background: var(--button-background);
+}
+
+.navArticleIndex {
+  font-size: var(--type-size-caption);
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.navArticleCopy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.navArticleTitle {
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-label);
+  line-height: 1.3;
+}
+
+.navButtonSecondary[data-active='true'] .navSectionTitle {
+  color: var(--accent);
+}
+
+.navArticleCopy small,
+.navSectionTitle,
+.navArticleJump,
+.emptyContent,
+.noResults {
+  margin: 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.4;
+  font-weight: var(--font-weight-regular);
+}
+
+.navChevron {
+  color: var(--type-color-page-description);
+  line-height: 0;
+  padding-top: 2px;
+}
+
+.sectionLinksMotion {
+  min-width: 0;
+}
+
+.sectionLinks {
+  display: grid;
+  gap: 3px;
+  padding-left: 24px;
+}
+
+.navArticleJump {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  padding: 7px 9px 7px 12px;
+  cursor: default;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.navArticleJump:hover,
+.navArticleJump:focus-visible {
+  outline: none;
+  background: var(--button-background);
+}
+
+.documentScroller {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--main-background);
+  border: 0;
+  box-shadow: none;
+  transition: none;
+}
+
+.wikiSurface[data-nav-open='true'] .documentScroller {
+  box-shadow: none;
+}
+
+.documentPane {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: clamp(50px, 5vw, 76px);
+  padding: clamp(38px, 3.8vw, 58px) var(--wiki-content-padding-x) clamp(34px, 4vw, 56px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transition: none;
+}
+
+
+.screen .navCard,
+.screen .documentScroller {
+  border: 0;
+  box-shadow: none;
+}
+
+.documentPane:focus {
+  outline: none;
+}
+
+.documentPane:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  outline-offset: -3px;
+}
+
+.article {
+  display: grid;
+  gap: clamp(26px, 3vw, 38px);
+  min-width: 0;
+}
+
+.articleHeader {
+  display: grid;
+  gap: 9px;
+  max-width: 840px;
+}
+
+.articleHeader h2,
+.docSection h3,
+.accessState h1 {
+  margin: 0;
+  color: var(--type-color-page-title);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.articleHeader h2 {
+  font-size: clamp(21px, 2.2vw, 29px);
+}
+
+.articleHeader p,
+.docSection p,
+.noteBlock p,
+.formulaBlock p,
+.accessState p {
+  margin: 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-label);
+  line-height: 1.7;
+  font-weight: var(--font-weight-regular);
+}
+
+.articleHeader .category {
+  color: var(--accent);
+}
+
+.sectionStack {
+  display: grid;
+  gap: clamp(32px, 3.8vw, 52px);
+}
+
+.docSection {
+  scroll-margin-top: 28px;
+  display: grid;
+  gap: 16px;
+  max-width: 920px;
+}
+
+.docSection h3 {
+  font-size: clamp(16px, 1.45vw, 20px);
+}
+
+.sectionBody {
+  display: grid;
+  gap: 19px;
+}
+
+.listBlock {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 9px;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-label);
+  line-height: 1.7;
+}
+
+.noteBlock {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0 12px 16px;
+  background: transparent;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.noteBlock strong {
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.formulaBlock {
+  margin: 4px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.formulaBlock figcaption,
+.flowTitle {
+  margin: 0;
+  color: var(--type-color-page-section-eyebrow);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.formulaBlock pre,
+.codeBlock {
+  margin: 0;
+  overflow-x: auto;
+  color: color-mix(in srgb, var(--type-color-page-description) 88%, var(--text));
+  font-size: clamp(12px, 1.08vw, 13px);
+  line-height: 1.72;
+  font-weight: var(--font-weight-regular);
+}
+
+.formulaBlock pre {
+  padding: 0;
+  background: transparent;
+}
+
+.formulaBlock code,
+.codeBlock code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-weight: var(--font-weight-regular);
+}
+
+.formulaBlock p {
+  font-size: var(--type-size-caption);
+}
+
+.codeBlock {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--type-color-page-description);
+  background: color-mix(in srgb, var(--subtle-dark-background) 54%, transparent);
+  font-size: var(--type-size-caption);
+}
+
+.flowBlock {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.flowSteps {
+  --flow-line-color: color-mix(in srgb, var(--divider) 62%, transparent);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+  gap: 10px;
+}
+
+.flowStep {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--flow-line-color);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--subtle-dark-background) 16%, var(--main-background));
+}
+
+.flowStepIndex {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: var(--type-size-caption);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.flowStepCopy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.flowStepCopy strong {
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-caption);
+  line-height: 1.3;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.flowStepCopy span {
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.48;
+}
+
+.accessState {
+  width: min(100%, 700px);
+  margin: 32px auto 0;
+  display: grid;
+  gap: 10px;
+  padding: 0 0 16px;
+}
+
+.accessDenied {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.accessActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emptyContent,
+.noResults {
+  padding: 4px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wikiSurface,
+  .navRegion,
+  .navCard,
+  .navRail,
+  .navPanel,
+  .navButton,
+  .navArticleJump,
+  .documentScroller,
+  .documentPane,
+  .railBullet,
+  .flowStep {
+    transition: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .wikiSurface {
+    --wiki-nav-panel-width: min(75vw, 348px);
+  }
+
+  .documentPane {
+    --wiki-content-padding-x: clamp(24px, 5vw, 38px);
+  }
+}
+
+@media (max-width: 560px) {
+  .wikiSurface {
+    --wiki-nav-rail-width: 54px;
+    --wiki-panel-gap: 10px;
+    --wiki-toggle-size: 36px;
+  }
+
+  .railBullet {
+    width: 28px;
+    height: 28px;
+    font-size: 8px;
+  }
+
+  .articleHeader h2 {
+    font-size: clamp(21px, 6.4vw, 28px);
+  }
+
+  .docSection h3 {
+    font-size: clamp(16px, 4.8vw, 20px);
+  }
+}

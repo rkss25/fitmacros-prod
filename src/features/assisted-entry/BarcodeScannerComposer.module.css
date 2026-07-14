@@ -1,0 +1,19 @@
+.barcodeFieldOverlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: clamp(88px, 15cqh, 126px);
+  z-index: 2;
+}
+
+.barcodeInput {
+  color: #fff;
+  background: color-mix(in srgb, #101010 68%, transparent);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.barcodeInput::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}

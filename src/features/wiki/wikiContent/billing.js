@@ -1,0 +1,158 @@
+export const billingArticle = {
+  id: 'billing',
+  title: 'Billing',
+  category: 'Billing',
+  summary: 'Current Premium access architecture across Paddle web checkout, RevenueCat native preparation, and the shared Firebase entitlement read path.',
+  keywords: ['billing', 'premium', 'paddle', 'revenuecat', 'entitlement', 'restore purchases'],
+  sections: [
+    {
+      id: 'provider-split',
+      title: 'Provider Split',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'fitmacros separates checkout provider from entitlement source. Web/PWA checkout stays with Paddle. Native iOS/Android purchase preparation uses RevenueCat. The durable app-wide unlock is read from the Firebase entitlement document, and both Paddle and RevenueCat are now expected to sync to that backend entitlement path instead of letting UI purchase results permanently grant access by themselves.',
+        },
+        {
+          type: 'table',
+          columns: ['Runtime', 'Checkout provider', 'Entitlement source', 'Current boundary'],
+          rows: [
+            ['Browser / PWA', 'Paddle', 'users/{uid}/entitlements/premium', 'Paddle checkout and portal are allowed outside native runtime.'],
+            ['Capacitor iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore remains client-side, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'runtime-policy',
+      title: 'Runtime Policy',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The billing runtime policy determines whether the current runtime can use Paddle checkout, Paddle portal, or native RevenueCat purchase flows. This prevents native builds from opening web checkout flows that would violate app-store expectations.',
+        },
+        {
+          type: 'code',
+          text: 'src/lib/billing/billingRuntime.js → getBillingRuntimePolicy()\nwebBillingProvider: paddle\nnativeBillingProvider: revenuecat\nentitlementProvider: firebase_firestore',
+        },
+      ],
+    },
+    {
+      id: 'revenuecat-config',
+      title: 'RevenueCat Config',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The RevenueCat public config helper reads environment-backed keys and applies approved defaults for the Test Store setup. It also reports missing keys instead of pretending native billing is configured when the platform key/package setup is incomplete.',
+        },
+        {
+          type: 'table',
+          columns: ['Config value', 'Current default / expectation'],
+          rows: [
+            ['Offering', 'default'],
+            ['Entitlement', 'premium'],
+            ['Monthly package', '$rc_monthly'],
+            ['Annual package', '$rc_annual'],
+            ['Test Store key', 'Used when VITE_REVENUECAT_TEST_STORE_API_KEY is present.'],
+            ['Platform keys', 'iOS and Android public SDK keys are required when not using Test Store.'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'entitlement-read-path',
+      title: 'Entitlement Read Path',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Premium access is normalized from users/{uid}/entitlements/premium. The billing repository reads the document, normalizes active/status/plan/provider fields for Paddle and RevenueCat, and the billing store interprets that state for feature gating. This is why checkout UI and feature access must remain separated.',
+        },
+        {
+          type: 'note',
+          title: 'Do Not Bypass This',
+          text: 'A successful native purchase button result should not permanently unlock the app by itself. Durable RevenueCat access must flow through functions/index.js → revenueCatWebhook → users/{uid}/entitlements/premium so web, PWA, iOS, and Android stay consistent for the same account. Backend entitlement resolution now treats Paddle and RevenueCat as active providers and ignores inactive cross-provider downgrades when another provider still has active access.',
+        },
+      ],
+    },
+
+    {
+      id: 'premium-gating-and-free-limits',
+      title: 'Premium Gating & Free Limits',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Premium gates are defined centrally in src/domain/features.js and consumed through src/domain/subscription.js plus src/stores/billingStore.selectors.js. Screens should ask for feature access through selectors/hooks such as useFeatureAccess(), useFeatureAllowed(), usePremiumGateState(), useUsageLimit(), or useUsageState() instead of hardcoding plan checks in UI code.',
+        },
+        {
+          type: 'table',
+          columns: ['Feature key / quota', 'Free behavior', 'Premium behavior', 'Primary callers'],
+          rows: [
+            ['advancedInsights', 'Locked by default.', 'Unlocked through premium entitlement.', 'Future deeper guidance surfaces.'],
+            ['charts', 'Insights range toolbar allows 1W only; 1M, 3M, 6M, 1Y, and custom range show premium locks.', 'Full range controls unlock.', 'src/features/insights/components/InsightsRangeToolbar.jsx'],
+            ['unlimitedHistory', 'Backend history reads are limited to the most recent 7 days for free users.', 'Unlimited history access through server entitlement resolution.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js listDailyLogSummariesPage'],
+            ['historyAdjustment', 'Daily-log adjustments/deletes are limited to 10 per week by server-side usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/lib/firebase/dailyLogRepo.js → functions/index.js upsertDailyAdjustment/deleteDailyEntry'],
+            ['unlimitedTemplates', 'Saved template library is limited to 10 templates and server creation is enforced by Firebase Functions.', 'Unlimited saved templates.', 'src/lib/firebase/templateRepo.js → functions/index.js createTemplate'],
+            ['template_management quota', 'Template edits/deletes are limited to 10 per week by server-side usage quota.', 'Unlimited because backend premium limit is Infinity.', 'src/lib/firebase/templateRepo.js → functions/index.js updateTemplate/deleteTemplate'],
+            ['foodPhotoScan', 'Premium feature key exists; scanner usage is also protected by backend daily quotas.', 'Premium entitlement unlocks feature access where the gate is used.', 'src/domain/features.js plus scanner composers/callers.'],
+            ['autoLog', 'Locked.', 'Unlocked.', 'src/features/templates/FoodLibraryScreen.jsx'],
+            ['simulator', 'Locked.', 'Unlocked.', 'src/features/projection/ProjectionSimulatorScreen.jsx and More overlay.'],
+            ['exports', 'Locked.', 'Unlocked.', 'Projection PDF export button.'],
+            ['adFree', 'Ads can render when placement config allows.', 'Ads are hidden when premium adFree access is active.', 'src/components/ads/AdSlot.jsx'],
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Visual Lock Rule',
+          text: 'Locked controls should stay visible, stable, and tappable enough to explain the upgrade path. Lock icons must use the premium accent token, not inherited white text or one-off hardcoded colors.',
+        },
+      ],
+    },
+    {
+      id: 'display-ads-and-ad-free-boundary',
+      title: 'Display Ads & Ad-Free Boundary',
+      body: [
+        { type: 'paragraph', text: 'The web display-ad layer is intentionally separate from billing and native purchase logic. Manual AdSlot placements are allowed only in approved authenticated content screens for eligible free web users after marketing consent and after the ad-free entitlement has resolved.' },
+        { type: 'table', columns: ['Owner', 'Responsibility', 'Boundary'], rows: [
+          ['src/lib/config/adsConfig.js', 'Central publisher ID, live kill switch, runtime host rules, placement records, and per-placement slot environment keys.', 'Feature screens must not hardcode publisher IDs or slot IDs.'],
+          ['src/lib/ads/adRuntimeGuards.js', 'Blocks live AdSense on localhost, WebContainer/StackBlitz, Vercel previews, staging, and Capacitor native shells; allows only fitmacros.app and www.fitmacros.app.', 'Do not duplicate host/native checks inside screens.'],
+          ['src/components/ads/AdSlot.jsx', 'Keeps consent and premium/ad-free gates ahead of script loading.', 'No consent, pending entitlement, or ad-free access means no script or ad request.'],
+          ['src/lib/ads/adsQaRuntime.js', 'Allows placeholder preview only in dev/local/WebContainer-style environments.', 'QA bypass must not work on production hosts.'],
+        ] },
+        { type: 'note', title: 'Ad-Free Promise', text: 'Premium/ad-free access must prevent ad shells, placeholders, live scripts, and ad requests. Do not hide ads with CSS after requesting live inventory.' },
+        { type: 'note', title: 'Phase 4 release gates', text: 'Live display ads remain controlled by marketing consent, premium/ad-free entitlement restoration, the production hostname allowlist, and the global live flag. npm run ads:release:validate additionally requires an explicit production publisher id and all five placement slot ids whenever VITE_ADSENSE_LIVE_ENABLED is true. public/ads.txt must match the configured publisher. Rewarded ads and AdMob remain separate systems.' },
+        { type: 'note', title: 'Current AdSense Review State', text: 'As of 2026-07-10, fitmacros.app ownership is verified in AdSense, site review is requested, Google CMP was selected for the European regulations message, /ads.txt is live, Auto Ads should remain off, and VITE_ADSENSE_LIVE_ENABLED should remain false until AdSense marks the site Ready. The publisher id is environment-owned through VITE_ADSENSE_PUBLISHER_ID and does not have a source-code fallback.' },
+        { type: 'table', columns: ['After AdSense says Ready', 'Why it matters'], rows: [
+          ['Create one manual Display ad unit per placement and copy real numeric slot IDs into Vercel Production.', 'The current implementation intentionally does not use the old shared slot ID or placeholder slot values.'],
+          ['Enable only one low-risk placement first, preferably insightsMain.', 'This limits UX, accidental-click, and policy risk while fill and layout are verified.'],
+          ['Create a non-admin free crawler/demo account with fake data if AdSense needs authenticated-page crawler access.', 'Current placements are inside authenticated screens, so Google may need a safe login path after approval.'],
+          ['Rollback by setting VITE_ADSENSE_LIVE_ENABLED=false and redeploying.', 'The global live kill switch should stop all live AdSense script requests.'],
+        ] },
+      ],
+    },
+    {
+      id: 'scanner-usage-limits',
+      title: 'Scanner Usage Limits',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Scanner usage is protected by Cloud Functions usage quotas in functions/index.js and read from the frontend through scanner API helpers. The frontend scanner composers own camera lifecycle and result UI; the backend owns quota enforcement and scanner provider calls.',
+        },
+        {
+          type: 'table',
+          columns: ['Quota type', 'Default free limit', 'Default premium limit', 'Signup bonus', 'Reset period'],
+          rows: [
+            ['food_photo / Meal Scan', '3 per day', '30 per day', '10', 'Daily UTC reset'],
+            ['barcode / Barcode Scan', '5 per day', '50 per day', '25', 'Daily UTC reset'],
+            ['voice_log / Voice Log', '3 per day', '30 per day', '10', 'Daily UTC reset'],
+            ['meal_photo_edit_change', '10 per day', '30 per day', 'None', 'Daily UTC reset'],
+            ['profile_photo_change', '3 per day', '10 per day', 'None', 'Daily UTC reset'],
+          ],
+        },
+        {
+          type: 'paragraph',
+          text: 'Environment variables can override the defaults: FOOD_SCAN_FREE_DAILY_LIMIT, FOOD_SCAN_PREMIUM_DAILY_LIMIT, FOOD_SCAN_SIGNUP_BONUS, BARCODE_SCAN_FREE_DAILY_LIMIT, BARCODE_SCAN_PREMIUM_DAILY_LIMIT, BARCODE_SCAN_SIGNUP_BONUS, VOICE_LOG_FREE_DAILY_LIMIT, VOICE_LOG_PREMIUM_DAILY_LIMIT, and VOICE_LOG_SIGNUP_BONUS.',
+        },
+      ],
+    },
+  ],
+};

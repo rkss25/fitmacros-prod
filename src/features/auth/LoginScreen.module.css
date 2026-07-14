@@ -1,0 +1,116 @@
+.copy {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.title {
+  margin: 0;
+  color: var(--type-color-page-title);
+  font-size: clamp(23px, 2.4vw, 28px);
+  font-weight: var(--type-weight-app-screen-title);
+  letter-spacing: -0.038em;
+  line-height: 1.08;
+}
+
+.description {
+  max-width: 360px;
+  margin: 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-body);
+  line-height: 1.55;
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
+}
+
+.noticeWarn {
+  border-color: color-mix(in srgb, var(--warning) 32%, var(--divider));
+  background: color-mix(in srgb, var(--warning) 8%, var(--main-background));
+}
+
+.noticeIcon {
+  display: block;
+  margin-top: 1px;
+  color: var(--warning);
+}
+
+.noticeText {
+  color: var(--text);
+  font-size: var(--type-size-label);
+  line-height: 1.55;
+}
+
+.actions {
+  display: grid;
+  gap: 14px;
+}
+
+.providerButton {
+  --button-height-large: 56px;
+  --button-padding-x-large: 18px;
+  --public-button-min-width: 0;
+}
+
+.orDivider {
+  color: var(--text-muted);
+  font-size: var(--type-size-meta);
+  line-height: 1;
+  text-align: center;
+}
+
+.emailGroup {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.emailStatus {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-meta);
+  line-height: 1.5;
+}
+
+.legal {
+  max-width: 360px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-size-meta);
+  line-height: 1.6;
+  text-align: left;
+}
+
+.link {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.providerIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.connectWrap {
+  padding-top: clamp(12px, 3vw, 26px);
+}
+
+@media (max-width: 560px) {
+  .copy,
+  .legal {
+    text-align: left;
+  }
+
+  .title {
+    font-size: clamp(22px, 6vw, 26px);
+  }
+}

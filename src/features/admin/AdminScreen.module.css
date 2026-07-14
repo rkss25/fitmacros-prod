@@ -1,0 +1,430 @@
+.screen {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 24px;
+  display: grid;
+  gap: var(--section-gap, 12px);
+  color: var(--text);
+}
+
+.overviewSection,
+.jobSection {
+  min-width: 0;
+}
+
+.overviewBody {
+  display: grid;
+  gap: 14px;
+  padding: 0 18px 18px;
+}
+
+.overviewSubsection {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.subsectionTitle {
+  margin: 0;
+  color: var(--type-color-page-section-title);
+  font-size: var(--type-size-label);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-regular);
+}
+
+.subsectionHelper {
+  margin: -2px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+}
+
+.miniCardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.healthOnline {
+  --mini-stat-icon-color: var(--accent);
+}
+
+.healthOffline {
+  --mini-stat-icon-color: var(--accent);
+  --mini-stat-value-color: var(--danger);
+}
+
+.planSimulator,
+.onboardingSimulator {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.planButton {
+  min-width: 0;
+}
+
+.onboardingSimulatorShell {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  isolation: isolate;
+  background: var(--system-background);
+  color: var(--color-app-text, var(--text));
+  overflow: hidden;
+}
+
+.onboardingSimulatorExit {
+  --admin-onboarding-exit-inline-offset: max(
+    max(14px, var(--safe-area-right)),
+    calc((100vw - var(--content-max-width)) / 2 + 14px)
+  );
+  position: fixed;
+  top: max(12px, var(--safe-area-top));
+  right: var(--admin-onboarding-exit-inline-offset);
+  z-index: 2;
+  --icon-button-size: 38px;
+  --icon-button-icon-size: 18px;
+}
+
+.refreshButton {
+  color: var(--type-color-button);
+}
+
+.chartCard {
+  --shared-chart-frame-height: 184px;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.chartActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chartRangeButton {
+  color: var(--type-color-button);
+}
+
+.chartLegend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--type-color-page-description);
+  font-size: var(--chart-type-badge-size);
+  line-height: 1.1;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.legendDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--admin-chart-series-color, var(--accent));
+}
+
+.latestValueMarker {
+  pointer-events: none;
+}
+
+.latestValueLeader {
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.72;
+}
+
+.latestValueLabel {
+  font-size: 9px;
+  font-weight: var(--font-weight-regular);
+  paint-order: stroke;
+  stroke: var(--main-background);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.jobBody {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 18px;
+}
+
+.serverJobSelectorRow {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.serverJobSelectorBlock {
+  width: 100%;
+}
+
+.serverJobSelectControl,
+.serverJobSelectControl:focus,
+.serverJobSelectControl:focus-visible {
+  box-shadow: none !important;
+  filter: none;
+}
+
+.serverJobDescriptionCard {
+  min-width: 0;
+}
+
+.jobGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.jobActionGroup {
+  width: calc((100% - 8px) / 2);
+  justify-self: end;
+  display: grid;
+  gap: 6px;
+}
+
+.jobActionsInBody {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jobActionsInBody > button {
+  width: 100%;
+}
+
+.accessCard {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border: 1px solid color-mix(in srgb, var(--divider) 82%, transparent);
+  border-radius: var(--radius-app-card);
+  background: color-mix(in srgb, var(--main-background) 94%, transparent);
+}
+
+.accessDenied {
+  border-color: color-mix(in srgb, var(--danger) 28%, var(--divider));
+}
+
+.accessIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: var(--type-color-page-section-eyebrow);
+  font-size: var(--type-size-caption);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.accessCopy h1 {
+  margin: 0;
+  color: var(--type-color-page-title);
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.accessCopy p {
+  margin: 4px 0 0;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-label);
+  line-height: 1.45;
+}
+
+.accessActions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .miniCardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .screen {
+    padding-bottom: 24px;
+  }
+
+  .overviewBody,
+  .jobBody {
+    padding: 0 16px 16px;
+  }
+
+  .jobActionGroup {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .accessCard {
+    grid-template-columns: 1fr;
+  }
+
+  .accessActions {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .overviewBody,
+  .jobBody {
+    padding: 0 14px 14px;
+  }
+}
+
+.jobLogSection {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jobLogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jobLogHeader button {
+  flex-shrink: 0;
+}
+
+.jobLogDownloadButton {
+  --icon-button-color: var(--type-color-button);
+}
+
+.jobLogEmpty {
+  margin: 3px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
+  border-radius: var(--radius-app-card-inner, 12px);
+  background: color-mix(in srgb, var(--main-background) 88%, transparent);
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.35;
+  font-weight: var(--font-weight-regular);
+}
+
+.jobLogTableWrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--divider) 74%, transparent);
+  border-radius: var(--radius-app-card-inner, 12px);
+  max-height: 356px;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.jobLogTable {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+  color: var(--type-color-page-description);
+  font-size: var(--type-size-caption);
+  line-height: 1.25;
+}
+
+.jobLogTable th,
+.jobLogTable td {
+  padding: 8px 9px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--divider) 58%, transparent);
+}
+
+.jobLogTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--main-background);
+  color: var(--type-color-page-section-title);
+  font-weight: var(--font-weight-regular);
+}
+
+.jobLogTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+.jobLogRemarksCell {
+  min-width: 220px;
+  max-width: 420px;
+  white-space: normal;
+  line-height: 1.35;
+  color: var(--type-color-page-description);
+}
+
+
+.dailyMovementFooter {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .dailyMovementFooter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+.sectionRefreshStamp,
+.chartRefreshStamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 126px;
+  color: var(--text-muted-ui);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: var(--font-weight-medium);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .sectionRefreshStamp,
+  .chartRefreshStamp {
+    min-width: 126px;
+  }
+}
+
