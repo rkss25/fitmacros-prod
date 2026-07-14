@@ -36,6 +36,20 @@ export const technicalDictionaryArticle = {
       ],
     },
     {
+      id: 'deployment-vocabulary',
+      title: 'Deployment Vocabulary',
+      body: [{
+        type: 'table',
+        columns: ['Term', 'Verified meaning'],
+        rows: [
+          ['Backend Firebase deploy', 'scripts/deploy-firebase-backend.sh deploys Functions plus Firestore rules and indexes.'],
+          ['Full Firebase deploy', 'scripts/deploy-firebase-full.sh additionally deploys storage.rules.'],
+          ['Coupled release', 'Firebase must deploy before a frontend that depends on new endpoints or rules.'],
+          ['Runtime baseline', 'The root app and Functions require Node 22+; Functions use firebase-functions 7.2.5 with peer-compatible firebase-admin 13.10.0.'],
+        ],
+      }],
+    },
+    {
       id: 'repository-and-runner-vocabulary',
       title: 'Repository and Runner Vocabulary',
       body: [

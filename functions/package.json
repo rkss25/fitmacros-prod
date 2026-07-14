@@ -2,7 +2,7 @@
   "name": "fitmacros-functions",
   "private": true,
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "index.js",
   "scripts": {
@@ -14,8 +14,8 @@
     "admin:set-claim": "node scripts/set-admin-claim.mjs"
   },
   "dependencies": {
-    "firebase-admin": "^13.10.0",
-    "firebase-functions": "^6.6.0"
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "7.2.5"
   },
   "overrides": {
     "protobufjs": "7.6.5",

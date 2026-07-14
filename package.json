@@ -54,7 +54,9 @@
     "native:release:validate": "npm run native:phase5:validate && node ./scripts/validate-native-release-readiness.mjs",
     "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
     "observability:validate": "node ./scripts/validate-observability-release.mjs",
-    "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs"
+    "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs",
+    "firebase:deploy:backend": "bash ./scripts/deploy-firebase-backend.sh",
+    "firebase:deploy:full": "bash ./scripts/deploy-firebase-full.sh"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

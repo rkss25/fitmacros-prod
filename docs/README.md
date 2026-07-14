@@ -1,3 +1,4 @@
+- `docs/release/firebase-deployment.md` — authoritative Firebase deployment scripts and release ordering.
 # fitmacros documentation map
 
 The current codebase is always the implementation source of truth. Documentation explains durable architecture, release requirements, and active operational status; archived phase notes are retained only for traceability.

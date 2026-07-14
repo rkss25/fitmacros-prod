@@ -1,3 +1,10 @@
+## 2026-07-14 — Firebase deployment workflow and runtime modernization
+
+- Added full and backend Firebase deployment scripts with pinned Firebase CLI, lockfile safety, Functions install/tests, and coordinated resource deployment.
+- Upgraded Functions from Node 20 to Node 22 and firebase-functions 6.6.0 to 7.2.5 while retaining peer-compatible firebase-admin 13.10.0.
+- Simplified native sync to one Node 22+ runtime, regenerated the public-registry Functions lockfile, removed stale server-owned Firestore validation helpers, and cleared known rules warnings.
+- Condensed development rules while preserving source-of-truth, office/home workflow, deployment ordering, validation, delivery, native, ads, and documentation requirements.
+
 ## 2026-07-13 — Local native sync Node runtime correction
 
 - Corrected `scripts/sync-local-native-repo-from-zip.sh` so root app/Capacitor commands remain on Node 22+ while only `functions/` dependency installation uses Node 20.
