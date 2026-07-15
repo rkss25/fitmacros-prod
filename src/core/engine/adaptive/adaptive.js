@@ -582,12 +582,55 @@ export function buildSuggestedAdjustment({ recommendation = null, targets = null
   };
 }
 
+
+function resolveExecutionIntakeBasis({ execution = null, targets = null } = {}) {
+  const actualAverage = Number(execution?.actual?.averageLoggedKcal || 0);
+  const plannedAverage = Number(execution?.planned?.averageTargetKcal || targets?.active?.kcal || 0);
+  const canUseActualIntake = Boolean(execution?.reliability?.canUseActualIntake && actualAverage > 0);
+
+  return {
+    basis: canUseActualIntake ? 'actual_logged_intake' : 'planned_target_fallback',
+    averageIntakeKcal: canUseActualIntake ? actualAverage : plannedAverage,
+    actualAverageLoggedKcal: actualAverage || null,
+    plannedAverageTargetKcal: plannedAverage || null,
+    reliability: execution?.reliability || null,
+    deltas: execution?.deltas || null,
+  };
+}
+
+function buildExecutionDiagnostics({ analysisGoal = '', phaseInterpretation = null, executionBasis = null } = {}) {
+  const diagnostics = [];
+  const basis = executionBasis?.basis || 'planned_target_fallback';
+  const energyState = phaseInterpretation?.energy?.energyState || '';
+
+  if (basis === 'actual_logged_intake') {
+    diagnostics.push('actual_logged_intake_used_for_phase_energy');
+  } else {
+    diagnostics.push('planned_target_used_for_phase_energy');
+  }
+
+  if (basis === 'actual_logged_intake' && analysisGoal === 'cut' && energyState === 'surplus') {
+    diagnostics.push('execution_actual_surplus_against_cut');
+  }
+
+  if (basis === 'actual_logged_intake' && analysisGoal === 'gain' && energyState === 'deficit') {
+    diagnostics.push('execution_actual_deficit_against_gain');
+  }
+
+  if (executionBasis?.reliability && !executionBasis.reliability.canUseActualIntake) {
+    diagnostics.push('execution_data_not_reliable_for_actual_intake');
+  }
+
+  return Array.from(new Set(diagnostics));
+}
+
 export function computeAdaptiveTargetAnalysis({
   profile = {},
   physiology = {},
   targets = {},
   behavior = {},
   progress = {},
+  execution = null,
   programPhaseContext = null,
 } = {}) {
   const viability = computeAdaptiveViability({
@@ -597,17 +640,18 @@ export function computeAdaptiveTargetAnalysis({
     behavior,
     progress,
   });
-  const phaseInterpretation = buildProgramPhaseInterpretation({
-    programPhaseContext,
-    activeTarget: targets?.active,
-    averageIntakeKcal: targets?.active?.kcal,
-    tdee: physiology?.tdee,
-    weightTrend: progress?.weightTrend,
-  });
   const analysisGoal = getEffectiveAnalysisGoal({
     programPhaseContext,
     activeTarget: targets?.active,
     fallbackGoal: profile?.goal,
+  });
+  const executionBasis = resolveExecutionIntakeBasis({ execution, targets });
+  const phaseInterpretation = buildProgramPhaseInterpretation({
+    programPhaseContext,
+    activeTarget: targets?.active,
+    averageIntakeKcal: executionBasis.averageIntakeKcal,
+    tdee: physiology?.tdee,
+    weightTrend: progress?.weightTrend,
   });
 
   if (!viability.canAnalyze) {
@@ -636,6 +680,12 @@ export function computeAdaptiveTargetAnalysis({
   const expectedTrendDirection = getGoalExpectedTrend(analysisGoal);
   const notes = [];
 
+  const executionDiagnostics = buildExecutionDiagnostics({
+    analysisGoal,
+    phaseInterpretation,
+    executionBasis,
+  });
+
   if (phaseInterpretation.hasActivePhase) {
     notes.push(`program_phase:${phaseInterpretation.phaseType}`);
     if (phaseInterpretation.energy?.alignment) {
@@ -645,6 +695,8 @@ export function computeAdaptiveTargetAnalysis({
       notes.push(`phase_weight_trend:${phaseInterpretation.weightTrend.alignment}`);
     }
   }
+
+  executionDiagnostics.forEach((diagnostic) => notes.push(diagnostic));
 
   if (weightTrend?.ready && expectedTrendDirection && weightTrend.direction !== expectedTrendDirection) {
     notes.push('weight_trend_not_matching_goal_expectation');
@@ -661,6 +713,25 @@ export function computeAdaptiveTargetAnalysis({
     sustainability,
     distributionQuality,
     confidence,
+    execution: {
+      basis: executionBasis.basis,
+      averageIntakeKcal: executionBasis.averageIntakeKcal || null,
+      actualAverageLoggedKcal: executionBasis.actualAverageLoggedKcal,
+      plannedAverageTargetKcal: executionBasis.plannedAverageTargetKcal,
+      reliability: executionBasis.reliability
+        ? {
+            confidence: executionBasis.reliability.confidence,
+            loggingCoverage: executionBasis.reliability.loggingCoverage,
+            loggedDays: executionBasis.reliability.loggedDays,
+            totalDays: executionBasis.reliability.totalDays,
+            canUseActualIntake: executionBasis.reliability.canUseActualIntake,
+            canJudgeExecution: executionBasis.reliability.canJudgeExecution,
+            reasons: executionBasis.reliability.reasons || [],
+          }
+        : null,
+      deltas: executionBasis.deltas,
+      diagnostics: executionDiagnostics,
+    },
     weightTrend: weightTrend
       ? {
           ready: weightTrend.ready,
@@ -692,6 +763,7 @@ export function computeAdaptive({
   targets = {},
   behavior = {},
   progress = {},
+  execution = null,
   programPhaseContext = null,
   todayKey = '',
 } = {}) {
@@ -701,6 +773,7 @@ export function computeAdaptive({
     targets,
     behavior,
     progress,
+    execution,
     programPhaseContext,
   });
 

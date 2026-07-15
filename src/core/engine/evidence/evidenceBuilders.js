@@ -158,6 +158,27 @@ export function buildAdaptiveRecommendationEvidence({ adaptive = null, recommend
       blockReason: Number(targetAnalysis.loggingCoverageScore ?? 0) < 35 ? 'low_logging_coverage' : '',
     }));
 
+    if (targetAnalysis.execution) {
+      const executionBasis = targetAnalysis.execution.basis || 'planned_target_fallback';
+      signals.push(createAdaptiveSignal({
+        adaptive: safeAdaptive,
+        id: buildBrainEvidenceId(signalPrefix, 'execution_intake_basis'),
+        category: BRAIN_SIGNAL_CATEGORIES.behavior,
+        basis: executionBasis === 'actual_logged_intake' ? BRAIN_EVIDENCE_BASIS.execution : BRAIN_EVIDENCE_BASIS.plan,
+        value: executionBasis,
+        severity: executionBasis === 'actual_logged_intake' ? 'good' : 'caution',
+        confidence: targetAnalysis.execution?.reliability?.confidence || confidence?.label || 'low',
+        evidence: {
+          averageIntakeKcal: targetAnalysis.execution.averageIntakeKcal ?? null,
+          actualAverageLoggedKcal: targetAnalysis.execution.actualAverageLoggedKcal ?? null,
+          plannedAverageTargetKcal: targetAnalysis.execution.plannedAverageTargetKcal ?? null,
+          diagnostics: normalizeEvidenceList(targetAnalysis.execution.diagnostics),
+        },
+        blocked: executionBasis !== 'actual_logged_intake',
+        blockReason: executionBasis !== 'actual_logged_intake' ? 'execution_reliability_insufficient' : '',
+      }));
+    }
+
     signals.push(createAdaptiveSignal({
       adaptive: safeAdaptive,
       id: buildBrainEvidenceId(signalPrefix, 'weight_trend'),

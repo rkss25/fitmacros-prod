@@ -35,6 +35,39 @@ function roundPercent(value) {
   return Math.round(Number(value || 0) * 100) / 100;
 }
 
+function buildBehaviorExecutionReliability({ loggingCoverageScore = null, loggedDays = 0, totalDays = 0 } = {}) {
+  const coverage = loggingCoverageScore === null || loggingCoverageScore === undefined
+    ? null
+    : roundPercent(loggingCoverageScore);
+  const reasons = [];
+
+  if (!totalDays) reasons.push('no_execution_range');
+  if (!loggedDays) reasons.push('no_logged_days');
+  else if (loggedDays < 3) reasons.push('insufficient_logged_days');
+  else if (loggedDays < 7) reasons.push('limited_logged_days');
+  else reasons.push('sufficient_logged_day_volume');
+
+  if (coverage === null) reasons.push('missing_logging_coverage');
+  else if (coverage < 35) reasons.push('low_logging_coverage');
+  else if (coverage < 60) reasons.push('limited_logging_coverage');
+  else reasons.push('sufficient_logging_coverage');
+
+  let confidence = 'none';
+  if (coverage !== null && loggedDays > 0) {
+    if (coverage >= 80 && loggedDays >= 14) confidence = 'high';
+    else if (coverage >= 60 && loggedDays >= 7) confidence = 'moderate';
+    else if (coverage >= 35 && loggedDays >= 3) confidence = 'low';
+    else confidence = 'very_low';
+  }
+
+  return {
+    score: coverage,
+    confidence,
+    canJudgeExecution: Boolean(coverage !== null && coverage >= 35 && loggedDays >= 3),
+    reasons: Array.from(new Set(reasons)),
+  };
+}
+
 export function computeEngineStrictAdherencePercent(actual, target) {
   const safeActual = Number(actual || 0);
   const safeTarget = Number(target || 0);
@@ -153,6 +186,29 @@ export function computeEngineBehavior({
           : null,
       label: calorieAdherenceScore === null ? null : 'calorie_adherence',
     },
+    loggedDayCalorieAdherence: {
+      score: calorieConsistencyScore,
+      evaluatedDays: consistencyInputs.length,
+      skippedDays: totalDays - consistencyInputs.length,
+      targetKcal: averageTargetKcal || null,
+      label: calorieConsistencyScore === null ? null : 'logged_day_calorie_adherence',
+    },
+    strictRangeCalorieAdherence: {
+      score: calorieAdherenceScore,
+      evaluatedDays: adherenceInputs.length,
+      unloggedDays: totalDays - loggedDays,
+      direction:
+        lastDayWithTarget
+          ? lastDayWithTarget.calorieAdherenceDirection
+          : null,
+      label: calorieAdherenceScore === null ? null : 'strict_range_calorie_adherence',
+      missingLogsReduceScore: true,
+    },
+    executionReliability: buildBehaviorExecutionReliability({
+      loggingCoverageScore,
+      loggedDays,
+      totalDays,
+    }),
     dailySeries,
   };
 }

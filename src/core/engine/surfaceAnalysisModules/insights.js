@@ -49,6 +49,7 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
   const adaptive = engineOutput?.adaptive || null;
   const behavior = engineOutput?.behavior || null;
   const targets = engineOutput?.targets || null;
+  const execution = engineOutput?.execution || null;
   const goal = calorieContext.goal || targets?.active?.goal || 'maintain';
 
   // Execution quality signals — all relative to the user's own active target
@@ -61,9 +62,9 @@ function buildAdaptiveCard(engineOutput = null, calorieContext = {}) {
   const recommendationType = adaptive?.recommendation?.type || null;
 
   // Calorie context for weight projection
-  const avgCalories = Number(calorieContext.avgCalories || 0);
-  const targetKcal = Number(calorieContext.targetKcal || 0);
-  const calorieGap = Number(calorieContext.calorieGap || 0);
+  const avgCalories = Number(execution?.actual?.averageLoggedKcal ?? calorieContext.avgCalories ?? 0);
+  const targetKcal = Number(execution?.planned?.averageTargetKcal ?? calorieContext.targetKcal ?? 0);
+  const calorieGap = Number(execution?.deltas?.kcalVsTarget ?? calorieContext.calorieGap ?? 0);
   const loggedDays = calorieContext.loggedDays || [];
   const avgProtein = Number(calorieContext.avgProtein || 0);
   const targetProtein = Number(calorieContext.targetProtein || 0);

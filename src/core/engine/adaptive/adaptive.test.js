@@ -275,3 +275,175 @@ describe('engine adaptive program phase awareness', () => {
     expect(adaptive.targetAnalysis.programPhase.energySentence).toMatch(/working against the phase intent/i);
   });
 });
+
+describe('engine adaptive execution-vs-plan separation', () => {
+  function buildExecutionFixture({ actualAverage = 2500, plannedAverage = 1800, canUseActualIntake = true, coverage = 90, loggedDays = 14 } = {}) {
+    return {
+      actual: {
+        averageLoggedKcal: actualAverage,
+        averageLoggedProteinG: 170,
+        averageLoggedCarbsG: 240,
+        averageLoggedFatG: 75,
+        loggedDays,
+        totalDays: 14,
+      },
+      planned: {
+        averageTargetKcal: plannedAverage,
+        averageProteinG: 176,
+        averageCarbsG: 150,
+        averageFatG: 55,
+      },
+      reliability: {
+        confidence: canUseActualIntake ? 'high' : 'very_low',
+        loggingCoverage: coverage,
+        loggedDays,
+        totalDays: 14,
+        canUseActualIntake,
+        canJudgeExecution: canUseActualIntake,
+        reasons: canUseActualIntake ? ['strong_logging_coverage'] : ['low_logging_coverage'],
+      },
+      deltas: {
+        kcalVsTarget: actualAverage - plannedAverage,
+        proteinVsTarget: -6,
+        carbsVsTarget: 90,
+        fatVsTarget: 20,
+      },
+    };
+  }
+
+  it('adaptive_uses_actual_average_intake_when_coverage_is_sufficient', () => {
+    const targets = buildEngineTargetState(profile, {
+      kcal: 1800,
+      proteinG: 176,
+      carbsG: 150,
+      fatG: 55,
+      goal: 'cut',
+      source: 'user_override',
+    });
+
+    const adaptive = computeAdaptive({
+      profile,
+      physiology: { tdee: 2400 },
+      targets,
+      behavior: buildBehavior({ coverage: 90, loggedDays: 14, consistency: 88 }),
+      progress: { weightTrend: { ready: true, direction: 'up' } },
+      execution: buildExecutionFixture({ actualAverage: 2500, plannedAverage: 1800, canUseActualIntake: true }),
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'cut',
+        phaseLabel: 'cut',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.execution).toMatchObject({
+      basis: 'actual_logged_intake',
+      averageIntakeKcal: 2500,
+    });
+    expect(adaptive.targetAnalysis.programPhase.energy).toMatchObject({
+      energyState: 'surplus',
+      alignment: 'misaligned',
+    });
+    expect(adaptive.targetAnalysis.notes).toContain('actual_logged_intake_used_for_phase_energy');
+  });
+
+  it('adaptive_falls_back_to_plan_when_execution_data_is_weak', () => {
+    const targets = buildEngineTargetState(profile, {
+      kcal: 1800,
+      proteinG: 176,
+      carbsG: 150,
+      fatG: 55,
+      goal: 'cut',
+      source: 'user_override',
+    });
+
+    const adaptive = computeAdaptive({
+      profile,
+      physiology: { tdee: 2400 },
+      targets,
+      behavior: buildBehavior({ coverage: 25, loggedDays: 2, consistency: 80 }),
+      progress: { weightTrend: { ready: true, direction: 'down' } },
+      execution: buildExecutionFixture({ actualAverage: 2500, plannedAverage: 1800, canUseActualIntake: false, coverage: 25, loggedDays: 2 }),
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'cut',
+        phaseLabel: 'cut',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.execution).toMatchObject({
+      basis: 'planned_target_fallback',
+      averageIntakeKcal: 1800,
+    });
+    expect(adaptive.targetAnalysis.programPhase.energy).toMatchObject({
+      energyState: 'deficit',
+      alignment: 'aligned',
+    });
+    expect(adaptive.targetAnalysis.notes).toContain('execution_data_not_reliable_for_actual_intake');
+  });
+
+  it('cut_user_target_deficit_but_actual_surplus_gets_execution_warning', () => {
+    const targets = buildEngineTargetState(profile, {
+      kcal: 1800,
+      proteinG: 176,
+      carbsG: 150,
+      fatG: 55,
+      goal: 'cut',
+      source: 'user_override',
+    });
+
+    const adaptive = computeAdaptive({
+      profile,
+      physiology: { tdee: 2400 },
+      targets,
+      behavior: buildBehavior({ coverage: 92, loggedDays: 14, consistency: 72 }),
+      progress: { weightTrend: { ready: true, direction: 'up' } },
+      execution: buildExecutionFixture({ actualAverage: 2550, plannedAverage: 1800, canUseActualIntake: true }),
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'cut',
+        phaseLabel: 'cut',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.programPhase.energy.alignment).toBe('misaligned');
+    expect(adaptive.targetAnalysis.execution.diagnostics).toContain('execution_actual_surplus_against_cut');
+    expect(adaptive.targetAnalysis.notes).toContain('execution_actual_surplus_against_cut');
+  });
+
+  it('gain_user_target_surplus_but_actual_deficit_gets_execution_warning', () => {
+    const gainProfile = { ...profile, goal: 'gain', targetWeightKg: 85 };
+    const targets = buildEngineTargetState(gainProfile, {
+      kcal: 2800,
+      proteinG: 176,
+      carbsG: 350,
+      fatG: 77,
+      goal: 'gain',
+      source: 'user_override',
+    });
+
+    const adaptive = computeAdaptive({
+      profile: gainProfile,
+      physiology: { tdee: 2400 },
+      targets,
+      behavior: buildBehavior({ coverage: 92, loggedDays: 14, consistency: 72 }),
+      progress: { weightTrend: { ready: true, direction: 'down' } },
+      execution: buildExecutionFixture({ actualAverage: 2000, plannedAverage: 2800, canUseActualIntake: true }),
+      programPhaseContext: {
+        hasActivePhase: true,
+        phaseType: 'gain',
+        phaseLabel: 'gain',
+      },
+      todayKey: '2026-04-14',
+    });
+
+    expect(adaptive.targetAnalysis.programPhase.energy).toMatchObject({
+      energyState: 'deficit',
+      alignment: 'misaligned',
+    });
+    expect(adaptive.targetAnalysis.execution.diagnostics).toContain('execution_actual_deficit_against_gain');
+    expect(adaptive.targetAnalysis.notes).toContain('execution_actual_deficit_against_gain');
+  });
+});

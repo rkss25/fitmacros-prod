@@ -74,6 +74,50 @@ describe('core engine contracts', () => {
       targetKcal: null,
       label: null,
     });
+    expect(output.behavior.loggedDayCalorieAdherence).toEqual({
+      score: null,
+      evaluatedDays: 0,
+      skippedDays: 0,
+      targetKcal: null,
+      label: null,
+    });
+    expect(output.behavior.strictRangeCalorieAdherence).toEqual({
+      score: null,
+      evaluatedDays: 0,
+      unloggedDays: 0,
+      direction: null,
+      label: null,
+      missingLogsReduceScore: true,
+    });
+    expect(output.execution).toMatchObject({
+      planned: {
+        averageTargetKcal: null,
+        averageProteinG: null,
+        averageCarbsG: null,
+        averageFatG: null,
+        evaluatedDays: 0,
+        source: 'none',
+      },
+      actual: {
+        averageLoggedKcal: null,
+        averageLoggedProteinG: null,
+        averageLoggedCarbsG: null,
+        averageLoggedFatG: null,
+        loggedDays: 0,
+        totalDays: 0,
+      },
+      reliability: {
+        confidence: 'none',
+        canUseActualIntake: false,
+        canJudgeExecution: false,
+      },
+      deltas: {
+        kcalVsTarget: null,
+        proteinVsTarget: null,
+        carbsVsTarget: null,
+        fatVsTarget: null,
+      },
+    });
     expect(output.coachingReadiness).toMatchObject({
       status: 'not_ready',
       readinessScore: 0,

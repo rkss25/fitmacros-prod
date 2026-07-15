@@ -42,6 +42,17 @@ export {
   buildEngineInsightsTrendCards,
   getEngineLoggingStreak,
 } from './behavior/behavior';
+
+
+export {
+  buildEngineExecutionState,
+} from './execution/executionState';
+
+export {
+  buildExecutionReliability,
+  getExecutionReliabilityConfidence,
+} from './execution/executionReliability';
+
 export {
   normalizeEngineProfileInput,
   normalizeEngineTargetInput,

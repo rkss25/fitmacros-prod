@@ -118,6 +118,20 @@ describe('core engine ownership migration', () => {
       confidence: 'none',
     });
     expect(result.progress.weightTrend.ready).toBe(false);
+    expect(result.execution).toMatchObject({
+      planned: {
+        source: 'daily_context_targets',
+      },
+      actual: {
+        averageLoggedKcal: null,
+        loggedDays: 0,
+        totalDays: 3,
+      },
+      reliability: {
+        confidence: 'none',
+        canUseActualIntake: false,
+      },
+    });
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');
     expect(result.coachingReadiness).toMatchObject({

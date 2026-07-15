@@ -10,6 +10,7 @@ import { buildPresentationModel } from './presentation/presentation';
 import { buildEngineProgramPhaseState } from './programPhase/programPhase';
 import { buildEngineBrainContext } from './context/engineContext';
 import { buildLongTermCoachingReadiness } from './coaching/coachingReadiness';
+import { buildEngineExecutionState } from './execution/executionState';
 
 export {
   computeEngineBehavior,
@@ -21,6 +22,7 @@ export {
   computeAdaptive,
   computeRecommendations,
   buildLongTermCoachingReadiness,
+  buildEngineExecutionState,
 } from './indexPublic.js';
 
 export { buildEmptyEngineOutput, validateEngineInput } from './contracts';
@@ -51,6 +53,13 @@ export function runCoreEngine(input = {}) {
     weightHistory: input.weightHistory || [],
     todayKey: input.todayKey || '',
   });
+  const execution = buildEngineExecutionState({
+    dailyLogs: input.dailyLogs || [],
+    dateRange: input.dateRange || null,
+    todayKey: input.todayKey || '',
+    activeTarget: targets.active,
+    progress,
+  });
   const context = buildEngineBrainContext({
     behavior,
     targets,
@@ -63,6 +72,7 @@ export function runCoreEngine(input = {}) {
     targets,
     behavior,
     progress,
+    execution,
     programPhaseContext: context.programPhase,
     todayKey: input.todayKey || '',
   });
@@ -83,6 +93,7 @@ export function runCoreEngine(input = {}) {
     behavior,
     programPhase,
     progress,
+    execution,
     adaptive,
     recommendations,
     coachingReadiness,

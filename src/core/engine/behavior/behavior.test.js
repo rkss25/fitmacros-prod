@@ -39,6 +39,39 @@ describe('engine behavior', () => {
   });
 
 
+  it('separates logged-day adherence from strict range adherence when days are unlogged', () => {
+    const result = computeEngineBehavior({
+      dateRange: {
+        startDate: '2026-03-01',
+        endDate: '2026-03-04',
+      },
+      todayKey: '2026-03-04',
+      activeTarget: { kcal: 2000 },
+      dailyLogs: [
+        { dayId: '2026-03-01', entryCount: 2, totals: { kcal: 2000, proteinG: 150, carbsG: 180, fatG: 60 } },
+        { dayId: '2026-03-03', entryCount: 2, totals: { kcal: 2000, proteinG: 155, carbsG: 190, fatG: 62 } },
+      ],
+    });
+
+    expect(result.loggedDayCalorieAdherence).toMatchObject({
+      score: 100,
+      evaluatedDays: 2,
+      skippedDays: 2,
+      label: 'logged_day_calorie_adherence',
+    });
+    expect(result.strictRangeCalorieAdherence).toMatchObject({
+      score: 50,
+      evaluatedDays: 4,
+      unloggedDays: 2,
+      missingLogsReduceScore: true,
+    });
+    expect(result.executionReliability).toMatchObject({
+      confidence: 'very_low',
+      canJudgeExecution: false,
+    });
+  });
+
+
   it('uses per-day target snapshots for behavior adherence after target changes', () => {
     const result = computeEngineBehavior({
       dateRange: {
@@ -223,6 +256,39 @@ describe('engine behavior', () => {
       totalDayCount: 2,
       avgConsistency: 90,
       avgAdherence: 88,
+    });
+  });
+
+
+  it('separates logged-day adherence from strict range adherence when days are unlogged', () => {
+    const result = computeEngineBehavior({
+      dateRange: {
+        startDate: '2026-03-01',
+        endDate: '2026-03-04',
+      },
+      todayKey: '2026-03-04',
+      activeTarget: { kcal: 2000 },
+      dailyLogs: [
+        { dayId: '2026-03-01', entryCount: 2, totals: { kcal: 2000, proteinG: 150, carbsG: 180, fatG: 60 } },
+        { dayId: '2026-03-03', entryCount: 2, totals: { kcal: 2000, proteinG: 155, carbsG: 190, fatG: 62 } },
+      ],
+    });
+
+    expect(result.loggedDayCalorieAdherence).toMatchObject({
+      score: 100,
+      evaluatedDays: 2,
+      skippedDays: 2,
+      label: 'logged_day_calorie_adherence',
+    });
+    expect(result.strictRangeCalorieAdherence).toMatchObject({
+      score: 50,
+      evaluatedDays: 4,
+      unloggedDays: 2,
+      missingLogsReduceScore: true,
+    });
+    expect(result.executionReliability).toMatchObject({
+      confidence: 'very_low',
+      canJudgeExecution: false,
     });
   });
 

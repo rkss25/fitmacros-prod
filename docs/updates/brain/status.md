@@ -16,7 +16,7 @@ This document replaces the old PI1-PI7 phase-note stack with one concise status 
 ## Preserved principles
 
 - Avoid putting business logic into UI components.
-- Keep physiology, targets, behavior, recommendations, and presentation boundaries clear.
+- Keep physiology, targets, behavior, execution, recommendations, and presentation boundaries clear.
 - Keep adherence capped and target-aware.
 - Keep future coaching/marketplace ideas separate from current tracking logic until explicitly approved.
 
@@ -37,6 +37,47 @@ Adaptive recommendation candidates now also carry additive traceability metadata
 - `confidenceSource` so future QA/debugging can identify the confidence owner.
 
 This phase intentionally does not add UI explainability, persistence, observed TDEE, durable memory, Today decomposition, or Projection decomposition. Those remain later Brain phases.
+
+## Brain v2 Phase 2 — Execution-vs-plan separation
+
+Implemented: 2026-07-14
+
+The Brain now has a first-class execution state under `src/core/engine/execution/`. This layer separates:
+
+- `planned` targets — average calories and macros the user intended to follow across the evaluated range.
+- `actual` execution — average logged calories and macros from logged days only.
+- `reliability` — logging coverage, logged-day volume, confidence, and whether actual logged intake is strong enough to drive adaptive interpretation.
+- `deltas` — logged average intake versus planned target averages.
+- `outcome` readiness — whether weight-trend outcome data is available.
+
+Adaptive phase energy interpretation now uses actual logged intake when execution reliability is sufficient. When logging coverage or logged-day volume is weak, adaptive analysis falls back to the planned active target and records that the execution data was not reliable enough for actual-intake judgment.
+
+The behavior engine remains backward compatible, but now also exposes clearer additive fields:
+
+- `loggedDayCalorieAdherence` for adherence across logged days only.
+- `strictRangeCalorieAdherence` for the legacy strict range view where missing logs reduce the score.
+- `executionReliability` so missing logs reduce confidence instead of being silently treated as eating failure.
+
+This phase intentionally does not add observed TDEE, durable coaching memory, persistence, UI explainability, Today decomposition, or Projection decomposition. Those remain later Brain phases.
+
+## Brain v2 Phase 3 — Scenario regression suite
+
+Implemented: 2026-07-14
+
+The Brain now has a named deterministic scenario suite under `src/core/engine/scenarios/`. This suite protects end-to-end Brain behavior across core engine orchestration, recommendations, evidence, execution-vs-plan separation, Today guidance, Insights guidance, daily target snapshots, active program phases, and Projection realism checks.
+
+The scenario catalog intentionally mirrors product-like coaching cases rather than isolated unit inputs:
+
+- low logging coverage should block confident target adjustment and preserve missing-data evidence.
+- strong cut execution with a flat weight trend should preserve a calorie-tightening recommendation.
+- cut days that go over target but remain below TDEE should keep the TDEE context in Today guidance.
+- gain and cut program phases should preserve execution-vs-plan warnings when actual intake contradicts the phase.
+- Insights should preserve high-variance, weekend-drift, and pattern-confidence signals.
+- Today should avoid protein-crowding mistakes and prefer leaner finish suggestions when fat is already tight.
+- daily target snapshots should protect historical execution comparisons when targets changed mid-range.
+- Projection should continue flagging unrealistic target-date timelines without moving logic into UI.
+
+This phase is test-foundation work only. It does not change formulas, copy, UI rendering, Firebase, billing, ads, native behavior, Today decomposition, Projection decomposition, observed TDEE, durable memory, or strategy output.
 
 ## Current risk areas
 

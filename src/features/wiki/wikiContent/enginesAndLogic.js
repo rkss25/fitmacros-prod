@@ -23,13 +23,14 @@ export const enginesAndLogicArticle = {
             'Build program phase state from saved/active phase inputs.',
             'Compute behavior from daily logs and active target.',
             'Compute progress from weight history.',
+            'Build execution state that separates planned targets from actual logged intake and outcome readiness.',
             'Build context that summarizes range confidence, target state, and program phase state.',
             'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
           ],
         },
         {
           type: 'code',
-          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, progress, adaptive, recommendations, coachingReadiness, presentation }',
+          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, adaptive, recommendations, coachingReadiness, presentation }',
         },
       ],
     },
@@ -69,6 +70,30 @@ export const enginesAndLogicArticle = {
           type: 'note',
           title: 'Practical Interpretation',
           text: 'When a screen says the pattern is readable, drifting, strong, or not ready, that language should be backed by engine outputs. Future copy changes should not bypass those data-quality checks.',
+        },
+      ],
+    },
+    {
+      id: 'execution-state-layer',
+      title: 'Execution State Layer',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 2 adds a dedicated execution state under src/core/engine/execution. It separates the plan the user intended to follow from the intake they actually logged and from outcome readiness such as weight trend availability.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Planned state reports average target calories and macros for the evaluated range.',
+            'Actual state reports average logged calories and macros from logged days only, so unlogged days reduce reliability instead of being treated as zero-intake eating failures.',
+            'Reliability state reports logging coverage, logged-day volume, confidence, and whether actual intake is strong enough to drive adaptive phase interpretation.',
+            'Adaptive phase energy now uses actual logged intake when execution reliability is sufficient, and falls back to the planned target when data quality is weak.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Boundary',
+          text: 'Execution-vs-plan logic belongs in the core engine. Screens may display execution summaries later, but they should not independently decide whether a plan problem, execution problem, or missing-data problem caused the recommendation.',
         },
       ],
     },
@@ -132,6 +157,30 @@ export const enginesAndLogicArticle = {
             ['Manual target materially differs from recommended target', '“You are following an active target that differs from the engine recommendation.”', 'Do not silently compare behavior against the recommended target if active target is different.'],
             ['Weight trend is unavailable', '“Progress confidence is limited until weight history exists.”', 'Do not infer fat loss or gain from food logs alone.'],
           ],
+        },
+      ],
+    },
+
+    {
+      id: 'brain-scenario-regression-suite',
+      title: 'Brain Scenario Regression Suite',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 3 adds a named scenario suite under src/core/engine/scenarios. The suite protects product-like coaching cases end to end instead of only testing isolated helper functions.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Scenario fixtures define deterministic profile, target, log, weight-history, program-phase, Today, Insights, and Projection inputs.',
+            'Scenario assertions verify selected recommendations, evidence IDs, blocked signal reasons, execution intake basis, surface card IDs, and projection realism outputs.',
+            'The current catalog covers low logging, flat cut trend, cut over target but below TDEE, gain under-fueling, high-variance maintenance, weekend drift, manual target respect, hard target failures, protein/fat crowding, low-carb target warnings, target snapshot changes, active cut/gain phase mismatches, and aggressive projection timelines.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Boundary',
+          text: 'Scenario tests are guardrails, not product logic. Future Brain phases should add or update named scenarios before decomposing Today, modularizing Projection, adding observed TDEE, or introducing durable memory/strategy behavior.',
         },
       ],
     },
