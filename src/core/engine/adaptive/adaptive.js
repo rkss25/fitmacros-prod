@@ -624,6 +624,31 @@ function buildExecutionDiagnostics({ analysisGoal = '', phaseInterpretation = nu
   return Array.from(new Set(diagnostics));
 }
 
+
+function buildAdaptiveMetabolismContext(metabolism = null) {
+  if (!metabolism || typeof metabolism !== 'object') return null;
+
+  return {
+    status: metabolism.status || 'insufficient',
+    formulaTdee: metabolism.formulaTdee ?? null,
+    observedTdeeEstimate: metabolism.observedTdeeEstimate ?? null,
+    confidence: metabolism.confidence || 'insufficient',
+    confidenceScore: metabolism.confidenceScore ?? 0,
+    differenceFromFormulaKcal: metabolism.differenceFromFormulaKcal ?? null,
+    differenceFromFormulaPercent: metabolism.differenceFromFormulaPercent ?? null,
+    evidenceWindow: metabolism.evidenceWindow || null,
+    energyBalance: metabolism.energyBalance || null,
+    dataQuality: metabolism.dataQuality || null,
+    recommendedUse: metabolism.recommendedUse || 'formula_tdee_only',
+    canInformRecommendations: Boolean(metabolism.canInformRecommendations),
+    canOverrideFormulaTdee: false,
+    canTriggerTargetChangeAlone: false,
+    evidenceIds: Array.isArray(metabolism.evidenceIds) ? metabolism.evidenceIds : [],
+    signalIds: Array.isArray(metabolism.signalIds) ? metabolism.signalIds : [],
+    reasons: Array.isArray(metabolism.reasons) ? metabolism.reasons : [],
+  };
+}
+
 export function computeAdaptiveTargetAnalysis({
   profile = {},
   physiology = {},
@@ -631,6 +656,7 @@ export function computeAdaptiveTargetAnalysis({
   behavior = {},
   progress = {},
   execution = null,
+  metabolism = null,
   programPhaseContext = null,
 } = {}) {
   const viability = computeAdaptiveViability({
@@ -658,6 +684,7 @@ export function computeAdaptiveTargetAnalysis({
     return {
       viability,
       targetAnalysis: null,
+      metabolism: buildAdaptiveMetabolismContext(metabolism),
       recommendation: buildAdaptiveRecommendation({ viability, targetAnalysis: null, targets }),
       suggestedAdjustment: buildSuggestedAdjustment({ recommendation: { type: 'fix_target_first' }, targets, targetAnalysis: null }),
     };
@@ -713,6 +740,7 @@ export function computeAdaptiveTargetAnalysis({
     sustainability,
     distributionQuality,
     confidence,
+    metabolism: buildAdaptiveMetabolismContext(metabolism),
     execution: {
       basis: executionBasis.basis,
       averageIntakeKcal: executionBasis.averageIntakeKcal || null,
@@ -752,6 +780,7 @@ export function computeAdaptiveTargetAnalysis({
   return {
     viability,
     targetAnalysis,
+    metabolism: buildAdaptiveMetabolismContext(metabolism),
     recommendation,
     suggestedAdjustment,
   };
@@ -764,6 +793,7 @@ export function computeAdaptive({
   behavior = {},
   progress = {},
   execution = null,
+  metabolism = null,
   programPhaseContext = null,
   todayKey = '',
 } = {}) {
@@ -774,12 +804,14 @@ export function computeAdaptive({
     behavior,
     progress,
     execution,
+    metabolism,
     programPhaseContext,
   });
 
   return {
     viability: result.viability,
     targetAnalysis: result.targetAnalysis,
+    metabolism: result.metabolism || buildAdaptiveMetabolismContext(metabolism),
     recommendation: result.recommendation,
     suggestedAdjustment: result.suggestedAdjustment
       ? {

@@ -49,6 +49,21 @@ export {
 } from './execution/executionState';
 
 export {
+  buildEngineMetabolismState,
+  computeObservedTdeeEstimate,
+} from './metabolism/observedTdee';
+
+export {
+  buildMetabolismDataQuality,
+  getMetabolismDataQualityLabel,
+  getObservedTdeeConfidence,
+} from './metabolism/metabolismDataQuality';
+
+export {
+  buildMetabolismEvidence,
+} from './metabolism/metabolismSignals';
+
+export {
   buildExecutionReliability,
   getExecutionReliabilityConfidence,
 } from './execution/executionReliability';

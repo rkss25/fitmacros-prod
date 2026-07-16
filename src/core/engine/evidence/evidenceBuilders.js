@@ -70,21 +70,21 @@ function buildAdaptiveDataQuality(adaptive = {}) {
   });
 }
 
-function createAdaptiveSignal({ adaptive, id, category, basis, value, severity = 'info', confidence = null, evidence = null, blocked = false, blockReason = '' }) {
+function createAdaptiveSignal({ adaptive, id, category, basis, value, severity = 'info', confidence = null, evidence = null, dataQuality = null, window = null, source = 'adaptive', blocked = false, blockReason = '' }) {
   const targetAnalysis = adaptive?.targetAnalysis || null;
-  const dataQuality = buildAdaptiveDataQuality(adaptive);
+  const resolvedDataQuality = dataQuality || buildAdaptiveDataQuality(adaptive);
   const confidenceLabel = confidence || targetAnalysis?.confidence?.label || adaptive?.recommendation?.confidence?.label || 'low';
 
   return createBrainSignal({
     id,
     category,
-    source: 'adaptive',
+    source,
     basis,
-    window: getAdaptiveWindow(adaptive),
+    window: window || getAdaptiveWindow(adaptive),
     value,
     severity,
     confidence: confidenceLabel,
-    dataQuality,
+    dataQuality: resolvedDataQuality,
     evidence,
     blocked,
     blockReason,
@@ -211,6 +211,72 @@ export function buildAdaptiveRecommendationEvidence({ adaptive = null, recommend
     }
   }
 
+  const metabolism = safeAdaptive?.metabolism || targetAnalysis?.metabolism || null;
+  let metabolismEvidence = null;
+
+  if (metabolism) {
+    const metabolismBlocked = !metabolism.canInformRecommendations;
+    const metabolismBlockReason = metabolism.status === 'rejected'
+      ? 'observed_tdee_implausible'
+      : metabolism.status !== 'available'
+        ? 'observed_tdee_insufficient_data'
+        : metabolismBlocked
+          ? 'observed_tdee_low_confidence'
+          : '';
+    const metabolismSignal = createAdaptiveSignal({
+      adaptive: safeAdaptive,
+      id: 'signal.metabolism.observed_tdee',
+      category: BRAIN_SIGNAL_CATEGORIES.metabolism,
+      source: 'metabolism',
+      window: metabolism.evidenceWindow || null,
+      basis: BRAIN_EVIDENCE_BASIS.mixed,
+      value: metabolism.observedTdeeEstimate ?? metabolism.status ?? 'insufficient',
+      severity: metabolism.status === 'rejected' ? 'warning' : metabolismBlocked ? 'caution' : 'info',
+      confidence: metabolism.confidence === 'insufficient' ? 'none' : metabolism.confidence,
+      dataQuality: metabolism.dataQuality || null,
+      evidence: {
+        formulaTdee: metabolism.formulaTdee ?? null,
+        observedTdeeEstimate: metabolism.observedTdeeEstimate ?? null,
+        differenceFromFormulaKcal: metabolism.differenceFromFormulaKcal ?? null,
+        differenceFromFormulaPercent: metabolism.differenceFromFormulaPercent ?? null,
+        recommendedUse: metabolism.recommendedUse || 'formula_tdee_only',
+        canOverrideFormulaTdee: false,
+        canTriggerTargetChangeAlone: false,
+      },
+      blocked: metabolismBlocked,
+      blockReason: metabolismBlockReason,
+    });
+
+    if (metabolismSignal) {
+      signals.push(metabolismSignal);
+      metabolismEvidence = createBrainEvidence({
+        id: 'evidence.metabolism.observed_tdee',
+        type: 'observed_tdee_estimate',
+        source: 'metabolism',
+        subject: 'observed_tdee',
+        basis: BRAIN_EVIDENCE_BASIS.mixed,
+        window: metabolism.evidenceWindow || null,
+        signalIds: [metabolismSignal.id],
+        confidence: metabolism.confidence === 'insufficient' ? 'none' : metabolism.confidence,
+        dataQuality: metabolism.dataQuality || null,
+        summary: metabolism.status === 'available'
+          ? 'Observed TDEE is available as confidence-scored supporting evidence.'
+          : 'Observed TDEE is not reliable enough to drive recommendation selection.',
+        reasons: metabolism.reasons || [],
+        payload: {
+          status: metabolism.status || 'insufficient',
+          formulaTdee: metabolism.formulaTdee ?? null,
+          observedTdeeEstimate: metabolism.observedTdeeEstimate ?? null,
+          confidence: metabolism.confidence || 'insufficient',
+          recommendedUse: metabolism.recommendedUse || 'formula_tdee_only',
+          canInformRecommendations: Boolean(metabolism.canInformRecommendations),
+          canOverrideFormulaTdee: false,
+          canTriggerTargetChangeAlone: false,
+        },
+      });
+    }
+  }
+
   const normalizedSignals = signals.filter(Boolean);
   const evidenceId = buildBrainEvidenceId('evidence', 'adaptive', type, 'recommendation_basis');
   const evidence = createBrainEvidence({
@@ -240,7 +306,7 @@ export function buildAdaptiveRecommendationEvidence({ adaptive = null, recommend
     type: 'recommendation',
     recommendationType: type,
     selectedAction: type,
-    evidenceIds: evidence ? [evidence.id] : [],
+    evidenceIds: [evidence, metabolismEvidence].filter(Boolean).map((entry) => entry.id),
     confidence: confidence?.label || 'low',
     confidenceSource: targetAnalysis?.confidence ? 'adaptive.targetAnalysis.confidence' : 'adaptive.recommendation.confidence',
     explanationKey: `adaptive.${type}`,
@@ -249,7 +315,7 @@ export function buildAdaptiveRecommendationEvidence({ adaptive = null, recommend
 
   return {
     signals: normalizedSignals,
-    evidence: evidence ? [evidence] : [],
+    evidence: [evidence, metabolismEvidence].filter(Boolean),
     decision,
     dataQuality,
   };

@@ -132,6 +132,14 @@ describe('core engine ownership migration', () => {
         canUseActualIntake: false,
       },
     });
+    expect(result.metabolism).toMatchObject({
+      status: 'insufficient',
+      formulaTdee: result.physiology.tdee,
+      observedTdeeEstimate: null,
+      effectiveTdeeSource: 'formula',
+      canOverrideFormulaTdee: false,
+      canTriggerTargetChangeAlone: false,
+    });
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');
     expect(result.coachingReadiness).toMatchObject({

@@ -118,6 +118,18 @@ describe('core engine contracts', () => {
         fatVsTarget: null,
       },
     });
+    expect(output.metabolism).toMatchObject({
+      status: 'insufficient',
+      formulaTdee: null,
+      observedTdeeEstimate: null,
+      confidence: 'insufficient',
+      recommendedUse: 'formula_tdee_only',
+      canInformRecommendations: false,
+      canOverrideFormulaTdee: false,
+      canTriggerTargetChangeAlone: false,
+      evidenceIds: [],
+      signalIds: [],
+    });
     expect(output.coachingReadiness).toMatchObject({
       status: 'not_ready',
       readinessScore: 0,

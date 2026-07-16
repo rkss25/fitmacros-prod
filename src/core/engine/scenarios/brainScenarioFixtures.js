@@ -116,14 +116,14 @@ const FLAT_WEIGHTS = Object.freeze([80, 80.1, 79.9, 80, 80.05, 80, 80, 80, 80.05
 const UP_WEIGHTS = Object.freeze([80, 80, 80.1, 80.1, 80.2, 80.2, 80.3, 80.4, 80.5, 80.5, 80.6, 80.6, 80.7, 80.8]);
 const DOWN_GAIN_WEIGHTS = Object.freeze([72, 72, 71.9, 71.9, 71.8, 71.8, 71.7, 71.6, 71.5, 71.5, 71.4, 71.4, 71.3, 71.2]);
 
-function buildEngineInput({ profile, activeTarget, dailyLogs, weightHistory = [], programPhase = null } = {}) {
+function buildEngineInput({ profile, activeTarget, dailyLogs, weightHistory = [], programPhase = null, dateRange = SCENARIO_RANGE, todayKey = SCENARIO_TODAY_KEY } = {}) {
   return {
     profile,
     activeTarget,
     dailyLogs,
     weightHistory,
-    dateRange: SCENARIO_RANGE,
-    todayKey: SCENARIO_TODAY_KEY,
+    dateRange,
+    todayKey,
     ...(programPhase ? { activeProgramPhase: programPhase } : {}),
   };
 }
@@ -442,6 +442,87 @@ export const brainScenarioCatalog = Object.freeze([
       adaptiveNotesInclude: ['program_phase:gain', 'phase_energy:misaligned', 'phase_weight_trend:misaligned'],
       weightTrendDirection: 'down',
       executionDeltas: { kcalVsTarget: -900 },
+    },
+  },
+  {
+    scenarioId: 'observed_tdee_low_logging_stays_unavailable',
+    description: 'Observed TDEE should remain unavailable when actual intake coverage is too weak.',
+    scope: ['engine', 'metabolism', 'evidence'],
+    engineInput: buildEngineInput({
+      profile: BASE_MAINTAIN_PROFILE,
+      activeTarget: { ...MAINTAIN_TARGET, kcal: 2400 },
+      dailyLogs: buildRepeatedLoggedDays({ count: 6, totals: { kcal: 2400, proteinG: 160, carbsG: 270, fatG: 70 } }),
+      weightHistory: buildWeightHistory(Array(21).fill(80)),
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-21' },
+      todayKey: '2026-04-21',
+    }),
+    expected: {
+      metabolismStatus: 'insufficient',
+      metabolismConfidence: 'insufficient',
+      metabolismRecommendedUse: 'formula_tdee_only',
+      metabolismCanInformRecommendations: false,
+      metabolismReasonsInclude: [
+        'observed_tdee_insufficient_logged_days',
+        'observed_tdee_logging_coverage_too_low',
+      ],
+      metabolismEvidenceIdsInclude: ['evidence.metabolism.observed_tdee'],
+      blockedSignalReasonsInclude: ['observed_tdee_insufficient_data'],
+    },
+  },
+  {
+    scenarioId: 'observed_tdee_stable_weight_matches_execution',
+    description: 'A mature stable-weight window should estimate observed TDEE near average logged intake without replacing formula TDEE.',
+    scope: ['engine', 'metabolism', 'evidence'],
+    engineInput: buildEngineInput({
+      profile: BASE_MAINTAIN_PROFILE,
+      activeTarget: { ...MAINTAIN_TARGET, kcal: 2400 },
+      dailyLogs: buildRepeatedLoggedDays({ count: 21, totals: { kcal: 2400, proteinG: 160, carbsG: 270, fatG: 70 } }),
+      weightHistory: buildWeightHistory([
+        80, 80.1, 79.9, 80, 80.05, 79.95, 80,
+        80, 80.05, 79.95, 80, 80.02, 79.98, 80,
+        80, 79.98, 80.02, 80, 79.99, 80.01, 80,
+      ]),
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-21' },
+      todayKey: '2026-04-21',
+    }),
+    expected: {
+      metabolismStatus: 'available',
+      metabolismConfidence: 'high',
+      metabolismRecommendedUse: 'scenario_input_eligible',
+      metabolismCanInformRecommendations: true,
+      metabolismObservedTdeeRange: [2375, 2425],
+      metabolismEvidenceIdsInclude: ['evidence.metabolism.observed_tdee'],
+      signalValuesInclude: [2400],
+    },
+  },
+  {
+    scenarioId: 'observed_tdee_target_change_reduces_confidence',
+    description: 'Target changes inside the observed-TDEE window should reduce confidence without discarding an otherwise plausible estimate.',
+    scope: ['engine', 'metabolism', 'dailyContext'],
+    engineInput: buildEngineInput({
+      profile: BASE_MAINTAIN_PROFILE,
+      activeTarget: { ...MAINTAIN_TARGET, kcal: 2200 },
+      dailyLogs: buildRepeatedLoggedDays({
+        count: 21,
+        totals: { kcal: 2400, proteinG: 160, carbsG: 270, fatG: 70 },
+        targetSnapshot: ({ index }) => (
+          index < 10
+            ? { goal: 'maintain', kcal: 2500, proteinG: 160, carbsG: 290, fatG: 70 }
+            : { goal: 'maintain', kcal: 2200, proteinG: 160, carbsG: 215, fatG: 65 }
+        ),
+      }),
+      weightHistory: buildWeightHistory(Array(21).fill(80)),
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-21' },
+      todayKey: '2026-04-21',
+    }),
+    expected: {
+      metabolismStatus: 'available',
+      metabolismConfidence: 'moderate',
+      metabolismRecommendedUse: 'supporting_evidence',
+      metabolismCanInformRecommendations: true,
+      metabolismObservedTdeeRange: [2390, 2410],
+      metabolismTargetChangeCount: 1,
+      metabolismReasonsInclude: ['observed_tdee_target_changed_within_window'],
     },
   },
   {

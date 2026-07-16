@@ -97,6 +97,28 @@ function assertEngineExpectations(engineOutput = {}, expected = {}) {
     expect(engineOutput.progress?.weightTrend?.direction).toBe(expected.weightTrendDirection);
   }
 
+  if (expected.metabolismStatus) {
+    expect(engineOutput.metabolism?.status).toBe(expected.metabolismStatus);
+  }
+  if (expected.metabolismConfidence) {
+    expect(engineOutput.metabolism?.confidence).toBe(expected.metabolismConfidence);
+  }
+  if (expected.metabolismRecommendedUse) {
+    expect(engineOutput.metabolism?.recommendedUse).toBe(expected.metabolismRecommendedUse);
+  }
+  if (expected.metabolismCanInformRecommendations !== undefined) {
+    expect(engineOutput.metabolism?.canInformRecommendations).toBe(expected.metabolismCanInformRecommendations);
+  }
+  if (expected.metabolismObservedTdeeRange) {
+    expect(engineOutput.metabolism?.observedTdeeEstimate).toBeGreaterThanOrEqual(expected.metabolismObservedTdeeRange[0]);
+    expect(engineOutput.metabolism?.observedTdeeEstimate).toBeLessThanOrEqual(expected.metabolismObservedTdeeRange[1]);
+  }
+  if (expected.metabolismTargetChangeCount !== undefined) {
+    expect(engineOutput.metabolism?.dataQuality?.targetChangeCount).toBe(expected.metabolismTargetChangeCount);
+  }
+  expectListToIncludeAll(engineOutput.metabolism?.reasons || [], expected.metabolismReasonsInclude || []);
+  expectListToIncludeAll(engineOutput.metabolism?.evidenceIds || [], expected.metabolismEvidenceIdsInclude || []);
+
   expectObjectSubset(engineOutput.execution?.planned, expected.executionPlanned);
   expectObjectSubset(engineOutput.execution?.actual, expected.executionActual);
   expectObjectSubset(engineOutput.execution?.reliability, expected.executionReliability);

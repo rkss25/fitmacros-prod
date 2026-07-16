@@ -98,6 +98,27 @@ This was a behavior-preserving architecture phase. Existing Today and Brain scen
 
 This phase intentionally does not change nutrition formulas, recommendation wording, UI rendering, stores, Firebase, billing, ads, native behavior, Insights, Projection, observed TDEE, durable memory, or strategy output.
 
+## Brain v2 Phase 5 — Observed TDEE foundation
+
+Implemented: 2026-07-16
+
+The Brain now has an engine-owned metabolism state under `src/core/engine/metabolism/`. The model combines actual logged intake with weight-trend evidence to estimate observed TDEE only when the evidence window is sufficiently mature.
+
+The metabolism contract is deliberately conservative:
+
+- formula TDEE remains the active physiology value and is never silently replaced.
+- observed TDEE requires at least a 14-day window, sufficient logged-day coverage, reliable actual-intake execution data, and weight entries distributed across both ends of the window.
+- 21-day windows with stronger log and weigh-in volume can reach high confidence; shorter or noisier valid windows remain moderate or low confidence.
+- target changes, physiology changes, sparse weigh-ins, and noisy weight history reduce confidence.
+- implausible estimates are rejected rather than clamped into a believable-looking number.
+- observed TDEE cannot trigger a target change alone and cannot override formula TDEE.
+
+The engine now exposes additive metabolism fields including formula TDEE, observed estimate, confidence, evidence window, data quality, energy-balance derivation, evidence IDs, recommended use, and explicit safety flags. Adaptive analysis may inspect this context, and recommendation evidence includes the metabolism signal, but recommendation-selection rules do not yet use observed TDEE to change calories.
+
+The named Brain scenario suite now includes observed-TDEE cases for insufficient logging, mature stable-weight estimation, and confidence reduction after target changes.
+
+This phase intentionally does not add UI display, persistence, automatic target changes, Projection consumption, Insights copy, durable memory, or strategy output.
+
 ## Current risk areas
 
 - Simulator/Projection and guidance logic are high-value areas and should not be broadly refactored during unrelated UI work.

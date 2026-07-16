@@ -11,6 +11,7 @@ import { buildEngineProgramPhaseState } from './programPhase/programPhase';
 import { buildEngineBrainContext } from './context/engineContext';
 import { buildLongTermCoachingReadiness } from './coaching/coachingReadiness';
 import { buildEngineExecutionState } from './execution/executionState';
+import { buildEngineMetabolismState } from './metabolism/observedTdee';
 
 export {
   computeEngineBehavior,
@@ -23,6 +24,7 @@ export {
   computeRecommendations,
   buildLongTermCoachingReadiness,
   buildEngineExecutionState,
+  buildEngineMetabolismState,
 } from './indexPublic.js';
 
 export { buildEmptyEngineOutput, validateEngineInput } from './contracts';
@@ -60,6 +62,15 @@ export function runCoreEngine(input = {}) {
     activeTarget: targets.active,
     progress,
   });
+  const metabolism = buildEngineMetabolismState({
+    physiology,
+    execution,
+    dailyLogs: input.dailyLogs || [],
+    weightHistory: input.weightHistory || [],
+    dateRange: input.dateRange || null,
+    todayKey: input.todayKey || '',
+    activeTarget: targets.active,
+  });
   const context = buildEngineBrainContext({
     behavior,
     targets,
@@ -73,6 +84,7 @@ export function runCoreEngine(input = {}) {
     behavior,
     progress,
     execution,
+    metabolism,
     programPhaseContext: context.programPhase,
     todayKey: input.todayKey || '',
   });
@@ -94,6 +106,7 @@ export function runCoreEngine(input = {}) {
     programPhase,
     progress,
     execution,
+    metabolism,
     adaptive,
     recommendations,
     coachingReadiness,

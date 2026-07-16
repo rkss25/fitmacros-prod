@@ -1,3 +1,11 @@
+## 2026-07-16 — Brain v2 Phase 5 observed TDEE foundation
+
+- Added an engine-owned metabolism layer under `src/core/engine/metabolism/` that derives a guarded observed-TDEE estimate from reliable actual intake and distributed weight evidence.
+- Kept formula TDEE authoritative, rejected implausible estimates, and added explicit confidence, data-quality, evidence-window, recommended-use, and no-auto-adjustment safety fields.
+- Integrated metabolism additively into core engine output, store contracts, adaptive context, recommendation evidence, and the named Brain scenario suite without changing recommendation selection or user-facing UI.
+- Added focused tests for insufficient windows/logging/weigh-ins, stable weight, loss/gain direction, target-change confidence reduction, noisy weights, plausibility rejection, deterministic evidence, and no target adjustment from low-confidence metabolism evidence.
+- Updated Brain and admin Wiki documentation. No Firebase, persistence, billing, ads, native, Today copy, Insights copy, Projection behavior, durable memory, or strategy output changed.
+
 ## 2026-07-16 — Brain v2 Phase 4 Today surface decomposition
 
 - Replaced the former 1,071-line Today surface implementation with a thin compatibility export and focused engine-owned modules for state, macro classification, action families, recurring-pattern suppression, template fit, candidate selection, copy, and final surface orchestration.

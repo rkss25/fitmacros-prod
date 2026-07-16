@@ -24,13 +24,14 @@ export const enginesAndLogicArticle = {
             'Compute behavior from daily logs and active target.',
             'Compute progress from weight history.',
             'Build execution state that separates planned targets from actual logged intake and outcome readiness.',
+            'Build metabolism state that keeps formula TDEE authoritative while adding a guarded observed-TDEE estimate when evidence quality is sufficient.',
             'Build context that summarizes range confidence, target state, and program phase state.',
             'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
           ],
         },
         {
           type: 'code',
-          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, adaptive, recommendations, coachingReadiness, presentation }',
+          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, metabolism, adaptive, recommendations, coachingReadiness, presentation }',
         },
       ],
     },
@@ -209,6 +210,33 @@ export const enginesAndLogicArticle = {
           type: 'note',
           title: 'Compatibility boundary',
           text: 'src/core/engine/surfaceAnalysisModules/today.js remains a thin compatibility export. Screens and stores should keep consuming the public surface analysis boundary rather than importing Today internals. Phase 4 changed ownership and maintainability only; it did not change formulas or user-facing guidance.',
+        },
+      ],
+    },
+
+
+    {
+      id: 'brain-observed-tdee-foundation',
+      title: 'Brain Observed TDEE Foundation',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 5 adds an engine-owned metabolism state under src/core/engine/metabolism. It estimates observed TDEE from reliable actual logged intake and weight-trend evidence while keeping formula TDEE as the active physiology value.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Observed TDEE requires a minimum 14-day evidence window, adequate logging coverage, enough logged days, and weigh-ins distributed across both the early and late parts of the range.',
+            'Longer 21-day windows, stronger log volume, more weigh-ins, and lower weight noise can raise confidence. Target or physiology changes inside the range reduce confidence.',
+            'Implausible estimates are rejected instead of being clamped into a plausible-looking value.',
+            'The metabolism contract exposes formula TDEE, observed estimate, confidence, data quality, evidence IDs, derivation details, and recommended use.',
+            'Observed TDEE never overrides formula TDEE and cannot trigger a calorie-target change by itself.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Current boundary',
+          text: 'Phase 5 is an engine and evidence foundation only. Screens do not display observed TDEE yet, Projection does not consume it automatically, and there is no Firestore persistence. Future phases may use moderate/high-confidence metabolism evidence as one input among several, but never as an unquestioned truth.',
         },
       ],
     },
