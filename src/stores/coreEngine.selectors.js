@@ -17,6 +17,7 @@ function buildContract(output = {}) {
       progress: output?.progress || {},
       execution: output?.execution || {},
       metabolism: output?.metabolism || {},
+      memory: output?.memory || {},
       guidance: output?.presentation?.guidance || {},
       insights: output?.presentation?.smartInsights || [],
       status: output?.status || {},

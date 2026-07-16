@@ -1,3 +1,12 @@
+## 2026-07-16 — Brain v2 Phase 6 computed durable memory foundation
+
+- Added an engine-owned computed memory layer under `src/core/engine/memory/` for recurring risks, recurring strengths, confidence decay, contradiction handling, program-phase response, and guarded observed-TDEE context.
+- Memory is deterministic, evidence-backed, recomputable from existing logs/targets/phases/outcomes, and explicitly non-persistent in this phase; it cannot independently change targets.
+- Added active/emerging/resolved memory states so recent contradictory evidence can weaken or resolve older patterns instead of keeping them permanently active.
+- Integrated memory additively into the core engine output, public engine exports, store contract, evidence model, and named Brain scenario suite without changing Today, Insights, Projection, recommendations, or user-facing copy.
+- Added focused tests for isolated events, repeated weekend drift, logging gaps, protein misses/strengths, fat crowding, target-change confidence penalties, observed-TDEE memory guardrails, deterministic IDs, and no-persistence/no-auto-adjustment safety.
+- Updated Brain and admin Wiki documentation. No Firebase schema, Firestore rules, persistence, billing, ads, native behavior, UI, strategy output, or Projection behavior changed.
+
 ## 2026-07-16 — Brain v2 Phase 5 observed TDEE foundation
 
 - Added an engine-owned metabolism layer under `src/core/engine/metabolism/` that derives a guarded observed-TDEE estimate from reliable actual intake and distributed weight evidence.

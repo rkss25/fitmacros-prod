@@ -88,8 +88,13 @@ describe('coreEngine.selectors', () => {
     expect(result.behavior.loggingCoverage.score).toBeGreaterThanOrEqual(0);
     expect(result.progress.weightTrend).toBeTruthy();
     expect(result.contract.metabolism).toBe(result.metabolism);
+    expect(result.contract.memory).toBe(result.memory);
     expect(result.metabolism).toMatchObject({
       canOverrideFormulaTdee: false,
+      canTriggerTargetChangeAlone: false,
+    });
+    expect(result.memory).toMatchObject({
+      recomputable: true,
       canTriggerTargetChangeAlone: false,
     });
     expect(Array.isArray(result.presentation.smartInsights)).toBe(true);

@@ -25,13 +25,14 @@ export const enginesAndLogicArticle = {
             'Compute progress from weight history.',
             'Build execution state that separates planned targets from actual logged intake and outcome readiness.',
             'Build metabolism state that keeps formula TDEE authoritative while adding a guarded observed-TDEE estimate when evidence quality is sufficient.',
+            'Build computed Brain memory from recurring execution, missing-data, phase-response, and metabolism evidence without persisting it.',
             'Build context that summarizes range confidence, target state, and program phase state.',
             'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
           ],
         },
         {
           type: 'code',
-          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, metabolism, adaptive, recommendations, coachingReadiness, presentation }',
+          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, metabolism, memory, adaptive, recommendations, coachingReadiness, presentation }',
         },
       ],
     },
@@ -237,6 +238,34 @@ export const enginesAndLogicArticle = {
           type: 'note',
           title: 'Current boundary',
           text: 'Phase 5 is an engine and evidence foundation only. Screens do not display observed TDEE yet, Projection does not consume it automatically, and there is no Firestore persistence. Future phases may use moderate/high-confidence metabolism evidence as one input among several, but never as an unquestioned truth.',
+        },
+      ],
+    },
+
+    {
+      id: 'brain-computed-memory-foundation',
+      title: 'Brain Computed Memory Foundation',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 6 adds an engine-owned computed memory state under src/core/engine/memory. It derives repeatable coaching context from existing history without introducing Firestore persistence or a user-facing memory UI.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Memory separates recurring risks, recurring strengths, missing-data reliability, program-phase response, and guarded observed-TDEE context.',
+            'Active patterns require repeated observations, adequate logging coverage, and evidence across independent weeks.',
+            'Recent contradictory evidence can weaken or resolve older memories so patterns do not remain permanently active after behavior improves.',
+            'Logging gaps can become a reliability memory while weak coverage blocks confident calorie or macro behavior claims.',
+            'Target changes and program-phase changes reduce data quality and confidence.',
+            'A single observed-TDEE window remains emerging and cannot become durable metabolism memory until independent windows confirm it.',
+            'Every memory item carries deterministic signal/evidence IDs, confidence, evidence window, supporting day keys, contradicting day keys, and explicit no-auto-adjustment safety.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Current boundary',
+          text: 'Phase 6 memory is computed and recomputable only. It is not persisted, active items are only marked eligible for future guidance integration; Phase 6 does not alter current Today/Insights/Projection output, and memory cannot trigger target changes by itself. Future strategy and explainability phases may consume active memory after separate approval.',
         },
       ],
     },

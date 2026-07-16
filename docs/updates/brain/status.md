@@ -119,6 +119,45 @@ The named Brain scenario suite now includes observed-TDEE cases for insufficient
 
 This phase intentionally does not add UI display, persistence, automatic target changes, Projection consumption, Insights copy, durable memory, or strategy output.
 
+## Brain v2 Phase 6 — Computed durable Brain memory foundation
+
+Implemented: 2026-07-16
+
+The Brain now exposes an engine-owned computed memory state under `src/core/engine/memory/`. Memory is derived from the current historical inputs and is deliberately recomputable rather than persisted.
+
+The initial memory contract supports:
+
+- recurring weekend drift
+- recurring calorie overshoot
+- recurring protein misses
+- recurring fat crowding
+- recurring logging gaps
+- stable calorie-target execution
+- consistent protein execution
+- program-phase response
+- guarded observed-TDEE context that remains emerging until independent windows can confirm it
+
+Each memory item carries deterministic IDs, classification, status, direction, occurrences, eligible observations, occurrence rate, independent-week count, confidence, evidence window, supporting/contradicting day keys, evidence IDs, and safety flags.
+
+Memory status is intentionally conservative:
+
+- `active` means the pattern repeated across enough observations and independent weeks with adequate evidence quality.
+- `emerging` means there is a signal, but it is not mature enough to guide behavior.
+- `resolved` means older evidence supported the pattern but recent evidence contradicts it strongly enough to mark improvement/decay.
+- `insufficient` means data quality blocks a confident food-behavior interpretation.
+
+Missing logs are modeled separately from eating behavior. Weak logging can create a logging-reliability memory while blocking calorie/macro behavior memories. Target and program-phase changes reduce memory confidence. A single observed-TDEE window cannot become durable metabolism memory by itself.
+
+Phase 6 remains a computed foundation only:
+
+- no Firestore collection or profile schema was added
+- memory is not persisted
+- memory does not change current recommendations, Today, Insights, or Projection output; active items are only marked eligible for future guidance integration
+- memory cannot trigger target changes by itself
+- persistence remains explicitly marked `computed_only_do_not_persist`
+
+The named Brain scenario suite now contains 21 scenarios, including active weekend memory, missing-data separation, and recent improvement resolving an older overshoot pattern.
+
 ## Current risk areas
 
 - Simulator/Projection and guidance logic are high-value areas and should not be broadly refactored during unrelated UI work.

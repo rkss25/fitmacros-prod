@@ -64,6 +64,28 @@ export {
 } from './metabolism/metabolismSignals';
 
 export {
+  buildEngineBrainMemoryState,
+  buildEmptyMemoryResult,
+} from './memory/brainMemory';
+
+export {
+  buildMemoryPatternState,
+} from './memory/memoryPatterns';
+
+export {
+  buildMemoryDataQuality,
+  scoreMemoryPattern,
+} from './memory/memoryScoring';
+
+export {
+  BRAIN_MEMORY_CLASSIFICATIONS,
+  BRAIN_MEMORY_STATUSES,
+  BRAIN_MEMORY_TYPES,
+  BRAIN_MEMORY_VERSION,
+  createBrainMemoryItem,
+} from './memory/memoryTypes';
+
+export {
   buildExecutionReliability,
   getExecutionReliabilityConfidence,
 } from './execution/executionReliability';

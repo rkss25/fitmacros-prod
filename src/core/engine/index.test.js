@@ -140,6 +140,13 @@ describe('core engine ownership migration', () => {
       canOverrideFormulaTdee: false,
       canTriggerTargetChangeAlone: false,
     });
+    expect(result.memory).toMatchObject({
+      status: 'insufficient',
+      patterns: [],
+      recomputable: true,
+      persistenceRecommendation: 'computed_only_do_not_persist',
+      canTriggerTargetChangeAlone: false,
+    });
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');
     expect(result.coachingReadiness).toMatchObject({

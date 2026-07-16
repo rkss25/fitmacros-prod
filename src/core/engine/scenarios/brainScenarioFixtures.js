@@ -526,6 +526,82 @@ export const brainScenarioCatalog = Object.freeze([
     },
   },
   {
+    scenarioId: 'memory_repeated_weekend_drift_becomes_active',
+    description: 'Repeated weekend overshoot across independent weeks should become an evidence-backed computed memory risk.',
+    scope: ['engine', 'memory', 'evidence'],
+    engineInput: buildEngineInput({
+      profile: BASE_CUT_PROFILE,
+      activeTarget: CUT_TARGET,
+      dailyLogs: weekendPatternLogs,
+      weightHistory: buildWeightHistory(STEADY_DOWN_WEIGHTS),
+    }),
+    expected: {
+      memoryStatus: 'available',
+      memoryRiskTypesInclude: ['recurring_weekend_drift'],
+      memoryPatternStatusByType: {
+        recurring_weekend_drift: 'active',
+      },
+      memoryEvidenceIdsInclude: ['evidence.memory.recurring_weekend_drift'],
+      memoryCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
+    scenarioId: 'memory_low_logging_separates_missing_data_from_food_behavior',
+    description: 'Sparse logging should create a logging reliability memory while blocking confident food-behavior memory.',
+    scope: ['engine', 'memory', 'execution'],
+    engineInput: buildEngineInput({
+      profile: BASE_CUT_PROFILE,
+      activeTarget: CUT_TARGET,
+      dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 2400, proteinG: 100, carbsG: 260, fatG: 80 } }),
+      weightHistory: [],
+    }),
+    expected: {
+      memoryStatus: 'available',
+      memoryRiskTypesInclude: ['recurring_logging_gap'],
+      memoryPatternStatusByType: {
+        recurring_logging_gap: 'active',
+        recurring_calorie_overshoot: 'insufficient',
+      },
+      memoryPatternReasonsByType: {
+        recurring_calorie_overshoot: ['memory_food_pattern_blocked_by_data_quality'],
+      },
+      memoryCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
+    scenarioId: 'memory_recent_improvement_resolves_old_overshoot_pattern',
+    description: 'Recent controlled execution should resolve an older calorie-overshoot memory instead of keeping it permanently active.',
+    scope: ['engine', 'memory'],
+    engineInput: buildEngineInput({
+      profile: BASE_CUT_PROFILE,
+      activeTarget: CUT_TARGET,
+      dailyLogs: buildRepeatedLoggedDays({
+        count: 21,
+        totalsForDay: ({ index }) => (
+          index < 14
+            ? { kcal: 2300, proteinG: 160, carbsG: 250, fatG: 70 }
+            : { kcal: 1980, proteinG: 160, carbsG: 205, fatG: 61 }
+        ),
+      }),
+      weightHistory: buildWeightHistory(Array(21).fill(80)),
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-21' },
+      todayKey: '2026-04-21',
+    }),
+    expected: {
+      memoryStatus: 'available',
+      memoryPatternStatusByType: {
+        recurring_calorie_overshoot: 'resolved',
+      },
+      memoryPatternDirectionByType: {
+        recurring_calorie_overshoot: 'improving',
+      },
+      memoryPatternReasonsByType: {
+        recurring_calorie_overshoot: ['memory_recent_evidence_contradicts_pattern'],
+      },
+      memoryCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
     scenarioId: 'projection_aggressive_timeline_flags_realism',
     description: 'Projection should continue flagging an unrealistic target-date timeline without needing UI logic.',
     scope: ['projection'],

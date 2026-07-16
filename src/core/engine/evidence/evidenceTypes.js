@@ -14,6 +14,7 @@ export const BRAIN_SIGNAL_CATEGORIES = Object.freeze({
   behavior: 'behavior',
   progress: 'progress',
   metabolism: 'metabolism',
+  memory: 'memory',
   programPhase: 'program_phase',
   recommendation: 'recommendation',
   dataQuality: 'data_quality',

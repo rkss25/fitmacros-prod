@@ -130,6 +130,24 @@ describe('core engine contracts', () => {
       evidenceIds: [],
       signalIds: [],
     });
+    expect(output.memory).toMatchObject({
+      version: 'brain_memory_v1',
+      status: 'insufficient',
+      patterns: [],
+      strengths: [],
+      risks: [],
+      confidence: 'none',
+      persistenceRecommendation: 'computed_only_do_not_persist',
+      recomputable: true,
+      canInformFutureGuidance: false,
+      canInfluenceGuidance: false,
+      canTriggerTargetChangeAlone: false,
+      persistence: {
+        required: false,
+        schemaChangeRequired: false,
+        recommended: false,
+      },
+    });
     expect(output.coachingReadiness).toMatchObject({
       status: 'not_ready',
       readinessScore: 0,

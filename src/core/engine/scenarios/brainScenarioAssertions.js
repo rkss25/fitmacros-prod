@@ -119,6 +119,32 @@ function assertEngineExpectations(engineOutput = {}, expected = {}) {
   expectListToIncludeAll(engineOutput.metabolism?.reasons || [], expected.metabolismReasonsInclude || []);
   expectListToIncludeAll(engineOutput.metabolism?.evidenceIds || [], expected.metabolismEvidenceIdsInclude || []);
 
+  if (expected.memoryStatus) {
+    expect(engineOutput.memory?.status).toBe(expected.memoryStatus);
+  }
+  expectListToIncludeAll(
+    (engineOutput.memory?.risks || []).map((item) => item?.type).filter(Boolean),
+    expected.memoryRiskTypesInclude || []
+  );
+  expectListToIncludeAll(
+    (engineOutput.memory?.strengths || []).map((item) => item?.type).filter(Boolean),
+    expected.memoryStrengthTypesInclude || []
+  );
+  expectListToIncludeAll(engineOutput.memory?.evidenceIds || [], expected.memoryEvidenceIdsInclude || []);
+  Object.entries(expected.memoryPatternStatusByType || {}).forEach(([type, status]) => {
+    expect(engineOutput.memory?.patterns?.find((item) => item?.type === type)?.status).toBe(status);
+  });
+  Object.entries(expected.memoryPatternDirectionByType || {}).forEach(([type, direction]) => {
+    expect(engineOutput.memory?.patterns?.find((item) => item?.type === type)?.direction).toBe(direction);
+  });
+  Object.entries(expected.memoryPatternReasonsByType || {}).forEach(([type, reasons]) => {
+    const item = engineOutput.memory?.patterns?.find((pattern) => pattern?.type === type);
+    expectListToIncludeAll(item?.reasons || [], reasons || []);
+  });
+  if (expected.memoryCanTriggerTargetChangeAlone !== undefined) {
+    expect(engineOutput.memory?.canTriggerTargetChangeAlone).toBe(expected.memoryCanTriggerTargetChangeAlone);
+  }
+
   expectObjectSubset(engineOutput.execution?.planned, expected.executionPlanned);
   expectObjectSubset(engineOutput.execution?.actual, expected.executionActual);
   expectObjectSubset(engineOutput.execution?.reliability, expected.executionReliability);
