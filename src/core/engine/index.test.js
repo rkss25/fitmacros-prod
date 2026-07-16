@@ -144,7 +144,7 @@ describe('core engine ownership migration', () => {
       status: 'insufficient',
       patterns: [],
       recomputable: true,
-      persistenceRecommendation: 'computed_only_do_not_persist',
+      persistenceRecommendation: 'wait_for_eligible_memory_window',
       canTriggerTargetChangeAlone: false,
     });
     expect(result.adaptive.viability.status).toBe('invalid');

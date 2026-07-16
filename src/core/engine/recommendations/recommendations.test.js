@@ -116,6 +116,74 @@ describe('engine recommendations', () => {
     expect(candidate.decision.evidenceIds).toEqual(candidate.evidenceIds);
   });
 
+  it('does not create a recommendation from memory alone', () => {
+    const result = computeRecommendations({
+      memory: {
+        patterns: [
+          {
+            type: 'recurring_calorie_overshoot',
+            status: 'active',
+            classification: 'risk',
+            canInformFutureGuidance: true,
+            canInfluenceGuidance: true,
+          },
+        ],
+      },
+    });
+
+    expect(result).toBeNull();
+  });
+
+  it('uses active memory as supporting evidence without letting memory select a target change', () => {
+    const memory = {
+      confidence: 'high',
+      confidenceScore: 84,
+      patterns: [
+        {
+          type: 'recurring_logging_gap',
+          status: 'active',
+          classification: 'risk',
+          confidence: 'high',
+          confidenceScore: 84,
+          canInformFutureGuidance: true,
+          canInfluenceGuidance: true,
+          canTriggerTargetChangeAlone: false,
+        },
+      ],
+      evidence: {
+        evidence: [
+          { id: 'evidence.memory.recurring_logging_gap', subject: 'recurring_logging_gap' },
+        ],
+        signals: [
+          { id: 'signal.memory.recurring_logging_gap' },
+        ],
+      },
+    };
+    const result = computeRecommendations({
+      adaptive: buildAdaptiveFixture({
+        recommendation: {
+          type: 'improve_logging_first',
+          rationale: 'Recent logging coverage is too limited for a confident recommendation.',
+        },
+        targetAnalysis: {
+          confidence: { label: 'low', reasons: ['very_low_logging_coverage'] },
+          loggingCoverageScore: 20,
+          weightTrend: { ready: false, direction: null },
+        },
+      }),
+      memory,
+    });
+
+    expect(result.primary.type).toBe('improve_logging_first');
+    expect(result.selectedCandidates[0].priorityScore).toBe(70);
+    expect(result.selectedCandidates[0].evidenceIds).toContain('evidence.memory.recurring_logging_gap');
+    expect(result.selectedCandidates[0].decision.evidenceIds).toContain('evidence.memory.recurring_logging_gap');
+    expect(result.selectedCandidates[0].decision.payload).toMatchObject({
+      memorySupportTypes: ['recurring_logging_gap'],
+      memoryCanTriggerTargetChangeAlone: false,
+    });
+  });
+
   it('brain_evidence_weight_trend_missing_reduces_confidence', () => {
     const result = computeRecommendations({
       adaptive: buildAdaptiveFixture({

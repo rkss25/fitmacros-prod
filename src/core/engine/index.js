@@ -82,6 +82,7 @@ export function runCoreEngine(input = {}) {
     progress,
     execution,
     metabolism,
+    persistedMemory: input.persistedMemory || null,
   });
   const context = buildEngineBrainContext({
     behavior,
@@ -100,7 +101,7 @@ export function runCoreEngine(input = {}) {
     programPhaseContext: context.programPhase,
     todayKey: input.todayKey || '',
   });
-  const recommendations = computeRecommendations({ adaptive });
+  const recommendations = computeRecommendations({ adaptive, memory });
   const coachingReadiness = buildLongTermCoachingReadiness({
     behavior,
     context,

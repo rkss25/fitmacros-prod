@@ -81,8 +81,25 @@ export function createBrainMemoryItem(input = {}) {
     contradictingDayKeys: normalizeEvidenceList(input.contradictingDayKeys),
     reasons: normalizeEvidenceList(input.reasons),
     payload: input.payload ?? null,
+    durability: input.durability && typeof input.durability === 'object' && !Array.isArray(input.durability)
+      ? {
+          source: String(input.durability.source || 'computed').trim() || 'computed',
+          firstSupportedDayKey: String(input.durability.firstSupportedDayKey || '').trim(),
+          lastSupportedDayKey: String(input.durability.lastSupportedDayKey || '').trim(),
+          lastContradictedDayKey: String(input.durability.lastContradictedDayKey || '').trim(),
+          supportingWindowCount: Math.max(Math.round(Number(input.durability.supportingWindowCount || 0)), 0),
+          carriedAtDayKey: String(input.durability.carriedAtDayKey || '').trim(),
+        }
+      : {
+          source: 'computed',
+          firstSupportedDayKey: '',
+          lastSupportedDayKey: '',
+          lastContradictedDayKey: '',
+          supportingWindowCount: 0,
+          carriedAtDayKey: '',
+        },
     canInformFutureGuidance: Boolean(input.canInformFutureGuidance),
-    canInfluenceGuidance: false,
+    canInfluenceGuidance: Boolean(input.canInfluenceGuidance),
     canTriggerTargetChangeAlone: false,
   };
 }

@@ -1,4 +1,20 @@
-## 2026-07-16 — Brain v2 Phase 6 computed durable memory foundation
+## 2026-07-16 — Brain v2 Phase 6C persisted durable memory
+
+- Added a versioned, bounded Brain memory checkpoint at `users/{uid}/brain_memory/current`, with owner-only Firestore rules and emulator coverage.
+- Added deterministic memory snapshot normalization, source fingerprinting, staleness decay, context-change downgrades, and reconciliation that keeps fresh computed evidence authoritative.
+- Added a dedicated Firebase repository and Zustand store for passive loading, idempotent background saves, duplicate-write suppression, 15-minute write throttling, sign-out cleanup, and safe local recovery cleanup.
+- Integrated persisted memory into the core engine through the existing store/selector boundary without moving Firebase access into the engine or allowing persisted memory to create recommendations or change targets.
+- Updated Brain status and admin Wiki data-model/engine documentation. Account deletion already uses recursive user-document deletion, so the new subcollection is removed without a new Function implementation.
+
+## 2026-07-16 — Brain v2 Phase 6B safe memory consumption
+
+- Added an engine-owned memory guidance bridge that consumes only active, guidance-eligible computed memory and keeps all target-change safeguards intact.
+- Allowed matching memory to modestly reprioritize existing Today and Insights candidates, attach deterministic evidence IDs, cap confidence when recurring logging gaps reduce trust, and suppress resolved recurring warnings.
+- Allowed active fat-crowding memory to prefer the existing lean-recovery Today action family only when the current constrained macro state independently supports that action.
+- Added memory evidence support to matching adaptive recommendations without changing recommendation type, priority, selected action, or target values.
+- Added focused memory-guidance tests and expanded the named Brain scenario suite to 22 scenarios. No persistence, Firebase schema, new user-facing copy, Projection behavior, billing, ads, or native behavior changed.
+
+## 2026-07-16 — Brain v2 Phase 6A computed durable memory foundation
 
 - Added an engine-owned computed memory layer under `src/core/engine/memory/` for recurring risks, recurring strengths, confidence decay, contradiction handling, program-phase response, and guarded observed-TDEE context.
 - Memory is deterministic, evidence-backed, recomputable from existing logs/targets/phases/outcomes, and explicitly non-persistent in this phase; it cannot independently change targets.

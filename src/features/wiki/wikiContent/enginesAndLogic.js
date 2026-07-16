@@ -25,7 +25,7 @@ export const enginesAndLogicArticle = {
             'Compute progress from weight history.',
             'Build execution state that separates planned targets from actual logged intake and outcome readiness.',
             'Build metabolism state that keeps formula TDEE authoritative while adding a guarded observed-TDEE estimate when evidence quality is sufficient.',
-            'Build computed Brain memory from recurring execution, missing-data, phase-response, and metabolism evidence without persisting it.',
+            'Build computed Brain memory from recurring execution, missing-data, phase-response, and metabolism evidence, reconcile it with a versioned persisted checkpoint, then expose the guarded guidance bridge.',
             'Build context that summarizes range confidence, target state, and program phase state.',
             'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
           ],
@@ -244,11 +244,11 @@ export const enginesAndLogicArticle = {
 
     {
       id: 'brain-computed-memory-foundation',
-      title: 'Brain Computed Memory Foundation',
+      title: 'Brain Memory Foundation and Safe Consumption',
       body: [
         {
           type: 'paragraph',
-          text: 'Brain v2 Phase 6 adds an engine-owned computed memory state under src/core/engine/memory. It derives repeatable coaching context from existing history without introducing Firestore persistence or a user-facing memory UI.',
+          text: 'Brain v2 Phase 6A adds an engine-owned computed memory state under src/core/engine/memory. Phase 6B consumes mature memory through a guarded guidance bridge. Phase 6C persists one bounded derived checkpoint per user while keeping fresh computed evidence authoritative.',
         },
         {
           type: 'list',
@@ -263,9 +263,28 @@ export const enginesAndLogicArticle = {
           ],
         },
         {
+          type: 'list',
+          items: [
+            'Phase 6B consumes only active, guidance-eligible memory and requires the current surface evidence to support the same concern.',
+            'Today may modestly reprioritize matching existing actions; fat-crowding memory can prefer the existing lean-recovery family only when the current constrained macro state independently supports it.',
+            'Insights may reprioritize matching recurring-pattern, logging, calorie, protein, or macro-balance cards and reduce confidence when logging reliability is the recurring limitation.',
+            'Resolved recurring memory suppresses stale weekend or recurring-pattern warnings instead of keeping old coaching active.',
+            'Matching memory evidence can support an independently selected adaptive recommendation without changing its type, priority, selected action, or target values.',
+          ],
+        },
+        {
+          type: 'list',
+          items: [
+            'Phase 6C stores one versioned checkpoint at users/{uid}/brain_memory/current through src/lib/firebase/brainMemoryRepo.js and src/stores/brainMemoryStore.js.',
+            'The checkpoint contains only normalized pattern metadata, evidence windows, confidence, deterministic IDs, continuity dates, and data-quality fields; it does not duplicate raw logs or full engine output.',
+            'Fresh computed evidence wins. Persisted patterns are carried only when the current loaded window is too short or weak, and age/target/phase changes reduce their authority.',
+            'Deterministic fingerprints suppress unchanged writes, duplicate in-flight writes are blocked, and later changes are throttled.',
+          ],
+        },
+        {
           type: 'note',
           title: 'Current boundary',
-          text: 'Phase 6 memory is computed and recomputable only. It is not persisted, active items are only marked eligible for future guidance integration; Phase 6 does not alter current Today/Insights/Projection output, and memory cannot trigger target changes by itself. Future strategy and explainability phases may consume active memory after separate approval.',
+          text: 'Durable memory is now persisted as a derived cache, but it is still not an independent coaching authority. It cannot create recommendations, alter target values, override observed-TDEE safeguards, add new copy, or change Projection behavior. Today and Insights continue using the Phase 6B current-evidence guardrails.',
         },
       ],
     },

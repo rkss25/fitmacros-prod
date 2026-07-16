@@ -78,12 +78,41 @@ export {
 } from './memory/memoryScoring';
 
 export {
+  BRAIN_MEMORY_GUIDANCE_VERSION,
+  applyInsightsMemoryGuidanceToCards,
+  applyTodayMemoryGuidanceToLines,
+  buildBrainMemoryGuidance,
+  buildTodayMemoryGuidance,
+  getBrainMemoryPattern,
+  getMemoryTypeForRecurringPattern,
+  getRecommendationMemorySupport,
+  resolveBrainMemoryGuidance,
+} from './memory/memoryGuidance';
+
+export {
   BRAIN_MEMORY_CLASSIFICATIONS,
   BRAIN_MEMORY_STATUSES,
   BRAIN_MEMORY_TYPES,
   BRAIN_MEMORY_VERSION,
   createBrainMemoryItem,
 } from './memory/memoryTypes';
+
+export {
+  PERSISTED_BRAIN_MEMORY_SCHEMA_VERSION,
+  PERSISTED_BRAIN_MEMORY_VERSION,
+  PERSISTED_BRAIN_MEMORY_MAX_PATTERNS,
+  PERSISTED_BRAIN_MEMORY_STALE_ACTIVE_DAYS,
+  PERSISTED_BRAIN_MEMORY_STALE_RESOLVED_DAYS,
+  buildBrainMemorySourceFingerprint,
+  buildPersistedBrainMemorySnapshot,
+  inspectPersistedBrainMemorySnapshot,
+  normalizePersistedBrainMemoryPattern,
+  normalizePersistedBrainMemorySnapshot,
+} from './memory/durableMemoryContract';
+
+export {
+  reconcileBrainMemoryState,
+} from './memory/memoryReconciliation';
 
 export {
   buildExecutionReliability,

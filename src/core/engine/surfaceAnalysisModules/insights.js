@@ -13,6 +13,7 @@ import { getFirmnessBand, getPatternConfidenceSentence, getStrategicHarmonySente
 import { selectRecommendationCandidates, unwrapSelectedCandidatePayloads } from '../recommendations/recommendationCandidates.js';
 import { buildInsightsWordingContext, joinInsightSentences, normalizeInsightSentenceCase } from './insightsWording.js';
 import { buildProgramPhaseInterpretation } from '../programPhase/phaseInterpretation.js';
+import { applyInsightsMemoryGuidanceToCards } from '../memory/memoryGuidance.js';
 
 function buildMacroSynthesisCard({ averages = {}, activeTarget = null, wordingContext = null } = {}) {
   const proteinTarget = Number(activeTarget?.proteinG || 0);
@@ -333,9 +334,15 @@ function toInsightCandidate(card = {}) {
     priorityScore: Number(card.score || 0),
     confidence: card.confidence || 'medium',
     evidence: {
+      ...(card.evidence || {}),
       patternType: card.patternType || null,
       title: card.title || '',
     },
+    evidenceIds: card.evidenceIds || card.evidence?.memoryEvidenceIds || [],
+    signalIds: card.signalIds || card.evidence?.memorySignalIds || [],
+    brainEvidence: card.brainEvidence || [],
+    brainSignals: card.brainSignals || [],
+    confidenceSource: card.memoryInfluenced ? 'computed_brain_memory' : '',
     tone: card.tone || 'info',
     screenEligibility: ['insights'],
     wordingKey: card.wordingKey || card.id,
@@ -595,7 +602,8 @@ export function analyzeInsightsSurface({
 
   cards.push(buildAdaptiveCard(engineOutput, { avgCalories, targetKcal, calorieGap, loggedDays, avgProtein: round(averages.proteinG), targetProtein: Number(averageTarget?.proteinG || 0), goal: activeTarget?.goal, tdee: Number(engineOutput?.physiology?.tdee || 0), wordingContext, programPhaseContext: engineOutput?.context?.programPhase || null }));
 
-  const ranked = rankInsightCards(cards);
+  const memoryAdjustedCards = applyInsightsMemoryGuidanceToCards(cards, engineOutput?.memory || null);
+  const ranked = rankInsightCards(memoryAdjustedCards);
 
   // Build a smart header based on what the strongest findings actually say
   const headerTitle = buildInsightsHeaderTitle({ ranked, calorieGap, caloriesOnTarget, loggedDays, rangeDays, goal: activeTarget?.goal, rangeContext });

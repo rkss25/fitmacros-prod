@@ -78,6 +78,11 @@ vi.mock('../lib/firebase/templateRepo', () => ({
   deleteTemplate: vi.fn(),
 }));
 
+vi.mock('../lib/firebase/brainMemoryRepo', () => ({
+  loadPersistedBrainMemory: vi.fn(() => Promise.resolve(null)),
+  savePersistedBrainMemory: vi.fn((_uid, snapshot) => Promise.resolve(snapshot)),
+}));
+
 vi.mock('../lib/firebase/dailyLogRepo', () => ({
   getDaySummary: vi.fn(() => Promise.resolve(null)),
   listDayEntries: vi.fn(() => Promise.resolve([])),
@@ -256,6 +261,7 @@ const { useTemplateStore } = await import('../stores/templateStore');
 const { useDailyLogStore } = await import('../stores/dailyLogStore');
 const { useBillingStore } = await import('../stores/billingStore');
 const { useUiStore } = await import('../stores/uiStore');
+const { useBrainMemoryStore } = await import('../stores/brainMemoryStore');
 
 function resetAllStores() {
   useAuthStore.setState({
@@ -288,6 +294,7 @@ function resetAllStores() {
   useTemplateStore.setState({ templates: [], templatesLoading: false, templateSaving: false, templateDeleting: false, templateError: '' });
   useDailyLogStore.getState().clearDailyLog();
   useBillingStore.getState().resetBilling();
+  useBrainMemoryStore.getState().clearBrainMemory();
   useUiStore.getState().resetUi();
 }
 

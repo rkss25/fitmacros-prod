@@ -225,25 +225,34 @@ export function clearApprovedPersistedState({ userId = '', storage } = {}) {
 }
 
 async function loadRecoveryResetters() {
-  const [{ resetUiStoreToSafeState }, { resetOnboardingStoreToSafeState }] =
-    await Promise.all([
-      import('../../stores/uiStore'),
-      import('../../stores/onboardingStore'),
-    ]);
+  const [
+    { resetUiStoreToSafeState },
+    { resetOnboardingStoreToSafeState },
+    { useBrainMemoryStore },
+  ] = await Promise.all([
+    import('../../stores/uiStore'),
+    import('../../stores/onboardingStore'),
+    import('../../stores/brainMemoryStore'),
+  ]);
 
   return {
     resetUiStoreToSafeState,
     resetOnboardingStoreToSafeState,
+    clearBrainMemory: useBrainMemoryStore.getState().clearBrainMemory,
   };
 }
 
 export async function executeSafeLocalRecoveryReset({ userId = '' } = {}) {
   const { clearedKeys } = clearApprovedPersistedState({ userId });
-  const { resetUiStoreToSafeState, resetOnboardingStoreToSafeState } =
-    await loadRecoveryResetters();
+  const {
+    resetUiStoreToSafeState,
+    resetOnboardingStoreToSafeState,
+    clearBrainMemory,
+  } = await loadRecoveryResetters();
 
   resetUiStoreToSafeState();
   resetOnboardingStoreToSafeState();
+  clearBrainMemory();
   resetRuntimeStoreToSafeState();
   resetRecoveryTracking();
 

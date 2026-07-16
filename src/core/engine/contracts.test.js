@@ -137,15 +137,21 @@ describe('core engine contracts', () => {
       strengths: [],
       risks: [],
       confidence: 'none',
-      persistenceRecommendation: 'computed_only_do_not_persist',
+      persistenceRecommendation: 'persisted_checkpoint_unavailable',
       recomputable: true,
+      guidance: {
+        version: 'brain_memory_guidance_v1',
+        status: 'inactive',
+        canInfluenceGuidance: false,
+        canTriggerTargetChangeAlone: false,
+      },
       canInformFutureGuidance: false,
       canInfluenceGuidance: false,
       canTriggerTargetChangeAlone: false,
       persistence: {
         required: false,
         schemaChangeRequired: false,
-        recommended: false,
+        recommended: true,
       },
     });
     expect(output.coachingReadiness).toMatchObject({

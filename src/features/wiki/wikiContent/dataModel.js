@@ -3,7 +3,7 @@ export const dataModelArticle = {
   title: 'Data Model',
   category: 'Data Model',
   summary: 'The Firebase document paths and repository ownership currently visible in the repo.',
-  keywords: ['firestore', 'profile', 'daily logs', 'templates', 'program phases', 'entitlements', 'weight logs'],
+  keywords: ['firestore', 'profile', 'daily logs', 'templates', 'program phases', 'entitlements', 'weight logs', 'brain memory'],
   sections: [
     {
       id: 'server-owned-template-writes',
@@ -38,8 +38,29 @@ export const dataModelArticle = {
             ['users/{uid}/auto_log_slots/{slotKey}', 'Auto-log slot records. Owner-readable, server-owned writes.', 'functions/index.js'],
             ['users/{uid}/weight_logs/{dayId}', 'Weight history records.', 'src/lib/firebase/weightLogRepo.js'],
             ['users/{uid}/program_phases/{phaseId}', 'Program phase records used by the engine/program phase context.', 'src/lib/firebase/programPhaseRepo.js'],
+            ['users/{uid}/brain_memory/current', 'One bounded, versioned checkpoint of derived Brain memory. Owner-readable/writable under strict rules; fresh engine computation remains authoritative.', 'src/lib/firebase/brainMemoryRepo.js → src/stores/brainMemoryStore.js'],
             ['users/{uid}/entitlements/premium', 'Premium entitlement document.', 'src/lib/firebase/billingRepo.js'],
           ],
+        },
+      ],
+    },
+
+    {
+      id: 'brain-memory-checkpoint',
+      title: 'Brain Memory Checkpoint',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 6C stores one derived checkpoint at users/{uid}/brain_memory/current. It is a versioned continuity cache, not raw history and not an independent coaching source. The core engine recomputes memory from loaded history first, then uses a compatible checkpoint only when the current window is too short or weak to reproduce mature context safely.',
+        },
+        {
+          type: 'code',
+          text: 'users/{uid}/brain_memory/current\n  schemaVersion / memoryVersion / durabilityVersion / guidanceVersion\n  sourceFingerprint\n  evidenceWindow / dataQuality\n  patterns[] (maximum 12)\n  lastReconciledDayKey / generatedAtMs / updatedAt',
+        },
+        {
+          type: 'note',
+          title: 'Safety and lifecycle',
+          text: 'The document does not contain raw food logs, raw weigh-ins, free-text notes, or full engine output. Firestore rules allow only the owner to read/create/update the current document and prohibit client deletion. Account deletion uses recursive deletion of users/{uid}, which removes this subcollection. Sign-out clears the local store.',
         },
       ],
     },

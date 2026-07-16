@@ -7,6 +7,7 @@ import { classifyTodayActionFamily, buildTodayActionLines } from './todayActionF
 import { buildTodayRecurringPatternLine, suppressTodayLinesForRecurringPattern } from './todayRecurringPatterns.js';
 import { findTemplateSuggestions } from './todayTemplateFit.js';
 import { selectTodayLines } from './todayCandidates.js';
+import { applyTodayMemoryGuidanceToLines, buildTodayMemoryGuidance } from '../../memory/memoryGuidance.js';
 
 export function analyzeTodaySurface({
   totals = {},
@@ -15,6 +16,8 @@ export function analyzeTodaySurface({
   templates = [],
   historyDays = [],
   todayDayId = null,
+  engineOutput = null,
+  memory = null,
 } = {}) {
   const targetKcal = Number(activeTarget?.kcal || 0);
   const targetProtein = Number(activeTarget?.proteinG || 0);
@@ -60,21 +63,37 @@ export function analyzeTodaySurface({
       return hasLoggedData && (!todayDayId || dayId !== todayDayId);
     })
     : [];
-  const recurringPattern = buildRecurringPatternProfile({
+  const computedRecurringPattern = buildRecurringPatternProfile({
     loggedDays: recurringPatternHistory,
     activeTarget,
     goal,
   });
-  const recurringPatternLine = buildTodayRecurringPatternLine({
-    recurringPattern,
-    totals,
-    activeTarget,
+  const brainMemory = memory || engineOutput?.memory || null;
+  const initialMemoryGuidance = buildTodayMemoryGuidance({
+    memory: brainMemory,
+    remaining,
     state,
     todayDayId,
+    recurringPattern: computedRecurringPattern,
   });
+  const recurringPattern = initialMemoryGuidance.suppressRecurringPattern ? null : computedRecurringPattern;
+  const recurringPatternLine = recurringPattern
+    ? buildTodayRecurringPatternLine({
+        recurringPattern,
+        totals,
+        activeTarget,
+        state,
+        todayDayId,
+      })
+    : null;
   const correctionMemoryMap = buildCorrectionMemory({ loggedDays: recurringPatternHistory, activeTarget });
-  const correctionMemory = getCorrectionMemoryForPattern(correctionMemoryMap, recurringPattern?.patternType);
-  const actionFamily = classifyTodayActionFamily({ remaining, goal, state, recurringPattern, recurringPatternLine, correctionMemory });
+  const correctionMemory = recurringPattern
+    ? getCorrectionMemoryForPattern(correctionMemoryMap, recurringPattern?.patternType)
+    : null;
+  const classifiedActionFamily = classifyTodayActionFamily({ remaining, goal, state, recurringPattern, recurringPatternLine, correctionMemory });
+  const actionFamily = initialMemoryGuidance.preferredActionFamily && classifiedActionFamily === 'controlled_finish'
+    ? initialMemoryGuidance.preferredActionFamily
+    : classifiedActionFamily;
   const actionFamilyLine = buildTodayActionFamilyLine({ actionFamily, remaining, goal, recurringPattern, correctionMemory });
   const actionLines = buildTodayActionLines({ remaining, goal, state });
   const templateSuggestions = findTemplateSuggestions({
@@ -92,16 +111,17 @@ export function analyzeTodaySurface({
     actionFamily,
   });
 
+  const candidateLines = suppressTodayLinesForRecurringPattern(
+    [
+      recurringPatternLine,
+      actionFamilyLine,
+      ...actionLines,
+      ...templateLines,
+    ],
+    { recurringPatternLine, recurringPattern }
+  );
   const lines = selectTodayLines(
-    suppressTodayLinesForRecurringPattern(
-      [
-        recurringPatternLine,
-        actionFamilyLine,
-        ...actionLines,
-        ...templateLines,
-      ],
-      { recurringPatternLine, recurringPattern }
-    ),
+    applyTodayMemoryGuidanceToLines(candidateLines, initialMemoryGuidance),
     { state }
   );
 
@@ -113,6 +133,14 @@ export function analyzeTodaySurface({
       tone: summaryTone,
       statusLabel: getTodayStatusLabel({ state, goal, remaining }),
       isSummary: true,
+      ...(initialMemoryGuidance.canInfluenceGuidance
+        ? {
+            memoryInfluenced: true,
+            memoryPatternTypes: initialMemoryGuidance.memoryPatternTypes,
+            evidenceIds: initialMemoryGuidance.memoryEvidenceIds,
+            signalIds: initialMemoryGuidance.memorySignalIds,
+          }
+        : {}),
     },
     ...lines,
   ];

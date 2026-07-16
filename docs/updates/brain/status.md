@@ -119,7 +119,7 @@ The named Brain scenario suite now includes observed-TDEE cases for insufficient
 
 This phase intentionally does not add UI display, persistence, automatic target changes, Projection consumption, Insights copy, durable memory, or strategy output.
 
-## Brain v2 Phase 6 — Computed durable Brain memory foundation
+## Brain v2 Phase 6A — Computed durable Brain memory foundation
 
 Implemented: 2026-07-16
 
@@ -148,7 +148,7 @@ Memory status is intentionally conservative:
 
 Missing logs are modeled separately from eating behavior. Weak logging can create a logging-reliability memory while blocking calorie/macro behavior memories. Target and program-phase changes reduce memory confidence. A single observed-TDEE window cannot become durable metabolism memory by itself.
 
-Phase 6 remains a computed foundation only:
+Phase 6A remains a computed foundation only:
 
 - no Firestore collection or profile schema was added
 - memory is not persisted
@@ -156,7 +156,71 @@ Phase 6 remains a computed foundation only:
 - memory cannot trigger target changes by itself
 - persistence remains explicitly marked `computed_only_do_not_persist`
 
-The named Brain scenario suite now contains 21 scenarios, including active weekend memory, missing-data separation, and recent improvement resolving an older overshoot pattern.
+The named Brain scenario suite contains 21 Phase 6A scenarios, including active weekend memory, missing-data separation, and recent improvement resolving an older overshoot pattern.
+
+## Brain v2 Phase 6B — Safe memory consumption
+
+Implemented: 2026-07-16
+
+The computed memory model is now consumed through a guarded engine-owned guidance bridge. This keeps memory inside the Brain while allowing mature patterns to influence prioritization only when the current Today or Insights evidence independently supports the same concern.
+
+Safe consumption rules:
+
+- active, guidance-eligible memory may add a modest priority boost and evidence IDs to an already valid Today or Insights candidate
+- active fat-crowding memory may prefer the existing `lean_recovery` Today action family only when the current day is already constrained and the current macro state independently supports that action
+- active weekend drift, calorie overshoot, protein miss, fat crowding, logging gap, stable execution, and protein-consistency memory may reinforce matching Insights cards
+- resolved weekend or recurring-pattern memory suppresses the outdated recurring warning rather than keeping stale coaching active
+- recurring logging-gap memory caps historical guidance confidence so missing data is not presented as confident food-behavior coaching
+- matching active memory may attach evidence to an independently selected adaptive recommendation, but it does not change recommendation type, priority, target values, or selection rules
+
+The memory guidance contract exposes active/resolved pattern types, evidence and signal IDs, confidence, confidence caps, preferred action family where safely applicable, and explicit target-change prohibition.
+
+Phase 6B remains deliberately narrow:
+
+- no memory persistence or Firestore schema was added
+- no new user-facing copy was introduced; existing Today and Insights language is reused
+- memory cannot create a recommendation by itself
+- memory cannot independently change calorie or macro targets
+- observed-TDEE and program-phase memory remain context-only and are not guidance-eligible
+- Projection behavior is unchanged
+
+The named Brain scenario suite now contains 22 scenarios, including safe fat-crowding guidance on Today and memory-backed weekend prioritization in Insights.
+
+
+## Brain v2 Phase 6C — Persisted durable memory
+
+Implemented: 2026-07-16
+
+The Brain now supports one bounded, versioned derived-memory checkpoint per user at `users/{uid}/brain_memory/current`. The persisted document is a cache of explainable engine output, not a second source of coaching truth. Every engine run still computes memory from the history currently available, then reconciles that fresh result with a compatible checkpoint.
+
+Durability rules:
+
+- fresh computed evidence remains authoritative whenever the current window is strong enough to judge the pattern
+- persisted memory may carry an active, resolved, or emerging pattern only when the current loaded window is short or too weak to recompute it safely
+- carried confidence decays with age and is reduced after target or program-phase changes
+- recent computed contradiction or resolution wins over older persisted support
+- incompatible schema, engine, guidance, durability, or source-fingerprint versions are ignored safely
+- persisted memory cannot create a recommendation, override observed-TDEE safeguards, or trigger calorie/macro target changes
+
+Persistence safety:
+
+- one document is used rather than one document per pattern
+- at most 12 normalized patterns are stored
+- raw food entries, weight logs, full engine output, free-text notes, and UI copy are not stored
+- writes occur only for eligible computed windows and changed deterministic fingerprints
+- duplicate in-flight writes are suppressed and subsequent changed writes are throttled for 15 minutes
+- sign-out and approved local recovery clear the local memory store
+- account deletion already recursively removes the user document and all subcollections, including Brain memory
+
+Architecture remains layered:
+
+- `src/core/engine/memory/` owns the pure durable contract, versioning, decay, and reconciliation
+- `src/lib/firebase/brainMemoryRepo.js` owns the Firestore path and read/write operations
+- `src/stores/brainMemoryStore.js` owns loading, caching, throttling, and synchronization
+- screens continue to consume the engine through store selectors and do not read or write Brain memory directly
+
+Phase 6C adds no new user-facing memory UI or coaching copy. Today and Insights continue using the Phase 6B guarded-consumption rules, and Projection remains unchanged.
+
 
 ## Current risk areas
 

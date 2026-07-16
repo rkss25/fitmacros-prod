@@ -30,6 +30,7 @@ export default function InsightsScreen() {
   const engineOutput = useCoreEngineOutput({
     dateRange: activeRange,
     todayKey: activeRange?.endDate || getTodayKey(),
+    userId: user?.uid || '',
   });
 
   useEffect(() => {

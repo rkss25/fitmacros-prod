@@ -276,20 +276,25 @@ describe('Brain v2 durable computed memory', () => {
     expect(first.evidenceIds).toContain('evidence.memory.recurring_weekend_drift');
   });
 
-  it('never allows computed memory to independently change targets or require persistence', () => {
+  it('never allows durable memory to independently change targets or require persistence', () => {
     const memory = buildMemory({
       dailyLogs: buildLogs(14, { kcal: 2300, proteinG: 110, carbsG: 250, fatG: 75 }),
     });
 
     expect(memory.canInformFutureGuidance).toBe(true);
-    expect(memory.canInfluenceGuidance).toBe(false);
+    expect(memory.canInfluenceGuidance).toBe(true);
     expect(memory.canTriggerTargetChangeAlone).toBe(false);
-    expect(memory.persistenceRecommendation).toBe('computed_only_do_not_persist');
+    expect(memory.persistenceRecommendation).toBe('persist_derived_checkpoint');
     expect(memory.persistence).toEqual({
       required: false,
       schemaChangeRequired: false,
-      recommended: false,
-      reasons: ['memory_phase_computed_only'],
+      recommended: true,
+      reasons: ['memory_persisted_checkpoint_supported'],
+    });
+    expect(memory.guidance).toMatchObject({
+      status: 'available',
+      canInfluenceGuidance: true,
+      canTriggerTargetChangeAlone: false,
     });
     expect(memory.patterns.every((item) => item.canTriggerTargetChangeAlone === false)).toBe(true);
   });

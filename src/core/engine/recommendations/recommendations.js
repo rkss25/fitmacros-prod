@@ -1,8 +1,9 @@
 import { buildAdaptiveRecommendationEvidence } from '../evidence/evidenceBuilders.js';
 import { buildDecisionLedgerFromCandidates } from '../evidence/decisionLedger.js';
 import { createRecommendationCandidate, selectRecommendationCandidates } from './recommendationCandidates.js';
+import { getRecommendationMemorySupport } from '../memory/memoryGuidance.js';
 
-function getAdaptiveRecommendationCandidate(adaptive = null) {
+function getAdaptiveRecommendationCandidate(adaptive = null, memory = null) {
   const recommendation = adaptive?.recommendation || null;
   if (!recommendation?.type) return null;
 
@@ -13,8 +14,25 @@ function getAdaptiveRecommendationCandidate(adaptive = null) {
   const isKeepCurrent = type === 'keep_current_target';
   const isRevisedTarget = type === 'consider_revised_recommendation' || type === 'fix_target_first';
   const evidencePackage = buildAdaptiveRecommendationEvidence({ adaptive, recommendation });
-  const evidenceIds = evidencePackage.evidence.map((entry) => entry.id);
-  const signalIds = evidencePackage.signals.map((signal) => signal.id);
+  const memorySupport = getRecommendationMemorySupport({ memory, recommendationType: type });
+  const brainEvidence = [...evidencePackage.evidence, ...(memorySupport.memoryEvidence || [])];
+  const brainSignals = [...evidencePackage.signals, ...(memorySupport.memorySignals || [])];
+  const evidenceIds = Array.from(new Set(brainEvidence.map((entry) => entry.id).filter(Boolean)));
+  const signalIds = Array.from(new Set(brainSignals.map((signal) => signal.id).filter(Boolean)));
+  const decision = evidencePackage.decision
+    ? {
+        ...evidencePackage.decision,
+        evidenceIds: Array.from(new Set([
+          ...(evidencePackage.decision.evidenceIds || []),
+          ...evidenceIds,
+        ])),
+        payload: {
+          ...(evidencePackage.decision.payload || {}),
+          memorySupportTypes: memorySupport.memoryPatternTypes || [],
+          memoryCanTriggerTargetChangeAlone: false,
+        },
+      }
+    : null;
 
   return createRecommendationCandidate({
     id: `adaptive.${type}`,
@@ -35,17 +53,19 @@ function getAdaptiveRecommendationCandidate(adaptive = null) {
       viability: adaptive?.viability || null,
       evidenceIds,
       signalIds,
-      signals: evidencePackage.signals,
-      brainEvidence: evidencePackage.evidence,
+      signals: brainSignals,
+      brainEvidence,
+      memoryPatternTypes: memorySupport.memoryPatternTypes || [],
+      memorySupported: memorySupport.supported,
       dataQuality: evidencePackage.dataQuality,
-      decision: evidencePackage.decision,
+      decision,
     },
     evidenceIds,
     signalIds,
-    brainSignals: evidencePackage.signals,
-    brainEvidence: evidencePackage.evidence,
+    brainSignals,
+    brainEvidence,
     dataQuality: evidencePackage.dataQuality,
-    decision: evidencePackage.decision,
+    decision,
     confidenceSource: evidencePackage.decision?.confidenceSource || '',
     tone: isLowerCalories || isRaiseCalories || isRevisedTarget ? 'warning' : isLoggingFirst ? 'info' : 'positive',
     screenEligibility: ['global', 'today', 'insights', 'projection'],
@@ -60,8 +80,8 @@ function getAdaptiveRecommendationCandidate(adaptive = null) {
   });
 }
 
-export function computeRecommendations({ adaptive = null } = {}) {
-  const adaptiveCandidate = getAdaptiveRecommendationCandidate(adaptive);
+export function computeRecommendations({ adaptive = null, memory = null } = {}) {
+  const adaptiveCandidate = getAdaptiveRecommendationCandidate(adaptive, memory);
   const candidates = [adaptiveCandidate].filter(Boolean);
   const selectedCandidates = selectRecommendationCandidates(candidates, { maxItems: 3 });
 

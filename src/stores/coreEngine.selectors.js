@@ -1,6 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useWeightLogs } from './weightLogStore.selectors';
 import { useProgramPhases } from './programPhaseStore.selectors';
+import {
+  usePersistedBrainMemory,
+  useSyncBrainMemoryAction,
+} from './brainMemoryStore.selectors';
 
 import { runCoreEngine } from '../core/engine/publicRuntime';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
@@ -42,6 +46,7 @@ export function buildSelectedCoreEngineOutput({
   weightHistory = [],
   programPhases = [],
   activeProgramPhase = null,
+  persistedMemory = null,
 } = {}) {
   const resolvedTodayKey = todayKey || getTodayKey();
 
@@ -54,6 +59,7 @@ export function buildSelectedCoreEngineOutput({
     weightHistory: Array.isArray(weightHistory) ? weightHistory : [],
     programPhases: Array.isArray(programPhases) ? programPhases : [],
     activeProgramPhase: activeProgramPhase || null,
+    persistedMemory: persistedMemory || null,
   });
 
   const contractLayer = buildContract(rawOutput);
@@ -74,14 +80,17 @@ export function useCoreEngineOutput({
   weightHistory = [],
   programPhases = [],
   activeProgramPhase = null,
+  userId = '',
 } = {}) {
   const savedProfile = useSavedProfile();
   const resolvedTargetState = useEngineTargetState(profile || savedProfile);
   const historyDays = useHistoryDays();
   const savedWeightLogs = useWeightLogs();
   const savedProgramPhases = useProgramPhases();
+  const persistedMemory = usePersistedBrainMemory(userId);
+  const syncBrainMemory = useSyncBrainMemoryAction();
 
-  return useMemo(() => {
+  const engineOutput = useMemo(() => {
     return buildSelectedCoreEngineOutput({
       profile: profile || savedProfile,
       targetState: targetState || resolvedTargetState,
@@ -91,6 +100,7 @@ export function useCoreEngineOutput({
       weightHistory: weightHistory?.length ? weightHistory : savedWeightLogs,
       programPhases: programPhases?.length ? programPhases : savedProgramPhases,
       activeProgramPhase,
+      persistedMemory,
     });
   }, [
     dateRange,
@@ -106,7 +116,31 @@ export function useCoreEngineOutput({
     savedProgramPhases,
     savedWeightLogs,
     weightHistory,
+    persistedMemory,
   ]);
+
+  const memoryFingerprint = engineOutput?.memory?.durability?.sourceFingerprint || '';
+  const memoryShouldPersist = Boolean(engineOutput?.memory?.durability?.shouldPersist);
+
+  useEffect(() => {
+    if (!userId || !memoryShouldPersist || !memoryFingerprint) {
+      return;
+    }
+
+    void syncBrainMemory(userId, engineOutput.memory, {
+      todayKey: todayKey || dateRange?.endDate || getTodayKey(),
+    });
+  }, [
+    dateRange?.endDate,
+    engineOutput.memory,
+    memoryFingerprint,
+    memoryShouldPersist,
+    syncBrainMemory,
+    todayKey,
+    userId,
+  ]);
+
+  return engineOutput;
 }
 
 export function useCoreEngineInsights(options = {}) {

@@ -7,6 +7,7 @@ export function buildTodayGuidanceCards({
   templates = [],
   historyDays = [],
   todayDayId = null,
+  engineOutput = null,
 } = {}) {
   return buildTodaySurfacePresentation({
     totals,
@@ -15,5 +16,6 @@ export function buildTodayGuidanceCards({
     templates,
     historyDays,
     todayDayId,
+    engineOutput,
   }).guidanceCards;
 }

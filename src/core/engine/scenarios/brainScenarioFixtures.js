@@ -528,12 +528,18 @@ export const brainScenarioCatalog = Object.freeze([
   {
     scenarioId: 'memory_repeated_weekend_drift_becomes_active',
     description: 'Repeated weekend overshoot across independent weeks should become an evidence-backed computed memory risk.',
-    scope: ['engine', 'memory', 'evidence'],
+    scope: ['engine', 'memory', 'evidence', 'insights'],
     engineInput: buildEngineInput({
       profile: BASE_CUT_PROFILE,
       activeTarget: CUT_TARGET,
       dailyLogs: weekendPatternLogs,
       weightHistory: buildWeightHistory(STEADY_DOWN_WEIGHTS),
+    }),
+    insightsInput: ({ engineOutput }) => ({
+      historyDays: weekendPatternLogs,
+      activeTarget: CUT_TARGET,
+      range: SCENARIO_RANGE,
+      engineOutput,
     }),
     expected: {
       memoryStatus: 'available',
@@ -543,6 +549,12 @@ export const brainScenarioCatalog = Object.freeze([
       },
       memoryEvidenceIdsInclude: ['evidence.memory.recurring_weekend_drift'],
       memoryCanTriggerTargetChangeAlone: false,
+      insightsCardIdsInclude: ['insights-weekend-pattern'],
+      insightsMemoryInfluencedIdsInclude: ['insights-weekend-pattern'],
+      insightsMemoryEvidenceIdsById: {
+        'insights-weekend-pattern': ['evidence.memory.recurring_weekend_drift'],
+      },
+      insightsFirstFindingId: 'insights-weekend-pattern',
     },
   },
   {
@@ -597,6 +609,40 @@ export const brainScenarioCatalog = Object.freeze([
       },
       memoryPatternReasonsByType: {
         recurring_calorie_overshoot: ['memory_recent_evidence_contradicts_pattern'],
+      },
+      memoryCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
+    scenarioId: 'memory_fat_crowding_guides_today_lean_recovery',
+    description: 'Active fat-crowding memory should safely prioritize a lean recovery action when the current day supports it.',
+    scope: ['engine', 'memory', 'today'],
+    engineInput: buildEngineInput({
+      profile: BASE_CUT_PROFILE,
+      activeTarget: CUT_TARGET,
+      dailyLogs: buildRepeatedLoggedDays({
+        totals: { kcal: 2000, proteinG: 160, carbsG: 160, fatG: 80 },
+      }),
+      weightHistory: buildWeightHistory(STEADY_DOWN_WEIGHTS),
+    }),
+    todayInput: ({ engineOutput }) => ({
+      totals: { kcal: 1300, proteinG: 145, carbsG: 150, fatG: 54 },
+      activeTarget: CUT_TARGET,
+      todayEntriesCount: 4,
+      templates: [
+        { id: 'lean', name: 'Lean Rice Bowl', kcal: 420, proteinG: 35, carbsG: 55, fatG: 6 },
+      ],
+      historyDays: [],
+      todayDayId: SCENARIO_TODAY_KEY,
+      engineOutput,
+    }),
+    expected: {
+      memoryRiskTypesInclude: ['recurring_fat_crowding'],
+      todayCardIdsInclude: ['today-action-family'],
+      todayTextIncludes: ['lighter recovery choice'],
+      todayMemoryInfluencedIdsInclude: ['today-summary', 'today-action-family'],
+      todayMemoryEvidenceIdsById: {
+        'today-action-family': ['evidence.memory.recurring_fat_crowding'],
       },
       memoryCanTriggerTargetChangeAlone: false,
     },

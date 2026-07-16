@@ -4,7 +4,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import fs from 'node:fs';
 import { USER_PRIVATE_DOC_IDS } from '../../src/lib/firebase/privateContract';
 
@@ -1338,5 +1338,120 @@ describe('firestore rules - program phase persistence security', () => {
         updatedAt: new Date(),
       })
     );
+  });
+});
+
+
+describe('firestore rules - persisted Brain memory', () => {
+  function buildMemoryPattern(overrides = {}) {
+    return {
+      id: 'memory.recurring_protein_miss',
+      type: 'recurring_protein_miss',
+      classification: 'risk',
+      status: 'active',
+      direction: 'stable',
+      occurrences: 5,
+      eligibleOccurrences: 10,
+      occurrenceRate: 50,
+      distinctWeeks: 3,
+      confidence: 'moderate',
+      confidenceScore: 70,
+      evidenceWindow: {
+        startDate: '2026-06-01',
+        endDate: '2026-06-21',
+        label: '21 days',
+        days: 21,
+      },
+      evidenceIds: ['evidence.memory.recurring_protein_miss'],
+      signalIds: ['signal.memory.recurring_protein_miss'],
+      supportingDayKeys: ['2026-06-03', '2026-06-10', '2026-06-17'],
+      contradictingDayKeys: [],
+      reasons: ['memory_repeated_pattern'],
+      durability: {
+        source: 'computed',
+        firstSupportedDayKey: '2026-06-03',
+        lastSupportedDayKey: '2026-06-17',
+        lastContradictedDayKey: '',
+        supportingWindowCount: 1,
+        carriedAtDayKey: '',
+      },
+      canInformFutureGuidance: true,
+      canInfluenceGuidance: true,
+      canTriggerTargetChangeAlone: false,
+      ...overrides,
+    };
+  }
+
+  function buildMemoryDocument(overrides = {}) {
+    return {
+      schemaVersion: 1,
+      memoryVersion: 'brain_memory_v1',
+      durabilityVersion: 'brain_memory_durable_v1',
+      guidanceVersion: 'brain_memory_guidance_v1',
+      sourceFingerprint: 'brain-memory-test',
+      generatedAtMs: 1782000000000,
+      lastReconciledDayKey: '2026-06-21',
+      evidenceWindow: {
+        startDate: '2026-06-01',
+        endDate: '2026-06-21',
+        label: '21 days',
+        days: 21,
+      },
+      dataQuality: {
+        label: 'good',
+        score: 78,
+        coverage: 85,
+        totalDays: 21,
+        loggedDays: 18,
+        distinctWeeks: 3,
+        targetChangeCount: 0,
+        phaseChangeCount: 0,
+        canJudgeFoodPatterns: true,
+        canJudgeLoggingPattern: true,
+        reasons: [],
+      },
+      patterns: [buildMemoryPattern()],
+      updatedAt: new Date(),
+      ...overrides,
+    };
+  }
+
+  it('allows the owner to read and write one bounded current checkpoint', async () => {
+    const ownerDb = authedDb('user1');
+    const ref = doc(ownerDb, 'users/user1/brain_memory/current');
+
+    await assertSucceeds(setDoc(ref, buildMemoryDocument()));
+    await assertSucceeds(getDoc(ref));
+  });
+
+  it('blocks cross-user access and client deletion', async () => {
+    const ownerDb = authedDb('user1');
+    const intruderDb = authedDb('user2');
+    const ownerRef = doc(ownerDb, 'users/user1/brain_memory/current');
+
+    await assertSucceeds(setDoc(ownerRef, buildMemoryDocument()));
+    await assertFails(getDoc(doc(intruderDb, 'users/user1/brain_memory/current')));
+    await assertFails(setDoc(
+      doc(intruderDb, 'users/user1/brain_memory/current'),
+      buildMemoryDocument()
+    ));
+    await assertFails(deleteDoc(ownerRef));
+  });
+
+  it('rejects incompatible, unbounded, or target-authoritative memory payloads', async () => {
+    const ownerDb = authedDb('user1');
+    const ref = doc(ownerDb, 'users/user1/brain_memory/current');
+
+    await assertFails(setDoc(ref, buildMemoryDocument({ schemaVersion: 2 })));
+    await assertFails(setDoc(ref, buildMemoryDocument({
+      patterns: Array.from({ length: 13 }, () => buildMemoryPattern()),
+    })));
+    await assertFails(setDoc(ref, buildMemoryDocument({
+      patterns: [buildMemoryPattern({ canTriggerTargetChangeAlone: true })],
+    })));
+    await assertFails(setDoc(
+      doc(ownerDb, 'users/user1/brain_memory/archive'),
+      buildMemoryDocument()
+    ));
   });
 });

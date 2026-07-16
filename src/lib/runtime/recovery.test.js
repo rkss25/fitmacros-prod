@@ -12,6 +12,13 @@ vi.mock('../../stores/runtimeStore', () => ({
   resetRuntimeStoreToSafeState: vi.fn(),
 }));
 
+const clearBrainMemoryMock = vi.fn();
+vi.mock('../../stores/brainMemoryStore', () => ({
+  useBrainMemoryStore: {
+    getState: () => ({ clearBrainMemory: clearBrainMemoryMock }),
+  },
+}));
+
 import {
   clearApprovedPersistedState,
   executeSafeLocalRecoveryReset,
@@ -123,5 +130,6 @@ describe('runtime recovery', () => {
     expect(window.localStorage.getItem('theme')).toBeNull();
     expect(window.localStorage.getItem('firebase:authUser:abc')).toBe('keep-me');
     expect(window.sessionStorage.getItem(getRecoverySessionStorageKey())).toBeNull();
+    expect(clearBrainMemoryMock).toHaveBeenCalledTimes(1);
   });
 });

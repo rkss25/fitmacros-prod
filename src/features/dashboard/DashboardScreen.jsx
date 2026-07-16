@@ -36,7 +36,8 @@ import {
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import { feedbackToastMaster, resolveFeedbackMessage } from '../../stores/uiStore.helpers';
-import { getTodayKey } from '../../lib/utils/date';
+import { addDaysToDayKey, getTodayKey } from '../../lib/utils/date';
+import { useCoreEngineOutput } from '../../stores/coreEngine.selectors';
 import {
   buildDashboardMealCategoryGroups,
   getDashboardScreenModel,
@@ -80,6 +81,25 @@ export default function DashboardScreen() {
     todayEntriesCount: todayEntries.length,
   });
   const todayKey = getTodayKey();
+  const todayMemoryRange = useMemo(() => {
+    const availableDayKeys = historyDays
+      .map((day) => String(day?.dayId || day?.date || '').trim())
+      .filter((dayKey) => dayKey && dayKey <= todayKey)
+      .sort();
+
+    return {
+      startDate: availableDayKeys[0] || addDaysToDayKey(todayKey, -6),
+      endDate: todayKey,
+    };
+  }, [historyDays, todayKey]);
+  const todayEngineOutput = useCoreEngineOutput({
+    profile: profileRecord?.profile || null,
+    targetState,
+    dailyLogs: historyDays,
+    dateRange: todayMemoryRange,
+    todayKey,
+    userId: user?.uid || '',
+  });
 
   const dashboardInsights = useMemo(() => buildTodayGuidanceCards({
     totals: todayTotals,
@@ -88,7 +108,8 @@ export default function DashboardScreen() {
     templates,
     historyDays,
     todayDayId: todayKey,
-  }), [historyDays, targetState.active, templates, todayEntries.length, todayKey, todayTotals]);
+    engineOutput: todayEngineOutput,
+  }), [historyDays, targetState.active, templates, todayEngineOutput, todayEntries.length, todayKey, todayTotals]);
 
   const {
     remainingCalories,

@@ -184,6 +184,7 @@ function buildPatternItem({
       recentContradictionRate: scored.recentContradictionRate,
     },
     canInformFutureGuidance: status === BRAIN_MEMORY_STATUSES.active,
+    canInfluenceGuidance: status === BRAIN_MEMORY_STATUSES.active,
   });
 }
 

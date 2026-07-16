@@ -78,6 +78,10 @@ import {
   useLoadDayEntriesAction,
   useLoadDaySummaryAction,
 } from '../stores/dailyLogStore.selectors';
+import {
+  useClearBrainMemoryAction,
+  useLoadBrainMemoryAction,
+} from '../stores/brainMemoryStore.selectors';
 import { featureKeys } from '../domain/features';
 import { reportError } from '../lib/observability/errorReporter';
 import {
@@ -176,6 +180,10 @@ export default function App() {
   const loadDaySummary = useLoadDaySummaryAction();
   const loadDayEntries = useLoadDayEntriesAction();
   const clearDailyLog = useClearDailyLogAction();
+
+  // ── Brain memory ──
+  const loadBrainMemory = useLoadBrainMemoryAction();
+  const clearBrainMemory = useClearBrainMemoryAction();
 
   // ── UI ──
   const activeTab = useActiveTab();
@@ -302,6 +310,8 @@ export default function App() {
     clearTarget,
     clearTemplates,
     clearDailyLog,
+    loadBrainMemory,
+    clearBrainMemory,
     resetUi,
     resetBilling,
     profile: confirmedProfile,

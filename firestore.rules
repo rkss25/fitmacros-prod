@@ -534,6 +534,187 @@ service cloud.firestore {
     }
 
 
+    function validBrainMemoryWindow(data) {
+      return data is map
+        && hasOnlyKeys(data, ['startDate', 'endDate', 'label', 'days'])
+        && isStringWithMaxLength(data.startDate, 10)
+        && isStringWithMaxLength(data.endDate, 10)
+        && isStringWithMaxLength(data.label, 80)
+        && isFiniteNumber(data.days, 0, 3660);
+    }
+
+    function validBrainMemoryStringList(values, maxItems) {
+      return values is list && values.size() <= maxItems;
+    }
+
+    function validBrainMemoryDataQuality(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'label',
+            'score',
+            'coverage',
+            'totalDays',
+            'loggedDays',
+            'distinctWeeks',
+            'targetChangeCount',
+            'phaseChangeCount',
+            'canJudgeFoodPatterns',
+            'canJudgeLoggingPattern',
+            'reasons'
+          ]
+        )
+        && data.label in ['none', 'weak', 'limited', 'good', 'strong']
+        && isFiniteNumber(data.score, 0, 100)
+        && isFiniteNumber(data.coverage, 0, 100)
+        && isFiniteNumber(data.totalDays, 0, 3660)
+        && isFiniteNumber(data.loggedDays, 0, 3660)
+        && isFiniteNumber(data.distinctWeeks, 0, 520)
+        && isFiniteNumber(data.targetChangeCount, 0, 100)
+        && isFiniteNumber(data.phaseChangeCount, 0, 100)
+        && data.canJudgeFoodPatterns is bool
+        && data.canJudgeLoggingPattern is bool
+        && validBrainMemoryStringList(data.reasons, 20);
+    }
+
+    function validBrainMemoryDurability(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'source',
+            'firstSupportedDayKey',
+            'lastSupportedDayKey',
+            'lastContradictedDayKey',
+            'supportingWindowCount',
+            'carriedAtDayKey'
+          ]
+        )
+        && data.source in [
+          'computed',
+          'reconciled_computed',
+          'persisted_carry_forward',
+          'persisted_resolved_carry_forward',
+          'persisted_emerging_context'
+        ]
+        && isStringWithMaxLength(data.firstSupportedDayKey, 10)
+        && isStringWithMaxLength(data.lastSupportedDayKey, 10)
+        && isStringWithMaxLength(data.lastContradictedDayKey, 10)
+        && isFiniteNumber(data.supportingWindowCount, 0, 10000)
+        && isStringWithMaxLength(data.carriedAtDayKey, 10);
+    }
+
+    function validBrainMemoryPattern(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'id',
+            'type',
+            'classification',
+            'status',
+            'direction',
+            'occurrences',
+            'eligibleOccurrences',
+            'occurrenceRate',
+            'distinctWeeks',
+            'confidence',
+            'confidenceScore',
+            'evidenceWindow',
+            'evidenceIds',
+            'signalIds',
+            'supportingDayKeys',
+            'contradictingDayKeys',
+            'reasons',
+            'durability',
+            'canInformFutureGuidance',
+            'canInfluenceGuidance',
+            'canTriggerTargetChangeAlone'
+          ]
+        )
+        && isStringWithMaxLength(data.id, 120)
+        && data.type in [
+          'recurring_weekend_drift',
+          'recurring_calorie_overshoot',
+          'recurring_protein_miss',
+          'recurring_fat_crowding',
+          'recurring_logging_gap',
+          'stable_target_execution',
+          'consistent_protein_execution',
+          'observed_tdee_pattern',
+          'program_phase_response'
+        ]
+        && data.classification in ['risk', 'strength', 'context']
+        && data.status in ['active', 'emerging', 'resolved', 'insufficient']
+        && isStringWithMaxLength(data.direction, 40)
+        && isFiniteNumber(data.occurrences, 0, 10000)
+        && isFiniteNumber(data.eligibleOccurrences, 0, 10000)
+        && isFiniteNumber(data.occurrenceRate, 0, 100)
+        && isFiniteNumber(data.distinctWeeks, 0, 520)
+        && data.confidence in ['none', 'very_low', 'low', 'moderate', 'high']
+        && isFiniteNumber(data.confidenceScore, 0, 100)
+        && validBrainMemoryWindow(data.evidenceWindow)
+        && validBrainMemoryStringList(data.evidenceIds, 20)
+        && validBrainMemoryStringList(data.signalIds, 20)
+        && validBrainMemoryStringList(data.supportingDayKeys, 60)
+        && validBrainMemoryStringList(data.contradictingDayKeys, 30)
+        && validBrainMemoryStringList(data.reasons, 20)
+        && validBrainMemoryDurability(data.durability)
+        && data.canInformFutureGuidance is bool
+        && data.canInfluenceGuidance is bool
+        && data.canTriggerTargetChangeAlone == false;
+    }
+
+    function validBrainMemoryPatternList(values) {
+      return values is list
+        && values.size() <= 12
+        && (values.size() < 1 || validBrainMemoryPattern(values[0]))
+        && (values.size() < 2 || validBrainMemoryPattern(values[1]))
+        && (values.size() < 3 || validBrainMemoryPattern(values[2]))
+        && (values.size() < 4 || validBrainMemoryPattern(values[3]))
+        && (values.size() < 5 || validBrainMemoryPattern(values[4]))
+        && (values.size() < 6 || validBrainMemoryPattern(values[5]))
+        && (values.size() < 7 || validBrainMemoryPattern(values[6]))
+        && (values.size() < 8 || validBrainMemoryPattern(values[7]))
+        && (values.size() < 9 || validBrainMemoryPattern(values[8]))
+        && (values.size() < 10 || validBrainMemoryPattern(values[9]))
+        && (values.size() < 11 || validBrainMemoryPattern(values[10]))
+        && (values.size() < 12 || validBrainMemoryPattern(values[11]));
+    }
+
+    function validBrainMemoryDocument(data) {
+      return data is map
+        && hasOnlyKeys(
+          data,
+          [
+            'schemaVersion',
+            'memoryVersion',
+            'durabilityVersion',
+            'guidanceVersion',
+            'sourceFingerprint',
+            'generatedAtMs',
+            'lastReconciledDayKey',
+            'evidenceWindow',
+            'dataQuality',
+            'patterns',
+            'updatedAt'
+          ]
+        )
+        && data.schemaVersion == 1
+        && data.memoryVersion == 'brain_memory_v1'
+        && data.durabilityVersion == 'brain_memory_durable_v1'
+        && data.guidanceVersion == 'brain_memory_guidance_v1'
+        && isStringWithMaxLength(data.sourceFingerprint, 120)
+        && isFiniteNumber(data.generatedAtMs, 0, 9007199254740991)
+        && isStringWithMaxLength(data.lastReconciledDayKey, 10)
+        && validBrainMemoryWindow(data.evidenceWindow)
+        && validBrainMemoryDataQuality(data.dataQuality)
+        && validBrainMemoryPatternList(data.patterns)
+        && isTimestamp(data.updatedAt);
+    }
+
+
     match /adminAuditLogs/{logId} {
       allow read: if isAdmin();
       allow create: if false;
@@ -574,6 +755,17 @@ service cloud.firestore {
         allow read: if false;
         allow create: if false;
         allow update: if false;
+        allow delete: if false;
+      }
+
+      match /brain_memory/{memoryId} {
+        allow read: if isOwner(uid) && memoryId == 'current';
+        allow create: if isOwner(uid)
+          && memoryId == 'current'
+          && validBrainMemoryDocument(request.resource.data);
+        allow update: if isOwner(uid)
+          && memoryId == 'current'
+          && validBrainMemoryDocument(request.resource.data);
         allow delete: if false;
       }
 

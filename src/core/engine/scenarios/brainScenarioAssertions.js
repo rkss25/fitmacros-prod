@@ -173,6 +173,13 @@ function assertTodayExpectations(todaySurface = [], expected = {}) {
   });
   expectTextToIncludeAll(text, expected.todayTextIncludes || []);
   expectTextToExcludeAll(text, expected.todayTextExcludes || []);
+  expectListToIncludeAll(
+    todaySurface.filter((item) => item?.memoryInfluenced).map((item) => item?.id).filter(Boolean),
+    expected.todayMemoryInfluencedIdsInclude || []
+  );
+  Object.entries(expected.todayMemoryEvidenceIdsById || {}).forEach(([id, evidenceIds]) => {
+    expectListToIncludeAll(todaySurface.find((item) => item?.id === id)?.evidenceIds || [], evidenceIds || []);
+  });
 }
 
 function assertInsightsExpectations(insightsSurface = [], expected = {}) {
@@ -188,6 +195,16 @@ function assertInsightsExpectations(insightsSurface = [], expected = {}) {
   Object.entries(expected.insightsToneById || {}).forEach(([id, tone]) => {
     expect(insightsSurface.find((card) => card?.id === id)?.tone).toBe(tone);
   });
+  expectListToIncludeAll(
+    insightsSurface.filter((card) => card?.memoryInfluenced).map((card) => card?.id).filter(Boolean),
+    expected.insightsMemoryInfluencedIdsInclude || []
+  );
+  Object.entries(expected.insightsMemoryEvidenceIdsById || {}).forEach(([id, evidenceIds]) => {
+    expectListToIncludeAll(insightsSurface.find((card) => card?.id === id)?.evidenceIds || [], evidenceIds || []);
+  });
+  if (expected.insightsFirstFindingId) {
+    expect(insightsSurface.find((card) => !card?.isSummary)?.id).toBe(expected.insightsFirstFindingId);
+  }
 }
 
 function assertProjectionExpectations(projectionOutput = {}, expected = {}) {

@@ -180,6 +180,7 @@ const { useTemplateStore } = await import('./templateStore');
 const { useDailyLogStore } = await import('./dailyLogStore');
 const { useBillingStore } = await import('./billingStore');
 const { useUiStore } = await import('./uiStore');
+const { useBrainMemoryStore } = await import('./brainMemoryStore');
 
 function resetAllStores() {
   useAuthStore.setState({ user: null, authLoading: true, authReady: false, authError: '' });
@@ -188,6 +189,7 @@ function resetAllStores() {
   useTemplateStore.setState({ templates: [], templatesLoading: false, templateSaving: false, templateDeleting: false, templateError: '' });
   useDailyLogStore.getState().clearDailyLog();
   useBillingStore.getState().resetBilling();
+  useBrainMemoryStore.getState().clearBrainMemory();
   useUiStore.getState().resetUi();
 }
 

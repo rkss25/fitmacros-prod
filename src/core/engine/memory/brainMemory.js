@@ -7,6 +7,13 @@ import {
 } from '../evidence/evidenceTypes.js';
 import { normalizeBrainConfidence } from '../evidence/evidenceScoring.js';
 import { buildMemoryPatternState } from './memoryPatterns.js';
+import { buildBrainMemoryGuidance } from './memoryGuidance.js';
+import { reconcileBrainMemoryState } from './memoryReconciliation.js';
+import {
+  PERSISTED_BRAIN_MEMORY_SCHEMA_VERSION,
+  PERSISTED_BRAIN_MEMORY_VERSION,
+  buildPersistedBrainMemorySnapshot,
+} from './durableMemoryContract.js';
 import {
   BRAIN_MEMORY_CLASSIFICATIONS,
   BRAIN_MEMORY_STATUSES,
@@ -51,15 +58,31 @@ function buildEmptyMemoryResult() {
       dataQuality: null,
     },
     recomputable: true,
-    persistenceRecommendation: 'computed_only_do_not_persist',
+    persistenceRecommendation: 'persisted_checkpoint_unavailable',
+    durability: {
+      version: PERSISTED_BRAIN_MEMORY_VERSION,
+      schemaVersion: PERSISTED_BRAIN_MEMORY_SCHEMA_VERSION,
+      status: 'computed_only',
+      reason: 'persisted_memory_missing',
+      persistedMemoryUsed: false,
+      persistedSourceFingerprint: '',
+      persistedPatternTypes: [],
+      carriedPatternTypes: [],
+      computedPatternTypes: [],
+      sourceFingerprint: '',
+      shouldPersist: false,
+      persistenceReason: 'persisted_memory_current_window_not_eligible',
+      canTriggerTargetChangeAlone: false,
+    },
+    guidance: buildBrainMemoryGuidance(),
     canInformFutureGuidance: false,
     canInfluenceGuidance: false,
     canTriggerTargetChangeAlone: false,
     persistence: {
       required: false,
       schemaChangeRequired: false,
-      recommended: false,
-      reasons: ['memory_phase_computed_only'],
+      recommended: true,
+      reasons: ['memory_persisted_checkpoint_supported'],
     },
   };
 }
@@ -130,7 +153,7 @@ function buildMemoryEvidence(items = [], memoryState = {}) {
         supportingDayKeys: item.supportingDayKeys,
         contradictingDayKeys: item.contradictingDayKeys,
         canInformFutureGuidance: item.canInformFutureGuidance,
-        canInfluenceGuidance: false,
+        canInfluenceGuidance: item.canInfluenceGuidance,
         canTriggerTargetChangeAlone: false,
       },
     });
@@ -150,7 +173,12 @@ function buildMemoryEvidence(items = [], memoryState = {}) {
 
 export function buildEngineBrainMemoryState(input = {}) {
   const base = buildEmptyMemoryResult();
-  const memoryState = buildMemoryPatternState(input);
+  const computedMemoryState = buildMemoryPatternState(input);
+  const memoryState = reconcileBrainMemoryState({
+    computedState: computedMemoryState,
+    persistedMemory: input.persistedMemory || null,
+    todayKey: input.todayKey || computedMemoryState?.evidenceWindow?.endDate || '',
+  });
   const patterns = memoryState.items || [];
   const evidence = buildMemoryEvidence(patterns, memoryState);
   const activePatterns = patterns.filter((item) => item.status === BRAIN_MEMORY_STATUSES.active);
@@ -165,7 +193,7 @@ export function buildEngineBrainMemoryState(input = {}) {
     ? 'available'
     : 'insufficient';
 
-  return {
+  const result = {
     ...base,
     status,
     patterns,
@@ -178,8 +206,37 @@ export function buildEngineBrainMemoryState(input = {}) {
     evidenceIds: evidence.evidenceIds,
     signalIds: evidence.signalIds,
     evidence,
+    durability: {
+      ...base.durability,
+      ...(memoryState.durability || {}),
+    },
     canInformFutureGuidance: activePatterns.some((item) => item.canInformFutureGuidance),
-    canInfluenceGuidance: false,
+  };
+  const guidance = buildBrainMemoryGuidance(result);
+  const resultWithGuidance = {
+    ...result,
+    guidance,
+    canInfluenceGuidance: guidance.canInfluenceGuidance,
+  };
+  const persistenceSnapshot = buildPersistedBrainMemorySnapshot(
+    resultWithGuidance,
+    input.persistedMemory || null,
+    { todayKey: input.todayKey || memoryState?.evidenceWindow?.endDate || '' }
+  );
+
+  return {
+    ...resultWithGuidance,
+    persistenceRecommendation: persistenceSnapshot?.shouldPersist
+      ? 'persist_derived_checkpoint'
+      : input.persistedMemory
+        ? 'retain_existing_checkpoint'
+        : 'wait_for_eligible_memory_window',
+    durability: {
+      ...resultWithGuidance.durability,
+      sourceFingerprint: persistenceSnapshot?.sourceFingerprint || '',
+      shouldPersist: Boolean(persistenceSnapshot?.shouldPersist),
+      persistenceReason: persistenceSnapshot?.persistenceReason || 'persisted_memory_current_window_not_eligible',
+    },
   };
 }
 

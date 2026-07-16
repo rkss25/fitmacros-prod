@@ -14,6 +14,10 @@ vi.mock('./targetStore.selectors', () => ({
 
 import { buildSelectedCoreEngineOutput } from './coreEngine.selectors';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
+import {
+  buildPersistedBrainMemorySnapshot,
+  createBrainMemoryItem,
+} from '../core/engine/indexPublic';
 
 describe('coreEngine.selectors', () => {
   beforeEach(() => {
@@ -54,6 +58,56 @@ describe('coreEngine.selectors', () => {
 
     expect(result.targets.active).toMatchObject(activeTarget);
     expect(result.targets.active.kcal).not.toBe(result.targets.recommended.kcal);
+  });
+
+  it('reconciles a persisted mature memory pattern when the current range is temporarily short', () => {
+    const persistedMemory = buildPersistedBrainMemorySnapshot({
+      evidenceWindow: { startDate: '2026-03-01', endDate: '2026-03-21', label: '21 days', days: 21 },
+      dataQuality: {
+        label: 'good', score: 76, coverage: 85, totalDays: 21, loggedDays: 18,
+        distinctWeeks: 3, targetChangeCount: 0, phaseChangeCount: 0,
+        canJudgeFoodPatterns: true, canJudgeLoggingPattern: true, reasons: [],
+      },
+      patterns: [createBrainMemoryItem({
+        type: 'recurring_protein_miss',
+        classification: 'risk',
+        status: 'active',
+        occurrences: 5,
+        eligibleOccurrences: 10,
+        occurrenceRate: 50,
+        distinctWeeks: 3,
+        confidenceScore: 72,
+        evidenceWindow: { startDate: '2026-03-01', endDate: '2026-03-21', label: '21 days', days: 21 },
+        supportingDayKeys: ['2026-03-03', '2026-03-10', '2026-03-17'],
+        canInformFutureGuidance: true,
+        canInfluenceGuidance: true,
+      })],
+    }, null, { todayKey: '2026-03-21' });
+
+    const result = buildSelectedCoreEngineOutput({
+      profile: { sex: 'male', currentWeightKg: 80, heightCm: 180, age: 30, activityLevel: 'moderate', goal: 'cut' },
+      targetState: { active: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 } },
+      dailyLogs: [
+        { dayId: '2026-03-20', entryCount: 3, totals: { kcal: 2100, proteinG: 150, carbsG: 200, fatG: 65 } },
+        { dayId: '2026-03-21', entryCount: 4, totals: { kcal: 2200, proteinG: 160, carbsG: 210, fatG: 70 } },
+      ],
+      dateRange: { startDate: '2026-03-20', endDate: '2026-03-21' },
+      todayKey: '2026-03-21',
+      persistedMemory,
+    });
+
+    expect(result.memory.patterns).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        type: 'recurring_protein_miss',
+        status: 'active',
+        durability: expect.objectContaining({ source: 'persisted_carry_forward' }),
+      }),
+    ]));
+    expect(result.memory.durability).toMatchObject({
+      persistedMemoryUsed: true,
+      carriedPatternTypes: ['recurring_protein_miss'],
+      canTriggerTargetChangeAlone: false,
+    });
   });
 
   it('builds full engine output from selected store-like inputs', () => {
