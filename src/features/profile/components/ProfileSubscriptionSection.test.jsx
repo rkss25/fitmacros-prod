@@ -94,12 +94,12 @@ describe('ProfileSubscriptionSection native billing guardrails', () => {
     renderExpandedSection();
 
     expect(screen.getByText('Synced account access')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /manage on web/i }));
+    fireEvent.click(screen.getByRole('button', { name: /restore purchases/i }));
 
     await waitFor(() => {
       expect(mockResolveFeedback).toHaveBeenCalledWith({
         variant: 'info',
-        message: 'Use the web app to start or manage Premium while native billing is being prepared.',
+        message: 'Native checkout is not ready yet. Use web checkout while native billing is being configured.',
       });
     });
 

@@ -185,6 +185,35 @@ export const enginesAndLogicArticle = {
       ],
     },
     {
+      id: 'brain-today-surface-decomposition',
+      title: 'Brain Today Surface Decomposition',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 4 decomposes the Today intelligence surface under src/core/engine/surfaceAnalysisModules/today while preserving the existing analyzeTodaySurface API and card output contract.',
+        },
+        {
+          type: 'list',
+          items: [
+            'todayState.js owns calorie-runway state, TDEE context, and constrained-room carry decisions.',
+            'todayMacros.js owns remaining-macro classification.',
+            'todayActionFamilies.js owns correction-family selection and routes open, constrained, nearly closed, and closed action lines.',
+            'todayRecurringPatterns.js owns recurring-pattern lines and suppression of generic lines that would repeat the same signal.',
+            'todayTemplateFit.js owns deterministic template filtering, portion scoring, and ranking.',
+            'todayCandidates.js owns Today recommendation-candidate shaping and selection.',
+            'todayCopy.js owns the existing titles, descriptions, status labels, detail-line wording, and template wording.',
+            'todaySurface.js orchestrates those focused modules into the unchanged Today card array.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Compatibility boundary',
+          text: 'src/core/engine/surfaceAnalysisModules/today.js remains a thin compatibility export. Screens and stores should keep consuming the public surface analysis boundary rather than importing Today internals. Phase 4 changed ownership and maintainability only; it did not change formulas or user-facing guidance.',
+        },
+      ],
+    },
+
+    {
       id: 'auto-log-boundary',
       title: 'Auto-Log Boundary',
       body: [

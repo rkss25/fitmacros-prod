@@ -29,6 +29,13 @@ function collectFiles(dir) {
   });
 }
 
+function importsEngineSmartInsightsList(sourceText) {
+  return (
+    /import\s+(?:[\s\S]*?\s+from\s+)?['"][^'"]*EngineSmartInsightsList(?:\.jsx)?['"]/m.test(sourceText) ||
+    /import\(\s*['"][^'"]*EngineSmartInsightsList(?:\.jsx)?['"]\s*\)/m.test(sourceText)
+  );
+}
+
 describe('guidance surface architecture boundary', () => {
   it('restricts EngineSmartInsightsList imports to approved guidance surfaces and shared UI wrappers', () => {
     const violations = [];
@@ -40,7 +47,7 @@ describe('guidance surface architecture boundary', () => {
         if (file.endsWith('.test.js') || file.endsWith('.test.jsx')) continue;
 
         const sourceText = fs.readFileSync(file, 'utf8');
-        if (sourceText.includes('EngineSmartInsightsList')) {
+        if (importsEngineSmartInsightsList(sourceText)) {
           violations.push(path.relative(projectRoot, file));
         }
       }

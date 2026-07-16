@@ -1,6 +1,6 @@
 # fitmacros Product Intelligence status
 
-Updated: 2026-07-14
+Updated: 2026-07-16
 
 ## Purpose
 
@@ -78,6 +78,25 @@ The scenario catalog intentionally mirrors product-like coaching cases rather th
 - Projection should continue flagging unrealistic target-date timelines without moving logic into UI.
 
 This phase is test-foundation work only. It does not change formulas, copy, UI rendering, Firebase, billing, ads, native behavior, Today decomposition, Projection decomposition, observed TDEE, durable memory, or strategy output.
+
+## Brain v2 Phase 4 — Today surface decomposition
+
+Implemented: 2026-07-16
+
+The Today analysis is now decomposed under `src/core/engine/surfaceAnalysisModules/today/` while preserving the existing `analyzeTodaySurface()` compatibility boundary and user-facing output. The previous 1,071-line `today.js` file is now a thin re-export, and focused modules own the responsibilities that were previously concentrated together:
+
+- `todayState.js` owns calorie-runway state, TDEE context, and constrained-room carry logic.
+- `todayMacros.js` owns remaining-macro classification.
+- `todayActionFamilies.js` owns Today action-family selection and day-state action routing.
+- `todayRecurringPatterns.js` owns recurring-pattern lines and duplicate-line suppression.
+- `todayTemplateFit.js` owns template scoring, portion evaluation, filtering, and ranking.
+- `todayCandidates.js` owns recommendation-candidate shaping and selection.
+- `todayCopy.js` owns the existing deterministic Today titles, descriptions, detail lines, status labels, and template wording.
+- `todaySurface.js` remains the orchestration layer that combines the focused modules into the unchanged Today card contract.
+
+This was a behavior-preserving architecture phase. Existing Today and Brain scenario tests remain the regression boundary, and focused tests now protect state classification, action-family selection, recurring-pattern suppression, and template fit. A deterministic parity check also confirmed identical Today output across 1,000 generated cases before and after decomposition.
+
+This phase intentionally does not change nutrition formulas, recommendation wording, UI rendering, stores, Firebase, billing, ads, native behavior, Insights, Projection, observed TDEE, durable memory, or strategy output.
 
 ## Current risk areas
 

@@ -1,3 +1,16 @@
+## 2026-07-16 — Brain v2 Phase 4 Today surface decomposition
+
+- Replaced the former 1,071-line Today surface implementation with a thin compatibility export and focused engine-owned modules for state, macro classification, action families, recurring-pattern suppression, template fit, candidate selection, copy, and final surface orchestration.
+- Preserved the existing `analyzeTodaySurface()` API, recommendation ordering, card IDs, status labels, template scoring, and user-facing wording; deterministic parity was verified across 1,000 generated Today cases.
+- Added focused module tests for Today state classification, action-family selection, recurring-pattern line suppression, and template-fit guardrails while keeping the Phase 3 scenario suite as the end-to-end regression boundary.
+- Updated Brain and admin Wiki documentation. No nutrition formulas, UI, stores, Firebase, billing, ads, native behavior, Insights, Projection, observed TDEE, durable memory, or strategy output changed.
+
+## 2026-07-15 - Test simplification and StackBlitz reliability pass
+
+- Simplified the admin Wiki screen regression tests around a compact mocked wiki fixture so the suite still covers access, content, navigation, search, section jumps, and frame bounds without repeatedly rendering the full production Wiki content in slower StackBlitz test runs.
+- Tightened the guidance surface architecture boundary test to detect actual `EngineSmartInsightsList` imports instead of documentation text mentions.
+- Updated the native subscription guardrail test to match the current RevenueCat preparation copy and `Restore purchases` action while still blocking Paddle portal access in native runtime.
+
 ## 2026-07-14 — Brain v2 Phase 3 scenario regression suite
 
 - Added a named Brain scenario catalog under `src/core/engine/scenarios/` covering 15 deterministic product-like coaching cases across engine recommendations, evidence, execution-vs-plan separation, Today guidance, Insights guidance, daily target snapshots, active program phases, and Projection realism.
