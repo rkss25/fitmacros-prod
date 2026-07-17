@@ -2,6 +2,24 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+## 2026-07-17 — Unused Firestore rule helper cleanup
+
+Removed verified-unused Firestore helper functions that produced compiler warnings and had no match rule or validator caller:
+
+- `validTemplateRecurringLog`
+- `validRecurringTimingMode`
+- `validScheduledMinuteOfDay`
+- `validDailyContextSnapshot`
+- `validTargetSnapshot`
+- `validPhysiologySnapshot`
+- `validRecurringLogSnapshot`
+- `validAdjustmentTotals`
+
+Validation note:
+
+- repository search confirmed each helper was referenced only within the removed unused helper chain; no active allow rule, Function source, client write contract, or runtime behavior depended on them
+- the removal is part of the Phase 6C Firestore deployment recovery and prevents the previous unused-function compiler warnings from returning
+
 ## 2026-07-05 — Rejected loading cleanup artifact removal
 
 Removed the rejected app-wide loading-cleanup artifacts from the delivered source by reverting to the last stable stabilization-cleanup architecture and applying only the approved centered-loader indicator change.

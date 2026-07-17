@@ -1424,6 +1424,29 @@ describe('firestore rules - persisted Brain memory', () => {
     await assertSucceeds(getDoc(ref));
   });
 
+  it('allows the maximum 12 normalized patterns without exceeding the rules expression limit', async () => {
+    const ownerDb = authedDb('user1');
+    const ref = doc(ownerDb, 'users/user1/brain_memory/current');
+    const types = [
+      'recurring_weekend_drift',
+      'recurring_calorie_overshoot',
+      'recurring_protein_miss',
+      'recurring_fat_crowding',
+      'recurring_logging_gap',
+      'stable_target_execution',
+      'consistent_protein_execution',
+      'observed_tdee_pattern',
+      'program_phase_response',
+    ];
+    const patterns = Array.from({ length: 12 }, (_, index) => buildMemoryPattern({
+      id: `memory.max_${index}`,
+      type: types[index % types.length],
+      classification: index % 3 === 0 ? 'strength' : index % 3 === 1 ? 'risk' : 'context',
+    }));
+
+    await assertSucceeds(setDoc(ref, buildMemoryDocument({ patterns })));
+  });
+
   it('blocks cross-user access and client deletion', async () => {
     const ownerDb = authedDb('user1');
     const intruderDb = authedDb('user2');
@@ -1448,6 +1471,15 @@ describe('firestore rules - persisted Brain memory', () => {
     })));
     await assertFails(setDoc(ref, buildMemoryDocument({
       patterns: [buildMemoryPattern({ canTriggerTargetChangeAlone: true })],
+    })));
+    await assertFails(setDoc(ref, buildMemoryDocument({
+      patterns: [buildMemoryPattern({ type: 'unsupported_memory_type' })],
+    })));
+    await assertFails(setDoc(ref, buildMemoryDocument({
+      patterns: [buildMemoryPattern({ extraAuthority: true })],
+    })));
+    await assertFails(setDoc(ref, buildMemoryDocument({
+      patterns: [buildMemoryPattern({ evidenceIds: Array.from({ length: 21 }, (_, index) => `evidence.${index}`) })],
     })));
     await assertFails(setDoc(
       doc(ownerDb, 'users/user1/brain_memory/archive'),

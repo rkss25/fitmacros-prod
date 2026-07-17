@@ -230,3 +230,19 @@ Phase 6C adds no new user-facing memory UI or coaching copy. Today and Insights 
 ## Removed historical docs
 
 The old PI phase notes were documentation-only and were removed to reduce repo noise. They should not be treated as source of truth over current code.
+
+## Phase 6C deployment recovery hardening
+
+Implemented in repository: 2026-07-17
+
+The first production deployment attempt exposed two workflow defects rather than a Brain-logic defect: the original persisted-memory rule performed too many deep checks across up to 12 patterns and exceeded Firestore's 1,000-expression request limit, while the previous backend deploy script could continue to Firebase deployment after a separately run emulator suite had failed.
+
+The recovery keeps the Phase 6C memory contract unchanged while making deployment safe:
+
+- owner-only access, one `current` checkpoint, version checks, bounded top-level shape, supported memory enums, list caps, and `canTriggerTargetChangeAlone == false` remain enforced in Firestore rules
+- deep field normalization remains in the pure engine/repository boundary, reducing rule-evaluation cost without granting memory any target, billing, entitlement, or authorization power
+- every repo-owned deploy containing Firestore rules now runs the emulator suite before any Firebase resource is changed
+- a Firestore-only deployment path updates rules and indexes without reinstalling, testing, updating, or deleting Functions
+- deployment scripts select the exact Node 22 major in Cloud Shell and local macOS environments before tests or deployment
+
+Firebase Function source remains unchanged by this recovery. Phase 6C still provides durable memory only through the existing safe-consumption and no-target-authority boundaries.

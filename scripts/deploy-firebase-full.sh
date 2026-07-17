@@ -3,16 +3,17 @@ set -euo pipefail
 
 PROJECT_ID="${1:-${FIREBASE_PROJECT_ID:-fitmacros-219b1}}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FIREBASE_CLI_VERSION="${FIREBASE_CLI_VERSION:-15.23.0}"
+FIREBASE_CLI_RUNNER="$ROOT_DIR/scripts/run-firebase-cli.sh"
+NODE_22_ACTIVATOR="$ROOT_DIR/scripts/activate-node-22.sh"
 
 cd "$ROOT_DIR"
 
-for file in firebase.json firestore.rules firebase.indexes.json storage.rules functions/package.json functions/package-lock.json package-lock.json scripts/verify-firebase-backend.sh; do
+for file in firebase.json firestore.rules firebase.indexes.json storage.rules functions/package.json functions/package-lock.json package-lock.json scripts/run-firestore-rule-tests.sh scripts/verify-firebase-backend.sh; do
   [[ -f "$file" ]] || { echo "Missing required Firebase file: $file" >&2; exit 2; }
 done
 
-NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]" 2>/dev/null || true)"
-[[ -n "$NODE_MAJOR" && "$NODE_MAJOR" -ge 22 ]] || { echo "Node 22 or newer is required." >&2; exit 2; }
+# shellcheck disable=SC1090
+source "$NODE_22_ACTIVATOR"
 
 if grep -R "packages\.applied-caas\|artifactory/api/npm" package-lock.json functions/package-lock.json >/dev/null 2>&1; then
   echo "A lockfile contains an internal npm registry URL." >&2
@@ -20,6 +21,12 @@ if grep -R "packages\.applied-caas\|artifactory/api/npm" package-lock.json funct
 fi
 
 echo "Using Node $(node -v)."
+echo "Installing root dependencies from package-lock.json for Firestore emulator validation..."
+npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+
+echo "Running Firestore rules tests before any Firebase deployment..."
+FIREBASE_PROJECT_ID="$PROJECT_ID" npm run test:rules
+
 echo "Installing Firebase Functions dependencies from functions/package-lock.json..."
 npm --prefix functions ci --omit=dev --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
 
@@ -29,10 +36,10 @@ echo "Running Firebase Functions tests..."
 npm --prefix functions test
 
 echo "Selecting Firebase project: ${PROJECT_ID}"
-npx --yes "firebase-tools@$FIREBASE_CLI_VERSION" use "$PROJECT_ID"
+"$FIREBASE_CLI_RUNNER" use "$PROJECT_ID"
 
 echo "Deploying Functions, Firestore rules, Firestore indexes, and Storage rules together..."
-npx --yes "firebase-tools@$FIREBASE_CLI_VERSION" deploy --only functions,firestore:rules,firestore:indexes,storage --project "$PROJECT_ID"
+"$FIREBASE_CLI_RUNNER" deploy --only functions,firestore:rules,firestore:indexes,storage --project "$PROJECT_ID"
 
 if [[ "${FITMACROS_SKIP_FIREBASE_VERIFY:-}" == "1" ]]; then
   echo "Skipping post-deploy backend verification because FITMACROS_SKIP_FIREBASE_VERIFY=1."

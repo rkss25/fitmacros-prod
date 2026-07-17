@@ -55,6 +55,7 @@ assert(scripts['release:workflow:validate'] === 'node ./scripts/validate-release
 assert(String(scripts['release:validate'] || '').includes('npm run release:workflow:validate'), 'release:validate must include release workflow validation.');
 
 for (const fragment of [
+  '.nvmrc',
   'functions/',
   'firestore.rules',
   'firebase.indexes.json',
@@ -66,11 +67,13 @@ for (const fragment of [
   '--stdin',
   '--git',
   '--json',
+  'firestoreOnly',
 ]) {
   assert(releasePlanScript.includes(fragment), `release planner must classify ${fragment}.`);
 }
 
 for (const command of [
+  'bash scripts/deploy-firestore.sh fitmacros-219b1',
   'bash scripts/deploy-firebase-backend.sh fitmacros-219b1',
   'bash scripts/deploy-firebase-full.sh fitmacros-219b1',
   'npm run release:plan',

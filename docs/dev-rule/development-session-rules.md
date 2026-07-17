@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-07-14
+Updated: 2026-07-17
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -120,6 +120,26 @@ npm run release:plan -- --git
 
 The planner does not deploy. It identifies whether the change needs a backend Firebase deploy, full Firebase deploy, Vercel frontend deploy, native Capacitor sync, or dependency install.
 
+### Firebase CLI and Node setup
+
+Install or update the repo-validated standalone Firebase CLI before local or Cloud Shell deployment:
+
+```bash
+bash scripts/setup-firebase-cli.sh
+```
+
+The repo pins Node 22 in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. It selects Node 22 through Cloud Shell `nvm` or the local Homebrew `node@22` install and refuses to continue on another major. Firebase commands use `scripts/run-firebase-cli.sh` and must not install Firebase through `npx`. Firestore rules tests run through `scripts/run-firestore-rule-tests.sh`, which invokes Vitest with that explicit Node 22 binary instead of the standalone CLI's embedded runtime.
+
+### Firestore-only deploy
+
+Rules + indexes only, after emulator tests pass:
+
+```bash
+bash scripts/deploy-firestore.sh fitmacros-219b1
+```
+
+Use this only when `firestore.rules` and/or `firebase.indexes.json` changed while Functions, Firebase config, and Storage rules did not.
+
 ### Firebase backend deploy
 
 Functions + Firestore rules + Firestore indexes:
@@ -148,7 +168,7 @@ bash scripts/verify-firebase-backend.sh fitmacros-219b1
 
 The deploy scripts run this automatically after a successful deploy. Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable, and state that limitation in the handoff.
 
-All Firebase scripts must run from the repo root, require Node 22+, reject internal-registry lockfiles, install Functions dependencies from the committed lockfile, run Functions tests, use the pinned Firebase CLI, deploy the named resources together, and verify the deployed backend contract.
+All Firebase scripts must run from the repo root, activate the exact Node 22 major, reject internal-registry lockfiles, and use the repo-validated standalone Firebase CLI. Every deploy that includes Firestore rules must install root dependencies and pass emulator tests before release. Deploys that include Functions must also install Functions dependencies from the committed lockfile, pass Functions tests, deploy the named resources together, and verify the deployed backend contract.
 
 ## Dependency rules
 
@@ -169,8 +189,8 @@ A ZIP is delivery, not deployment.
 
 - frontend/PWA: StackBlitz/GitHub → Vercel
 - Functions: Firebase Functions deploy
-- Firestore rules: deploy `firestore.rules`
-- indexes: deploy `firebase.indexes.json`
+- Firestore rules/indexes only: use `scripts/deploy-firestore.sh` when no Function or Firebase-config change is present
+- coupled Functions + Firestore: use `scripts/deploy-firebase-backend.sh`
 - Storage rules: deploy `storage.rules`
 - native: local build/Capacitor sync and native rebuild
 

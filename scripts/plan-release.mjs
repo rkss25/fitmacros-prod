@@ -119,6 +119,7 @@ for (const filePath of paths) {
   if (filePath.startsWith('scripts/')) add('scripts', filePath);
 
   if (
+    filePath === '.nvmrc' ||
     filePath === 'package.json' ||
     filePath === 'package-lock.json' ||
     filePath === 'functions/package.json' ||
@@ -142,8 +143,14 @@ for (const key of Object.keys(categories)) {
 }
 
 const needs = {
-  firebaseBackend: Boolean(categories.functions.length || categories.firestoreRules.length || categories.firestoreIndexes.length || categories.firebaseConfig.length),
   firebaseFull: Boolean(categories.storageRules.length),
+  firebaseBackend: Boolean(categories.functions.length || categories.firebaseConfig.length),
+  firestoreOnly: Boolean(
+    (categories.firestoreRules.length || categories.firestoreIndexes.length)
+    && !categories.functions.length
+    && !categories.firebaseConfig.length
+    && !categories.storageRules.length
+  ),
   frontend: Boolean(categories.frontend.length || categories.dependencies.length),
   nativeSync: Boolean(categories.frontend.length || categories.native.length || categories.dependencies.length),
   docsOnly: Boolean(paths.length) && paths.every((filePath) => categories.docs.includes(filePath) || categories.scripts.includes(filePath)),
@@ -170,6 +177,7 @@ function printText() {
   console.log(`Changed files analyzed: ${paths.length}`);
   console.log('');
   console.log('Deployment decision:');
+  console.log(`- Firestore rules/indexes deploy: ${needs.firestoreOnly ? 'YES' : needs.firebaseBackend || needs.firebaseFull ? 'covered by broader Firebase deploy' : 'No'}`);
   console.log(`- Firebase backend deploy: ${needs.firebaseBackend && !needs.firebaseFull ? 'YES' : needs.firebaseFull ? 'covered by full Firebase deploy' : 'No'}`);
   console.log(`- Full Firebase deploy: ${needs.firebaseFull ? 'YES' : 'No'}`);
   console.log(`- Vercel/frontend deploy: ${needs.frontend ? 'YES' : 'No'}`);
@@ -183,6 +191,9 @@ function printText() {
   } else if (needs.firebaseBackend) {
     console.log('Firebase command:');
     console.log('  bash scripts/deploy-firebase-backend.sh fitmacros-219b1');
+  } else if (needs.firestoreOnly) {
+    console.log('Firebase command:');
+    console.log('  bash scripts/deploy-firestore.sh fitmacros-219b1');
   } else {
     console.log('Firebase command:');
     console.log('  Not required for the analyzed files.');
@@ -191,6 +202,9 @@ function printText() {
   console.log('');
   console.log('Recommended validation:');
   console.log('  npm run release:validate');
+  if (needs.firestoreOnly) {
+    console.log('  npm run test:rules');
+  }
   if (needs.firebaseBackend || needs.firebaseFull) {
     console.log('  bash scripts/verify-firebase-backend.sh fitmacros-219b1');
   }

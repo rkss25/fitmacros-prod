@@ -40,8 +40,10 @@ const functionsPackage = readJson('functions/package.json');
 const vercelConfig = readJson('vercel.json');
 const scripts = packageJson.scripts || {};
 const rootLock = lockfile.packages?.[''] || {};
+const nvmRuntime = read('.nvmrc').trim();
 
 assert(packageJson.engines?.node === '>=22', 'Root package.json must require Node 22 or newer.');
+assert(nvmRuntime === '22', '.nvmrc must pin local and Cloud Shell workflows to Node 22.');
 assert(functionsPackage.engines?.node === '22', 'Firebase Functions must target Node 22.');
 assert(packageJson.packageManager === 'npm@10.9.2', 'Root package manager must be pinned to npm 10.9.2.');
 assert(rootLock.engines?.node === '>=22', 'Root lockfile must record the Node 22+ requirement.');
@@ -66,6 +68,8 @@ assert(headerMap.get('Content-Security-Policy')?.includes("object-src 'none'"), 
 assert(headerMap.get('Content-Security-Policy')?.includes("base-uri 'self'"), 'CSP must restrict base-uri.');
 
 for (const requiredScript of [
+  'activate-node-22.sh',
+  'deploy-firestore.sh',
   'deploy-firebase-backend.sh',
   'deploy-firebase-full.sh',
   'verify-firebase-backend.sh',

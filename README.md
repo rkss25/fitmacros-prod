@@ -113,9 +113,21 @@ Most frontend-only changes require only a frontend deploy through the existing V
 npm run release:plan -- --git
 ```
 
-Firebase-affecting changes must use the repo-owned scripts; do not reconstruct deploy commands manually.
+Firebase-affecting changes must use the repo-owned scripts; do not reconstruct deploy commands manually. Install or update the repo-validated standalone Firebase CLI first:
 
-Backend-only Firebase deploy:
+```bash
+bash scripts/setup-firebase-cli.sh
+```
+
+The repo pins Node 22 in `.nvmrc`, and deployment scripts activate that exact major through `scripts/activate-node-22.sh`. Run Firestore rules tests with `npm run test:rules`; the repo-owned runner pins Vitest to that Node 22 binary so the standalone Firebase CLI cannot run it through its embedded runtime.
+
+Firestore rules/indexes only:
+
+```bash
+bash scripts/deploy-firestore.sh fitmacros-219b1
+```
+
+Backend Firebase deploy, including Functions:
 
 ```bash
 bash scripts/deploy-firebase-backend.sh fitmacros-219b1
@@ -133,7 +145,7 @@ Post-deploy backend verification:
 bash scripts/verify-firebase-backend.sh fitmacros-219b1
 ```
 
-The deploy scripts run verification automatically after successful deployment. Deploy Firebase before releasing any frontend that depends on new Functions, Firestore rules, indexes, Storage rules, or allowlist configuration.
+The Firestore-only script runs emulator tests and never touches Functions. Backend/full scripts run Firestore tests, Functions tests, and post-deploy verification before completing. Deploy Firebase before releasing any frontend that depends on new Functions, Firestore rules, indexes, Storage rules, or allowlist configuration.
 
 ## Current mobile status
 

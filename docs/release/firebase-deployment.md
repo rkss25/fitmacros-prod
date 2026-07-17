@@ -1,49 +1,77 @@
 # Firebase deployment
 
-Use the repo-owned scripts; do not recreate deployment commands from memory. Run commands from the repository root in Google Cloud Shell unless the user explicitly asks for local deployment.
+Use the repo-owned scripts from the repository root. Google Cloud Shell is the default deployment environment unless the user explicitly requests local deployment.
+
+## Firebase CLI and Node 22
+
+Install or update the approved standalone Firebase CLI:
+
+```bash
+bash scripts/setup-firebase-cli.sh
+```
+
+The repo currently requires Firebase CLI `15.24.0`. Firebase commands run through `scripts/run-firebase-cli.sh`; the repo does not install `firebase-tools` through `npx`.
+
+The repo pins Node 22 in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. The helper selects Node 22 through Cloud Shell `nvm` or the local Homebrew `node@22` install and fails closed if Node 22 cannot be selected. This avoids Cloud Shell Node 24 engine drift and the standalone CLI's embedded Node runtime when Vitest is launched.
+
+## Firestore-only deploy
+
+Use this when only `firestore.rules` and/or `firebase.indexes.json` changed:
+
+```bash
+bash scripts/deploy-firestore.sh fitmacros-219b1
+```
+
+The script:
+
+1. activates Node 22
+2. installs root dependencies from `package-lock.json`
+3. runs the Firestore emulator suite
+4. stops immediately if any rules test fails
+5. deploys only Firestore rules and indexes
+6. does not install, test, update, or delete Firebase Functions
+
+This is the correct recovery path for a rules-only correction after a partial Functions deployment.
 
 ## Backend deploy
 
-Deploys Functions, Firestore rules, and Firestore indexes:
+Use this when Function code, Firestore rules/indexes, or Firebase backend config changed:
 
 ```bash
 bash scripts/deploy-firebase-backend.sh fitmacros-219b1
 ```
 
-Use this when backend Function code, Firestore rules, or Firestore indexes changed but Storage rules did not.
+The script activates Node 22, installs root dependencies, passes Firestore emulator tests, installs Functions dependencies from the committed lockfile, passes Functions tests, deploys Functions plus Firestore rules/indexes, and runs backend verification.
 
 ## Full Firebase deploy
 
-Deploys Functions, Firestore rules, Firestore indexes, and Storage rules:
+Use this when Storage rules also changed or the user explicitly requests a full Firebase deployment:
 
 ```bash
 bash scripts/deploy-firebase-full.sh fitmacros-219b1
 ```
 
-Use this by default when multiple Firebase resources changed or when the user asks for a full Firebase deployment.
+It performs the same preflight checks as the backend script, then deploys Functions, Firestore rules/indexes, and Storage rules.
+
+## Firestore rules tests
+
+Run manually with:
+
+```bash
+npm run test:rules
+```
+
+The repo-owned runner starts the Firestore emulator through the approved CLI and invokes Vitest with the explicit Node 22 binary selected by `scripts/activate-node-22.sh`.
 
 ## Post-deploy verification
 
-Both deploy scripts automatically verify the deployed server-owned daily-log and template endpoint CORS contract after deployment. To run verification manually:
+Backend and full Firebase deploys automatically verify production-origin CORS for the server-owned daily-log and template endpoints. Run the check manually with:
 
 ```bash
 bash scripts/verify-firebase-backend.sh fitmacros-219b1
 ```
 
-The verification sends production-origin CORS preflight checks to:
-
-- `getDailyLogDaySummary`
-- `listDailyLogDayEntries`
-- `listDailyLogSummariesPage`
-- `logDailyEntryFromTemplate`
-- `logCustomDailyEntry`
-- `upsertDailyAdjustment`
-- `deleteDailyEntry`
-- `createTemplate`
-- `updateTemplate`
-- `deleteTemplate`
-
-Default origin:
+The default origin is:
 
 ```text
 https://fitmacros.app
@@ -55,10 +83,14 @@ Override when needed:
 FITMACROS_VERIFY_ORIGIN="https://staging.fitmacros.app" bash scripts/verify-firebase-backend.sh fitmacros-219b1
 ```
 
-Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable. If skipped, state the limitation in the handoff and run manual verification as soon as possible.
+Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable. State the limitation in the handoff and run verification as soon as networking is restored.
 
-## Script contract
+## Deployment safeguards
 
-The deployment scripts require Node 22+, use Firebase CLI `15.23.0`, reject internal-registry lockfiles, install Functions dependencies from the committed lockfile, verify `firebase-functions` exists, run Functions tests before deployment, deploy coupled Firebase resources together, and verify the deployed backend after deployment.
-
-For coupled frontend/backend releases, deploy Firebase successfully before releasing the dependent Vercel frontend. A ZIP handoff is not a deployment.
+- Never release a frontend that depends on new Firebase rules or endpoints before Firebase succeeds.
+- Never weaken Firestore rules to bypass emulator failures.
+- Never deploy Functions for a rules-only correction.
+- Never continue after Firestore or Functions tests fail.
+- Lockfiles must use the public npm registry and remain committed with matching package files.
+- A single upstream `node-domexception` warning may appear during Functions dependency installation; do not force an unsafe transitive override.
+- A ZIP handoff is delivery, not deployment.

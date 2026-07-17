@@ -353,41 +353,6 @@ service cloud.firestore {
         && isTimestamp(data.updatedAt);
     }
 
-    function validRecurringTimingMode(value) {
-      return value in ['category_default', 'custom_time'];
-    }
-
-    function validScheduledMinuteOfDay(value) {
-      return value == null
-        || (value is int && value >= 0 && value <= 1439);
-    }
-
-    function validTemplateRecurringLog(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          [
-            'enabled',
-            'isInfinite',
-            'startDate',
-            'endDate',
-            'daysOfWeek',
-            'timingMode',
-            'scheduledMinuteOfDay'
-          ]
-        )
-        && data.enabled is bool
-        && data.isInfinite is bool
-        && data.startDate is string
-        && data.endDate is string
-        && data.daysOfWeek is list
-        && data.daysOfWeek.size() >= 0
-        && data.daysOfWeek.size() <= 7
-        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
-        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
-    }
-
-
     function validProgramPhaseDocument(data) {
       return data is map
         && hasOnlyKeys(
@@ -452,88 +417,6 @@ service cloud.firestore {
     }
 
 
-    function validTargetSnapshot(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          [
-            'targetId',
-            'goal',
-            'proteinG',
-            'carbsG',
-            'fatG',
-            'kcal',
-            'currentWeightKg',
-            'targetWeightKg',
-            'effectiveFromDayKey'
-          ]
-        )
-        && isStringWithMaxLength(data.targetId, 128)
-        && data.goal is string
-        && isFiniteNumber(data.proteinG, 0, 1000)
-        && isFiniteNumber(data.carbsG, 0, 2000)
-        && isFiniteNumber(data.fatG, 0, 1000)
-        && isFiniteNumber(data.kcal, 0, 15000)
-        && isFiniteNumber(data.currentWeightKg, 0, 700)
-        && isFiniteNumber(data.targetWeightKg, 0, 700)
-        && (!('effectiveFromDayKey' in data) || data.effectiveFromDayKey is string);
-    }
-
-    function validPhysiologySnapshot(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          ['bmr', 'tdee', 'currentWeightKg', 'activityLevel', 'goal']
-        )
-        && isFiniteNumber(data.bmr, 0, 10000)
-        && isFiniteNumber(data.tdee, 0, 15000)
-        && isFiniteNumber(data.currentWeightKg, 0, 700)
-        && data.activityLevel is string
-        && data.goal is string;
-    }
-
-    function validDailyContextSnapshot(data) {
-      return data is map
-        && hasOnlyKeys(data, ['targetSnapshot', 'physiologySnapshot'])
-        && (!('targetSnapshot' in data) || validTargetSnapshot(data.targetSnapshot))
-        && (!('physiologySnapshot' in data) || validPhysiologySnapshot(data.physiologySnapshot));
-    }
-
-    function validRecurringLogSnapshot(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          [
-            'enabled',
-            'isInfinite',
-            'startDate',
-            'endDate',
-            'daysOfWeek',
-            'timingMode',
-            'scheduledMinuteOfDay'
-          ]
-        )
-        && data.enabled is bool
-        && data.isInfinite is bool
-        && data.startDate is string
-        && data.endDate is string
-        && data.daysOfWeek is list
-        && data.daysOfWeek.size() >= 0
-        && data.daysOfWeek.size() <= 7
-        && (!('timingMode' in data) || validRecurringTimingMode(data.timingMode))
-        && (!('scheduledMinuteOfDay' in data) || validScheduledMinuteOfDay(data.scheduledMinuteOfDay));
-    }
-
-    function validAdjustmentTotals(data) {
-      return data is map
-        && hasOnlyKeys(data, ['proteinG', 'carbsG', 'fatG', 'kcal'])
-        && isFiniteNumber(data.proteinG, -500000, 500000)
-        && isFiniteNumber(data.carbsG, -500000, 500000)
-        && isFiniteNumber(data.fatG, -500000, 500000)
-        && isFiniteNumber(data.kcal, -5000000, 5000000);
-    }
-
-
     function validBrainMemoryWindow(data) {
       return data is map
         && hasOnlyKeys(data, ['startDate', 'endDate', 'label', 'days'])
@@ -578,33 +461,12 @@ service cloud.firestore {
         && validBrainMemoryStringList(data.reasons, 20);
     }
 
-    function validBrainMemoryDurability(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          [
-            'source',
-            'firstSupportedDayKey',
-            'lastSupportedDayKey',
-            'lastContradictedDayKey',
-            'supportingWindowCount',
-            'carriedAtDayKey'
-          ]
-        )
-        && data.source in [
-          'computed',
-          'reconciled_computed',
-          'persisted_carry_forward',
-          'persisted_resolved_carry_forward',
-          'persisted_emerging_context'
-        ]
-        && isStringWithMaxLength(data.firstSupportedDayKey, 10)
-        && isStringWithMaxLength(data.lastSupportedDayKey, 10)
-        && isStringWithMaxLength(data.lastContradictedDayKey, 10)
-        && isFiniteNumber(data.supportingWindowCount, 0, 10000)
-        && isStringWithMaxLength(data.carriedAtDayKey, 10);
-    }
 
+    // Brain memory is a user-owned, versioned advisory cache. Keep the rules
+    // focused on bounded shape, supported enums, and the no-target-authority
+    // invariant. Deep value normalization remains in the engine/repository
+    // boundary so evaluating up to 12 patterns stays below Firestore's
+    // 1,000-expression request limit.
     function validBrainMemoryPattern(data) {
       return data is map
         && hasOnlyKeys(
@@ -647,20 +509,15 @@ service cloud.firestore {
         ]
         && data.classification in ['risk', 'strength', 'context']
         && data.status in ['active', 'emerging', 'resolved', 'insufficient']
-        && isStringWithMaxLength(data.direction, 40)
-        && isFiniteNumber(data.occurrences, 0, 10000)
-        && isFiniteNumber(data.eligibleOccurrences, 0, 10000)
-        && isFiniteNumber(data.occurrenceRate, 0, 100)
-        && isFiniteNumber(data.distinctWeeks, 0, 520)
         && data.confidence in ['none', 'very_low', 'low', 'moderate', 'high']
         && isFiniteNumber(data.confidenceScore, 0, 100)
-        && validBrainMemoryWindow(data.evidenceWindow)
+        && data.evidenceWindow is map
         && validBrainMemoryStringList(data.evidenceIds, 20)
         && validBrainMemoryStringList(data.signalIds, 20)
         && validBrainMemoryStringList(data.supportingDayKeys, 60)
         && validBrainMemoryStringList(data.contradictingDayKeys, 30)
         && validBrainMemoryStringList(data.reasons, 20)
-        && validBrainMemoryDurability(data.durability)
+        && data.durability is map
         && data.canInformFutureGuidance is bool
         && data.canInfluenceGuidance is bool
         && data.canTriggerTargetChangeAlone == false;

@@ -26,13 +26,31 @@ The planner classifies changed paths into Firebase, frontend/PWA, native, depend
 
 ## Deployment decisions
 
+### Firebase CLI setup
+
+Before local or Cloud Shell Firebase deployment, install or update the repo-validated standalone CLI:
+
+```bash
+bash scripts/setup-firebase-cli.sh
+```
+
+The repo pins Node 22 in `.nvmrc`, and deployment scripts activate that exact major through `scripts/activate-node-22.sh`. Firestore rules validation uses `npm run test:rules`; the repo-owned runner explicitly keeps Vitest on that Node 22 binary even when the standalone Firebase CLI embeds another runtime.
+
+### Firestore-only deploy
+
+Required when only `firestore.rules` and/or `firebase.indexes.json` changed, with no Function, Firebase config, or Storage-rule change.
+
+```bash
+bash scripts/deploy-firestore.sh fitmacros-219b1
+```
+
+This script runs emulator tests first and never touches Firebase Functions.
+
 ### Firebase backend deploy
 
 Required when any of these change:
 
 - `functions/**`
-- `firestore.rules`
-- `firebase.indexes.json`
 - `firebase.json`
 - `.firebaserc`
 - `functions/.env` or Functions allowlist/runtime config used by deployed Functions
@@ -95,7 +113,7 @@ npm run deployment:validate
 npm run release:workflow:validate
 ```
 
-After Firebase deployment, backend verification should pass automatically from the deploy scripts. Manual verification remains:
+Every deploy containing Firestore rules must pass `npm run test:rules` first. Backend/full deployments also run Functions tests and backend verification automatically. Manual backend verification remains:
 
 ```bash
 bash scripts/verify-firebase-backend.sh fitmacros-219b1

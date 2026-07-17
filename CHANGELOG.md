@@ -1,3 +1,26 @@
+## 2026-07-17 — Phase 6C Firebase deployment recovery
+
+- Simplified persisted Brain-memory Firestore validation so owner-only, version, bounded-shape, supported-enum, list-cap, and no-target-authority safeguards remain enforced without exceeding Firestore's 1,000-expression request limit.
+- Added `.nvmrc` plus an exact Node 22 activation boundary for Google Cloud Shell and local Homebrew environments.
+- Added a Firestore-only deployment script that installs root dependencies, requires emulator tests to pass, and deploys only rules/indexes without touching Functions.
+- Updated backend/full Firebase scripts to run Firestore emulator tests before Functions tests or any deployment.
+- Removed eight verified-unused Firestore helper functions that produced compiler warnings without serving any active rule path.
+- Updated the release planner, deployment validators, development rules, release docs, Brain status, and admin Wiki for the rules-only recovery path. Firebase Function source and dependencies remain unchanged.
+
+## 2026-07-17 — Firebase emulator Node-runtime correction
+
+- Corrected the Phase 6C Firestore rules test workflow so `emulators:exec` invokes Vitest through the repository's absolute Node 22 binary instead of the standalone Firebase CLI's embedded Node 20 runtime.
+- Added a repo-owned `run-firestore-rule-tests.sh` boundary with Node/version/install checks and explicit Firebase project selection.
+- Preserved the standalone Firebase CLI deployment workflow and all Phase 6C Brain, Firestore rules, Functions, billing, ads, and native behavior. No Firebase Function source files changed.
+- Corrected local handoff coverage so the root `package-lock.json` is included whenever the deployment-tooling patch is applied, keeping the pinned npm metadata aligned with production-readiness validation.
+
+## 2026-07-17 — Firebase CLI deprecation-noise cleanup
+
+- Replaced repeated `npx firebase-tools` execution with a repo-owned runner that requires the installed standalone Firebase CLI `15.24.0`.
+- Added a repo-owned setup script using Firebase's official standalone installer for local and Cloud Shell environments.
+- Routed Firestore emulator tests and Firebase deployment scripts through the same validated CLI boundary.
+- Documented the remaining upstream `node-domexception` warning from the current peer-compatible Firebase Admin dependency chain instead of hiding it or forcing an unsafe override.
+
 ## 2026-07-16 — Brain v2 Phase 6C persisted durable memory
 
 - Added a versioned, bounded Brain memory checkpoint at `users/{uid}/brain_memory/current`, with owner-only Firestore rules and emulator coverage.

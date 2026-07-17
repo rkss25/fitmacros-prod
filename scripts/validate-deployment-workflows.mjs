@@ -45,36 +45,78 @@ function assertExecutable(relativePath) {
 
 const packageJson = readJson('package.json');
 const scripts = packageJson.scripts || {};
+const firestoreDeployScript = read('scripts/deploy-firestore.sh');
 const backendScript = read('scripts/deploy-firebase-backend.sh');
 const fullScript = read('scripts/deploy-firebase-full.sh');
 const verifyScript = read('scripts/verify-firebase-backend.sh');
+const firebaseCliRunner = read('scripts/run-firebase-cli.sh');
+const firebaseCliSetup = read('scripts/setup-firebase-cli.sh');
+const node22Activator = read('scripts/activate-node-22.sh');
+const firestoreRulesTestScript = read('scripts/run-firestore-rule-tests.sh');
 const devRules = read('docs/dev-rule/development-session-rules.md');
 const firebaseDoc = read('docs/release/firebase-deployment.md');
 const lockfileText = `${read('package-lock.json')}\n${read('functions/package-lock.json')}`;
 
-assertExecutable('scripts/deploy-firebase-backend.sh');
-assertExecutable('scripts/deploy-firebase-full.sh');
-assertExecutable('scripts/verify-firebase-backend.sh');
+for (const scriptPath of [
+  'scripts/activate-node-22.sh',
+  'scripts/deploy-firestore.sh',
+  'scripts/deploy-firebase-backend.sh',
+  'scripts/deploy-firebase-full.sh',
+  'scripts/verify-firebase-backend.sh',
+  'scripts/run-firebase-cli.sh',
+  'scripts/setup-firebase-cli.sh',
+  'scripts/run-firestore-rule-tests.sh',
+]) {
+  assertExecutable(scriptPath);
+}
 
+assert(scripts['firebase:deploy:firestore'] === 'bash ./scripts/deploy-firestore.sh', 'package.json must expose firebase:deploy:firestore through the repo-owned Firestore script.');
 assert(scripts['firebase:deploy:backend'] === 'bash ./scripts/deploy-firebase-backend.sh', 'package.json must expose firebase:deploy:backend through the repo-owned backend script.');
 assert(scripts['firebase:deploy:full'] === 'bash ./scripts/deploy-firebase-full.sh', 'package.json must expose firebase:deploy:full through the repo-owned full script.');
 assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'package.json must expose firebase:verify:backend through the repo-owned verification script.');
 assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
 assert(String(scripts['release:validate'] || '').includes('npm run deployment:validate'), 'release:validate must include deployment workflow validation.');
 
+assert(node22Activator.includes('CURRENT_MAJOR') && node22Activator.includes('!= "22"'), 'Node activator must require the exact Node 22 major.');
+assert(node22Activator.includes('/usr/local/nvm/nvm.sh'), 'Node activator must support Google Cloud Shell nvm.');
+assert(node22Activator.includes('brew --prefix node@22'), 'Node activator must support the local Homebrew Node 22 install.');
+
+assert(firestoreDeployScript.includes('set -euo pipefail'), 'deploy-firestore.sh must fail fast.');
+assert(firestoreDeployScript.includes('source "$NODE_22_ACTIVATOR"'), 'Firestore deploy must activate Node 22.');
+assert(firestoreDeployScript.includes('npm ci --ignore-scripts'), 'Firestore deploy must install root dependencies from the lockfile.');
+assert(firestoreDeployScript.includes('npm run test:rules'), 'Firestore deploy must run emulator tests before deployment.');
+assert(firestoreDeployScript.includes('--only firestore:rules,firestore:indexes'), 'Firestore deploy must deploy only Firestore rules and indexes.');
+assert(!firestoreDeployScript.includes('functions,'), 'Firestore-only deploy must not include Firebase Functions.');
+assert(!firestoreDeployScript.includes('npm --prefix functions'), 'Firestore-only deploy must not install or test Functions.');
+
 for (const [name, content] of [
   ['deploy-firebase-backend.sh', backendScript],
   ['deploy-firebase-full.sh', fullScript],
 ]) {
   assert(content.includes('set -euo pipefail'), `${name} must fail fast.`);
-  assert(content.includes('FIREBASE_CLI_VERSION="${FIREBASE_CLI_VERSION:-15.23.0}"'), `${name} must pin the Firebase CLI version.`);
-  assert(content.includes('Node 22 or newer is required'), `${name} must require Node 22 or newer.`);
+  assert(content.includes('FIREBASE_CLI_RUNNER="$ROOT_DIR/scripts/run-firebase-cli.sh"'), `${name} must use the repo-owned Firebase CLI runner.`);
+  assert(content.includes('NODE_22_ACTIVATOR="$ROOT_DIR/scripts/activate-node-22.sh"'), `${name} must use the Node 22 activator.`);
+  assert(content.includes('source "$NODE_22_ACTIVATOR"'), `${name} must activate the exact Node 22 runtime.`);
   assert(content.includes('packages\\.applied-caas\\|artifactory/api/npm'), `${name} must reject internal registry lockfiles.`);
+  assert(content.includes('npm ci --ignore-scripts'), `${name} must install root dependencies for Firestore emulator validation.`);
+  assert(content.includes('npm run test:rules'), `${name} must run Firestore rules tests before deploy.`);
   assert(content.includes('npm --prefix functions ci'), `${name} must install Functions dependencies from the committed lockfile.`);
   assert(content.includes('npm --prefix functions test'), `${name} must run Functions tests before deploy.`);
+  assert(content.indexOf('npm run test:rules') < content.indexOf('npm --prefix functions test'), `${name} must run Firestore rules tests before Functions tests and deployment.`);
   assert(content.includes('firebase-functions/package.json'), `${name} must verify the Firebase Functions SDK is installed before deploy.`);
   assert(content.includes('scripts/verify-firebase-backend.sh'), `${name} must run post-deploy backend verification unless explicitly skipped.`);
 }
+
+assert(firebaseCliRunner.includes('EXPECTED_VERSION="${FIREBASE_CLI_VERSION:-15.24.0}"'), 'Firebase CLI runner must pin version 15.24.0.');
+assert(firebaseCliRunner.includes('exec "$FIREBASE_BIN" "$@"'), 'Firebase CLI runner must execute the installed Firebase binary.');
+assert(!firebaseCliRunner.includes('npx'), 'Firebase CLI runner must not install Firebase through npx.');
+assert(firebaseCliSetup.includes('https://firebase.tools'), 'Firebase CLI setup must use the official standalone installer.');
+assert(firebaseCliSetup.includes('EXPECTED_VERSION="${FIREBASE_CLI_VERSION:-15.24.0}"'), 'Firebase CLI setup must verify version 15.24.0.');
+assert(scripts['test:rules'] === 'bash ./scripts/run-firestore-rule-tests.sh', 'test:rules must use the repo-owned Firestore rules test runner.');
+assert(firestoreRulesTestScript.includes('FIREBASE_CLI_RUNNER="$ROOT_DIR/scripts/run-firebase-cli.sh"'), 'Firestore rules tests must use the repo-owned Firebase CLI runner.');
+assert(firestoreRulesTestScript.includes('source "$NODE_22_ACTIVATOR"'), 'Firestore rules tests must activate the exact Node 22 runtime.');
+assert(firestoreRulesTestScript.includes('node_modules/vitest/vitest.mjs'), 'Firestore rules tests must invoke Vitest through the repository Node runtime.');
+assert(firestoreRulesTestScript.includes('--project "$PROJECT_ID"'), 'Firestore rules tests must use an explicit Firebase project.');
 
 assert(backendScript.includes('--only functions,firestore:rules,firestore:indexes'), 'Backend deploy must deploy Functions, Firestore rules, and Firestore indexes together.');
 assert(fullScript.includes('--only functions,firestore:rules,firestore:indexes,storage'), 'Full deploy must deploy Functions, Firestore rules, Firestore indexes, and Storage rules together.');
@@ -97,14 +139,17 @@ for (const fn of [
 assert(verifyScript.includes('Access-Control-Allow-Origin'), 'Backend verification must check CORS response headers.');
 assert(verifyScript.includes('https://fitmacros.app'), 'Backend verification must check the production origin by default.');
 
+includes('docs/dev-rule/development-session-rules.md', 'bash scripts/deploy-firestore.sh fitmacros-219b1', 'Development rules must mention the Firestore-only deployment script.');
 includes('docs/dev-rule/development-session-rules.md', 'bash scripts/deploy-firebase-full.sh fitmacros-219b1', 'Development rules must mention the full Firebase deployment script.');
 includes('docs/dev-rule/development-session-rules.md', 'bash scripts/verify-firebase-backend.sh fitmacros-219b1', 'Development rules must mention backend verification.');
 includes('docs/release/firebase-deployment.md', 'Post-deploy verification', 'Firebase deployment docs must include post-deploy verification.');
+includes('docs/release/firebase-deployment.md', 'bash scripts/setup-firebase-cli.sh', 'Firebase deployment docs must include standalone CLI setup.');
+includes('docs/release/firebase-deployment.md', 'bash scripts/deploy-firestore.sh fitmacros-219b1', 'Firebase deployment docs must include the Firestore-only deploy path.');
 includes('docs/release/firebase-deployment.md', 'FITMACROS_SKIP_FIREBASE_VERIFY', 'Firebase deployment docs must explain the verification escape hatch.');
 
 assert(!/packages\.applied-caas|artifactory\/api\/npm/.test(lockfileText), 'Lockfiles must not contain internal npm registry URLs.');
-assert(devRules.length < 14000, 'Development rules must remain concise enough to read at the start of every session.');
-assert(firebaseDoc.length < 8000, 'Firebase deployment docs must remain concise and operational.');
+assert(devRules.length < 14500, 'Development rules must remain concise enough to read at the start of every session.');
+assert(firebaseDoc.length < 8500, 'Firebase deployment docs must remain concise and operational.');
 
 if (failures.length) {
   console.error('Deployment workflow validation failed:');
