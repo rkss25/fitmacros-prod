@@ -265,8 +265,12 @@ export function inspectPersistedBrainMemorySnapshot(input = null) {
     patterns,
   };
 
+  if (!snapshot.sourceFingerprint) {
+    return { valid: false, reason: 'persisted_memory_fingerprint_missing', snapshot: null };
+  }
+
   const expectedFingerprint = buildBrainMemorySourceFingerprint(snapshot);
-  if (snapshot.sourceFingerprint && snapshot.sourceFingerprint !== expectedFingerprint) {
+  if (snapshot.sourceFingerprint !== expectedFingerprint) {
     return { valid: false, reason: 'persisted_memory_fingerprint_mismatch', snapshot: null };
   }
 

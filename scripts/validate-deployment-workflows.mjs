@@ -53,6 +53,7 @@ const firebaseCliRunner = read('scripts/run-firebase-cli.sh');
 const firebaseCliSetup = read('scripts/setup-firebase-cli.sh');
 const node22Activator = read('scripts/activate-node-22.sh');
 const firestoreRulesTestScript = read('scripts/run-firestore-rule-tests.sh');
+const firestoreRules = read('firestore.rules');
 const devRules = read('docs/dev-rule/development-session-rules.md');
 const firebaseDoc = read('docs/release/firebase-deployment.md');
 const lockfileText = `${read('package-lock.json')}\n${read('functions/package-lock.json')}`;
@@ -117,6 +118,21 @@ assert(firestoreRulesTestScript.includes('FIREBASE_CLI_RUNNER="$ROOT_DIR/scripts
 assert(firestoreRulesTestScript.includes('source "$NODE_22_ACTIVATOR"'), 'Firestore rules tests must activate the exact Node 22 runtime.');
 assert(firestoreRulesTestScript.includes('node_modules/vitest/vitest.mjs'), 'Firestore rules tests must invoke Vitest through the repository Node runtime.');
 assert(firestoreRulesTestScript.includes('--project "$PROJECT_ID"'), 'Firestore rules tests must use an explicit Firebase project.');
+
+const brainPatternListValidatorMatch = firestoreRules.match(/function validBrainMemoryPatternList\(values\) \{([\s\S]*?)\n    \}/);
+const brainPatternListValidator = brainPatternListValidatorMatch?.[1] || '';
+assert(Boolean(brainPatternListValidatorMatch), 'firestore.rules must define validBrainMemoryPatternList(values).');
+assert(brainPatternListValidator.includes('values is list'), 'Brain memory rules must require patterns to remain a list.');
+assert(brainPatternListValidator.includes('values.size() <= 12'), 'Brain memory rules must keep the 12-pattern document cap.');
+for (const forbiddenScalingCheck of [
+  'values[',
+  'validBrainMemoryPattern(',
+  '.hasAll(',
+  '.hasOnly(',
+]) {
+  assert(!brainPatternListValidator.includes(forbiddenScalingCheck), `Brain memory pattern-list rules must remain constant-cost and must not use ${forbiddenScalingCheck}.`);
+}
+assert(!firestoreRules.includes('function validBrainMemoryPattern(data)'), 'Firestore must treat nested Brain patterns as untrusted advisory cache data and must not reintroduce per-item rule evaluation.');
 
 assert(backendScript.includes('--only functions,firestore:rules,firestore:indexes'), 'Backend deploy must deploy Functions, Firestore rules, and Firestore indexes together.');
 assert(fullScript.includes('--only functions,firestore:rules,firestore:indexes,storage'), 'Full deploy must deploy Functions, Firestore rules, Firestore indexes, and Storage rules together.');

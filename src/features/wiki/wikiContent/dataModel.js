@@ -38,7 +38,7 @@ export const dataModelArticle = {
             ['users/{uid}/auto_log_slots/{slotKey}', 'Auto-log slot records. Owner-readable, server-owned writes.', 'functions/index.js'],
             ['users/{uid}/weight_logs/{dayId}', 'Weight history records.', 'src/lib/firebase/weightLogRepo.js'],
             ['users/{uid}/program_phases/{phaseId}', 'Program phase records used by the engine/program phase context.', 'src/lib/firebase/programPhaseRepo.js'],
-            ['users/{uid}/brain_memory/current', 'One bounded, versioned checkpoint of derived Brain memory. Owner-readable/writable under strict rules; fresh engine computation remains authoritative.', 'src/lib/firebase/brainMemoryRepo.js → src/stores/brainMemoryStore.js'],
+            ['users/{uid}/brain_memory/current', 'One bounded, versioned checkpoint of derived Brain memory. Owner-readable/writable through a fixed top-level cache envelope; fresh engine computation remains authoritative.', 'src/lib/firebase/brainMemoryRepo.js → src/stores/brainMemoryStore.js'],
             ['users/{uid}/entitlements/premium', 'Premium entitlement document.', 'src/lib/firebase/billingRepo.js'],
           ],
         },
@@ -60,7 +60,7 @@ export const dataModelArticle = {
         {
           type: 'note',
           title: 'Safety and lifecycle',
-          text: 'The document does not contain raw food logs, raw weigh-ins, free-text notes, or full engine output. Firestore rules allow only the owner to read/create/update the current document and prohibit client deletion. Account deletion uses recursive deletion of users/{uid}, which removes this subcollection. Sign-out clears the local store.',
+          text: 'The document does not contain raw food logs, raw weigh-ins, free-text notes, or full engine output. Firestore rules allow only the owner to read/create/update the current document, require the versioned top-level checkpoint envelope, cap patterns at 12, and prohibit client deletion. Nested pattern data is treated as untrusted advisory cache content and is normalized again by the engine/repository boundary before use; unsupported types are dropped, values are bounded, fingerprints are checked, and target authority is always forced to false. Account deletion uses recursive deletion of users/{uid}, which removes this subcollection. Sign-out clears the local store.',
         },
       ],
     },

@@ -2,6 +2,20 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+## 2026-07-18 — Persisted-memory per-pattern rule removal
+
+Removed the obsolete repeated nested validator from `firestore.rules`:
+
+- `validBrainMemoryPattern`
+- all fixed `values[0]` through `values[11]` pattern-validation calls
+
+Why it was removed:
+
+- the repeated validation caused a legitimate 12-pattern checkpoint to exceed Firestore Security Rules' fixed request-expression budget
+- the checkpoint is a user-owned advisory cache, not an authorization or target-setting source
+- nested pattern content is already normalized on write and again on read by `durableMemoryContract.js`; unsupported types are discarded, values are bounded, fingerprints are verified, and target-change authority is forced to `false`
+- Firestore still enforces owner access, the fixed `current` document ID, the versioned top-level envelope, non-empty fingerprint, timestamp validity, and the 12-pattern maximum
+
 ## 2026-07-17 — Unused Firestore rule helper cleanup
 
 Removed verified-unused Firestore helper functions that produced compiler warnings and had no match rule or validator caller:
@@ -213,3 +227,7 @@ Preserved after reference verification:
 - `VoiceLogPlaceholderComposer` and other planned-feature placeholders with active inbound references.
 - Native phase documents consumed by current validation scripts.
 - Local native sync/restore helpers, now parameterized rather than removed because they remain part of the approved home workflow.
+
+## 2026-07-18 — Persisted Brain-memory per-item rule removal
+
+Removed the `validBrainMemoryPattern(data)` Firestore helper and all twelve indexed calls from `validBrainMemoryPatternList(values)`. The repeated per-item evaluation exceeded Firestore's fixed expression budget at the supported 12-pattern maximum. This is not a feature removal: nested pattern validation remains in `src/core/engine/memory/durableMemoryContract.js` and `src/lib/firebase/brainMemoryRepo.js`, while Firestore continues enforcing ownership, the fixed `current` document, versioned top-level shape, list type, 12-pattern cap, and no client deletion.

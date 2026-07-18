@@ -129,8 +129,69 @@ describe('persisted Brain memory contract', () => {
 
     expect(inspectPersistedBrainMemorySnapshot({
       ...snapshot,
+      sourceFingerprint: '',
+    })).toMatchObject({ valid: false, reason: 'persisted_memory_fingerprint_missing' });
+
+    expect(inspectPersistedBrainMemorySnapshot({
+      ...snapshot,
       sourceFingerprint: 'tampered',
     })).toMatchObject({ valid: false, reason: 'persisted_memory_fingerprint_mismatch' });
+  });
+
+  it('normalizes untrusted nested patterns before persisted memory can be consumed', () => {
+    const base = buildPersistedBrainMemorySnapshot(buildMemory(), null, {
+      todayKey: '2026-06-21',
+      generatedAtMs: 100,
+    });
+    const untrustedPatterns = [
+      {
+        ...base.patterns[0],
+        type: 'unsupported_memory_type',
+        canTriggerTargetChangeAlone: true,
+      },
+      {
+        ...base.patterns[0],
+        type: 'recurring_protein_miss',
+        classification: 'authority',
+        status: 'permanent',
+        confidence: 'absolute',
+        occurrences: 999999,
+        confidenceScore: 999,
+        evidenceIds: Array.from({ length: 40 }, (_, index) => `evidence.${index}`),
+        supportingDayKeys: [
+          'not-a-day',
+          ...Array.from(
+            { length: 80 },
+            (_, index) => `2026-06-${String((index % 28) + 1).padStart(2, '0')}`
+          ),
+        ],
+        canTriggerTargetChangeAlone: true,
+      },
+    ];
+    const sourceFingerprint = buildBrainMemorySourceFingerprint({
+      ...base,
+      patterns: untrustedPatterns,
+    });
+    const inspected = inspectPersistedBrainMemorySnapshot({
+      ...base,
+      sourceFingerprint,
+      patterns: untrustedPatterns,
+    });
+
+    expect(inspected.valid).toBe(true);
+    expect(inspected.snapshot.patterns).toHaveLength(1);
+    expect(inspected.snapshot.patterns[0]).toMatchObject({
+      type: 'recurring_protein_miss',
+      classification: 'context',
+      status: 'insufficient',
+      confidence: 'none',
+      occurrences: 10000,
+      confidenceScore: 100,
+      canTriggerTargetChangeAlone: false,
+    });
+    expect(inspected.snapshot.patterns[0].evidenceIds).toHaveLength(20);
+    expect(inspected.snapshot.patterns[0].supportingDayKeys.length).toBeLessThanOrEqual(60);
+    expect(inspected.snapshot.patterns[0].supportingDayKeys).not.toContain('not-a-day');
   });
 
   it('keeps the fingerprint stable across object key ordering', () => {

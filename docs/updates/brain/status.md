@@ -239,8 +239,10 @@ The first production deployment attempt exposed two workflow defects rather than
 
 The recovery keeps the Phase 6C memory contract unchanged while making deployment safe:
 
-- owner-only access, one `current` checkpoint, version checks, bounded top-level shape, supported memory enums, list caps, and `canTriggerTargetChangeAlone == false` remain enforced in Firestore rules
-- deep field normalization remains in the pure engine/repository boundary, reducing rule-evaluation cost without granting memory any target, billing, entitlement, or authorization power
+- owner-only access, one `current` checkpoint, version checks, a bounded top-level shape, and a 12-pattern cap remain enforced in Firestore rules
+- nested pattern contents are intentionally opaque to Firestore Security Rules, so the rule evaluation cost is constant whether the cache contains one or twelve patterns
+- every nested pattern is normalized in the pure engine/repository boundary before write and again before consumption; unsupported types are dropped, malformed values are bounded, fingerprints are checked, and `canTriggerTargetChangeAlone` is always forced to `false`
+- persisted memory remains advisory only: it cannot authorize access, create guidance without current evidence, or independently change targets
 - every repo-owned deploy containing Firestore rules now runs the emulator suite before any Firebase resource is changed
 - a Firestore-only deployment path updates rules and indexes without reinstalling, testing, updating, or deleting Functions
 - deployment scripts select the exact Node 22 major in Cloud Shell and local macOS environments before tests or deployment

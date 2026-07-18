@@ -1461,26 +1461,18 @@ describe('firestore rules - persisted Brain memory', () => {
     await assertFails(deleteDoc(ownerRef));
   });
 
-  it('rejects incompatible, unbounded, or target-authoritative memory payloads', async () => {
+  it('rejects incompatible or unbounded checkpoint envelopes', async () => {
     const ownerDb = authedDb('user1');
     const ref = doc(ownerDb, 'users/user1/brain_memory/current');
 
     await assertFails(setDoc(ref, buildMemoryDocument({ schemaVersion: 2 })));
+    await assertFails(setDoc(ref, buildMemoryDocument({ memoryVersion: 'brain_memory_v2' })));
+    await assertFails(setDoc(ref, buildMemoryDocument({ sourceFingerprint: '' })));
     await assertFails(setDoc(ref, buildMemoryDocument({
       patterns: Array.from({ length: 13 }, () => buildMemoryPattern()),
     })));
-    await assertFails(setDoc(ref, buildMemoryDocument({
-      patterns: [buildMemoryPattern({ canTriggerTargetChangeAlone: true })],
-    })));
-    await assertFails(setDoc(ref, buildMemoryDocument({
-      patterns: [buildMemoryPattern({ type: 'unsupported_memory_type' })],
-    })));
-    await assertFails(setDoc(ref, buildMemoryDocument({
-      patterns: [buildMemoryPattern({ extraAuthority: true })],
-    })));
-    await assertFails(setDoc(ref, buildMemoryDocument({
-      patterns: [buildMemoryPattern({ evidenceIds: Array.from({ length: 21 }, (_, index) => `evidence.${index}`) })],
-    })));
+    await assertFails(setDoc(ref, buildMemoryDocument({ patterns: { invalid: true } })));
+    await assertFails(setDoc(ref, buildMemoryDocument({ unexpectedTopLevelField: true })));
     await assertFails(setDoc(
       doc(ownerDb, 'users/user1/brain_memory/archive'),
       buildMemoryDocument()

@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadPersistedBrainMemoryMock = vi.fn();
 const savePersistedBrainMemoryMock = vi.fn();
+const reportErrorMock = vi.fn();
+
+vi.mock('../lib/observability/errorReporter', () => ({
+  reportError: reportErrorMock,
+}));
 
 vi.mock('../lib/firebase/brainMemoryRepo', () => ({
   loadPersistedBrainMemory: loadPersistedBrainMemoryMock,
@@ -119,6 +124,30 @@ describe('brainMemoryStore', () => {
     expect(first.status).toBe('saved');
     expect(second).toEqual({ status: 'skipped', reason: 'brain_memory_unchanged' });
     expect(savePersistedBrainMemoryMock).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('contains a background persistence failure without replacing current-session memory', async () => {
+    savePersistedBrainMemoryMock.mockRejectedValueOnce(
+      Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })
+    );
+
+    await useBrainMemoryStore.getState().loadBrainMemory('user_123');
+    const result = await useBrainMemoryStore.getState().syncBrainMemory('user_123', buildMemory(), {
+      todayKey: '2026-06-21',
+    });
+
+    expect(result.status).toBe('failed');
+    expect(useBrainMemoryStore.getState()).toMatchObject({
+      persistedBrainMemory: null,
+      brainMemorySaving: false,
+      brainMemoryPendingFingerprint: '',
+    });
+    expect(useBrainMemoryStore.getState().brainMemoryError).toBeTruthy();
+    expect(reportErrorMock).toHaveBeenCalledWith(
+      expect.any(Error),
+      { area: 'brain_memory', action: 'persist_brain_memory' }
+    );
   });
 
 

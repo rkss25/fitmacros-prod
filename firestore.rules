@@ -462,82 +462,16 @@ service cloud.firestore {
     }
 
 
-    // Brain memory is a user-owned, versioned advisory cache. Keep the rules
-    // focused on bounded shape, supported enums, and the no-target-authority
-    // invariant. Deep value normalization remains in the engine/repository
-    // boundary so evaluating up to 12 patterns stays below Firestore's
-    // 1,000-expression request limit.
-    function validBrainMemoryPattern(data) {
-      return data is map
-        && hasOnlyKeys(
-          data,
-          [
-            'id',
-            'type',
-            'classification',
-            'status',
-            'direction',
-            'occurrences',
-            'eligibleOccurrences',
-            'occurrenceRate',
-            'distinctWeeks',
-            'confidence',
-            'confidenceScore',
-            'evidenceWindow',
-            'evidenceIds',
-            'signalIds',
-            'supportingDayKeys',
-            'contradictingDayKeys',
-            'reasons',
-            'durability',
-            'canInformFutureGuidance',
-            'canInfluenceGuidance',
-            'canTriggerTargetChangeAlone'
-          ]
-        )
-        && isStringWithMaxLength(data.id, 120)
-        && data.type in [
-          'recurring_weekend_drift',
-          'recurring_calorie_overshoot',
-          'recurring_protein_miss',
-          'recurring_fat_crowding',
-          'recurring_logging_gap',
-          'stable_target_execution',
-          'consistent_protein_execution',
-          'observed_tdee_pattern',
-          'program_phase_response'
-        ]
-        && data.classification in ['risk', 'strength', 'context']
-        && data.status in ['active', 'emerging', 'resolved', 'insufficient']
-        && data.confidence in ['none', 'very_low', 'low', 'moderate', 'high']
-        && isFiniteNumber(data.confidenceScore, 0, 100)
-        && data.evidenceWindow is map
-        && validBrainMemoryStringList(data.evidenceIds, 20)
-        && validBrainMemoryStringList(data.signalIds, 20)
-        && validBrainMemoryStringList(data.supportingDayKeys, 60)
-        && validBrainMemoryStringList(data.contradictingDayKeys, 30)
-        && validBrainMemoryStringList(data.reasons, 20)
-        && data.durability is map
-        && data.canInformFutureGuidance is bool
-        && data.canInfluenceGuidance is bool
-        && data.canTriggerTargetChangeAlone == false;
-    }
-
+    // Brain memory is a user-owned advisory cache and never an authorization
+    // source. Firestore validates ownership, the fixed document id, the
+    // versioned top-level checkpoint shape, and the maximum pattern count.
+    // Pattern contents are intentionally opaque to Security Rules so the rule
+    // cost stays constant whether the checkpoint contains one or twelve items.
+    // The engine/repository boundary normalizes every pattern before write and
+    // again before consumption, including hard-coding target authority to false.
     function validBrainMemoryPatternList(values) {
       return values is list
-        && values.size() <= 12
-        && (values.size() < 1 || validBrainMemoryPattern(values[0]))
-        && (values.size() < 2 || validBrainMemoryPattern(values[1]))
-        && (values.size() < 3 || validBrainMemoryPattern(values[2]))
-        && (values.size() < 4 || validBrainMemoryPattern(values[3]))
-        && (values.size() < 5 || validBrainMemoryPattern(values[4]))
-        && (values.size() < 6 || validBrainMemoryPattern(values[5]))
-        && (values.size() < 7 || validBrainMemoryPattern(values[6]))
-        && (values.size() < 8 || validBrainMemoryPattern(values[7]))
-        && (values.size() < 9 || validBrainMemoryPattern(values[8]))
-        && (values.size() < 10 || validBrainMemoryPattern(values[9]))
-        && (values.size() < 11 || validBrainMemoryPattern(values[10]))
-        && (values.size() < 12 || validBrainMemoryPattern(values[11]));
+        && values.size() <= 12;
     }
 
     function validBrainMemoryDocument(data) {
@@ -563,6 +497,7 @@ service cloud.firestore {
         && data.durabilityVersion == 'brain_memory_durable_v1'
         && data.guidanceVersion == 'brain_memory_guidance_v1'
         && isStringWithMaxLength(data.sourceFingerprint, 120)
+        && data.sourceFingerprint.size() >= 1
         && isFiniteNumber(data.generatedAtMs, 0, 9007199254740991)
         && isStringWithMaxLength(data.lastReconciledDayKey, 10)
         && validBrainMemoryWindow(data.evidenceWindow)

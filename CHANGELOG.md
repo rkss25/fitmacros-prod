@@ -1,11 +1,10 @@
-## 2026-07-17 — Phase 6C Firebase deployment recovery
+## 2026-07-18 — Phase 6C persisted-memory deployment recovery
 
-- Simplified persisted Brain-memory Firestore validation so owner-only, version, bounded-shape, supported-enum, list-cap, and no-target-authority safeguards remain enforced without exceeding Firestore's 1,000-expression request limit.
-- Added `.nvmrc` plus an exact Node 22 activation boundary for Google Cloud Shell and local Homebrew environments.
-- Added a Firestore-only deployment script that installs root dependencies, requires emulator tests to pass, and deploys only rules/indexes without touching Functions.
-- Updated backend/full Firebase scripts to run Firestore emulator tests before Functions tests or any deployment.
-- Removed eight verified-unused Firestore helper functions that produced compiler warnings without serving any active rule path.
-- Updated the release planner, deployment validators, development rules, release docs, Brain status, and admin Wiki for the rules-only recovery path. Firebase Function source and dependencies remain unchanged.
+- Reworked the persisted Brain-memory Firestore rule into a constant-cost owner-only checkpoint envelope: fixed `current` document ID, compatible top-level versions, non-empty fingerprint, bounded evidence metadata, timestamp validation, and a maximum of 12 opaque advisory patterns. The rule no longer indexes or evaluates each nested pattern, so one-pattern and twelve-pattern writes follow the same rule structure.
+- Kept nested pattern safety at the existing engine/repository boundary: unsupported types are dropped, malformed values are bounded, fingerprints are verified, and `canTriggerTargetChangeAlone` is always forced to `false` before persisted memory can be consumed.
+- Kept the fail-closed Firestore-only deployment workflow, exact Node 22 activation, standalone Firebase CLI boundary, and 42-test emulator gate. Firestore rules/indexes can be recovered without redeploying unchanged Functions.
+- Removed the unused Firestore helper chain and the obsolete per-pattern rule validator/index checks. Updated deployment validation, Brain status, Wiki data-model documentation, and regression tests to match the final architecture.
+- No Firebase Function source or dependency, Brain calculation, UI, billing, ads, native behavior, nutrition formula, target logic, or package dependency changed.
 
 ## 2026-07-17 — Firebase emulator Node-runtime correction
 
