@@ -58,8 +58,12 @@ export function getAnalysisState({ statusLabel = '', tone = 'neutral', insightId
       return 'watch';
     }
 
-    if (normalizedStatus === 'info') {
+    if (['info', 'in progress', 'updated'].includes(normalizedStatus)) {
       return 'info';
+    }
+
+    if (normalizedStatus === 'holding') {
+      return 'watch';
     }
 
     if (normalizedStatus === 'neutral') {

@@ -1,3 +1,4 @@
+import { TARGET_SOURCES, normalizeTargetSource } from '../../domain/targets';
 import { normalizeDailyContextSnapshot } from '../../domain/dailyLogs';
 import { sanitizeFoodImageForWrite } from '../../domain/foodImages';
 export const FIRESTORE_SCHEMA_VERSION = 1;
@@ -159,12 +160,18 @@ function isValidProfilePayload(profile) {
   );
 }
 
+function isValidTargetSource(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  return Object.values(TARGET_SOURCES).includes(normalized);
+}
+
 function isValidActiveTargetPayload(activeTarget) {
   return Boolean(
     activeTarget &&
       typeof activeTarget === 'object' &&
       typeof activeTarget.targetId === 'string' &&
       activeTarget.targetId.trim() &&
+      isValidTargetSource(activeTarget.source) &&
       typeof activeTarget.goal === 'string' &&
       isFiniteClientNumber(activeTarget.proteinG, 0, 1000) &&
       isFiniteClientNumber(activeTarget.carbsG, 0, 2000) &&
@@ -253,6 +260,7 @@ export function buildCanonicalUserDocument({
   if (isValidActiveTargetPayload(nextActiveTarget)) {
     canonicalDocument.activeTarget = {
       targetId: nextActiveTarget.targetId,
+      source: normalizeTargetSource(nextActiveTarget.source),
       goal: nextActiveTarget.goal,
       proteinG: nextActiveTarget.proteinG,
       carbsG: nextActiveTarget.carbsG,
@@ -417,6 +425,7 @@ export function buildUserBootstrapDocument(user) {
 
 export function buildTargetDocumentPayload(target) {
   return {
+    source: normalizeTargetSource(target.source),
     goal: target.goal,
     proteinG: target.proteinG,
     carbsG: target.carbsG,
@@ -433,6 +442,7 @@ export function buildActiveTargetPatch(targetId, target) {
   return {
     activeTarget: {
       targetId,
+      source: normalizeTargetSource(target.source),
       goal: target.goal,
       proteinG: target.proteinG,
       carbsG: target.carbsG,

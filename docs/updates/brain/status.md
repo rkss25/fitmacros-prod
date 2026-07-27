@@ -1,6 +1,6 @@
 # fitmacros Product Intelligence status
 
-Updated: 2026-07-16
+Updated: 2026-07-27
 
 ## Purpose
 
@@ -184,7 +184,7 @@ Phase 6B remains deliberately narrow:
 - observed-TDEE and program-phase memory remain context-only and are not guidance-eligible
 - Projection behavior is unchanged
 
-The named Brain scenario suite now contains 22 scenarios, including safe fat-crowding guidance on Today and memory-backed weekend prioritization in Insights.
+Phase 6B expanded the named Brain suite to 22 scenarios, including safe fat-crowding guidance on Today and memory-backed weekend prioritization in Insights. Phase 7D later expands the current catalog to 27 scenarios.
 
 
 ## Brain v2 Phase 6C — Persisted durable memory
@@ -222,6 +222,96 @@ Architecture remains layered:
 Phase 6C adds no new user-facing memory UI or coaching copy. Today and Insights continue using the Phase 6B guarded-consumption rules, and Projection remains unchanged.
 
 
+## Brain v2 Phase 7A — Strategy contract and planner foundation
+
+Implemented: 2026-07-18
+
+The Brain now exposes an additive engine-owned strategy state under `src/core/engine/strategy/`. The strategy layer converts an already selected adaptive recommendation into one bounded multi-day plan without changing the recommendation itself or applying target changes.
+
+The Phase 7A contract includes:
+
+- one primary objective and at most two supporting objectives
+- no more than three structured actions
+- measurable success criteria and a deterministic review trigger
+- a bounded horizon of up to 30 days
+- deterministic strategy IDs that remain stable across repeated runs with the same objective, target, phase, and supporting context
+- evidence IDs, signal IDs, decision IDs, confidence, source context, and reason codes
+- explicit guardrails preventing automatic target changes, memory-only strategy creation, observed-TDEE-only strategy creation, or silent replacement of a manual active target
+
+The initial planner supports the existing recommendation families:
+
+- `fix_target_first` becomes a target-setup review strategy
+- `improve_logging_first` becomes a seven-day evidence-building strategy
+- calorie increase/decrease and target-realignment recommendations become review-only strategies that require a user decision
+- `keep_current_target` becomes a seven-day stabilization strategy
+
+Active, guidance-eligible Brain memory may add one supporting objective and one supporting action, but it cannot replace the primary objective or create a strategy without a recommendation. Supported memory context includes logging gaps, weekend drift, protein misses, fat crowding, calorie overshoot, and stable execution.
+
+Phase 7A introduced the recomputable plan without persistence or UI. Phase 7B owns in-runtime lifecycle continuity and completion/replacement rules. Phase 7C now exposes the same active strategy through one shared Today/Insights presentation adapter, while cross-refresh persistence remains deliberately separate.
+
+## Brain v2 Phase 7B — Strategy lifecycle and scenario regression
+
+Implemented: 2026-07-20
+
+The Brain strategy now has an engine-owned lifecycle contract that can start, continue, complete, be held by hysteresis, be replaced, or be invalidated. The lifecycle anchors the original review window, records strategy age and evidence trend, and prevents a newly fluctuating recommendation from replacing an active plan every day.
+
+Phase 7B behavior includes:
+
+- stable start and review-anchor dates across repeated engine runs
+- same-day idempotency for active and terminal lifecycle states
+- completion evaluation for logging, coverage, calendar-window, and explicit target-review criteria
+- a three-day minimum hold window for non-urgent competing recommendations
+- immediate replacement after active-target or program-phase changes, with context invalidation taking precedence over same-run completion
+- evidence strengthening, stability, and weakening state
+- review-time invalidation when evidence becomes unavailable
+- one user-scoped transient in-memory strategy snapshot shared through the existing core-engine selector boundary
+
+The lifecycle remains advisory. It cannot apply target changes, infer user approval, let memory create a strategy, or let observed TDEE become target authority. The current lifecycle snapshot is account-scoped but in-memory only, so it does not survive a full reload or synchronize across devices. No Firestore schema, local persistence, Function, or Projection behavior was added.
+
+## Brain v2 Phase 7C — Shared Today and Insights strategy presentation
+
+Implemented: 2026-07-21
+
+Today and Insights now consume one shared engine-owned strategy presentation adapter. The adapter translates the active lifecycle strategy into a common current-focus title and surface-appropriate cards without putting strategy decisions or wording into either screen.
+
+Phase 7C behavior includes:
+
+- Today receives the immediate action plan, lifecycle status, and review point before its existing same-day guidance
+- Insights receives the same focus title plus rationale, measurable success criteria, and the same review point before its existing range analysis
+- active `started`/`continued`, `held`, and `replaced` states map to shared `In progress`, `Holding`, and `Updated` status treatment
+- inactive, blocked, completed, and invalidated strategies are not presented as a current plan
+- target-adjustment strategies remain explicitly review-only, and manual active targets remain unchanged
+- exact review dates are not shown because lifecycle continuity is still transient; stable trigger-based wording avoids overstating persistence
+
+No strategy persistence, Firebase resource, Function, target mutation, Projection change, or new screen-specific business logic was added.
+
+
+## Brain v2 Phase 7D — Final strategy and data-window hardening
+
+Implemented: 2026-07-27
+
+The final Brain audit found focused integration gaps rather than a need to redesign or roll back the implemented Brain. Phase 7D closes those gaps while preserving recommendation ownership and all target-change guardrails.
+
+Phase 7D now provides:
+
+- one engine-owned inclusive 30-day coaching window for strategy, durable memory, and observed-TDEE evaluation
+- complete separation between that coaching window and the reporting range selected in Insights
+- range-aware history cache keys that include user, limit, start day, and end day
+- account-safe coaching readiness so stale or failed cross-account reads cannot synchronize Brain state
+- persisted target provenance using `engine_recommended`, `user_override`, or `legacy_unspecified`
+- real target-review and target-setup receipts from saved or retained target decisions
+- same-day review completion and a seven-day terminal cooldown that prevents completed or invalidated plans from immediately restarting
+- explicit advisory treatment for memory-backed success criteria
+- shared Today/Insights suppression of trace-backed duplicate recommendation cards while preserving independent guidance
+- privacy-safe Brain health telemetry through the existing consent-aware observability boundary
+- 27 named product scenarios, including strategy lifecycle, reporting-range isolation, manual-target protection, review completion, terminal behavior, memory support, and shared presentation
+- sign-out and recovery cleanup for both lifecycle and review-progress state
+
+Phase 7D changes the frontend and Firestore target contract only. It does not change Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, or native platform projects.
+
+The Phase 7 strategy track is now complete. Projection modularization, deeper evidence/decision explainability, and Brain replay/health tooling remain Phase 8-10 work.
+
+
 ## Current risk areas
 
 - Simulator/Projection and guidance logic are high-value areas and should not be broadly refactored during unrelated UI work.
@@ -248,3 +338,4 @@ The recovery keeps the Phase 6C memory contract unchanged while making deploymen
 - deployment scripts select the exact Node 22 major in Cloud Shell and local macOS environments before tests or deployment
 
 Firebase Function source remains unchanged by this recovery. Phase 6C still provides durable memory only through the existing safe-consumption and no-target-authority boundaries.
+

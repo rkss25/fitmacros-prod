@@ -3,7 +3,7 @@ export const enginesAndLogicArticle = {
   title: 'Engines and Logic',
   category: 'Engines and Logic',
   summary: 'How the core engine is composed, why logic must stay out of screens, and how behavior/recommendation outputs flow through the app.',
-  keywords: ['core engine', 'behavior', 'adaptive', 'recommendations', 'projection', 'auto-log', 'guidance'],
+  keywords: ['core engine', 'behavior', 'adaptive', 'recommendations', 'strategy', 'projection', 'auto-log', 'guidance'],
   sections: [
     {
       id: 'core-engine-orchestration',
@@ -11,13 +11,14 @@ export const enginesAndLogicArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'runCoreEngine is the central orchestration layer. It does not render UI. It receives profile, active target, logs, weight history, program phases, date range, and today key, then returns a structured output that the product can present on Today, Insights, History, and planning surfaces.',
+          text: 'runCoreEngine is the central orchestration layer. It does not render UI. It receives profile, active target, logs, weight history, program phases, date range, and today key, then returns a structured output that the product can present on Today, Insights, History, and planning surfaces. Ongoing coaching uses one canonical 30-day history window; reporting ranges remain separate analytical inputs.',
         },
         {
           type: 'ordered-list',
           items: [
             'Validate the input contract. Invalid input returns an empty engine output rather than partial unreliable analysis.',
             'Normalize profile and active target inputs so downstream modules work from predictable shapes.',
+            'Use the account-scoped canonical 30-day coaching window for active Brain strategy, durable memory, and observed-TDEE evaluation instead of a screen-selected reporting range.',
             'Compute physiology from profile data: age, BMR, TDEE, and activity multiplier.',
             'Build target state: recommended target, active target, and target alignment.',
             'Build program phase state from saved/active phase inputs.',
@@ -27,12 +28,14 @@ export const enginesAndLogicArticle = {
             'Build metabolism state that keeps formula TDEE authoritative while adding a guarded observed-TDEE estimate when evidence quality is sufficient.',
             'Build computed Brain memory from recurring execution, missing-data, phase-response, and metabolism evidence, reconcile it with a versioned persisted checkpoint, then expose the guarded guidance bridge.',
             'Build context that summarizes range confidence, target state, and program phase state.',
-            'Compute adaptive analysis, recommendations, coaching readiness, and presentation models.',
+            'Compute adaptive analysis and select evidence-backed recommendations.',
+            'Build the bounded multi-day Brain strategy from the selected recommendation, active target, phase, execution reliability, and guarded memory support.',
+            'Compute coaching readiness and presentation models.',
           ],
         },
         {
           type: 'code',
-          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, metabolism, memory, adaptive, recommendations, coachingReadiness, presentation }',
+          text: 'src/core/engine/index.js → runCoreEngine(input) → { physiology, targets, behavior, execution, progress, metabolism, memory, adaptive, recommendations, strategy, coachingReadiness, presentation }',
         },
       ],
     },
@@ -285,6 +288,43 @@ export const enginesAndLogicArticle = {
           type: 'note',
           title: 'Current boundary',
           text: 'Durable memory is now persisted as a derived cache, but it is still not an independent coaching authority. It cannot create recommendations, alter target values, override observed-TDEE safeguards, add new copy, or change Projection behavior. Today and Insights continue using the Phase 6B current-evidence guardrails.',
+        },
+      ],
+    },
+
+    {
+      id: 'brain-strategy-foundation',
+      title: 'Brain Strategy Planning, Lifecycle, and Presentation',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'Brain v2 Phase 7A adds the engine-owned strategy plan, Phase 7B adds the lifecycle that starts, continues, completes, holds, replaces, or invalidates that plan, Phase 7C exposes the active strategy through one shared Today and Insights presentation adapter, and Phase 7D closes the final data-window, lifecycle, provenance, conflict, and observability gaps. The recommendation layer remains the authority, and strategy still cannot apply target changes.',
+        },
+        {
+          type: 'list',
+          items: [
+            'The contract allows one primary objective, at most two supporting objectives, at most three structured actions, measurable success criteria, a review trigger, a bounded horizon, deterministic IDs, and evidence/decision traceability.',
+            'Target repair, logging improvement, calorie increase/decrease review, target-alignment review, and current-target stabilization are mapped from the existing adaptive recommendation families.',
+            'Target-adjustment actions are review-only, require a user decision, and cannot auto-apply or change targets.',
+            'Active guidance-eligible memory may add one supporting objective for logging gaps, weekend drift, protein misses, fat crowding, calorie overshoot, or stable execution, but memory cannot create a strategy by itself.',
+            'Observed TDEE remains non-authoritative and cannot create a strategy by itself.',
+            'Manual active targets remain protected. The strategy records the active target source instead of silently switching to the engine recommendation.',
+            'Phase 7B anchors one review window, tracks strategy age, continuation count, completion state, and evidence strengthening or weakening.',
+            'A competing recommendation is held for a three-day minimum window unless target setup becomes unsafe, the active target or program phase changes, or the review window is due.',
+            'One account-scoped transient in-memory snapshot passes the previous strategy back into the engine. No Firestore or local-storage strategy persistence exists.',
+            'Phase 7C gives Today the immediate action and review point, while Insights receives the same focus plus rationale and progress criteria through the shared surface-presentation boundary.',
+            'Inactive or terminal strategies are not shown as a current plan, and trigger-based review wording avoids claiming cross-refresh lifecycle continuity.',
+            'Phase 7D separates the canonical 30-day coaching history from custom Today/Insights reporting data and makes history cache identity range-aware.',
+            'Target provenance is persisted as engine_recommended, user_override, or legacy_unspecified, and real saved/retained target decisions create account-scoped review receipts.',
+            'Completed and invalidated strategies remain terminal for seven days unless target, program phase, or evidence changes materially.',
+            'Memory-backed success criteria are advisory, while Today and Insights suppress only trace-backed duplicate recommendation cards.',
+            'Brain health telemetry sends bounded lifecycle, memory, metabolism, and suppression codes through the existing consent-aware observability path without raw logs, weights, notes, or account identifiers.',
+          ],
+        },
+        {
+          type: 'note',
+          title: 'Current boundary',
+          text: 'Phase 7D completes the strategy integration hardening gate: Today and Insights share one active-strategy interpretation, coaching inputs are range-isolated, review decisions can complete lifecycle state, and terminal plans cannot immediately restart. Lifecycle continuity remains transient across full reloads, target changes remain user-controlled, and Projection remains separate.',
         },
       ],
     },

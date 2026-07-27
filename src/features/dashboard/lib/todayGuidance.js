@@ -1,6 +1,6 @@
 import { buildTodaySurfacePresentation } from '../../../core/engine/indexPublic';
 
-export function buildTodayGuidanceCards({
+export function buildTodayGuidanceModel({
   totals = {},
   activeTarget = null,
   todayEntriesCount = 0,
@@ -17,5 +17,9 @@ export function buildTodayGuidanceCards({
     historyDays,
     todayDayId,
     engineOutput,
-  }).guidanceCards;
+  });
+}
+
+export function buildTodayGuidanceCards(input = {}) {
+  return buildTodayGuidanceModel(input).guidanceCards;
 }

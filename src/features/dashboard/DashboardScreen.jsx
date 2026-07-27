@@ -20,6 +20,7 @@ import {
 } from '../../stores/targetStore.selectors';
 import {
   useClearTodayErrorAction,
+  useCoachingHistoryDaysForUser,
   useHistoryDays,
   useRemoveDayEntryAction,
   useLoadHistoryDaysAction,
@@ -36,13 +37,14 @@ import {
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import { feedbackToastMaster, resolveFeedbackMessage } from '../../stores/uiStore.helpers';
-import { addDaysToDayKey, getTodayKey } from '../../lib/utils/date';
+import { getTodayKey } from '../../lib/utils/date';
 import { useCoreEngineOutput } from '../../stores/coreEngine.selectors';
 import {
   buildDashboardMealCategoryGroups,
   getDashboardScreenModel,
 } from './lib/dashboardViewModel';
-import { buildTodayGuidanceCards } from './lib/todayGuidance';
+import { buildTodayGuidanceModel } from './lib/todayGuidance';
+import { trackBrainSurfaceSuppression } from '../../lib/observability/brainTelemetry';
 import useDashboardEntriesController from './lib/useDashboardEntriesController';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './DashboardScreen.module.css';
@@ -66,6 +68,7 @@ export default function DashboardScreen() {
   const todayEntriesSettled = useTodayEntriesSettled();
   const todayError = useTodayError();
   const historyDays = useHistoryDays();
+  const coachingHistoryDays = useCoachingHistoryDaysForUser(user?.uid || '');
   const loadHistoryDays = useLoadHistoryDaysAction();
 
   const clearTodayError = useClearTodayErrorAction();
@@ -81,35 +84,27 @@ export default function DashboardScreen() {
     todayEntriesCount: todayEntries.length,
   });
   const todayKey = getTodayKey();
-  const todayMemoryRange = useMemo(() => {
-    const availableDayKeys = historyDays
-      .map((day) => String(day?.dayId || day?.date || '').trim())
-      .filter((dayKey) => dayKey && dayKey <= todayKey)
-      .sort();
-
-    return {
-      startDate: availableDayKeys[0] || addDaysToDayKey(todayKey, -6),
-      endDate: todayKey,
-    };
-  }, [historyDays, todayKey]);
   const todayEngineOutput = useCoreEngineOutput({
     profile: profileRecord?.profile || null,
     targetState,
-    dailyLogs: historyDays,
-    dateRange: todayMemoryRange,
     todayKey,
     userId: user?.uid || '',
   });
 
-  const dashboardInsights = useMemo(() => buildTodayGuidanceCards({
+  const dashboardGuidanceModel = useMemo(() => buildTodayGuidanceModel({
     totals: todayTotals,
     activeTarget: targetState.active,
     todayEntriesCount: todayEntries.length,
     templates,
-    historyDays,
+    historyDays: coachingHistoryDays,
     todayDayId: todayKey,
     engineOutput: todayEngineOutput,
-  }), [historyDays, targetState.active, templates, todayEngineOutput, todayEntries.length, todayKey, todayTotals]);
+  }), [coachingHistoryDays, targetState.active, templates, todayEngineOutput, todayEntries.length, todayKey, todayTotals]);
+  const dashboardInsights = dashboardGuidanceModel.guidanceCards;
+
+  useEffect(() => {
+    trackBrainSurfaceSuppression('today', dashboardGuidanceModel.guidanceSuppression);
+  }, [dashboardGuidanceModel.guidanceSuppression]);
 
   const {
     remainingCalories,

@@ -5,13 +5,25 @@ import {
   usePersistedBrainMemory,
   useSyncBrainMemoryAction,
 } from './brainMemoryStore.selectors';
+import {
+  usePreviousBrainStrategy,
+  useSyncBrainStrategyLifecycleAction,
+} from './brainStrategyLifecycleStore.selectors';
+import { useBrainStrategyProgress } from './brainStrategyProgressStore.selectors';
 
 import { runCoreEngine } from '../core/engine/publicRuntime';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
 import { getTodayKey } from '../lib/utils/date';
-import { useHistoryDays } from './dailyLogStore.selectors';
+import {
+  useCoachingHistoryDaysForUser,
+  useCoachingHistoryLoaded,
+  useCoachingHistoryRange,
+  useCoachingHistoryUserId,
+  useLoadCoachingHistoryDaysAction,
+} from './dailyLogStore.selectors';
 import { useSavedProfile } from './profileStore.selectors';
 import { useEngineTargetState } from './targetStore.selectors';
+import { trackBrainObservedTdee } from '../lib/observability/brainTelemetry';
 
 // 🔒 SAFE ADDITIVE CONTRACT (NO OVERRIDES)
 function buildContract(output = {}) {
@@ -22,6 +34,7 @@ function buildContract(output = {}) {
       execution: output?.execution || {},
       metabolism: output?.metabolism || {},
       memory: output?.memory || {},
+      strategy: output?.strategy || {},
       guidance: output?.presentation?.guidance || {},
       insights: output?.presentation?.smartInsights || [],
       status: output?.status || {},
@@ -47,6 +60,8 @@ export function buildSelectedCoreEngineOutput({
   programPhases = [],
   activeProgramPhase = null,
   persistedMemory = null,
+  previousStrategy = null,
+  strategyProgress = {},
 } = {}) {
   const resolvedTodayKey = todayKey || getTodayKey();
 
@@ -60,6 +75,8 @@ export function buildSelectedCoreEngineOutput({
     programPhases: Array.isArray(programPhases) ? programPhases : [],
     activeProgramPhase: activeProgramPhase || null,
     persistedMemory: persistedMemory || null,
+    previousStrategy: previousStrategy || null,
+    strategyProgress: strategyProgress || {},
   });
 
   const contractLayer = buildContract(rawOutput);
@@ -81,31 +98,60 @@ export function useCoreEngineOutput({
   programPhases = [],
   activeProgramPhase = null,
   userId = '',
+  strategyProgress = {},
 } = {}) {
   const savedProfile = useSavedProfile();
   const resolvedTargetState = useEngineTargetState(profile || savedProfile);
-  const historyDays = useHistoryDays();
+  const coachingHistoryDays = useCoachingHistoryDaysForUser(userId);
+  const coachingHistoryLoaded = useCoachingHistoryLoaded();
+  const coachingHistoryRange = useCoachingHistoryRange();
+  const coachingHistoryUserId = useCoachingHistoryUserId();
+  const loadCoachingHistoryDays = useLoadCoachingHistoryDaysAction();
   const savedWeightLogs = useWeightLogs();
   const savedProgramPhases = useProgramPhases();
   const persistedMemory = usePersistedBrainMemory(userId);
   const syncBrainMemory = useSyncBrainMemoryAction();
+  const previousStrategy = usePreviousBrainStrategy(userId);
+  const syncBrainStrategyLifecycle = useSyncBrainStrategyLifecycleAction();
+  const storedStrategyProgress = useBrainStrategyProgress(userId, previousStrategy);
+
+  const resolvedTodayKey = todayKey || coachingHistoryRange?.endDate || getTodayKey();
+  const usesCanonicalCoachingInput = dailyLogs == null && dateRange == null;
+  const canonicalCoachingInputReady = Boolean(
+    !usesCanonicalCoachingInput
+    || (
+      userId
+      && coachingHistoryLoaded
+      && coachingHistoryUserId === userId
+      && coachingHistoryRange?.endDate === resolvedTodayKey
+    )
+  );
+  const resolvedDateRange = dateRange || coachingHistoryRange || buildFallbackDateRange(resolvedTodayKey);
+  const resolvedDailyLogs = dailyLogs == null ? coachingHistoryDays : dailyLogs;
+
+  useEffect(() => {
+    if (!userId) return;
+    void loadCoachingHistoryDays(userId, { todayKey: resolvedTodayKey });
+  }, [loadCoachingHistoryDays, resolvedTodayKey, userId]);
 
   const engineOutput = useMemo(() => {
     return buildSelectedCoreEngineOutput({
       profile: profile || savedProfile,
       targetState: targetState || resolvedTargetState,
-      dailyLogs: dailyLogs || historyDays,
-      dateRange,
-      todayKey: todayKey || dateRange?.endDate || getTodayKey(),
+      dailyLogs: resolvedDailyLogs,
+      dateRange: resolvedDateRange,
+      todayKey: resolvedTodayKey,
       weightHistory: weightHistory?.length ? weightHistory : savedWeightLogs,
       programPhases: programPhases?.length ? programPhases : savedProgramPhases,
       activeProgramPhase,
       persistedMemory,
+      previousStrategy,
+      strategyProgress: { ...storedStrategyProgress, ...strategyProgress },
     });
   }, [
-    dateRange,
-    dailyLogs,
-    historyDays,
+    resolvedDateRange,
+    resolvedDailyLogs,
+    resolvedTodayKey,
     profile,
     resolvedTargetState,
     savedProfile,
@@ -117,30 +163,46 @@ export function useCoreEngineOutput({
     savedWeightLogs,
     weightHistory,
     persistedMemory,
+    previousStrategy,
+    storedStrategyProgress,
+    strategyProgress,
   ]);
+
+  useEffect(() => {
+    if (!userId || !canonicalCoachingInputReady) return;
+    trackBrainObservedTdee(engineOutput?.metabolism || null, { scopeKey: userId });
+  }, [canonicalCoachingInputReady, engineOutput?.metabolism, userId]);
+
+  useEffect(() => {
+    if (!userId || !canonicalCoachingInputReady) {
+      return;
+    }
+
+    syncBrainStrategyLifecycle(userId, engineOutput?.strategy || null);
+  }, [canonicalCoachingInputReady, engineOutput?.strategy, syncBrainStrategyLifecycle, userId]);
 
   const memoryFingerprint = engineOutput?.memory?.durability?.sourceFingerprint || '';
   const memoryShouldPersist = Boolean(engineOutput?.memory?.durability?.shouldPersist);
 
   useEffect(() => {
-    if (!userId || !memoryShouldPersist || !memoryFingerprint) {
+    if (!userId || !canonicalCoachingInputReady || !memoryShouldPersist || !memoryFingerprint) {
       return;
     }
 
     void syncBrainMemory(userId, engineOutput.memory, {
-      todayKey: todayKey || dateRange?.endDate || getTodayKey(),
+      todayKey: resolvedTodayKey,
     });
   }, [
-    dateRange?.endDate,
+    canonicalCoachingInputReady,
+    resolvedTodayKey,
     engineOutput.memory,
     memoryFingerprint,
     memoryShouldPersist,
     syncBrainMemory,
-    todayKey,
     userId,
   ]);
 
-  return engineOutput;
+  return canonicalCoachingInputReady ? engineOutput : null;
 }
 
 export function useCoreEngineInsights(options = {}) {

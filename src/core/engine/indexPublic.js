@@ -114,6 +114,43 @@ export {
   reconcileBrainMemoryState,
 } from './memory/memoryReconciliation';
 
+
+export {
+  BRAIN_STRATEGY_ACTION_TYPES,
+  BRAIN_STRATEGY_OBJECTIVES,
+  BRAIN_STRATEGY_REVIEW_TRIGGERS,
+  BRAIN_STRATEGY_STATUSES,
+  BRAIN_STRATEGY_VERSION,
+} from './strategy/strategyTypes.js';
+
+export {
+  buildEmptyBrainStrategy,
+  createBrainStrategy,
+  createBrainStrategyAction,
+  createBrainStrategySuccessCriterion,
+} from './strategy/strategyContract.js';
+
+export {
+  buildEngineStrategyState,
+} from './strategy/strategyPlanner.js';
+
+export {
+  BRAIN_STRATEGY_EVIDENCE_TRENDS,
+  BRAIN_STRATEGY_LIFECYCLE_EVENTS,
+  BRAIN_STRATEGY_LIFECYCLE_VERSION,
+  BRAIN_STRATEGY_MINIMUM_HOLD_DAYS,
+  BRAIN_STRATEGY_TERMINAL_COOLDOWN_DAYS,
+} from './strategy/strategyLifecycleTypes.js';
+
+export {
+  buildEmptyBrainStrategyLifecycle,
+  createBrainStrategyLifecycle,
+} from './strategy/strategyLifecycleContract.js';
+
+export {
+  resolveBrainStrategyLifecycle,
+} from './strategy/strategyLifecycle.js';
+
 export {
   buildExecutionReliability,
   getExecutionReliabilityConfidence,
@@ -216,6 +253,13 @@ export {
 } from './dailyContext/dailyContext';
 
 
+export { buildStrategySurfacePresentation } from './presentation/strategyPresentation.js';
+
+export {
+  getStrategySemanticFamily,
+  harmonizeStrategyAndAnalysisCards,
+} from './presentation/strategyConflictPolicy.js';
+
 export {
   ENGINE_SURFACE_ROLES,
   buildEngineSurfacePresentation,
@@ -239,6 +283,13 @@ export {
   getProgramPhaseLabel,
 } from './programPhase/phaseInterpretation';
 
+
+
+export {
+  BRAIN_COACHING_WINDOW_DAYS,
+  buildBrainCoachingWindow,
+  filterDaysToBrainCoachingWindow,
+} from './coaching/coachingWindow.js';
 
 export {
   buildLongTermCoachingReadiness,

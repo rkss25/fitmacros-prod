@@ -82,6 +82,8 @@ import {
   useClearBrainMemoryAction,
   useLoadBrainMemoryAction,
 } from '../stores/brainMemoryStore.selectors';
+import { useClearBrainStrategyLifecycleAction } from '../stores/brainStrategyLifecycleStore.selectors';
+import { useClearBrainStrategyProgressAction } from '../stores/brainStrategyProgressStore.selectors';
 import { featureKeys } from '../domain/features';
 import { reportError } from '../lib/observability/errorReporter';
 import {
@@ -184,6 +186,8 @@ export default function App() {
   // ── Brain memory ──
   const loadBrainMemory = useLoadBrainMemoryAction();
   const clearBrainMemory = useClearBrainMemoryAction();
+  const clearBrainStrategyLifecycle = useClearBrainStrategyLifecycleAction();
+  const clearBrainStrategyProgress = useClearBrainStrategyProgressAction();
 
   // ── UI ──
   const activeTab = useActiveTab();
@@ -312,6 +316,8 @@ export default function App() {
     clearDailyLog,
     loadBrainMemory,
     clearBrainMemory,
+    clearBrainStrategyLifecycle,
+    clearBrainStrategyProgress,
     resetUi,
     resetBilling,
     profile: confirmedProfile,

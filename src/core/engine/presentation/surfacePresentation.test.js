@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { createBrainStrategy } from '../strategy/strategyContract.js';
+import {
+  BRAIN_STRATEGY_ACTION_TYPES,
+  BRAIN_STRATEGY_OBJECTIVES,
+  BRAIN_STRATEGY_REVIEW_TRIGGERS,
+  BRAIN_STRATEGY_STATUSES,
+} from '../strategy/strategyTypes.js';
+import { BRAIN_STRATEGY_LIFECYCLE_EVENTS } from '../strategy/strategyLifecycleTypes.js';
 import {
   ENGINE_SURFACE_ROLES,
   buildEngineSurfacePresentation,
@@ -55,6 +63,57 @@ describe('surfacePresentation', () => {
     expect(model.intent).toBe('range_analysis');
     expect(model.smartCards).toBe(model.cards);
     expect(Array.isArray(model.cards)).toBe(true);
+  });
+
+
+  it('prepends one shared active strategy while preserving surface-owned analysis', () => {
+    const strategy = createBrainStrategy({
+      status: BRAIN_STRATEGY_STATUSES.active,
+      strategyId: 'strategy.shared.logging-test',
+      primaryObjective: BRAIN_STRATEGY_OBJECTIVES.improveLoggingConsistency,
+      actions: [{
+        type: BRAIN_STRATEGY_ACTION_TYPES.completeDailyLogging,
+        priority: 100,
+        parameters: { minimumCompleteDays: 5, horizonDays: 7 },
+      }],
+      successCriteria: [{
+        type: 'complete_logging_days',
+        targetValue: 5,
+        unit: 'days',
+      }],
+      review: {
+        trigger: BRAIN_STRATEGY_REVIEW_TRIGGERS.afterCompleteLoggingDays,
+        threshold: 5,
+      },
+      source: { recommendationType: 'improve_logging_first' },
+      lifecycle: { event: BRAIN_STRATEGY_LIFECYCLE_EVENTS.continued },
+    });
+    const engineOutput = {
+      strategy,
+      context: { range: { loggedDays: 1, totalDays: 1 } },
+      behavior: { loggingCoverage: { score: 100 } },
+    };
+    const today = buildTodaySurfacePresentation({
+      totals: loggedDay.totals,
+      activeTarget,
+      todayEntriesCount: 2,
+      historyDays: [loggedDay],
+      todayDayId: '2026-05-28',
+      engineOutput,
+    });
+    const insights = buildInsightsSurfacePresentation({
+      historyDays: [loggedDay],
+      activeTarget,
+      range: { startDate: '2026-05-28', endDate: '2026-05-28' },
+      engineOutput,
+    });
+
+    expect(today.cards[0].title).toBe('Current focus: Build a complete logging week');
+    expect(insights.cards[0].title).toBe(today.cards[0].title);
+    expect(today.analysisCards.length).toBeGreaterThan(0);
+    expect(insights.analysisCards.length).toBeGreaterThan(0);
+    expect(today.cards.slice(2)).toEqual(today.analysisCards);
+    expect(insights.cards.slice(4)).toEqual(insights.analysisCards);
   });
 
   it('builds a History model through the shared surface contract', () => {

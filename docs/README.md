@@ -21,7 +21,7 @@ The current codebase is always the implementation source of truth. Documentation
 
 | Area | Current files |
 | --- | --- |
-| Product Intelligence | `updates/brain/status.md` |
+| Product Intelligence | `updates/brain/status.md`, `updates/brain/brain-v2-audit-2026-07-18.md`, `updates/brain/fitmacros-brain-v2-final-implementation-audit-2026-07-24.pdf`, `updates/brain/phase-7b-strategy-lifecycle.md`, `updates/brain/phase-7c-shared-strategy-presentation.md`, `updates/brain/phase-7d-final-hardening.md` |
 | Redesign | `updates/redesign/status.md` |
 | Firebase | `updates/firebase/firebase-operation-inventory.md`, provider setup notes, domain migration, and deferred Storage CORS follow-up |
 | Native/mobile | `updates/mobile/native-release-readiness.md`, `updates/mobile/native-phase-0-1-foundation.md`, `updates/mobile/native-phase-5-billing-separation.md`, `updates/mobile/native-phase-6-release-readiness.md`, provider readiness, PWA/native plan, and validator-owned phase contracts |

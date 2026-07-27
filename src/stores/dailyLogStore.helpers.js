@@ -49,28 +49,43 @@ export function readCachedSummary(state, dayId) {
   return state.historyDays.find((item) => item.dayId === dayId) || null;
 }
 
-export function getHistoryCacheRequestKey(uid, limit = 30) {
+function normalizeRangeKey(value) {
+  const normalized = String(value || '').trim();
+  return normalized || '*';
+}
+
+export function getHistoryCacheRequestKey(uid, limit = 30, options = {}) {
   const limitKey = limit == null ? 'all' : String(limit);
-  return `${uid}::${limitKey}`;
+  const startDayKey = normalizeRangeKey(options?.startDayKey);
+  const endDayKey = normalizeRangeKey(options?.endDayKey);
+  return `${uid}::${limitKey}::${startDayKey}::${endDayKey}`;
+}
+
+export function parseHistoryCacheRequestKey(requestKey) {
+  const [uid = '', limitKey = '30', startDayKey = '*', endDayKey = '*'] =
+    String(requestKey || '').split('::');
+
+  const numericLimit = Number(limitKey);
+  const limit = limitKey === 'all'
+    ? null
+    : Number.isFinite(numericLimit) && numericLimit > 0
+      ? numericLimit
+      : HISTORY_PAGE_SIZE_DEFAULT;
+
+  return {
+    uid: uid.trim(),
+    limit,
+    startDayKey: startDayKey === '*' ? '' : startDayKey.trim(),
+    endDayKey: endDayKey === '*' ? '' : endDayKey.trim(),
+  };
 }
 
 export function getHistoryLimitFromRequestKey(requestKey) {
-  const limitKey = String(requestKey || '')
-    .split('::')
-    .slice(-1)[0]
-    .trim();
-
-  if (limitKey === 'all') {
+  const { limit } = parseHistoryCacheRequestKey(requestKey);
+  if (limit == null) {
     return null;
   }
-
-  const numericLimit = Number(limitKey);
-
-  if (!Number.isFinite(numericLimit) || numericLimit <= 0) {
-    return HISTORY_PAGE_SIZE_DEFAULT;
-  }
-
-  return numericLimit;
+  return limit;
 }
 
 export function readCachedHistoryDays(state, requestKey) {
@@ -121,6 +136,17 @@ export function writeHistoryDaysToCache(
   };
 }
 
+export function historyRequestIncludesDay(requestKey, dayId) {
+  const { startDayKey, endDayKey } = parseHistoryCacheRequestKey(requestKey);
+  const normalizedDayId = String(dayId || '').trim();
+
+  return Boolean(
+    normalizedDayId
+    && (!startDayKey || normalizedDayId >= startDayKey)
+    && (!endDayKey || normalizedDayId <= endDayKey)
+  );
+}
+
 export function upsertHistorySummaryInCaches(historyDaysByRequestKey, summary) {
   const normalizedSummary = normalizeDaySummary(summary);
 
@@ -131,10 +157,12 @@ export function upsertHistorySummaryInCaches(historyDaysByRequestKey, summary) {
   return Object.fromEntries(
     Object.entries(historyDaysByRequestKey || {}).map(([requestKey, days]) => [
       requestKey,
-      applyHistoryLimit(
-        upsertHistorySummary(days || [], normalizedSummary),
-        requestKey
-      ),
+      historyRequestIncludesDay(requestKey, normalizedSummary.dayId)
+        ? applyHistoryLimit(
+            upsertHistorySummary(days || [], normalizedSummary),
+            requestKey
+          )
+        : days,
     ])
   );
 }
@@ -143,19 +171,24 @@ export function removeHistorySummaryFromCaches(historyDaysByRequestKey, dayId) {
   return Object.fromEntries(
     Object.entries(historyDaysByRequestKey || {}).map(([requestKey, days]) => [
       requestKey,
-      applyHistoryLimit(removeHistorySummary(days || [], dayId), requestKey),
+      historyRequestIncludesDay(requestKey, dayId)
+        ? applyHistoryLimit(removeHistorySummary(days || [], dayId), requestKey)
+        : days,
     ])
   );
 }
 
 export function touchHistoryCacheTimestamps(
   historyLastFetchedAtByRequestKey,
-  fetchedAt
+  fetchedAt,
+  dayId = ''
 ) {
   return Object.fromEntries(
-    Object.keys(historyLastFetchedAtByRequestKey || {}).map((requestKey) => [
+    Object.entries(historyLastFetchedAtByRequestKey || {}).map(([requestKey, timestamp]) => [
       requestKey,
-      fetchedAt,
+      !dayId || historyRequestIncludesDay(requestKey, dayId)
+        ? fetchedAt
+        : timestamp,
     ])
   );
 }

@@ -23,6 +23,11 @@ import {
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
+import { TARGET_SOURCES } from '../../domain/targets';
+import {
+  BRAIN_STRATEGY_REVIEW_TYPES,
+} from '../../stores/brainStrategyProgressStore';
+import { useRecordBrainStrategyReviewAction } from '../../stores/brainStrategyProgressStore.selectors';
 import { useUiStore } from '../../stores/uiStore';
 
 import ProfileInformationSection from './components/ProfileInformationSection';
@@ -86,6 +91,7 @@ export default function ProfileScreen({ mode = 'update' }) {
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const showFeedbackToast = useShowFeedbackToastAction();
   const resolveFeedback = useResolveFeedbackAction();
+  const recordBrainStrategyReview = useRecordBrainStrategyReviewAction();
   const appActiveTab = useUiStore((state) => state.activeTab);
 
   const [editing, setEditing] = useState(isOnboarding);
@@ -492,6 +498,15 @@ export default function ProfileScreen({ mode = 'update' }) {
     }
 
     if (!infoDirty && !macroDirty) {
+      recordBrainStrategyReview(user?.uid, {
+        reviewType: isOnboarding
+          ? BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview
+          : BRAIN_STRATEGY_REVIEW_TYPES.targetReview,
+        targetId: activeTarget?.targetId || '',
+        decision: isOnboarding
+          ? 'setup_target_retained'
+          : 'current_target_retained',
+      });
       setInfoNotice('Your profile and daily targets are already up to date.');
       setEditing(false);
       return;
@@ -517,7 +532,15 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (macroDirty) {
       const savedTargetResult = await saveTarget(
         user?.uid,
-        buildTargetPayload(macroForm, infoForm)
+        buildTargetPayload(macroForm, infoForm),
+        {
+          source: TARGET_SOURCES.userOverride,
+          reviewType: isOnboarding
+            ? BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview
+            : BRAIN_STRATEGY_REVIEW_TYPES.targetReview,
+          reviewDecision: isOnboarding ? 'setup_target_saved' : 'profile_target_saved',
+          reviewedTargetId: activeTarget?.targetId || '',
+        }
       );
 
       if (!savedTargetResult) {
@@ -564,7 +587,13 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     const savedTarget = await saveTarget(
       user?.uid,
-      buildTargetPayload(macroForm, infoForm)
+      buildTargetPayload(macroForm, infoForm),
+      {
+        source: TARGET_SOURCES.userOverride,
+        reviewType: BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview,
+        reviewDecision: 'profile_onboarding_target_saved',
+        reviewedTargetId: activeTarget?.targetId || '',
+      }
     );
 
     if (!savedTarget) {
@@ -624,6 +653,15 @@ export default function ProfileScreen({ mode = 'update' }) {
     }
 
     if (!infoDirty && !macroDirty) {
+      recordBrainStrategyReview(user?.uid, {
+        reviewType: isOnboarding
+          ? BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview
+          : BRAIN_STRATEGY_REVIEW_TYPES.targetReview,
+        targetId: activeTarget?.targetId || '',
+        decision: isOnboarding
+          ? 'setup_target_retained'
+          : 'current_target_retained',
+      });
       setActiveComposer('');
       setInfoNotice('Your profile and daily targets are already up to date.');
       return;
@@ -649,7 +687,15 @@ export default function ProfileScreen({ mode = 'update' }) {
     if (macroDirty) {
       const savedTargetResult = await saveTarget(
         user?.uid,
-        buildTargetPayload(macroForm, infoForm)
+        buildTargetPayload(macroForm, infoForm),
+        {
+          source: TARGET_SOURCES.userOverride,
+          reviewType: isOnboarding
+            ? BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview
+            : BRAIN_STRATEGY_REVIEW_TYPES.targetReview,
+          reviewDecision: isOnboarding ? 'setup_target_saved' : 'profile_target_saved',
+          reviewedTargetId: activeTarget?.targetId || '',
+        }
       );
 
       if (!savedTargetResult) {

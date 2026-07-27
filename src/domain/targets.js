@@ -3,6 +3,19 @@ import { normalizeProfileGoalValue } from './profile';
 import { normalizeGoalValue } from './goals';
 import { getEngineRecommendedTarget } from '../core/engine/indexPublic';
 
+export const TARGET_SOURCES = Object.freeze({
+  engineRecommended: 'engine_recommended',
+  userOverride: 'user_override',
+  legacyUnspecified: 'legacy_unspecified',
+});
+
+export function normalizeTargetSource(value = '') {
+  const normalized = String(value || '').trim().toLowerCase();
+  return Object.values(TARGET_SOURCES).includes(normalized)
+    ? normalized
+    : TARGET_SOURCES.legacyUnspecified;
+}
+
 const TARGET_LIMITS = {
   minCalories: 800,
   maxCalories: 8000,
@@ -36,6 +49,7 @@ export function normalizeTarget(target = null) {
   return {
     ...target,
     goal: normalizeGoalValue(target.goal),
+    source: normalizeTargetSource(target.source),
     kcal: Math.max(toWholeNumber(target.kcal), 0),
     proteinG: Math.max(toWholeNumber(target.proteinG), 0),
     carbsG: Math.max(toWholeNumber(target.carbsG), 0),
@@ -122,6 +136,7 @@ export function sanitizeTargetForWrite(target = {}) {
   const normalizedTarget = validation.normalizedTarget;
 
   return {
+    source: normalizeTargetSource(normalizedTarget.source),
     goal: normalizeGoalValue(normalizedTarget.goal),
     proteinG: clampWholeNumber(
       normalizedTarget.proteinG,
@@ -160,5 +175,8 @@ export function sanitizeTargetForWrite(target = {}) {
 }
 
 export function getRecommendedMacroTarget(profile = {}) {
-  return normalizeTarget(getEngineRecommendedTarget(profile));
+  return normalizeTarget({
+    ...getEngineRecommendedTarget(profile),
+    source: TARGET_SOURCES.engineRecommended,
+  });
 }

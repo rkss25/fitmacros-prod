@@ -28,8 +28,7 @@ export default function InsightsScreen() {
   const targetState = useEngineTargetState();
   const [activeRange, setActiveRange] = useState(null);
   const engineOutput = useCoreEngineOutput({
-    dateRange: activeRange,
-    todayKey: activeRange?.endDate || getTodayKey(),
+    todayKey: getTodayKey(),
     userId: user?.uid || '',
   });
 

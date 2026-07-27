@@ -19,6 +19,8 @@ import {
   useShowFeedbackToastAction,
 } from '../../stores/uiStore.selectors';
 import { feedbackToastMaster } from '../../stores/uiStore.helpers';
+import { TARGET_SOURCES } from '../../domain/targets';
+import { BRAIN_STRATEGY_REVIEW_TYPES } from '../../stores/brainStrategyProgressStore';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   buildInfoForm,
@@ -389,7 +391,11 @@ export default function OnboardingFlowScreen({
       const savedProfileRecord = await saveProfile(user.uid, profilePayload);
       if (!savedProfileRecord) throw new Error('Profile could not be saved.');
 
-      const savedTargetRecord = await saveTarget(user.uid, targetPayload);
+      const savedTargetRecord = await saveTarget(user.uid, targetPayload, {
+        source: TARGET_SOURCES.engineRecommended,
+        reviewType: BRAIN_STRATEGY_REVIEW_TYPES.targetSetupReview,
+        reviewDecision: 'onboarding_target_accepted',
+      });
       if (!savedTargetRecord) throw new Error('Macro target could not be saved.');
 
       const completedAt = new Date().toISOString();

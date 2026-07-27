@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildActiveTargetPatch,
   buildCanonicalUserDocument,
+  buildTargetDocumentPayload,
   buildWeightLogDocumentPayload,
   buildProgramPhaseDocumentPayload,
   buildUserBootstrapDocument,
@@ -211,6 +213,24 @@ describe('buildCanonicalUserDocument', () => {
     });
 
     expect(document.activeTarget.effectiveFromDayKey).toBe('2026-05-27');
+    expect(document.activeTarget.source).toBe('legacy_unspecified');
+  });
+
+  it('writes target provenance into history and active-target contracts', () => {
+    const target = {
+      source: 'user_override',
+      goal: 'maintain',
+      proteinG: 160,
+      carbsG: 220,
+      fatG: 65,
+      kcal: 2200,
+      currentWeightKg: 80,
+      targetWeightKg: 80,
+      effectiveFromDayKey: '2026-07-27',
+    };
+
+    expect(buildTargetDocumentPayload(target).source).toBe('user_override');
+    expect(buildActiveTargetPatch('target-1', target).activeTarget.source).toBe('user_override');
   });
 
   it('builds weight log payloads with schema metadata', () => {

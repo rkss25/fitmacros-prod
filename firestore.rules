@@ -132,6 +132,7 @@ service cloud.firestore {
           activeTarget,
           [
             'targetId',
+            'source',
             'goal',
             'proteinG',
             'carbsG',
@@ -145,6 +146,11 @@ service cloud.firestore {
           ]
         )
         && isStringWithMaxLength(activeTarget.targetId, 128)
+        && (!('source' in activeTarget)
+          || (
+            activeTarget.source is string
+            && activeTarget.source in ['engine_recommended', 'user_override', 'legacy_unspecified']
+          ))
         && activeTarget.goal is string
         && isFiniteNumber(activeTarget.proteinG, 0, 1000)
         && isFiniteNumber(activeTarget.carbsG, 0, 2000)
@@ -278,6 +284,7 @@ service cloud.firestore {
       return hasOnlyKeys(
           data,
           [
+            'source',
             'goal',
             'proteinG',
             'carbsG',
@@ -292,6 +299,11 @@ service cloud.firestore {
             'updatedAt'
           ]
         )
+        && (!('source' in data)
+          || (
+            data.source is string
+            && data.source in ['engine_recommended', 'user_override', 'legacy_unspecified']
+          ))
         && data.goal is string
         && isFiniteNumber(data.proteinG, 0, 1000)
         && isFiniteNumber(data.carbsG, 0, 2000)

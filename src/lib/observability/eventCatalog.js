@@ -64,6 +64,11 @@ export const analyticsEvents = {
   startupDiagnosticsCaptured: 'startup_diagnostics_captured',
   operationalReadinessCaptured: 'operational_readiness_captured',
   performanceMetricCaptured: 'performance_metric_captured',
+  brainStrategyLifecycleChanged: 'brain_strategy_lifecycle_changed',
+  brainMemoryLoadOutcome: 'brain_memory_load_outcome',
+  brainMemoryWriteOutcome: 'brain_memory_write_outcome',
+  brainObservedTdeeEvaluated: 'brain_observed_tdee_evaluated',
+  brainSurfaceGuidanceSuppressed: 'brain_surface_guidance_suppressed',
   appError: 'app_error',
 };
 
@@ -544,6 +549,26 @@ export const analyticsEventDefinitions = Object.freeze({
       category: 'performance',
       destinations: observabilityOnly,
     }
+  ),
+  [analyticsEvents.brainStrategyLifecycleChanged]: createEventDefinition(
+    analyticsEvents.brainStrategyLifecycleChanged,
+    { owner: 'brain strategy', category: 'brain_health', destinations: observabilityOnly }
+  ),
+  [analyticsEvents.brainMemoryLoadOutcome]: createEventDefinition(
+    analyticsEvents.brainMemoryLoadOutcome,
+    { owner: 'brain memory', category: 'brain_health', destinations: observabilityOnly }
+  ),
+  [analyticsEvents.brainMemoryWriteOutcome]: createEventDefinition(
+    analyticsEvents.brainMemoryWriteOutcome,
+    { owner: 'brain memory', category: 'brain_health', destinations: observabilityOnly }
+  ),
+  [analyticsEvents.brainObservedTdeeEvaluated]: createEventDefinition(
+    analyticsEvents.brainObservedTdeeEvaluated,
+    { owner: 'brain metabolism', category: 'brain_health', destinations: observabilityOnly }
+  ),
+  [analyticsEvents.brainSurfaceGuidanceSuppressed]: createEventDefinition(
+    analyticsEvents.brainSurfaceGuidanceSuppressed,
+    { owner: 'brain presentation', category: 'brain_health', destinations: observabilityOnly }
   ),
   [analyticsEvents.appError]: createEventDefinition(analyticsEvents.appError, {
     owner: 'observability',

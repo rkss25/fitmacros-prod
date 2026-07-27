@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import EngineSmartInsightsList from '../../../components/ui/EngineSmartInsightsList';
-import { buildInsightsAnalysisCards } from '../lib/insightsAnalysis';
+import { buildInsightsAnalysisModel } from '../lib/insightsAnalysis';
+import { trackBrainSurfaceSuppression } from '../../../lib/observability/brainTelemetry';
 
 export default function InsightsSmartSection({
   historyDays = [],
@@ -9,14 +10,19 @@ export default function InsightsSmartSection({
   range = null,
   engineOutput = null,
 }) {
-  const insights = useMemo(() => {
-    return buildInsightsAnalysisCards({
+  const analysisModel = useMemo(() => {
+    return buildInsightsAnalysisModel({
       historyDays,
       activeTarget,
       range,
       engineOutput,
     });
   }, [activeTarget, engineOutput, historyDays, range]);
+  const insights = analysisModel.smartCards;
+
+  useEffect(() => {
+    trackBrainSurfaceSuppression('insights', analysisModel.guidanceSuppression);
+  }, [analysisModel.guidanceSuppression]);
 
   return (
     <EngineSmartInsightsList

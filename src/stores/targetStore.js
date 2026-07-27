@@ -1,12 +1,20 @@
 import { create } from 'zustand';
 import { getActiveTarget, saveMacroTarget } from '../lib/firebase/targetRepo';
-import { normalizeTarget } from '../domain/targets';
+import {
+  normalizeTarget,
+  normalizeTargetSource,
+  TARGET_SOURCES,
+} from '../domain/targets';
 import { getUserFacingNetworkMessage } from '../lib/network/networkErrors';
 import { reportError } from '../lib/observability/errorReporter';
 import { trackEvent } from '../lib/observability/analytics';
 import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { useProfileStore } from './profileStore';
+import {
+  BRAIN_STRATEGY_REVIEW_TYPES,
+  useBrainStrategyProgressStore,
+} from './brainStrategyProgressStore';
 
 
 async function persistTargetProgramPhase(uid, target = null) {
@@ -121,7 +129,7 @@ export const useTargetStore = create((set) => ({
     }
   },
 
-  saveTarget: async (uid, targetInput) => {
+  saveTarget: async (uid, targetInput, options = {}) => {
     if (!uid) return null;
 
     safeSetStoreState(
@@ -134,9 +142,16 @@ export const useTargetStore = create((set) => ({
     );
 
     try {
-      const saved = await saveMacroTarget(uid, targetInput);
+      const source = normalizeTargetSource(
+        options?.source || targetInput?.source || TARGET_SOURCES.userOverride
+      );
+      const saved = await saveMacroTarget(uid, {
+        ...targetInput,
+        source,
+      });
       const normalizedTarget = normalizeTarget({
         targetId: saved.id,
+        source: saved.source || source,
         goal: saved.goal,
         proteinG: saved.proteinG,
         carbsG: saved.carbsG,
@@ -164,8 +179,18 @@ export const useTargetStore = create((set) => ({
       syncProfileActiveTarget(normalizedTarget);
       await persistTargetProgramPhase(uid, normalizedTarget);
 
+      const reviewType = options?.reviewType || BRAIN_STRATEGY_REVIEW_TYPES.targetReview;
+      if (options?.recordStrategyReview !== false) {
+        useBrainStrategyProgressStore.getState().recordBrainStrategyReview(uid, {
+          reviewType,
+          targetId: String(options?.reviewedTargetId || saved.id).trim(),
+          decision: options?.reviewDecision || 'target_saved',
+        });
+      }
+
       trackEvent(analyticsEvents.targetSaved, {
         targetId: saved.id,
+        source: saved.source || source,
         goal: saved.goal,
         kcal: saved.kcal,
       });

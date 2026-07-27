@@ -1,6 +1,9 @@
 import {
   getRecommendedMacroTarget,
+  normalizeTarget,
+  normalizeTargetSource,
   sanitizeTargetForWrite,
+  TARGET_SOURCES,
   validateTargetInput,
 } from './targets';
 import {
@@ -82,10 +85,31 @@ describe('targets domain', () => {
     });
 
     expect(result.goal).toBe('gain');
+    expect(result.source).toBe(TARGET_SOURCES.legacyUnspecified);
     expect(result.kcal).toBe(2800);
     expect(result.proteinG).toBe(180);
     expect(result.carbsG).toBe(320);
     expect(result.fatG).toBe(70);
+  });
+
+
+  it('persists bounded target provenance and derives legacy values safely', () => {
+    expect(normalizeTargetSource('USER_OVERRIDE')).toBe(TARGET_SOURCES.userOverride);
+    expect(normalizeTargetSource('unknown-source')).toBe(TARGET_SOURCES.legacyUnspecified);
+    expect(normalizeTarget({ kcal: 2000 })?.source).toBe(TARGET_SOURCES.legacyUnspecified);
+
+    const saved = sanitizeTargetForWrite({
+      source: TARGET_SOURCES.userOverride,
+      goal: 'maintain',
+      kcal: 2200,
+      proteinG: 160,
+      carbsG: 220,
+      fatG: 65,
+      currentWeightKg: 80,
+      targetWeightKg: 80,
+    });
+
+    expect(saved.source).toBe(TARGET_SOURCES.userOverride);
   });
 
   it('throws when sanitizing invalid target input', () => {
@@ -128,6 +152,7 @@ describe('targets domain', () => {
     });
 
     expect(result).toBeTruthy();
+    expect(result.source).toBe(TARGET_SOURCES.engineRecommended);
     expect(result.kcal).toBeGreaterThan(0);
     expect(result.proteinG).toBeGreaterThan(0);
   });

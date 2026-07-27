@@ -149,6 +149,20 @@ describe('core engine ownership migration', () => {
     });
     expect(result.adaptive.viability.status).toBe('invalid');
     expect(result.recommendations.primary.type).toBe('fix_target_first');
+    expect(result.strategy).toMatchObject({
+      version: 'brain_strategy_v1',
+      status: 'active',
+      primaryObjective: 'repair_target_setup',
+      horizonDays: 3,
+      guardrails: {
+        canAutoApplyTargetChange: false,
+        canTriggerTargetChangeAlone: false,
+      },
+      persistence: {
+        required: false,
+        schemaChangeRequired: false,
+      },
+    });
     expect(result.coachingReadiness).toMatchObject({
       status: 'not_ready',
       persistence: {
@@ -159,4 +173,39 @@ describe('core engine ownership migration', () => {
     expect(Array.isArray(result.presentation.smartInsights)).toBe(true);
     expect(result.presentation.smartInsights[0]?.id).toBe('target-alignment');
   });
+
+  it('advances a previous strategy through the lifecycle without moving its review anchor', () => {
+    const first = runCoreEngine({
+      profile,
+      activeTarget: null,
+      dailyLogs: [],
+      weightHistory: [],
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-03' },
+      todayKey: '2026-04-03',
+    });
+    const second = runCoreEngine({
+      profile,
+      activeTarget: null,
+      dailyLogs: [],
+      weightHistory: [],
+      dateRange: { startDate: '2026-04-01', endDate: '2026-04-04' },
+      todayKey: '2026-04-04',
+      previousStrategy: first.strategy,
+    });
+
+    expect(first.strategy.lifecycle).toMatchObject({
+      event: 'started',
+      startedOnDayKey: '2026-04-03',
+      reviewDayKey: '2026-04-06',
+    });
+    expect(second.strategy.lifecycle).toMatchObject({
+      event: 'continued',
+      startedOnDayKey: '2026-04-03',
+      reviewDayKey: '2026-04-06',
+      ageDays: 1,
+    });
+    expect(second.strategy.strategyId).toBe(first.strategy.strategyId);
+    expect(second.strategy.review.dayKey).toBe('2026-04-06');
+  });
+
 });

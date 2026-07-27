@@ -2,6 +2,10 @@ import { expect } from 'vitest';
 import { runCoreEngine } from '../index.js';
 import { buildEngineProjectionSimulationOutput } from '../projection/projection.js';
 import { analyzeInsightsSurface, analyzeTodaySurface } from '../surfaceAnalysis.js';
+import {
+  buildInsightsSurfacePresentation,
+  buildTodaySurfacePresentation,
+} from '../presentation/surfacePresentation.js';
 
 function resolveInput(input, context = {}) {
   return typeof input === 'function' ? input(context) : input;
@@ -145,6 +149,39 @@ function assertEngineExpectations(engineOutput = {}, expected = {}) {
     expect(engineOutput.memory?.canTriggerTargetChangeAlone).toBe(expected.memoryCanTriggerTargetChangeAlone);
   }
 
+  if (expected.strategyStatus) {
+    expect(engineOutput.strategy?.status).toBe(expected.strategyStatus);
+  }
+  if (expected.strategyPrimaryObjective) {
+    expect(engineOutput.strategy?.primaryObjective).toBe(expected.strategyPrimaryObjective);
+  }
+  if (expected.strategyLifecycleEvent) {
+    expect(engineOutput.strategy?.lifecycle?.event).toBe(expected.strategyLifecycleEvent);
+  }
+  if (expected.strategyManualTargetProtected !== undefined) {
+    expect(engineOutput.strategy?.guardrails?.manualTargetProtected).toBe(expected.strategyManualTargetProtected);
+  }
+  if (expected.strategyCanAutoApplyTargetChange !== undefined) {
+    expect(engineOutput.strategy?.guardrails?.canAutoApplyTargetChange).toBe(expected.strategyCanAutoApplyTargetChange);
+  }
+  if (expected.strategyCanTriggerTargetChangeAlone !== undefined) {
+    expect(engineOutput.strategy?.guardrails?.canTriggerTargetChangeAlone).toBe(expected.strategyCanTriggerTargetChangeAlone);
+  }
+  if (expected.strategyAdvisoryCriteriaMinimum !== undefined) {
+    const advisoryCriteria = (engineOutput.strategy?.successCriteria || [])
+      .filter((criterion) => criterion?.trackingMode === 'advisory');
+    expect(advisoryCriteria.length).toBeGreaterThanOrEqual(expected.strategyAdvisoryCriteriaMinimum);
+  }
+  expectListToIncludeAll(engineOutput.strategy?.reasons || [], expected.strategyReasonsInclude || []);
+  expectListToIncludeAll(
+    engineOutput.strategy?.lifecycle?.reasons || [],
+    expected.strategyLifecycleReasonsInclude || []
+  );
+  expectListToIncludeAll(
+    engineOutput.strategy?.lifecycle?.completion?.reasons || [],
+    expected.strategyCompletionReasonsInclude || []
+  );
+
   expectObjectSubset(engineOutput.execution?.planned, expected.executionPlanned);
   expectObjectSubset(engineOutput.execution?.actual, expected.executionActual);
   expectObjectSubset(engineOutput.execution?.reliability, expected.executionReliability);
@@ -224,9 +261,57 @@ function assertProjectionExpectations(projectionOutput = {}, expected = {}) {
   expectListToIncludeAll(insightTitles, expected.projectionInsightTitlesInclude || []);
 }
 
+function assertStrategySurfaceExpectations(result = {}, expected = {}) {
+  const todayTitle = result.strategyTodayPresentation?.strategyPresentation?.title || '';
+  const insightsTitle = result.strategyInsightsPresentation?.strategyPresentation?.title || '';
+  const alternateInsightsTitle = result.alternateStrategyInsightsPresentation?.strategyPresentation?.title || '';
+
+  if (expected.strategyTitleParity) {
+    expect(todayTitle).toBeTruthy();
+    expect(insightsTitle).toBe(todayTitle);
+  }
+  if (expected.alternateInsightsStrategyTitleParity) {
+    expect(alternateInsightsTitle).toBeTruthy();
+    expect(alternateInsightsTitle).toBe(insightsTitle || todayTitle);
+  }
+
+  expectListToIncludeAll(
+    result.strategyTodayPresentation?.guidanceSuppression?.suppressedIds || [],
+    expected.todaySuppressedAnalysisIdsInclude || []
+  );
+  expectListToIncludeAll(
+    result.strategyInsightsPresentation?.guidanceSuppression?.suppressedIds || [],
+    expected.insightsSuppressedAnalysisIdsInclude || []
+  );
+
+  if (expected.todaySuppressedCountMinimum !== undefined) {
+    expect(result.strategyTodayPresentation?.guidanceSuppression?.suppressedCount || 0)
+      .toBeGreaterThanOrEqual(expected.todaySuppressedCountMinimum);
+  }
+  if (expected.insightsSuppressedCountMinimum !== undefined) {
+    expect(result.strategyInsightsPresentation?.guidanceSuppression?.suppressedCount || 0)
+      .toBeGreaterThanOrEqual(expected.insightsSuppressedCountMinimum);
+  }
+}
+
 export function runBrainScenario(scenario = {}) {
-  const engineOutput = scenario.engineInput ? runCoreEngine(scenario.engineInput) : null;
-  const context = { scenario, engineOutput };
+  const engineOutputs = [];
+
+  if (Array.isArray(scenario.engineSteps) && scenario.engineSteps.length) {
+    scenario.engineSteps.forEach((step) => {
+      const input = resolveInput(step, {
+        scenario,
+        engineOutputs,
+        lastEngineOutput: engineOutputs.at(-1) || null,
+      });
+      engineOutputs.push(runCoreEngine(input));
+    });
+  } else if (scenario.engineInput) {
+    engineOutputs.push(runCoreEngine(resolveInput(scenario.engineInput, { scenario })));
+  }
+
+  const engineOutput = engineOutputs.at(-1) || null;
+  const context = { scenario, engineOutput, engineOutputs };
   const todaySurface = scenario.todayInput
     ? analyzeTodaySurface(resolveInput(scenario.todayInput, context))
     : null;
@@ -237,11 +322,28 @@ export function runBrainScenario(scenario = {}) {
     ? buildEngineProjectionSimulationOutput(resolveInput(scenario.projectionInput, context))
     : null;
 
+  const strategySurfaceInput = scenario.strategySurfaceInput
+    ? resolveInput(scenario.strategySurfaceInput, context)
+    : null;
+  const strategyTodayPresentation = strategySurfaceInput?.today
+    ? buildTodaySurfacePresentation(strategySurfaceInput.today)
+    : null;
+  const strategyInsightsPresentation = strategySurfaceInput?.insights
+    ? buildInsightsSurfacePresentation(strategySurfaceInput.insights)
+    : null;
+  const alternateStrategyInsightsPresentation = strategySurfaceInput?.alternateInsights
+    ? buildInsightsSurfacePresentation(strategySurfaceInput.alternateInsights)
+    : null;
+
   return {
     engineOutput,
+    engineOutputs,
     todaySurface,
     insightsSurface,
     projectionOutput,
+    strategyTodayPresentation,
+    strategyInsightsPresentation,
+    alternateStrategyInsightsPresentation,
   };
 }
 
@@ -259,5 +361,8 @@ export function assertBrainScenario(scenario = {}, result = {}) {
   }
   if (result.projectionOutput) {
     assertProjectionExpectations(result.projectionOutput, expected);
+  }
+  if (result.strategyTodayPresentation || result.strategyInsightsPresentation) {
+    assertStrategySurfaceExpectations(result, expected);
   }
 }

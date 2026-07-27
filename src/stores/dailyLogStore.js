@@ -9,7 +9,11 @@ import {
   upsertDayAdjustment,
 } from '../lib/firebase/dailyLogRepo';
 import { getTodayKey } from '../lib/utils/date';
-import { computeEnginePhysiology, getEngineLoggingStreak } from '../core/engine/indexPublic';
+import {
+  buildBrainCoachingWindow,
+  computeEnginePhysiology,
+  getEngineLoggingStreak,
+} from '../core/engine/indexPublic';
 import {
   ENTRY_SOURCE_TYPES,
   buildDailyContextSnapshot,
@@ -25,6 +29,8 @@ import { safeSetStoreState } from '../lib/stores/storeSafety';
 import {
   getHistoryCacheRequestKey,
   getHistoryLimitFromRequestKey,
+  historyRequestIncludesDay,
+  parseHistoryCacheRequestKey,
   isFresh,
   mergePaginatedHistoryDays,
   now,
@@ -53,6 +59,7 @@ const dailyLogStoreDeps = {
   listDailySummariesPage,
   upsertDayAdjustment,
   getTodayKey,
+  buildBrainCoachingWindow,
   computeEnginePhysiology,
   getEngineLoggingStreak,
   ENTRY_SOURCE_TYPES,
@@ -67,6 +74,8 @@ const dailyLogStoreDeps = {
   safeSetStoreState,
   getHistoryCacheRequestKey,
   getHistoryLimitFromRequestKey,
+  historyRequestIncludesDay,
+  parseHistoryCacheRequestKey,
   isFresh,
   mergePaginatedHistoryDays,
   now,

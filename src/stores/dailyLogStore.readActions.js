@@ -13,6 +13,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
     listDayEntries,
     listDailySummariesPage,
     getTodayKey,
+    buildBrainCoachingWindow,
     computeEnginePhysiology,
     getEngineLoggingStreak,
     normalizeDayEntry,
@@ -25,6 +26,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
     safeSetStoreState,
     getHistoryCacheRequestKey,
     getHistoryLimitFromRequestKey,
+    historyRequestIncludesDay,
+    parseHistoryCacheRequestKey,
     isFresh,
     mergePaginatedHistoryDays,
     now,
@@ -103,6 +106,12 @@ export function createDailyLogReadActions({ set, get, deps }) {
           historyDays: summary
             ? upsertHistorySummary(state.historyDays, summary)
             : state.historyDays,
+          coachingHistoryDays: summary && state.coachingHistoryRequestKey && historyRequestIncludesDay(
+            state.coachingHistoryRequestKey,
+            summary.dayId
+          )
+            ? upsertHistorySummary(state.coachingHistoryDays, summary)
+            : state.coachingHistoryDays,
           historyDaysByRequestKey: summary
             ? upsertHistorySummaryInCaches(
                 state.historyDaysByRequestKey,
@@ -112,7 +121,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
           historyLastFetchedAtByRequestKey: summary
             ? touchHistoryCacheTimestamps(
                 state.historyLastFetchedAtByRequestKey,
-                fetchedAt
+                fetchedAt,
+                dayId
               )
             : state.historyLastFetchedAtByRequestKey,
         }),
@@ -312,7 +322,12 @@ export function createDailyLogReadActions({ set, get, deps }) {
     const force = Boolean(options?.force);
     const prefetch = Boolean(options?.prefetch || options?.quiet);
     const normalizedLimit = limit == null ? null : limit;
-    const requestKey = getHistoryCacheRequestKey(uid, normalizedLimit);
+    const startDayKey = String(options?.startDayKey || '').trim() || null;
+    const endDayKey = String(options?.endDayKey || '').trim() || null;
+    const requestKey = getHistoryCacheRequestKey(uid, normalizedLimit, {
+      startDayKey,
+      endDayKey,
+    });
     const cachedHistoryDays = readCachedHistoryDays(get(), requestKey);
     const cacheTimestamp = get().historyLastFetchedAtByRequestKey[requestKey];
     const cachedHasMore = Boolean(get().historyHasMoreByRequestKey[requestKey]);
@@ -365,9 +380,6 @@ export function createDailyLogReadActions({ set, get, deps }) {
       let hasMore = false;
       let nextCursor = null;
       let pageSize = HISTORY_PAGE_SIZE_DEFAULT;
-
-      const startDayKey = String(options?.startDayKey || '').trim() || null;
-      const endDayKey = String(options?.endDayKey || '').trim() || null;
 
       if (normalizedLimit == null) {
         const firstPage = await listDailySummariesPage(uid, {
@@ -472,7 +484,123 @@ export function createDailyLogReadActions({ set, get, deps }) {
         }
       );
 
+      if (options?.throwOnError) {
+        throw error;
+      }
+
       return cachedHistoryDays;
+    }
+  },
+
+
+  loadCoachingHistoryDays: async (uid, options = {}) => {
+    const requestUid = String(uid || '').trim();
+    if (!requestUid) return [];
+
+    const todayKey = String(options?.todayKey || getTodayKey()).trim() || getTodayKey();
+    const coachingRange = buildBrainCoachingWindow(todayKey);
+    const requestKey = getHistoryCacheRequestKey(
+      requestUid,
+      coachingRange.days,
+      {
+        startDayKey: coachingRange.startDate,
+        endDayKey: coachingRange.endDate,
+      }
+    );
+    const current = get();
+
+    if (
+      !options?.force
+      && current.coachingHistoryLoaded
+      && current.coachingHistoryUserId === requestUid
+      && current.coachingHistoryRequestKey === requestKey
+      && isFresh(current.coachingHistoryLastFetchedAt)
+    ) {
+      return current.coachingHistoryDays;
+    }
+
+    const isUserSwitch = Boolean(
+      current.coachingHistoryUserId
+      && current.coachingHistoryUserId !== requestUid
+    );
+    const hadUsableCoachingHistory = Boolean(
+      current.coachingHistoryLoaded
+      && current.coachingHistoryUserId === requestUid
+      && current.coachingHistoryRange?.endDate === todayKey
+    );
+
+    safeSetStoreState(
+      set,
+      {
+        coachingHistoryDays: isUserSwitch ? [] : current.coachingHistoryDays,
+        coachingHistoryRange: isUserSwitch ? null : current.coachingHistoryRange,
+        coachingHistoryRequestKey: isUserSwitch ? '' : current.coachingHistoryRequestKey,
+        coachingHistoryUserId: requestUid,
+        coachingHistoryLoading: true,
+        coachingHistoryLoaded: isUserSwitch ? false : current.coachingHistoryLoaded,
+        coachingHistoryError: '',
+        coachingHistoryLastFetchedAt: isUserSwitch ? 0 : current.coachingHistoryLastFetchedAt,
+      },
+      {
+        storeName: 'dailyLogStore',
+        actionName: 'load_coaching_history_start',
+      }
+    );
+
+    try {
+      const days = await get().loadHistoryDays(requestUid, coachingRange.days, {
+        force: Boolean(options?.force),
+        prefetch: true,
+        startDayKey: coachingRange.startDate,
+        endDayKey: coachingRange.endDate,
+        throwOnError: true,
+      });
+      const fetchedAt = now();
+
+      safeSetStoreState(
+        set,
+        {
+          coachingHistoryDays: Array.isArray(days) ? days : [],
+          coachingHistoryRange: coachingRange,
+          coachingHistoryRequestKey: requestKey,
+          coachingHistoryUserId: requestUid,
+          coachingHistoryLoading: false,
+          coachingHistoryLoaded: true,
+          coachingHistoryError: '',
+          coachingHistoryLastFetchedAt: fetchedAt,
+        },
+        {
+          storeName: 'dailyLogStore',
+          actionName: 'load_coaching_history_success',
+        }
+      );
+
+      return Array.isArray(days) ? days : [];
+    } catch (error) {
+      reportError(error, {
+        area: 'brain_coaching_window',
+        action: 'load_coaching_history',
+      });
+
+      safeSetStoreState(
+        set,
+        {
+          coachingHistoryLoading: false,
+          coachingHistoryLoaded: hadUsableCoachingHistory,
+          coachingHistoryError: getUserFacingNetworkMessage(
+            error,
+            'Unable to refresh coaching history right now.'
+          ),
+        },
+        {
+          storeName: 'dailyLogStore',
+          actionName: 'load_coaching_history_failure',
+        }
+      );
+
+      return get().coachingHistoryUserId === requestUid
+        ? get().coachingHistoryDays
+        : [];
     }
   },
 
@@ -495,6 +623,11 @@ export function createDailyLogReadActions({ set, get, deps }) {
     const pageSize =
       state.historyPageSizeByRequestKey[requestKey] ||
       HISTORY_PAGE_SIZE_DEFAULT;
+    const requestRange = parseHistoryCacheRequestKey(requestKey);
+
+    if (requestRange.uid && requestRange.uid !== String(uid)) {
+      return [];
+    }
 
     if (!hasMore || !cursor) {
       return readCachedHistoryDays(state, requestKey);
@@ -516,6 +649,8 @@ export function createDailyLogReadActions({ set, get, deps }) {
       const nextPage = await listDailySummariesPage(uid, {
         pageSize,
         cursor,
+        startDayKey: requestRange.startDayKey || null,
+        endDayKey: requestRange.endDayKey || null,
       });
       const currentDays = readCachedHistoryDays(get(), requestKey);
       const mergedDays = mergePaginatedHistoryDays(currentDays, nextPage.days);

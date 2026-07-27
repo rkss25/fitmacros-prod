@@ -110,6 +110,32 @@ describe('coreEngine.selectors', () => {
     });
   });
 
+
+  it('passes transient previous strategy state back into the engine lifecycle', () => {
+    const baseInput = {
+      profile: { sex: 'male', currentWeightKg: 80, heightCm: 180, age: 30, activityLevel: 'moderate', goal: 'cut' },
+      targetState: { active: { kcal: 2200, proteinG: 160, carbsG: 220, fatG: 70 } },
+      dailyLogs: [],
+      dateRange: { startDate: '2026-03-20', endDate: '2026-03-21' },
+      todayKey: '2026-03-21',
+    };
+    const first = buildSelectedCoreEngineOutput(baseInput);
+    const second = buildSelectedCoreEngineOutput({
+      ...baseInput,
+      dateRange: { startDate: '2026-03-20', endDate: '2026-03-22' },
+      todayKey: '2026-03-22',
+      previousStrategy: first.strategy,
+    });
+
+    expect(first.strategy.lifecycle.event).toBe('started');
+    expect(second.strategy.lifecycle).toMatchObject({
+      event: 'continued',
+      startedOnDayKey: '2026-03-21',
+      ageDays: 1,
+    });
+    expect(second.strategy.review.dayKey).toBe(first.strategy.review.dayKey);
+  });
+
   it('builds full engine output from selected store-like inputs', () => {
     const result = buildSelectedCoreEngineOutput({
       profile: { sex: 'male', currentWeightKg: 80, heightCm: 180, age: 30, activityLevel: 'moderate', goal: 'cut' },
@@ -143,6 +169,7 @@ describe('coreEngine.selectors', () => {
     expect(result.progress.weightTrend).toBeTruthy();
     expect(result.contract.metabolism).toBe(result.metabolism);
     expect(result.contract.memory).toBe(result.memory);
+    expect(result.contract.strategy).toBe(result.strategy);
     expect(result.metabolism).toMatchObject({
       canOverrideFormulaTdee: false,
       canTriggerTargetChangeAlone: false,
@@ -150,6 +177,17 @@ describe('coreEngine.selectors', () => {
     expect(result.memory).toMatchObject({
       recomputable: true,
       canTriggerTargetChangeAlone: false,
+    });
+    expect(result.strategy).toMatchObject({
+      version: 'brain_strategy_v1',
+      guardrails: {
+        canAutoApplyTargetChange: false,
+        canTriggerTargetChangeAlone: false,
+      },
+      persistence: {
+        required: false,
+        schemaChangeRequired: false,
+      },
     });
     expect(Array.isArray(result.presentation.smartInsights)).toBe(true);
   });

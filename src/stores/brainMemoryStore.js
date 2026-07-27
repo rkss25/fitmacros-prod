@@ -8,6 +8,7 @@ import { getTodayKey } from '../lib/utils/date';
 import { getUserFacingNetworkMessage } from '../lib/network/networkErrors';
 import { reportError } from '../lib/observability/errorReporter';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
+import { trackBrainMemoryOutcome } from '../lib/observability/brainTelemetry';
 
 const WRITE_THROTTLE_MS = 15 * 60 * 1000;
 let pendingWriteTimer = null;
@@ -62,6 +63,11 @@ async function commitSnapshot(set, get, uid, snapshot) {
       { storeName: 'brainMemoryStore', actionName: 'persist_brain_memory_success' }
     );
 
+    trackBrainMemoryOutcome('write', {
+      status: 'saved',
+      hasSnapshot: true,
+      patternCount: saved?.patterns?.length || 0,
+    }, { scopeKey: requestUid });
     return { status: 'saved', snapshot: saved };
   } catch (error) {
     reportError(error, {
@@ -82,6 +88,7 @@ async function commitSnapshot(set, get, uid, snapshot) {
       { storeName: 'brainMemoryStore', actionName: 'persist_brain_memory_failure' }
     );
 
+    trackBrainMemoryOutcome('write', { status: 'failed', reason: error?.code || 'write_failed' }, { scopeKey: requestUid });
     return { status: 'failed', error };
   }
 }
@@ -195,6 +202,11 @@ export const useBrainMemoryStore = create((set, get) => ({
         { storeName: 'brainMemoryStore', actionName: 'load_brain_memory_success' }
       );
 
+      trackBrainMemoryOutcome('load', {
+        status: loaded ? 'loaded' : 'empty',
+        hasSnapshot: Boolean(loaded),
+        patternCount: loaded?.patterns?.length || 0,
+      }, { scopeKey: requestUid });
       return loaded;
     } catch (error) {
       reportError(error, {
@@ -216,6 +228,7 @@ export const useBrainMemoryStore = create((set, get) => ({
         );
       }
 
+      trackBrainMemoryOutcome('load', { status: 'failed', reason: error?.code || 'load_failed' }, { scopeKey: requestUid });
       return currentState.brainMemoryUserId === requestUid
         ? currentState.persistedBrainMemory
         : null;
@@ -234,14 +247,17 @@ export const useBrainMemoryStore = create((set, get) => ({
     });
 
     if (!snapshot) {
+      trackBrainMemoryOutcome('write', { status: 'skipped', reason: 'brain_memory_snapshot_unavailable' }, { scopeKey: requestUid });
       return { status: 'skipped', reason: 'brain_memory_snapshot_unavailable' };
     }
     if (!snapshot.shouldPersist) {
+      trackBrainMemoryOutcome('write', { status: 'skipped', reason: snapshot.persistenceReason }, { scopeKey: requestUid });
       return { status: 'skipped', reason: snapshot.persistenceReason };
     }
 
     const fingerprint = getSnapshotFingerprint(snapshot);
     if (!fingerprint || fingerprint === getSnapshotFingerprint(previous)) {
+      trackBrainMemoryOutcome('write', { status: 'skipped', reason: 'brain_memory_unchanged' }, { scopeKey: requestUid });
       return { status: 'skipped', reason: 'brain_memory_unchanged' };
     }
     if (fingerprint === get().brainMemoryPendingFingerprint) {

@@ -84,6 +84,16 @@ export function selectIsTodaySelected() {
   return state.selectedDayId === getTodayKey();
 }
 
+export function selectCoachingHistoryDays() {
+  const state = useDailyLogStore.getState();
+  return getEntries(state.coachingHistoryDays);
+}
+
+export function selectCoachingHistoryRange() {
+  const state = useDailyLogStore.getState();
+  return state.coachingHistoryRange || null;
+}
+
 export function selectHistoryDays() {
   const state = useDailyLogStore.getState();
   return getEntries(state.historyDays);
@@ -235,6 +245,10 @@ export function selectLoadDayEntriesAction() {
   return useDailyLogStore.getState().loadDayEntries;
 }
 
+export function selectLoadCoachingHistoryDaysAction() {
+  return useDailyLogStore.getState().loadCoachingHistoryDays;
+}
+
 export function selectLoadHistoryDaysAction() {
   return useDailyLogStore.getState().loadHistoryDays;
 }
@@ -307,6 +321,34 @@ export function useSelectedDayEntries() {
 
 export function useSelectedDayId() {
   return useDailyLogStore((state) => state.selectedDayId);
+}
+
+export function useCoachingHistoryDays() {
+  return useDailyLogStore((state) => getEntries(state.coachingHistoryDays));
+}
+
+export function useCoachingHistoryRange() {
+  return useDailyLogStore((state) => state.coachingHistoryRange || null);
+}
+
+export function useCoachingHistoryDaysForUser(userId = '') {
+  return useDailyLogStore((state) => (
+    userId && state.coachingHistoryUserId === userId
+      ? getEntries(state.coachingHistoryDays)
+      : []
+  ));
+}
+
+export function useCoachingHistoryLoaded() {
+  return useDailyLogStore((state) => Boolean(state.coachingHistoryLoaded));
+}
+
+export function useCoachingHistoryUserId() {
+  return useDailyLogStore((state) => String(state.coachingHistoryUserId || ''));
+}
+
+export function useCoachingHistoryLoading() {
+  return useDailyLogStore((state) => Boolean(state.coachingHistoryLoading));
 }
 
 export function useHistoryDays() {
@@ -428,6 +470,10 @@ export function useLoadDaySummaryAction() {
 
 export function useLoadDayEntriesAction() {
   return useDailyLogStore((state) => state.loadDayEntries);
+}
+
+export function useLoadCoachingHistoryDaysAction() {
+  return useDailyLogStore((state) => state.loadCoachingHistoryDays);
 }
 
 export function useLoadHistoryDaysAction() {

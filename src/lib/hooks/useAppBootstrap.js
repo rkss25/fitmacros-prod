@@ -30,6 +30,7 @@ async function recoverFirebaseSessionForBootstrap(userId) {
 const DATA_RECOVERY_RETRY_DELAYS_MS = [1500, 5000, 15000, 30000];
 const NOOP_LOAD_BRAIN_MEMORY = async () => null;
 const NOOP_CLEAR_BRAIN_MEMORY = () => {};
+const NOOP_CLEAR_BRAIN_STRATEGY = () => {};
 
 export default function useAppBootstrap({
   authReady,
@@ -46,6 +47,8 @@ export default function useAppBootstrap({
   clearDailyLog,
   loadBrainMemory = NOOP_LOAD_BRAIN_MEMORY,
   clearBrainMemory = NOOP_CLEAR_BRAIN_MEMORY,
+  clearBrainStrategyLifecycle = NOOP_CLEAR_BRAIN_STRATEGY,
+  clearBrainStrategyProgress = NOOP_CLEAR_BRAIN_STRATEGY,
   resetUi,
   resetBilling,
   profile,
@@ -142,6 +145,8 @@ export default function useAppBootstrap({
           clearTemplates();
           clearDailyLog();
           clearBrainMemory();
+          clearBrainStrategyLifecycle();
+          clearBrainStrategyProgress();
           resetUi();
           resetBilling();
           markRecoveryResolved({
@@ -318,6 +323,8 @@ export default function useAppBootstrap({
     clearDailyLog,
     loadBrainMemory,
     clearBrainMemory,
+    clearBrainStrategyLifecycle,
+    clearBrainStrategyProgress,
     resetUi,
     resetBilling,
     bootstrapRetryToken,

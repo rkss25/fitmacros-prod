@@ -164,6 +164,7 @@ describe('schemaCompatibility', () => {
     });
     expect(result.profile?.sex).toBe('male');
     expect(result.activeTarget?.targetId).toBe('target_1');
+    expect(result.activeTarget?.source).toBe('legacy_unspecified');
     expect(result.schemaVersion).toBe(1);
     expect(result.writeScope).toBe('user_profile');
   });

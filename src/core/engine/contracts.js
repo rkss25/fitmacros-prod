@@ -1,4 +1,5 @@
 import { CORE_ENGINE_VERSION } from './governance/version';
+import { buildEmptyBrainStrategy } from './strategy/strategyContract.js';
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -388,6 +389,7 @@ export function buildEmptyEngineOutput() {
       suggestedAdjustment: null,
     },
     recommendations: null,
+    strategy: buildEmptyBrainStrategy(),
     coachingReadiness: {
       status: 'not_ready',
       readinessScore: 0,

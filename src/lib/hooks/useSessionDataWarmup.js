@@ -156,6 +156,10 @@ function buildCoreWarmupSteps(uid, historyDaysLimit) {
       name: 'history_summary_cache',
       run: () => dailyLogStore.loadHistoryDays(uid, historyLimit, { prefetch: true }),
     },
+    {
+      name: 'brain_coaching_history',
+      run: () => dailyLogStore.loadCoachingHistoryDays(uid),
+    },
   ];
 }
 

@@ -393,6 +393,7 @@ describe('firestore rules - onboarding and target persistence security', () => {
         {
           activeTarget: {
             targetId: 'target-1',
+            source: 'user_override',
             goal: 'lose',
             proteinG: 170,
             carbsG: 210,
@@ -401,6 +402,132 @@ describe('firestore rules - onboarding and target persistence security', () => {
             currentWeightKg: 82,
             targetWeightKg: 78,
             effectiveFromDayKey: '2026-03-11',
+            schemaVersion: 1,
+            writeScope: 'active_target',
+          },
+          schemaVersion: 1,
+          writeScope: 'user_profile',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+  });
+
+  it('allows legacy target writes during rollout, accepts recognized provenance, and rejects unsupported sources', async () => {
+    const db = authedDb('user1');
+    const userRef = doc(db, 'users/user1');
+
+    await assertSucceeds(
+      setDoc(userRef, {
+        uid: 'user1',
+        email: 'user1@test.com',
+        displayName: 'User One',
+        photoURL: '',
+        onboardingCompleted: true,
+        preferences: {
+          unitSystem: 'metric',
+          consent: {
+            analytics: false,
+            marketing: false,
+            hasInteracted: false,
+            updatedAt: null,
+          },
+        },
+        autoLog: buildAutoLogState(),
+        schemaVersion: 1,
+        writeScope: 'user_profile',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    // Backward compatibility protects an already-open web bundle and older
+    // native clients during the provenance rollout. New Phase 7D writes always
+    // include an explicit source and normalize missing legacy values on read.
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          activeTarget: {
+            targetId: 'target-pre-provenance',
+            goal: 'maintain',
+            proteinG: 160,
+            carbsG: 220,
+            fatG: 65,
+            kcal: 2200,
+            currentWeightKg: 80,
+            targetWeightKg: 80,
+            effectiveFromDayKey: '2026-07-27',
+            schemaVersion: 1,
+            writeScope: 'active_target',
+          },
+          schemaVersion: 1,
+          writeScope: 'user_profile',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users/user1/targets/target-pre-provenance'), {
+        goal: 'maintain',
+        proteinG: 160,
+        carbsG: 220,
+        fatG: 65,
+        kcal: 2200,
+        currentWeightKg: 80,
+        targetWeightKg: 80,
+        effectiveFromDayKey: '2026-07-27',
+        schemaVersion: 1,
+        writeScope: 'target_history',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    );
+
+    await assertSucceeds(
+      setDoc(
+        userRef,
+        {
+          activeTarget: {
+            targetId: 'target-legacy',
+            source: 'legacy_unspecified',
+            goal: 'maintain',
+            proteinG: 160,
+            carbsG: 220,
+            fatG: 65,
+            kcal: 2200,
+            currentWeightKg: 80,
+            targetWeightKg: 80,
+            effectiveFromDayKey: '2026-07-27',
+            schemaVersion: 1,
+            writeScope: 'active_target',
+          },
+          schemaVersion: 1,
+          writeScope: 'user_profile',
+          updatedAt: new Date(),
+        },
+        { merge: true }
+      )
+    );
+
+    await assertFails(
+      setDoc(
+        userRef,
+        {
+          activeTarget: {
+            targetId: 'target-invalid',
+            source: 'untrusted_import',
+            goal: 'maintain',
+            proteinG: 160,
+            carbsG: 220,
+            fatG: 65,
+            kcal: 2200,
+            currentWeightKg: 80,
+            targetWeightKg: 80,
+            effectiveFromDayKey: '2026-07-27',
             schemaVersion: 1,
             writeScope: 'active_target',
           },
@@ -534,6 +661,7 @@ describe('firestore rules - onboarding and target persistence security', () => {
         {
           activeTarget: {
             targetId: 'target-1',
+            source: 'user_override',
             goal: 'lose',
             proteinG: 170,
             carbsG: 210,
@@ -629,6 +757,7 @@ describe('firestore rules - onboarding and target persistence security', () => {
         {
           activeTarget: {
             targetId: 'target-1',
+            source: 'user_override',
             goal: 'lose',
             proteinG: 170,
             carbsG: 210,

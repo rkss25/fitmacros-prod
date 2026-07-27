@@ -1,20 +1,22 @@
 import { buildEngineHistoryInsights } from '../behavior/behavior';
 import { analyzeInsightsSurface } from '../surfaceAnalysisModules/insights';
 import { analyzeTodaySurface } from '../surfaceAnalysisModules/today';
+import { buildStrategySurfacePresentation } from './strategyPresentation.js';
+import { harmonizeStrategyAndAnalysisCards } from './strategyConflictPolicy.js';
 
 export const ENGINE_SURFACE_ROLES = Object.freeze({
   today: Object.freeze({
     id: 'today',
     label: 'Today',
     intent: 'immediate_action',
-    owns: Object.freeze(['remaining_macros', 'same_day_guidance', 'template_fit']),
+    owns: Object.freeze(['active_strategy_action', 'remaining_macros', 'same_day_guidance', 'template_fit']),
     description: 'Immediate action for the active day.',
   }),
   insights: Object.freeze({
     id: 'insights',
     label: 'Insights',
     intent: 'range_analysis',
-    owns: Object.freeze(['range_patterns', 'coverage_confidence', 'trend_quality']),
+    owns: Object.freeze(['active_strategy_explanation', 'range_patterns', 'coverage_confidence', 'trend_quality']),
     description: 'Range analysis over logged days and selected coverage.',
   }),
   projection: Object.freeze({
@@ -61,10 +63,21 @@ function buildBaseSurfaceModel(surface, { engineOutput = null, context = null } 
 }
 
 export function buildTodaySurfacePresentation(input = {}) {
-  const cards = analyzeTodaySurface(input);
+  const analysisCards = analyzeTodaySurface(input);
+  const strategyPresentation = buildStrategySurfacePresentation(input.engineOutput?.strategy);
+  const harmonized = harmonizeStrategyAndAnalysisCards({
+    strategy: input.engineOutput?.strategy,
+    strategyCards: strategyPresentation.todayCards,
+    analysisCards,
+  });
+  const cards = harmonized.cards;
 
   return {
     ...buildBaseSurfaceModel('today', input),
+    strategyPresentation,
+    guidanceSuppression: harmonized.diagnostics,
+    suppressedAnalysisCards: harmonized.suppressedAnalysisCards,
+    analysisCards: harmonized.retainedAnalysisCards,
     cards,
     guidanceCards: cards,
     primaryItems: cards,
@@ -72,10 +85,21 @@ export function buildTodaySurfacePresentation(input = {}) {
 }
 
 export function buildInsightsSurfacePresentation(input = {}) {
-  const cards = analyzeInsightsSurface(input);
+  const analysisCards = analyzeInsightsSurface(input);
+  const strategyPresentation = buildStrategySurfacePresentation(input.engineOutput?.strategy);
+  const harmonized = harmonizeStrategyAndAnalysisCards({
+    strategy: input.engineOutput?.strategy,
+    strategyCards: strategyPresentation.insightsCards,
+    analysisCards,
+  });
+  const cards = harmonized.cards;
 
   return {
     ...buildBaseSurfaceModel('insights', input),
+    strategyPresentation,
+    guidanceSuppression: harmonized.diagnostics,
+    suppressedAnalysisCards: harmonized.suppressedAnalysisCards,
+    analysisCards: harmonized.retainedAnalysisCards,
     cards,
     smartCards: cards,
     primaryItems: cards,

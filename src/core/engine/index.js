@@ -13,6 +13,8 @@ import { buildLongTermCoachingReadiness } from './coaching/coachingReadiness';
 import { buildEngineExecutionState } from './execution/executionState';
 import { buildEngineMetabolismState } from './metabolism/observedTdee';
 import { buildEngineBrainMemoryState } from './memory/brainMemory';
+import { buildEngineStrategyState } from './strategy/strategyPlanner.js';
+import { resolveBrainStrategyLifecycle } from './strategy/strategyLifecycle.js';
 
 export {
   computeEngineBehavior,
@@ -27,6 +29,8 @@ export {
   buildEngineExecutionState,
   buildEngineMetabolismState,
   buildEngineBrainMemoryState,
+  buildEngineStrategyState,
+  resolveBrainStrategyLifecycle,
 } from './indexPublic.js';
 
 export { buildEmptyEngineOutput, validateEngineInput } from './contracts';
@@ -102,6 +106,24 @@ export function runCoreEngine(input = {}) {
     todayKey: input.todayKey || '',
   });
   const recommendations = computeRecommendations({ adaptive, memory });
+  const plannedStrategy = buildEngineStrategyState({
+    recommendations,
+    adaptive,
+    memory,
+    targets,
+    context,
+    execution,
+    metabolism,
+    programPhase,
+    todayKey: input.todayKey || '',
+  });
+  const strategy = resolveBrainStrategyLifecycle({
+    plannedStrategy,
+    previousStrategy: input.previousStrategy || null,
+    dailyLogs: input.dailyLogs || [],
+    todayKey: input.todayKey || '',
+    strategyProgress: input.strategyProgress || {},
+  });
   const coachingReadiness = buildLongTermCoachingReadiness({
     behavior,
     context,
@@ -123,6 +145,7 @@ export function runCoreEngine(input = {}) {
     memory,
     adaptive,
     recommendations,
+    strategy,
     coachingReadiness,
     presentation,
   };

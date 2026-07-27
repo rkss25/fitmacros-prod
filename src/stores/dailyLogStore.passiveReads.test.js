@@ -15,28 +15,36 @@ function createHarness(overrides = {}) {
     todayEntriesLoading: false,
     dayEntriesLastFetchedAtByDay: {},
     historyDays: [{ dayId: '2026-06-03', entryCount: 1 }],
+    coachingHistoryDays: [],
+    coachingHistoryRange: null,
+    coachingHistoryRequestKey: '',
+    coachingHistoryUserId: '',
+    coachingHistoryLoading: false,
+    coachingHistoryLoaded: false,
+    coachingHistoryError: '',
+    coachingHistoryLastFetchedAt: 0,
     historyLoading: false,
     historyLoadingMore: false,
     historyError: '',
-    historyRequestKey: 'limit:30',
+    historyRequestKey: 'user_123::30::*::*',
     historyLastFetchedAt: 123,
     historyHasMore: false,
     historyNextCursor: null,
     historyPageSize: 30,
     historyDaysByRequestKey: {
-      'limit:30': [{ dayId: '2026-06-03', entryCount: 1 }],
+      'user_123::30::*::*': [{ dayId: '2026-06-03', entryCount: 1 }],
     },
     historyLastFetchedAtByRequestKey: {
-      'limit:30': 123,
+      'user_123::30::*::*': 123,
     },
     historyHasMoreByRequestKey: {
-      'limit:30': false,
+      'user_123::30::*::*': false,
     },
     historyNextCursorByRequestKey: {
-      'limit:30': null,
+      'user_123::30::*::*': null,
     },
     historyPageSizeByRequestKey: {
-      'limit:30': 30,
+      'user_123::30::*::*': 30,
     },
     historyEntriesByDay: {
       '2026-06-03': [{ id: 'history-entry', dayId: '2026-06-03' }],
@@ -57,10 +65,16 @@ function createHarness(overrides = {}) {
     getDaySummary: vi.fn(),
     listDayEntries: vi.fn(),
     listDailySummariesPage: vi.fn(),
-      getTodayKey: () => '2026-06-04',
+    getTodayKey: () => '2026-06-04',
+    buildBrainCoachingWindow: () => ({
+      startDate: '2026-05-06',
+      endDate: '2026-06-04',
+      days: 30,
+      source: 'canonical_brain_coaching_window',
+    }),
     computeEnginePhysiology: vi.fn(() => ({ bmr: 1600, tdee: 2200 })),
     getEngineLoggingStreak: vi.fn(),
-          buildDailyContextSnapshot: vi.fn(() => ({})),
+    buildDailyContextSnapshot: vi.fn(() => ({})),
     normalizeDayEntry: (entry) => entry,
     normalizeDaySummary: (summary) => summary,
     sortDaySummaries: (days) => days,
@@ -72,8 +86,20 @@ function createHarness(overrides = {}) {
       historyLoadFailed: 'history_load_failed',
     },
     safeSetStoreState: (setFn, updater) => setFn(updater),
-    getHistoryCacheRequestKey: (_uid, limit) => `limit:${limit ?? 'all'}`,
+    getHistoryCacheRequestKey: (uid, limit, options = {}) => (
+      `${uid}::${limit ?? 'all'}::${options.startDayKey || '*'}::${options.endDayKey || '*'}`
+    ),
     getHistoryLimitFromRequestKey: vi.fn(() => 30),
+    historyRequestIncludesDay: vi.fn(() => true),
+    parseHistoryCacheRequestKey: vi.fn((requestKey) => {
+      const [uid, limit, startDayKey = '*', endDayKey = '*'] = requestKey.split('::');
+      return {
+        uid,
+        limit: Number(limit),
+        startDayKey: startDayKey === '*' ? '' : startDayKey,
+        endDayKey: endDayKey === '*' ? '' : endDayKey,
+      };
+    }),
     isFresh: vi.fn(() => false),
     mergePaginatedHistoryDays: (currentDays, nextDays) => [...currentDays, ...nextDays],
     now: vi.fn(() => 999),
@@ -87,7 +113,7 @@ function createHarness(overrides = {}) {
     upsertHistorySummaryInCaches: (caches) => caches,
     writeHistoryDaysToCache: (caches, requestKey, days) => ({ ...caches, [requestKey]: days }),
     HISTORY_PAGE_SIZE_DEFAULT: 30,
-      useProfileStore: { getState: () => ({ profile: {} }) },
+    useProfileStore: { getState: () => ({ profile: {} }) },
     ...overrides.deps,
   };
 
@@ -139,6 +165,49 @@ describe('dailyLogStore passive read UX', () => {
     expect(get().historyLoadingMore).toBe(false);
     expect(get().historyError).toBe('');
     expect(deps.getUserFacingNetworkMessage).not.toHaveBeenCalled();
+  });
+
+  it('loads the canonical coaching range without replacing a screen-selected history range', async () => {
+    const { get, deps, actions } = createHarness();
+    deps.listDailySummariesPage.mockResolvedValue({
+      days: [{ dayId: '2026-06-04', entryCount: 2 }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+
+    const result = await actions.loadCoachingHistoryDays('user_123', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+
+    expect(result).toEqual([{ dayId: '2026-06-04', entryCount: 2 }]);
+    expect(get().coachingHistoryDays).toEqual(result);
+    expect(get().coachingHistoryRange).toEqual(expect.objectContaining({
+      startDate: '2026-05-06',
+      endDate: '2026-06-04',
+    }));
+    expect(get().historyDays).toEqual([{ dayId: '2026-06-03', entryCount: 1 }]);
+    expect(deps.listDailySummariesPage).toHaveBeenCalledWith('user_123', {
+      pageSize: 30,
+      startDayKey: '2026-05-06',
+      endDayKey: '2026-06-04',
+    });
+  });
+
+  it('does not mark a new account coaching window ready when the canonical read fails', async () => {
+    const { get, deps, actions } = createHarness();
+    deps.listDailySummariesPage.mockRejectedValue(new Error('network unavailable'));
+
+    const result = await actions.loadCoachingHistoryDays('new_user', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+
+    expect(result).toEqual([]);
+    expect(get().coachingHistoryUserId).toBe('new_user');
+    expect(get().coachingHistoryLoaded).toBe(false);
+    expect(get().coachingHistoryDays).toEqual([]);
   });
 
   it('keeps selected-day history entries and avoids selected-day error copy when entry reads fail', async () => {

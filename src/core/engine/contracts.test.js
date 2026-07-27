@@ -154,6 +154,26 @@ describe('core engine contracts', () => {
         recommended: true,
       },
     });
+    expect(output.strategy).toMatchObject({
+      version: 'brain_strategy_v1',
+      status: 'inactive',
+      strategyId: '',
+      primaryObjective: '',
+      actions: [],
+      successCriteria: [],
+      guardrails: {
+        respectsActiveTarget: true,
+        canAutoApplyTargetChange: false,
+        canTriggerTargetChangeAlone: false,
+        memoryCanCreateStrategyAlone: false,
+        observedTdeeCanCreateStrategyAlone: false,
+      },
+      persistence: {
+        required: false,
+        schemaChangeRequired: false,
+        mode: 'transient_lifecycle_recompute',
+      },
+    });
     expect(output.coachingReadiness).toMatchObject({
       status: 'not_ready',
       readinessScore: 0,

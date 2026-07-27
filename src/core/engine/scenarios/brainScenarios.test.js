@@ -7,7 +7,7 @@ describe('Brain v2 scenario regression suite', () => {
     const ids = brainScenarioCatalog.map((scenario) => scenario.scenarioId);
     const uniqueIds = new Set(ids);
 
-    expect(brainScenarioMetadata.scenarioCount).toBe(22);
+    expect(brainScenarioMetadata.scenarioCount).toBe(27);
     expect(uniqueIds.size).toBe(ids.length);
     expect(getBrainScenarioById('cut_low_logging_should_not_adjust_target')).toBeTruthy();
     expect(ids).toEqual([
@@ -32,6 +32,11 @@ describe('Brain v2 scenario regression suite', () => {
       'memory_low_logging_separates_missing_data_from_food_behavior',
       'memory_recent_improvement_resolves_old_overshoot_pattern',
       'memory_fat_crowding_guides_today_lean_recovery',
+      'strategy_low_logging_shared_across_reporting_ranges',
+      'strategy_manual_target_review_remains_user_controlled',
+      'strategy_target_review_receipt_completes_same_day',
+      'strategy_terminal_cooldown_prevents_next_day_restart',
+      'strategy_memory_support_is_advisory_not_completion_gate',
       'projection_aggressive_timeline_flags_realism',
     ]);
   });

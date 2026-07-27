@@ -1,3 +1,36 @@
+## 2026-07-27 — Brain v2 Phase 7D final strategy and data-window hardening
+
+- Added one account-scoped, inclusive 30-day coaching-history window for active Brain strategy, durable memory, and observed-TDEE evaluation while keeping Insights custom reporting ranges analytical only.
+- Made history caching range-aware by including user, limit, start day, and end day in request identity; preserved range context during pagination and limited mutations to caches containing the changed day.
+- Persisted target provenance as `engine_recommended`, `user_override`, or `legacy_unspecified`; added Firestore validation and real target-review receipts for saved and retained target decisions.
+- Closed strategy lifecycle gaps with same-day review completion, seven-day terminal cooldown, material-context/evidence re-eligibility, account cleanup, and advisory memory success criteria that do not block completion.
+- Added a shared strategy/analysis conflict policy, privacy-safe Brain health telemetry, canonical-window architecture guards, target/store/provenance coverage, and expanded the named Brain catalog from 22 to 27 product scenarios.
+- Preserved recommendation ownership and all no-auto-target guardrails. Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, and native platform projects were not changed.
+
+## 2026-07-21 — Brain v2 Phase 7C shared Today and Insights strategy presentation
+
+- Added one engine-owned strategy presentation adapter that translates the active Phase 7A/7B strategy into a shared focus title, immediate action, rationale, success criteria, lifecycle status, and review trigger.
+- Integrated the adapter through the existing Today and Insights surface-presentation boundary, preserving all existing same-day guidance and range analysis while preventing duplicated strategy decisions or wording inside screens.
+- Kept target adjustments review-only, preserved manual-target protection, hid inactive and terminal strategies from the current-plan UI, and used trigger-based review wording because lifecycle continuity remains transient.
+- Added focused presentation, surface integration, shared status-chip, Today, Insights, and architecture-boundary coverage. No strategy persistence, Firebase resource, Function, Projection behavior, target mutation, billing, ads, or native implementation changed.
+
+## 2026-07-20 — Brain v2 Phase 7B strategy lifecycle and scenario regression
+
+- Added an engine-owned lifecycle contract for strategy start, continuation, completion, hysteresis holds, replacement, invalidation, review anchoring, strategy age, evidence strengthening/weakening, and completion traceability.
+- Added deterministic lifecycle rules that preserve the original review window, keep same-day and terminal-state reevaluation idempotent, prevent daily recommendation switching during a three-day minimum hold window, and immediately replace stale strategy context after active-target or program-phase changes.
+- Added completion evaluation for calendar windows, complete logging days, logging coverage, target review, and target setup review without treating a target change as user approval; target/program-phase invalidation takes precedence when completion and a context change occur together.
+- Added one account-scoped transient Zustand snapshot so repeated core-engine runs can pass the previous strategy back into the pure lifecycle evaluator without adding Firestore, local-storage, or backend persistence.
+- Added lifecycle contract, lifecycle scenario, store, selector, and engine integration tests. No Today/Insights UI, Projection behavior, Firebase resource, Function, billing, ads, native, nutrition formula, or target-application behavior changed.
+
+## 2026-07-18 — Brain v2 Phase 7A strategy contract and planner foundation
+
+- Added an engine-owned `brain_strategy_v1` contract under `src/core/engine/strategy/` with one primary objective, at most two supporting objectives, bounded actions, measurable success criteria, a review trigger, deterministic IDs, confidence, evidence traceability, and explicit safety guardrails.
+- Added a pure deterministic planner that translates existing adaptive recommendations into multi-day review strategies without applying target changes, overriding manual targets, allowing memory to create a strategy by itself, or treating observed TDEE as independent authority.
+- Added guarded memory-backed supporting objectives for recurring logging gaps, weekend drift, protein misses, fat crowding, calorie overshoot, and stable execution while preserving the recommendation-selected primary objective.
+- Integrated the strategy additively into the core engine output, public engine boundary, empty contract, and store contract. No Today/Insights UI, Firestore schema, persistence, Projection behavior, billing, ads, or native behavior changed.
+- Added focused strategy contract/planner tests and expanded the verified engine boundary to 34 test files / 263 tests.
+- Added a verified Brain v2 audit report and roadmap documenting the current 8.6/10 maturity assessment and the remaining Phase 7B/7C, Projection, explainability, and QA work.
+
 ## 2026-07-18 — Phase 6C persisted-memory deployment recovery
 
 - Reworked the persisted Brain-memory Firestore rule into a constant-cost owner-only checkpoint envelope: fixed `current` document ID, compatible top-level versions, non-empty fingerprint, bounded evidence metadata, timestamp validation, and a maximum of 12 opaque advisory patterns. The rule no longer indexes or evaluates each nested pattern, so one-pattern and twelve-pattern writes follow the same rule structure.
