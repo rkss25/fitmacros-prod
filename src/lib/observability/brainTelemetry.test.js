@@ -56,6 +56,36 @@ describe('Brain observability telemetry', () => {
     expect(payload).not.toHaveProperty('notes');
   });
 
+
+  it('reports terminal cooldown as a held terminal state rather than replacement churn', () => {
+    trackBrainStrategyLifecycle({
+      strategyId: 'strategy.completed',
+      status: 'completed',
+      primaryObjective: 'improve_logging_consistency',
+      confidence: 'low',
+      confidenceScore: 40,
+      lifecycle: {
+        event: 'completed',
+        evidenceTrend: 'stable',
+        reasons: ['strategy_terminal_cooldown_active'],
+        invalidationReasons: [],
+      },
+      guardrails: { manualTargetProtected: true },
+    });
+
+    expect(trackEvent).toHaveBeenCalledWith(
+      analyticsEvents.brainStrategyLifecycleChanged,
+      expect.objectContaining({
+        status: 'completed',
+        event: 'completed',
+        reasonCodes: ['strategy_terminal_cooldown_active'],
+      })
+    );
+    expect(trackEvent.mock.calls[0][1].reasonCodes).not.toContain(
+      'strategy_terminal_material_evidence_changed'
+    );
+  });
+
   it('deduplicates unchanged lifecycle and observed-TDEE evaluations', () => {
     const strategy = {
       strategyId: 'strategy.alpha',

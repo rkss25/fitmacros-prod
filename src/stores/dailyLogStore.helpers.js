@@ -178,6 +178,32 @@ export function removeHistorySummaryFromCaches(historyDaysByRequestKey, dayId) {
   );
 }
 
+
+export function reconcileHistoryCacheTimestampsAfterRemoval(
+  historyLastFetchedAtByRequestKey,
+  historyDaysByRequestKey,
+  historyHasMoreByRequestKey,
+  fetchedAt,
+  dayId = ''
+) {
+  return Object.fromEntries(
+    Object.entries(historyLastFetchedAtByRequestKey || {}).map(([requestKey, timestamp]) => {
+      if (dayId && !historyRequestIncludesDay(requestKey, dayId)) {
+        return [requestKey, timestamp];
+      }
+
+      const limit = getHistoryLimitFromRequestKey(requestKey);
+      const cachedDays = Array.isArray(historyDaysByRequestKey?.[requestKey])
+        ? historyDaysByRequestKey[requestKey]
+        : [];
+      const hasMore = Boolean(historyHasMoreByRequestKey?.[requestKey]);
+      const requiresRefetch = limit != null && cachedDays.length < limit && hasMore;
+
+      return [requestKey, requiresRefetch ? 0 : fetchedAt];
+    })
+  );
+}
+
 export function touchHistoryCacheTimestamps(
   historyLastFetchedAtByRequestKey,
   fetchedAt,

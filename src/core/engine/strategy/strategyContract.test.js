@@ -101,6 +101,11 @@ describe('Brain strategy contract', () => {
       source: {
         targetId: 'target-1',
         evidenceFingerprint: 'evidence.test',
+        materialEvidenceFingerprint: 'material.test',
+      },
+      lifecycle: {
+        terminalEvidenceFingerprint: 'evidence.test',
+        terminalMaterialEvidenceFingerprint: 'material.test',
       },
     });
 
@@ -109,6 +114,11 @@ describe('Brain strategy contract', () => {
     expect(strategy.source).toMatchObject({
       targetId: 'target-1',
       evidenceFingerprint: 'evidence.test',
+      materialEvidenceFingerprint: 'material.test',
+    });
+    expect(strategy.lifecycle).toMatchObject({
+      terminalEvidenceFingerprint: 'evidence.test',
+      terminalMaterialEvidenceFingerprint: 'material.test',
     });
   });
 

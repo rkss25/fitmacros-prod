@@ -200,6 +200,27 @@ function assertEngineExpectations(engineOutput = {}, expected = {}) {
   }
 }
 
+
+function assertEngineSequenceExpectations(engineOutputs = [], expected = {}) {
+  if (expected.strategyEvidenceFingerprintChangedAcrossSteps) {
+    expect(engineOutputs.length).toBeGreaterThanOrEqual(2);
+    expect(engineOutputs.at(-1)?.strategy?.source?.evidenceFingerprint)
+      .not.toBe(engineOutputs.at(-2)?.strategy?.source?.evidenceFingerprint);
+  }
+
+  if (expected.strategyMaterialEvidenceFingerprintStableAcrossSteps) {
+    expect(engineOutputs.length).toBeGreaterThanOrEqual(2);
+    expect(engineOutputs.at(-1)?.strategy?.source?.materialEvidenceFingerprint)
+      .toBe(engineOutputs.at(-2)?.strategy?.source?.materialEvidenceFingerprint);
+  }
+
+  if (expected.strategyMaterialEvidenceFingerprintChangedAcrossSteps) {
+    expect(engineOutputs.length).toBeGreaterThanOrEqual(2);
+    expect(engineOutputs.at(-1)?.strategy?.source?.materialEvidenceFingerprint)
+      .not.toBe(engineOutputs.at(-2)?.strategy?.source?.materialEvidenceFingerprint);
+  }
+}
+
 function assertTodayExpectations(todaySurface = [], expected = {}) {
   const ids = getIds(todaySurface);
   const text = collectText(todaySurface);
@@ -283,6 +304,18 @@ function assertStrategySurfaceExpectations(result = {}, expected = {}) {
     result.strategyInsightsPresentation?.guidanceSuppression?.suppressedIds || [],
     expected.insightsSuppressedAnalysisIdsInclude || []
   );
+  expectListToIncludeAll(
+    getIds(result.strategyTodayPresentation?.analysisCards || []),
+    expected.todayRetainedAnalysisIdsInclude || []
+  );
+  expectListToIncludeAll(
+    getIds(result.strategyInsightsPresentation?.analysisCards || []),
+    expected.insightsRetainedAnalysisIdsInclude || []
+  );
+  Object.entries(expected.insightsRetainedToneById || {}).forEach(([id, tone]) => {
+    expect(result.strategyInsightsPresentation?.analysisCards
+      ?.find((card) => card?.id === id)?.tone).toBe(tone);
+  });
 
   if (expected.todaySuppressedCountMinimum !== undefined) {
     expect(result.strategyTodayPresentation?.guidanceSuppression?.suppressedCount || 0)
@@ -352,6 +385,7 @@ export function assertBrainScenario(scenario = {}, result = {}) {
 
   if (result.engineOutput) {
     assertEngineExpectations(result.engineOutput, expected);
+    assertEngineSequenceExpectations(result.engineOutputs, expected);
   }
   if (result.todaySurface) {
     assertTodayExpectations(result.todaySurface, expected);

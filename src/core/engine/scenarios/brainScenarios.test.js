@@ -7,7 +7,7 @@ describe('Brain v2 scenario regression suite', () => {
     const ids = brainScenarioCatalog.map((scenario) => scenario.scenarioId);
     const uniqueIds = new Set(ids);
 
-    expect(brainScenarioMetadata.scenarioCount).toBe(27);
+    expect(brainScenarioMetadata.scenarioCount).toBe(31);
     expect(uniqueIds.size).toBe(ids.length);
     expect(getBrainScenarioById('cut_low_logging_should_not_adjust_target')).toBeTruthy();
     expect(ids).toEqual([
@@ -36,6 +36,10 @@ describe('Brain v2 scenario regression suite', () => {
       'strategy_manual_target_review_remains_user_controlled',
       'strategy_target_review_receipt_completes_same_day',
       'strategy_terminal_cooldown_prevents_next_day_restart',
+      'strategy_terminal_rolling_window_does_not_restart',
+      'strategy_terminal_material_target_change_reeligible',
+      'strategy_terminal_program_phase_change_reeligible',
+      'strategy_conflict_suppression_preserves_distinct_warning',
       'strategy_memory_support_is_advisory_not_completion_gate',
       'projection_aggressive_timeline_flags_realism',
     ]);

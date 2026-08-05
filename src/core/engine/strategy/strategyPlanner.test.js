@@ -263,4 +263,66 @@ describe('Brain strategy planner', () => {
       'strategy_unsupported_recommendation_unknown_recommendation',
     ]);
   });
+
+  it('keeps material evidence stable when only the durable-memory window fingerprint rolls', () => {
+    const memoryBase = {
+      patterns: [{
+        type: 'recurring_protein_miss',
+        classification: 'risk',
+        status: 'active',
+        confidence: 'high',
+        confidenceScore: 84,
+        evidenceIds: ['evidence.memory.protein'],
+        signalIds: ['signal.memory.protein'],
+        canInformFutureGuidance: true,
+        canTriggerTargetChangeAlone: false,
+      }],
+      guidance: {
+        primaryRiskType: 'recurring_protein_miss',
+        primaryStrengthType: '',
+      },
+    };
+    const first = buildEngineStrategyState(buildBaseInput({
+      memory: {
+        ...memoryBase,
+        durability: { sourceFingerprint: 'memory.window.2026-06-19.2026-07-18' },
+      },
+    }));
+    const rolledWindow = buildEngineStrategyState(buildBaseInput({
+      todayKey: '2026-07-19',
+      memory: {
+        ...memoryBase,
+        durability: { sourceFingerprint: 'memory.window.2026-06-20.2026-07-19' },
+      },
+    }));
+
+    expect(first.source.evidenceFingerprint).not.toBe(rolledWindow.source.evidenceFingerprint);
+    expect(first.source.materialEvidenceFingerprint).toBe(
+      rolledWindow.source.materialEvidenceFingerprint
+    );
+  });
+
+  it('changes material evidence when stable decision ownership changes', () => {
+    const first = buildEngineStrategyState(buildBaseInput());
+    const changed = buildEngineStrategyState(buildBaseInput({
+      recommendations: {
+        ...buildRecommendationState('keep_current_target'),
+        selectedCandidates: [{
+          ...buildRecommendationState('keep_current_target').selectedCandidates[0],
+          decisionId: 'decision.keep_current_target.changed',
+          decision: { id: 'decision.keep_current_target.changed' },
+        }],
+        evidence: {
+          evidenceIds: ['evidence.keep_current_target'],
+          signalIds: ['signal.keep_current_target'],
+          decisionIds: ['decision.keep_current_target.changed'],
+        },
+      },
+    }));
+
+    expect(first.source.materialEvidenceFingerprint).not.toBe(
+      changed.source.materialEvidenceFingerprint
+    );
+  });
+
 });

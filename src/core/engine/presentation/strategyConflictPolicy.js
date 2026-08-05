@@ -63,6 +63,11 @@ function isRecommendationOwnedDuplicate(card = null) {
   );
 }
 
+function isIndependentWarning(card = null, traceOverlap = false) {
+  const tone = String(card?.tone || '').trim().toLowerCase();
+  return ['warning', 'danger', 'critical'].includes(tone) && !traceOverlap;
+}
+
 export function harmonizeStrategyAndAnalysisCards({
   strategy = null,
   strategyCards = [],
@@ -78,8 +83,10 @@ export function harmonizeStrategyAndAnalysisCards({
   (analysisCards || []).forEach((card) => {
     const familyMatch = cardMatchesFamily(card, family);
     const traceOverlap = hasTraceOverlap(primaryStrategyCard, card);
+    const preserveWarning = isIndependentWarning(card, traceOverlap);
     const shouldSuppress = Boolean(
       familyMatch
+      && !preserveWarning
       && (traceOverlap || isRecommendationOwnedDuplicate(card))
     );
 

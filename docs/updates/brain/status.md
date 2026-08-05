@@ -184,7 +184,7 @@ Phase 6B remains deliberately narrow:
 - observed-TDEE and program-phase memory remain context-only and are not guidance-eligible
 - Projection behavior is unchanged
 
-Phase 6B expanded the named Brain suite to 22 scenarios, including safe fat-crowding guidance on Today and memory-backed weekend prioritization in Insights. Phase 7D later expands the current catalog to 27 scenarios.
+Phase 6B expanded the named Brain suite to 22 scenarios, including safe fat-crowding guidance on Today and memory-backed weekend prioritization in Insights. Phase 7D and its corrective hardening pass expand the current catalog to 31 scenarios.
 
 
 ## Brain v2 Phase 6C — Persisted durable memory
@@ -288,29 +288,32 @@ No strategy persistence, Firebase resource, Function, target mutation, Projectio
 
 ## Brain v2 Phase 7D — Final strategy and data-window hardening
 
-Implemented: 2026-07-27
+Initial implementation: 2026-07-27  
+Corrective hardening implementation: 2026-08-05  
+Release validation: Pending
 
-The final Brain audit found focused integration gaps rather than a need to redesign or roll back the implemented Brain. Phase 7D closes those gaps while preserving recommendation ownership and all target-change guardrails.
+The final Brain audit found focused integration gaps rather than a need to redesign or roll back the implemented Brain. Phase 7D and the approved 7D-R1 through 7D-R5 corrective passes close those code-level gaps while preserving recommendation ownership and all target-change guardrails.
 
 Phase 7D now provides:
 
 - one engine-owned inclusive 30-day coaching window for strategy, durable memory, and observed-TDEE evaluation
 - complete separation between that coaching window and the reporting range selected in Insights
 - range-aware history cache keys that include user, limit, start day, and end day
-- account-safe coaching readiness so stale or failed cross-account reads cannot synchronize Brain state
-- persisted target provenance using `engine_recommended`, `user_override`, or `legacy_unspecified`
+- active request identity and generation checks so stale account/range successes or failures cannot overwrite current coaching history
+- targeted invalidation and refetch for bounded paginated caches that become underfilled after deletion, without disturbing unrelated ranges
+- persisted target provenance using `engine_recommended`, `user_override`, or `legacy_unspecified`, with safe legacy-write compatibility
 - real target-review and target-setup receipts from saved or retained target decisions
-- same-day review completion and a seven-day terminal cooldown that prevents completed or invalidated plans from immediately restarting
+- same-day review completion and a seven-day terminal cooldown that ignores ordinary rolling-window fingerprint movement
+- deterministic re-eligibility only after material target, program-phase, recommendation evidence, or cooldown changes
 - explicit advisory treatment for memory-backed success criteria
-- shared Today/Insights suppression of trace-backed duplicate recommendation cards while preserving independent guidance
+- shared Today/Insights suppression of trace-backed duplicate recommendation cards while preserving independent important warnings
 - privacy-safe Brain health telemetry through the existing consent-aware observability boundary
-- 27 named product scenarios, including strategy lifecycle, reporting-range isolation, manual-target protection, review completion, terminal behavior, memory support, and shared presentation
-- sign-out and recovery cleanup for both lifecycle and review-progress state
+- 31 named product scenarios, including rolling-window terminal behavior, material context re-eligibility, reporting-range isolation, manual-target protection, review completion, memory support, warning preservation, and shared presentation
+- sign-out and safe-recovery cleanup for memory, lifecycle, and review-progress state
 
-Phase 7D changes the frontend and Firestore target contract only. It does not change Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, or native platform projects.
+The original Phase 7D scope changes frontend code and the Firestore target contract. The 2026-08-05 corrective delta changes engine/store/presentation/tests/documentation only. Neither scope changes Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, package dependencies, or native platform projects.
 
-The Phase 7 strategy track is now complete. Projection modularization, deeper evidence/decision explainability, and Brain replay/health tooling remain Phase 8-10 work.
-
+The Phase 7 implementation is code-complete against the verified corrective findings, but it is not yet production-complete: clean dependency installation, full lint/tests/build, dependency audits, the real Firestore emulator suite, and deployment approval remain pending. Projection modularization, deeper evidence/decision explainability, and Brain replay/health tooling remain separate Phase 8-10 work.
 
 ## Current risk areas
 

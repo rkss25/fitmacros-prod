@@ -27,6 +27,8 @@ export function buildInitialDailyLogState() {
     coachingHistoryDays: [],
     coachingHistoryRange: null,
     coachingHistoryRequestKey: '',
+    coachingHistoryActiveRequestId: '',
+    coachingHistoryRequestGeneration: 0,
     coachingHistoryUserId: '',
     coachingHistoryLoading: false,
     coachingHistoryLoaded: false,

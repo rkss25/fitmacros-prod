@@ -30,6 +30,8 @@ describe('Brain strategy lifecycle contract', () => {
       continuationCount: 99999,
       weakEvidenceDays: 4,
       evidenceTrend: 'strengthened',
+      terminalEvidenceFingerprint: 'evidence.window.test',
+      terminalMaterialEvidenceFingerprint: 'material.test',
       completion: {
         isComplete: true,
         satisfiedCriterionIds: ['criterion.one', 'criterion.one'],
@@ -44,6 +46,8 @@ describe('Brain strategy lifecycle contract', () => {
     expect(lifecycle.continuationCount).toBe(3650);
     expect(lifecycle.weakEvidenceDays).toBe(4);
     expect(lifecycle.evidenceTrend).toBe(BRAIN_STRATEGY_EVIDENCE_TRENDS.strengthened);
+    expect(lifecycle.terminalEvidenceFingerprint).toBe('evidence.window.test');
+    expect(lifecycle.terminalMaterialEvidenceFingerprint).toBe('material.test');
     expect(lifecycle.completion.satisfiedCriterionIds).toEqual(['criterion.one']);
     expect(lifecycle.hysteresis.minimumHoldDays).toBe(30);
     expect(lifecycle.hysteresis.replacementAllowed).toBe(true);

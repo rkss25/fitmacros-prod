@@ -1,5 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createDailyLogReadActions } from './dailyLogStore.readActions';
+import { buildInitialDailyLogState } from './dailyLogStore.state';
+
+
+function createDeferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
 
 function createHarness(overrides = {}) {
   let state = {
@@ -18,6 +30,8 @@ function createHarness(overrides = {}) {
     coachingHistoryDays: [],
     coachingHistoryRange: null,
     coachingHistoryRequestKey: '',
+    coachingHistoryActiveRequestId: '',
+    coachingHistoryRequestGeneration: 0,
     coachingHistoryUserId: '',
     coachingHistoryLoading: false,
     coachingHistoryLoaded: false,
@@ -221,4 +235,164 @@ describe('dailyLogStore passive read UX', () => {
     expect(get().historyError).toBe('');
     expect(deps.getUserFacingNetworkMessage).not.toHaveBeenCalled();
   });
+
+  it('account_switch_stale_coaching_request_ignored when the old account resolves last', async () => {
+    const oldRequest = createDeferred();
+    const newRequest = createDeferred();
+    const { get, deps, actions } = createHarness();
+    deps.listDailySummariesPage
+      .mockImplementationOnce(() => oldRequest.promise)
+      .mockImplementationOnce(() => newRequest.promise);
+
+    const oldPromise = actions.loadCoachingHistoryDays('old_user', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+    const newPromise = actions.loadCoachingHistoryDays('new_user', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+
+    newRequest.resolve({
+      days: [{ dayId: '2026-06-04', owner: 'new_user' }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+    await newPromise;
+    oldRequest.resolve({
+      days: [{ dayId: '2026-06-04', owner: 'old_user' }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+    await oldPromise;
+
+    expect(get().coachingHistoryUserId).toBe('new_user');
+    expect(get().coachingHistoryDays).toEqual([
+      { dayId: '2026-06-04', owner: 'new_user' },
+    ]);
+    expect(get().coachingHistoryActiveRequestId).toBe('');
+  });
+
+  it('ignores an old-account coaching failure after the new account succeeds', async () => {
+    const oldRequest = createDeferred();
+    const newRequest = createDeferred();
+    const { get, deps, actions } = createHarness();
+    deps.listDailySummariesPage
+      .mockImplementationOnce(() => oldRequest.promise)
+      .mockImplementationOnce(() => newRequest.promise);
+
+    const oldPromise = actions.loadCoachingHistoryDays('old_user', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+    const newPromise = actions.loadCoachingHistoryDays('new_user', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+
+    newRequest.resolve({
+      days: [{ dayId: '2026-06-04', owner: 'new_user' }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+    await newPromise;
+    oldRequest.reject(new Error('old request failed'));
+    await oldPromise;
+
+    expect(get().coachingHistoryUserId).toBe('new_user');
+    expect(get().coachingHistoryLoaded).toBe(true);
+    expect(get().coachingHistoryError).toBe('');
+    expect(get().coachingHistoryDays[0]?.owner).toBe('new_user');
+    expect(deps.reportError).not.toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ area: 'brain_coaching_window' })
+    );
+  });
+
+  it('ignores an older same-user canonical range after a new-day request succeeds', async () => {
+    const oldRequest = createDeferred();
+    const newRequest = createDeferred();
+    const { get, deps, actions } = createHarness({
+      deps: {
+        buildBrainCoachingWindow: (todayKey) => ({
+          startDate: todayKey === '2026-06-05' ? '2026-05-07' : '2026-05-06',
+          endDate: todayKey,
+          days: 30,
+          source: 'canonical_brain_coaching_window',
+        }),
+      },
+    });
+    deps.listDailySummariesPage
+      .mockImplementationOnce(() => oldRequest.promise)
+      .mockImplementationOnce(() => newRequest.promise);
+
+    const oldPromise = actions.loadCoachingHistoryDays('user_123', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+    const newPromise = actions.loadCoachingHistoryDays('user_123', {
+      todayKey: '2026-06-05',
+      force: true,
+    });
+
+    newRequest.resolve({
+      days: [{ dayId: '2026-06-05' }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+    await newPromise;
+    oldRequest.resolve({
+      days: [{ dayId: '2026-06-04' }],
+      hasMore: false,
+      nextCursor: null,
+      pageSize: 30,
+    });
+    await oldPromise;
+
+    expect(get().coachingHistoryRange).toEqual(expect.objectContaining({
+      startDate: '2026-05-07',
+      endDate: '2026-06-05',
+    }));
+    expect(get().coachingHistoryDays).toEqual([{ dayId: '2026-06-05' }]);
+  });
+
+  it('preserves same-range coaching history when the current forced refresh fails', async () => {
+    const requestKey = 'user_123::30::2026-05-06::2026-06-04';
+    const { get, deps, actions } = createHarness({
+      state: {
+        coachingHistoryDays: [{ dayId: '2026-06-03', entryCount: 2 }],
+        coachingHistoryRange: {
+          startDate: '2026-05-06',
+          endDate: '2026-06-04',
+          days: 30,
+        },
+        coachingHistoryRequestKey: requestKey,
+        coachingHistoryUserId: 'user_123',
+        coachingHistoryLoaded: true,
+        coachingHistoryLastFetchedAt: 123,
+      },
+    });
+    deps.listDailySummariesPage.mockRejectedValue(new Error('refresh failed'));
+
+    const result = await actions.loadCoachingHistoryDays('user_123', {
+      todayKey: '2026-06-04',
+      force: true,
+    });
+
+    expect(result).toEqual([{ dayId: '2026-06-03', entryCount: 2 }]);
+    expect(get().coachingHistoryLoaded).toBe(true);
+    expect(get().coachingHistoryDays).toEqual(result);
+  });
+
+  it('initial state clears the active coaching request identity', () => {
+    const state = buildInitialDailyLogState();
+
+    expect(state.coachingHistoryActiveRequestId).toBe('');
+    expect(state.coachingHistoryRequestGeneration).toBe(0);
+  });
+
 });

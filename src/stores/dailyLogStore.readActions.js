@@ -523,23 +523,33 @@ export function createDailyLogReadActions({ set, get, deps }) {
       current.coachingHistoryUserId
       && current.coachingHistoryUserId !== requestUid
     );
+    const isRangeSwitch = Boolean(
+      current.coachingHistoryRequestKey
+      && current.coachingHistoryRequestKey !== requestKey
+    );
+    const shouldIsolateCurrentState = isUserSwitch || isRangeSwitch;
     const hadUsableCoachingHistory = Boolean(
       current.coachingHistoryLoaded
       && current.coachingHistoryUserId === requestUid
+      && current.coachingHistoryRequestKey === requestKey
       && current.coachingHistoryRange?.endDate === todayKey
     );
+    const requestGeneration = Number(current.coachingHistoryRequestGeneration || 0) + 1;
+    const activeRequestId = `${requestUid}::${requestKey}::${requestGeneration}`;
 
     safeSetStoreState(
       set,
       {
-        coachingHistoryDays: isUserSwitch ? [] : current.coachingHistoryDays,
-        coachingHistoryRange: isUserSwitch ? null : current.coachingHistoryRange,
-        coachingHistoryRequestKey: isUserSwitch ? '' : current.coachingHistoryRequestKey,
+        coachingHistoryDays: shouldIsolateCurrentState ? [] : current.coachingHistoryDays,
+        coachingHistoryRange: shouldIsolateCurrentState ? null : current.coachingHistoryRange,
+        coachingHistoryRequestKey: shouldIsolateCurrentState ? '' : current.coachingHistoryRequestKey,
+        coachingHistoryActiveRequestId: activeRequestId,
+        coachingHistoryRequestGeneration: requestGeneration,
         coachingHistoryUserId: requestUid,
         coachingHistoryLoading: true,
-        coachingHistoryLoaded: isUserSwitch ? false : current.coachingHistoryLoaded,
+        coachingHistoryLoaded: shouldIsolateCurrentState ? false : current.coachingHistoryLoaded,
         coachingHistoryError: '',
-        coachingHistoryLastFetchedAt: isUserSwitch ? 0 : current.coachingHistoryLastFetchedAt,
+        coachingHistoryLastFetchedAt: shouldIsolateCurrentState ? 0 : current.coachingHistoryLastFetchedAt,
       },
       {
         storeName: 'dailyLogStore',
@@ -557,12 +567,17 @@ export function createDailyLogReadActions({ set, get, deps }) {
       });
       const fetchedAt = now();
 
+      if (get().coachingHistoryActiveRequestId !== activeRequestId) {
+        return Array.isArray(days) ? days : [];
+      }
+
       safeSetStoreState(
         set,
         {
           coachingHistoryDays: Array.isArray(days) ? days : [],
           coachingHistoryRange: coachingRange,
           coachingHistoryRequestKey: requestKey,
+          coachingHistoryActiveRequestId: '',
           coachingHistoryUserId: requestUid,
           coachingHistoryLoading: false,
           coachingHistoryLoaded: true,
@@ -577,6 +592,10 @@ export function createDailyLogReadActions({ set, get, deps }) {
 
       return Array.isArray(days) ? days : [];
     } catch (error) {
+      if (get().coachingHistoryActiveRequestId !== activeRequestId) {
+        return [];
+      }
+
       reportError(error, {
         area: 'brain_coaching_window',
         action: 'load_coaching_history',
@@ -585,6 +604,7 @@ export function createDailyLogReadActions({ set, get, deps }) {
       safeSetStoreState(
         set,
         {
+          coachingHistoryActiveRequestId: '',
           coachingHistoryLoading: false,
           coachingHistoryLoaded: hadUsableCoachingHistory,
           coachingHistoryError: getUserFacingNetworkMessage(

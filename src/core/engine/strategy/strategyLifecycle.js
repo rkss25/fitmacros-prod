@@ -226,6 +226,7 @@ function buildLifecycle({
   terminalOnDayKey = '',
   reeligibleOnDayKey = '',
   terminalEvidenceFingerprint = '',
+  terminalMaterialEvidenceFingerprint = '',
   completion = null,
   invalidationReasons = [],
   replacementAllowed = false,
@@ -251,6 +252,7 @@ function buildLifecycle({
     terminalOnDayKey,
     reeligibleOnDayKey,
     terminalEvidenceFingerprint,
+    terminalMaterialEvidenceFingerprint,
     previousStrategyId: previousStrategy?.strategyId || '',
     candidateStrategyId: candidateStrategy?.strategyId || '',
     replacedStrategyId: event === BRAIN_STRATEGY_LIFECYCLE_EVENTS.replaced
@@ -380,6 +382,9 @@ function continueStrategy({
         terminalOnDayKey: todayKey,
         reeligibleOnDayKey: addDaysToDayKey(todayKey, BRAIN_STRATEGY_TERMINAL_COOLDOWN_DAYS),
         terminalEvidenceFingerprint: String(previousStrategy?.source?.evidenceFingerprint || ''),
+        terminalMaterialEvidenceFingerprint: String(
+          previousStrategy?.source?.materialEvidenceFingerprint || ''
+        ),
         completion,
         replacementAllowed: true,
         hysteresisReasons: ['strategy_completion_bypasses_hysteresis'],
@@ -475,13 +480,19 @@ export function resolveBrainStrategyLifecycle({
         || current.source?.programPhaseFingerprint !== previous.source?.programPhaseFingerprint
       )
     );
-    const evidenceChanged = Boolean(
+    const currentMaterialEvidenceFingerprint = String(
+      current.source?.materialEvidenceFingerprint || ''
+    );
+    const terminalMaterialEvidenceFingerprint = String(
+      previous.lifecycle?.terminalMaterialEvidenceFingerprint
+      || previous.source?.materialEvidenceFingerprint
+      || ''
+    );
+    const materialEvidenceChanged = Boolean(
       currentIsActive
-      && current.source?.evidenceFingerprint
-      && current.source.evidenceFingerprint !== (
-        previous.lifecycle?.terminalEvidenceFingerprint
-        || previous.source?.evidenceFingerprint
-      )
+      && currentMaterialEvidenceFingerprint
+      && terminalMaterialEvidenceFingerprint
+      && currentMaterialEvidenceFingerprint !== terminalMaterialEvidenceFingerprint
     );
     const reeligibleOnDayKey = String(
       previous.lifecycle?.reeligibleOnDayKey
@@ -491,7 +502,10 @@ export function resolveBrainStrategyLifecycle({
       )
     );
 
-    if (currentIsActive && (contextChanged || evidenceChanged || todayKey >= reeligibleOnDayKey)) {
+    if (
+      currentIsActive
+      && (contextChanged || materialEvidenceChanged || todayKey >= reeligibleOnDayKey)
+    ) {
       return startStrategy({
         plannedStrategy: current,
         previousStrategy: previous,
@@ -499,10 +513,14 @@ export function resolveBrainStrategyLifecycle({
         event: BRAIN_STRATEGY_LIFECYCLE_EVENTS.replaced,
         invalidationReasons: uniqueStrings([
           contextChanged ? 'strategy_terminal_context_changed' : '',
-          evidenceChanged ? 'strategy_terminal_evidence_changed' : '',
+          materialEvidenceChanged ? 'strategy_terminal_material_evidence_changed' : '',
           todayKey >= reeligibleOnDayKey ? 'strategy_terminal_cooldown_completed' : '',
         ]),
       });
+    }
+
+    if (previous.lifecycle?.lastEvaluatedDayKey === todayKey) {
+      return previous;
     }
 
     return createBrainStrategy({
@@ -628,6 +646,9 @@ export function resolveBrainStrategyLifecycle({
           terminalOnDayKey: todayKey,
           reeligibleOnDayKey: addDaysToDayKey(todayKey, BRAIN_STRATEGY_TERMINAL_COOLDOWN_DAYS),
           terminalEvidenceFingerprint: String(previous?.source?.evidenceFingerprint || ''),
+          terminalMaterialEvidenceFingerprint: String(
+            previous?.source?.materialEvidenceFingerprint || ''
+          ),
           completion,
           invalidationReasons: ['strategy_evidence_unavailable_at_review'],
           replacementAllowed: true,

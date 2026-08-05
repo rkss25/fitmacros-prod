@@ -1,3 +1,10 @@
+## 2026-08-05 — Brain v2 Phase 7D corrective hardening passes 7D-R1–R5
+- Separated terminal re-eligibility from rolling-window diagnostics with a material-evidence fingerprint; terminal strategies now ignore routine 30-day window movement and restart only after material target/program/evidence changes or cooldown expiry.
+- Added account/range request-generation guards and corrected bounded deletion caching so stale coaching requests cannot overwrite current state and underfilled paginated ranges refetch without disturbing unrelated caches.
+- Extended safe recovery to clear Brain memory, lifecycle, and target-review/setup progress while preserving auth/billing state, and preserved independent important warnings during shared strategy conflict suppression.
+- Expanded the named Brain scenario catalog from 27 to 31 with focused lifecycle, planner, store, recovery, presentation, and telemetry coverage; updated Brain status, implementation docs, and the admin Wiki to keep release validation/deployment status explicit.
+- No Firestore rule, Firebase Function, Storage rule, dependency, billing, ads, nutrition, Projection, native, or fitmacros.app production domain migration cleanup behavior changed in this corrective delta.
+
 ## 2026-07-27 — Brain v2 Phase 7D final strategy and data-window hardening
 
 - Added one account-scoped, inclusive 30-day coaching-history window for active Brain strategy, durable memory, and observed-TDEE evaluation while keeping Insights custom reporting ranges analytical only.

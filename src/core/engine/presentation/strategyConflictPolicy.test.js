@@ -28,4 +28,33 @@ describe('strategy conflict policy', () => {
     expect(result.cards).toHaveLength(2);
     expect(result.diagnostics.suppressedCount).toBe(0);
   });
+
+  it('preserves an independent warning even when it shares the strategy family', () => {
+    const result = harmonizeStrategyAndAnalysisCards({
+      strategy: { primaryObjective: BRAIN_STRATEGY_OBJECTIVES.improveLoggingConsistency },
+      strategyCards: [{ id: 'strategy', isSummary: true, evidenceIds: ['strategy.logging'] }],
+      analysisCards: [
+        {
+          id: 'insights-logging-coverage',
+          title: 'Logging coverage',
+          recommendationOwned: true,
+          tone: 'info',
+        },
+        {
+          id: 'insights-logging-safety-warning',
+          title: 'Logging pattern may hide a safety issue',
+          recommendationOwned: true,
+          tone: 'warning',
+          evidenceIds: ['independent.warning'],
+        },
+      ],
+    });
+
+    expect(result.cards.map((card) => card.id)).toEqual([
+      'strategy',
+      'insights-logging-safety-warning',
+    ]);
+    expect(result.diagnostics.suppressedIds).toEqual(['insights-logging-coverage']);
+  });
+
 });

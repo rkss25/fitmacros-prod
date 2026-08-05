@@ -166,6 +166,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
     analyticsEvents,
     safeSetStoreState,
     now,
+    reconcileHistoryCacheTimestampsAfterRemoval,
     removeHistorySummary,
     removeHistorySummaryFromCaches,
     shouldSyncSelectedDay,
@@ -697,6 +698,22 @@ export function createDailyLogWriteActions({ set, get, deps }) {
                 savedEntry,
               ]
             : currentEntries.filter((item) => item.id !== removedEntryId);
+          const nextHistoryDaysByRequestKey = nextSummary
+            ? upsertHistorySummaryInCaches(state.historyDaysByRequestKey, nextSummary)
+            : removeHistorySummaryFromCaches(state.historyDaysByRequestKey, targetDayId);
+          const nextHistoryLastFetchedAtByRequestKey = nextSummary
+            ? touchHistoryCacheTimestamps(
+                state.historyLastFetchedAtByRequestKey,
+                fetchedAt,
+                targetDayId
+              )
+            : reconcileHistoryCacheTimestampsAfterRemoval(
+                state.historyLastFetchedAtByRequestKey,
+                nextHistoryDaysByRequestKey,
+                state.historyHasMoreByRequestKey,
+                fetchedAt,
+                targetDayId
+              );
 
           const nextState = {
             entryLogging: false,
@@ -719,15 +736,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
                 ? upsertHistorySummary(state.coachingHistoryDays, nextSummary)
                 : removeHistorySummary(state.coachingHistoryDays, targetDayId)
               : state.coachingHistoryDays,
-            historyDaysByRequestKey: nextSummary
-              ? upsertHistorySummaryInCaches(
-                  state.historyDaysByRequestKey,
-                  nextSummary
-                )
-              : removeHistorySummaryFromCaches(
-                  state.historyDaysByRequestKey,
-                  targetDayId
-                ),
+            historyDaysByRequestKey: nextHistoryDaysByRequestKey,
             historyEntriesByDay: {
               ...state.historyEntriesByDay,
               [targetDayId]: nextHistoryEntries,
@@ -749,13 +758,9 @@ export function createDailyLogWriteActions({ set, get, deps }) {
               targetDayId,
               historyRequestIncludesDay
             )
-              ? fetchedAt
+              ? (nextHistoryLastFetchedAtByRequestKey[state.historyRequestKey] ?? fetchedAt)
               : state.historyLastFetchedAt,
-            historyLastFetchedAtByRequestKey: touchHistoryCacheTimestamps(
-              state.historyLastFetchedAtByRequestKey,
-              fetchedAt,
-              targetDayId
-            ),
+            historyLastFetchedAtByRequestKey: nextHistoryLastFetchedAtByRequestKey,
           };
 
           if (targetDayId === todayKey) {
@@ -866,6 +871,22 @@ export function createDailyLogWriteActions({ set, get, deps }) {
       safeSetStoreState(
         set,
         (state) => {
+          const nextHistoryDaysByRequestKey = nextSummary
+            ? upsertHistorySummaryInCaches(state.historyDaysByRequestKey, nextSummary)
+            : removeHistorySummaryFromCaches(state.historyDaysByRequestKey, targetDayId);
+          const nextHistoryLastFetchedAtByRequestKey = nextSummary
+            ? touchHistoryCacheTimestamps(
+                state.historyLastFetchedAtByRequestKey,
+                fetchedAt,
+                targetDayId
+              )
+            : reconcileHistoryCacheTimestampsAfterRemoval(
+                state.historyLastFetchedAtByRequestKey,
+                nextHistoryDaysByRequestKey,
+                state.historyHasMoreByRequestKey,
+                fetchedAt,
+                targetDayId
+              );
           const nextState = {
             entryDeleting: false,
             activeDeleteEntryId: '',
@@ -887,15 +908,7 @@ export function createDailyLogWriteActions({ set, get, deps }) {
                 ? upsertHistorySummary(state.coachingHistoryDays, nextSummary)
                 : removeHistorySummary(state.coachingHistoryDays, targetDayId)
               : state.coachingHistoryDays,
-            historyDaysByRequestKey: nextSummary
-              ? upsertHistorySummaryInCaches(
-                  state.historyDaysByRequestKey,
-                  nextSummary
-                )
-              : removeHistorySummaryFromCaches(
-                  state.historyDaysByRequestKey,
-                  targetDayId
-                ),
+            historyDaysByRequestKey: nextHistoryDaysByRequestKey,
             historyEntriesByDay: {
               ...state.historyEntriesByDay,
               [targetDayId]: (
@@ -919,13 +932,9 @@ export function createDailyLogWriteActions({ set, get, deps }) {
               targetDayId,
               historyRequestIncludesDay
             )
-              ? fetchedAt
+              ? (nextHistoryLastFetchedAtByRequestKey[state.historyRequestKey] ?? fetchedAt)
               : state.historyLastFetchedAt,
-            historyLastFetchedAtByRequestKey: touchHistoryCacheTimestamps(
-              state.historyLastFetchedAtByRequestKey,
-              fetchedAt,
-              targetDayId
-            ),
+            historyLastFetchedAtByRequestKey: nextHistoryLastFetchedAtByRequestKey,
           };
 
           if (targetDayId === todayKey) {

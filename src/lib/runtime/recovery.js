@@ -229,16 +229,26 @@ async function loadRecoveryResetters() {
     { resetUiStoreToSafeState },
     { resetOnboardingStoreToSafeState },
     { useBrainMemoryStore },
+    { useBrainStrategyLifecycleStore },
+    { useBrainStrategyProgressStore },
   ] = await Promise.all([
     import('../../stores/uiStore'),
     import('../../stores/onboardingStore'),
     import('../../stores/brainMemoryStore'),
+    import('../../stores/brainStrategyLifecycleStore'),
+    import('../../stores/brainStrategyProgressStore'),
   ]);
 
   return {
     resetUiStoreToSafeState,
     resetOnboardingStoreToSafeState,
     clearBrainMemory: useBrainMemoryStore.getState().clearBrainMemory,
+    clearBrainStrategyLifecycle: useBrainStrategyLifecycleStore
+      .getState()
+      .clearBrainStrategyLifecycle,
+    clearBrainStrategyProgress: useBrainStrategyProgressStore
+      .getState()
+      .clearBrainStrategyProgress,
   };
 }
 
@@ -248,11 +258,15 @@ export async function executeSafeLocalRecoveryReset({ userId = '' } = {}) {
     resetUiStoreToSafeState,
     resetOnboardingStoreToSafeState,
     clearBrainMemory,
+    clearBrainStrategyLifecycle,
+    clearBrainStrategyProgress,
   } = await loadRecoveryResetters();
 
   resetUiStoreToSafeState();
   resetOnboardingStoreToSafeState();
   clearBrainMemory();
+  clearBrainStrategyLifecycle();
+  clearBrainStrategyProgress();
   resetRuntimeStoreToSafeState();
   resetRecoveryTracking();
 

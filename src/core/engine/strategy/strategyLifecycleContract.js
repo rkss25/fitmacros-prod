@@ -54,6 +54,7 @@ export function buildEmptyBrainStrategyLifecycle() {
     terminalOnDayKey: '',
     reeligibleOnDayKey: '',
     terminalEvidenceFingerprint: '',
+    terminalMaterialEvidenceFingerprint: '',
     previousStrategyId: '',
     candidateStrategyId: '',
     replacedStrategyId: '',
@@ -99,6 +100,9 @@ export function createBrainStrategyLifecycle(input = {}) {
     terminalOnDayKey: String(input.terminalOnDayKey || '').trim(),
     reeligibleOnDayKey: String(input.reeligibleOnDayKey || '').trim(),
     terminalEvidenceFingerprint: String(input.terminalEvidenceFingerprint || '').trim(),
+    terminalMaterialEvidenceFingerprint: String(
+      input.terminalMaterialEvidenceFingerprint || ''
+    ).trim(),
     previousStrategyId: String(input.previousStrategyId || '').trim(),
     candidateStrategyId: String(input.candidateStrategyId || '').trim(),
     replacedStrategyId: String(input.replacedStrategyId || '').trim(),

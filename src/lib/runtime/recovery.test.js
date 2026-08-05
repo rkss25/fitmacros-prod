@@ -13,9 +13,28 @@ vi.mock('../../stores/runtimeStore', () => ({
 }));
 
 const clearBrainMemoryMock = vi.fn();
+const clearBrainStrategyLifecycleMock = vi.fn();
+const clearBrainStrategyProgressMock = vi.fn();
+
 vi.mock('../../stores/brainMemoryStore', () => ({
   useBrainMemoryStore: {
     getState: () => ({ clearBrainMemory: clearBrainMemoryMock }),
+  },
+}));
+
+vi.mock('../../stores/brainStrategyLifecycleStore', () => ({
+  useBrainStrategyLifecycleStore: {
+    getState: () => ({
+      clearBrainStrategyLifecycle: clearBrainStrategyLifecycleMock,
+    }),
+  },
+}));
+
+vi.mock('../../stores/brainStrategyProgressStore', () => ({
+  useBrainStrategyProgressStore: {
+    getState: () => ({
+      clearBrainStrategyProgress: clearBrainStrategyProgressMock,
+    }),
   },
 }));
 
@@ -50,6 +69,8 @@ function createMockStorage() {
 
 describe('runtime recovery', () => {
   afterEach(() => {
+    vi.clearAllMocks();
+
     if (typeof window !== 'undefined') {
       window.localStorage.clear();
       window.sessionStorage.clear();
@@ -112,7 +133,7 @@ describe('runtime recovery', () => {
     expect(keys.some((key) => key.includes('entitlement'))).toBe(false);
   });
 
-  it('reset execution clears runtime session tracking and approved local state', async () => {
+  it('safe_recovery_clears_strategy_transient_state while preserving auth state', async () => {
     if (typeof window === 'undefined') {
       return;
     }
@@ -131,5 +152,7 @@ describe('runtime recovery', () => {
     expect(window.localStorage.getItem('firebase:authUser:abc')).toBe('keep-me');
     expect(window.sessionStorage.getItem(getRecoverySessionStorageKey())).toBeNull();
     expect(clearBrainMemoryMock).toHaveBeenCalledTimes(1);
+    expect(clearBrainStrategyLifecycleMock).toHaveBeenCalledTimes(1);
+    expect(clearBrainStrategyProgressMock).toHaveBeenCalledTimes(1);
   });
 });

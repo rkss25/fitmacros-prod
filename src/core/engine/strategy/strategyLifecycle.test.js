@@ -49,6 +49,8 @@ function buildPlannedStrategy(overrides = {}) {
       recommendationType: 'keep_current_target',
       targetFingerprint: 'target.alpha',
       programPhaseFingerprint: 'phase.cut',
+      evidenceFingerprint: 'evidence.window.alpha',
+      materialEvidenceFingerprint: 'material.alpha',
       targetSource: 'user_override',
       goal: 'cut',
       programPhaseId: 'cut-1',
@@ -91,6 +93,8 @@ function buildLoggingStrategy(overrides = {}) {
       recommendationType: 'improve_logging_first',
       targetFingerprint: 'target.alpha',
       programPhaseFingerprint: 'phase.cut',
+      evidenceFingerprint: 'evidence.window.alpha',
+      materialEvidenceFingerprint: 'material.alpha',
       targetSource: 'user_override',
       goal: 'cut',
       programPhaseId: 'cut-1',
@@ -444,7 +448,8 @@ describe('Brain strategy lifecycle', () => {
       plannedStrategy: buildLoggingStrategy({
         source: {
           ...buildLoggingStrategy().source,
-          evidenceFingerprint: 'evidence.alpha',
+          evidenceFingerprint: 'evidence.window.alpha',
+          materialEvidenceFingerprint: 'material.alpha',
         },
       }),
       todayKey: '2026-07-01',
@@ -454,7 +459,8 @@ describe('Brain strategy lifecycle', () => {
         generatedForDayKey: '2026-07-07',
         source: {
           ...buildLoggingStrategy().source,
-          evidenceFingerprint: 'evidence.alpha',
+          evidenceFingerprint: 'evidence.window.alpha',
+          materialEvidenceFingerprint: 'material.alpha',
         },
       }),
       previousStrategy: started,
@@ -472,7 +478,8 @@ describe('Brain strategy lifecycle', () => {
         generatedForDayKey: '2026-07-08',
         source: {
           ...buildLoggingStrategy().source,
-          evidenceFingerprint: 'evidence.beta',
+          evidenceFingerprint: 'evidence.window.beta',
+          materialEvidenceFingerprint: 'material.beta',
         },
       }),
       previousStrategy: completed,
@@ -481,7 +488,7 @@ describe('Brain strategy lifecycle', () => {
 
     expect(restarted.status).toBe(BRAIN_STRATEGY_STATUSES.active);
     expect(restarted.lifecycle.event).toBe(BRAIN_STRATEGY_LIFECYCLE_EVENTS.replaced);
-    expect(restarted.lifecycle.invalidationReasons).toContain('strategy_terminal_evidence_changed');
+    expect(restarted.lifecycle.invalidationReasons).toContain('strategy_terminal_material_evidence_changed');
   });
 
   it('invalidates an unrecoverable strategy when its review arrives without current evidence', () => {
@@ -499,4 +506,140 @@ describe('Brain strategy lifecycle', () => {
     expect(invalidated.lifecycle.event).toBe(BRAIN_STRATEGY_LIFECYCLE_EVENTS.invalidated);
     expect(invalidated.blockedReasons).toContain('strategy_evidence_unavailable_at_review');
   });
+
+  it('keeps a terminal strategy held when only the rolling diagnostic fingerprint changes', () => {
+    const started = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy(),
+      todayKey: '2026-07-01',
+    });
+    const completed = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({ generatedForDayKey: '2026-07-07' }),
+      previousStrategy: started,
+      dailyLogs: loggedDays([
+        '2026-07-01',
+        '2026-07-02',
+        '2026-07-03',
+        '2026-07-05',
+        '2026-07-07',
+      ]),
+      todayKey: '2026-07-07',
+    });
+    const nextDay = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({
+        generatedForDayKey: '2026-07-08',
+        source: {
+          ...buildLoggingStrategy().source,
+          evidenceFingerprint: 'evidence.window.rolled',
+          materialEvidenceFingerprint: 'material.alpha',
+        },
+      }),
+      previousStrategy: completed,
+      todayKey: '2026-07-08',
+    });
+
+    expect(completed.lifecycle.terminalMaterialEvidenceFingerprint).toBe('material.alpha');
+    expect(nextDay.status).toBe(BRAIN_STRATEGY_STATUSES.completed);
+    expect(nextDay.lifecycle.reasons).toContain('strategy_terminal_cooldown_active');
+    expect(nextDay.lifecycle.invalidationReasons).not.toContain(
+      'strategy_terminal_material_evidence_changed'
+    );
+  });
+
+  it('keeps an invalidated strategy terminal when only the rolling diagnostic fingerprint changes', () => {
+    const started = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy(),
+      todayKey: '2026-07-01',
+    });
+    const invalidated = resolveBrainStrategyLifecycle({
+      plannedStrategy: createBrainStrategy({ status: BRAIN_STRATEGY_STATUSES.inactive }),
+      previousStrategy: started,
+      todayKey: '2026-07-08',
+    });
+    const nextDay = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({
+        generatedForDayKey: '2026-07-09',
+        source: {
+          ...buildLoggingStrategy().source,
+          evidenceFingerprint: 'evidence.window.rolled',
+          materialEvidenceFingerprint: 'material.alpha',
+        },
+      }),
+      previousStrategy: invalidated,
+      todayKey: '2026-07-09',
+    });
+
+    expect(nextDay.status).toBe(BRAIN_STRATEGY_STATUSES.invalidated);
+    expect(nextDay.lifecycle.reasons).toContain('strategy_terminal_cooldown_active');
+  });
+
+  it('restarts a terminal strategy exactly when the cooldown day is reached', () => {
+    const started = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy(),
+      todayKey: '2026-07-01',
+    });
+    const completed = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({ generatedForDayKey: '2026-07-07' }),
+      previousStrategy: started,
+      dailyLogs: loggedDays([
+        '2026-07-01',
+        '2026-07-02',
+        '2026-07-03',
+        '2026-07-05',
+        '2026-07-07',
+      ]),
+      todayKey: '2026-07-07',
+    });
+    const beforeCooldown = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({ generatedForDayKey: '2026-07-13' }),
+      previousStrategy: completed,
+      todayKey: '2026-07-13',
+    });
+    const onCooldown = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({ generatedForDayKey: '2026-07-14' }),
+      previousStrategy: beforeCooldown,
+      todayKey: '2026-07-14',
+    });
+
+    expect(beforeCooldown.status).toBe(BRAIN_STRATEGY_STATUSES.completed);
+    expect(onCooldown.status).toBe(BRAIN_STRATEGY_STATUSES.active);
+    expect(onCooldown.lifecycle.event).toBe(BRAIN_STRATEGY_LIFECYCLE_EVENTS.replaced);
+    expect(onCooldown.lifecycle.invalidationReasons).toContain(
+      'strategy_terminal_cooldown_completed'
+    );
+  });
+
+  it('allows terminal re-eligibility after a material program-phase change', () => {
+    const started = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy(),
+      todayKey: '2026-07-01',
+    });
+    const completed = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({ generatedForDayKey: '2026-07-07' }),
+      previousStrategy: started,
+      dailyLogs: loggedDays([
+        '2026-07-01',
+        '2026-07-02',
+        '2026-07-03',
+        '2026-07-05',
+        '2026-07-07',
+      ]),
+      todayKey: '2026-07-07',
+    });
+    const restarted = resolveBrainStrategyLifecycle({
+      plannedStrategy: buildLoggingStrategy({
+        generatedForDayKey: '2026-07-08',
+        source: {
+          ...buildLoggingStrategy().source,
+          programPhaseFingerprint: 'phase.maintenance',
+        },
+      }),
+      previousStrategy: completed,
+      todayKey: '2026-07-08',
+    });
+
+    expect(restarted.status).toBe(BRAIN_STRATEGY_STATUSES.active);
+    expect(restarted.lifecycle.event).toBe(BRAIN_STRATEGY_LIFECYCLE_EVENTS.replaced);
+    expect(restarted.lifecycle.invalidationReasons).toContain('strategy_terminal_context_changed');
+  });
+
 });

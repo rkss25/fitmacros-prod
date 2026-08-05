@@ -141,6 +141,15 @@ const weekendPatternLogs = buildRepeatedLoggedDays({
   ),
 });
 
+const lowCoverageWeekendPatternLogs = buildRepeatedLoggedDays({
+  count: 4,
+  totalsForDay: ({ dayId: currentDayId }) => (
+    isFridayOrSaturday(currentDayId)
+      ? { kcal: 2850, proteinG: 160, carbsG: 340, fatG: 85 }
+      : { kcal: 1700, proteinG: 160, carbsG: 145, fatG: 50 }
+  ),
+});
+
 const highVarianceMaintainLogs = buildRepeatedLoggedDays({
   totalsForDay: ({ index }) => (
     index % 2 === 0
@@ -775,6 +784,8 @@ export const brainScenarioCatalog = Object.freeze([
             terminalOnDayKey: '2026-04-14',
             reeligibleOnDayKey: '2026-04-21',
             terminalEvidenceFingerprint: lastEngineOutput.strategy.source.evidenceFingerprint,
+            terminalMaterialEvidenceFingerprint:
+              lastEngineOutput.strategy.source.materialEvidenceFingerprint,
             lastEvaluatedDayKey: '2026-04-14',
             completion: {
               isComplete: true,
@@ -795,6 +806,188 @@ export const brainScenarioCatalog = Object.freeze([
       strategyPrimaryObjective: 'improve_logging_consistency',
       strategyLifecycleEvent: 'completed',
       strategyLifecycleReasonsInclude: ['strategy_terminal_cooldown_active'],
+      strategyCanAutoApplyTargetChange: false,
+      strategyCanTriggerTargetChangeAlone: false,
+    },
+  },
+
+  {
+    scenarioId: 'strategy_terminal_rolling_window_does_not_restart',
+    description: 'A completed strategy should remain terminal when the canonical coaching window advances without a material coaching change.',
+    scope: ['engine', 'strategy', 'lifecycle', 'rangeIsolation'],
+    engineSteps: [
+      buildEngineInput({
+        profile: BASE_CUT_PROFILE,
+        activeTarget: CUT_TARGET,
+        dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 } }),
+        weightHistory: [],
+      }),
+      ({ lastEngineOutput }) => ({
+        ...buildEngineInput({
+          profile: BASE_CUT_PROFILE,
+          activeTarget: CUT_TARGET,
+          dailyLogs: buildRepeatedLoggedDays({
+            count: 4,
+            startDay: 2,
+            totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 },
+          }),
+          weightHistory: [],
+          dateRange: { startDate: '2026-04-02', endDate: '2026-04-15' },
+          todayKey: '2026-04-15',
+        }),
+        previousStrategy: {
+          ...lastEngineOutput.strategy,
+          status: 'completed',
+          lifecycle: {
+            ...lastEngineOutput.strategy.lifecycle,
+            event: 'completed',
+            terminalOnDayKey: '2026-04-14',
+            reeligibleOnDayKey: '2026-04-21',
+            terminalEvidenceFingerprint: lastEngineOutput.strategy.source.evidenceFingerprint,
+            terminalMaterialEvidenceFingerprint:
+              lastEngineOutput.strategy.source.materialEvidenceFingerprint,
+            lastEvaluatedDayKey: '2026-04-14',
+            completion: {
+              isComplete: true,
+              completedOnDayKey: '2026-04-14',
+              satisfiedCriterionIds: lastEngineOutput.strategy.successCriteria
+                .filter((criterion) => criterion.trackingMode !== 'advisory')
+                .map((criterion) => criterion.id),
+              pendingCriterionIds: [],
+              reasons: ['strategy_completion_criteria_satisfied'],
+            },
+          },
+        },
+      }),
+    ],
+    expected: {
+      primaryRecommendationType: 'improve_logging_first',
+      strategyStatus: 'completed',
+      strategyPrimaryObjective: 'improve_logging_consistency',
+      strategyLifecycleEvent: 'completed',
+      strategyLifecycleReasonsInclude: ['strategy_terminal_cooldown_active'],
+      strategyCanAutoApplyTargetChange: false,
+      strategyCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
+    scenarioId: 'strategy_terminal_material_target_change_reeligible',
+    description: 'A completed strategy should become eligible again when the active target identity materially changes.',
+    scope: ['engine', 'strategy', 'lifecycle', 'targets'],
+    engineSteps: [
+      buildEngineInput({
+        profile: BASE_CUT_PROFILE,
+        activeTarget: { ...CUT_TARGET, targetId: 'target_v1' },
+        dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 } }),
+        weightHistory: [],
+      }),
+      ({ lastEngineOutput }) => ({
+        ...buildEngineInput({
+          profile: BASE_CUT_PROFILE,
+          activeTarget: { ...CUT_TARGET, targetId: 'target_v2' },
+          dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 } }),
+          weightHistory: [],
+          todayKey: '2026-04-15',
+        }),
+        previousStrategy: {
+          ...lastEngineOutput.strategy,
+          status: 'completed',
+          lifecycle: {
+            ...lastEngineOutput.strategy.lifecycle,
+            event: 'completed',
+            terminalOnDayKey: '2026-04-14',
+            reeligibleOnDayKey: '2026-04-21',
+            terminalEvidenceFingerprint: lastEngineOutput.strategy.source.evidenceFingerprint,
+            terminalMaterialEvidenceFingerprint:
+              lastEngineOutput.strategy.source.materialEvidenceFingerprint,
+            lastEvaluatedDayKey: '2026-04-14',
+          },
+        },
+      }),
+    ],
+    expected: {
+      primaryRecommendationType: 'improve_logging_first',
+      strategyStatus: 'active',
+      strategyPrimaryObjective: 'improve_logging_consistency',
+      strategyLifecycleEvent: 'replaced',
+      strategyReasonsInclude: ['strategy_terminal_context_changed'],
+      strategyCanAutoApplyTargetChange: false,
+      strategyCanTriggerTargetChangeAlone: false,
+    },
+  },
+
+  {
+    scenarioId: 'strategy_terminal_program_phase_change_reeligible',
+    description: 'A completed strategy should become eligible again when the active program phase materially changes.',
+    scope: ['engine', 'strategy', 'lifecycle', 'programPhase'],
+    engineSteps: [
+      buildEngineInput({
+        profile: BASE_CUT_PROFILE,
+        activeTarget: CUT_TARGET,
+        dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 } }),
+        weightHistory: [],
+        programPhase: { id: 'phase_v1', type: 'cut' },
+      }),
+      ({ lastEngineOutput }) => ({
+        ...buildEngineInput({
+          profile: BASE_CUT_PROFILE,
+          activeTarget: CUT_TARGET,
+          dailyLogs: buildRepeatedLoggedDays({ count: 4, totals: { kcal: 1900, proteinG: 155, carbsG: 195, fatG: 58 } }),
+          weightHistory: [],
+          programPhase: { id: 'phase_v2', type: 'maintenance' },
+          todayKey: '2026-04-15',
+        }),
+        previousStrategy: {
+          ...lastEngineOutput.strategy,
+          status: 'completed',
+          lifecycle: {
+            ...lastEngineOutput.strategy.lifecycle,
+            event: 'completed',
+            terminalOnDayKey: '2026-04-14',
+            reeligibleOnDayKey: '2026-04-21',
+            terminalEvidenceFingerprint: lastEngineOutput.strategy.source.evidenceFingerprint,
+            terminalMaterialEvidenceFingerprint:
+              lastEngineOutput.strategy.source.materialEvidenceFingerprint,
+            lastEvaluatedDayKey: '2026-04-14',
+          },
+        },
+      }),
+    ],
+    expected: {
+      primaryRecommendationType: 'improve_logging_first',
+      strategyStatus: 'active',
+      strategyPrimaryObjective: 'improve_logging_consistency',
+      strategyLifecycleEvent: 'replaced',
+      strategyReasonsInclude: ['strategy_terminal_context_changed'],
+      strategyCanAutoApplyTargetChange: false,
+      strategyCanTriggerTargetChangeAlone: false,
+    },
+  },
+  {
+    scenarioId: 'strategy_conflict_suppression_preserves_distinct_warning',
+    description: 'Shared strategy suppression should remove duplicate logging guidance while preserving a distinct weekend warning.',
+    scope: ['engine', 'strategy', 'insights', 'presentation'],
+    engineInput: buildEngineInput({
+      profile: BASE_CUT_PROFILE,
+      activeTarget: CUT_TARGET,
+      dailyLogs: lowCoverageWeekendPatternLogs,
+      weightHistory: [],
+    }),
+    strategySurfaceInput: ({ engineOutput }) => ({
+      insights: {
+        historyDays: lowCoverageWeekendPatternLogs,
+        activeTarget: CUT_TARGET,
+        range: SCENARIO_RANGE,
+        engineOutput,
+      },
+    }),
+    expected: {
+      primaryRecommendationType: 'improve_logging_first',
+      strategyStatus: 'active',
+      strategyPrimaryObjective: 'improve_logging_consistency',
+      insightsSuppressedAnalysisIdsInclude: ['insights-logging-consistency'],
+      insightsRetainedAnalysisIdsInclude: ['insights-weekend-pattern'],
+      insightsRetainedToneById: { 'insights-weekend-pattern': 'warning' },
       strategyCanAutoApplyTargetChange: false,
       strategyCanTriggerTargetChangeAlone: false,
     },

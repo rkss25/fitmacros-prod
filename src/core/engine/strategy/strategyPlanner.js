@@ -199,6 +199,22 @@ function buildStrategyEvidenceFingerprint({
   }))}`;
 }
 
+function buildMaterialEvidenceFingerprint({
+  recommendationType = '',
+  evidenceIds = [],
+  signalIds = [],
+  decisionIds = [],
+  memoryPatternTypes = [],
+} = {}) {
+  return `material.${toStableHash(JSON.stringify({
+    recommendationType,
+    evidenceIds: uniqueStrings(evidenceIds).sort(),
+    signalIds: uniqueStrings(signalIds).sort(),
+    decisionIds: uniqueStrings(decisionIds).sort(),
+    memoryPatternTypes: uniqueStrings(memoryPatternTypes).sort(),
+  }))}`;
+}
+
 function getEligibleMemoryPattern(memory = null) {
   const patterns = Array.isArray(memory?.patterns) ? memory.patterns.filter(Boolean) : [];
   const guidancePrimaryRisk = String(memory?.guidance?.primaryRiskType || '');
@@ -565,6 +581,13 @@ export function buildEngineStrategyState({
     decisionIds: trace.decisionIds,
     memory,
   });
+  const materialEvidenceFingerprint = buildMaterialEvidenceFingerprint({
+    recommendationType,
+    evidenceIds: [...trace.evidenceIds, ...memorySupport.evidenceIds],
+    signalIds: [...trace.signalIds, ...memorySupport.signalIds],
+    decisionIds: trace.decisionIds,
+    memoryPatternTypes,
+  });
 
   return createBrainStrategy({
     status: BRAIN_STRATEGY_STATUSES.active,
@@ -611,6 +634,7 @@ export function buildEngineStrategyState({
       targetFingerprint,
       programPhaseFingerprint,
       evidenceFingerprint,
+      materialEvidenceFingerprint,
       targetSource,
       goal,
       programPhaseId: String(activeProgramPhase?.phaseId || activeProgramPhase?.id || '').trim(),
