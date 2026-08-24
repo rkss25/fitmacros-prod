@@ -1,11 +1,15 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { INDEXABLE_PUBLIC_ROUTES } from '../src/app/seo/routeManifest.js';
+import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
 const root = process.cwd();
 const failures = [];
 function read(relativePath) { return readFileSync(join(root, relativePath), 'utf8'); }
 function assert(condition, message) { if (!condition) failures.push(message); }
 function contains(relativePath, expected, message) { assert(read(relativePath).includes(expected), `${relativePath}: ${message}`); }
 assert(existsSync(join(root, 'public/ads.txt')), 'public/ads.txt must exist.');
+contains('index.html', '<meta name="google-adsense-account" content="ca-pub-1133564146278621" />', 'must expose the official AdSense site-verification meta tag.');
+assert(!read('index.html').includes('pagead/js/adsbygoogle.js'), 'index.html must not load the global AdSense runtime script during site review.');
 if (existsSync(join(root, 'public/ads.txt'))) assert(read('public/ads.txt').trim() === 'google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0', 'public/ads.txt must contain the exact authorized seller line.');
 contains('src/lib/config/adsConfig.js', 'liveAdsEnabled', 'must expose global live ads kill switch.');
 contains('src/lib/config/adsConfig.js', "'fitmacros.app'", 'must allow canonical production host only.');
@@ -40,5 +44,26 @@ contains('src/features/legal/PrivacyScreen.jsx', 'Google AdSense', 'privacy copy
 contains('src/features/public/infoPages.js', 'Google AdSense', 'cookies copy must disclose Google ads.');
 contains('docs/ads/adsense-phased-implementation.md', 'Rewarded or gamified ads', 'rollout docs must separate rewarded ads.');
 contains('docs/dev-rule/development-session-rules.md', 'AdSense and ads safety guardrails', 'dev rules must protect future ads changes.');
+const vercelConfig = JSON.parse(read('vercel.json'));
+const rewrites = vercelConfig.rewrites || [];
+const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');
+assert(fallbackIndex >= 0, 'vercel.json must preserve the SPA fallback after static public rewrites.');
+for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
+  const rewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === route.path && rewrite.destination === `${route.path}.html`);
+  assert(rewriteIndex >= 0, `vercel.json must route ${route.path} to its prerendered HTML file.`);
+  assert(rewriteIndex < fallbackIndex, `vercel.json must route ${route.path} before the SPA fallback.`);
+}
+for (const article of articleRegistry) {
+  const articlePath = getArticlePath(article.slug);
+  assert(INDEXABLE_PUBLIC_ROUTES.some((route) => route.path === articlePath && route.article?.slug === article.slug), `${articlePath} must be an indexable article route.`);
+  assert(read('public/sitemap.xml').includes(`https://fitmacros.app${articlePath}`), `${articlePath} must be present in the sitemap.`);
+}
+contains('src/features/public/ArticlesScreen.jsx', 'href={getArticlePath(article.slug)}', 'article cards must be crawler-followable links.');
+contains('src/styles/globals.css', '.fm-articles-card:focus-visible', 'article links must preserve a visible keyboard focus treatment.');
+assert(!read('src/features/public/ArticlesScreen.jsx').includes('<TapFeedbackButton'), 'article navigation must not be button-only.');
+for (const publicFile of ['src/features/public/LandingScreen.jsx','src/features/public/FeaturesScreen.jsx','src/features/public/PricingScreen.jsx','src/features/public/ArticlesScreen.jsx','src/features/public/ArticleDetailScreen.jsx','src/features/public/AboutScreen.jsx','src/features/public/RoadmapScreen.jsx']) {
+  assert(!read(publicFile).includes('<AdSlot'), `${publicFile} must remain free of public-page ad placements.`);
+}
+contains('docs/updates/adsense-site-review-status.md', 'site was not approved', 'site-review status must record the rejection and remediation state.');
 if (failures.length > 0) { console.error('AdSense runtime validation failed:'); failures.forEach((failure) => console.error(`- ${failure}`)); process.exit(1); }
 console.log('AdSense runtime validation passed.');

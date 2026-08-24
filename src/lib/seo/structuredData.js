@@ -1,5 +1,7 @@
+import { getSeoRoute, SITE_NAME, SITE_ORIGIN } from '../../app/seo/routeManifest.js';
+
 const JSONLD_SCRIPT_ID = 'fitmacros-jsonld';
-const SITE_URL = 'https://fitmacros.app';
+const SITE_URL = SITE_ORIGIN;
 
 function getOrCreateScriptElement() {
   if (typeof document === 'undefined') {
@@ -142,6 +144,43 @@ function buildGenericPageStructuredData(pathname, pageName) {
   };
 }
 
+function buildArticleStructuredData(route) {
+  const article = route?.article;
+
+  if (!article) {
+    return null;
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: article.title,
+        description: article.excerpt,
+        articleSection: article.category,
+        mainEntityOfPage: route.canonicalUrl,
+        url: route.canonicalUrl,
+        author: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+      },
+      buildBreadcrumbList([
+        { name: 'Home', url: `${SITE_URL}/` },
+        { name: 'Articles', url: `${SITE_URL}/articles` },
+        { name: article.title, url: route.canonicalUrl },
+      ]),
+    ],
+  };
+}
+
 const STRUCTURED_DATA_BY_PATH = {
   '/': buildHomeStructuredData,
   '/about': buildAboutStructuredData,
@@ -149,6 +188,8 @@ const STRUCTURED_DATA_BY_PATH = {
   '/pricing': buildPricingStructuredData,
   '/contact': () => buildGenericPageStructuredData('/contact', 'Contact'),
   '/support': () => buildGenericPageStructuredData('/support', 'Support'),
+  '/articles': () => buildGenericPageStructuredData('/articles', 'Articles'),
+  '/roadmap': () => buildGenericPageStructuredData('/roadmap', 'Roadmap'),
   '/careers': () => buildGenericPageStructuredData('/careers', 'Careers'),
   '/terms': () => buildGenericPageStructuredData('/terms', 'Terms of Service'),
   '/privacy': () => buildGenericPageStructuredData('/privacy', 'Privacy Policy'),
@@ -156,6 +197,14 @@ const STRUCTURED_DATA_BY_PATH = {
 };
 
 export function applyStructuredData(pathname = '/') {
+  const route = getSeoRoute(pathname);
+  const articleStructuredData = buildArticleStructuredData(route);
+
+  if (articleStructuredData) {
+    setStructuredData(articleStructuredData);
+    return;
+  }
+
   const builder = STRUCTURED_DATA_BY_PATH[pathname];
 
   if (!builder) {

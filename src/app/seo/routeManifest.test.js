@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { articleRegistry, getArticlePath } from '../../features/public/articles/articleRegistry.js';
 import {
+  INDEXABLE_PUBLIC_PATHS,
   PROTECTED_ROUTE_PATHS,
   PUBLIC_ROUTE_PATHS,
   PUBLIC_ROUTE_SCREEN_MAP,
@@ -19,6 +21,26 @@ describe('route manifest public path exports', () => {
 
   it('includes every public screen route used by the public router', () => {
     expect(PUBLIC_ROUTE_PATHS).toEqual(expect.arrayContaining(Object.keys(PUBLIC_ROUTE_SCREEN_MAP)));
+  });
+
+  it('registers every public article as a canonical, indexable route', () => {
+    for (const article of articleRegistry) {
+      const articlePath = getArticlePath(article.slug);
+      const route = getSeoRoute(articlePath);
+
+      expect(route).toMatchObject({
+        kind: 'public',
+        routeRole: 'canonical',
+        indexable: true,
+        includeInSitemap: true,
+        publicScreen: `article:${article.slug}`,
+        article,
+      });
+      expect(route.canonicalUrl).toBe(`https://fitmacros.app${articlePath}`);
+      expect(INDEXABLE_PUBLIC_PATHS).toContain(articlePath);
+      expect(SITEMAP_PUBLIC_PATHS).toContain(articlePath);
+      expect(PUBLIC_ROUTE_SCREEN_MAP[articlePath]).toBe(`article:${article.slug}`);
+    }
   });
 
   it('keeps admin protected and out of public SEO surfaces', () => {

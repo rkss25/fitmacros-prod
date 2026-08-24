@@ -1,3 +1,8 @@
+## 2026-08-05 — AdSense site-readiness and public crawlability hardening
+- Added crawler-readable prerendered HTML and explicit Vercel static routing for the homepage, public product pages, and all six original article routes; promoted article details into the canonical SEO manifest, 18-URL sitemap, semantic internal links, and Article/breadcrumb structured data.
+- Added the static `google-adsense-account` ownership meta tag without loading the live AdSense runtime script, adding public ad placements, enabling Auto Ads, or weakening consent, premium/ad-free, host, preview, staging, WebContainer, and native-shell guards.
+- Corrected public copy that could imply the web product was unfinished and expanded AdSense/SEO validators, route/structured-data/public-page tests, status docs, and the admin Wiki. No Firebase, Functions, Firestore, billing, nutrition, Brain, Projection, or native behavior changed.
+
 ## 2026-08-05 — Brain v2 Phase 7D corrective hardening passes 7D-R1–R5
 - Separated terminal re-eligibility from rolling-window diagnostics with a material-evidence fingerprint; terminal strategies now ignore routine 30-day window movement and restart only after material target/program/evidence changes or cooldown expiry.
 - Added account/range request-generation guards and corrected bounded deletion caching so stale coaching requests cannot overwrite current state and underfilled paginated ranges refetch without disturbing unrelated caches.
@@ -135,7 +140,6 @@
 - Added a production-readiness baseline documenting manual launch checks and intentionally deferred incompatible or high-risk dependency upgrades.
 - No application runtime, UI, Firebase business logic, billing behavior, ads behavior, or native platform behavior changed.
 
-
 - Added `scripts/plan-release.mjs` plus `npm run release:plan` so changed files can be classified before answering whether Firebase, Vercel, native sync, dependency install, or docs-only follow-up is required.
 - Added `scripts/validate-release-workflows.mjs` and included `release:workflow:validate` in the full release gate so release-planner/docs drift is caught automatically.
 - Added `docs/release/release-workflow.md` and updated the development rules, README, docs map, and admin Wiki with the release-planning workflow.
@@ -181,9 +185,7 @@
 - Added live AdSense release configuration and production observability validators.
 - Routed remaining Firebase client diagnostics through the shared observability logger.
 - Added the Phase 4 checks to `release:validate` and documented deployment requirements.
-
 # 2026-07-13 — Phase 2 high-priority pre-release hardening
-
 ## 2026-07-13 — Phase 3 native pre-release hardening
 
 - Replaced default Capacitor iOS/Android launcher and splash assets with branded fitmacros artwork.
@@ -191,7 +193,6 @@
 - Added shared `@capacitor/app` URL handling and native Firebase email-link completion through the existing auth store.
 - Changed Android MainActivity launch mode from `singleTask` to RevenueCat-compatible `singleTop`, disabled Android backup, and blocked cleartext traffic.
 - Added `native:release:validate` and release-readiness documentation with explicit external signing, well-known-file, store-console, and physical-device QA requirements.
-
 
 - Moved daily-log reads, history pages, template/custom food logging, adjustments, and deletes behind Firebase Functions through `src/lib/firebase/dailyLogRepo.js` and new server daily-log handlers.
 - Denied direct client reads/writes to `users/{uid}/daily_logs/**` and denied direct client writes to `users/{uid}/auto_log_slots/**` so free history windows and weekly daily-log edit/delete quotas are backend-enforced.
@@ -238,7 +239,6 @@
 - Pruned `functions/package-lock.json` to production Functions dependencies only.
 - Updated the local native sync helper to install Functions production dependencies with `--omit=dev` for faster, safer Firebase SDK discovery.
 - Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
-
 
 # 2026-07-01 — Native Phase 0/1 foundation guardrails
 

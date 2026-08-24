@@ -1,10 +1,10 @@
 import Button from '../../components/ui/Button';
 import PublicDocumentShell from './components/layout/PublicDocumentShell';
 import PublicArticleShell from './components/layout/PublicArticleShell';
-import { articleRegistry } from './articles/articleRegistry';
+import { getArticleBySlug } from './articles/articleRegistry';
 
 export default function ArticleDetailScreen({ slug, onBack = null }) {
-  const article = articleRegistry.find((a) => a.slug === slug);
+  const article = getArticleBySlug(slug);
 
   if (!article) {
     return (

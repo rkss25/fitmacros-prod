@@ -7,7 +7,7 @@ export const growthPageContent = {
       { label: 'Start Free', variant: 'primary' },
       { label: 'Explore Features', variant: 'secondary', href: '/features' },
     ],
-    heroNote: 'Web app available now · Mobile apps coming soon',
+    heroNote: 'Web app available now · Works across desktop and mobile browsers',
 
     valueStrip: [
       {

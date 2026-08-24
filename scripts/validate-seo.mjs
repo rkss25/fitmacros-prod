@@ -14,11 +14,14 @@ import {
   seoRouteManifest,
 } from '../src/app/seo/routeManifest.js';
 import { appRouteByTab } from '../src/app/routes.config.js';
+import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 const publicDir = path.join(repoRoot, 'public');
+const distDir = path.join(repoRoot, 'dist');
+const ADSENSE_ACCOUNT = 'ca-pub-1133564146278621';
 
 function assert(condition, message) {
   if (!condition) {
@@ -165,6 +168,15 @@ assert(
   'index.html canonical link must match homepage canonical URL.'
 );
 
+assert(
+  indexHtml.includes(`<meta name="google-adsense-account" content="${ADSENSE_ACCOUNT}" />`),
+  'index.html must expose the static AdSense account verification meta tag.'
+);
+assert(
+  !indexHtml.includes('pagead/js/adsbygoogle.js'),
+  'The site-review verification path must not add a global AdSense runtime script.'
+);
+
 const robotsTxt = await fs.readFile(path.join(publicDir, 'robots.txt'), 'utf8');
 const sitemapXml = await fs.readFile(path.join(publicDir, 'sitemap.xml'), 'utf8');
 const vercelJson = JSON.parse(await fs.readFile(path.join(repoRoot, 'vercel.json'), 'utf8'));
@@ -208,4 +220,109 @@ for (const route of NOINDEX_HEADER_ROUTES) {
   );
 }
 
-console.log('SEO validation passed.');
+
+const adsTxt = await fs.readFile(path.join(publicDir, 'ads.txt'), 'utf8');
+assert(
+  adsTxt.includes('google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0'),
+  'public/ads.txt must stay aligned with the AdSense verification account.'
+);
+
+const articlePaths = articleRegistry.map((article) => getArticlePath(article.slug));
+for (const articlePath of articlePaths) {
+  const articleRoute = seoRouteManifest.find((route) => route.path === articlePath);
+  assert(articleRoute?.article, `Article route ${articlePath} is missing from the SEO manifest.`);
+  assert(articleRoute.indexable, `Article route ${articlePath} must remain indexable.`);
+  assert(
+    sitemapXml.includes(`<loc>${articleRoute.canonicalUrl}</loc>`),
+    `sitemap.xml must include article route ${articleRoute.canonicalUrl}.`
+  );
+}
+
+const rewrites = vercelJson.rewrites || [];
+const catchAllIndex = rewrites.findIndex(
+  (rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html'
+);
+assert(catchAllIndex >= 0, 'vercel.json must keep the SPA fallback rewrite.');
+
+for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
+  const expectedDestination = `${route.path}.html`;
+  const rewriteIndex = rewrites.findIndex(
+    (rewrite) => rewrite.source === route.path && rewrite.destination === expectedDestination
+  );
+
+  assert(
+    rewriteIndex >= 0,
+    `vercel.json must serve ${route.path} from ${expectedDestination}.`
+  );
+  assert(
+    rewriteIndex < catchAllIndex,
+    `Static public rewrite for ${route.path} must run before the SPA fallback.`
+  );
+}
+
+function getPrerenderPath(route) {
+  if (route.path === '/') {
+    return path.join(distDir, 'index.html');
+  }
+
+  return path.join(distDir, `${route.path.replace(/^\/+/, '')}.html`);
+}
+
+for (const route of INDEXABLE_PUBLIC_ROUTES) {
+  const prerenderPath = getPrerenderPath(route);
+  assert(fsSync.existsSync(prerenderPath), `Missing prerendered file for ${route.path}.`);
+
+  const prerenderedHtml = await fs.readFile(prerenderPath, 'utf8');
+  const jsonLdCount = (prerenderedHtml.match(/type="application\/ld\+json"/g) || []).length;
+
+  assert(
+    prerenderedHtml.includes('data-prerender-shell="true"'),
+    `Prerendered route ${route.path} must include crawler-readable semantic content.`
+  );
+  assert(
+    prerenderedHtml.includes(`data-route="${route.path}"`),
+    `Prerendered route ${route.path} has the wrong route marker.`
+  );
+  assert(
+    prerenderedHtml.includes(`<title>${route.title}</title>`),
+    `Prerendered route ${route.path} has the wrong title.`
+  );
+  assert(
+    prerenderedHtml.includes(`<link rel="canonical" href="${route.canonicalUrl}" />`),
+    `Prerendered route ${route.path} has the wrong canonical URL.`
+  );
+  assert(
+    prerenderedHtml.includes(`<meta name="google-adsense-account" content="${ADSENSE_ACCOUNT}" />`),
+    `Prerendered route ${route.path} must retain the AdSense verification meta tag.`
+  );
+  assert(jsonLdCount === 1, `Prerendered route ${route.path} must emit exactly one JSON-LD document.`);
+  assert(
+    !prerenderedHtml.includes('<div id="root"></div>'),
+    `Prerendered route ${route.path} must not ship an empty root.`
+  );
+}
+
+for (const article of articleRegistry) {
+  const articleRoute = seoRouteManifest.find((route) => route.path === getArticlePath(article.slug));
+  const articleHtml = await fs.readFile(getPrerenderPath(articleRoute), 'utf8');
+  const firstHeading = article.sections[0]?.heading || '';
+
+  assert(
+    articleHtml.includes(escapeForValidation(article.title)) && articleHtml.includes(escapeForValidation(firstHeading)),
+    `Prerendered article ${article.slug} must include its real article content.`
+  );
+  assert(
+    articleHtml.includes('"@type":"Article"'),
+    `Prerendered article ${article.slug} must include Article structured data.`
+  );
+}
+
+function escapeForValidation(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+console.log(`SEO validation passed for ${INDEXABLE_PUBLIC_ROUTES.length} crawler-readable public routes.`);

@@ -3,7 +3,7 @@ export const pageContent = {
     eyebrow: 'Company',
     title: 'About fitmacros',
     description:
-      'fitmacros is being built around a simple belief: macro tracking should feel deliberate, dependable, and much less chaotic than most nutrition apps make it.',
+      'fitmacros is built around a simple belief: macro tracking should feel deliberate, dependable, and much less chaotic than most nutrition apps make it.',
     sections: [
       {
         title: 'What fitmacros is for',
@@ -20,8 +20,8 @@ export const pageContent = {
         ],
       },
       {
-        title: 'How the product is being built',
-        body: 'fitmacros is in a focused web-first phase. The current direction is to strengthen reliability, improve public trust and support paths, and keep the product architecture clean before broadening the surface area. That means more disciplined iteration, fewer throwaway features, and a stronger emphasis on what actually improves daily use.',
+        title: 'How the product is maintained',
+        body: 'fitmacros is available as a production web app across desktop and mobile browsers. Ongoing development focuses on reliability, public trust, support quality, and disciplined improvements that make daily logging and review genuinely easier.',
       },
     ],
   },
@@ -29,7 +29,7 @@ export const pageContent = {
     eyebrow: 'Company',
     title: 'Careers',
     description:
-      'fitmacros is still early, so hiring will stay deliberate and tied to real product needs rather than vanity growth.',
+      'fitmacros keeps hiring deliberate and tied to real product needs rather than vanity growth.',
     sections: [
       {
         title: 'Current hiring status',

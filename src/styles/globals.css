@@ -2895,6 +2895,11 @@ input[type='number']::-webkit-inner-spin-button {
   cursor: pointer;
 }
 
+.fm-articles-card:focus-visible {
+  outline: none;
+  box-shadow: var(--interactive-press-ring);
+}
+
 .fm-articles-card__meta {
   display: flex;
   justify-content: space-between;

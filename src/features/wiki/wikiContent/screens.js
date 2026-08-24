@@ -73,13 +73,13 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The public route manifest separates canonical public pages from utility/noindex pages. This distinction matters for SEO, sitemap output, and crawler behavior. Protected app routes are excluded from public route maps and should receive noindex/nofollow handling.',
+          text: 'The public route manifest separates canonical public pages from utility/noindex pages. Canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior.',
         },
         {
           type: 'table',
           columns: ['Route group', 'Examples', 'Indexing behavior'],
           rows: [
-            ['Canonical public', '/, /features, /pricing, /about, /contact, /support, /articles, /roadmap, /careers, /terms, /privacy, /cookies', 'Indexable and eligible for sitemap when configured.'],
+            ['Canonical public', '/, product/legal pages, /articles, and six /articles/<slug> details', 'Prerendered, delivered as route-specific static HTML, and included in the 18-URL sitemap.'],
             ['Public utility', '/login, /faq, /troubleshooting, /status, /delete-account', 'Publicly reachable but intentionally noindex.'],
             ['Protected app', '/today, /history, /quick-log, /insights, /meals, /profile, /premium, /admin, /wiki', 'Authenticated/protected and excluded from public SEO surfaces.'],
           ],

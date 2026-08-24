@@ -10,6 +10,9 @@ vi.mock('../../lib/observability/analytics', () => ({
 }));
 
 const { default: AboutScreen } = await import('./AboutScreen.jsx');
+const { default: ArticlesScreen } = await import('./ArticlesScreen.jsx');
+const { default: ArticleDetailScreen } = await import('./ArticleDetailScreen.jsx');
+const { articleRegistry, getArticlePath } = await import('./articles/articleRegistry.js');
 const { default: FeaturesScreen } = await import('./FeaturesScreen.jsx');
 const { default: PricingScreen } = await import('./PricingScreen.jsx');
 
@@ -34,6 +37,28 @@ describe('public marketing pages', () => {
     expect(screen.getByRole('heading', { name: 'Macro tracking built around the daily workflow.' })).toBeInTheDocument();
     expect(screen.getByText('A dashboard that shows where you stand')).toBeInTheDocument();
     expect(trackEvent).toHaveBeenCalledWith(analyticsEvents.featuresViewed, { pathname: '/features' });
+  });
+
+
+  it('renders article cards as followable links and preserves in-app navigation', () => {
+    const onNavigateToArticle = vi.fn();
+    render(React.createElement(ArticlesScreen, { onNavigateToArticle }));
+
+    const firstArticle = articleRegistry[0];
+    const articleLink = screen.getByRole('link', { name: new RegExp(firstArticle.title) });
+
+    expect(articleLink).toHaveAttribute('href', getArticlePath(firstArticle.slug));
+    fireEvent.click(articleLink);
+    expect(onNavigateToArticle).toHaveBeenCalledWith(firstArticle.slug);
+  });
+
+  it('renders full article content for a registered canonical slug', () => {
+    const article = articleRegistry[0];
+    render(React.createElement(ArticleDetailScreen, { slug: article.slug }));
+
+    expect(screen.getByRole('heading', { name: article.title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: article.sections[0].heading })).toBeInTheDocument();
+    expect(screen.getByText(article.sections[0].body)).toBeInTheDocument();
   });
 
   it('renders Pricing plan CTAs without changing billing flow ownership', () => {

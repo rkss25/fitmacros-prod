@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
       "source": "/sw.js",
@@ -209,6 +210,74 @@
     {
       "source": "/__/auth/(.*)",
       "destination": "https://fitmacros-219b1.firebaseapp.com/__/auth/$1"
+    },
+    {
+      "source": "/features",
+      "destination": "/features.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/support.html"
+    },
+    {
+      "source": "/articles",
+      "destination": "/articles.html"
+    },
+    {
+      "source": "/articles/how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong",
+      "destination": "/articles/how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong.html"
+    },
+    {
+      "source": "/articles/how-much-protein-do-you-actually-need-per-day",
+      "destination": "/articles/how-much-protein-do-you-actually-need-per-day.html"
+    },
+    {
+      "source": "/articles/cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay",
+      "destination": "/articles/cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay.html"
+    },
+    {
+      "source": "/articles/why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them",
+      "destination": "/articles/why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them.html"
+    },
+    {
+      "source": "/articles/meal-prep-for-macro-tracking-the-approach-that-actually-saves-time",
+      "destination": "/articles/meal-prep-for-macro-tracking-the-approach-that-actually-saves-time.html"
+    },
+    {
+      "source": "/articles/when-to-adjust-your-targets-and-when-to-stay-the-course",
+      "destination": "/articles/when-to-adjust-your-targets-and-when-to-stay-the-course.html"
+    },
+    {
+      "source": "/roadmap",
+      "destination": "/roadmap.html"
+    },
+    {
+      "source": "/careers",
+      "destination": "/careers.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html"
     },
     {
       "source": "/(.*)",

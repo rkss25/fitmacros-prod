@@ -1,15 +1,10 @@
 /**
- * Pre-render static HTML for indexable public routes.
+ * Pre-render static HTML for every indexable public route.
  *
- * This runs AFTER vite build and generates standalone HTML files for
- * indexable non-root public routes in dist/. Each file contains full meta
- * tags, semantic HTML content, and JSON-LD from the route manifest + content
- * data, so crawlers can read public-page content without executing JavaScript.
- *
- * The root SPA shell is intentionally left untouched. The production Vercel
- * rewrite serves /index.html for app routes, so injecting visible pre-rendered
- * content into the root shell can flash plain static text during cold startup
- * before React mounts.
+ * This runs after the Vite build and writes crawler-readable HTML for the
+ * homepage, canonical marketing pages, the article hub, and each article.
+ * React still owns the interactive application after startup; the static
+ * content is the initial document and a complete no-JavaScript fallback.
  *
  * Run: node scripts/prerender-public-pages.mjs
  */
@@ -23,7 +18,7 @@ import {
   SITE_NAME,
   SITE_ORIGIN,
 } from '../src/app/seo/routeManifest.js';
-
+import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
 import { growthPageContent } from '../src/features/public/growthPageContent.js';
 import { pageContent } from '../src/features/public/pageContent.js';
 import { infoPages } from '../src/features/public/infoPages.js';
@@ -32,6 +27,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 const distDir = path.join(repoRoot, 'dist');
+const TITLE_SUFFIX = ` - ${SITE_NAME}`;
+
+const primaryPublicLinks = [
+  { path: '/', label: 'Home' },
+  { path: '/features', label: 'Features' },
+  { path: '/pricing', label: 'Pricing' },
+  { path: '/articles', label: 'Articles' },
+  { path: '/about', label: 'About' },
+  { path: '/support', label: 'Support' },
+];
 
 function escapeHtml(text) {
   return String(text || '')
@@ -39,6 +44,12 @@ function escapeHtml(text) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function getDisplayTitle(route) {
+  return route.title.endsWith(TITLE_SUFFIX)
+    ? route.title.slice(0, -TITLE_SUFFIX.length)
+    : route.title;
 }
 
 function getPageContent(route) {
@@ -60,30 +71,89 @@ function getPageContent(route) {
   return null;
 }
 
+function buildBreadcrumbList(items) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 function buildJsonLd(route) {
+  if (route.article) {
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: route.article.title,
+          description: route.article.excerpt,
+          articleSection: route.article.category,
+          mainEntityOfPage: route.canonicalUrl,
+          url: route.canonicalUrl,
+          author: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: `${SITE_ORIGIN}/`,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: `${SITE_ORIGIN}/`,
+          },
+        },
+        buildBreadcrumbList([
+          { name: 'Home', url: `${SITE_ORIGIN}/` },
+          { name: 'Articles', url: `${SITE_ORIGIN}/articles` },
+          { name: route.article.title, url: route.canonicalUrl },
+        ]),
+      ],
+    });
+  }
+
   if (route.path === '/') {
     return JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: SITE_NAME,
-      applicationCategory: 'HealthApplication',
-      operatingSystem: 'Web',
-      url: `${SITE_ORIGIN}/`,
-      description: route.description,
-      publisher: {
-        '@type': 'Organization',
-        name: SITE_NAME,
-        url: `${SITE_ORIGIN}/`,
-      },
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: SITE_NAME,
+          applicationCategory: 'HealthApplication',
+          operatingSystem: 'Web',
+          url: `${SITE_ORIGIN}/`,
+          description: route.description,
+          offers: [
+            {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+              description: 'Free plan with core macro tracking features',
+            },
+          ],
+          publisher: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: `${SITE_ORIGIN}/`,
+          },
+        },
+        buildBreadcrumbList([
+          { name: 'Home', url: `${SITE_ORIGIN}/` },
+        ]),
+      ],
     });
   }
 
   return JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name: route.title.replace(` - ${SITE_NAME}`, ''), item: route.canonicalUrl },
+    '@graph': [
+      buildBreadcrumbList([
+        { name: 'Home', url: `${SITE_ORIGIN}/` },
+        { name: getDisplayTitle(route), url: route.canonicalUrl },
+      ]),
     ],
   });
 }
@@ -94,25 +164,33 @@ function renderSections(content) {
   }
 
   return content.sections.map((section) => {
-    const parts = [];
-    parts.push(`      <section>`);
-    if (section.title) {
-      parts.push(`        <h2>${escapeHtml(section.title)}</h2>`);
+    const heading = section.title || section.heading;
+    const paragraphs = Array.isArray(section.paragraphs)
+      ? section.paragraphs
+      : (section.body ? [section.body] : []);
+    const parts = ['      <section>'];
+
+    if (heading) {
+      parts.push(`        <h2>${escapeHtml(heading)}</h2>`);
     }
-    if (section.body) {
-      parts.push(`        <p>${escapeHtml(section.body)}</p>`);
-    }
+
+    paragraphs.forEach((paragraph) => {
+      parts.push(`        <p>${escapeHtml(paragraph)}</p>`);
+    });
+
     if (section.bullets?.length) {
-      parts.push(`        <ul>`);
-      section.bullets.forEach((b) => {
-        parts.push(`          <li>${escapeHtml(b)}</li>`);
+      parts.push('        <ul>');
+      section.bullets.forEach((bullet) => {
+        parts.push(`          <li>${escapeHtml(bullet)}</li>`);
       });
-      parts.push(`        </ul>`);
+      parts.push('        </ul>');
     }
+
     if (section.note) {
       parts.push(`        <p><small>${escapeHtml(section.note)}</small></p>`);
     }
-    parts.push(`      </section>`);
+
+    parts.push('      </section>');
     return parts.join('\n');
   }).join('\n');
 }
@@ -124,7 +202,7 @@ function renderHighlights(content) {
 
   return `      <section>
         <h2>Highlights</h2>
-${content.highlights.map((h) => `        <div><strong>${escapeHtml(h.title)}</strong><p>${escapeHtml(h.body)}</p></div>`).join('\n')}
+${content.highlights.map((highlight) => `        <div><strong>${escapeHtml(highlight.title)}</strong><p>${escapeHtml(highlight.body)}</p></div>`).join('\n')}
       </section>`;
 }
 
@@ -136,31 +214,103 @@ function renderFeaturePreview(content) {
   return `      <section>
         <h2>Feature overview</h2>
         <ul>
-${content.featurePreview.map((f) => `          <li>${escapeHtml(f)}</li>`).join('\n')}
+${content.featurePreview.map((feature) => `          <li>${escapeHtml(feature)}</li>`).join('\n')}
         </ul>
       </section>`;
 }
 
+function renderArticlesHub() {
+  return `      <p>Read detailed fitmacros guides about calorie targets, protein, program phases, meal preparation, adherence, and evidence-based target adjustments.</p>
+      <section>
+        <h2>All guides</h2>
+        <ul>
+${articleRegistry.map((article) => `          <li><a href="${escapeHtml(getArticlePath(article.slug))}">${escapeHtml(article.title)}</a> — ${escapeHtml(article.excerpt)}</li>`).join('\n')}
+        </ul>
+      </section>`;
+}
+
+function renderArticle(route) {
+  const article = route.article;
+  const relatedArticles = articleRegistry.filter((candidate) => candidate.slug !== article.slug).slice(0, 3);
+
+  return `      <p><strong>${escapeHtml(article.category)}</strong> · ${escapeHtml(article.readTime)}</p>
+      <p>${escapeHtml(article.excerpt)}</p>
+${renderSections(article)}
+      <section>
+        <h2>Continue reading</h2>
+        <ul>
+          <li><a href="/articles">View all fitmacros articles</a></li>
+${relatedArticles.map((related) => `          <li><a href="${escapeHtml(getArticlePath(related.slug))}">${escapeHtml(related.title)}</a></li>`).join('\n')}
+        </ul>
+      </section>`;
+}
+
+function renderNavigation(route) {
+  const links = primaryPublicLinks
+    .filter((link) => link.path !== route.path)
+    .map((link) => `          <li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a></li>`)
+    .join('\n');
+
+  return `      <nav aria-label="Public site navigation">
+        <h2>Explore fitmacros</h2>
+        <ul>
+${links}
+        </ul>
+      </nav>`;
+}
+
 function buildSemanticContent(route, content) {
+  if (route.article) {
+    return renderArticle(route);
+  }
+
+  if (route.path === '/articles') {
+    return renderArticlesHub();
+  }
+
   if (!content) {
     return `      <p>${escapeHtml(route.description)}</p>`;
   }
 
   const parts = [];
 
-  if (content.eyebrow) {
-    parts.push(`      <p>${escapeHtml(content.eyebrow)}</p>`);
+  if (content.eyebrow || content.heroTag) {
+    parts.push(`      <p>${escapeHtml(content.eyebrow || content.heroTag)}</p>`);
   }
 
-  if (content.description) {
-    parts.push(`      <p>${escapeHtml(content.description)}</p>`);
+  if (content.description || content.heroSub || content.subhead) {
+    parts.push(`      <p>${escapeHtml(content.description || content.heroSub || content.subhead)}</p>`);
   }
 
   parts.push(renderHighlights(content));
   parts.push(renderSections(content));
   parts.push(renderFeaturePreview(content));
 
+  if (content.workflow?.steps?.length) {
+    parts.push(`      <section>
+        <h2>${escapeHtml(content.workflow.title || 'How it works')}</h2>
+        <p>${escapeHtml(content.workflow.body || '')}</p>
+        <ul>
+${content.workflow.steps.map((step) => `          <li><strong>${escapeHtml(step.title)}</strong> — ${escapeHtml(step.body)}</li>`).join('\n')}
+        </ul>
+      </section>`);
+  }
+
+  if (content.featureCards?.length) {
+    parts.push(`      <section>
+        <h2>Core product areas</h2>
+${content.featureCards.map((feature) => `        <div><strong>${escapeHtml(feature.title)}</strong><p>${escapeHtml(feature.body)}</p></div>`).join('\n')}
+      </section>`);
+  }
+
   return parts.filter(Boolean).join('\n');
+}
+
+function removeExistingStructuredData(html) {
+  return html.replace(
+    /\s*<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+    ''
+  );
 }
 
 async function buildPrerenderedHtml(route, shellHtml) {
@@ -169,106 +319,65 @@ async function buildPrerenderedHtml(route, shellHtml) {
   const description = route.description;
   const canonicalUrl = route.canonicalUrl;
   const jsonLd = buildJsonLd(route);
-
   const semanticBlock = `
     <div class="fm-prerender-shell" data-prerender-shell="true">
       <article id="prerendered-content" data-route="${escapeHtml(route.path)}">
-        <h1>${escapeHtml(title.replace(` - ${SITE_NAME}`, ''))}</h1>
+        <h1>${escapeHtml(getDisplayTitle(route))}</h1>
 ${buildSemanticContent(route, content)}
+${renderNavigation(route)}
       </article>
       <noscript class="fm-prerender-noscript">
-        <p>fitmacros requires JavaScript to run the full application. The content above is a static preview.</p>
+        <p>The content above is the complete static version of this fitmacros page. JavaScript enables the interactive app experience.</p>
       </noscript>
     </div>`;
 
-  let html = shellHtml;
+  let html = removeExistingStructuredData(shellHtml);
 
-  // Replace title
-  html = html.replace(
-    /<title>[^<]*<\/title>/,
-    `<title>${escapeHtml(title)}</title>`
-  );
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escapeHtml(description)}$2`);
+  html = html.replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`);
+  html = html.replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${escapeHtml(title)}$2`);
+  html = html.replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${escapeHtml(description)}$2`);
+  html = html.replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${escapeHtml(canonicalUrl)}$2`);
+  html = html.replace(/(<meta\s+property="og:type"\s+content=")[^"]*(")/, `$1${route.article ? 'article' : 'website'}$2`);
+  html = html.replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${escapeHtml(title)}$2`);
+  html = html.replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${escapeHtml(description)}$2`);
+  html = html.replace(/(<meta\s+name="robots"\s+content=")[^"]*(")/, `$1${escapeHtml(route.robots)}$2`);
+  html = html.replace('</head>', `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`);
 
-  // Replace meta description
-  html = html.replace(
-    /(<meta\s+name="description"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(description)}$2`
-  );
+  const emptyRoot = '<div id="root"></div>';
+  if (!html.includes(emptyRoot)) {
+    throw new Error(`Cannot prerender ${route.path}: Vite shell is missing the expected empty root.`);
+  }
 
-  // Replace canonical URL
-  html = html.replace(
-    /(<link\s+rel="canonical"\s+href=")[^"]*(")/,
-    `$1${escapeHtml(canonicalUrl)}$2`
-  );
+  return html.replace(emptyRoot, `<div id="root">${semanticBlock}\n  </div>`);
+}
 
-  // Replace OG tags
-  html = html.replace(
-    /(<meta\s+property="og:title"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(title)}$2`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:description"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(description)}$2`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:url"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(canonicalUrl)}$2`
-  );
+function getOutputPath(route) {
+  if (route.path === '/') {
+    return path.join(distDir, 'index.html');
+  }
 
-  // Replace Twitter tags
-  html = html.replace(
-    /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(title)}$2`
-  );
-  html = html.replace(
-    /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(description)}$2`
-  );
-
-  // Replace robots tag for this route
-  html = html.replace(
-    /(<meta\s+name="robots"\s+content=")[^"]*(")/,
-    `$1${escapeHtml(route.robots)}$2`
-  );
-
-  // Inject JSON-LD before closing </head>
-  html = html.replace(
-    '</head>',
-    `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`
-  );
-
-  // Inject semantic content inside <div id="root">
-  html = html.replace(
-    '<div id="root"></div>',
-    `<div id="root">${semanticBlock}\n  </div>`
-  );
-
-  return html;
+  const routePath = route.path.replace(/^\/+/, '');
+  return path.join(distDir, `${routePath}.html`);
 }
 
 async function prerender() {
   const shellPath = path.join(distDir, 'index.html');
   const shellHtml = await fs.readFile(shellPath, 'utf8');
-
   let count = 0;
-  const routesToPrerender = INDEXABLE_PUBLIC_ROUTES.filter((route) => route.path !== '/');
 
-  for (const route of routesToPrerender) {
-    const routePath = route.path.replace(/^\/+/, '');
-    const outputPath = path.join(distDir, `${routePath}.html`);
-    const outputDir = path.dirname(outputPath);
-
-    await fs.mkdir(outputDir, { recursive: true });
+  for (const route of INDEXABLE_PUBLIC_ROUTES) {
+    const outputPath = getOutputPath(route);
+    await fs.mkdir(path.dirname(outputPath), { recursive: true });
 
     const html = await buildPrerenderedHtml(route, shellHtml);
     await fs.writeFile(outputPath, html, 'utf8');
-    count++;
+    count += 1;
 
-    const relPath = path.relative(distDir, outputPath);
-    console.log(`  pre-rendered: ${relPath} (${route.path})`);
+    console.log(`  pre-rendered: ${path.relative(distDir, outputPath)} (${route.path})`);
   }
 
-  console.log('  kept: index.html (root SPA shell)');
   console.log(`\nPre-rendered ${count} public pages.`);
 }
 

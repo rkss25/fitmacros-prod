@@ -1,44 +1,56 @@
 # AdSense phased implementation
 
-_Last updated: 2026-07-10_
+_Last updated: 2026-08-05_
 
-This document records the production-safe display AdSlot rollout for fitmacros. It intentionally covers normal web display ads only.
+This document records the production-safe display AdSlot rollout and the public-site readiness work required for AdSense review. It intentionally covers normal web display ads only.
 
 ## Scope freeze
 
-In scope: manual display `AdSlot` placements in authenticated content screens, centralized publisher/slot/runtime/consent/premium gates, `public/ads.txt`, documentation, privacy/cookie copy, and validation coverage.
+In scope: manual display `AdSlot` placements in authenticated content screens, centralized publisher/slot/runtime/consent/premium gates, `public/ads.txt`, crawler-readable public pages, AdSense site ownership verification, documentation, privacy/cookie copy, and validation coverage.
 
 Out of scope: Rewarded or gamified ads, AdMob/native ad inventory, Auto Ads, public-page ads, and ads inside camera, scanner, composer, modal, onboarding, checkout, account deletion, or privacy-sensitive flows. Rewarded ads must be designed later as a separate fraud-protected credit system.
 
-## Current external account status — 2026-07-10
+## Current external account status — 2026-08-05
 
-This status reflects the user-confirmed Google AdSense console state after deploying the current repo to `fitmacros.app`:
+- `fitmacros.app` ownership was previously verified in AdSense.
+- `https://fitmacros.app/ads.txt` was previously confirmed publicly reachable with the expected publisher line.
+- Google reviewed `fitmacros.app` and did not approve the site on 2026-07-20. The email was generic and did not identify a specific page or policy defect.
+- A focused repository hardening pass now makes the public product and article content available as route-specific prerendered HTML, adds explicit static Vercel routing, and adds the AdSense ownership meta tag.
+- The updated frontend must be deployed and verified before requesting another AdSense review.
+- Google CMP remains the selected European regulations consent message.
+- Auto Ads remains off.
+- Production Vercel must keep `VITE_ADSENSE_LIVE_ENABLED=false` during remediation and re-review.
+- Placement slot variables must remain unset until real manual Display ad units exist and AdSense marks the site Ready.
 
-- `https://fitmacros.app/ads.txt` is publicly reachable and returns the expected publisher line.
-- AdSense site ownership for `fitmacros.app` was verified.
-- Site review was requested and the AdSense status moved to **Getting ready**.
-- Google CMP was selected for the European regulations consent message, using the 3-choice path: Consent, Do not consent, and Manage options.
-- Auto Ads remains off. Do not enable Auto Ads for fitmacros display placements.
-- Production Vercel should remain at `VITE_ADSENSE_LIVE_ENABLED=false` while the site is under review.
-- Production Vercel may include `VITE_ADSENSE_PUBLISHER_ID=ca-pub-1133564146278621`; this value is public and not a secret.
-- Placement slot environment variables should stay unset until real manual Display ad units have been created in AdSense.
+## Site-review connection versus live ad serving
 
-This external status does not change the runtime gate. The app must continue to block live script loading until AdSense marks the site ready, a production env deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
+The public HTML now includes:
 
-## Post-approval checklist
+```html
+<meta name="google-adsense-account" content="ca-pub-1133564146278621" />
+```
 
-When AdSense changes `fitmacros.app` from **Getting ready** to **Ready**, complete these items in order:
+This is a static account/site verification signal. It does not render an ad, request inventory, bypass consent, or enable Auto Ads. The repository deliberately does not place the live AdSense runtime script in the global HTML shell.
 
-1. Confirm Auto Ads is still off.
-2. Create manual Display ad units, one per existing placement: `fm_web_today_dashboard_main`, `fm_web_history_main`, `fm_web_insights_main`, `fm_web_quick_log_after_sticky`, and `fm_web_meals_templates_main`.
-3. Record the actual numeric ad-slot IDs in Vercel Production using `VITE_ADSENSE_SLOT_DASHBOARD_MAIN`, `VITE_ADSENSE_SLOT_HISTORY_MAIN`, `VITE_ADSENSE_SLOT_INSIGHTS_MAIN`, `VITE_ADSENSE_SLOT_QUICK_LOG_AFTER_STICKY`, and `VITE_ADSENSE_SLOT_TEMPLATES_MAIN`.
-4. Start with one low-risk placement first, preferably `insightsMain`; leave other slot IDs blank until the first placement is stable.
-5. Change `VITE_ADSENSE_LIVE_ENABLED=true` only after the first real slot ID is in place and the site status is **Ready**.
-6. Redeploy production because Vite environment variables are build-time values.
-7. Test as a free user on `fitmacros.app` with marketing consent accepted; do not click live ads and do not force impressions with repeated refreshes.
-8. Create a dedicated non-admin free crawler/demo account with fake profile/log/template data, then configure AdSense crawler access for authenticated pages if AdSense reports crawler limitations.
-9. Expand Today, History, Quick Log, and Meals only after the first placement is stable and there is no accidental-click, layout, or log-flow risk.
-10. Roll back immediately by setting `VITE_ADSENSE_LIVE_ENABLED=false` if policy warnings, layout issues, user complaints, or accidental-click risks appear.
+Live requests remain controlled by the existing runtime decision order. Public pages do not contain `AdSlot` placements, and authenticated placements remain disabled until approval, real slot IDs, production configuration, consent, and entitlement gates all pass.
+
+## Public site-readiness architecture
+
+### Canonical route ownership
+
+`src/app/seo/routeManifest.js` is the source of truth for indexable public routes, metadata, and sitemap eligibility. It includes the public product pages and every registered article detail route.
+
+### Static HTML generation
+
+`scripts/prerender-public-pages.mjs` creates meaningful HTML for the homepage and every indexable public route. Each page receives route-specific metadata, canonical URL, visible content, navigation, and one structured-data payload. Article pages receive Article and breadcrumb structured data.
+
+### Production delivery
+
+`vercel.json` explicitly rewrites every non-root indexable canonical path to its generated static `.html` artifact before the catch-all SPA rewrite. Protected and utility app routes continue to use the existing SPA/authentication behavior.
+
+### Article discoverability
+
+The six original articles are independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. The article hub is not the only indexable article URL.
 
 ## Runtime decision order
 
@@ -52,12 +64,13 @@ The safety rule is to prevent the live script/request from loading when a gate f
 - `src/lib/ads/adRuntimeGuards.js` owns production host, preview, WebContainer, staging, localhost, native-shell, and configured-placement decisions.
 - `src/components/ads/AdSlot.jsx` owns consent and premium gates before live rendering.
 - `src/lib/ads/adsQaRuntime.js` owns dev/local/WebContainer placeholder helpers only.
+- `src/app/seo/routeManifest.js`, `scripts/prerender-public-pages.mjs`, and `vercel.json` own public discovery and static delivery; they must not own ad eligibility.
 
-Feature screens should only pass a placement key. They must not hard-code publisher IDs, slot IDs, runtime host rules, or premium/consent exceptions.
+Feature screens should only pass a placement key. They must not hard-code publisher IDs, slot IDs, runtime host rules, consent exceptions, premium exceptions, or crawler-review logic.
 
 ## Publisher and slot IDs
 
-Publisher fallback: `ca-pub-1133564146278621`.
+Publisher ID: `ca-pub-1133564146278621`.
 
 `public/ads.txt` contains:
 
@@ -65,24 +78,79 @@ Publisher fallback: `ca-pub-1133564146278621`.
 google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0
 ```
 
-Per-placement slot env vars: `VITE_ADSENSE_SLOT_DASHBOARD_MAIN`, `VITE_ADSENSE_SLOT_HISTORY_MAIN`, `VITE_ADSENSE_SLOT_INSIGHTS_MAIN`, `VITE_ADSENSE_SLOT_QUICK_LOG_AFTER_STICKY`, and `VITE_ADSENSE_SLOT_TEMPLATES_MAIN`. Keep defaults blank until matching manual Display ad units exist. Do not restore the old shared slot ID across all placements.
+Per-placement slot variables:
 
-## Rollout and rollback
+- `VITE_ADSENSE_SLOT_DASHBOARD_MAIN`
+- `VITE_ADSENSE_SLOT_HISTORY_MAIN`
+- `VITE_ADSENSE_SLOT_INSIGHTS_MAIN`
+- `VITE_ADSENSE_SLOT_QUICK_LOG_AFTER_STICKY`
+- `VITE_ADSENSE_SLOT_TEMPLATES_MAIN`
 
-Current stage is R0: guards, docs, tests, and `ads.txt` are ready, but `liveAdsEnabled` defaults to `false`. No live AdSense request should occur until production approval is confirmed, `VITE_ADSENSE_LIVE_ENABLED=true` is set on production, and real placement slot IDs are provided.
+Keep defaults blank until matching manual Display ad units exist. Do not restore one shared slot ID across all placements.
 
-Rollback is one env/config change: set `VITE_ADSENSE_LIVE_ENABLED=false`. Per-placement rollback is removing that placement slot ID or disabling the placement in `adsConfig.js`.
+## Pre-resubmission gate
 
-## Crawler/demo account plan
+Do not request another review until the deployed production site passes all of these checks:
 
-After AdSense activation, create a dedicated non-admin free demo account with fake profile, logs, meals, templates, and insights data. Do not use a real customer account, admin account, or premium/ad-free account. Configure crawler access in AdSense after the account/site setup supports it.
+1. Every canonical route and all six article-detail routes return HTTP 200.
+2. Initial HTML includes meaningful visible copy rather than only an empty React root.
+3. Canonical URL, title, description, robots directive, structured data, and the AdSense ownership meta tag are correct per route.
+4. `sitemap.xml` contains all 18 indexable URLs and is referenced by `robots.txt`.
+5. `ads.txt` remains correct and publicly reachable.
+6. Public navigation and article cards expose normal crawlable links.
+7. Public pages do not contain ad units or load the live AdSense runtime script.
+8. Protected routes remain authenticated and noindex.
+9. Search Console can inspect the public URLs without blocked or redirected content.
+10. The AdSense Sites page recognizes the site connection and shows no unresolved account-specific instruction.
+
+## Post-approval checklist
+
+When AdSense marks `fitmacros.app` Ready:
+
+1. Confirm Auto Ads remains off.
+2. Create one manual Display ad unit for each approved placement.
+3. Record the actual numeric slot IDs in Vercel Production.
+4. Start with one low-risk placement, preferably `insightsMain`; leave other slot variables blank.
+5. Set `VITE_ADSENSE_LIVE_ENABLED=true` only after the first real slot ID exists.
+6. Redeploy production because Vite environment variables are build-time values.
+7. Test as an eligible free user on `fitmacros.app` with marketing consent accepted. Do not click live ads or force impressions.
+8. Create a dedicated non-admin free crawler/demo account with fake profile/log/template data and configure crawler access only if the activated account reports protected-page crawler limitations.
+9. Expand Today, History, Quick Log, and Meals gradually after the first placement is stable.
+10. Roll back by setting `VITE_ADSENSE_LIVE_ENABLED=false` if policy, layout, or accidental-click risks appear.
+
+## Crawler/demo account boundary
+
+Protected-page crawler access is a post-activation operational step. The demo account must be free, non-admin, non-premium, and populated only with fake content. Do not expose a real customer account, an admin account, or sensitive production data. Public-site approval must not depend on weakening authentication or making protected tracking screens indexable.
 
 ## QA and invalid traffic rules
 
-Allowed: placeholder previews in local/dev/WebContainer environments and automated tests proving guards block script loading.
+Allowed: placeholder previews in local/dev/WebContainer environments and automated tests proving guards, routing, metadata, prerendering, and static connection behavior.
 
-Not allowed: clicking live ads, asking anyone to click live ads, repeatedly refreshing production to force impressions, loading live AdSense on local/preview/staging/native shells, or allowing QA bypass on production hosts.
+Not allowed: clicking live ads, asking anyone to click live ads, repeatedly refreshing production to force impressions, loading live AdSense on local/preview/staging/native shells, allowing QA bypass on production, or adding public-page ad inventory solely for review.
+
+## Rollout and rollback
+
+Current stage is site-readiness remediation and re-review preparation. `liveAdsEnabled` remains false. No live AdSense request should occur until production approval is confirmed, the production deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
+
+The global rollback remains one environment change: set `VITE_ADSENSE_LIVE_ENABLED=false` and redeploy. Per-placement rollback is removing that placement slot ID or disabling the placement in `adsConfig.js`.
 
 ## Validation
 
-Run: `npm run ads:validate`, `npm run lint`, `npm run lint:typography`, `npm run lint:typography:contrast`, `npm run test`, `npm run build`, `npm run baseline:validate`, and `npm run mobile:validate`. When full test is too slow or times out, run targeted ads tests and report the full-test timeout honestly.
+Run:
+
+```bash
+npm run ads:validate
+npm run ads:release:validate
+npm run seo:generate
+npm run build
+npm run seo:validate
+npm run lint
+npm run lint:typography
+npm run lint:typography:contrast
+npm run test
+npm run baseline:validate
+npm run mobile:validate
+npm run release:plan -- <all changed files>
+```
+
+Production verification remains a separate manual gate after Vercel deploy. When a dependency install or full suite cannot run, report the exact limitation honestly and do not treat source-only checks as a substitute.

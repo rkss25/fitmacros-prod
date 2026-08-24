@@ -25,11 +25,11 @@ export const infoPages = {
       },
       {
         title: 'Where fitmacros is going',
-        body: 'fitmacros is in a focused web-first phase. iOS and Android apps are in active development. The roadmap prioritizes the things that make daily use genuinely better: faster logging, stronger template workflows, smarter pattern detection, and a mobile experience that carries the same philosophy as the web product. Growth comes from making the product better for the people already using it.',
+        body: 'The fitmacros web app is available now across desktop and mobile browsers. The roadmap prioritizes improvements that make daily use genuinely better: faster logging, stronger template workflows, smarter pattern detection, and native companions that carry the same product philosophy when they are ready.',
       },
       {
         title: 'A note on trust',
-        body: 'fitmacros does not sell your data. It does not run ads inside the product. Premium is supported by subscription revenue, not by monetizing what you eat. The business model is aligned with making the product worth paying for — nothing else.',
+        body: 'fitmacros does not sell your data or give advertisers direct access to meal logs, saved templates, account records, or billing information. Eligible free web users may see limited sponsored placements only after marketing consent, while Premium remains ad-free. Advertising is kept separate from the personal nutrition data used to run the product.',
       },
     ],
   },
@@ -76,7 +76,7 @@ export const infoPages = {
     eyebrow: 'Company',
     title: 'Careers',
     description:
-      'fitmacros is still early, so hiring will stay deliberate and tied to real product needs rather than vanity growth.',
+      'fitmacros keeps hiring deliberate and tied to real product needs rather than vanity growth.',
     sections: [
       {
         title: 'Current hiring status',

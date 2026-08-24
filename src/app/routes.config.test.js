@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { articleRegistry, getArticlePath } from '../features/public/articles/articleRegistry.js';
 
 import { ADMIN_ROUTE, WIKI_ROUTE, appRouteByTab, getAppTabForPath, getRouteForAppTab, publicRouteMap } from './routes.config';
 
@@ -15,6 +16,12 @@ describe('app route config', () => {
     expect(appRouteByTab.wiki).toBe('/wiki');
     expect(getAppTabForPath('/wiki')).toBe('wiki');
     expect(getRouteForAppTab('wiki')).toBe('/wiki');
+  });
+
+  it('maps canonical article URLs to their public article screens', () => {
+    for (const article of articleRegistry) {
+      expect(publicRouteMap[getArticlePath(article.slug)]).toBe(`article:${article.slug}`);
+    }
   });
 
   it('does not expose admin or wiki through the public route map', () => {

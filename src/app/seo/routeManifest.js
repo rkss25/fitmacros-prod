@@ -1,3 +1,5 @@
+import { articleRegistry, getArticlePath } from '../../features/public/articles/articleRegistry.js';
+
 export const SITE_ORIGIN = 'https://fitmacros.app';
 export const SITE_NAME = 'fitmacros';
 const TITLE_SUFFIX = ' - fitmacros';
@@ -39,7 +41,6 @@ function normalizeTitle(title = '') {
   return `${trimmed}${TITLE_SUFFIX}`;
 }
 
-
 function createPublicRoute({
   path,
   title,
@@ -47,6 +48,7 @@ function createPublicRoute({
   changefreq,
   priority,
   publicScreen = null,
+  article = null,
 }) {
   const normalizedPath = normalizePath(path);
 
@@ -66,6 +68,7 @@ function createPublicRoute({
     changefreq,
     priority,
     publicScreen,
+    article,
     social: null,
   };
 }
@@ -98,6 +101,16 @@ function createUtilityRoute({
     social: null,
   };
 }
+
+const articleSeoRoutes = articleRegistry.map((article) => createPublicRoute({
+  path: getArticlePath(article.slug),
+  title: article.title,
+  description: article.excerpt,
+  changefreq: 'monthly',
+  priority: '0.7',
+  publicScreen: `article:${article.slug}`,
+  article,
+}));
 
 function createProtectedRoute({ path, title, appTab = null }) {
   const normalizedPath = normalizePath(path);
@@ -183,6 +196,7 @@ export const seoRouteManifest = [
     priority: '0.8',
     publicScreen: 'articles',
   }),
+  ...articleSeoRoutes,
   createPublicRoute({
     path: '/roadmap',
     title: 'Roadmap',

@@ -90,3 +90,14 @@ export const articleRegistry = [
     ],
   },
 ];
+
+
+export function getArticleBySlug(slug = '') {
+  const normalizedSlug = String(slug || '').trim();
+  return articleRegistry.find((article) => article.slug === normalizedSlug) || null;
+}
+
+export function getArticlePath(slug = '') {
+  const normalizedSlug = String(slug || '').trim();
+  return normalizedSlug ? `/articles/${normalizedSlug}` : '/articles';
+}
