@@ -1,15 +1,15 @@
+## 2026-08-24 — AdSense Low Value Content Phase LVC-0 baseline freeze
+- Froze the exact site-readiness repo/hash and current `Needs attention` / verified ownership / `Low value content` baseline; documented the 18-indexable-route/six-article state, user-confirmed Production AdSense env boundary with live ads false and five slot IDs intentionally unset, and a hard no-resubmission gate until LVC-6 production/crawl/Search Console evidence passes. Updated only AdSense docs, the Billing Wiki, and changelog; no Firebase, Brain, article content, SEO runtime, billing, authenticated UI, or native behavior changed.
 ## 2026-08-05 — AdSense site-readiness and public crawlability hardening
 - Added crawler-readable prerendered HTML and explicit Vercel static routing for the homepage, public product pages, and all six original article routes; promoted article details into the canonical SEO manifest, 18-URL sitemap, semantic internal links, and Article/breadcrumb structured data.
 - Added the static `google-adsense-account` ownership meta tag without loading the live AdSense runtime script, adding public ad placements, enabling Auto Ads, or weakening consent, premium/ad-free, host, preview, staging, WebContainer, and native-shell guards.
 - Corrected public copy that could imply the web product was unfinished and expanded AdSense/SEO validators, route/structured-data/public-page tests, status docs, and the admin Wiki. No Firebase, Functions, Firestore, billing, nutrition, Brain, Projection, or native behavior changed.
-
 ## 2026-08-05 — Brain v2 Phase 7D corrective hardening passes 7D-R1–R5
 - Separated terminal re-eligibility from rolling-window diagnostics with a material-evidence fingerprint; terminal strategies now ignore routine 30-day window movement and restart only after material target/program/evidence changes or cooldown expiry.
 - Added account/range request-generation guards and corrected bounded deletion caching so stale coaching requests cannot overwrite current state and underfilled paginated ranges refetch without disturbing unrelated caches.
 - Extended safe recovery to clear Brain memory, lifecycle, and target-review/setup progress while preserving auth/billing state, and preserved independent important warnings during shared strategy conflict suppression.
 - Expanded the named Brain scenario catalog from 27 to 31 with focused lifecycle, planner, store, recovery, presentation, and telemetry coverage; updated Brain status, implementation docs, and the admin Wiki to keep release validation/deployment status explicit.
 - No Firestore rule, Firebase Function, Storage rule, dependency, billing, ads, nutrition, Projection, native, or fitmacros.app production domain migration cleanup behavior changed in this corrective delta.
-
 ## 2026-07-27 — Brain v2 Phase 7D final strategy and data-window hardening
 
 - Added one account-scoped, inclusive 30-day coaching-history window for active Brain strategy, durable memory, and observed-TDEE evaluation while keeping Insights custom reporting ranges analytical only.

@@ -1,6 +1,6 @@
 # AdSense phased implementation
 
-_Last updated: 2026-08-05_
+_Last updated: 2026-08-24_
 
 This document records the production-safe display AdSlot rollout and the public-site readiness work required for AdSense review. It intentionally covers normal web display ads only.
 
@@ -10,17 +10,22 @@ In scope: manual display `AdSlot` placements in authenticated content screens, c
 
 Out of scope: Rewarded or gamified ads, AdMob/native ad inventory, Auto Ads, public-page ads, and ads inside camera, scanner, composer, modal, onboarding, checkout, account deletion, or privacy-sensitive flows. Rewarded ads must be designed later as a separate fraud-protected credit system.
 
-## Current external account status — 2026-08-05
+## Current external account status — 2026-08-24
 
-- `fitmacros.app` ownership was previously verified in AdSense.
-- `https://fitmacros.app/ads.txt` was previously confirmed publicly reachable with the expected publisher line.
-- Google reviewed `fitmacros.app` and did not approve the site on 2026-07-20. The email was generic and did not identify a specific page or policy defect.
-- A focused repository hardening pass now makes the public product and article content available as route-specific prerendered HTML, adds explicit static Vercel routing, and adds the AdSense ownership meta tag.
-- The updated frontend must be deployed and verified before requesting another AdSense review.
+Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge layer is changed further.
+
+- Source-of-truth repository: `fitmacros_adsense_site_readiness_hardening_full_repo.zip`.
+- Source-of-truth SHA-256: `adeada9ce7ab2c8793523e2a11e8f27dc8e9a6c75472aed45c93107789e2c8b2`.
+- `fitmacros.app` ownership is verified in AdSense.
+- AdSense site status is **Needs attention** with the specific policy issue **Low value content**.
+- `https://fitmacros.app/ads.txt` uses publisher `pub-1133564146278621`.
+- The site-readiness hardening repository has already been published through StackBlitz -> GitHub -> Vercel.
+- The repository baseline contains 18 indexable public routes, including six first-class long-form article routes, plus five public noindex utility routes and 11 protected/noindex application routes.
+- Production Vercel is user-confirmed with `VITE_ADSENSE_PUBLISHER_ID=ca-pub-1133564146278621`, `VITE_ADSENSE_LIVE_ENABLED=false`, and `VITE_APP_ENV=production`.
+- All five AdSense placement slot environment variables remain intentionally unset. Do not invent values.
 - Google CMP remains the selected European regulations consent message.
 - Auto Ads remains off.
-- Production Vercel must keep `VITE_ADSENSE_LIVE_ENABLED=false` during remediation and re-review.
-- Placement slot variables must remain unset until real manual Display ad units exist and AdSense marks the site Ready.
+- Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
 ## Site-review connection versus live ad serving
 
@@ -88,20 +93,35 @@ Per-placement slot variables:
 
 Keep defaults blank until matching manual Display ad units exist. Do not restore one shared slot ID across all placements.
 
-## Pre-resubmission gate
+## Low-value-content corrective review gate
 
-Do not request another review until the deployed production site passes all of these checks:
+**Do not request another AdSense review until Phase LVC-6 acceptance criteria are satisfied.** Ownership verification or an available review button is not sufficient evidence that the content remediation has matured.
 
-1. Every canonical route and all six article-detail routes return HTTP 200.
+The corrective sequence is intentionally incremental:
+
+1. **LVC-0 — Baseline freeze and evidence capture.** Record the exact repository, current AdSense reason, production ad configuration boundaries, route/article/sitemap counts, and Search Console evidence status.
+2. **LVC-1 — Trust, authorship, methodology, and editorial foundation.** Add truthful shared metadata, sources/references support, Methodology content, and visible trust information.
+3. **LVC-2 — Upgrade the six cornerstone guides.** Deepen the current pages with useful examples, decision frameworks, sourcing, and bounded fitmacros reasoning.
+4. **LVC-3/LVC-4 — Publish reviewed expansion cohorts.** Add distinct pages only when each solves a real reader question; no mass thin content.
+5. **LVC-5 — Technical content-quality guardrails.** Enforce structural integrity, canonical/link/reference validity, and crawler-visible content without arbitrary word-count rules.
+6. **LVC-6 — Production deployment, indexing, and maturation gate.** Verify the completed knowledge layer on production and capture clear Search Console discovery/index evidence for priority pages.
+7. **LVC-7 — Resubmission.** Only then confirm the issues are fixed and request another AdSense review.
+
+Before LVC-7, verify all of the following:
+
+1. Every intended canonical public route returns HTTP 200, including the article hub, all approved article-detail routes, and Methodology once introduced.
 2. Initial HTML includes meaningful visible copy rather than only an empty React root.
 3. Canonical URL, title, description, robots directive, structured data, and the AdSense ownership meta tag are correct per route.
-4. `sitemap.xml` contains all 18 indexable URLs and is referenced by `robots.txt`.
+4. `sitemap.xml` contains the intended indexable canonical URL set and is referenced by `robots.txt`.
 5. `ads.txt` remains correct and publicly reachable.
-6. Public navigation and article cards expose normal crawlable links.
+6. Public navigation and article cards expose normal crawlable links with no orphaned knowledge pages.
 7. Public pages do not contain ad units or load the live AdSense runtime script.
 8. Protected routes remain authenticated and noindex.
-9. Search Console can inspect the public URLs without blocked or redirected content.
-10. The AdSense Sites page recognizes the site connection and shows no unresolved account-specific instruction.
+9. Search Console live inspection succeeds for priority public routes and the new knowledge content has clear Google discovery/index evidence.
+10. The AdSense Sites page still recognizes ownership, the current issue panel is understood, and Policy Center has been checked for any additional issue.
+11. Production keeps `VITE_ADSENSE_LIVE_ENABLED=false` and no fake slot IDs exist throughout remediation and review.
+
+The guide/article counts used by the corrective plan are internal fitmacros rollout targets, not Google rules. Do not pad pages or create keyword variants to satisfy a numerical target.
 
 ## Post-approval checklist
 
@@ -130,7 +150,7 @@ Not allowed: clicking live ads, asking anyone to click live ads, repeatedly refr
 
 ## Rollout and rollback
 
-Current stage is site-readiness remediation and re-review preparation. `liveAdsEnabled` remains false. No live AdSense request should occur until production approval is confirmed, the production deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
+Current stage is **Low value content remediation**. `liveAdsEnabled` remains false. No live AdSense request should occur during LVC-0 through LVC-7. Post-approval activation starts only after AdSense marks `fitmacros.app` Ready, the approved production deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
 
 The global rollback remains one environment change: set `VITE_ADSENSE_LIVE_ENABLED=false` and redeploy. Per-placement rollback is removing that placement slot ID or disabling the placement in `adsConfig.js`.
 
