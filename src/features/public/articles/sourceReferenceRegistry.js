@@ -1,0 +1,112 @@
+export const sourceReferenceRegistry = Object.freeze({
+  mifflin1990: Object.freeze({
+    id: 'mifflin-1990-ree-equation',
+    title: 'A new predictive equation for resting energy expenditure in healthy individuals',
+    publisher: 'The American Journal of Clinical Nutrition',
+    year: '1990',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+    supports: 'Derivation of the Mifflin-St Jeor resting energy expenditure equation used as the fitmacros starting estimate.',
+  }),
+  frankenfield2005: Object.freeze({
+    id: 'frankenfield-2005-rmr-equations',
+    title: 'Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review',
+    publisher: 'Journal of the American Dietetic Association',
+    year: '2005',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/15883556/',
+    supports: 'Evidence that predictive resting-metabolic-rate equations are estimates with individual error, including comparative performance of Mifflin-St Jeor.',
+  }),
+  hall2012: Object.freeze({
+    id: 'hall-2012-energy-balance',
+    title: 'Energy balance and its components: implications for body weight regulation',
+    publisher: 'The American Journal of Clinical Nutrition',
+    year: '2012',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3302369/',
+    supports: 'Energy-balance components and the dynamic relationship between intake, expenditure, and body-weight change.',
+  }),
+  hallGuo2017: Object.freeze({
+    id: 'hall-guo-2017-body-weight-regulation',
+    title: 'Obesity Energetics: Body Weight Regulation and the Effects of Diet Composition',
+    publisher: 'Gastroenterology',
+    year: '2017',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28193517/',
+    supports: 'Dynamic body-weight regulation and why short-term weight response should not be treated as a simple static calorie equation.',
+  }),
+  morton2018: Object.freeze({
+    id: 'morton-2018-protein-meta-analysis',
+    title: 'A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults',
+    publisher: 'British Journal of Sports Medicine',
+    year: '2018',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/',
+    supports: 'Protein intake and resistance-training outcomes, including the pooled intake breakpoint reported in the meta-analysis.',
+  }),
+  helms2014Protein: Object.freeze({
+    id: 'helms-2014-protein-caloric-restriction',
+    title: 'A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes',
+    publisher: 'International Journal of Sport Nutrition and Exercise Metabolism',
+    year: '2014',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/24092765/',
+    supports: 'Higher protein considerations during energy restriction in lean, resistance-trained athletes.',
+  }),
+  kerksick2017: Object.freeze({
+    id: 'kerksick-2017-nutrient-timing',
+    title: 'International society of sports nutrition position stand: nutrient timing',
+    publisher: 'Journal of the International Society of Sports Nutrition',
+    year: '2017',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28919842/',
+    supports: 'Total daily protein intake and practical protein distribution considerations for exercising adults.',
+  }),
+  aragon2017: Object.freeze({
+    id: 'aragon-2017-diets-body-composition',
+    title: 'International society of sports nutrition position stand: diets and body composition',
+    publisher: 'Journal of the International Society of Sports Nutrition',
+    year: '2017',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28630601/',
+    supports: 'Dietary approaches to changing body composition and the importance of sustainable energy-balance strategies.',
+  }),
+  garthe2011: Object.freeze({
+    id: 'garthe-2011-weight-loss-rate',
+    title: 'Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes',
+    publisher: 'International Journal of Sport Nutrition and Exercise Metabolism',
+    year: '2011',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/21558571/',
+    supports: 'A controlled comparison of slower and faster weight-loss rates in athletes and their body-composition/performance outcomes.',
+  }),
+  burke2011: Object.freeze({
+    id: 'burke-2011-self-monitoring-review',
+    title: 'Self-monitoring in weight loss: a systematic review of the literature',
+    publisher: 'Journal of the American Dietetic Association',
+    year: '2011',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/21185970/',
+    supports: 'Evidence and limitations around dietary self-monitoring, self-weighing, and adherence in behavioral weight-management research.',
+  }),
+  burke2012: Object.freeze({
+    id: 'burke-2012-mhealth-self-monitoring',
+    title: 'Using mHealth technology to enhance self-monitoring for weight loss: a randomized trial',
+    publisher: 'American Journal of Preventive Medicine',
+    year: '2012',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/22704741/',
+    supports: 'Use of electronic dietary self-monitoring and feedback as part of a longer-term behavioral intervention.',
+  }),
+  ducrot2017: Object.freeze({
+    id: 'ducrot-2017-meal-planning',
+    title: 'Meal planning is associated with food variety, diet quality and body weight status in a large sample of French adults',
+    publisher: 'International Journal of Behavioral Nutrition and Physical Activity',
+    year: '2017',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28153017/',
+    supports: 'Observational evidence linking meal planning with food variety and diet quality; association does not establish causation.',
+  }),
+  selfWeighing2016: Object.freeze({
+    id: 'self-weighing-2016-systematic-review',
+    title: 'Self-weighing in weight management interventions: a systematic review of literature',
+    publisher: 'Obesity Reviews',
+    year: '2016',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/26896865/',
+    supports: 'Evidence on regular self-weighing as one component of weight-management interventions rather than a stand-alone diagnosis of progress.',
+  }),
+});
+
+export function getSourceReferences(referenceKeys = []) {
+  return (Array.isArray(referenceKeys) ? referenceKeys : [])
+    .map((key) => sourceReferenceRegistry[key])
+    .filter(Boolean);
+}

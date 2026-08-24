@@ -1,3 +1,5 @@
+## 2026-08-24 — AdSense Low Value Content Phase LVC-1 trust foundation
+- Added a shared public trust contract for all six articles with truthful fitmacros publisher/published/updated metadata, real source references, curated related reading, educational boundaries, and aligned Article schema dates; added a substantive canonical/prerendered `/methodology` page, About/Articles trust links, 19-route sitemap/static routing support, focused SEO/content-contract tests and validators, and matching AdSense status/Wiki documentation. The six article bodies remain for LVC-2; live ads stay false, slot IDs stay unset, authentication/Firebase/Brain/native projects are unchanged, and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-0 baseline freeze
 - Froze the exact site-readiness repo/hash and current `Needs attention` / verified ownership / `Low value content` baseline; documented the 18-indexable-route/six-article state, user-confirmed Production AdSense env boundary with live ads false and five slot IDs intentionally unset, and a hard no-resubmission gate until LVC-6 production/crawl/Search Console evidence passes. Updated only AdSense docs, the Billing Wiki, and changelog; no Firebase, Brain, article content, SEO runtime, billing, authenticated UI, or native behavior changed.
 ## 2026-08-05 — AdSense site-readiness and public crawlability hardening
@@ -243,7 +245,5 @@
 # 2026-07-01 — Native Phase 0/1 foundation guardrails
 
 - Historical validator-owned checkpoint retained so native Phase 0/1 release validation can prove the foundation guardrail implementation is still represented in active handoff history.
-
 # 2026-07-10 — Native Phase 5B RevenueCat Test Store integration
-
 - Historical validator-owned checkpoint retained so native Phase 5B validation can prove the RevenueCat Test Store integration remains represented in active handoff history.
