@@ -159,6 +159,8 @@ function buildArticleStructuredData(route) {
         headline: article.title,
         description: article.excerpt,
         articleSection: article.category,
+        datePublished: article.publishedAt,
+        dateModified: article.updatedAt,
         mainEntityOfPage: route.canonicalUrl,
         url: route.canonicalUrl,
         author: {
@@ -189,6 +191,7 @@ const STRUCTURED_DATA_BY_PATH = {
   '/contact': () => buildGenericPageStructuredData('/contact', 'Contact'),
   '/support': () => buildGenericPageStructuredData('/support', 'Support'),
   '/articles': () => buildGenericPageStructuredData('/articles', 'Articles'),
+  '/methodology': () => buildGenericPageStructuredData('/methodology', 'Methodology'),
   '/roadmap': () => buildGenericPageStructuredData('/roadmap', 'Roadmap'),
   '/careers': () => buildGenericPageStructuredData('/careers', 'Careers'),
   '/terms': () => buildGenericPageStructuredData('/terms', 'Terms of Service'),
@@ -196,23 +199,31 @@ const STRUCTURED_DATA_BY_PATH = {
   '/cookies': () => buildGenericPageStructuredData('/cookies', 'Cookies'),
 };
 
-export function applyStructuredData(pathname = '/') {
-  const route = getSeoRoute(pathname);
+export function buildStructuredDataForRoute(route) {
+  if (!route) {
+    return null;
+  }
+
   const articleStructuredData = buildArticleStructuredData(route);
 
   if (articleStructuredData) {
-    setStructuredData(articleStructuredData);
-    return;
+    return articleStructuredData;
   }
 
-  const builder = STRUCTURED_DATA_BY_PATH[pathname];
+  const builder = STRUCTURED_DATA_BY_PATH[route.path];
+  return builder ? builder() : null;
+}
 
-  if (!builder) {
+export function applyStructuredData(pathname = '/') {
+  const route = getSeoRoute(pathname);
+  const structuredData = buildStructuredDataForRoute(route);
+
+  if (!structuredData) {
     clearStructuredData();
     return;
   }
 
-  setStructuredData(builder());
+  setStructuredData(structuredData);
 }
 
 export function removeStructuredData() {

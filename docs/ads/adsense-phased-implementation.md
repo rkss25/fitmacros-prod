@@ -27,6 +27,18 @@ Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge
 - Auto Ads remains off.
 - Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
+## Current corrective implementation stage — LVC-2
+
+LVC-0 remains the frozen production/evidence baseline above. LVC-1 is preserved in full, and Phase LVC-2 is now implemented on top of `fitmacros_adsense_lvc1_trust_methodology_full_repo.zip` (SHA-256 `14f989c0a8246029ce03d2f4f0476f57732f2fd0c501363850d336d7a0682e8b`).
+
+The intended post-deploy public manifest remains **19** indexable routes and the article library remains **six** cornerstone guides. LVC-2 materially upgrades those six existing URLs rather than creating new pages. Each guide now includes a direct-answer introduction, a concrete worked example, a decision framework, common mistakes/failure modes, a bounded uncertainty or “when not to act” section, a fitmacros-specific interpretation, a practical conclusion, real references where factual nutrition/physiology claims require support, and curated related reading inherited from LVC-1.
+
+The six upgraded guide bodies are approximately 1,000–1,300 useful words each in the current source. That is an internal fitmacros quality outcome, not a Google or AdSense word-count rule. The content specifically removes or bounds earlier unsupported claims such as treating “week three” as a scientific behavioral threshold, fixed adherence percentages as universal adjustment rules, and rigid phase-duration claims.
+
+LVC-2 also makes the prerender pipeline include each article conclusion so crawler-visible HTML matches the interactive article more completely, and extends focused article/SEO tests to require the shared practical structure without introducing an arbitrary word-count validator.
+
+This phase does **not** add new article routes, change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the upgraded article bodies as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
+
 ## Site-review connection versus live ad serving
 
 The public HTML now includes:
@@ -55,7 +67,7 @@ Live requests remain controlled by the existing runtime decision order. Public p
 
 ### Article discoverability
 
-The six original articles are independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. The article hub is not the only indexable article URL.
+The six original articles are independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. LVC-1 makes `/methodology` a first-class canonical trust route and adds visible publisher/date/source/related-reading metadata to every guide. LVC-2 materially deepens those same six canonical article URLs with worked examples, decision frameworks, failure modes, uncertainty boundaries, fitmacros reasoning, and practical conclusions rather than multiplying thin URLs. The article hub is not the only indexable article URL.
 
 ## Runtime decision order
 

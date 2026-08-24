@@ -68,6 +68,7 @@ export const SCREEN_FILE_TYPE_MAP = {
   'src/features/public/FeaturesScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/InfoPageScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/LandingScreen.jsx': SCREEN_TYPES.CONTENT,
+  'src/features/public/MethodologyScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/PricingScreen.jsx': SCREEN_TYPES.CONTENT,
   'src/features/public/RoadmapScreen.jsx': SCREEN_TYPES.CONTENT,
 };

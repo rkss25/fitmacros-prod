@@ -1,10 +1,12 @@
 import { articleRegistry, getArticlePath } from '../../features/public/articles/articleRegistry.js';
+import { methodologyContent } from '../../features/public/methodologyContent.js';
 
 export const SITE_ORIGIN = 'https://fitmacros.app';
 export const SITE_NAME = 'fitmacros';
 const TITLE_SUFFIX = ' - fitmacros';
 const DEFAULT_DESCRIPTION =
   'fitmacros is a macro and calorie tracking app built for clear daily logging, practical targets, and repeatable nutrition consistency.';
+const BASELINE_PUBLIC_LAST_MODIFIED = '2026-08-05';
 
 function normalizePath(pathname = '/') {
   if (!pathname || pathname === '/') {
@@ -49,6 +51,7 @@ function createPublicRoute({
   priority,
   publicScreen = null,
   article = null,
+  lastModified = BASELINE_PUBLIC_LAST_MODIFIED,
 }) {
   const normalizedPath = normalizePath(path);
 
@@ -69,6 +72,7 @@ function createPublicRoute({
     priority,
     publicScreen,
     article,
+    lastModified,
     social: null,
   };
 }
@@ -110,6 +114,7 @@ const articleSeoRoutes = articleRegistry.map((article) => createPublicRoute({
   priority: '0.7',
   publicScreen: `article:${article.slug}`,
   article,
+  lastModified: article.updatedAt,
 }));
 
 function createProtectedRoute({ path, title, appTab = null }) {
@@ -168,6 +173,17 @@ export const seoRouteManifest = [
     changefreq: 'monthly',
     priority: '0.7',
     publicScreen: 'about',
+    lastModified: '2026-08-24',
+  }),
+  createPublicRoute({
+    path: '/methodology',
+    title: 'Methodology',
+    description:
+      'See how fitmacros separates estimates from evidence, respects active targets, evaluates logging reliability and historical context, and guards observed TDEE guidance.',
+    changefreq: 'monthly',
+    priority: '0.7',
+    publicScreen: 'methodology',
+    lastModified: methodologyContent.updatedAt,
   }),
   createPublicRoute({
     path: '/contact',
@@ -195,6 +211,7 @@ export const seoRouteManifest = [
     changefreq: 'weekly',
     priority: '0.8',
     publicScreen: 'articles',
+    lastModified: '2026-08-24',
   }),
   ...articleSeoRoutes,
   createPublicRoute({

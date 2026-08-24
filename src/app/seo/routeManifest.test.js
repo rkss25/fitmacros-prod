@@ -35,12 +35,31 @@ describe('route manifest public path exports', () => {
         includeInSitemap: true,
         publicScreen: `article:${article.slug}`,
         article,
+        lastModified: article.updatedAt,
       });
       expect(route.canonicalUrl).toBe(`https://fitmacros.app${articlePath}`);
       expect(INDEXABLE_PUBLIC_PATHS).toContain(articlePath);
       expect(SITEMAP_PUBLIC_PATHS).toContain(articlePath);
       expect(PUBLIC_ROUTE_SCREEN_MAP[articlePath]).toBe(`article:${article.slug}`);
     }
+  });
+
+
+  it('registers Methodology as a canonical, indexable public trust route', () => {
+    const route = getSeoRoute('/methodology');
+
+    expect(route).toMatchObject({
+      kind: 'public',
+      routeRole: 'canonical',
+      indexable: true,
+      includeInSitemap: true,
+      publicScreen: 'methodology',
+      lastModified: '2026-08-24',
+    });
+    expect(route.canonicalUrl).toBe('https://fitmacros.app/methodology');
+    expect(INDEXABLE_PUBLIC_PATHS).toContain('/methodology');
+    expect(SITEMAP_PUBLIC_PATHS).toContain('/methodology');
+    expect(PUBLIC_ROUTE_SCREEN_MAP['/methodology']).toBe('methodology');
   });
 
   it('keeps admin protected and out of public SEO surfaces', () => {

@@ -35,6 +35,7 @@ export const footerColumns = [
     heading: 'Company',
     links: [
       { label: 'About', href: '/about' },
+      { label: 'Methodology', href: '/methodology' },
       { label: 'Contact', href: '/contact' },
       { label: 'Careers', href: '/careers' },
     ],

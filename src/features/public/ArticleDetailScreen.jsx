@@ -3,7 +3,7 @@ import PublicDocumentShell from './components/layout/PublicDocumentShell';
 import PublicArticleShell from './components/layout/PublicArticleShell';
 import { getArticleBySlug } from './articles/articleRegistry';
 
-export default function ArticleDetailScreen({ slug, onBack = null }) {
+export default function ArticleDetailScreen({ slug, onBack = null, onNavigate = null }) {
   const article = getArticleBySlug(slug);
 
   if (!article) {
@@ -23,5 +23,5 @@ export default function ArticleDetailScreen({ slug, onBack = null }) {
     );
   }
 
-  return <PublicArticleShell article={article} onBack={onBack} />;
+  return <PublicArticleShell article={article} onBack={onBack} onNavigate={onNavigate} />;
 }

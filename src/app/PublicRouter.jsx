@@ -6,6 +6,7 @@ import ArticlesScreen from '../features/public/ArticlesScreen';
 import ArticleDetailScreen from '../features/public/ArticleDetailScreen';
 import RoadmapScreen from '../features/public/RoadmapScreen';
 import AboutScreen from '../features/public/AboutScreen';
+import MethodologyScreen from '../features/public/MethodologyScreen';
 import TermsScreen from '../features/legal/TermsScreen';
 import PrivacyScreen from '../features/legal/PrivacyScreen';
 import InfoPageScreen from '../features/public/InfoPageScreen';
@@ -120,13 +121,44 @@ function renderPublicContent({
       />
     );
   }
-  if (screenKey === 'articles') return <ArticlesScreen onNavigateToArticle={(slug) => navigatePublicScreen(`/articles/${slug}`)} />;
+  if (screenKey === 'articles') {
+    return (
+      <ArticlesScreen
+        onNavigateToArticle={(slug) => navigatePublicScreen(`/articles/${slug}`)}
+        onNavigateToMethodology={() => navigatePublicScreen('/methodology')}
+        onNavigateToAbout={() => navigatePublicScreen('/about')}
+      />
+    );
+  }
   if (screenKey?.startsWith?.('article:')) {
     const slug = screenKey.replace('article:', '');
-    return <ArticleDetailScreen slug={slug} onBack={() => navigatePublicScreen('/articles')} />;
+    return (
+      <ArticleDetailScreen
+        slug={slug}
+        onBack={() => navigatePublicScreen('/articles')}
+        onNavigate={navigatePublicScreen}
+      />
+    );
   }
   if (screenKey === 'roadmap') return <RoadmapScreen onNavigate={navigatePublicScreen} />;
-  if (screenKey === 'about') return <AboutScreen onNavigateToLogin={() => navigatePublicScreen('/login')} onNavigateToRoadmap={() => navigatePublicScreen('/roadmap')} />;
+  if (screenKey === 'about') {
+    return (
+      <AboutScreen
+        onNavigateToLogin={() => navigatePublicScreen('/login')}
+        onNavigateToRoadmap={() => navigatePublicScreen('/roadmap')}
+        onNavigateToMethodology={() => navigatePublicScreen('/methodology')}
+        onNavigateToArticles={() => navigatePublicScreen('/articles')}
+      />
+    );
+  }
+  if (screenKey === 'methodology') {
+    return (
+      <MethodologyScreen
+        onNavigateToArticles={() => navigatePublicScreen('/articles')}
+        onNavigateToAbout={() => navigatePublicScreen('/about')}
+      />
+    );
+  }
 
   // Info pages (about, faq, support, contact, feedback, etc.)
   const infoPage = screenKey ? getPublicInfoPage(screenKey) : null;

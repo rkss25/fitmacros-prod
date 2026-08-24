@@ -14,7 +14,9 @@ import {
   seoRouteManifest,
 } from '../src/app/seo/routeManifest.js';
 import { appRouteByTab } from '../src/app/routes.config.js';
-import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
+import { articleRegistry, getArticleBySlug, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
+import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
+import { methodologyContent } from '../src/features/public/methodologyContent.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -228,15 +230,84 @@ assert(
 );
 
 const articlePaths = articleRegistry.map((article) => getArticlePath(article.slug));
-for (const articlePath of articlePaths) {
+const articleSlugs = articleRegistry.map((article) => article.slug);
+const articleTitles = articleRegistry.map((article) => article.title);
+const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+assert(getDuplicates(articleSlugs).length === 0, 'Public article registry must not contain duplicate slugs.');
+assert(getDuplicates(articleTitles).length === 0, 'Public article registry must not contain duplicate titles.');
+
+for (const article of articleRegistry) {
+  const articlePath = getArticlePath(article.slug);
   const articleRoute = seoRouteManifest.find((route) => route.path === articlePath);
+  const methodology = getArticleMethodology(article.methodologyKey);
+
   assert(articleRoute?.article, `Article route ${articlePath} is missing from the SEO manifest.`);
   assert(articleRoute.indexable, `Article route ${articlePath} must remain indexable.`);
+  assert(articleRoute.lastModified === article.updatedAt, `Article route ${articlePath} must use article.updatedAt for lastModified.`);
+  assert(isoDatePattern.test(article.publishedAt || ''), `Article ${article.slug} is missing a valid publishedAt date.`);
+  assert(isoDatePattern.test(article.updatedAt || ''), `Article ${article.slug} is missing a valid updatedAt date.`);
+  assert(article.updatedAt >= article.publishedAt, `Article ${article.slug} updatedAt cannot predate publishedAt.`);
+  assert(methodology?.href === '/methodology', `Article ${article.slug} must resolve to the shared public methodology.`);
+  assert(Array.isArray(article.sourceReferences), `Article ${article.slug} must declare a sourceReferences array.`);
+  assert(article.sourceReferences.length > 0, `Article ${article.slug} must expose at least one relevant source reference.`);
+  assert(Array.isArray(article.relatedSlugs), `Article ${article.slug} must declare a relatedSlugs array.`);
+  assert(Array.isArray(article.introduction) && article.introduction.length > 0, `Article ${article.slug} must include a direct-answer introduction.`);
+  assert(Array.isArray(article.conclusion) && article.conclusion.length > 0, `Article ${article.slug} must include a practical conclusion.`);
+
+  const sectionHeadings = article.sections.map((section) => section.heading || '').join('\n');
+  assert(/worked .*example|decision framework/i.test(sectionHeadings), `Article ${article.slug} must include a worked example or decision framework.`);
+  assert(/common .*mistake/i.test(sectionHeadings), `Article ${article.slug} must include common mistakes or failure modes.`);
+  assert(/when not to|when not to act/i.test(sectionHeadings), `Article ${article.slug} must include an uncertainty or when-not-to-act section.`);
+  assert(/fitmacros/i.test(sectionHeadings), `Article ${article.slug} must explain the fitmacros-specific interpretation.`);
+  assert(
+    getDuplicates(article.relatedSlugs).length === 0,
+    `Article ${article.slug} must not contain duplicate relatedSlugs.`
+  );
+  assert(!article.relatedSlugs.includes(article.slug), `Article ${article.slug} cannot relate to itself.`);
+
+  const referenceIds = article.sourceReferences.map((reference) => reference?.id || '');
+  assert(getDuplicates(referenceIds).length === 0, `Article ${article.slug} must not repeat a source reference.`);
+
+  for (const reference of article.sourceReferences) {
+    assert(reference?.id, `Article ${article.slug} contains a source without an id.`);
+    assert(reference?.title, `Article ${article.slug} contains a source without a title.`);
+    assert(reference?.publisher, `Article ${article.slug} contains a source without a publisher.`);
+    assert(reference?.year, `Article ${article.slug} contains a source without a year.`);
+    assert(reference?.supports, `Article ${article.slug} contains a source without a support note.`);
+
+    let parsedUrl = null;
+    try {
+      parsedUrl = new URL(reference?.url || '');
+    } catch {
+      parsedUrl = null;
+    }
+    assert(parsedUrl?.protocol === 'https:', `Article ${article.slug} contains an invalid source URL: ${reference?.url || '(missing)'}`);
+  }
+
+  for (const relatedSlug of article.relatedSlugs) {
+    assert(getArticleBySlug(relatedSlug), `Article ${article.slug} has a broken related article reference: ${relatedSlug}`);
+  }
+
   assert(
     sitemapXml.includes(`<loc>${articleRoute.canonicalUrl}</loc>`),
     `sitemap.xml must include article route ${articleRoute.canonicalUrl}.`
   );
+  assert(
+    sitemapXml.includes(`<loc>${articleRoute.canonicalUrl}</loc>\n    <lastmod>${article.updatedAt}</lastmod>`),
+    `sitemap.xml must use updatedAt as lastmod for article route ${articleRoute.canonicalUrl}.`
+  );
 }
+
+const methodologyRoute = seoRouteManifest.find((route) => route.path === '/methodology');
+assert(methodologyRoute?.indexable, 'Methodology must be a canonical indexable public route.');
+assert(methodologyRoute.includeInSitemap, 'Methodology must be included in the sitemap.');
+assert(methodologyRoute.publicScreen === 'methodology', 'Methodology must resolve through the public router.');
+assert(methodologyRoute.lastModified === methodologyContent.updatedAt, 'Methodology lastModified must match its visible updated date.');
+assert(
+  sitemapXml.includes(`<loc>${methodologyRoute.canonicalUrl}</loc>\n    <lastmod>${methodologyContent.updatedAt}</lastmod>`),
+  'Methodology sitemap entry must use its visible updated date.'
+);
 
 const rewrites = vercelJson.rewrites || [];
 const catchAllIndex = rewrites.findIndex(
@@ -315,7 +386,60 @@ for (const article of articleRegistry) {
     articleHtml.includes('"@type":"Article"'),
     `Prerendered article ${article.slug} must include Article structured data.`
   );
+  assert(
+    articleHtml.includes(`"datePublished":"${article.publishedAt}"`) && articleHtml.includes(`"dateModified":"${article.updatedAt}"`),
+    `Prerendered article ${article.slug} must keep visible dates aligned with Article structured data.`
+  );
+  assert(
+    articleHtml.includes('<strong>Published by</strong> fitmacros') && articleHtml.includes('<strong>Last updated</strong>'),
+    `Prerendered article ${article.slug} must expose publisher and update metadata.`
+  );
+  assert(
+    articleHtml.includes('href="/methodology"'),
+    `Prerendered article ${article.slug} must link to the shared Methodology page.`
+  );
+  assert(
+    article.conclusion?.[0] && articleHtml.includes(escapeForValidation(article.conclusion[0])),
+    `Prerendered article ${article.slug} must include its practical conclusion.`
+  );
+  if (article.sourceReferences[0]) {
+    assert(
+      articleHtml.includes(escapeForValidation(article.sourceReferences[0].title)),
+      `Prerendered article ${article.slug} must expose its source references.`
+    );
+  }
+  for (const relatedSlug of article.relatedSlugs) {
+    assert(
+      articleHtml.includes(`href="${getArticlePath(relatedSlug)}"`),
+      `Prerendered article ${article.slug} must expose curated related reading for ${relatedSlug}.`
+    );
+  }
 }
+
+const methodologyHtml = await fs.readFile(getPrerenderPath(methodologyRoute), 'utf8');
+assert(
+  methodologyHtml.includes(escapeForValidation(methodologyContent.title))
+    && methodologyHtml.includes(escapeForValidation(methodologyContent.sections[5].heading)),
+  'Prerendered Methodology must include substantial methodology content.'
+);
+assert(
+  methodologyHtml.includes('<strong>Published by</strong> fitmacros')
+    && methodologyHtml.includes(escapeForValidation(methodologyContent.sourceReferences[0].title)),
+  'Prerendered Methodology must expose publisher metadata and references.'
+);
+assert(
+  methodologyHtml.includes('href="/articles"') && methodologyHtml.includes('href="/about"'),
+  'Prerendered Methodology must link to Articles and About.'
+);
+
+const aboutRoute = seoRouteManifest.find((route) => route.path === '/about');
+const aboutHtml = await fs.readFile(getPrerenderPath(aboutRoute), 'utf8');
+assert(
+  aboutHtml.includes('How fitmacros publishes public guidance')
+    && aboutHtml.includes('href="/methodology"')
+    && aboutHtml.includes('href="/articles"'),
+  'Prerendered About must expose content standards and trust links.'
+);
 
 function escapeForValidation(value = '') {
   return String(value)

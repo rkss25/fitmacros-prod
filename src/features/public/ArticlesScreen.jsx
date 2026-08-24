@@ -3,7 +3,15 @@ import PublicSection from './components/layout/PublicSection';
 import { articleRegistry, getArticlePath } from './articles/articleRegistry';
 import { handlePublicNavigationEvent } from './publicNavigation';
 
-export default function ArticlesScreen({ onNavigateToArticle = null }) {
+export default function ArticlesScreen({
+  onNavigateToArticle = null,
+  onNavigateToMethodology = null,
+  onNavigateToAbout = null,
+}) {
+  function handleTrustNavigation(event, path, callback) {
+    handlePublicNavigationEvent(event, path, callback);
+  }
+
   function handleArticleNavigation(event, article) {
     if (typeof onNavigateToArticle !== 'function') {
       return;
@@ -25,6 +33,14 @@ export default function ArticlesScreen({ onNavigateToArticle = null }) {
       />
 
       <PublicSection divider density="tight">
+        <div className="fm-articles-trust">
+          <p className="fm-public-body">Guides are published by fitmacros, carry real update dates and references, and separate evidence-backed nutrition concepts from fitmacros-specific product methodology.</p>
+          <div className="fm-public-trust-links">
+            <a href="/methodology" onClick={(event) => handleTrustNavigation(event, '/methodology', onNavigateToMethodology)} className="fm-public-inline-link">How fitmacros interprets tracking data →</a>
+            <a href="/about" onClick={(event) => handleTrustNavigation(event, '/about', onNavigateToAbout)} className="fm-public-inline-link">Content standards and publisher information →</a>
+          </div>
+        </div>
+
         <div className="fm-articles-grid">
           {articleRegistry.map((article) => (
             <a

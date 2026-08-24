@@ -1,3 +1,5 @@
+## 2026-08-24 — AdSense Low Value Content Phase LVC-2 cornerstone guide upgrade
+- Materially upgraded all six existing public guides with direct-answer introductions, concrete worked examples, decision frameworks, common mistakes, uncertainty/when-not-to-act sections, bounded fitmacros-specific reasoning, practical conclusions, and source-aware nutrition/physiology claims; corrected unsupported week-three, rigid phase-duration, and universal adherence-threshold language, added crawler-visible conclusions plus focused article/SEO guardrails, and updated AdSense status/Wiki docs. No new article URLs, public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-1 trust foundation
 - Added a shared public trust contract for all six articles with truthful fitmacros publisher/published/updated metadata, real source references, curated related reading, educational boundaries, and aligned Article schema dates; added a substantive canonical/prerendered `/methodology` page, About/Articles trust links, 19-route sitemap/static routing support, focused SEO/content-contract tests and validators, and matching AdSense status/Wiki documentation. The six article bodies remain for LVC-2; live ads stay false, slot IDs stay unset, authentication/Firebase/Brain/native projects are unchanged, and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-0 baseline freeze
@@ -13,7 +15,6 @@
 - Expanded the named Brain scenario catalog from 27 to 31 with focused lifecycle, planner, store, recovery, presentation, and telemetry coverage; updated Brain status, implementation docs, and the admin Wiki to keep release validation/deployment status explicit.
 - No Firestore rule, Firebase Function, Storage rule, dependency, billing, ads, nutrition, Projection, native, or fitmacros.app production domain migration cleanup behavior changed in this corrective delta.
 ## 2026-07-27 — Brain v2 Phase 7D final strategy and data-window hardening
-
 - Added one account-scoped, inclusive 30-day coaching-history window for active Brain strategy, durable memory, and observed-TDEE evaluation while keeping Insights custom reporting ranges analytical only.
 - Made history caching range-aware by including user, limit, start day, and end day in request identity; preserved range context during pagination and limited mutations to caches containing the changed day.
 - Persisted target provenance as `engine_recommended`, `user_override`, or `legacy_unspecified`; added Firestore validation and real target-review receipts for saved and retained target decisions.
@@ -243,7 +244,6 @@
 - Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
 
 # 2026-07-01 — Native Phase 0/1 foundation guardrails
-
 - Historical validator-owned checkpoint retained so native Phase 0/1 release validation can prove the foundation guardrail implementation is still represented in active handoff history.
 # 2026-07-10 — Native Phase 5B RevenueCat Test Store integration
 - Historical validator-owned checkpoint retained so native Phase 5B validation can prove the RevenueCat Test Store integration remains represented in active handoff history.

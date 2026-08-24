@@ -35,7 +35,7 @@ function buildRobotsTxt() {
 
 function buildSitemapXml() {
   const urls = INDEXABLE_PUBLIC_ROUTES.map(
-    (route) => `  <url>\n    <loc>${route.canonicalUrl}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
+    (route) => `  <url>\n    <loc>${route.canonicalUrl}</loc>\n    <lastmod>${route.lastModified || today}</lastmod>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
   ).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

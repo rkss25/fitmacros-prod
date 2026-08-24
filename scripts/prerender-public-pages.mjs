@@ -16,12 +16,19 @@ import { fileURLToPath } from 'node:url';
 import {
   INDEXABLE_PUBLIC_ROUTES,
   SITE_NAME,
-  SITE_ORIGIN,
 } from '../src/app/seo/routeManifest.js';
-import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
+import {
+  articleRegistry,
+  getArticleBySlug,
+  getArticlePath,
+} from '../src/features/public/articles/articleRegistry.js';
+import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
+import { formatPublicContentDate } from '../src/features/public/contentTrust.js';
 import { growthPageContent } from '../src/features/public/growthPageContent.js';
-import { pageContent } from '../src/features/public/pageContent.js';
 import { infoPages } from '../src/features/public/infoPages.js';
+import { methodologyContent } from '../src/features/public/methodologyContent.js';
+import { pageContent } from '../src/features/public/pageContent.js';
+import { buildStructuredDataForRoute } from '../src/lib/seo/structuredData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +41,7 @@ const primaryPublicLinks = [
   { path: '/features', label: 'Features' },
   { path: '/pricing', label: 'Pricing' },
   { path: '/articles', label: 'Articles' },
+  { path: '/methodology', label: 'Methodology' },
   { path: '/about', label: 'About' },
   { path: '/support', label: 'Support' },
 ];
@@ -60,6 +68,10 @@ function getPageContent(route) {
     return growthPageContent[key] || null;
   }
 
+  if (screen === 'methodology') {
+    return methodologyContent;
+  }
+
   if (pageContent[screen]) {
     return pageContent[screen];
   }
@@ -71,91 +83,65 @@ function getPageContent(route) {
   return null;
 }
 
-function buildBreadcrumbList(items) {
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
+function buildJsonLd(route) {
+  const structuredData = buildStructuredDataForRoute(route);
+  return structuredData ? JSON.stringify(structuredData) : '';
 }
 
-function buildJsonLd(route) {
-  if (route.article) {
-    return JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Article',
-          headline: route.article.title,
-          description: route.article.excerpt,
-          articleSection: route.article.category,
-          mainEntityOfPage: route.canonicalUrl,
-          url: route.canonicalUrl,
-          author: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: `${SITE_ORIGIN}/`,
-          },
-          publisher: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: `${SITE_ORIGIN}/`,
-          },
-        },
-        buildBreadcrumbList([
-          { name: 'Home', url: `${SITE_ORIGIN}/` },
-          { name: 'Articles', url: `${SITE_ORIGIN}/articles` },
-          { name: route.article.title, url: route.canonicalUrl },
-        ]),
-      ],
-    });
+function renderContentMeta({
+  publisher,
+  publishedAt,
+  updatedAt,
+  disclaimer,
+  methodologyHref = '',
+  methodologyLabel = '',
+}) {
+  if (!publisher && !publishedAt && !updatedAt && !disclaimer && !methodologyHref) {
+    return '';
   }
 
-  if (route.path === '/') {
-    return JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'SoftwareApplication',
-          name: SITE_NAME,
-          applicationCategory: 'HealthApplication',
-          operatingSystem: 'Web',
-          url: `${SITE_ORIGIN}/`,
-          description: route.description,
-          offers: [
-            {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-              description: 'Free plan with core macro tracking features',
-            },
-          ],
-          publisher: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: `${SITE_ORIGIN}/`,
-          },
-        },
-        buildBreadcrumbList([
-          { name: 'Home', url: `${SITE_ORIGIN}/` },
-        ]),
-      ],
-    });
+  const parts = ['      <section aria-label="Content information">', '        <h2>Content information</h2>'];
+
+  if (publisher) {
+    parts.push(`        <p><strong>Published by</strong> ${escapeHtml(publisher)}</p>`);
+  }
+  if (publishedAt) {
+    parts.push(`        <p><strong>Published</strong> ${escapeHtml(formatPublicContentDate(publishedAt) || publishedAt)}</p>`);
+  }
+  if (updatedAt) {
+    parts.push(`        <p><strong>Last updated</strong> ${escapeHtml(formatPublicContentDate(updatedAt) || updatedAt)}</p>`);
+  }
+  if (disclaimer) {
+    parts.push(`        <p>${escapeHtml(disclaimer)}</p>`);
+  }
+  if (methodologyHref) {
+    parts.push(`        <p><a href="${escapeHtml(methodologyHref)}">${escapeHtml(methodologyLabel || 'Methodology')}</a></p>`);
   }
 
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      buildBreadcrumbList([
-        { name: 'Home', url: `${SITE_ORIGIN}/` },
-        { name: getDisplayTitle(route), url: route.canonicalUrl },
-      ]),
-    ],
-  });
+  parts.push('      </section>');
+  return parts.join('\n');
+}
+
+function renderSourceReferences(references = [], note = '') {
+  const safeReferences = Array.isArray(references) ? references : [];
+  const parts = ['      <section aria-label="Sources and references">', '        <h2>Sources &amp; references</h2>'];
+
+  if (note) {
+    parts.push(`        <p>${escapeHtml(note)}</p>`);
+  }
+
+  if (safeReferences.length > 0) {
+    parts.push('        <ol>');
+    safeReferences.forEach((reference) => {
+      parts.push(`          <li><a href="${escapeHtml(reference.url)}">${escapeHtml(reference.title)}</a> — ${escapeHtml(reference.publisher)} (${escapeHtml(reference.year)}). ${escapeHtml(reference.supports)}</li>`);
+    });
+    parts.push('        </ol>');
+  } else {
+    parts.push('        <p>No external references are listed for this edition.</p>');
+  }
+
+  parts.push('      </section>');
+  return parts.join('\n');
 }
 
 function renderSections(content) {
@@ -182,6 +168,14 @@ function renderSections(content) {
       parts.push('        <ul>');
       section.bullets.forEach((bullet) => {
         parts.push(`          <li>${escapeHtml(bullet)}</li>`);
+      });
+      parts.push('        </ul>');
+    }
+
+    if (section.links?.length) {
+      parts.push('        <ul>');
+      section.links.forEach((link) => {
+        parts.push(`          <li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`);
       });
       parts.push('        </ul>');
     }
@@ -220,7 +214,9 @@ ${content.featurePreview.map((feature) => `          <li>${escapeHtml(feature)}<
 }
 
 function renderArticlesHub() {
-  return `      <p>Read detailed fitmacros guides about calorie targets, protein, program phases, meal preparation, adherence, and evidence-based target adjustments.</p>
+  return `      <p>Read detailed fitmacros guides about calorie targets, protein, program phases, meal preparation, adherence, and evidence-aware target adjustments.</p>
+      <p>Guides are published by fitmacros, carry real update dates and references, and separate evidence-backed nutrition concepts from fitmacros-specific product methodology.</p>
+      <p><a href="/methodology">Read the fitmacros methodology</a> · <a href="/about">About the publisher and content standards</a></p>
       <section>
         <h2>All guides</h2>
         <ul>
@@ -231,13 +227,31 @@ ${articleRegistry.map((article) => `          <li><a href="${escapeHtml(getArtic
 
 function renderArticle(route) {
   const article = route.article;
-  const relatedArticles = articleRegistry.filter((candidate) => candidate.slug !== article.slug).slice(0, 3);
+  const methodology = getArticleMethodology(article.methodologyKey);
+  const relatedArticles = (article.relatedSlugs || [])
+    .map((slug) => getArticleBySlug(slug))
+    .filter(Boolean);
+  const defaultIntroduction = 'This guide is meant to read like a practical working note, not a placeholder. The goal is to help you make better day-to-day decisions inside fitmacros with clear reasoning, real tradeoffs, and a workflow you can actually maintain.';
+  const introduction = Array.isArray(article.introduction) && article.introduction.length > 0
+    ? article.introduction
+    : [defaultIntroduction];
 
   return `      <p><strong>${escapeHtml(article.category)}</strong> · ${escapeHtml(article.readTime)}</p>
       <p>${escapeHtml(article.excerpt)}</p>
+${introduction.map((paragraph) => `      <p>${escapeHtml(paragraph)}</p>`).join('\n')}
+${renderContentMeta({
+    publisher: SITE_NAME,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    disclaimer: methodology.disclaimer,
+    methodologyHref: methodology.href,
+    methodologyLabel: methodology.label,
+  })}
 ${renderSections(article)}
+${(article.conclusion || []).map((paragraph) => `      <p>${escapeHtml(paragraph)}</p>`).join('\n')}
+${renderSourceReferences(article.sourceReferences, methodology.sourceNote)}
       <section>
-        <h2>Continue reading</h2>
+        <h2>Related reading</h2>
         <ul>
           <li><a href="/articles">View all fitmacros articles</a></li>
 ${relatedArticles.map((related) => `          <li><a href="${escapeHtml(getArticlePath(related.slug))}">${escapeHtml(related.title)}</a></li>`).join('\n')}
@@ -278,13 +292,35 @@ function buildSemanticContent(route, content) {
     parts.push(`      <p>${escapeHtml(content.eyebrow || content.heroTag)}</p>`);
   }
 
+  if (route.path === '/methodology' && content.title) {
+    parts.push(`      <h2>${escapeHtml(content.title)}</h2>`);
+  }
+
   if (content.description || content.heroSub || content.subhead) {
     parts.push(`      <p>${escapeHtml(content.description || content.heroSub || content.subhead)}</p>`);
+  }
+
+  if (Array.isArray(content.introduction)) {
+    content.introduction.forEach((paragraph) => {
+      parts.push(`      <p>${escapeHtml(paragraph)}</p>`);
+    });
+  }
+
+  if (content.publisher || content.publishedAt || content.updatedAt || content.disclaimer) {
+    parts.push(renderContentMeta(content));
   }
 
   parts.push(renderHighlights(content));
   parts.push(renderSections(content));
   parts.push(renderFeaturePreview(content));
+
+  if (content.sourceReferences) {
+    parts.push(renderSourceReferences(content.sourceReferences));
+  }
+
+  if (route.path === '/methodology') {
+    parts.push('      <p><a href="/articles">Browse public guides</a> · <a href="/about">Read content standards</a></p>');
+  }
 
   if (content.workflow?.steps?.length) {
     parts.push(`      <section>

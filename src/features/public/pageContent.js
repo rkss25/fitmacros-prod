@@ -1,3 +1,5 @@
+import { publicContentStandards } from './contentTrust.js';
+
 export const pageContent = {
   about: {
     eyebrow: 'Company',
@@ -22,6 +24,15 @@ export const pageContent = {
       {
         title: 'How the product is maintained',
         body: 'fitmacros is available as a production web app across desktop and mobile browsers. Ongoing development focuses on reliability, public trust, support quality, and disciplined improvements that make daily logging and review genuinely easier.',
+      },
+      {
+        title: 'How fitmacros publishes public guidance',
+        body: 'Public nutrition and tracking guidance should make its publisher, evidence boundaries, update policy, and educational limits clear instead of borrowing authority from invented experts or hidden review claims.',
+        bullets: publicContentStandards.map((standard) => `${standard.title}: ${standard.body}`),
+        links: [
+          { href: '/methodology', label: 'Read the fitmacros methodology' },
+          { href: '/articles', label: 'Browse public guides' },
+        ],
       },
     ],
   },

@@ -6,6 +6,7 @@ import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicCard from './components/layout/PublicCard';
 import PublicCtaBand from './components/layout/PublicCtaBand';
+import { publicContentStandards } from './contentTrust';
 import { handlePublicNavigationEvent, navigatePublicPath } from './publicNavigation';
 
 const productPrinciples = [
@@ -45,7 +46,12 @@ const commitments = [
   },
 ];
 
-export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoadmap = null }) {
+export default function AboutScreen({
+  onNavigateToLogin = null,
+  onNavigateToRoadmap = null,
+  onNavigateToMethodology = null,
+  onNavigateToArticles = null,
+}) {
   useEffect(() => {
     trackEvent(analyticsEvents.pageViewed, { page: 'about', pathname: '/about' });
   }, []);
@@ -56,6 +62,14 @@ export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoad
 
   function goToRoadmap(event) {
     handlePublicNavigationEvent(event, '/roadmap', onNavigateToRoadmap);
+  }
+
+  function goToMethodology(event) {
+    handlePublicNavigationEvent(event, '/methodology', onNavigateToMethodology);
+  }
+
+  function goToArticles(event) {
+    handlePublicNavigationEvent(event, '/articles', onNavigateToArticles);
   }
 
   return (
@@ -104,6 +118,20 @@ export default function AboutScreen({ onNavigateToLogin = null, onNavigateToRoad
           {commitments.map((item) => (
             <PublicCard key={item.title} variant="default" title={item.title} body={item.body} />
           ))}
+        </div>
+      </PublicSection>
+
+      <PublicSection divider>
+        <PublicSectionIntro eyebrow="Content standards" title="Public guidance should show where it comes from and where it stops." />
+        <div className="fm-public-section-spacer" />
+        <div className="fm-public-card-grid fm-public-card-grid--two">
+          {publicContentStandards.map((item) => (
+            <PublicCard key={item.title} variant="default" title={item.title} body={item.body} />
+          ))}
+        </div>
+        <div className="fm-public-trust-links">
+          <a href="/methodology" onClick={goToMethodology} className="fm-public-inline-link">Read the methodology →</a>
+          <a href="/articles" onClick={goToArticles} className="fm-public-inline-link">Browse public guides →</a>
         </div>
       </PublicSection>
 

@@ -91,6 +91,64 @@ This gate remains in force even if ownership stays verified or the AdSense inter
 
 The numerical guide targets in the corrective plan are internal fitmacros quality gates, not claimed Google requirements.
 
+## Phase LVC-1 repository implementation — 2026-08-24
+
+Phase LVC-1 is implemented in the repository on top of the approved LVC-0 baseline. Its implementation source of truth is `fitmacros_adsense_lvc0_baseline_freeze_full_repo.zip` with SHA-256 `26e5561595eb42bcc321aaac5aae616a838941331df491874c608e88138e06a7`.
+
+The LVC-0 evidence above remains a frozen pre-LVC-1 production baseline. After the LVC-1 frontend is deployed, the intended public manifest expands from 18 to **19** indexable canonical routes because `/methodology` becomes a first-class public page. The six-article count does not change in this phase.
+
+LVC-1 adds the following trust foundation without rewriting the six cornerstone article bodies:
+
+- A shared article trust contract with truthful `publishedAt`, `updatedAt`, `methodologyKey`, `sourceReferences`, and curated `relatedSlugs` metadata.
+- Visible organization attribution (`Published by fitmacros`), publication/update dates, an educational-content boundary, shared source/reference rendering, and curated related reading on all six article pages.
+- A substantial public `/methodology` page explaining the current fitmacros approach to Mifflin-St Jeor starting estimates, recommended-versus-active targets, historical target context, logging reliability, trend maturity, guarded observed TDEE, plan-versus-execution diagnosis, and advisory/manual-target ownership.
+- Public content standards on About covering publisher identity, evidence versus product methodology, material update/correction dates, and educational boundaries without inventing authors, credentials, medical reviewers, or endorsements.
+- `datePublished` and `dateModified` in Article structured data, using the same shared structured-data builder for the interactive runtime and prerender pipeline.
+- `/methodology` canonical metadata, breadcrumb structured data, prerender output, sitemap entry, semantic internal links, and explicit Vercel static delivery before the SPA fallback.
+- SEO validation for article trust metadata/reference shape/related links, visible prerender trust content, structured-data dates, Methodology crawlability, and truthful sitemap `lastmod` values.
+
+Deployment status at this repository handoff: **Vercel/frontend deployment is still required** for the new public content to become the production state. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but it remains intentionally deferred while native work is out of scope.
+
+Search Console discovery/index evidence remains external and pending. Do not count the new `/methodology` route as discovered or indexed until Search Console confirms it after production deployment.
+
+At the LVC-1 handoff, the AdSense boundary remained unchanged: keep `VITE_ADSENSE_LIVE_ENABLED=false`, keep all five slot IDs unset, do not add ads to public pages, and **do not request another AdSense review**. LVC-2 through LVC-6 were still pending at that checkpoint.
+
+
+## Phase LVC-2 repository implementation — 2026-08-24
+
+Phase LVC-2 is implemented on top of the approved LVC-1 repository `fitmacros_adsense_lvc1_trust_methodology_full_repo.zip` with SHA-256 `14f989c0a8246029ce03d2f4f0476f57732f2fd0c501363850d336d7a0682e8b`.
+
+The route inventory does not expand in this phase: the intended post-deploy state remains **19** indexable public routes with the same **six** cornerstone article URLs plus `/methodology`. The change is depth and usefulness, not URL count.
+
+All six cornerstone guides are materially rewritten around the Phase LVC-2 quality template:
+
+- direct-answer introductions that distinguish estimates, evidence, and product guidance;
+- concrete worked examples using clearly labeled hypothetical numbers;
+- explicit decision frameworks rather than generic advice;
+- common mistakes/failure modes;
+- “when not to act” or equivalent uncertainty boundaries;
+- fitmacros-specific reasoning around plan versus execution, logging reliability, historical target context, guarded observed TDEE, manual-target ownership, macro tradeoffs, and conservative target-adjustment timing;
+- practical conclusions, real source references, and curated related reading.
+
+Current approximate article body sizes from the repository are:
+
+- TDEE guide: ~1,200 words;
+- protein guide: ~1,070 words;
+- cutting/bulking/maintenance guide: ~1,270 words;
+- week-three/adherence guide: ~1,130 words;
+- meal-prep guide: ~1,150 words;
+- target-adjustment guide: ~1,270 words.
+
+These are internal content-depth observations only. They are **not** Google requirements and no validator enforces a minimum word count.
+
+The rewrite also corrects important trust problems in the earlier copy. The adherence guide now states that “week three” is a useful shorthand rather than a scientific universal threshold. Protein ranges distinguish total-body-weight guidance from the higher fat-free-mass ranges reviewed in lean resistance-trained athletes under energy restriction. Phase-duration and target-adjustment sections avoid presenting fixed calendars or adherence percentages as universal rules. Nutrition/physiology statements are bounded by the existing LVC-1 sources and educational disclaimer.
+
+The prerender pipeline now renders each article conclusion in initial HTML, and focused tests/SEO validation require the practical article structure and crawler-visible conclusion without turning editorial quality into a word-count score.
+
+Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the upgraded article content to become production. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but it remains intentionally deferred.
+
+Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-3 through LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
+
 ## Do not do during low-value-content remediation
 
 - Do not set `VITE_ADSENSE_LIVE_ENABLED=true`.
