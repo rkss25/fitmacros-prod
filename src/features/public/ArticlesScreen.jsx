@@ -29,7 +29,7 @@ export default function ArticlesScreen({
       <PublicPageHeader
         eyebrow="Articles"
         title="Practical guides for serious macro trackers"
-        description="Detailed guides for setting targets, building repeatable meals, reading trends, and knowing when to adjust a plan."
+        description="Detailed guides for setting targets, separating plan from execution, handling incomplete logs, reading weight trends, and knowing when evidence is strong enough to adjust."
       />
 
       <PublicSection divider density="tight">

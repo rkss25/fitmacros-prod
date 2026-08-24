@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { articleRegistry, getArticleBySlug } from './articleRegistry.js';
 import { getArticleMethodology } from './articleMethodology.js';
+import { WAVE_A_ARTICLE_SLUGS, waveAArticles } from './waveAArticles.js';
 
 const cornerstoneQualityChecks = Object.freeze({
   'how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong': {
@@ -44,6 +45,58 @@ const cornerstoneQualityChecks = Object.freeze({
     mistakes: /common mistakes/i,
     uncertainty: /when not to act/i,
     product: /how fitmacros decides/i,
+  },
+});
+
+
+const waveAQualityChecks = Object.freeze({
+  'how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros separates plan quality from execution quality/i,
+  },
+  'why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros handles logging reliability/i,
+  },
+  'how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros interprets weight evidence/i,
+  },
+  'manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros preserves target ownership/i,
+  },
+  'what-observed-tdee-means-and-when-you-should-not-trust-it-yet': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros guards observed tdee/i,
+  },
+  'why-historical-targets-matter-when-reviewing-old-food-logs': {
+    example: /worked example/i,
+    decision: /decision framework/i,
+    uncertainty: /what would change the conclusion/i,
+    mistakes: /common mistakes/i,
+    hold: /when not to act/i,
+    product: /how fitmacros preserves historical target context/i,
   },
 });
 
@@ -99,6 +152,32 @@ describe('public article content contract', () => {
       expect(headings).toMatch(checks.decision);
       expect(headings).toMatch(checks.mistakes);
       expect(headings).toMatch(checks.uncertainty);
+      expect(headings).toMatch(checks.product);
+    }
+  });
+
+  it('publishes the six reviewed Wave A guides with distinct purpose and curated relationships', () => {
+    expect(waveAArticles).toHaveLength(6);
+    expect(waveAArticles.map((article) => article.slug)).toEqual(WAVE_A_ARTICLE_SLUGS);
+    expect(articleRegistry).toHaveLength(12);
+
+    const waveATitles = new Set();
+    for (const article of waveAArticles) {
+      const checks = waveAQualityChecks[article.slug];
+      expect(checks).toBeTruthy();
+      expect(waveATitles.has(article.title)).toBe(false);
+      waveATitles.add(article.title);
+      expect(article.introduction?.length).toBeGreaterThan(0);
+      expect(article.conclusion?.length).toBeGreaterThan(0);
+      expect(article.sourceReferences?.length).toBeGreaterThan(0);
+      expect(article.relatedSlugs?.length).toBeGreaterThanOrEqual(2);
+
+      const headings = article.sections.map((section) => section.heading).join('\n');
+      expect(headings).toMatch(checks.example);
+      expect(headings).toMatch(checks.decision);
+      expect(headings).toMatch(checks.uncertainty);
+      expect(headings).toMatch(checks.mistakes);
+      expect(headings).toMatch(checks.hold);
       expect(headings).toMatch(checks.product);
     }
   });

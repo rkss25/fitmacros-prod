@@ -84,7 +84,8 @@ This gate remains in force even if ownership stays verified or the AdSense inter
 - **LVC-0 — Baseline freeze and evidence capture:** repository baseline recorded here; no ad activation.
 - **LVC-1 — Trust, authorship, methodology, and editorial foundation:** shared article metadata/trust architecture plus public Methodology content.
 - **LVC-2 — Existing cornerstone upgrades:** materially deepen the six current guides.
-- **LVC-3/LVC-4 — Carefully reviewed expansion:** add distinct high-value guides only after the cornerstone/trust foundation is sound.
+- **LVC-3 — First reviewed expansion cohort:** add six distinct Wave A decision guides on execution quality, logging confidence, weight trends, target ownership, observed TDEE, and historical targets.
+- **LVC-4 — Second reviewed expansion cohort and discovery:** add four distinct Wave B guides and organize the hub into useful reading paths without thin taxonomy pages.
 - **LVC-5 — Structural quality guardrails:** validate metadata, linking, sitemap/prerender coverage, canonical uniqueness, and crawler-visible content without arbitrary word-count rules.
 - **LVC-6 — Production/indexing maturation gate:** deploy and verify the completed knowledge layer and wait for Google discovery/index evidence.
 - **LVC-7 — AdSense resubmission:** request review only after LVC-0 through LVC-6 pass.
@@ -147,7 +148,30 @@ The prerender pipeline now renders each article conclusion in initial HTML, and 
 
 Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the upgraded article content to become production. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but it remains intentionally deferred.
 
-Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-3 through LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
+Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. At the LVC-2 checkpoint, LVC-3 through LVC-6 remained pending, `VITE_ADSENSE_LIVE_ENABLED` stayed `false`, and all five slot IDs stayed unset.
+
+## Phase LVC-3 repository implementation — 2026-08-24
+
+Phase LVC-3 is implemented on top of the approved LVC-2 repository `fitmacros_adsense_lvc2_cornerstone_guides_full_repo.zip` with SHA-256 `f742c07e57ef19f3ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`.
+
+The intended post-deploy public manifest expands from 19 to **25** indexable canonical routes, and the public article library expands from six to **12** substantial guides. The six LVC-2 cornerstone URLs are preserved; LVC-3 adds exactly the six approved Wave A guides from the corrective plan:
+
+1. **How to tell whether your calorie target is wrong or your execution is inconsistent** — a plan-versus-execution diagnostic matrix that separates target quality, execution quality, and insufficient evidence.
+2. **Why incomplete food logging should lower confidence, not count as failed adherence** — separates logging completeness from known nutrition execution and explains why missing intake must increase uncertainty rather than be silently treated as overeating or undereating.
+3. **How to read a weight trend without overreacting to daily scale changes** — explains distributed weigh-ins, hydration/glycogen noise, trend evidence, and why short-term scale movement should not be converted into precise fat-change claims.
+4. **Manual macro targets vs calculator recommendations: when each makes sense** — explains target ownership, calculator estimates, reasons to override recommendations, historical context, and why fitmacros does not silently replace a user-owned plan.
+5. **What observed TDEE means — and when you should not trust it yet** — explains observed-TDEE evidence, logging/weight-data guardrails, plausibility boundaries, and the current engine rule that observed TDEE cannot independently override formula TDEE or trigger a target change.
+6. **Why historical targets matter when reviewing old food logs** — explains day-level target snapshots, fallback context, a mid-month target-change example, and why an old day should be interpreted against the plan active on that day rather than today's target.
+
+The six new guides reuse the existing LVC-1 article contract, source-reference registry, trust metadata, Article structured data, Methodology relationship, and curated related-reading model. Existing cornerstone guides now link contextually into the new decision guides, and the public Features page links to three Wave A guides through normal semantic article anchors. The Articles hub continues to render the shared article registry; pillar grouping and reading-path redesign remain LVC-4 work.
+
+Two additional real source references were added where the new topics require evidence boundaries: a 2019 systematic review comparing dietary assessment methods with doubly labeled water for self-reported energy-intake limitations, and a 2022 narrative review on muscle glycogen and body hydration for short-term body-weight variability. Product-specific claims continue to come from verified fitmacros engine behavior rather than invented external authority.
+
+The SEO/prerender validation layer now verifies the 12-article/25-route Wave A state, canonical/static rewrite coverage, required content structure, source/related-link integrity, crawler-visible article output, and the Features-to-article discovery links. No arbitrary word-count requirement was added.
+
+Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the six new public article routes, generated sitemap, static rewrites, and public discovery links to become production. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but remains intentionally deferred.
+
+Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-4 through LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
 
 ## Do not do during low-value-content remediation
 

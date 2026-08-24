@@ -1,3 +1,5 @@
+## 2026-08-24 — AdSense Low Value Content Phase LVC-3 Wave A knowledge expansion
+- Added exactly six substantial Wave A public decision guides through the existing article/trust/SEO architecture: target quality vs execution, incomplete logging confidence, weight-trend interpretation, manual vs recommended targets, guarded observed TDEE, and historical target context; added two evidence references where needed, contextual links from all six cornerstone guides plus three semantic Features links, six explicit Vercel static rewrites, 12-article/25-route SEO/prerender validation, focused tests, and matching AdSense/Wiki documentation. LVC-4 was not started; no public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-2 cornerstone guide upgrade
 - Materially upgraded all six existing public guides with direct-answer introductions, concrete worked examples, decision frameworks, common mistakes, uncertainty/when-not-to-act sections, bounded fitmacros-specific reasoning, practical conclusions, and source-aware nutrition/physiology claims; corrected unsupported week-three, rigid phase-duration, and universal adherence-threshold language, added crawler-visible conclusions plus focused article/SEO guardrails, and updated AdSense status/Wiki docs. No new article URLs, public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-1 trust foundation
@@ -21,7 +23,6 @@
 - Closed strategy lifecycle gaps with same-day review completion, seven-day terminal cooldown, material-context/evidence re-eligibility, account cleanup, and advisory memory success criteria that do not block completion.
 - Added a shared strategy/analysis conflict policy, privacy-safe Brain health telemetry, canonical-window architecture guards, target/store/provenance coverage, and expanded the named Brain catalog from 22 to 27 product scenarios.
 - Preserved recommendation ownership and all no-auto-target guardrails. Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, and native platform projects were not changed.
-
 ## 2026-07-21 — Brain v2 Phase 7C shared Today and Insights strategy presentation
 
 - Added one engine-owned strategy presentation adapter that translates the active Phase 7A/7B strategy into a shared focus title, immediate action, rationale, success criteria, lifecycle status, and review trigger.

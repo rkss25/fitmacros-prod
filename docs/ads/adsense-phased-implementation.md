@@ -27,17 +27,26 @@ Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge
 - Auto Ads remains off.
 - Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
-## Current corrective implementation stage — LVC-2
+## Current corrective implementation stage — LVC-3
 
-LVC-0 remains the frozen production/evidence baseline above. LVC-1 is preserved in full, and Phase LVC-2 is now implemented on top of `fitmacros_adsense_lvc1_trust_methodology_full_repo.zip` (SHA-256 `14f989c0a8246029ce03d2f4f0476f57732f2fd0c501363850d336d7a0682e8b`).
+LVC-0 remains the frozen production/evidence baseline above. LVC-1 trust architecture and LVC-2 cornerstone upgrades are preserved, and Phase LVC-3 is implemented on top of `fitmacros_adsense_lvc2_cornerstone_guides_full_repo.zip` (SHA-256 `f742c07e57ef19f3ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`).
 
-The intended post-deploy public manifest remains **19** indexable routes and the article library remains **six** cornerstone guides. LVC-2 materially upgrades those six existing URLs rather than creating new pages. Each guide now includes a direct-answer introduction, a concrete worked example, a decision framework, common mistakes/failure modes, a bounded uncertainty or “when not to act” section, a fitmacros-specific interpretation, a practical conclusion, real references where factual nutrition/physiology claims require support, and curated related reading inherited from LVC-1.
+The intended post-deploy public manifest expands to **25** indexable canonical routes and the article library expands to **12** substantial guides. The six original cornerstone URLs are unchanged. LVC-3 adds exactly the six approved Wave A decision guides:
 
-The six upgraded guide bodies are approximately 1,000–1,300 useful words each in the current source. That is an internal fitmacros quality outcome, not a Google or AdSense word-count rule. The content specifically removes or bounds earlier unsupported claims such as treating “week three” as a scientific behavioral threshold, fixed adherence percentages as universal adjustment rules, and rigid phase-duration claims.
+- calorie target quality versus inconsistent execution;
+- incomplete food logging as a confidence/evidence problem rather than assumed nutrition failure;
+- reading weight trends without overreacting to daily scale noise;
+- manual macro targets versus calculator recommendations;
+- observed TDEE and the evidence conditions that make it untrustworthy;
+- historical target context when reviewing old food logs.
 
-LVC-2 also makes the prerender pipeline include each article conclusion so crawler-visible HTML matches the interactive article more completely, and extends focused article/SEO tests to require the shared practical structure without introducing an arbitrary word-count validator.
+Every Wave A guide uses the existing shared article contract: truthful publisher/dates, source references where factual nutrition or physiology claims need support, methodology context, a concrete worked example, a decision framework, common mistakes, an explicit uncertainty or “when not to act” boundary, a “what would change the conclusion?” section, fitmacros-specific reasoning, and curated related reading. Each new guide has at least two meaningful internal article relationships.
 
-This phase does **not** add new article routes, change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the upgraded article bodies as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
+The content is deliberately based on verified product behavior rather than generic keyword expansion. It reflects plan-versus-execution separation, logging-coverage uncertainty, historical target snapshots, manual-target ownership, distributed weight evidence, and guarded observed TDEE. Two additional literature references support self-reported intake uncertainty and glycogen/hydration-related body-weight variability.
+
+Existing cornerstone articles now link contextually to the Wave A cohort. The public Features page exposes three relevant guides through normal crawlable article links, and the prerender path mirrors those links. The Articles hub remains a single shared registry-backed grid; content-pillar grouping and explicit “Start here”/“Decision guides” paths belong to LVC-4 and are intentionally not pulled forward.
+
+This phase does **not** change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the 12-guide/25-route state as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
 
 ## Site-review connection versus live ad serving
 
@@ -67,7 +76,7 @@ Live requests remain controlled by the existing runtime decision order. Public p
 
 ### Article discoverability
 
-The six original articles are independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. LVC-1 makes `/methodology` a first-class canonical trust route and adds visible publisher/date/source/related-reading metadata to every guide. LVC-2 materially deepens those same six canonical article URLs with worked examples, decision frameworks, failure modes, uncertainty boundaries, fitmacros reasoning, and practical conclusions rather than multiplying thin URLs. The article hub is not the only indexable article URL.
+The six original cornerstone articles remain independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. LVC-1 makes `/methodology` a first-class canonical trust route and adds visible publisher/date/source/related-reading metadata to every guide. LVC-2 materially deepens those same six canonical article URLs. LVC-3 adds six distinct Wave A decision guides through the same shared registry/SEO/prerender architecture, bringing the intended post-deploy library to 12 articles and the indexable public manifest to 25 routes. Existing cornerstone pages and the Features page provide contextual semantic links into the new cohort; the article hub is not the only indexable article URL.
 
 ## Runtime decision order
 
@@ -114,10 +123,11 @@ The corrective sequence is intentionally incremental:
 1. **LVC-0 — Baseline freeze and evidence capture.** Record the exact repository, current AdSense reason, production ad configuration boundaries, route/article/sitemap counts, and Search Console evidence status.
 2. **LVC-1 — Trust, authorship, methodology, and editorial foundation.** Add truthful shared metadata, sources/references support, Methodology content, and visible trust information.
 3. **LVC-2 — Upgrade the six cornerstone guides.** Deepen the current pages with useful examples, decision frameworks, sourcing, and bounded fitmacros reasoning.
-4. **LVC-3/LVC-4 — Publish reviewed expansion cohorts.** Add distinct pages only when each solves a real reader question; no mass thin content.
-5. **LVC-5 — Technical content-quality guardrails.** Enforce structural integrity, canonical/link/reference validity, and crawler-visible content without arbitrary word-count rules.
-6. **LVC-6 — Production deployment, indexing, and maturation gate.** Verify the completed knowledge layer on production and capture clear Search Console discovery/index evidence for priority pages.
-7. **LVC-7 — Resubmission.** Only then confirm the issues are fixed and request another AdSense review.
+4. **LVC-3 — Publish the first reviewed expansion cohort.** Add the six approved Wave A decision guides with distinct reader purposes, real evidence boundaries, worked examples, and contextual internal links.
+5. **LVC-4 — Publish the second cohort and strengthen discovery.** Add the four approved Wave B guides, then organize the hub into real content pillars and reading paths without thin taxonomy pages.
+6. **LVC-5 — Technical content-quality guardrails.** Enforce structural integrity, canonical/link/reference validity, and crawler-visible content without arbitrary word-count rules.
+7. **LVC-6 — Production deployment, indexing, and maturation gate.** Verify the completed knowledge layer on production and capture clear Search Console discovery/index evidence for priority pages.
+8. **LVC-7 — Resubmission.** Only then confirm the issues are fixed and request another AdSense review.
 
 Before LVC-7, verify all of the following:
 

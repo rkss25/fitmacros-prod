@@ -201,6 +201,21 @@ export const growthPageContent = {
       },
     ],
 
+    learningGuides: [
+      {
+        slug: 'how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent',
+        label: 'Calorie target or inconsistent execution?',
+      },
+      {
+        slug: 'why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence',
+        label: 'What incomplete logging can actually tell you',
+      },
+      {
+        slug: 'how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes',
+        label: 'How to read a weight trend without overreacting',
+      },
+    ],
+
     // Summary comparison table data
     freeFeatures: [
       'Daily macro dashboard — calories, protein, carbs, fat',

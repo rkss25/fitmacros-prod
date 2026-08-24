@@ -95,6 +95,22 @@ export const sourceReferenceRegistry = Object.freeze({
     url: 'https://pubmed.ncbi.nlm.nih.gov/28153017/',
     supports: 'Observational evidence linking meal planning with food variety and diet quality; association does not establish causation.',
   }),
+  burrows2019DietaryAssessment: Object.freeze({
+    id: 'burrows-2019-dietary-assessment-dlw-review',
+    title: 'Validity of Dietary Assessment Methods When Compared to the Method of Doubly Labeled Water: A Systematic Review in Adults',
+    publisher: 'Frontiers in Endocrinology',
+    year: '2019',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31920966/',
+    supports: 'Systematic-review evidence that common self-reported dietary methods can misreport energy intake relative to doubly labeled water, supporting cautious interpretation of incomplete or self-reported intake data.',
+  }),
+  shiose2022GlycogenHydration: Object.freeze({
+    id: 'shiose-2022-glycogen-hydration-review',
+    title: 'Muscle Glycogen Assessment and Relationship with Body Hydration Status: A Narrative Review',
+    publisher: 'Nutrients',
+    year: '2022',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/36615811/',
+    supports: 'Review of muscle glycogen and body-water relationships, supporting the caution that short-term scale changes can reflect glycogen-associated hydration changes rather than only body-fat change.',
+  }),
   selfWeighing2016: Object.freeze({
     id: 'self-weighing-2016-systematic-review',
     title: 'Self-weighing in weight management interventions: a systematic review of literature',

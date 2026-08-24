@@ -7,9 +7,10 @@ import PublicSection from './components/layout/PublicSection';
 import PublicSectionIntro from './components/layout/PublicSectionIntro';
 import PublicCard from './components/layout/PublicCard';
 import PublicCtaBand from './components/layout/PublicCtaBand';
-import { navigatePublicPath } from './publicNavigation';
+import { getArticlePath } from './articles/articleRegistry';
+import { handlePublicNavigationEvent, navigatePublicPath } from './publicNavigation';
 
-export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToPricing = null }) {
+export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToPricing = null, onNavigateToArticle = null }) {
   const content = getGrowthPageContent('features');
 
   useEffect(() => {
@@ -38,6 +39,34 @@ export default function FeaturesScreen({ onNavigateToLogin = null, onNavigateToP
               {item.tag ? <span className="fm-public-card-tag">{item.tag}</span> : null}
             </PublicCard>
           ))}
+        </div>
+      </PublicSection>
+
+      <PublicSection divider density="tight">
+        <PublicSectionIntro
+          eyebrow="Learn the reasoning"
+          title="Use the data, not just the dashboard."
+          description="These public guides explain how fitmacros separates a target problem from an execution problem, handles incomplete logs, and reads weight evidence without turning one noisy day into a plan change."
+        />
+        <div className="fm-public-section-spacer" />
+        <div className="fm-public-trust-links">
+          {(content.learningGuides || []).map((guide) => {
+            const href = getArticlePath(guide.slug);
+            return (
+              <a
+                key={guide.slug}
+                href={href}
+                className="fm-public-inline-link"
+                onClick={(event) => handlePublicNavigationEvent(
+                  event,
+                  href,
+                  typeof onNavigateToArticle === 'function' ? () => onNavigateToArticle(guide.slug) : null
+                )}
+              >
+                {guide.label} →
+              </a>
+            );
+          })}
         </div>
       </PublicSection>
 

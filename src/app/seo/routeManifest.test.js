@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { articleRegistry, getArticlePath } from '../../features/public/articles/articleRegistry.js';
+import { WAVE_A_ARTICLE_SLUGS } from '../../features/public/articles/waveAArticles.js';
 import {
   INDEXABLE_PUBLIC_PATHS,
   PROTECTED_ROUTE_PATHS,
@@ -44,6 +45,25 @@ describe('route manifest public path exports', () => {
     }
   });
 
+
+  it('adds all six Wave A guides as first-class public routes', () => {
+    expect(articleRegistry).toHaveLength(12);
+
+    for (const slug of WAVE_A_ARTICLE_SLUGS) {
+      const articlePath = getArticlePath(slug);
+      const route = getSeoRoute(articlePath);
+      expect(route).toMatchObject({
+        kind: 'public',
+        routeRole: 'canonical',
+        indexable: true,
+        includeInSitemap: true,
+        publicScreen: `article:${slug}`,
+        lastModified: '2026-08-24',
+      });
+      expect(INDEXABLE_PUBLIC_PATHS).toContain(articlePath);
+      expect(SITEMAP_PUBLIC_PATHS).toContain(articlePath);
+    }
+  });
 
   it('registers Methodology as a canonical, indexable public trust route', () => {
     const route = getSeoRoute('/methodology');

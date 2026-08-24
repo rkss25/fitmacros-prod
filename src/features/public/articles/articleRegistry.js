@@ -1,5 +1,6 @@
 import { DEFAULT_ARTICLE_METHODOLOGY_KEY } from './articleMethodology.js';
 import { getSourceReferences } from './sourceReferenceRegistry.js';
+import { waveAArticles } from './waveAArticles.js';
 
 export const articleRegistry = [
   {
@@ -14,7 +15,8 @@ export const articleRegistry = [
     sourceReferences: getSourceReferences(['mifflin1990', 'frankenfield2005', 'hall2012', 'hallGuo2017']),
     relatedSlugs: [
       'when-to-adjust-your-targets-and-when-to-stay-the-course',
-      'cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay',
+      'what-observed-tdee-means-and-when-you-should-not-trust-it-yet',
+      'manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense',
     ],
     introduction: [
       'A useful TDEE estimate answers one practical question: what daily energy intake is a reasonable place to start? It does not measure your personal metabolism, guarantee maintenance at an exact calorie number, or remove the need to observe what happens after you begin following the plan.',
@@ -108,6 +110,7 @@ export const articleRegistry = [
     relatedSlugs: [
       'cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay',
       'meal-prep-for-macro-tracking-the-approach-that-actually-saves-time',
+      'manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense',
     ],
     introduction: [
       'For healthy adults who resistance train, roughly 1.6 g of protein per kilogram of body weight per day is a strong evidence-based reference point, and a practical planning range around 1.6–2.2 g/kg gives room for preference, goal, body composition, and dieting context. The upper end is not automatically better; it is simply one way to create margin when protein is a priority.',
@@ -204,7 +207,8 @@ export const articleRegistry = [
     relatedSlugs: [
       'how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong',
       'when-to-adjust-your-targets-and-when-to-stay-the-course',
-      'how-much-protein-do-you-actually-need-per-day',
+      'manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense',
+      'why-historical-targets-matter-when-reviewing-old-food-logs',
     ],
     introduction: [
       'A cut aims for a sustained energy deficit, a gaining phase aims for a controlled surplus, and maintenance aims to keep energy intake near the level that supports relative weight stability. None of those phases is automatically “better.” The useful choice is the one that matches the outcome you want and the routine you can realistically sustain.',
@@ -303,7 +307,8 @@ export const articleRegistry = [
     sourceReferences: getSourceReferences(['burke2011', 'burke2012']),
     relatedSlugs: [
       'meal-prep-for-macro-tracking-the-approach-that-actually-saves-time',
-      'when-to-adjust-your-targets-and-when-to-stay-the-course',
+      'why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence',
+      'how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent',
     ],
     introduction: [
       'There is no good evidence that exactly “week three” is a universal behavioral cliff. The phrase is useful because many trackers recognize the experience: the first burst of motivation fades, the food database is no longer interesting, and the workflow has to survive on convenience rather than novelty.',
@@ -404,6 +409,7 @@ export const articleRegistry = [
     relatedSlugs: [
       'why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them',
       'how-much-protein-do-you-actually-need-per-day',
+      'why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence',
     ],
     introduction: [
       'Meal prep is useful for macro tracking when it reduces repeated decisions. It is not automatically better because food was cooked on Sunday, and it does not need to mean seven identical containers. The useful system is the one that makes common meals predictable enough to assemble and log quickly while leaving room for variety.',
@@ -502,8 +508,9 @@ export const articleRegistry = [
     sourceReferences: getSourceReferences(['hallGuo2017', 'hall2012', 'selfWeighing2016', 'burke2011']),
     relatedSlugs: [
       'how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong',
-      'cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay',
-      'why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them',
+      'how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent',
+      'how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes',
+      'why-historical-targets-matter-when-reviewing-old-food-logs',
     ],
     introduction: [
       'The safest default in target adjustment is not “never change” and not “change as soon as progress slows.” It is: first decide whether the evidence is good enough to diagnose the problem. A calorie target can be wrong while execution is excellent, and a calorie target can be perfectly reasonable while actual intake is inconsistent or incompletely logged.',
@@ -598,6 +605,7 @@ export const articleRegistry = [
       'Change targets when the evidence is mature enough to explain why. If logging is incomplete, the trend is noisy, or the plan was not actually executed, improve the evidence first. When a change is justified, make it small enough that the next window can teach you something.',
     ],
   },
+  ...waveAArticles,
 ];
 
 export function getArticleBySlug(slug = '') {

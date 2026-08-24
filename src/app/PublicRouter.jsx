@@ -110,6 +110,7 @@ function renderPublicContent({
       <FeaturesScreen
         onNavigateToLogin={() => navigatePublicScreen('/login')}
         onNavigateToPricing={() => navigatePublicScreen('/pricing')}
+        onNavigateToArticle={(slug) => navigatePublicScreen(`/articles/${slug}`)}
       />
     );
   }

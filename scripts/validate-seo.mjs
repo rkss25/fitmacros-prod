@@ -15,6 +15,7 @@ import {
 } from '../src/app/seo/routeManifest.js';
 import { appRouteByTab } from '../src/app/routes.config.js';
 import { articleRegistry, getArticleBySlug, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
+import { WAVE_A_ARTICLE_SLUGS } from '../src/features/public/articles/waveAArticles.js';
 import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
 import { methodologyContent } from '../src/features/public/methodologyContent.js';
 
@@ -236,6 +237,11 @@ const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 assert(getDuplicates(articleSlugs).length === 0, 'Public article registry must not contain duplicate slugs.');
 assert(getDuplicates(articleTitles).length === 0, 'Public article registry must not contain duplicate titles.');
+assert(articleRegistry.length === 12, 'LVC-3 must expose twelve public guides: six upgraded cornerstone guides plus six Wave A guides.');
+assert(WAVE_A_ARTICLE_SLUGS.length === 6, 'LVC-3 Wave A must contain exactly six reviewed guide slugs.');
+for (const slug of WAVE_A_ARTICLE_SLUGS) {
+  assert(articleSlugs.includes(slug), `LVC-3 Wave A article is missing from the public registry: ${slug}`);
+}
 
 for (const article of articleRegistry) {
   const articlePath = getArticlePath(article.slug);
@@ -260,6 +266,10 @@ for (const article of articleRegistry) {
   assert(/common .*mistake/i.test(sectionHeadings), `Article ${article.slug} must include common mistakes or failure modes.`);
   assert(/when not to|when not to act/i.test(sectionHeadings), `Article ${article.slug} must include an uncertainty or when-not-to-act section.`);
   assert(/fitmacros/i.test(sectionHeadings), `Article ${article.slug} must explain the fitmacros-specific interpretation.`);
+  if (WAVE_A_ARTICLE_SLUGS.includes(article.slug)) {
+    assert(/what would change the conclusion/i.test(sectionHeadings), `Wave A article ${article.slug} must explain what would change the conclusion.`);
+    assert(article.relatedSlugs.length >= 2, `Wave A article ${article.slug} must expose at least two meaningful internal article links.`);
+  }
   assert(
     getDuplicates(article.relatedSlugs).length === 0,
     `Article ${article.slug} must not contain duplicate relatedSlugs.`
@@ -414,6 +424,15 @@ for (const article of articleRegistry) {
       `Prerendered article ${article.slug} must expose curated related reading for ${relatedSlug}.`
     );
   }
+}
+
+const featuresRoute = seoRouteManifest.find((route) => route.path === '/features');
+const featuresHtml = await fs.readFile(getPrerenderPath(featuresRoute), 'utf8');
+for (const slug of WAVE_A_ARTICLE_SLUGS.slice(0, 3)) {
+  assert(
+    featuresHtml.includes(`href="${getArticlePath(slug)}"`),
+    `Prerendered Features must expose the approved Wave A learning link for ${slug}.`
+  );
 }
 
 const methodologyHtml = await fs.readFile(getPrerenderPath(methodologyRoute), 'utf8');

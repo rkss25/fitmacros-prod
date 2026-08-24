@@ -213,8 +213,22 @@ ${content.featurePreview.map((feature) => `          <li>${escapeHtml(feature)}<
       </section>`;
 }
 
+function renderLearningGuides(content) {
+  const guides = Array.isArray(content?.learningGuides) ? content.learningGuides : [];
+  if (!guides.length) {
+    return '';
+  }
+
+  return `      <section>
+        <h2>Learn the reasoning</h2>
+        <ul>
+${guides.map((guide) => `          <li><a href="${escapeHtml(getArticlePath(guide.slug))}">${escapeHtml(guide.label)}</a></li>`).join('\n')}
+        </ul>
+      </section>`;
+}
+
 function renderArticlesHub() {
-  return `      <p>Read detailed fitmacros guides about calorie targets, protein, program phases, meal preparation, adherence, and evidence-aware target adjustments.</p>
+  return `      <p>Read detailed fitmacros guides about calorie targets, execution quality, logging confidence, weight trends, observed TDEE, historical target context, protein, program phases, meal preparation, and evidence-aware adjustments.</p>
       <p>Guides are published by fitmacros, carry real update dates and references, and separate evidence-backed nutrition concepts from fitmacros-specific product methodology.</p>
       <p><a href="/methodology">Read the fitmacros methodology</a> · <a href="/about">About the publisher and content standards</a></p>
       <section>
@@ -313,6 +327,7 @@ function buildSemanticContent(route, content) {
   parts.push(renderHighlights(content));
   parts.push(renderSections(content));
   parts.push(renderFeaturePreview(content));
+  parts.push(renderLearningGuides(content));
 
   if (content.sourceReferences) {
     parts.push(renderSourceReferences(content.sourceReferences));

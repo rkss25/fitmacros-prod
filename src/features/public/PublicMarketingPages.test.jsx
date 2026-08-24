@@ -14,6 +14,7 @@ const { default: ArticlesScreen } = await import('./ArticlesScreen.jsx');
 const { default: ArticleDetailScreen } = await import('./ArticleDetailScreen.jsx');
 const { default: MethodologyScreen } = await import('./MethodologyScreen.jsx');
 const { articleRegistry, getArticlePath } = await import('./articles/articleRegistry.js');
+const { waveAArticles } = await import('./articles/waveAArticles.js');
 const { methodologyContent } = await import('./methodologyContent.js');
 const { default: FeaturesScreen } = await import('./FeaturesScreen.jsx');
 const { default: PricingScreen } = await import('./PricingScreen.jsx');
@@ -35,11 +36,16 @@ describe('public marketing pages', () => {
     expect(trackEvent).not.toHaveBeenCalledWith(analyticsEvents.publicCtaClicked, expect.anything());
   });
 
-  it('renders Features from the shared growth content and tracks the Features view event', () => {
-    render(React.createElement(FeaturesScreen));
+  it('renders Features from the shared growth content, links into Wave A guidance, and tracks the Features view event', () => {
+    const onNavigateToArticle = vi.fn();
+    render(React.createElement(FeaturesScreen, { onNavigateToArticle }));
 
     expect(screen.getByRole('heading', { name: 'Macro tracking built around the daily workflow.' })).toBeInTheDocument();
     expect(screen.getByText('A dashboard that shows where you stand')).toBeInTheDocument();
+    const guideLink = screen.getByRole('link', { name: /Calorie target or inconsistent execution/ });
+    expect(guideLink).toHaveAttribute('href', getArticlePath(waveAArticles[0].slug));
+    fireEvent.click(guideLink);
+    expect(onNavigateToArticle).toHaveBeenCalledWith(waveAArticles[0].slug);
     expect(trackEvent).toHaveBeenCalledWith(analyticsEvents.featuresViewed, { pathname: '/features' });
   });
 
@@ -56,6 +62,18 @@ describe('public marketing pages', () => {
     expect(articleLink).toHaveAttribute('href', getArticlePath(firstArticle.slug));
     fireEvent.click(articleLink);
     expect(onNavigateToArticle).toHaveBeenCalledWith(firstArticle.slug);
+  });
+
+  it('renders all twelve article cards including the six Wave A guides', () => {
+    render(React.createElement(ArticlesScreen));
+
+    expect(articleRegistry).toHaveLength(12);
+    for (const article of waveAArticles) {
+      expect(screen.getByRole('link', { name: new RegExp(article.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toHaveAttribute(
+        'href',
+        getArticlePath(article.slug)
+      );
+    }
   });
 
   it('renders article trust metadata, sources, and curated related reading for a canonical slug', () => {
@@ -78,6 +96,16 @@ describe('public marketing pages', () => {
       'href',
       getArticlePath(article.relatedSlugs[0])
     );
+  });
+
+  it('renders a Wave A guide with its worked example, uncertainty section, and sources', () => {
+    const article = waveAArticles[0];
+    render(React.createElement(ArticleDetailScreen, { slug: article.slug }));
+
+    expect(screen.getByRole('heading', { name: article.title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Worked example: four plan-versus-execution cases' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What would change the conclusion?' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: article.sourceReferences[0].title })).toHaveAttribute('href', article.sourceReferences[0].url);
   });
 
   it('renders the public methodology with evidence boundaries and internal trust links', () => {
