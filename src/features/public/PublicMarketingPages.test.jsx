@@ -14,7 +14,9 @@ const { default: ArticlesScreen } = await import('./ArticlesScreen.jsx');
 const { default: ArticleDetailScreen } = await import('./ArticleDetailScreen.jsx');
 const { default: MethodologyScreen } = await import('./MethodologyScreen.jsx');
 const { articleRegistry, getArticlePath } = await import('./articles/articleRegistry.js');
+const { articlePillars } = await import('./articles/articlePillars.js');
 const { waveAArticles } = await import('./articles/waveAArticles.js');
+const { waveBArticles } = await import('./articles/waveBArticles.js');
 const { methodologyContent } = await import('./methodologyContent.js');
 const { default: FeaturesScreen } = await import('./FeaturesScreen.jsx');
 const { default: PricingScreen } = await import('./PricingScreen.jsx');
@@ -57,24 +59,29 @@ describe('public marketing pages', () => {
     expect(screen.getByRole('link', { name: /Content standards and publisher information/ })).toHaveAttribute('href', '/about');
 
     const firstArticle = articleRegistry[0];
-    const articleLink = screen.getByRole('link', { name: new RegExp(firstArticle.title) });
+    const articleLink = screen.getAllByRole('link', { name: new RegExp(firstArticle.title) })[0];
 
     expect(articleLink).toHaveAttribute('href', getArticlePath(firstArticle.slug));
     fireEvent.click(articleLink);
     expect(onNavigateToArticle).toHaveBeenCalledWith(firstArticle.slug);
   });
 
-  it('renders all twelve article cards including the six Wave A guides', () => {
+  it('renders all sixteen guides inside the four approved pillars and exposes both reading paths', () => {
     render(React.createElement(ArticlesScreen));
 
-    expect(articleRegistry).toHaveLength(12);
-    for (const article of waveAArticles) {
-      expect(screen.getByRole('link', { name: new RegExp(article.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toHaveAttribute(
-        'href',
-        getArticlePath(article.slug)
-      );
+    expect(articleRegistry).toHaveLength(16);
+    expect(screen.getByRole('heading', { name: 'Start here' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Decision guides' })).toBeInTheDocument();
+    for (const pillar of articlePillars) {
+      expect(screen.getByRole('heading', { name: pillar.title })).toBeInTheDocument();
+    }
+
+    for (const article of [...waveAArticles, ...waveBArticles]) {
+      const links = screen.getAllByRole('link', { name: new RegExp(article.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+      expect(links.some((link) => link.getAttribute('href') === getArticlePath(article.slug))).toBe(true);
     }
   });
+
 
   it('renders article trust metadata, sources, and curated related reading for a canonical slug', () => {
     const article = articleRegistry[0];
@@ -108,6 +115,16 @@ describe('public marketing pages', () => {
     expect(screen.getByRole('link', { name: article.sourceReferences[0].title })).toHaveAttribute('href', article.sourceReferences[0].url);
   });
 
+  it('renders a Wave B decision guide with its worked example, uncertainty section, and sources', () => {
+    const article = waveBArticles[0];
+    render(React.createElement(ArticleDetailScreen, { slug: article.slug }));
+
+    expect(screen.getByRole('heading', { name: article.title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Worked example/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What would change the conclusion?' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: article.sourceReferences[0].title })).toHaveAttribute('href', article.sourceReferences[0].url);
+  });
+
   it('renders the public methodology with evidence boundaries and internal trust links', () => {
     render(React.createElement(MethodologyScreen));
 
@@ -120,6 +137,8 @@ describe('public marketing pages', () => {
     );
     expect(screen.getByRole('link', { name: /Browse practical guides/ })).toHaveAttribute('href', '/articles');
     expect(screen.getByRole('link', { name: /Read the fitmacros content standards/ })).toHaveAttribute('href', '/about');
+    const appliedGuide = articleRegistry.find((article) => article.slug === methodologyContent.relatedArticleSlugs[0]);
+    expect(screen.getByRole('link', { name: appliedGuide.title })).toHaveAttribute('href', getArticlePath(appliedGuide.slug));
   });
 
   it('renders Pricing plan CTAs without changing billing flow ownership', () => {

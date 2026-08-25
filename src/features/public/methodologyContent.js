@@ -81,4 +81,10 @@ export const methodologyContent = Object.freeze({
     'hallGuo2017',
     'burke2011',
   ]),
+  relatedArticleSlugs: Object.freeze([
+    'what-observed-tdee-means-and-when-you-should-not-trust-it-yet',
+    'why-historical-targets-matter-when-reviewing-old-food-logs',
+    'why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence',
+    'a-30-day-macro-review-what-to-look-at-before-changing-your-plan',
+  ]),
 });

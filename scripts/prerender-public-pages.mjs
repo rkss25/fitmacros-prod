@@ -23,6 +23,11 @@ import {
   getArticlePath,
 } from '../src/features/public/articles/articleRegistry.js';
 import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
+import {
+  ARTICLE_DECISION_GUIDE_SLUGS,
+  ARTICLE_START_HERE_SLUGS,
+  groupArticlesByPillar,
+} from '../src/features/public/articles/articlePillars.js';
 import { formatPublicContentDate } from '../src/features/public/contentTrust.js';
 import { growthPageContent } from '../src/features/public/growthPageContent.js';
 import { infoPages } from '../src/features/public/infoPages.js';
@@ -227,16 +232,31 @@ ${guides.map((guide) => `          <li><a href="${escapeHtml(getArticlePath(guid
       </section>`;
 }
 
+function renderArticlePath(title, description, slugs) {
+  const articles = slugs.map((slug) => getArticleBySlug(slug)).filter(Boolean);
+  return `      <section>
+        <h2>${escapeHtml(title)}</h2>
+        <p>${escapeHtml(description)}</p>
+        <ol>
+${articles.map((article) => `          <li><a href="${escapeHtml(getArticlePath(article.slug))}">${escapeHtml(article.title)}</a></li>`).join('\n')}
+        </ol>
+      </section>`;
+}
+
 function renderArticlesHub() {
-  return `      <p>Read detailed fitmacros guides about calorie targets, execution quality, logging confidence, weight trends, observed TDEE, historical target context, protein, program phases, meal preparation, and evidence-aware adjustments.</p>
+  const pillarGroups = groupArticlesByPillar(articleRegistry);
+  return `      <p>Learn the fundamentals first, then use decision guides and topic pillars to understand targets, execution, meals, and longer-term trends without overreacting to noisy data.</p>
       <p>Guides are published by fitmacros, carry real update dates and references, and separate evidence-backed nutrition concepts from fitmacros-specific product methodology.</p>
       <p><a href="/methodology">Read the fitmacros methodology</a> · <a href="/about">About the publisher and content standards</a></p>
-      <section>
-        <h2>All guides</h2>
+${renderArticlePath('Start here', 'New to macro tracking? Read these in order to understand your starting targets, protein, repeatable meals, and the habits that make tracking sustainable.', ARTICLE_START_HERE_SLUGS)}
+${renderArticlePath('Decision guides', 'Already tracking? Use these when you are deciding whether the plan is wrong, whether the data is noisy, or whether a target change is actually justified.', ARTICLE_DECISION_GUIDE_SLUGS)}
+${pillarGroups.map((pillar) => `      <section>
+        <h2>${escapeHtml(pillar.title)}</h2>
+        <p>${escapeHtml(pillar.description)}</p>
         <ul>
-${articleRegistry.map((article) => `          <li><a href="${escapeHtml(getArticlePath(article.slug))}">${escapeHtml(article.title)}</a> — ${escapeHtml(article.excerpt)}</li>`).join('\n')}
+${pillar.articles.map((article) => `          <li><a href="${escapeHtml(getArticlePath(article.slug))}">${escapeHtml(article.title)}</a> — ${escapeHtml(article.excerpt)}</li>`).join('\n')}
         </ul>
-      </section>`;
+      </section>`).join('\n')}`;
 }
 
 function renderArticle(route) {
@@ -334,6 +354,17 @@ function buildSemanticContent(route, content) {
   }
 
   if (route.path === '/methodology') {
+    const relatedArticles = (content.relatedArticleSlugs || [])
+      .map((slug) => getArticleBySlug(slug))
+      .filter(Boolean);
+    if (relatedArticles.length > 0) {
+      parts.push(`      <section>
+        <h2>See the methodology applied</h2>
+        <ul>
+${relatedArticles.map((article) => `          <li><a href="${escapeHtml(getArticlePath(article.slug))}">${escapeHtml(article.title)}</a></li>`).join('\n')}
+        </ul>
+      </section>`);
+    }
     parts.push('      <p><a href="/articles">Browse public guides</a> · <a href="/about">Read content standards</a></p>');
   }
 

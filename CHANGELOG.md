@@ -1,3 +1,5 @@
+## 2026-08-24 — AdSense Low Value Content Phase LVC-4 Wave B and article discovery
+- Added the four approved Wave B public guides, expanded the knowledge layer to 16 articles/29 intended indexable routes, introduced one shared four-pillar article taxonomy plus curated Start here and Decision guides paths, added Methodology-to-guide discovery, four explicit Vercel static rewrites, and LVC-4 route/content/prerender tests and validators. No thin category pages, public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-3 Wave A knowledge expansion
 - Added exactly six substantial Wave A public decision guides through the existing article/trust/SEO architecture: target quality vs execution, incomplete logging confidence, weight-trend interpretation, manual vs recommended targets, guarded observed TDEE, and historical target context; added two evidence references where needed, contextual links from all six cornerstone guides plus three semantic Features links, six explicit Vercel static rewrites, 12-article/25-route SEO/prerender validation, focused tests, and matching AdSense/Wiki documentation. LVC-4 was not started; no public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-2 cornerstone guide upgrade
@@ -24,12 +26,10 @@
 - Added a shared strategy/analysis conflict policy, privacy-safe Brain health telemetry, canonical-window architecture guards, target/store/provenance coverage, and expanded the named Brain catalog from 22 to 27 product scenarios.
 - Preserved recommendation ownership and all no-auto-target guardrails. Firebase Functions, Storage rules, billing, ads, nutrition formulas, Projection calculations, and native platform projects were not changed.
 ## 2026-07-21 — Brain v2 Phase 7C shared Today and Insights strategy presentation
-
 - Added one engine-owned strategy presentation adapter that translates the active Phase 7A/7B strategy into a shared focus title, immediate action, rationale, success criteria, lifecycle status, and review trigger.
 - Integrated the adapter through the existing Today and Insights surface-presentation boundary, preserving all existing same-day guidance and range analysis while preventing duplicated strategy decisions or wording inside screens.
 - Kept target adjustments review-only, preserved manual-target protection, hid inactive and terminal strategies from the current-plan UI, and used trigger-based review wording because lifecycle continuity remains transient.
 - Added focused presentation, surface integration, shared status-chip, Today, Insights, and architecture-boundary coverage. No strategy persistence, Firebase resource, Function, Projection behavior, target mutation, billing, ads, or native implementation changed.
-
 ## 2026-07-20 — Brain v2 Phase 7B strategy lifecycle and scenario regression
 
 - Added an engine-owned lifecycle contract for strategy start, continuation, completion, hysteresis holds, replacement, invalidation, review anchoring, strategy age, evidence strengthening/weakening, and completion traceability.

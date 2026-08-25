@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { articleRegistry, getArticlePath } from '../../features/public/articles/articleRegistry.js';
 import { waveAArticles } from '../../features/public/articles/waveAArticles.js';
+import { waveBArticles } from '../../features/public/articles/waveBArticles.js';
 import { applyStructuredData, removeStructuredData } from './structuredData';
 
 describe('structured data', () => {
@@ -45,6 +46,22 @@ describe('structured data', () => {
 
   it('emits Article schema for a Wave A guide without a special-case path', () => {
     const article = waveAArticles[0];
+    applyStructuredData(getArticlePath(article.slug));
+
+    const script = document.getElementById('fitmacros-jsonld');
+    const payload = JSON.parse(script?.textContent || '{}');
+    const articleSchema = payload['@graph']?.find((entry) => entry['@type'] === 'Article');
+
+    expect(articleSchema).toMatchObject({
+      headline: article.title,
+      datePublished: '2026-08-24',
+      dateModified: '2026-08-24',
+      url: `https://fitmacros.app${getArticlePath(article.slug)}`,
+    });
+  });
+
+  it('emits Article schema for a Wave B guide through the shared article path', () => {
+    const article = waveBArticles[0];
     applyStructuredData(getArticlePath(article.slug));
 
     const script = document.getElementById('fitmacros-jsonld');

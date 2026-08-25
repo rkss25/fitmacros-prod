@@ -157,6 +157,7 @@ function renderPublicContent({
       <MethodologyScreen
         onNavigateToArticles={() => navigatePublicScreen('/articles')}
         onNavigateToAbout={() => navigatePublicScreen('/about')}
+        onNavigateToArticle={(slug) => navigatePublicScreen(`/articles/${slug}`)}
       />
     );
   }

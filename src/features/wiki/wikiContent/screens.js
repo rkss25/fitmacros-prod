@@ -79,7 +79,7 @@ export const screensArticle = {
           type: 'table',
           columns: ['Route group', 'Examples', 'Indexing behavior'],
           rows: [
-            ['Canonical public', '/, product/legal pages, /methodology, /articles, and twelve /articles/<slug> details', 'Prerendered, delivered as route-specific static HTML, and included in the 25-URL sitemap after the LVC-3 frontend deploy.'],
+            ['Canonical public', '/, product/legal pages, /methodology, /articles, and sixteen /articles/<slug> details', 'Prerendered, delivered as route-specific static HTML, and included in the 29-URL sitemap after the LVC-4 frontend deploy.'],
             ['Public utility', '/login, /faq, /troubleshooting, /status, /delete-account', 'Publicly reachable but intentionally noindex.'],
             ['Protected app', '/today, /history, /quick-log, /insights, /meals, /profile, /premium, /admin, /wiki', 'Authenticated/protected and excluded from public SEO surfaces.'],
           ],

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { articleRegistry, getArticleBySlug } from './articleRegistry.js';
 import { getArticleMethodology } from './articleMethodology.js';
+import {
+  ARTICLE_DECISION_GUIDE_SLUGS,
+  ARTICLE_START_HERE_SLUGS,
+  articlePillars,
+  getArticlePillar,
+  groupArticlesByPillar,
+} from './articlePillars.js';
 import { WAVE_A_ARTICLE_SLUGS, waveAArticles } from './waveAArticles.js';
+import { WAVE_B_ARTICLE_SLUGS, waveBArticles } from './waveBArticles.js';
 
 const cornerstoneQualityChecks = Object.freeze({
   'how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong': {
@@ -100,6 +108,14 @@ const waveAQualityChecks = Object.freeze({
   },
 });
 
+
+const waveBQualityChecks = Object.freeze({
+  'plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories': /how fitmacros distinguishes plateau from noise/i,
+  'protein-is-on-target-but-calories-are-not-how-macro-crowding-happens': /how fitmacros interprets macro tradeoffs/i,
+  'how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day': /how fitmacros supports repeat meals/i,
+  'a-30-day-macro-review-what-to-look-at-before-changing-your-plan': /how fitmacros approaches a 30-day review/i,
+});
+
 describe('public article content contract', () => {
   it('keeps trust metadata complete and relationships valid for every article', () => {
     const seenSlugs = new Set();
@@ -116,6 +132,7 @@ describe('public article content contract', () => {
       expect(article.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(article.updatedAt >= article.publishedAt).toBe(true);
       expect(getArticleMethodology(article.methodologyKey)?.href).toBe('/methodology');
+      expect(getArticlePillar(article.pillarKey)).not.toBeNull();
 
       expect(Array.isArray(article.sourceReferences)).toBe(true);
       expect(Array.isArray(article.relatedSlugs)).toBe(true);
@@ -159,7 +176,7 @@ describe('public article content contract', () => {
   it('publishes the six reviewed Wave A guides with distinct purpose and curated relationships', () => {
     expect(waveAArticles).toHaveLength(6);
     expect(waveAArticles.map((article) => article.slug)).toEqual(WAVE_A_ARTICLE_SLUGS);
-    expect(articleRegistry).toHaveLength(12);
+    expect(articleRegistry).toHaveLength(16);
 
     const waveATitles = new Set();
     for (const article of waveAArticles) {
@@ -179,6 +196,39 @@ describe('public article content contract', () => {
       expect(headings).toMatch(checks.mistakes);
       expect(headings).toMatch(checks.hold);
       expect(headings).toMatch(checks.product);
+    }
+  });
+
+  it('publishes the four reviewed Wave B guides with practical decision structure', () => {
+    expect(waveBArticles).toHaveLength(4);
+    expect(waveBArticles.map((article) => article.slug)).toEqual(WAVE_B_ARTICLE_SLUGS);
+    expect(articleRegistry).toHaveLength(16);
+
+    for (const article of waveBArticles) {
+      expect(waveBQualityChecks[article.slug]).toBeTruthy();
+      expect(article.introduction?.length).toBeGreaterThan(0);
+      expect(article.conclusion?.length).toBeGreaterThan(0);
+      expect(article.sourceReferences?.length).toBeGreaterThan(0);
+      expect(article.relatedSlugs?.length).toBeGreaterThanOrEqual(2);
+
+      const headings = article.sections.map((section) => section.heading).join('\n');
+      expect(headings).toMatch(/worked example/i);
+      expect(headings).toMatch(/decision framework/i);
+      expect(headings).toMatch(/what would change the conclusion/i);
+      expect(headings).toMatch(/common mistakes/i);
+      expect(headings).toMatch(/when not to act/i);
+      expect(headings).toMatch(waveBQualityChecks[article.slug]);
+    }
+  });
+
+  it('groups every guide into one approved pillar and keeps both curated reading paths valid', () => {
+    const groups = groupArticlesByPillar(articleRegistry);
+    expect(groups).toHaveLength(articlePillars.length);
+    expect(groups.every((group) => group.articles.length > 0)).toBe(true);
+    expect(groups.flatMap((group) => group.articles)).toHaveLength(articleRegistry.length);
+
+    for (const slug of [...ARTICLE_START_HERE_SLUGS, ...ARTICLE_DECISION_GUIDE_SLUGS]) {
+      expect(getArticleBySlug(slug)).not.toBeNull();
     }
   });
 

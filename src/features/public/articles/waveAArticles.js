@@ -1,4 +1,5 @@
 import { DEFAULT_ARTICLE_METHODOLOGY_KEY } from './articleMethodology.js';
+import { ARTICLE_PILLAR_KEYS } from './articlePillars.js';
 import { getSourceReferences } from './sourceReferenceRegistry.js';
 
 export const WAVE_A_ARTICLE_SLUGS = Object.freeze([
@@ -13,6 +14,7 @@ export const WAVE_A_ARTICLE_SLUGS = Object.freeze([
 export const waveAArticles = [
   {
     slug: WAVE_A_ARTICLE_SLUGS[0],
+    pillarKey: ARTICLE_PILLAR_KEYS.EXECUTION_ADHERENCE,
     category: 'Adjustments',
     title: 'How to tell whether your calorie target is wrong or your execution is inconsistent',
     readTime: '7 min read',
@@ -105,6 +107,7 @@ export const waveAArticles = [
   },
   {
     slug: WAVE_A_ARTICLE_SLUGS[1],
+    pillarKey: ARTICLE_PILLAR_KEYS.EXECUTION_ADHERENCE,
     category: 'Adherence',
     title: 'Why incomplete food logging should lower confidence, not count as failed adherence',
     readTime: '7 min read',
@@ -193,6 +196,7 @@ export const waveAArticles = [
   },
   {
     slug: WAVE_A_ARTICLE_SLUGS[2],
+    pillarKey: ARTICLE_PILLAR_KEYS.PLANNING_TRENDS,
     category: 'Adjustments',
     title: 'How to read a weight trend without overreacting to daily scale changes',
     readTime: '7 min read',
@@ -281,6 +285,7 @@ export const waveAArticles = [
   },
   {
     slug: WAVE_A_ARTICLE_SLUGS[3],
+    pillarKey: ARTICLE_PILLAR_KEYS.TARGETS_METABOLISM,
     category: 'Planning phases',
     title: 'Manual macro targets vs calculator recommendations: when each makes sense',
     readTime: '7 min read',
@@ -368,6 +373,7 @@ export const waveAArticles = [
   },
   {
     slug: WAVE_A_ARTICLE_SLUGS[4],
+    pillarKey: ARTICLE_PILLAR_KEYS.TARGETS_METABOLISM,
     category: 'Nutrition fundamentals',
     title: 'What observed TDEE means — and when you should not trust it yet',
     readTime: '8 min read',
@@ -457,6 +463,7 @@ export const waveAArticles = [
   },
   {
     slug: WAVE_A_ARTICLE_SLUGS[5],
+    pillarKey: ARTICLE_PILLAR_KEYS.PLANNING_TRENDS,
     category: 'Planning phases',
     title: 'Why historical targets matter when reviewing old food logs',
     readTime: '7 min read',

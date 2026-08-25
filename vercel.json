@@ -308,6 +308,22 @@
       "destination": "/cookies.html"
     },
     {
+      "source": "/articles/plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories",
+      "destination": "/articles/plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories.html"
+    },
+    {
+      "source": "/articles/protein-is-on-target-but-calories-are-not-how-macro-crowding-happens",
+      "destination": "/articles/protein-is-on-target-but-calories-are-not-how-macro-crowding-happens.html"
+    },
+    {
+      "source": "/articles/how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day",
+      "destination": "/articles/how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day.html"
+    },
+    {
+      "source": "/articles/a-30-day-macro-review-what-to-look-at-before-changing-your-plan",
+      "destination": "/articles/a-30-day-macro-review-what-to-look-at-before-changing-your-plan.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

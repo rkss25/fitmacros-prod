@@ -1,10 +1,13 @@
 import { DEFAULT_ARTICLE_METHODOLOGY_KEY } from './articleMethodology.js';
+import { ARTICLE_PILLAR_KEYS } from './articlePillars.js';
 import { getSourceReferences } from './sourceReferenceRegistry.js';
 import { waveAArticles } from './waveAArticles.js';
+import { waveBArticles } from './waveBArticles.js';
 
 export const articleRegistry = [
   {
     slug: 'how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong',
+    pillarKey: ARTICLE_PILLAR_KEYS.TARGETS_METABOLISM,
     category: 'Nutrition fundamentals',
     title: 'How to calculate your TDEE and why most calculators get it wrong',
     readTime: '6 min read',
@@ -99,6 +102,7 @@ export const articleRegistry = [
   },
   {
     slug: 'how-much-protein-do-you-actually-need-per-day',
+    pillarKey: ARTICLE_PILLAR_KEYS.MEALS_MACROS,
     category: 'Protein targets',
     title: 'How much protein do you actually need per day',
     readTime: '6 min read',
@@ -196,6 +200,7 @@ export const articleRegistry = [
   },
   {
     slug: 'cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay',
+    pillarKey: ARTICLE_PILLAR_KEYS.PLANNING_TRENDS,
     category: 'Planning phases',
     title: 'Cutting vs bulking vs maintenance: how to choose and how long to stay',
     readTime: '7 min read',
@@ -297,6 +302,7 @@ export const articleRegistry = [
   },
   {
     slug: 'why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them',
+    pillarKey: ARTICLE_PILLAR_KEYS.EXECUTION_ADHERENCE,
     category: 'Adherence',
     title: 'Why most macro trackers quit in week three and how to not be one of them',
     readTime: '6 min read',
@@ -398,6 +404,7 @@ export const articleRegistry = [
   },
   {
     slug: 'meal-prep-for-macro-tracking-the-approach-that-actually-saves-time',
+    pillarKey: ARTICLE_PILLAR_KEYS.MEALS_MACROS,
     category: 'Meal prep',
     title: 'Meal prep for macro tracking: the approach that actually saves time',
     readTime: '6 min read',
@@ -498,6 +505,7 @@ export const articleRegistry = [
   },
   {
     slug: 'when-to-adjust-your-targets-and-when-to-stay-the-course',
+    pillarKey: ARTICLE_PILLAR_KEYS.PLANNING_TRENDS,
     category: 'Adjustments',
     title: 'When to adjust your targets and when to stay the course',
     readTime: '7 min read',
@@ -606,6 +614,7 @@ export const articleRegistry = [
     ],
   },
   ...waveAArticles,
+  ...waveBArticles,
 ];
 
 export function getArticleBySlug(slug = '') {

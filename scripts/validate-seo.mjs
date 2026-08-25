@@ -15,7 +15,15 @@ import {
 } from '../src/app/seo/routeManifest.js';
 import { appRouteByTab } from '../src/app/routes.config.js';
 import { articleRegistry, getArticleBySlug, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
+import {
+  ARTICLE_DECISION_GUIDE_SLUGS,
+  ARTICLE_START_HERE_SLUGS,
+  articlePillars,
+  getArticlePillar,
+  groupArticlesByPillar,
+} from '../src/features/public/articles/articlePillars.js';
 import { WAVE_A_ARTICLE_SLUGS } from '../src/features/public/articles/waveAArticles.js';
+import { WAVE_B_ARTICLE_SLUGS } from '../src/features/public/articles/waveBArticles.js';
 import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
 import { methodologyContent } from '../src/features/public/methodologyContent.js';
 
@@ -230,6 +238,8 @@ assert(
   'public/ads.txt must stay aligned with the AdSense verification account.'
 );
 
+assert(INDEXABLE_PUBLIC_ROUTES.length === 29, 'LVC-4 must expose 29 indexable public routes after adding the four Wave B guides.');
+
 const articlePaths = articleRegistry.map((article) => getArticlePath(article.slug));
 const articleSlugs = articleRegistry.map((article) => article.slug);
 const articleTitles = articleRegistry.map((article) => article.title);
@@ -237,11 +247,29 @@ const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 assert(getDuplicates(articleSlugs).length === 0, 'Public article registry must not contain duplicate slugs.');
 assert(getDuplicates(articleTitles).length === 0, 'Public article registry must not contain duplicate titles.');
-assert(articleRegistry.length === 12, 'LVC-3 must expose twelve public guides: six upgraded cornerstone guides plus six Wave A guides.');
+assert(articleRegistry.length === 16, 'LVC-4 must expose sixteen public guides: six cornerstone, six Wave A, and four Wave B guides.');
 assert(WAVE_A_ARTICLE_SLUGS.length === 6, 'LVC-3 Wave A must contain exactly six reviewed guide slugs.');
 for (const slug of WAVE_A_ARTICLE_SLUGS) {
   assert(articleSlugs.includes(slug), `LVC-3 Wave A article is missing from the public registry: ${slug}`);
 }
+
+assert(WAVE_B_ARTICLE_SLUGS.length === 4, 'LVC-4 Wave B must contain exactly four reviewed guide slugs.');
+for (const slug of WAVE_B_ARTICLE_SLUGS) {
+  assert(articleSlugs.includes(slug), `LVC-4 Wave B article is missing from the public registry: ${slug}`);
+}
+
+const pillarGroups = groupArticlesByPillar(articleRegistry);
+assert(articlePillars.length === 4, 'LVC-4 must keep exactly four approved article pillars.');
+assert(pillarGroups.every((group) => group.articles.length > 0), 'Every approved LVC-4 pillar must contain at least one guide.');
+assert(
+  pillarGroups.flatMap((group) => group.articles).length === articleRegistry.length,
+  'Every public guide must belong to exactly one approved LVC-4 pillar.'
+);
+for (const slug of [...ARTICLE_START_HERE_SLUGS, ...ARTICLE_DECISION_GUIDE_SLUGS]) {
+  assert(articleSlugs.includes(slug), `LVC-4 reading path references an unknown article: ${slug}`);
+}
+assert(getDuplicates(ARTICLE_START_HERE_SLUGS).length === 0, 'LVC-4 Start here path must not contain duplicate guides.');
+assert(getDuplicates(ARTICLE_DECISION_GUIDE_SLUGS).length === 0, 'LVC-4 Decision guides path must not contain duplicate guides.');
 
 for (const article of articleRegistry) {
   const articlePath = getArticlePath(article.slug);
@@ -255,6 +283,7 @@ for (const article of articleRegistry) {
   assert(isoDatePattern.test(article.updatedAt || ''), `Article ${article.slug} is missing a valid updatedAt date.`);
   assert(article.updatedAt >= article.publishedAt, `Article ${article.slug} updatedAt cannot predate publishedAt.`);
   assert(methodology?.href === '/methodology', `Article ${article.slug} must resolve to the shared public methodology.`);
+  assert(getArticlePillar(article.pillarKey), `Article ${article.slug} must belong to an approved LVC-4 pillar.`);
   assert(Array.isArray(article.sourceReferences), `Article ${article.slug} must declare a sourceReferences array.`);
   assert(article.sourceReferences.length > 0, `Article ${article.slug} must expose at least one relevant source reference.`);
   assert(Array.isArray(article.relatedSlugs), `Article ${article.slug} must declare a relatedSlugs array.`);
@@ -266,10 +295,10 @@ for (const article of articleRegistry) {
   assert(/common .*mistake/i.test(sectionHeadings), `Article ${article.slug} must include common mistakes or failure modes.`);
   assert(/when not to|when not to act/i.test(sectionHeadings), `Article ${article.slug} must include an uncertainty or when-not-to-act section.`);
   assert(/fitmacros/i.test(sectionHeadings), `Article ${article.slug} must explain the fitmacros-specific interpretation.`);
-  if (WAVE_A_ARTICLE_SLUGS.includes(article.slug)) {
-    assert(/what would change the conclusion/i.test(sectionHeadings), `Wave A article ${article.slug} must explain what would change the conclusion.`);
-    assert(article.relatedSlugs.length >= 2, `Wave A article ${article.slug} must expose at least two meaningful internal article links.`);
+  if (WAVE_A_ARTICLE_SLUGS.includes(article.slug) || WAVE_B_ARTICLE_SLUGS.includes(article.slug)) {
+    assert(/what would change the conclusion/i.test(sectionHeadings), `Expansion article ${article.slug} must explain what would change the conclusion.`);
   }
+  assert(article.relatedSlugs.length >= 2, `Article ${article.slug} must expose at least two meaningful internal article links.`);
   assert(
     getDuplicates(article.relatedSlugs).length === 0,
     `Article ${article.slug} must not contain duplicate relatedSlugs.`
@@ -426,6 +455,31 @@ for (const article of articleRegistry) {
   }
 }
 
+const articlesHubRoute = seoRouteManifest.find((route) => route.path === '/articles');
+const articlesHubHtml = await fs.readFile(getPrerenderPath(articlesHubRoute), 'utf8');
+assert(
+  articlesHubHtml.includes('<h2>Start here</h2>') && articlesHubHtml.includes('<h2>Decision guides</h2>'),
+  'Prerendered Articles hub must expose both curated LVC-4 reading paths.'
+);
+for (const pillar of articlePillars) {
+  assert(
+    articlesHubHtml.includes(`<h2>${escapeForValidation(pillar.title)}</h2>`),
+    `Prerendered Articles hub must expose the ${pillar.title} pillar.`
+  );
+}
+for (const article of articleRegistry) {
+  assert(
+    articlesHubHtml.includes(`href="${getArticlePath(article.slug)}"`),
+    `Prerendered Articles hub must link every guide so ${article.slug} is not orphaned.`
+  );
+}
+for (const slug of [...ARTICLE_START_HERE_SLUGS, ...ARTICLE_DECISION_GUIDE_SLUGS]) {
+  assert(
+    articlesHubHtml.includes(`href="${getArticlePath(slug)}"`),
+    `Prerendered Articles hub must expose curated reading-path link for ${slug}.`
+  );
+}
+
 const featuresRoute = seoRouteManifest.find((route) => route.path === '/features');
 const featuresHtml = await fs.readFile(getPrerenderPath(featuresRoute), 'utf8');
 for (const slug of WAVE_A_ARTICLE_SLUGS.slice(0, 3)) {
@@ -450,6 +504,12 @@ assert(
   methodologyHtml.includes('href="/articles"') && methodologyHtml.includes('href="/about"'),
   'Prerendered Methodology must link to Articles and About.'
 );
+for (const slug of methodologyContent.relatedArticleSlugs || []) {
+  assert(
+    methodologyHtml.includes(`href="${getArticlePath(slug)}"`),
+    `Prerendered Methodology must link to its curated applied guide ${slug}.`
+  );
+}
 
 const aboutRoute = seoRouteManifest.find((route) => route.path === '/about');
 const aboutHtml = await fs.readFile(getPrerenderPath(aboutRoute), 'utf8');

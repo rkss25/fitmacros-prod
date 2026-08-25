@@ -207,7 +207,7 @@ export const seoRouteManifest = [
     path: '/articles',
     title: 'Articles',
     description:
-      'Practical nutrition guides for serious macro trackers — TDEE, protein targets, phase planning, adherence strategies, and more.',
+      'Explore 16 practical fitmacros guides organized around targets and metabolism, execution and adherence, meals and macros, and planning and trends.',
     changefreq: 'weekly',
     priority: '0.8',
     publicScreen: 'articles',

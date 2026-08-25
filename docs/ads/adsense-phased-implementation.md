@@ -27,26 +27,19 @@ Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge
 - Auto Ads remains off.
 - Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
-## Current corrective implementation stage — LVC-3
+## Current corrective implementation stage — LVC-4
 
-LVC-0 remains the frozen production/evidence baseline above. LVC-1 trust architecture and LVC-2 cornerstone upgrades are preserved, and Phase LVC-3 is implemented on top of `fitmacros_adsense_lvc2_cornerstone_guides_full_repo.zip` (SHA-256 `f742c07e57ef19f3ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`).
+LVC-0 remains the frozen production/evidence baseline above. LVC-1 trust architecture, LVC-2 cornerstone upgrades, and LVC-3 Wave A expansion are preserved. Phase LVC-4 is implemented on top of `fitmacros_adsense_lvc3_wave_a_guides_full_repo.zip` (SHA-256 `78105fba40c84ebe66ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`).
 
-The intended post-deploy public manifest expands to **25** indexable canonical routes and the article library expands to **12** substantial guides. The six original cornerstone URLs are unchanged. LVC-3 adds exactly the six approved Wave A decision guides:
+The intended post-deploy public manifest expands to **29** indexable canonical routes and the article library reaches the corrective plan's initial internal target of **16** substantial guides. LVC-4 adds exactly four reviewed Wave B guides: plateau/water/logging-noise diagnosis before calorie changes; protein-on-target calorie crowding; flexible repeat-meal templates; and a structured 30-day macro review.
 
-- calorie target quality versus inconsistent execution;
-- incomplete food logging as a confidence/evidence problem rather than assumed nutrition failure;
-- reading weight trends without overreacting to daily scale noise;
-- manual macro targets versus calculator recommendations;
-- observed TDEE and the evidence conditions that make it untrustworthy;
-- historical target context when reviewing old food logs.
+The public Articles hub now uses a shared pillar contract rather than one undifferentiated grid. The four approved pillars are **Targets & metabolism**, **Execution & adherence**, **Meals & macros**, and **Planning & trends**. Two curated learning paths — **Start here** and **Decision guides** — provide an intentional sequence while remaining ordinary semantic article links. No category or pillar landing URLs are created, avoiding thin taxonomy pages.
 
-Every Wave A guide uses the existing shared article contract: truthful publisher/dates, source references where factual nutrition or physiology claims need support, methodology context, a concrete worked example, a decision framework, common mistakes, an explicit uncertainty or “when not to act” boundary, a “what would change the conclusion?” section, fitmacros-specific reasoning, and curated related reading. Each new guide has at least two meaningful internal article relationships.
+Every one of the 16 guides has one approved pillar, real publisher/update/source metadata, the existing methodology boundary, and curated related reading. The Methodology page now links to a small set of applied decision guides so readers can move from the public methodology into concrete examples. Existing Features learning links remain relevant and are preserved. Pricing and About are not given extra article links where they would not improve the reader's task.
 
-The content is deliberately based on verified product behavior rather than generic keyword expansion. It reflects plan-versus-execution separation, logging-coverage uncertainty, historical target snapshots, manual-target ownership, distributed weight evidence, and guarded observed TDEE. Two additional literature references support self-reported intake uncertainty and glycogen/hydration-related body-weight variability.
+The shared SEO/prerender validation now checks the 16-article/29-route topology, Wave B content structure, pillar membership, both reading paths, hub reachability for every article, Methodology-to-guide discovery, sitemap coverage, and explicit static rewrites. It still does not enforce a minimum article word count or treat the 16-guide internal rollout target as a Google requirement.
 
-Existing cornerstone articles now link contextually to the Wave A cohort. The public Features page exposes three relevant guides through normal crawlable article links, and the prerender path mirrors those links. The Articles hub remains a single shared registry-backed grid; content-pillar grouping and explicit “Start here”/“Decision guides” paths belong to LVC-4 and are intentionally not pulled forward.
-
-This phase does **not** change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the 12-guide/25-route state as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
+This phase does **not** change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the 16-guide/29-route state as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
 
 ## Site-review connection versus live ad serving
 
@@ -76,7 +69,7 @@ Live requests remain controlled by the existing runtime decision order. Public p
 
 ### Article discoverability
 
-The six original cornerstone articles remain independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. LVC-1 makes `/methodology` a first-class canonical trust route and adds visible publisher/date/source/related-reading metadata to every guide. LVC-2 materially deepens those same six canonical article URLs. LVC-3 adds six distinct Wave A decision guides through the same shared registry/SEO/prerender architecture, bringing the intended post-deploy library to 12 articles and the indexable public manifest to 25 routes. Existing cornerstone pages and the Features page provide contextual semantic links into the new cohort; the article hub is not the only indexable article URL.
+The six original cornerstone articles remain independently crawlable through semantic links, route-manifest entries, static output, canonical metadata, and `sitemap.xml`. LVC-1 makes `/methodology` a first-class canonical trust route and adds visible publisher/date/source/related-reading metadata to every guide. LVC-2 materially deepens those same six canonical article URLs. LVC-3 adds six distinct Wave A decision guides through the same shared registry/SEO/prerender architecture. LVC-4 adds four distinct Wave B guides, bringing the intended post-deploy library to 16 articles and the indexable public manifest to 29 routes, while grouping the hub into four shared pillars plus Start here and Decision guides paths. Every article remains directly linked from `/articles`; no thin taxonomy route is introduced.
 
 ## Runtime decision order
 

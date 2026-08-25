@@ -173,6 +173,27 @@ Deployment status at this repository handoff: **Vercel/frontend deployment is re
 
 Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-4 through LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
 
+## Phase LVC-4 repository implementation — 2026-08-24
+
+Phase LVC-4 is implemented on top of the approved LVC-3 repository `fitmacros_adsense_lvc3_wave_a_guides_full_repo.zip` with SHA-256 `78105fba40c84ebe66ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`.
+
+The intended post-deploy public manifest expands from 25 to **29** indexable canonical routes, and the public article library expands from 12 to the corrective plan's initial internal target of **16 substantial guides**. LVC-4 adds exactly the four approved Wave B guides:
+
+1. **Plateau, water weight, or logging noise: what to check before changing calories** — a staged diagnostic that checks target context, logging coverage, weight-trend maturity, and temporary noise before a calorie change is considered.
+2. **Protein is on target but calories are not: how macro crowding happens** — explains how protein can be aligned while fat/carbohydrate choices and portions consume the remaining calorie budget, with practical meal-level tradeoffs rather than demonizing a macro.
+3. **How to build repeat meals without eating the exact same thing every day** — a flexible template model using a protein anchor plus swappable carbohydrate, fat, produce, and flavor modules so repeatability does not become rigidity.
+4. **A 30-day macro review: what to look at before changing your plan** — a public version of the fitmacros review-window approach covering data coverage, historical targets, execution, recurring patterns, weight-trend evidence, and what should remain uncertain.
+
+The Articles hub is also upgraded from one undifferentiated grid into four shared content pillars — **Targets & metabolism**, **Execution & adherence**, **Meals & macros**, and **Planning & trends** — plus two curated semantic reading paths: **Start here** for new macro trackers and **Decision guides** for users deciding whether evidence supports a plan change. These are presentation/grouping contracts only; no thin pillar/category landing URLs are created.
+
+All 16 guides now carry a valid shared pillar assignment and remain reachable from the main `/articles` HTML through ordinary links. Wave B guides reuse the existing LVC-1 trust/source/structured-data contract and the LVC-2/LVC-3 practical article structure. Every guide retains curated related reading, and the public Methodology page now links directly to a small set of guides where the product methodology is applied in practice. Existing Features learning links remain in place; Pricing and About were not given article links where they would not materially help the reader.
+
+The SEO/prerender validation layer now verifies the 16-article/29-route state, the four approved pillars, both curated reading paths, Wave B content structure, all article-to-pillar assignments, hub reachability for every article URL, Methodology-to-guide links, sitemap coverage, and explicit Vercel static delivery. No article-count or word-count myth is enforced as a Google rule.
+
+Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the four new article routes, grouped hub, generated sitemap, static rewrites, and Methodology discovery links to become production. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but remains intentionally deferred.
+
+Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-5 and LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
+
 ## Do not do during low-value-content remediation
 
 - Do not set `VITE_ADSENSE_LIVE_ENABLED=true`.
