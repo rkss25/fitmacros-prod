@@ -1,3 +1,5 @@
+## 2026-08-25 — AdSense Low Value Content Phase LVC-5 technical content quality guardrails
+- Added release-enforced public content validation for article metadata/dates/sections/sources/related links/canonical uniqueness/sitemap/static-route coverage, strengthened prerender checks for one canonical/JSON-LD/Article schema, semantic heading order, keyboard-focusable labeled internal links, and meaningful initial article HTML, plus a reusable post-deploy crawler validator for LVC-6. No article bodies, routes, Firebase, Brain, authenticated UI, native projects, public ads, or slot IDs changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-4 Wave B and article discovery
 - Added the four approved Wave B public guides, expanded the knowledge layer to 16 articles/29 intended indexable routes, introduced one shared four-pillar article taxonomy plus curated Start here and Decision guides paths, added Methodology-to-guide discovery, four explicit Vercel static rewrites, and LVC-4 route/content/prerender tests and validators. No thin category pages, public ads, slot IDs, Firebase, Brain, authenticated UI, or native project behavior changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-3 Wave A knowledge expansion
@@ -31,15 +33,12 @@
 - Kept target adjustments review-only, preserved manual-target protection, hid inactive and terminal strategies from the current-plan UI, and used trigger-based review wording because lifecycle continuity remains transient.
 - Added focused presentation, surface integration, shared status-chip, Today, Insights, and architecture-boundary coverage. No strategy persistence, Firebase resource, Function, Projection behavior, target mutation, billing, ads, or native implementation changed.
 ## 2026-07-20 — Brain v2 Phase 7B strategy lifecycle and scenario regression
-
 - Added an engine-owned lifecycle contract for strategy start, continuation, completion, hysteresis holds, replacement, invalidation, review anchoring, strategy age, evidence strengthening/weakening, and completion traceability.
 - Added deterministic lifecycle rules that preserve the original review window, keep same-day and terminal-state reevaluation idempotent, prevent daily recommendation switching during a three-day minimum hold window, and immediately replace stale strategy context after active-target or program-phase changes.
 - Added completion evaluation for calendar windows, complete logging days, logging coverage, target review, and target setup review without treating a target change as user approval; target/program-phase invalidation takes precedence when completion and a context change occur together.
 - Added one account-scoped transient Zustand snapshot so repeated core-engine runs can pass the previous strategy back into the pure lifecycle evaluator without adding Firestore, local-storage, or backend persistence.
 - Added lifecycle contract, lifecycle scenario, store, selector, and engine integration tests. No Today/Insights UI, Projection behavior, Firebase resource, Function, billing, ads, native, nutrition formula, or target-application behavior changed.
-
 ## 2026-07-18 — Brain v2 Phase 7A strategy contract and planner foundation
-
 - Added an engine-owned `brain_strategy_v1` contract under `src/core/engine/strategy/` with one primary objective, at most two supporting objectives, bounded actions, measurable success criteria, a review trigger, deterministic IDs, confidence, evidence traceability, and explicit safety guardrails.
 - Added a pure deterministic planner that translates existing adaptive recommendations into multi-day review strategies without applying target changes, overriding manual targets, allowing memory to create a strategy by itself, or treating observed TDEE as independent authority.
 - Added guarded memory-backed supporting objectives for recurring logging gaps, weekend drift, protein misses, fat crowding, calorie overshoot, and stable execution while preserving the recommendation-selected primary objective.

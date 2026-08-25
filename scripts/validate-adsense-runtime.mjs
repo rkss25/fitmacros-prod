@@ -44,6 +44,13 @@ contains('src/features/legal/PrivacyScreen.jsx', 'Google AdSense', 'privacy copy
 contains('src/features/public/infoPages.js', 'Google AdSense', 'cookies copy must disclose Google ads.');
 contains('docs/ads/adsense-phased-implementation.md', 'Rewarded or gamified ads', 'rollout docs must separate rewarded ads.');
 contains('docs/dev-rule/development-session-rules.md', 'AdSense and ads safety guardrails', 'dev rules must protect future ads changes.');
+const packageJson = JSON.parse(read('package.json'));
+assert(existsSync(join(root, 'scripts/validate-public-content.mjs')), 'LVC-5 public content validator must exist.');
+assert(existsSync(join(root, 'scripts/validate-public-content-production.mjs')), 'LVC-5 production crawler content validator must exist.');
+assert(packageJson.scripts?.['content:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose the LVC-5 content:validate command.');
+assert(packageJson.scripts?.['content:production:validate'] === 'node ./scripts/validate-public-content-production.mjs', 'package.json must expose the LVC-5 production content check.');
+assert(packageJson.scripts?.build?.startsWith('npm run content:validate && '), 'build must run content:validate before SEO generation and Vite build.');
+assert(packageJson.scripts?.['release:validate']?.includes('npm run content:validate'), 'release:validate must enforce public content validation.');
 const vercelConfig = JSON.parse(read('vercel.json'));
 const rewrites = vercelConfig.rewrites || [];
 const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');

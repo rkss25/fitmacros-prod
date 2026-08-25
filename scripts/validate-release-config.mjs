@@ -38,11 +38,14 @@ const functionPackageJson = readJson('functions/package.json');
 const scripts = packageJson.scripts || {};
 const rootGitignore = read('.gitignore');
 
-const expectedReleaseValidate = 'npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate';
+const expectedReleaseValidate = 'npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate';
 assert(
   scripts['release:validate'] === expectedReleaseValidate,
   'package.json must expose the full release:validate gate.'
 );
+assert(scripts['content:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose content:validate.');
+assert(scripts['content:production:validate'] === 'node ./scripts/validate-public-content-production.mjs', 'package.json must expose content:production:validate.');
+assert(scripts.build?.startsWith('npm run content:validate && '), 'package.json build must enforce public content validation before SEO generation.');
 assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
 assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'package.json must expose firebase:verify:backend.');
 assert(rootGitignore.includes('.env.local'), '.gitignore must ignore root .env.local overrides.');

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run seo:generate && vite build && node ./scripts/stamp-service-worker-build.mjs && npm run seo:prerender && npm run seo:validate",
+    "build": "npm run content:validate && npm run seo:generate && vite build && node ./scripts/stamp-service-worker-build.mjs && npm run seo:prerender && npm run seo:validate",
     "lint": "node ./scripts/run-eslint.mjs .",
     "lint:typography": "node ./scripts/check-typography-guardrails.mjs",
     "ci:validate": "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run build",
@@ -50,7 +50,7 @@
     "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs",
     "repo:zip-local": "bash ./scripts/package-local-repo-zip.sh",
     "native:phase5b:validate": "npm run native:phase5a:validate && node ./scripts/validate-native-phase-05b.mjs",
-    "release:validate": "npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate",
+    "release:validate": "npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate",
     "native:release:validate": "npm run native:phase5:validate && node ./scripts/validate-native-release-readiness.mjs",
     "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
     "observability:validate": "node ./scripts/validate-observability-release.mjs",
@@ -62,7 +62,9 @@
     "firebase:verify:backend": "bash ./scripts/verify-firebase-backend.sh",
     "release:plan": "node ./scripts/plan-release.mjs",
     "release:workflow:validate": "node ./scripts/validate-release-workflows.mjs",
-    "production:readiness:validate": "node ./scripts/validate-production-readiness.mjs"
+    "production:readiness:validate": "node ./scripts/validate-production-readiness.mjs",
+    "content:validate": "node ./scripts/validate-public-content.mjs",
+    "content:production:validate": "node ./scripts/validate-public-content-production.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

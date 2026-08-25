@@ -66,6 +66,19 @@ describe('public marketing pages', () => {
     expect(onNavigateToArticle).toHaveBeenCalledWith(firstArticle.slug);
   });
 
+  it('keeps every article card as a keyboard-focusable semantic link with a useful accessible name', () => {
+    const { container } = render(React.createElement(ArticlesScreen));
+    const cards = [...container.querySelectorAll('.fm-articles-card')];
+
+    expect(cards).toHaveLength(articleRegistry.length);
+    for (const card of cards) {
+      expect(card.tagName).toBe('A');
+      expect(card.getAttribute('href')).toMatch(/^\/articles\//);
+      expect(card.getAttribute('tabindex')).not.toBe('-1');
+      expect(card.textContent.trim().length).toBeGreaterThan(0);
+    }
+  });
+
   it('renders all sixteen guides inside the four approved pillars and exposes both reading paths', () => {
     render(React.createElement(ArticlesScreen));
 

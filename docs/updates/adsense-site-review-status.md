@@ -1,6 +1,6 @@
 # AdSense site review status
 
-_Last updated: 2026-08-24_
+_Last updated: 2026-08-25_
 
 This status note records the external Google AdSense review state and the repository-owned remediation baseline. Code remains the source of truth for runtime behavior; this file tracks review, production, indexing, and configuration evidence that also exists outside the repository.
 
@@ -193,6 +193,26 @@ The SEO/prerender validation layer now verifies the 16-article/29-route state, t
 Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the four new article routes, grouped hub, generated sitemap, static rewrites, and Methodology discovery links to become production. Firebase deployment is not required. Native Capacitor sync is required before later native testing because shared frontend assets changed, but remains intentionally deferred.
 
 Search Console discovery/index evidence remains external and pending. Do not request another AdSense review. LVC-5 and LVC-6 remain pending, `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, and all five slot IDs must remain unset.
+
+## Phase LVC-5 repository implementation — 2026-08-25
+
+Phase LVC-5 is implemented on top of the approved LVC-4 repository `fitmacros_adsense_lvc4_wave_b_discovery_full_repo.zip` with SHA-256 `40a73e6b86dd40e10aa1628e6ad8cb131329c821aa2dd43762d5b535b0115896`.
+
+The public content topology is intentionally unchanged: **16** substantial guides remain distributed across **29** intended indexable canonical routes. LVC-5 adds technical quality guardrails rather than more URLs or article copy.
+
+Repository enforcement now includes:
+
+- `npm run content:validate` for required article metadata, valid publication/update dates, non-empty sections, source-reference shape and HTTPS URLs, related-link integrity, duplicate slug/title/canonical detection, shared indexable/prerender route membership, sitemap uniqueness/`lastmod`, and explicit Vercel static rewrite coverage.
+- `npm run build` and `npm run release:validate` invoke the content validator so malformed public content fails before release.
+- `npm run seo:validate` now parses prerendered HTML and requires one canonical link, one valid JSON-LD document, one matching Article schema per article, valid semantic heading order, labeled keyboard-focusable internal links, and meaningful initial article body content rather than an empty shell.
+- Article UI tests explicitly protect semantic anchor cards and keyboard focusability; content-validator tests include negative probes for missing metadata, invalid dates, empty sections, insecure source URLs, and broken related links.
+- `npm run content:production:validate` provides the crawler-oriented post-deploy check for LVC-6. Against a production or localhost base URL it verifies HTTP success, prerendered initial HTML, hub discoverability, canonical/Article schema uniqueness, visible title/excerpt/introduction/body text, and heading integrity.
+
+The quality validator deliberately does **not** score editorial usefulness or enforce a minimum word count. Editorial value remains a human acceptance gate, consistent with the corrective plan and Google's people-first guidance.
+
+Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the updated admin Wiki/release state. No public route or article body changes require Firebase work; Firebase deployment is not required. Native Capacitor sync remains deferred until later native testing. LVC-6 production verification, Search Console evidence capture, and maturation remain pending.
+
+**Do not request another AdSense review yet.** LVC-6 must still pass. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, and public pages must remain ad-free.
 
 ## Do not do during low-value-content remediation
 

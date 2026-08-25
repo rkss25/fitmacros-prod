@@ -1,6 +1,6 @@
 # AdSense phased implementation
 
-_Last updated: 2026-08-24_
+_Last updated: 2026-08-25_
 
 This document records the production-safe display AdSlot rollout and the public-site readiness work required for AdSense review. It intentionally covers normal web display ads only.
 
@@ -27,19 +27,19 @@ Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge
 - Auto Ads remains off.
 - Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
-## Current corrective implementation stage — LVC-4
+## Current corrective implementation stage — LVC-5
 
-LVC-0 remains the frozen production/evidence baseline above. LVC-1 trust architecture, LVC-2 cornerstone upgrades, and LVC-3 Wave A expansion are preserved. Phase LVC-4 is implemented on top of `fitmacros_adsense_lvc3_wave_a_guides_full_repo.zip` (SHA-256 `78105fba40c84ebe66ce6a75306005d498b5066f20334a13b76e0d13cd5707c72f`).
+LVC-0 remains the frozen production/evidence baseline. LVC-1 trust architecture, LVC-2 cornerstone upgrades, LVC-3 Wave A expansion, and LVC-4 Wave B/discovery are preserved. Phase LVC-5 is implemented on top of `fitmacros_adsense_lvc4_wave_b_discovery_full_repo.zip` (SHA-256 `40a73e6b86dd40e10aa1628e6ad8cb131329c821aa2dd43762d5b535b0115896`).
 
-The intended post-deploy public manifest expands to **29** indexable canonical routes and the article library reaches the corrective plan's initial internal target of **16** substantial guides. LVC-4 adds exactly four reviewed Wave B guides: plateau/water/logging-noise diagnosis before calorie changes; protein-on-target calorie crowding; flexible repeat-meal templates; and a structured 30-day macro review.
+The public topology does not change in LVC-5: **29** indexable canonical routes and **16** substantial public guides remain the intended deployed state. This phase makes structural quality enforceable rather than publishing more content. A dedicated `content:validate` command now rejects malformed article metadata, invalid dates, duplicate slugs/titles/canonicals, empty sections, malformed or non-HTTPS source references, broken related links, article routes missing from the shared indexable/prerender route set, sitemap omissions/duplicates, and missing explicit Vercel static rewrites.
 
-The public Articles hub now uses a shared pillar contract rather than one undifferentiated grid. The four approved pillars are **Targets & metabolism**, **Execution & adherence**, **Meals & macros**, and **Planning & trends**. Two curated learning paths — **Start here** and **Decision guides** — provide an intentional sequence while remaining ordinary semantic article links. No category or pillar landing URLs are created, avoiding thin taxonomy pages.
+Crawler validation is also hardened. `seo:validate` now requires exactly one canonical link and one valid JSON-LD document on every prerendered public route, exactly one Article schema node on each article, aligned headline/url/dates, a valid heading outline, keyboard-focusable labeled internal links, and meaningful initial article HTML containing the title, excerpt, introduction, first substantive section, and body text. Article cards remain semantic anchors with visible keyboard focus treatment.
 
-Every one of the 16 guides has one approved pillar, real publisher/update/source metadata, the existing methodology boundary, and curated related reading. The Methodology page now links to a small set of applied decision guides so readers can move from the public methodology into concrete examples. Existing Features learning links remain relevant and are preserved. Pricing and About are not given extra article links where they would not improve the reader's task.
+A separate `content:production:validate` command performs the crawler-facing post-deploy check against a real base URL. It verifies HTTP success, prerendered initial HTML, article-hub discoverability, exactly one canonical and Article schema, visible title/excerpt/introduction/body content, and heading integrity. This command is intentionally not run automatically before deployment because LVC-6 owns the live-production/indexing verification gate; it can also target a localhost static server for pre-deploy validation.
 
-The shared SEO/prerender validation now checks the 16-article/29-route topology, Wave B content structure, pillar membership, both reading paths, hub reachability for every article, Methodology-to-guide discovery, sitemap coverage, and explicit static rewrites. It still does not enforce a minimum article word count or treat the 16-guide internal rollout target as a Google requirement.
+`npm run build` and `npm run release:validate` now enforce `content:validate` before a release can proceed. The validator explicitly leaves editorial usefulness to human review and does **not** impose a minimum word count or treat the 16-guide rollout target as a Google requirement.
 
-This phase does **not** change AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. At handoff, deploy the frontend through the normal StackBlitz -> GitHub -> Vercel flow before treating the 16-guide/29-route state as production. Native Capacitor sync remains deferred until later native testing. Search Console discovery/index status must still be captured after deployment, and the LVC-6 review gate remains closed.
+This phase does **not** change the 16 article bodies, route inventory, AdSlot behavior, production AdSense environment values, Firebase, Brain v2, authenticated screens, or native projects. Frontend/Vercel deployment is required for the updated admin Wiki/repository release state; Firebase deployment is not required. Native Capacitor sync can remain deferred until later native testing. Search Console discovery/index evidence and the live production crawler check remain LVC-6 work, so the AdSense review gate stays closed.
 
 ## Site-review connection versus live ad serving
 
@@ -174,11 +174,14 @@ The global rollback remains one environment change: set `VITE_ADSENSE_LIVE_ENABL
 Run:
 
 ```bash
+npm run content:validate
 npm run ads:validate
 npm run ads:release:validate
 npm run seo:generate
 npm run build
 npm run seo:validate
+# After Vercel deploy during LVC-6:
+npm run content:production:validate
 npm run lint
 npm run lint:typography
 npm run lint:typography:contrast

@@ -26,6 +26,14 @@ import { WAVE_A_ARTICLE_SLUGS } from '../src/features/public/articles/waveAArtic
 import { WAVE_B_ARTICLE_SLUGS } from '../src/features/public/articles/waveBArticles.js';
 import { getArticleMethodology } from '../src/features/public/articles/articleMethodology.js';
 import { methodologyContent } from '../src/features/public/methodologyContent.js';
+import {
+  extractCanonicalHrefs,
+  extractInternalLinks,
+  extractJsonLdDocuments,
+  getStructuredDataNodes,
+  stripHtmlToText,
+  validateHeadingOutline,
+} from './lib/public-content-html.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -383,7 +391,10 @@ for (const route of INDEXABLE_PUBLIC_ROUTES) {
   assert(fsSync.existsSync(prerenderPath), `Missing prerendered file for ${route.path}.`);
 
   const prerenderedHtml = await fs.readFile(prerenderPath, 'utf8');
-  const jsonLdCount = (prerenderedHtml.match(/type="application\/ld\+json"/g) || []).length;
+  const canonicalHrefs = extractCanonicalHrefs(prerenderedHtml);
+  const jsonLdDocuments = extractJsonLdDocuments(prerenderedHtml);
+  const headingFailures = validateHeadingOutline(prerenderedHtml);
+  const internalLinks = extractInternalLinks(prerenderedHtml);
 
   assert(
     prerenderedHtml.includes('data-prerender-shell="true"'),
@@ -398,14 +409,21 @@ for (const route of INDEXABLE_PUBLIC_ROUTES) {
     `Prerendered route ${route.path} has the wrong title.`
   );
   assert(
-    prerenderedHtml.includes(`<link rel="canonical" href="${route.canonicalUrl}" />`),
-    `Prerendered route ${route.path} has the wrong canonical URL.`
+    canonicalHrefs.length === 1 && canonicalHrefs[0] === route.canonicalUrl,
+    `Prerendered route ${route.path} must expose exactly one canonical URL matching ${route.canonicalUrl}.`
   );
   assert(
     prerenderedHtml.includes(`<meta name="google-adsense-account" content="${ADSENSE_ACCOUNT}" />`),
     `Prerendered route ${route.path} must retain the AdSense verification meta tag.`
   );
-  assert(jsonLdCount === 1, `Prerendered route ${route.path} must emit exactly one JSON-LD document.`);
+  assert(jsonLdDocuments.length === 1, `Prerendered route ${route.path} must emit exactly one JSON-LD document.`);
+  assert(!jsonLdDocuments[0]?.error, `Prerendered route ${route.path} must emit valid JSON-LD.`);
+  assert(headingFailures.length === 0, `Prerendered route ${route.path} has invalid heading structure: ${headingFailures.join(' ')}`);
+  for (const link of internalLinks) {
+    assert(link.text, `Prerendered route ${route.path} contains an internal link without an accessible text label: ${link.href}.`);
+    assert(link.tabIndex !== '-1', `Prerendered route ${route.path} contains an internal link removed from keyboard focus: ${link.href}.`);
+    assert(String(link.ariaHidden || '').toLowerCase() !== 'true', `Prerendered route ${route.path} contains an aria-hidden internal link: ${link.href}.`);
+  }
   assert(
     !prerenderedHtml.includes('<div id="root"></div>'),
     `Prerendered route ${route.path} must not ship an empty root.`
@@ -415,15 +433,34 @@ for (const route of INDEXABLE_PUBLIC_ROUTES) {
 for (const article of articleRegistry) {
   const articleRoute = seoRouteManifest.find((route) => route.path === getArticlePath(article.slug));
   const articleHtml = await fs.readFile(getPrerenderPath(articleRoute), 'utf8');
+  const articleText = stripHtmlToText(articleHtml);
   const firstHeading = article.sections[0]?.heading || '';
+  const firstParagraph = article.sections[0]?.paragraphs?.[0] || article.sections[0]?.body || '';
+  const jsonLdDocuments = extractJsonLdDocuments(articleHtml);
+  const articleSchemas = jsonLdDocuments
+    .filter((document) => !document.error)
+    .flatMap((document) => getStructuredDataNodes(document.data))
+    .filter((node) => node?.['@type'] === 'Article');
 
   assert(
-    articleHtml.includes(escapeForValidation(article.title)) && articleHtml.includes(escapeForValidation(firstHeading)),
-    `Prerendered article ${article.slug} must include its real article content.`
+    articleText.includes(article.title)
+      && articleText.includes(article.excerpt)
+      && articleText.includes(article.introduction[0])
+      && articleText.includes(firstHeading)
+      && firstParagraph
+      && articleText.includes(firstParagraph),
+    `Prerendered article ${article.slug} must include its title and meaningful initial body content.`
   );
   assert(
-    articleHtml.includes('"@type":"Article"'),
-    `Prerendered article ${article.slug} must include Article structured data.`
+    articleSchemas.length === 1,
+    `Prerendered article ${article.slug} must include exactly one Article structured-data node.`
+  );
+  assert(
+    articleSchemas[0]?.headline === article.title
+      && articleSchemas[0]?.url === articleRoute.canonicalUrl
+      && articleSchemas[0]?.datePublished === article.publishedAt
+      && articleSchemas[0]?.dateModified === article.updatedAt,
+    `Prerendered article ${article.slug} Article structured data must match visible article metadata.`
   );
   assert(
     articleHtml.includes(`"datePublished":"${article.publishedAt}"`) && articleHtml.includes(`"dateModified":"${article.updatedAt}"`),
