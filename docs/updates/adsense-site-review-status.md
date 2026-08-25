@@ -214,6 +214,18 @@ Deployment status at this repository handoff: **Vercel/frontend deployment is re
 
 **Do not request another AdSense review yet.** LVC-6 must still pass. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, and public pages must remain ad-free.
 
+## Phase LVC-6 operational gate started — 2026-08-25
+
+Phase LVC-6 starts from the approved LVC-5 repository `fitmacros_adsense_lvc5_content_quality_guardrails_full_repo.zip` with SHA-256 `618b7fb7f26eff5a4984f22ce973265d4f9398e48230dc64b725518f7773a132`. The repository-side content remediation is now complete through LVC-5: **16** substantial guides, **29** intended indexable canonical routes, shared trust/methodology/discovery architecture, and release-enforced content/crawler guardrails are present.
+
+LVC-6 is an operational deployment/indexing gate rather than another content-development wave. No production code defect has been identified at phase start, so no article, route, Firebase, Brain, authenticated UI, billing, AdSlot, or native implementation is being changed. The durable execution/evidence checklist is `docs/updates/adsense-lvc6-production-indexing-gate.md`.
+
+Pre-deploy repository checks confirm the intended LVC-5 contract remains intact: 16 articles, 29 indexable routes, 16 explicit article rewrites plus the Methodology static rewrite, the expected `robots.txt` protected-route exclusions, and the correct `ads.txt` publisher record. `content:validate`, repository/deployment/release-workflow/production-readiness checks, AdSense disabled-state checks, PWA/native/mobile guardrails, and SEO asset generation pass in this environment.
+
+**LVC-6 is not yet accepted.** The remaining evidence is external: deploy the latest approved repository through StackBlitz -> GitHub -> Vercel Production, run `npm run content:production:validate` against `https://fitmacros.app`, verify the live priority URLs/sitemap/robots/ads.txt, then use Search Console URL Inspection and sitemap submission to capture discovery/index evidence. Search Console coverage must not be inferred from repository state or public `site:` queries.
+
+The AdSense review gate remains closed. Do not request review until the majority of cornerstone/high-priority knowledge URLs show discovered/indexed status or clear crawl evidence and all other LVC-6 acceptance criteria pass. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, and public pages must remain ad-free.
+
 ## Do not do during low-value-content remediation
 
 - Do not set `VITE_ADSENSE_LIVE_ENABLED=true`.

@@ -1,3 +1,5 @@
+## 2026-08-25 — AdSense Low Value Content Phase LVC-6 production/indexing gate started
+- Started the operational LVC-6 gate from the completed LVC-5 16-guide/29-route repository, added a durable Vercel production/Search Console evidence checklist and focused priority-URL inspection set, and recorded that code should remain unchanged unless live verification exposes a concrete crawl/canonical/noindex/rendering defect. LVC-6 is not yet accepted: Vercel deployment, the real-domain crawler validator, Search Console live tests/sitemap evidence, and maturation evidence remain external/pending; Firebase is unchanged, native sync may remain deferred, live ads remain false, slot IDs remain unset, and AdSense resubmission remains blocked.
 ## 2026-08-25 — AdSense Low Value Content Phase LVC-5 technical content quality guardrails
 - Added release-enforced public content validation for article metadata/dates/sections/sources/related links/canonical uniqueness/sitemap/static-route coverage, strengthened prerender checks for one canonical/JSON-LD/Article schema, semantic heading order, keyboard-focusable labeled internal links, and meaningful initial article HTML, plus a reusable post-deploy crawler validator for LVC-6. No article bodies, routes, Firebase, Brain, authenticated UI, native projects, public ads, or slot IDs changed; live ads remain false and AdSense resubmission remains blocked until LVC-6.
 ## 2026-08-24 — AdSense Low Value Content Phase LVC-4 Wave B and article discovery
@@ -237,12 +239,10 @@
 - Expanded `docs/ads/adsense-phased-implementation.md`, `docs/README.md`, `README.md`, and the admin Billing Wiki AdSense section with the Vercel env requirements, post-approval slot-ID rollout, authenticated-page crawler/demo-account follow-up, and rollback steps.
 - Preserved the existing guarded AdSlot implementation, live-off default, manual-placement strategy, premium/ad-free promise, consent gate, native-shell block, public-page ad-free scope, Firebase rules/functions, billing logic, scanner/camera flows, onboarding, simulator, and native project files.
 ## 2026-07-13 — Emergency Firebase Backend Deploy Helper
-
 - Removed the Functions-local `firebase-tools` dev dependency from `functions/package.json` so deploy-discovery installs do not pull the full Firebase CLI dependency tree.
 - Pruned `functions/package-lock.json` to production Functions dependencies only.
 - Updated the local native sync helper to install Functions production dependencies with `--omit=dev` for faster, safer Firebase SDK discovery.
 - Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
-
 # 2026-07-01 — Native Phase 0/1 foundation guardrails
 - Historical validator-owned checkpoint retained so native Phase 0/1 release validation can prove the foundation guardrail implementation is still represented in active handoff history.
 # 2026-07-10 — Native Phase 5B RevenueCat Test Store integration
