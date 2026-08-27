@@ -27,19 +27,15 @@ Phase LVC-0 freezes the post-site-readiness baseline before the public knowledge
 - Auto Ads remains off.
 - Search Console coverage is external evidence and must be captured separately; it must not be inferred from repository state or a public browser fetch.
 
-## Current corrective implementation stage — LVC-6
+## Current corrective implementation stage — LVC-7 review in progress
 
-LVC-0 remains the frozen production/evidence baseline. LVC-1 trust architecture, LVC-2 cornerstone upgrades, LVC-3 Wave A expansion, LVC-4 Wave B/discovery, and LVC-5 technical content guardrails are preserved. Phase LVC-6 starts from `fitmacros_adsense_lvc5_content_quality_guardrails_full_repo.zip` (SHA-256 `618b7fb7f26eff5a4984f22ce973265d4f9398e48230dc64b725518f7773a132`).
+LVC-0 through LVC-6 are complete. The public knowledge layer is live with **16** substantial guides across **29** intended indexable canonical routes, the sitemap has been accepted by Search Console with 29 discovered pages, the homepage is indexed, and representative priority pages across the hub, Methodology, cornerstone content, Wave A, and Wave B passed Search Console live inspection and were submitted for priority indexing where appropriate.
 
-The intended production topology remains **29** indexable canonical routes and **16** substantial public guides. LVC-6 does not publish another content cohort or change the article contract. Its job is to deploy the completed knowledge layer, prove that production serves the crawler contract, submit/verify the sitemap in Search Console, inspect a focused set of priority URLs, and wait for clear Google discovery/index evidence before AdSense resubmission.
+The AdSense LVC-7 preflight was completed on 2026-08-25: ownership remained verified, `ads.txt` and the static `google-adsense-account` publisher identity matched `ca-pub-1133564146278621`, and Policy Center showed **No current issues**. The deployment owner then submitted a new review and confirmed that AdSense updated the request date to 2026-08-25 and shows **Review requested / Getting your site ready to show ads**.
 
-The repository-side entry gate is already present from LVC-5. `content:validate` protects metadata/routes/sources/related links/sitemap/static rewrites before release, `seo:validate` protects prerendered canonical/schema/heading/body integrity, and `content:production:validate` is the live crawler check to run against `https://fitmacros.app` after Vercel deployment. The operational checklist and evidence table live in `docs/updates/adsense-lvc6-production-indexing-gate.md`.
+No further low-value-content implementation should be added during the review merely to chase approval. Preserve the deployed content, routing, trust, and validation architecture unless a concrete production defect is found. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, public pages must remain ad-free, and no duplicate review request should be made while the current review is pending.
 
-At phase start no production defect has been demonstrated, so no article, route, Firebase, Brain v2, authenticated screen, billing, AdSlot, or native implementation should be changed merely to advance the checklist. Code changes are allowed only if the live production or Search Console inspection identifies a concrete redirect, noindex, canonical, rendering, structured-data, sitemap, or static-rewrite defect.
-
-LVC-6 remains **in progress** until the latest repository is deployed to Vercel Production, `content:production:validate` passes against the real domain, Search Console Test live URL succeeds for the focused priority set, the sitemap is accepted, and the majority of cornerstone/high-priority knowledge pages show discovered/indexed status or clear crawl evidence. Public search-engine queries are not a substitute for Search Console evidence.
-
-Frontend/Vercel deployment is required. Firebase deployment is not required. Native Capacitor sync may remain deferred until later native testing. `VITE_ADSENSE_LIVE_ENABLED` must stay `false`, all five slot IDs must stay unset, and the AdSense review gate remains closed until LVC-6 is explicitly accepted.
+If Google returns another rejection, the exact new AdSense reason becomes the next source of truth before any new corrective work begins. If Google marks `fitmacros.app` Ready, move to the separate post-approval gradual activation checklist; approval does not itself enable ads.
 
 ## Site-review connection versus live ad serving
 
@@ -109,34 +105,31 @@ Keep defaults blank until matching manual Display ad units exist. Do not restore
 
 ## Low-value-content corrective review gate
 
-**Do not request another AdSense review until Phase LVC-6 acceptance criteria are satisfied.** Ownership verification or an available review button is not sufficient evidence that the content remediation has matured.
+The LVC-0 through LVC-6 gate has been satisfied and the LVC-7 review was submitted on **2026-08-25**.
 
-The corrective sequence is intentionally incremental:
+The completed corrective sequence is:
 
-1. **LVC-0 — Baseline freeze and evidence capture.** Record the exact repository, current AdSense reason, production ad configuration boundaries, route/article/sitemap counts, and Search Console evidence status.
-2. **LVC-1 — Trust, authorship, methodology, and editorial foundation.** Add truthful shared metadata, sources/references support, Methodology content, and visible trust information.
-3. **LVC-2 — Upgrade the six cornerstone guides.** Deepen the current pages with useful examples, decision frameworks, sourcing, and bounded fitmacros reasoning.
-4. **LVC-3 — Publish the first reviewed expansion cohort.** Add the six approved Wave A decision guides with distinct reader purposes, real evidence boundaries, worked examples, and contextual internal links.
-5. **LVC-4 — Publish the second cohort and strengthen discovery.** Add the four approved Wave B guides, then organize the hub into real content pillars and reading paths without thin taxonomy pages.
-6. **LVC-5 — Technical content-quality guardrails.** Enforce structural integrity, canonical/link/reference validity, and crawler-visible content without arbitrary word-count rules.
-7. **LVC-6 — Production deployment, indexing, and maturation gate.** Verify the completed knowledge layer on production and capture clear Search Console discovery/index evidence for priority pages.
-8. **LVC-7 — Resubmission.** Only then confirm the issues are fixed and request another AdSense review.
+1. **LVC-0 — Baseline freeze and evidence capture.** Recorded the exact repository, AdSense reason, production ad-configuration boundaries, route/article/sitemap counts, and external-evidence boundary.
+2. **LVC-1 — Trust, authorship, methodology, and editorial foundation.** Added truthful shared metadata, references, Methodology content, and visible trust information.
+3. **LVC-2 — Upgrade the six cornerstone guides.** Deepened the original guides with practical examples, decision frameworks, sourcing, uncertainty boundaries, and fitmacros-specific reasoning.
+4. **LVC-3 — Publish the first reviewed expansion cohort.** Added the six distinct Wave A decision guides.
+5. **LVC-4 — Publish the second cohort and strengthen discovery.** Added four Wave B guides and organized the hub into real content pillars and reading paths without thin taxonomy pages.
+6. **LVC-5 — Technical content-quality guardrails.** Added release-enforced structural, canonical, link, reference, prerender, and crawler-visible-content validation without arbitrary word-count rules.
+7. **LVC-6 — Production deployment, indexing, and maturation gate.** Deployed the completed knowledge layer, retained the repository's production crawler validator, submitted the 29-URL sitemap successfully, confirmed the homepage is indexed, and captured successful Search Console live-inspection evidence across the representative priority set.
+8. **LVC-7 — Resubmission.** Confirmed ownership and publisher identity, confirmed Policy Center has no current issues, kept live ads disabled and slot IDs unset, then submitted the new AdSense review on 2026-08-25.
 
-Before LVC-7, verify all of the following:
+During the pending review:
 
-1. Every intended canonical public route returns HTTP 200, including the article hub, all approved article-detail routes, and Methodology once introduced.
-2. Initial HTML includes meaningful visible copy rather than only an empty React root.
-3. Canonical URL, title, description, robots directive, structured data, and the AdSense ownership meta tag are correct per route.
-4. `sitemap.xml` contains the intended indexable canonical URL set and is referenced by `robots.txt`.
-5. `ads.txt` remains correct and publicly reachable.
-6. Public navigation and article cards expose normal crawlable links with no orphaned knowledge pages.
-7. Public pages do not contain ad units or load the live AdSense runtime script.
-8. Protected routes remain authenticated and noindex.
-9. Search Console live inspection succeeds for priority public routes and the new knowledge content has clear Google discovery/index evidence.
-10. The AdSense Sites page still recognizes ownership, the current issue panel is understood, and Policy Center has been checked for any additional issue.
-11. Production keeps `VITE_ADSENSE_LIVE_ENABLED=false` and no fake slot IDs exist throughout remediation and review.
+1. Do not submit another review request.
+2. Keep `VITE_ADSENSE_LIVE_ENABLED=false`.
+3. Keep all five slot variables unset until real post-approval Display ad units exist.
+4. Keep public pages ad-free and authentication intact on protected routes.
+5. Do not mass-publish new pages, rewrite the library, or change SEO purely to influence the pending review.
+6. Continue normal bug/security maintenance only when a concrete issue exists.
+7. If Google rejects the site again, capture the exact new reason before changing code or content.
+8. If Google marks the site Ready, follow the post-approval checklist rather than enabling all placements at once.
 
-The guide/article counts used by the corrective plan are internal fitmacros rollout targets, not Google rules. Do not pad pages or create keyword variants to satisfy a numerical target.
+The guide/article counts used by the corrective plan are internal fitmacros rollout targets, not Google rules.
 
 ## Post-approval checklist
 
@@ -165,7 +158,7 @@ Not allowed: clicking live ads, asking anyone to click live ads, repeatedly refr
 
 ## Rollout and rollback
 
-Current stage is **Low value content remediation**. `liveAdsEnabled` remains false. No live AdSense request should occur during LVC-0 through LVC-7. Post-approval activation starts only after AdSense marks `fitmacros.app` Ready, the approved production deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
+Current stage is **AdSense review pending after LVC-7 resubmission**. `liveAdsEnabled` remains false. No live AdSense request should occur while the review is pending. Post-approval activation starts only after AdSense marks `fitmacros.app` Ready, the approved production deploy sets `VITE_ADSENSE_LIVE_ENABLED=true`, and at least one real placement slot ID is configured.
 
 The global rollback remains one environment change: set `VITE_ADSENSE_LIVE_ENABLED=false` and redeploy. Per-placement rollback is removing that placement slot ID or disabling the placement in `adsConfig.js`.
 
@@ -180,7 +173,7 @@ npm run ads:release:validate
 npm run seo:generate
 npm run build
 npm run seo:validate
-# After Vercel deploy during LVC-6:
+# Run against the production origin when production crawl verification is required:
 npm run content:production:validate
 npm run lint
 npm run lint:typography
@@ -191,4 +184,4 @@ npm run mobile:validate
 npm run release:plan -- <all changed files>
 ```
 
-Production verification remains a separate manual gate after Vercel deploy. When a dependency install or full suite cannot run, report the exact limitation honestly and do not treat source-only checks as a substitute.
+Technical production verification is provided by the repository-owned `content:production:validate` command and supporting SEO/content validators. Search Console discovery/index state remains an external account gate because it cannot be inferred from repository or public-crawl state without authenticated Search Console access. When a dependency install or full suite cannot run, report the exact limitation honestly and do not treat source-only checks as a substitute.

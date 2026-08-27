@@ -212,19 +212,45 @@ The quality validator deliberately does **not** score editorial usefulness or en
 
 Deployment status at this repository handoff: **Vercel/frontend deployment is required** for the updated admin Wiki/release state. No public route or article body changes require Firebase work; Firebase deployment is not required. Native Capacitor sync remains deferred until later native testing. LVC-6 production verification, Search Console evidence capture, and maturation remain pending.
 
-**Do not request another AdSense review yet.** LVC-6 must still pass. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, and public pages must remain ad-free.
+**At the LVC-5 checkpoint, another AdSense review remained blocked until LVC-6 passed.** `VITE_ADSENSE_LIVE_ENABLED` remained `false`, all five slot IDs remained unset, and public pages remained ad-free.
 
-## Phase LVC-6 operational gate started — 2026-08-25
+## Phase LVC-6 completed — production, Search Console, and maturation evidence — 2026-08-25
 
-Phase LVC-6 starts from the approved LVC-5 repository `fitmacros_adsense_lvc5_content_quality_guardrails_full_repo.zip` with SHA-256 `618b7fb7f26eff5a4984f22ce973265d4f9398e48230dc64b725518f7773a132`. The repository-side content remediation is now complete through LVC-5: **16** substantial guides, **29** intended indexable canonical routes, shared trust/methodology/discovery architecture, and release-enforced content/crawler guardrails are present.
+Phase LVC-6 started from the approved LVC-5 repository `fitmacros_adsense_lvc5_content_quality_guardrails_full_repo.zip` with SHA-256 `618b7fb7f26eff5a4984f22ce973265d4f9398e48230dc64b725518f7773a132`. The repository-side content remediation remains complete through LVC-5: **16** substantial guides, **29** intended indexable canonical routes, shared trust/methodology/discovery architecture, and release-enforced content/crawler guardrails.
 
-LVC-6 is an operational deployment/indexing gate rather than another content-development wave. No production code defect has been identified at phase start, so no article, route, Firebase, Brain, authenticated UI, billing, AdSlot, or native implementation is being changed. The durable execution/evidence checklist is `docs/updates/adsense-lvc6-production-indexing-gate.md`.
+The deployment owner confirmed on 2026-08-25 that `fitmacros_adsense_lvc6_production_indexing_gate_full_repo.zip` is the LVC-6 state live in Vercel Production. The repository preserves `scripts/validate-public-content-production.mjs` plus the LVC-5 content/SEO validators for deterministic crawl-contract checks; no separate GitHub Actions LVC-6 workflow was deployed. Search Console supplied the authenticated discovery/index evidence used to close the phase.
 
-Pre-deploy repository checks confirm the intended LVC-5 contract remains intact: 16 articles, 29 indexable routes, 16 explicit article rewrites plus the Methodology static rewrite, the expected `robots.txt` protected-route exclusions, and the correct `ads.txt` publisher record. `content:validate`, repository/deployment/release-workflow/production-readiness checks, AdSense disabled-state checks, PWA/native/mobile guardrails, and SEO asset generation pass in this environment.
+Authenticated Google Search Console evidence captured on 2026-08-25 closes the external maturation boundary:
 
-**LVC-6 is not yet accepted.** The remaining evidence is external: deploy the latest approved repository through StackBlitz -> GitHub -> Vercel Production, run `npm run content:production:validate` against `https://fitmacros.app`, verify the live priority URLs/sitemap/robots/ads.txt, then use Search Console URL Inspection and sitemap submission to capture discovery/index evidence. Search Console coverage must not be inferred from repository state or public `site:` queries.
+- The `fitmacros.app` Domain property is verified.
+- `https://fitmacros.app/sitemap.xml` was submitted successfully and Search Console reported **29 discovered pages**.
+- The homepage is already **on Google / indexed**; its live test passed with crawl allowed, successful fetch, indexing allowed, and the expected `https://fitmacros.app/` canonical.
+- `/articles` passed the live test and was submitted for priority indexing.
+- `/methodology` was discovered through the sitemap, later passed the live test, and was submitted for priority indexing.
+- The TDEE cornerstone guide was discovered through the sitemap, passed the live test, and was submitted for priority indexing.
+- The target-adjustment cornerstone guide, representative observed-TDEE Wave A guide, and representative 30-day-review Wave B guide were live-tested successfully and submitted for priority indexing.
+- The focused inspection set therefore provides direct crawlability/indexing-allowed evidence across the homepage, hub, trust page, upgraded cornerstone content, and both expansion cohorts. LVC-6 does not require every one of the 29 URLs to be individually requested or already indexed.
 
-The AdSense review gate remains closed. Do not request review until the majority of cornerstone/high-priority knowledge URLs show discovered/indexed status or clear crawl evidence and all other LVC-6 acceptance criteria pass. `VITE_ADSENSE_LIVE_ENABLED` must remain `false`, all five slot IDs must remain unset, and public pages must remain ad-free.
+With Production live, the sitemap processed, the homepage indexed, and representative priority content showing successful live crawl/index eligibility, **Phase LVC-6 is accepted as complete**. Search Console may continue to mature the remaining URLs naturally through the sitemap and internal links.
+
+## Phase LVC-7 AdSense resubmission — 2026-08-25
+
+The LVC-7 preflight and resubmission are complete.
+
+Evidence captured before resubmission:
+
+- AdSense continued to show the existing **Needs attention / Low value content** state before the new review, as expected; no new site-level issue was introduced.
+- Site ownership remains verified.
+- The publisher identity remains `ca-pub-1133564146278621`.
+- The repository/public ownership meta remains `<meta name="google-adsense-account" content="ca-pub-1133564146278621">`.
+- `ads.txt` remains `google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0`.
+- AdSense Policy Center showed **No current issues**.
+- `VITE_ADSENSE_LIVE_ENABLED=false` remains the required Production boundary during review.
+- All five placement slot variables remain intentionally unset; no fake slot IDs were created and public pages remain ad-free.
+
+The deployment owner submitted the new AdSense review on **2026-08-25** and confirmed after refresh that AdSense updated the request date to the current date. AdSense now shows **Review requested / Getting your site ready to show ads** for the new review cycle.
+
+**LVC-7 is complete.** While Google reviews the site, do not submit another review, do not enable live ads, do not add public ad inventory, and do not make approval-chasing content/SEO changes unless a concrete production defect is discovered. If Google rejects the site again, capture the exact new reason before beginning another corrective implementation. If Google marks the site Ready, move to the separate post-approval gradual ad-activation plan below.
 
 ## Do not do during low-value-content remediation
 
@@ -236,7 +262,7 @@ The AdSense review gate remains closed. Do not request review until the majority
 - Do not mass-publish thin pages or keyword variants merely to increase URL count.
 - Do not treat article count or word count as an AdSense rule.
 - Do not invent authors, credentials, certifications, medical reviewers, or expertise.
-- Do not request another review before the LVC-6 gate is satisfied.
+- Do not submit duplicate review requests while the current LVC-7 review is pending; if the review returns another rejection, capture the exact new reason before changing code or content.
 
 ## Once AdSense says Ready
 

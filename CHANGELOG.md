@@ -1,3 +1,5 @@
+## 2026-08-25 — AdSense Low Value Content Phase LVC-7 review submitted
+- Closed LVC-6 with verified Search Console Domain ownership, successful 29-page sitemap processing, an indexed homepage, and representative live-inspection/indexing evidence across the hub, Methodology, cornerstone, Wave A, and Wave B content; confirmed AdSense Policy Center has no current issues and submitted a new review on 2026-08-25. AdSense now shows Review requested / Getting your site ready to show ads; live ads remain false, all slot IDs remain unset, public pages remain ad-free, and no further approval-chasing content/SEO changes should be made while review is pending.
 ## 2026-08-25 — AdSense Low Value Content Phase LVC-6 production/indexing gate started
 - Started the operational LVC-6 gate from the completed LVC-5 16-guide/29-route repository, added a durable Vercel production/Search Console evidence checklist and focused priority-URL inspection set, and recorded that code should remain unchanged unless live verification exposes a concrete crawl/canonical/noindex/rendering defect. LVC-6 is not yet accepted: Vercel deployment, the real-domain crawler validator, Search Console live tests/sitemap evidence, and maturation evidence remain external/pending; Firebase is unchanged, native sync may remain deferred, live ads remain false, slot IDs remain unset, and AdSense resubmission remains blocked.
 ## 2026-08-25 — AdSense Low Value Content Phase LVC-5 technical content quality guardrails
@@ -47,17 +49,13 @@
 - Integrated the strategy additively into the core engine output, public engine boundary, empty contract, and store contract. No Today/Insights UI, Firestore schema, persistence, Projection behavior, billing, ads, or native behavior changed.
 - Added focused strategy contract/planner tests and expanded the verified engine boundary to 34 test files / 263 tests.
 - Added a verified Brain v2 audit report and roadmap documenting the current 8.6/10 maturity assessment and the remaining Phase 7B/7C, Projection, explainability, and QA work.
-
 ## 2026-07-18 — Phase 6C persisted-memory deployment recovery
-
 - Reworked the persisted Brain-memory Firestore rule into a constant-cost owner-only checkpoint envelope: fixed `current` document ID, compatible top-level versions, non-empty fingerprint, bounded evidence metadata, timestamp validation, and a maximum of 12 opaque advisory patterns. The rule no longer indexes or evaluates each nested pattern, so one-pattern and twelve-pattern writes follow the same rule structure.
 - Kept nested pattern safety at the existing engine/repository boundary: unsupported types are dropped, malformed values are bounded, fingerprints are verified, and `canTriggerTargetChangeAlone` is always forced to `false` before persisted memory can be consumed.
 - Kept the fail-closed Firestore-only deployment workflow, exact Node 22 activation, standalone Firebase CLI boundary, and 42-test emulator gate. Firestore rules/indexes can be recovered without redeploying unchanged Functions.
 - Removed the unused Firestore helper chain and the obsolete per-pattern rule validator/index checks. Updated deployment validation, Brain status, Wiki data-model documentation, and regression tests to match the final architecture.
 - No Firebase Function source or dependency, Brain calculation, UI, billing, ads, native behavior, nutrition formula, target logic, or package dependency changed.
-
 ## 2026-07-17 — Firebase emulator Node-runtime correction
-
 - Corrected the Phase 6C Firestore rules test workflow so `emulators:exec` invokes Vitest through the repository's absolute Node 22 binary instead of the standalone Firebase CLI's embedded Node 20 runtime.
 - Added a repo-owned `run-firestore-rule-tests.sh` boundary with Node/version/install checks and explicit Firebase project selection.
 - Preserved the standalone Firebase CLI deployment workflow and all Phase 6C Brain, Firestore rules, Functions, billing, ads, and native behavior. No Firebase Function source files changed.
