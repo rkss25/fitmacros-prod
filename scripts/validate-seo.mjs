@@ -362,6 +362,12 @@ const catchAllIndex = rewrites.findIndex(
 );
 assert(catchAllIndex >= 0, 'vercel.json must keep the SPA fallback rewrite.');
 
+const homeRewriteIndex = rewrites.findIndex(
+  (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
+);
+assert(homeRewriteIndex >= 0, 'vercel.json must serve / from /home.html.');
+assert(homeRewriteIndex < catchAllIndex, 'The homepage static rewrite must run before the SPA fallback.');
+
 for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
   const expectedDestination = `${route.path}.html`;
   const rewriteIndex = rewrites.findIndex(
@@ -380,11 +386,21 @@ for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path
 
 function getPrerenderPath(route) {
   if (route.path === '/') {
-    return path.join(distDir, 'index.html');
+    return path.join(distDir, 'home.html');
   }
 
   return path.join(distDir, `${route.path.replace(/^\/+/, '')}.html`);
 }
+
+const spaShellHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
+assert(
+  spaShellHtml.includes('<div id="root"></div>'),
+  'dist/index.html must remain the empty React SPA shell for protected/fallback routes.'
+);
+assert(
+  !spaShellHtml.includes('data-prerender-shell="true"'),
+  'dist/index.html must not contain public prerender content.'
+);
 
 for (const route of INDEXABLE_PUBLIC_ROUTES) {
   const prerenderPath = getPrerenderPath(route);

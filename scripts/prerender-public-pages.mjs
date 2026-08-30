@@ -437,7 +437,7 @@ ${renderNavigation(route)}
 
 function getOutputPath(route) {
   if (route.path === '/') {
-    return path.join(distDir, 'index.html');
+    return path.join(distDir, 'home.html');
   }
 
   const routePath = route.path.replace(/^\/+/, '');

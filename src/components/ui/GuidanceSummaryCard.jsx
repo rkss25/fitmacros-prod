@@ -44,6 +44,7 @@ export default function GuidanceSummaryCard({
         onClick: () => setExpanded((current) => !current),
         'aria-label': expanded ? collapseLabel : expandLabel,
         'aria-expanded': expanded,
+        noPressEffect: true,
       }
     : {};
 
@@ -51,7 +52,6 @@ export default function GuidanceSummaryCard({
     <Card variant="subtle" padding="0" className={[styles.card, className].filter(Boolean).join(' ')}>
       <HeaderElement
         className={[styles.header, canExpand ? styles.headerInteractive : ''].filter(Boolean).join(' ')}
-        noPressEffect={canExpand ? true : undefined}
         {...headerProps}
       >
         <span className={styles.iconWrap} aria-hidden="true">

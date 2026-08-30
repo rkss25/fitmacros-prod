@@ -24,8 +24,21 @@ const app = initializeApp(firebaseConfig);
 
 setLogLevel(config.firebase.logLevel === 'debug' ? 'debug' : 'silent');
 
-function createAuthClient(firebaseApp) {
-  if (typeof window === 'undefined') {
+function isFirebaseAuthTestRuntime() {
+  const viteMode = String(import.meta.env?.MODE || '').toLowerCase();
+  const vitestFlag =
+    typeof process !== 'undefined'
+      ? String(process.env?.VITEST || '').toLowerCase()
+      : '';
+
+  return viteMode === 'test' || vitestFlag === 'true';
+}
+
+export function createAuthClient(
+  firebaseApp,
+  { isTestRuntime = isFirebaseAuthTestRuntime() } = {}
+) {
+  if (isTestRuntime || typeof window === 'undefined') {
     return getAuth(firebaseApp);
   }
 

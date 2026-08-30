@@ -22,6 +22,7 @@ const mockStoreValues = {
   todayEntriesLoading: false,
   todayError: '',
   historyDays: [],
+  coachingHistoryDays: [],
   dashboardLogExpanded: true,
   heroWidgets: ['calories'],
   highlightWidgets: [],
@@ -189,6 +190,7 @@ vi.mock('../../stores/dailyLogStore.selectors', () => ({
   useClearTodayErrorAction: () => vi.fn(),
   useRemoveDayEntryAction: () => vi.fn(() => Promise.resolve()),
   useHistoryDays: () => mockStoreValues.historyDays,
+  useCoachingHistoryDaysForUser: () => mockStoreValues.coachingHistoryDays,
   useLoadHistoryDaysAction: () => vi.fn(() => Promise.resolve()),
   useRefreshTodayLogAction: () => refreshTodayLog,
 }));
@@ -233,6 +235,7 @@ describe('DashboardScreen', () => {
     mockStoreValues.targetLoading = false;
     mockStoreValues.targetLoadStatus = 'loaded';
     mockStoreValues.historyDays = [];
+    mockStoreValues.coachingHistoryDays = [];
     mockStoreValues.todayError = '';
     mockStoreValues.templates = [];
   });

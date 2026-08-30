@@ -151,6 +151,16 @@ export function collectPublicContentValidationFailures({ root = repoRoot } = {})
   );
   if (fallbackIndex < 0) fail('vercel.json must preserve the SPA fallback after static public rewrites.');
 
+  const homeRewriteIndex = rewrites.findIndex(
+    (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
+  );
+  if (homeRewriteIndex < 0) fail('vercel.json must serve the prerendered homepage from /home.html.');
+  else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
+
+  if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
+    fail('Public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
+  }
+
   for (const article of articleRegistry) {
     failures.push(...collectArticleContractFailures(article, articleRegistry));
     const prefix = `Article ${article?.slug || '(missing slug)'}`;

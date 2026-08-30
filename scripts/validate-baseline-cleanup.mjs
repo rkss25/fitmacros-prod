@@ -41,6 +41,8 @@ const forbiddenPaths = [
   'src/features/history/components/HistoryCustomRangeModal.module.css',
   'src/features/insights/components/InsightsHighlightsSection.module.css',
   'src/features/more/MoreScreen.module.css',
+  'src/core/engine/memory/memoryVersioning.js',
+  'src/lib/firebase/dailyLogs/index.js',
 ];
 
 const staleTextPatterns = [

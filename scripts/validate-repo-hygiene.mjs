@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const failures = [];
@@ -36,7 +37,7 @@ if (exists('CHANGELOG.md')) {
   if (lineCount > 250) failures.push(`Active CHANGELOG.md is still too large (${lineCount} lines; expected <= 250 after archival)`);
 }
 
-const forbiddenArtifacts = [
+const generatedArtifactPaths = [
   'dist',
   'node_modules',
   'functions/node_modules',
@@ -45,8 +46,37 @@ const forbiddenArtifacts = [
   'android/app/build',
   'ios/App/Pods',
 ];
-for (const artifact of forbiddenArtifacts) {
-  if (exists(artifact)) failures.push(`Generated/local artifact should not be present in the clean handoff: ${artifact}`);
+
+const requiredIgnoreEntries = [
+  'node_modules/',
+  'dist/',
+  'coverage/',
+  '.DS_Store',
+  'android/app/build',
+];
+const gitignoreLines = exists('.gitignore')
+  ? new Set(read('.gitignore').split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+  : new Set();
+for (const entry of requiredIgnoreEntries) {
+  if (!gitignoreLines.has(entry)) failures.push(`Missing generated-artifact ignore rule: ${entry}`);
+}
+
+if (exists('.git')) {
+  for (const artifact of generatedArtifactPaths) {
+    const result = spawnSync('git', ['ls-files', '--', artifact], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    if (result.status === 0 && String(result.stdout || '').trim()) {
+      failures.push(`Generated/local artifact is tracked by Git: ${artifact}`);
+    }
+  }
+} else {
+  for (const artifact of generatedArtifactPaths) {
+    if (exists(artifact)) {
+      failures.push(`Generated/local artifact should not be present in a clean handoff: ${artifact}`);
+    }
+  }
 }
 
 if (failures.length) {

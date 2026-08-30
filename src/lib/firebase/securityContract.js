@@ -171,7 +171,10 @@ function isValidActiveTargetPayload(activeTarget) {
       typeof activeTarget === 'object' &&
       typeof activeTarget.targetId === 'string' &&
       activeTarget.targetId.trim() &&
-      isValidTargetSource(activeTarget.source) &&
+      (
+        !Object.prototype.hasOwnProperty.call(activeTarget, 'source') ||
+        isValidTargetSource(activeTarget.source)
+      ) &&
       typeof activeTarget.goal === 'string' &&
       isFiniteClientNumber(activeTarget.proteinG, 0, 1000) &&
       isFiniteClientNumber(activeTarget.carbsG, 0, 2000) &&

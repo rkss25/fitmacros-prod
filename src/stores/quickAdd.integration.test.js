@@ -67,6 +67,7 @@ vi.mock('../lib/stores/storeSafety', () => ({
 
 const { useDailyLogStore } = await import('./dailyLogStore');
 const { buildInitialDailyLogState } = await import('./dailyLogStore.state');
+const { getHistoryCacheRequestKey } = await import('./dailyLogStore.helpers');
 
 function resetStore() {
   useDailyLogStore.setState(buildInitialDailyLogState());
@@ -99,6 +100,8 @@ describe('quickAdd.integration', () => {
       totals: { proteinG: 20, carbsG: 30, fatG: 10, kcal: 290 },
     };
 
+    const selectedHistoryRequestKey = getHistoryCacheRequestKey('user_123', 30);
+
     useDailyLogStore.setState({
       selectedDayId: todayKey,
       todayEntries: [staleEntry],
@@ -107,6 +110,10 @@ describe('quickAdd.integration', () => {
       daySummary: staleSummary,
       historyEntriesByDay: { [todayKey]: [staleEntry] },
       historyDays: [staleSummary],
+      historyRequestKey: selectedHistoryRequestKey,
+      historyDaysByRequestKey: {
+        [selectedHistoryRequestKey]: [staleSummary],
+      },
     });
 
     let resolveRepoCall;

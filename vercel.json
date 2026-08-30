@@ -212,6 +212,10 @@
       "destination": "https://fitmacros-219b1.firebaseapp.com/__/auth/$1"
     },
     {
+      "source": "/",
+      "destination": "/home.html"
+    },
+    {
       "source": "/features",
       "destination": "/features.html"
     },

@@ -75,10 +75,21 @@ describe('firebase client auth initialization', () => {
     getIsCapacitorNativeContextMock.mockReturnValue(false);
   });
 
+  it('uses the lightweight Firebase Auth singleton during Vitest setup', async () => {
+    await importClientModule();
+
+    expect(getAuthMock).toHaveBeenCalledTimes(1);
+    expect(initializeAuthMock).not.toHaveBeenCalled();
+  });
+
   it('restores the browser popup/redirect resolver for web and installed PWA sessions', async () => {
     initializeAuthMock.mockReturnValueOnce({ name: 'web-auth' });
 
-    await importClientModule();
+    const clientModule = await importClientModule();
+    initializeAuthMock.mockClear();
+    getAuthMock.mockClear();
+
+    clientModule.createAuthClient({ name: 'firebase-app' }, { isTestRuntime: false });
 
     expect(initializeAuthMock).toHaveBeenCalledWith(
       expect.any(Object),
@@ -97,7 +108,11 @@ describe('firebase client auth initialization', () => {
     getIsCapacitorNativeContextMock.mockReturnValue(true);
     initializeAuthMock.mockReturnValueOnce({ name: 'native-auth' });
 
-    await importClientModule();
+    const clientModule = await importClientModule();
+    initializeAuthMock.mockClear();
+    getAuthMock.mockClear();
+
+    clientModule.createAuthClient({ name: 'firebase-app' }, { isTestRuntime: false });
 
     expect(initializeAuthMock).toHaveBeenCalledWith(
       expect.any(Object),

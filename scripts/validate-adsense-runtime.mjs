@@ -55,6 +55,10 @@ const vercelConfig = JSON.parse(read('vercel.json'));
 const rewrites = vercelConfig.rewrites || [];
 const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');
 assert(fallbackIndex >= 0, 'vercel.json must preserve the SPA fallback after static public rewrites.');
+const homeRewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html');
+assert(homeRewriteIndex >= 0, 'vercel.json must route / to the prerendered /home.html document.');
+assert(homeRewriteIndex < fallbackIndex, 'Homepage prerender rewrite must run before the SPA fallback.');
+contains('scripts/prerender-public-pages.mjs', "return path.join(distDir, 'home.html');", 'must keep homepage prerender content out of the SPA fallback index.html.');
 for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
   const rewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === route.path && rewrite.destination === `${route.path}.html`);
   assert(rewriteIndex >= 0, `vercel.json must route ${route.path} to its prerendered HTML file.`);

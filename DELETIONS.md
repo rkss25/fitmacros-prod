@@ -2,6 +2,20 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+
+## 2026-08-30 — Verified unused source-boundary cleanup
+
+Removed two source files only after repository-wide reference checks confirmed that current callers already use the authoritative modules directly:
+
+- `src/core/engine/memory/memoryVersioning.js` — obsolete re-export-only memory versioning barrel; current Brain memory/reconciliation/public exports import the durable memory contract directly
+- `src/lib/firebase/dailyLogs/index.js` — unused Firebase daily-log barrel; current repository ownership is `src/lib/firebase/dailyLogRepo.js` plus the active split daily-log modules where required
+
+Guardrail update:
+
+- `scripts/validate-baseline-cleanup.mjs` now fails if either stale path returns
+
+No feature, Firebase endpoint, Firestore rule, data model, billing path, ad placement, or native platform source was removed.
+
 ## 2026-07-18 — Persisted-memory per-pattern rule removal
 
 Removed the obsolete repeated nested validator from `firestore.rules`:
@@ -227,7 +241,3 @@ Preserved after reference verification:
 - `VoiceLogPlaceholderComposer` and other planned-feature placeholders with active inbound references.
 - Native phase documents consumed by current validation scripts.
 - Local native sync/restore helpers, now parameterized rather than removed because they remain part of the approved home workflow.
-
-## 2026-07-18 — Persisted Brain-memory per-item rule removal
-
-Removed the `validBrainMemoryPattern(data)` Firestore helper and all twelve indexed calls from `validBrainMemoryPatternList(values)`. The repeated per-item evaluation exceeded Firestore's fixed expression budget at the supported 12-pattern maximum. This is not a feature removal: nested pattern validation remains in `src/core/engine/memory/durableMemoryContract.js` and `src/lib/firebase/brainMemoryRepo.js`, while Firestore continues enforcing ownership, the fixed `current` document, versioned top-level shape, list type, 12-pattern cap, and no client deletion.

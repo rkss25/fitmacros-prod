@@ -30,7 +30,19 @@ rm -f "$OUTPUT_PATH"
 zip -qr "$OUTPUT_PATH" . \
   -x './node_modules' './node_modules/*' \
   -x './functions/node_modules' './functions/node_modules/*' \
-  -x './dist' './dist/*'
+  -x './dist' './dist/*' \
+  -x './coverage' './coverage/*' \
+  -x './.vite' './.vite/*' \
+  -x './.DS_Store' './*/.DS_Store' './*/*/.DS_Store' \
+  -x './android/app/build' './android/app/build/*' \
+  -x './android/.gradle' './android/.gradle/*' \
+  -x './android/build' './android/build/*' \
+  -x './android/local.properties' './android/.idea/workspace.xml' \
+  -x './ios/App/Pods' './ios/App/Pods/*' \
+  -x './ios/App/App.xcodeproj/xcuserdata' './ios/App/App.xcodeproj/xcuserdata/*' \
+  -x './ios/App/App.xcodeproj/project.xcworkspace/xcuserdata' './ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/*' \
+  -x './ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata' './ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata/*' \
+  -x './firebase-debug.log' './firestore-debug.log' './ui-debug.log'
 
 [[ -f "$OUTPUT_PATH" ]] || fail "ZIP creation failed: $OUTPUT_PATH"
 

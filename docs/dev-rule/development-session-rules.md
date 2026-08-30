@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-07-17
+Updated: 2026-08-30
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -181,7 +181,7 @@ npm install --registry=https://registry.npmjs.org
 npm --prefix functions install --registry=https://registry.npmjs.org
 ```
 
-Use `npm ci` for clean installs. Check `npm outdated`, both production audits, and both test suites before delivery. Do not force incompatible major upgrades; document upstream peer blockers instead.
+Use `npm ci` for clean installs. Local `node_modules`, `functions/node_modules`, build output, IDE caches, and platform build folders are expected during development but must remain ignored/untracked and must never be included in a delivered repo ZIP. `repo:hygiene:validate` checks source-control hygiene rather than treating a normal local dependency install as repo pollution; the packaging helper owns final generated-artifact exclusion. Check `npm outdated`, both production audits, and both test suites before delivery. Do not force incompatible major upgrades; document upstream peer blockers instead.
 
 ## Deployment rules
 
@@ -243,7 +243,7 @@ Every implementation response must contain:
 
 1. **Current verified status**
 2. **Minimal safe implementation plan**
-3. **Delivery** — full updated repo ZIP, folder structure preserved, exclude `node_modules`, `functions/node_modules`, and `dist`, preserve env files
+3. **Delivery** — full updated repo ZIP, folder structure preserved, preserve env files, and exclude generated/local artifacts through the repo packaging contract (`node_modules`, `functions/node_modules`, `dist`, coverage/cache output, platform build output, and local IDE/runtime files)
 4. **Change explanation** — file-by-file changes, validation, deployment Yes/No checklist, and confirmation that unrelated areas were untouched
 
 No partial snippets or “insert this” instructions. If ZIP delivery fails, provide complete updated affected files.

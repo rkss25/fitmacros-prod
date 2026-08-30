@@ -73,13 +73,13 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The public route manifest separates canonical public pages from utility/noindex pages. Canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior.',
+          text: 'The public route manifest separates canonical public pages from utility/noindex pages. Canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. The homepage is generated as home.html and / rewrites to that file, while index.html remains the clean React SPA shell used by protected/fallback routes such as /today. This separation prevents public homepage fallback content from flashing or persisting on authenticated routes. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior.',
         },
         {
           type: 'table',
           columns: ['Route group', 'Examples', 'Indexing behavior'],
           rows: [
-            ['Canonical public', '/, product/legal pages, /methodology, /articles, and sixteen /articles/<slug> details', 'Prerendered, delivered as route-specific static HTML, and included in the 29-URL sitemap after the LVC-4 frontend deploy.'],
+            ['Canonical public', '/, product/legal pages, /methodology, /articles, and sixteen /articles/<slug> details', 'Prerendered, delivered as route-specific static HTML; / uses home.html while other canonical routes use their own .html file. All 29 canonical URLs remain in the sitemap.'],
             ['Public utility', '/login, /faq, /troubleshooting, /status, /delete-account', 'Publicly reachable but intentionally noindex.'],
             ['Protected app', '/today, /history, /quick-log, /insights, /meals, /profile, /premium, /admin, /wiki', 'Authenticated/protected and excluded from public SEO surfaces.'],
           ],

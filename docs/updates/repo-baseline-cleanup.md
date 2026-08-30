@@ -1,6 +1,30 @@
 # fitmacros repo baseline cleanup status
 
-Last updated: 2026-07-10
+Last updated: 2026-08-30
+
+## 2026-08-30 — Post-LVC-7 cleanup, test-contract repair, and route-shell hardening
+
+This pass keeps the deployed LVC-7 product/content baseline intact while correcting repository/test drift and one verified prerender routing defect.
+
+Verified cleanup and hardening:
+
+- removed two source boundaries with no runtime, test, script, config, validator, or documentation callers: `src/core/engine/memory/memoryVersioning.js` and `src/lib/firebase/dailyLogs/index.js`
+- added both paths to the baseline cleanup guard so the stale barrels cannot silently return
+- changed repository hygiene validation so a normal ignored local dependency/build install is not treated as source pollution; tracked generated artifacts remain forbidden, and repo packaging remains responsible for excluding generated/local output
+- expanded the local repo ZIP helper exclusions for dependency folders, build/cache output, platform build state, logs, and local machine files
+- repaired stale test contracts for Dashboard coaching history, Quick Add selected-history identity, and profile target provenance without changing their production behavior
+- aligned canonical user-document normalization with Firestore/schema compatibility by accepting legacy `activeTarget` payloads that omit `source` and normalizing them to `legacy_unspecified`
+- kept Firebase Auth browser/native initialization unchanged in production while using the lightweight singleton in Vitest, removing the repeated Firebase Auth internal assertion noise from component/store tests
+- stopped `GuidanceSummaryCard` from forwarding the custom `noPressEffect` prop to a native `div`
+
+Verified route-shell correction:
+
+- the public homepage prerender now writes to `dist/home.html`
+- Vercel rewrites `/` to `/home.html`
+- `dist/index.html` remains the empty React SPA fallback shell for protected routes such as `/today`
+- SEO/content/AdSense validators now enforce the homepage/static-shell separation, and the production crawler validator explicitly checks both `/` and `/today`
+
+This correction does not remove public content, change the 29 indexable-route topology, enable ads, alter AdSense review state, change Firebase rules/Functions/indexes, or change billing/nutrition/Brain decision logic.
 
 This document defines the current cleanup baseline. It is intentionally short and practical so future sessions do not reintroduce old files, stale docs, or mismatched generated assets.
 

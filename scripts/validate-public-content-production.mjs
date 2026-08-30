@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
-import { SITE_ORIGIN } from '../src/app/seo/routeManifest.js';
+import { INDEXABLE_PUBLIC_ROUTES, SITE_ORIGIN } from '../src/app/seo/routeManifest.js';
 import {
   extractCanonicalHrefs,
   extractJsonLdDocuments,
@@ -32,7 +32,28 @@ async function fetchInitialHtml(pathname) {
   return { url, html };
 }
 
+async function fetchProtectedSpaShell(pathname) {
+  const url = `${baseUrl}${pathname}`;
+  const response = await fetch(url, {
+    redirect: 'follow',
+    headers: { 'user-agent': 'fitmacros-public-content-validator/1.0' },
+  });
+  const html = await response.text();
+  assert(response.ok, `${url} returned HTTP ${response.status}.`);
+  assert(!html.includes('data-prerender-shell="true"'), `${url} must not receive public prerender content.`);
+  assert(html.includes('<div id="root"></div>'), `${url} must receive the clean React SPA shell in initial HTML.`);
+  return { url, html };
+}
+
 async function validateProductionContent() {
+  const homeRoute = INDEXABLE_PUBLIC_ROUTES.find((route) => route.path === '/');
+  const home = await fetchInitialHtml('/');
+  const homeText = stripHtmlToText(home.html);
+  assert(homeRoute, 'Homepage route metadata is missing.');
+  assert(home.html.includes('data-route="/"'), `${home.url} returned the wrong prerender route marker.`);
+  assert(homeText.includes(homeRoute.title.replace(/ - fitmacros$/i, '')), `${home.url} initial HTML is missing the homepage heading.`);
+  await fetchProtectedSpaShell('/today');
+
   const hub = await fetchInitialHtml('/articles');
   const hubText = stripHtmlToText(hub.html);
   assert(hubText.includes('Articles'), `${hub.url} initial HTML is missing the Articles heading.`);
