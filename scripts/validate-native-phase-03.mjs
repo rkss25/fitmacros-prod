@@ -106,12 +106,12 @@ includes(
 includes(
   'src/lib/native/capacitorKeyboardBridge.js',
   'Keyboard.show()',
-  'Native keyboard bridge may request native soft keyboard display through Capacitor Keyboard when a text input receives focus.'
+  'Native keyboard bridge may request Android soft keyboard display through Capacitor Keyboard when a text input receives focus.'
 );
-notIncludes(
+includes(
   'src/lib/native/capacitorKeyboardBridge.js',
   'platform !== ANDROID_PLATFORM',
-  'Native keyboard bridge must not keep the soft-keyboard request limited to Android only.'
+  'Native keyboard bridge must keep Keyboard.show() Android-only because the Capacitor API does not support show() on iOS.'
 );
 includes(
   'src/lib/hooks/useMobileViewportHardening.js',
@@ -276,6 +276,8 @@ for (const phrase of [
   'Native visualViewport-only changes are ignored for keyboard chrome hiding',
   'Capacitor Keyboard plugin is now the primary native keyboard integration',
   'Keyboard accessory bar is hidden on iPhone through the Capacitor Keyboard API',
+  'Keyboard.show()',
+  'Android-only',
   'native:phase3:validate',
 ]) {
   assert(phaseThreeDoc.includes(phrase), `Phase 3 doc must record: ${phrase}`);

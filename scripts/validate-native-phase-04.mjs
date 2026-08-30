@@ -129,11 +129,19 @@ assert(
 );
 assert(
   functionsEnv.split(/\r?\n/).some((line) => line.startsWith('PUBLIC_SUBMISSION_ALLOWED_ORIGINS=') && line.split('=')[1]?.split(',').includes('http://localhost')),
-  'functions/.env PUBLIC_SUBMISSION_ALLOWED_ORIGINS must include no-port http://localhost for Android/native localhost origins.'
+  'functions/.env PUBLIC_SUBMISSION_ALLOWED_ORIGINS must retain no-port http://localhost for compatible local/native flows.'
+);
+assert(
+  functionsEnv.split(/\r?\n/).some((line) => line.startsWith('PUBLIC_SUBMISSION_ALLOWED_ORIGINS=') && line.split('=')[1]?.split(',').includes('https://localhost')),
+  'functions/.env PUBLIC_SUBMISSION_ALLOWED_ORIGINS must include https://localhost for Capacitor Android v8 WebView HTTP Functions.'
 );
 assert(
   /OBSERVABILITY_ALLOWED_ORIGINS=.*capacitor:\/\/localhost/.test(functionsEnv),
   'functions/.env OBSERVABILITY_ALLOWED_ORIGINS must include capacitor://localhost for native observability ingest.'
+);
+assert(
+  functionsEnv.split(/\r?\n/).some((line) => line.startsWith('OBSERVABILITY_ALLOWED_ORIGINS=') && line.split('=')[1]?.split(',').includes('https://localhost')),
+  'functions/.env OBSERVABILITY_ALLOWED_ORIGINS must include https://localhost for Capacitor Android v8 observability ingest.'
 );
 assert(
   !/^PADDLE_ALLOWED_ORIGINS=.*capacitor:\/\/localhost/m.test(functionsEnv),
@@ -142,7 +150,7 @@ assert(
 
 includes(
   'functions/submissionSecurityHelpers.test.js',
-  'native Capacitor and no-port localhost origins can be explicitly allowed',
+  'native Capacitor and Android HTTPS localhost origins can be explicitly allowed',
   'Submission origin tests must cover native Capacitor and no-port localhost origins.'
 );
 includes(
@@ -160,6 +168,8 @@ const phaseFourDoc = read('docs/updates/mobile/native-phase-4-firebase-backend-c
 for (const phrase of [
   'Phase 4 Firebase/backend/native compatibility hardening is implemented',
   'capacitor://localhost',
+  'https://localhost',
+  'scripts/verify-firebase-backend.sh',
   'Paddle billing remains web-only for Phase 5',
   'Firebase Functions deploy is required',
   'No Firestore rules, Storage rules, indexes, auth provider behavior, billing checkout flow, ads, analytics, simulator math, food logging logic, or profile data logic changed',

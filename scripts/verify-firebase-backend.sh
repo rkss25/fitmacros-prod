@@ -2,7 +2,6 @@
 set -euo pipefail
 
 PROJECT_ID="${1:-${FIREBASE_PROJECT_ID:-fitmacros-219b1}}"
-ORIGIN="${FITMACROS_VERIFY_ORIGIN:-https://fitmacros.app}"
 REGION="${FITMACROS_FIREBASE_REGION:-us-central1}"
 BASE_URL="https://${REGION}-${PROJECT_ID}.cloudfunctions.net"
 
@@ -12,6 +11,7 @@ require_command() {
 
 verify_options_cors() {
   local function_name="$1"
+  local origin="$2"
   local url="${BASE_URL}/${function_name}"
   local response_file
   response_file="$(mktemp)"
@@ -20,7 +20,7 @@ verify_options_cors() {
   status="$(curl --silent --show-error --location --output /dev/null --dump-header "$response_file" \
     --write-out '%{http_code}' \
     --request OPTIONS \
-    --header "Origin: ${ORIGIN}" \
+    --header "Origin: ${origin}" \
     --header 'Access-Control-Request-Method: POST' \
     --header 'Access-Control-Request-Headers: authorization,content-type' \
     "$url" || true)"
@@ -41,8 +41,8 @@ verify_options_cors() {
     exit 1
   fi
 
-  if ! grep -qi "^access-control-allow-origin:[[:space:]]*${ORIGIN//./\.}" "$response_file"; then
-    echo "CORS preflight failed for ${function_name}: Access-Control-Allow-Origin does not match ${ORIGIN}." >&2
+  if ! grep -qi "^access-control-allow-origin:[[:space:]]*${origin//./\.}" "$response_file"; then
+    echo "CORS preflight failed for ${function_name}: Access-Control-Allow-Origin does not match ${origin}." >&2
     echo "URL: ${url}" >&2
     cat "$response_file" >&2 || true
     rm -f "$response_file"
@@ -50,12 +50,22 @@ verify_options_cors() {
   fi
 
   rm -f "$response_file"
-  echo "✔ ${function_name} CORS preflight accepted ${ORIGIN}"
+  echo "✔ ${function_name} CORS preflight accepted ${origin}"
 }
 
 require_command curl
 
-echo "Verifying Firebase backend CORS contract for ${PROJECT_ID} (${REGION}) from ${ORIGIN}..."
+if [[ -n "${FITMACROS_VERIFY_ORIGIN:-}" ]]; then
+  origins=("${FITMACROS_VERIFY_ORIGIN}")
+else
+  origins=(
+    "https://fitmacros.app"
+    "capacitor://localhost"
+    "https://localhost"
+  )
+fi
+
+echo "Verifying Firebase backend CORS contract for ${PROJECT_ID} (${REGION})..."
 
 functions=(
   getDailyLogDaySummary
@@ -70,8 +80,11 @@ functions=(
   deleteTemplate
 )
 
-for function_name in "${functions[@]}"; do
-  verify_options_cors "$function_name"
+for origin in "${origins[@]}"; do
+  echo "Checking origin: ${origin}"
+  for function_name in "${functions[@]}"; do
+    verify_options_cors "$function_name" "$origin"
+  done
 done
 
 echo "Firebase backend verification passed."

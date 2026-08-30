@@ -65,22 +65,24 @@ The repo-owned runner starts the Firestore emulator through the approved CLI and
 
 ## Post-deploy verification
 
-Backend and full Firebase deploys automatically verify production-origin CORS for the server-owned daily-log and template endpoints. Run the check manually with:
+Backend and full Firebase deploys automatically verify CORS for the server-owned daily-log and template endpoints from the production web origin plus the current iOS and Android Capacitor origins. Run the check manually with:
 
 ```bash
 bash scripts/verify-firebase-backend.sh fitmacros-219b1
 ```
 
-The default origin is:
+The default origins are:
 
 ```text
 https://fitmacros.app
+capacitor://localhost
+https://localhost
 ```
 
 Override when needed:
 
 ```bash
-FITMACROS_VERIFY_ORIGIN="https://staging.fitmacros.app" bash scripts/verify-firebase-backend.sh fitmacros-219b1
+FITMACROS_VERIFY_ORIGIN="https://localhost" bash scripts/verify-firebase-backend.sh fitmacros-219b1
 ```
 
 Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable. State the limitation in the handoff and run verification as soon as networking is restored.

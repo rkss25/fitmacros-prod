@@ -13,7 +13,7 @@ const {
 test('buildObservabilityConfig normalizes and de-duplicates native-capable origins', () => {
   const config = buildObservabilityConfig({
     OBSERVABILITY_ALLOWED_ORIGINS:
-      'https://fitmacros.app, https://fitmacros.app, http://localhost:5173, capacitor://localhost',
+      'https://fitmacros.app, https://fitmacros.app, http://localhost:5173, capacitor://localhost, https://localhost',
     OBSERVABILITY_ALLOWED_ORIGIN_PATTERNS: 'https://*.local-credentialless.webcontainer.io',
   });
 
@@ -21,6 +21,7 @@ test('buildObservabilityConfig normalizes and de-duplicates native-capable origi
     'https://fitmacros.app',
     'http://localhost:5173',
     'capacitor://localhost',
+    'https://localhost',
   ]);
   assert.deepEqual(config.allowedOriginPatterns, [
     'https://*.local-credentialless.webcontainer.io',
@@ -124,7 +125,13 @@ test('buildAccountDeletionOpsContext keeps safe lifecycle metadata only', () => 
 test('isObservabilityOriginAllowed supports native origins through public submission fallback', () => {
   assert.equal(
     isObservabilityOriginAllowed('capacitor://localhost', {
-      PUBLIC_SUBMISSION_ALLOWED_ORIGINS: 'https://fitmacros.app,capacitor://localhost',
+      PUBLIC_SUBMISSION_ALLOWED_ORIGINS: 'https://fitmacros.app,capacitor://localhost,https://localhost',
+    }),
+    true
+  );
+  assert.equal(
+    isObservabilityOriginAllowed('https://localhost', {
+      PUBLIC_SUBMISSION_ALLOWED_ORIGINS: 'https://fitmacros.app,capacitor://localhost,https://localhost',
     }),
     true
   );

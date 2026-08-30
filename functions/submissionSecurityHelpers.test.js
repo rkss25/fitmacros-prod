@@ -30,11 +30,13 @@ test('enforceSubmissionGuards fails closed when origin policy is missing', () =>
   assert.equal(payload.error, 'Public submission origin policy is not configured yet.');
 });
 
-test('native Capacitor and no-port localhost origins can be explicitly allowed', () => {
-  const allowed = ['https://fitmacros.app', 'capacitor://localhost', 'http://localhost'];
+test('native Capacitor and Android HTTPS localhost origins can be explicitly allowed', () => {
+  const allowed = ['https://fitmacros.app', 'capacitor://localhost', 'https://localhost', 'http://localhost'];
 
   assert.equal(isAllowedOrigin('capacitor://localhost', allowed), true);
   assert.equal(isAllowedOrigin('capacitor://localhost/', allowed), true);
+  assert.equal(isAllowedOrigin('https://localhost', allowed), true);
+  assert.equal(isAllowedOrigin('https://localhost/', allowed), true);
   assert.equal(isAllowedOrigin('http://localhost', allowed), true);
   assert.equal(isAllowedOrigin('app://localhost', allowed), false);
 });

@@ -35,6 +35,8 @@ ARCH-02 should not migrate repositories yet. It should create the first-class Fi
 
 Native Phase 4 backend compatibility hardened Firebase HTTP Function origin handling for Capacitor native WebViews. Protected/public submission guards, admin HTTP guards, durable submission rate keys, observability origin handling, and `syncMyAutoLogNow` now preserve native origins such as `capacitor://localhost` where appropriate while keeping Paddle billing under the separate web-only billing origin policy.
 
+2026-08-30 correction: the Android Capacitor v8 WebView origin is `https://localhost` in the checked-in shell configuration. Native-capable Function/observability allowlists and deployment verification therefore cover both iOS `capacitor://localhost` and Android `https://localhost`, while Paddle remains web-only.
+
 No new client Firebase SDK entry points were added. The existing HTTP Function API boundaries remain approved exceptions for token-backed backend calls.
 
 ## Inventory method

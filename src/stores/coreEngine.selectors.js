@@ -156,7 +156,6 @@ export function useCoreEngineOutput({
     resolvedTargetState,
     savedProfile,
     targetState,
-    todayKey,
     activeProgramPhase,
     programPhases,
     savedProgramPhases,

@@ -54,8 +54,8 @@ const functionsEnv = read('functions/.env');
 
 includes('functions/.env', 'FITMACROS_APP_URL=https://fitmacros.app', 'Functions app URL must point to fitmacros.app.');
 includes('functions/.env', 'PADDLE_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app', 'Paddle allowed origins must use fitmacros.app and www.fitmacros.app only.');
-includes('functions/.env', 'PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,http://localhost', 'Public submissions must allow fitmacros.app, canonical www redirect companion, Capacitor, and no-port localhost.');
-includes('functions/.env', 'OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,http://localhost', 'Observability origins must allow fitmacros.app, canonical www redirect companion, Capacitor, and no-port localhost.');
+includes('functions/.env', 'PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Public submissions must allow fitmacros.app, canonical www redirect companion, iOS Capacitor, Android HTTPS localhost, and compatible no-port HTTP localhost.');
+includes('functions/.env', 'OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Observability origins must allow fitmacros.app, canonical www redirect companion, iOS Capacitor, Android HTTPS localhost, and compatible no-port HTTP localhost.');
 includes('functions/.env', 'TURNSTILE_ALLOWED_HOSTNAMES=fitmacros.app,www.fitmacros.app,localhost,127.0.0.1', 'Turnstile hostnames must align with the fitmacros.app Cloudflare widget and local development.');
 includes('functions/.env', 'TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES=', 'Turnstile hostname suffixes must stay empty after removing stale preview suffixes.');
 notIncludes('functions/.env', 'webcontainer.io', 'Functions env must not keep stale webcontainer origin or hostname suffixes.');

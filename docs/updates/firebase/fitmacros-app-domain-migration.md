@@ -33,9 +33,9 @@ The following dashboard changes were completed during the migration session:
 
 ```text
 PADDLE_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app
-PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,http://localhost
+PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost
 PUBLIC_SUBMISSION_ALLOWED_ORIGIN_PATTERNS=http://localhost:*,http://127.0.0.1:*
-OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,http://localhost
+OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost
 OBSERVABILITY_ALLOWED_ORIGIN_PATTERNS=http://localhost:*,http://127.0.0.1:*
 FITMACROS_APP_URL=https://fitmacros.app
 TURNSTILE_ALLOWED_HOSTNAMES=fitmacros.app,www.fitmacros.app,localhost,127.0.0.1
@@ -44,7 +44,7 @@ TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES=
 
 Paddle remains web-only. Native Capacitor origins are not allowed in `PADDLE_ALLOWED_ORIGINS`.
 
-Native-safe public/protected/observability origins still include `capacitor://localhost` and no-port `http://localhost`, preserving Phase 4 backend/native compatibility.
+Native-safe public/protected/observability origins include iOS `capacitor://localhost`, Android `https://localhost`, and compatible no-port `http://localhost`, preserving the corrected Phase 4 backend/native compatibility contract.
 
 ### Frontend/runtime cleanup
 

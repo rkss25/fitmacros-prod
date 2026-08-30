@@ -28,7 +28,7 @@ export const adminNotesArticle = {
           columns: ['Change type', 'Deploy needed'],
           rows: [
             ['Wiki UI/content only', 'Vercel/frontend deploy only.'],
-            ['Firebase Functions source or functions/.env allowlist', 'Firebase Functions deploy required.'],
+            ['Firebase Functions source or functions/.env allowlist', 'Firebase Functions deploy required. Native backend verification must cover production web, iOS capacitor://localhost, and Android https://localhost.'],
             ['Firestore rules/index changes', 'Rules/index deploy required.'],
             ['Native bundled web assets', 'Run cap sync and rebuild native projects when native testing is intended.'],
           ],

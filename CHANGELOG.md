@@ -1,3 +1,10 @@
+## 2026-08-30 — Native runtime connectivity, keyboard, and dependency hardening
+- Added `https://localhost` to the native-capable Firebase Function and observability origin allowlists so Capacitor Android v8 WebViews can complete protected bootstrap/API calls without falling into App Recovery. Paddle remains web-only.
+- Strengthened native Phase 4/domain/deployment verification so the backend contract explicitly covers production web, iOS `capacitor://localhost`, and Android `https://localhost` origins.
+- Corrected the shared Capacitor Keyboard bridge so `Keyboard.show()` is requested only on Android; iOS now relies on normal first-responder focus while retaining iOS resize/style/accessory-bar configuration and keyboard event listeners.
+- Added focused keyboard-platform tests, removed the redundant `todayKey` hook dependency warning, and updated native hardening documentation/Wiki guidance.
+- Patched the root development lockfile to compatible fixed releases for brace-expansion, js-yaml, nanoid, postcss, tar, and undici without changing `package.json` dependency ranges or introducing major upgrades. Firebase Functions dependencies were unchanged.
+
 ## 2026-08-30 — Post-LVC-7 repository cleanup and route-shell hardening
 - Repaired all twelve known root test failures; separated homepage prerender output into `home.html` so protected routes keep the clean `index.html` SPA shell; removed repeated Vitest Firebase Auth/noPressEffect console noise; deleted two verified-unused source barrels; and hardened cleanup/package guardrails. Firebase rules, Functions, indexes, Storage rules, ads live state/slot IDs, billing, nutrition calculations, Brain decision logic, and native platform source/config were not intentionally changed; frontend deployment and native Capacitor sync are required, with no Firebase deploy.
 ## 2026-08-25 — AdSense Low Value Content Phase LVC-7 review submitted
@@ -64,14 +71,12 @@
 - Corrected local handoff coverage so the root `package-lock.json` is included whenever the deployment-tooling patch is applied, keeping the pinned npm metadata aligned with production-readiness validation.
 
 ## 2026-07-17 — Firebase CLI deprecation-noise cleanup
-
 - Replaced repeated `npx firebase-tools` execution with a repo-owned runner that requires the installed standalone Firebase CLI `15.24.0`.
 - Added a repo-owned setup script using Firebase's official standalone installer for local and Cloud Shell environments.
 - Routed Firestore emulator tests and Firebase deployment scripts through the same validated CLI boundary.
 - Documented the remaining upstream `node-domexception` warning from the current peer-compatible Firebase Admin dependency chain instead of hiding it or forcing an unsafe override.
 
 ## 2026-07-16 — Brain v2 Phase 6C persisted durable memory
-
 - Added a versioned, bounded Brain memory checkpoint at `users/{uid}/brain_memory/current`, with owner-only Firestore rules and emulator coverage.
 - Added deterministic memory snapshot normalization, source fingerprinting, staleness decay, context-change downgrades, and reconciliation that keeps fresh computed evidence authoritative.
 - Added a dedicated Firebase repository and Zustand store for passive loading, idempotent background saves, duplicate-write suppression, 15-minute write throttling, sign-out cleanup, and safe local recovery cleanup.
@@ -79,7 +84,6 @@
 - Updated Brain status and admin Wiki data-model/engine documentation. Account deletion already uses recursive user-document deletion, so the new subcollection is removed without a new Function implementation.
 
 ## 2026-07-16 — Brain v2 Phase 6B safe memory consumption
-
 - Added an engine-owned memory guidance bridge that consumes only active, guidance-eligible computed memory and keeps all target-change safeguards intact.
 - Allowed matching memory to modestly reprioritize existing Today and Insights candidates, attach deterministic evidence IDs, cap confidence when recurring logging gaps reduce trust, and suppress resolved recurring warnings.
 - Allowed active fat-crowding memory to prefer the existing lean-recovery Today action family only when the current constrained macro state independently supports that action.
@@ -87,7 +91,6 @@
 - Added focused memory-guidance tests and expanded the named Brain scenario suite to 22 scenarios. No persistence, Firebase schema, new user-facing copy, Projection behavior, billing, ads, or native behavior changed.
 
 ## 2026-07-16 — Brain v2 Phase 6A computed durable memory foundation
-
 - Added an engine-owned computed memory layer under `src/core/engine/memory/` for recurring risks, recurring strengths, confidence decay, contradiction handling, program-phase response, and guarded observed-TDEE context.
 - Memory is deterministic, evidence-backed, recomputable from existing logs/targets/phases/outcomes, and explicitly non-persistent in this phase; it cannot independently change targets.
 - Added active/emerging/resolved memory states so recent contradictory evidence can weaken or resolve older patterns instead of keeping them permanently active.
@@ -96,7 +99,6 @@
 - Updated Brain and admin Wiki documentation. No Firebase schema, Firestore rules, persistence, billing, ads, native behavior, UI, strategy output, or Projection behavior changed.
 
 ## 2026-07-16 — Brain v2 Phase 5 observed TDEE foundation
-
 - Added an engine-owned metabolism layer under `src/core/engine/metabolism/` that derives a guarded observed-TDEE estimate from reliable actual intake and distributed weight evidence.
 - Kept formula TDEE authoritative, rejected implausible estimates, and added explicit confidence, data-quality, evidence-window, recommended-use, and no-auto-adjustment safety fields.
 - Integrated metabolism additively into core engine output, store contracts, adaptive context, recommendation evidence, and the named Brain scenario suite without changing recommendation selection or user-facing UI.
@@ -104,14 +106,12 @@
 - Updated Brain and admin Wiki documentation. No Firebase, persistence, billing, ads, native, Today copy, Insights copy, Projection behavior, durable memory, or strategy output changed.
 
 ## 2026-07-16 — Brain v2 Phase 4 Today surface decomposition
-
 - Replaced the former 1,071-line Today surface implementation with a thin compatibility export and focused engine-owned modules for state, macro classification, action families, recurring-pattern suppression, template fit, candidate selection, copy, and final surface orchestration.
 - Preserved the existing `analyzeTodaySurface()` API, recommendation ordering, card IDs, status labels, template scoring, and user-facing wording; deterministic parity was verified across 1,000 generated Today cases.
 - Added focused module tests for Today state classification, action-family selection, recurring-pattern line suppression, and template-fit guardrails while keeping the Phase 3 scenario suite as the end-to-end regression boundary.
 - Updated Brain and admin Wiki documentation. No nutrition formulas, UI, stores, Firebase, billing, ads, native behavior, Insights, Projection, observed TDEE, durable memory, or strategy output changed.
 
 ## 2026-07-15 - Test simplification and StackBlitz reliability pass
-
 - Simplified the admin Wiki screen regression tests around a compact mocked wiki fixture so the suite still covers access, content, navigation, search, section jumps, and frame bounds without repeatedly rendering the full production Wiki content in slower StackBlitz test runs.
 - Tightened the guidance surface architecture boundary test to detect actual `EngineSmartInsightsList` imports instead of documentation text mentions.
 - Updated the native subscription guardrail test to match the current RevenueCat preparation copy and `Restore purchases` action while still blocking Paddle portal access in native runtime.

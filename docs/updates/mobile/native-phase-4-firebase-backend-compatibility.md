@@ -6,7 +6,7 @@ Updated: 2026-07-02
 
 Phase 4 Firebase/backend/native compatibility hardening is implemented.
 
-This phase keeps the native app on the current Firebase JS Auth source-of-truth architecture while making backend HTTP Function origin handling safe for Capacitor native WebViews. The important native request origin is `capacitor://localhost`; Android/WebView localhost flows can also appear as `http://localhost` without a port.
+This phase keeps the native app on the current Firebase JS Auth source-of-truth architecture while making backend HTTP Function origin handling safe for Capacitor native WebViews. The native request origin is platform-specific under the current Capacitor v8 shell: iOS uses `capacitor://localhost`, while Android uses `https://localhost`. The legacy/compatible no-port `http://localhost` allowance is retained for local/native flows, but Android production validation must not depend on it.
 
 ## What changed
 
@@ -15,7 +15,7 @@ This phase keeps the native app on the current Firebase JS Auth source-of-truth 
 - Public/protected submission rate-limit keys now preserve native origins instead of collapsing non-HTTP schemes to `same-origin`.
 - Observability origin handling now uses the native-aware submission origin helpers and can inherit public/native origin allowlists and patterns.
 - `syncMyAutoLogNow` no longer uses the Paddle billing origin policy. It now uses the protected public-submission origin guard plus Firebase ID-token authentication.
-- `functions/.env` now includes `capacitor://localhost` and `http://localhost` for native-compatible public/protected backend calls.
+- `functions/.env` now includes `capacitor://localhost`, `https://localhost`, and compatible no-port `http://localhost` for native-capable public/protected backend calls.
 
 ## Explicit boundaries
 
@@ -64,3 +64,19 @@ No Firestore rules deploy, Storage rules deploy, or Firestore indexes deploy is 
 Frontend/Vercel deployment is only needed if you want the updated docs/scripts in the web repo state; the runtime frontend bundle was not intentionally changed.
 
 Native iOS/Android rebuild is not required for the backend fix itself, but local native sync is still useful to keep the local repo aligned with the accepted source-of-truth ZIP.
+
+
+## 2026-08-30 Android HTTPS localhost correction
+
+Android emulator testing exposed an origin mismatch that the original Phase 4 guardrail did not catch. The checked-in Capacitor config does not override Android's secure local scheme, so protected HTTP Function calls originate from `https://localhost`, not only from `http://localhost`.
+
+Corrections:
+
+- `PUBLIC_SUBMISSION_ALLOWED_ORIGINS` includes `https://localhost`.
+- `OBSERVABILITY_ALLOWED_ORIGINS` includes `https://localhost`.
+- `PADDLE_ALLOWED_ORIGINS` remains production-web-only and does not gain any native localhost origin.
+- submission and observability helper tests explicitly cover Android `https://localhost`.
+- `native:phase4:validate` and `domain:validate` require the Android origin.
+- `scripts/verify-firebase-backend.sh` now checks the deployed backend against `https://fitmacros.app`, `capacitor://localhost`, and `https://localhost` by default. `FITMACROS_VERIFY_ORIGIN` can still narrow a manual verification to one origin.
+
+Because `functions/.env` is part of the Firebase Functions runtime configuration, a Firebase backend deployment is required before Android native retesting. Firestore rules, indexes, and Storage rules are unchanged by this correction.

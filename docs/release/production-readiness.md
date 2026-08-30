@@ -74,3 +74,18 @@ Safe patch/minor dependency updates should be applied only when the matching loc
 ## Release decision
 
 Repository validation can establish that the codebase is internally consistent. Final production readiness still requires successful platform-console checks and physical-device testing recorded in the release handoff.
+
+
+## 2026-08-30 dependency security cleanup
+
+A fresh root `npm audit` reported six development/build-tool findings in transitive dependencies only: brace-expansion, js-yaml, nanoid, postcss, tar, and undici. The lockfile was advanced within the already-declared compatible parent ranges to patched releases without changing `package.json` or forcing major upgrades:
+
+- brace-expansion 1.x → 1.1.18
+- brace-expansion 5.x → 5.0.9
+- js-yaml → 4.3.1
+- nanoid 3.x → 3.3.18
+- postcss → 8.5.23
+- tar 7.x → 7.5.22
+- undici 7.x → 7.29.0
+
+These packages are development/build dependencies in the current tree rather than shipped browser/native runtime dependencies. A registry-connected environment must still run `npm ci`, `npm audit`, and `npm audit --omit=dev` against the delivered lockfile before release. Do not use `npm audit fix --force`.

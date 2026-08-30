@@ -117,6 +117,8 @@ Every deploy containing Firestore rules must pass `npm run test:rules` first. Ba
 
 ```bash
 bash scripts/verify-firebase-backend.sh fitmacros-219b1
+
+The verifier checks production web plus iOS/Android Capacitor origins (`https://fitmacros.app`, `capacitor://localhost`, and `https://localhost`) unless `FITMACROS_VERIFY_ORIGIN` explicitly narrows the check.
 ```
 
 ## Handoff rule

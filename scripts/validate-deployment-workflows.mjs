@@ -75,6 +75,11 @@ assert(scripts['firebase:deploy:firestore'] === 'bash ./scripts/deploy-firestore
 assert(scripts['firebase:deploy:backend'] === 'bash ./scripts/deploy-firebase-backend.sh', 'package.json must expose firebase:deploy:backend through the repo-owned backend script.');
 assert(scripts['firebase:deploy:full'] === 'bash ./scripts/deploy-firebase-full.sh', 'package.json must expose firebase:deploy:full through the repo-owned full script.');
 assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'package.json must expose firebase:verify:backend through the repo-owned verification script.');
+assert(verifyScript.includes('"https://fitmacros.app"'), 'Firebase backend verification must cover the production web origin by default.');
+assert(verifyScript.includes('"capacitor://localhost"'), 'Firebase backend verification must cover the iOS Capacitor origin by default.');
+assert(verifyScript.includes('"https://localhost"'), 'Firebase backend verification must cover the Android Capacitor v8 origin by default.');
+assert(verifyScript.includes('FITMACROS_VERIFY_ORIGIN'), 'Firebase backend verification must retain a single-origin override for focused diagnostics.');
+
 assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
 assert(String(scripts['release:validate'] || '').includes('npm run deployment:validate'), 'release:validate must include deployment workflow validation.');
 

@@ -36,7 +36,7 @@ export const cssAndUiSystemArticle = {
         {
           type: 'note',
           title: 'Native Keyboard Chrome Contract',
-          text: 'Capacitor native input focus is tracked by useMobileViewportHardening, but focus alone must not hide TopNav or BottomNav. In Capacitor native shells, visualViewport movement alone must also not be treated as keyboard-open; app chrome should move only when the Capacitor Keyboard bridge publishes data-native-keyboard-open or when data-bottom-composer-open is active. Mobile web/PWA can still use visualViewport keyboard detection when a real text input is focused.',
+          text: 'Capacitor native input focus is tracked by useMobileViewportHardening, but focus alone must not hide TopNav or BottomNav. In Capacitor native shells, visualViewport movement alone must also not be treated as keyboard-open; app chrome should move only when the Capacitor Keyboard bridge publishes data-native-keyboard-open or when data-bottom-composer-open is active. Programmatic Keyboard.show() is Android-only; iOS text inputs must use normal first-responder focus while retaining shared iOS resize/style/accessory-bar configuration. Mobile web/PWA can still use visualViewport keyboard detection when a real text input is focused.',
         },
       ],
     },

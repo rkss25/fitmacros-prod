@@ -70,7 +70,7 @@ export function configureNativeKeyboard(environment = globalThis) {
 export function requestNativeKeyboardForFocusedInput(environment = globalThis) {
   const platform = getNativeKeyboardPlatform(environment);
 
-  if (!platform) {
+  if (platform !== ANDROID_PLATFORM) {
     return;
   }
 

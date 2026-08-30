@@ -110,7 +110,7 @@ describe('PWA safe-area layout contract', () => {
     expect(keyboardBridge).toContain('Keyboard.setAccessoryBarVisible');
     expect(keyboardBridge).toContain('Keyboard.setResizeMode');
     expect(keyboardBridge).toContain('Keyboard.show');
-    expect(keyboardBridge).not.toContain('platform !== ANDROID_PLATFORM');
+    expect(keyboardBridge).toContain('platform !== ANDROID_PLATFORM');
   });
 
   it('keeps the visible top and bottom nav inside the workable viewport', () => {
