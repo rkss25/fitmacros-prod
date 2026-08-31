@@ -36,6 +36,16 @@ export const adminNotesArticle = {
       ],
     },
     {
+      id: 'stackblitz-lockfile-hygiene',
+      title: 'StackBlitz Lockfile Hygiene',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The authoritative npm version pin lives in package.json. Keep package-lock.json in npm-generated form and do not manually duplicate packageManager inside the lockfile root package entry. StackBlitz may run dependency installation when a WebContainer starts; a normal startup must not dirty package-lock.json solely because npm removes unsupported duplicate metadata.',
+        },
+      ],
+    },
+    {
       id: 'future-screenshot-policy',
       title: 'Future Screenshot Policy',
       body: [

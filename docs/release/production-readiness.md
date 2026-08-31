@@ -32,7 +32,7 @@ npm run release:validate
 
 - Root application: Node 22 or newer
 - Firebase Functions: Node 22
-- Package manager: npm 10.9.2
+- Package manager: npm 10.9.2, pinned authoritatively in `package.json`; `package-lock.json` remains npm-generated and is not required to duplicate the package-manager pin.
 - Firebase deployment: repo-owned scripts under `scripts/`
 - Frontend deployment: StackBlitz/GitHub to Vercel
 - Native synchronization: `scripts/sync-local-native-repo-from-zip.sh`

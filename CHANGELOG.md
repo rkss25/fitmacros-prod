@@ -1,3 +1,4 @@
+## 2026-08-31 — StackBlitz lockfile stability hardening — Removed the redundant lockfile `packageManager` duplicate, kept `package.json#packageManager` as the npm 10.9.2 authority, and aligned readiness/docs so normal StackBlitz/npm startup does not dirty the lockfile; no application, Firebase, native, billing, nutrition, Brain, or advertising behavior changed.
 ## 2026-08-30 — Native runtime connectivity, keyboard, and dependency hardening
 - Added `https://localhost` to the native-capable Firebase Function and observability origin allowlists so Capacitor Android v8 WebViews can complete protected bootstrap/API calls without falling into App Recovery. Paddle remains web-only.
 - Strengthened native Phase 4/domain/deployment verification so the backend contract explicitly covers production web, iOS `capacitor://localhost`, and Android `https://localhost` origins.
@@ -207,7 +208,6 @@
 - Added a production observability sink requirement through runtime config validation so launch builds must configure either `VITE_SENTRY_DSN` or `VITE_OBSERVABILITY_INGEST_URL`.
 - Fixed the existing `ConsentBanner` and `usePremiumPrompt` test cleanup issues and added daily-log server contract/helper tests.
 - Updated release validation, README, and Wiki/Data Model/Billing docs. No UI redesign, onboarding flow, scanner/camera UX, simulator math, or broad repo cleanup was included.
-
 # 2026-07-13 — Phase 1 pre-release blocker hardening
 
 - Added native camera/photo privacy metadata for iOS and Android and hardened native readiness validation so missing camera permissions cannot pass again.

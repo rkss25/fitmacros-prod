@@ -47,7 +47,6 @@ assert(nvmRuntime === '22', '.nvmrc must pin local and Cloud Shell workflows to 
 assert(functionsPackage.engines?.node === '22', 'Firebase Functions must target Node 22.');
 assert(packageJson.packageManager === 'npm@10.9.2', 'Root package manager must be pinned to npm 10.9.2.');
 assert(rootLock.engines?.node === '>=22', 'Root lockfile must record the Node 22+ requirement.');
-assert(rootLock.packageManager === 'npm@10.9.2', 'Root lockfile must record the pinned npm version.');
 assert(scripts['production:readiness:validate'] === 'node ./scripts/validate-production-readiness.mjs', 'package.json must expose production:readiness:validate.');
 assert(scripts['release:validate']?.includes('npm run production:readiness:validate'), 'release:validate must include the production readiness gate.');
 
