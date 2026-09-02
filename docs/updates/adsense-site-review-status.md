@@ -1,8 +1,10 @@
 # AdSense site review status
 
-_Last updated: 2026-08-25_
+_Last updated: 2026-09-02_
 
 This status note records the external Google AdSense review state and the repository-owned remediation baseline. Code remains the source of truth for runtime behavior; this file tracks review, production, indexing, and configuration evidence that also exists outside the repository.
+
+The unified advertising ADS-0 audit for the newest 2026-09-02 repository is recorded in `docs/updates/adsense-admob-ads0-baseline.md`. That newer audit supersedes older repository-version assumptions while preserving this LVC review history.
 
 ## Phase LVC-0 baseline freeze — 2026-08-24
 
