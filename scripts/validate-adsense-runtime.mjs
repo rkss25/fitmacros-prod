@@ -52,6 +52,16 @@ assert(packageJson.scripts?.['content:production:validate'] === 'node ./scripts/
 assert(packageJson.scripts?.build?.startsWith('npm run content:validate && '), 'build must run content:validate before SEO generation and Vite build.');
 assert(packageJson.scripts?.['release:validate']?.includes('npm run content:validate'), 'release:validate must enforce public content validation.');
 const vercelConfig = JSON.parse(read('vercel.json'));
+const vercelHeaders = vercelConfig.headers || [];
+const adsTxtHeaderRule = vercelHeaders.find((entry) => entry.source === '/ads.txt');
+assert(Boolean(adsTxtHeaderRule), 'vercel.json must define dedicated /ads.txt response headers.');
+const adsTxtHeaders = Object.fromEntries((adsTxtHeaderRule?.headers || []).map((header) => [header.key.toLowerCase(), header.value]));
+assert(adsTxtHeaders['content-type'] === 'text/plain; charset=utf-8', 'vercel.json must serve /ads.txt explicitly as UTF-8 plain text.');
+assert(adsTxtHeaders['cache-control'] === 'public, max-age=0, must-revalidate', 'vercel.json must keep /ads.txt immediately revalidatable for crawler refreshes.');
+assert(adsTxtHeaders['x-robots-tag'] === 'all', 'vercel.json must explicitly allow /ads.txt indexing/crawling.');
+const robotsText = read('public/robots.txt');
+assert(/User-agent:\s*\*/i.test(robotsText) && /Allow:\s*\//i.test(robotsText), 'public/robots.txt must allow general crawlers.');
+assert(!/Disallow:\s*\/ads\.txt/i.test(robotsText), 'public/robots.txt must never block /ads.txt.');
 const rewrites = vercelConfig.rewrites || [];
 const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');
 assert(fallbackIndex >= 0, 'vercel.json must preserve the SPA fallback after static public rewrites.');

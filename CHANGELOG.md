@@ -1,3 +1,5 @@
+## 2026-09-02 — AdSense ads.txt crawler delivery hardening — Added explicit Vercel plain-text/revalidation/crawler headers for `/ads.txt`, strengthened AdSense validation so the authorized seller file cannot be blocked or served with the wrong response contract, and documented the user-confirmed AdSense `Not found` state; live ads remain disabled and no ad IDs or billing/native behavior changed.
+
 ## 2026-08-31 — StackBlitz lockfile stability hardening — Removed the redundant lockfile `packageManager` duplicate, kept `package.json#packageManager` as the npm 10.9.2 authority, and aligned readiness/docs so normal StackBlitz/npm startup does not dirty the lockfile; no application, Firebase, native, billing, nutrition, Brain, or advertising behavior changed.
 ## 2026-08-30 — Native runtime connectivity, keyboard, and dependency hardening
 - Added `https://localhost` to the native-capable Firebase Function and observability origin allowlists so Capacitor Android v8 WebViews can complete protected bootstrap/API calls without falling into App Recovery. Paddle remains web-only.

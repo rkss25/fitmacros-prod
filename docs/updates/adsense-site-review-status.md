@@ -288,3 +288,18 @@ Post-approval activation is a separate phase and is not part of LVC-0 through LV
 - `src/lib/ads/adRuntimeGuards.js` owns production host, preview, WebContainer, staging, localhost, and native-shell blocking.
 - `src/components/ads/AdSlot.jsx` owns consent and premium/ad-free gates before script loading.
 - `docs/ads/adsense-phased-implementation.md` owns the durable rollout, verification, review-gate, and rollback checklist.
+
+## Ads.txt crawler hardening — 2026-09-02
+
+AdSense Sites was user-confirmed to still show `Ads.txt status: Not found` while `https://fitmacros.app/ads.txt` visibly returned the correct authorized-seller line in a normal browser. The repository already contained the correct `public/ads.txt` contents, so this was treated as a delivery/crawler-hardening issue rather than an authorization-line change.
+
+Repository hardening for the next Vercel deployment now:
+
+- serves `/ads.txt` with an explicit `Content-Type: text/plain; charset=utf-8`;
+- uses `Cache-Control: public, max-age=0, must-revalidate` so crawler refreshes are not held behind a stale long-lived asset response;
+- explicitly exposes `X-Robots-Tag: all` for `/ads.txt`;
+- validates that `robots.txt` allows general crawling and never disallows `/ads.txt`;
+- preserves the exact seller line `google.com, pub-1133564146278621, DIRECT, f08c47fec0942fa0`.
+
+This change does **not** enable live AdSense, create ad units, or alter the current review gate. After the hardened frontend is deployed, AdSense must be asked to **Check for updates** for `fitmacros.app`; the AdSense crawler/status refresh remains external Google state.
+
