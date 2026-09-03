@@ -1,0 +1,152 @@
+# fitmacros React Native migration parity matrix
+
+Status: Phase 1A inventory baseline. No item in this file has been migrated yet.
+
+Migration status values:
+
+- `legacy reference` — current React/Vite/Capacitor implementation is the verified source behavior.
+- `not started` — target Expo/RN implementation does not exist yet.
+- future statuses must be evidence-based: `in progress`, `web parity verified`, `native compile verified`, `native device verified`, `complete`, or `approved exception`.
+
+Reuse classification:
+
+- `direct likely` — logic/data code is already platform-neutral enough to reuse with limited structural changes.
+- `contract reuse` — behavior/interface should be preserved, but provider/runtime implementation changes.
+- `conceptual rebuild` — UI/DOM/CSS/WebView mechanism must be reimplemented in RN primitives.
+
+## A. Route and product screen inventory
+
+| Area / route | Current implementation owner | Current status | Migration category | Required parity | Reuse likely | Conceptual reimplementation | Platform specialization | Migration status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Landing `/` | `src/features/public/LandingScreen.jsx`, `PublicRouter.jsx`, route manifest/prerender | Active public canonical route | public web/SEO | Content, responsive layout, CTA/navigation, static HTML, canonical metadata | contract/content reuse | UI layer | Web semantic/static implementation expected | legacy reference / not started |
+| Features `/features` | `src/features/public/FeaturesScreen.jsx` | Active public canonical route | public web/SEO | Content, navigation, static HTML, SEO | contract/content reuse | UI layer | Web semantic/static implementation expected | legacy reference / not started |
+| Pricing `/pricing` | `src/features/public/PricingScreen.jsx` | Active public canonical route | public web/billing presentation | Plan presentation, navigation, static HTML, SEO; provider logic stays separated | contract reuse | UI layer | Web Paddle links/checkout behavior | legacy reference / not started |
+| About `/about` | `src/features/public/AboutScreen.jsx` | Active public canonical route | public web/SEO | Content/trust/navigation/metadata | contract/content reuse | UI layer | Web semantic HTML acceptable | legacy reference / not started |
+| Methodology `/methodology` | `src/features/public/MethodologyScreen.jsx`, `methodologyContent.js` | Active public canonical route | public web/SEO | Current methodology content and evidence framing | direct content reuse | UI layer | Web semantic HTML expected | legacy reference / not started |
+| Contact `/contact` | `InfoPageScreen`, `publicContentRuntime`, Functions submission path | Active public canonical route | public web + backend integration | Form/content/error/success/security/Turnstile contract | contract reuse | form UI | Web Turnstile/provider specialization | legacy reference / not started |
+| Support `/support` | `InfoPageScreen`, public content | Active public canonical route | public web/SEO | Content/navigation/static HTML | direct content reuse | UI layer | web-first | legacy reference / not started |
+| Articles `/articles` | `ArticlesScreen.jsx`, article registry/content | Active public canonical hub | public web/SEO | 16 article discovery, semantics, links, static HTML | direct content reuse | UI layer | web-first semantic output | legacy reference / not started |
+| Article detail `/articles/:slug` | `ArticleDetailScreen.jsx`, `features/public/articles/**` | 16 canonical article routes | public web/SEO | Exact slugs/content/metadata/schema/discoverability | direct content reuse | UI layer | web static route rendering | legacy reference / not started |
+| Roadmap `/roadmap` | `RoadmapScreen.jsx` | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | legacy reference / not started |
+| Careers `/careers` | public content + router | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | legacy reference / not started |
+| Terms `/terms` | `src/features/legal/TermsScreen.jsx` | Active public canonical/legal route | legal/public | Current legal content and canonical route | content reuse | UI layer | web semantic; native may link/app-render as approved | legacy reference / not started |
+| Privacy `/privacy` | `src/features/legal/PrivacyScreen.jsx` | Active public canonical/legal route | legal/public | Current privacy content and route | content reuse | UI layer | platform wording may require truthful native additions | legacy reference / not started |
+| Cookies `/cookies` | public info content/runtime | Active public canonical route | legal/consent | Current web cookie content | content reuse | UI layer | native copy must not falsely describe cookies | legacy reference / not started |
+| Login `/login` | `src/features/auth/LoginScreen.jsx`, `src/lib/firebase/auth.js` | Public noindex auth resolver | auth/session | Same Firebase users, provider/error/startup semantics | contract reuse | UI layer | Firebase JS web vs native provider adapters | legacy reference / not started |
+| FAQ `/faq` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | legacy reference / not started |
+| Troubleshooting `/troubleshooting` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | legacy reference / not started |
+| Status `/status` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first | legacy reference / not started |
+| Delete Account `/delete-account` | `DeleteAccountScreen.jsx`, Functions endpoints | Utility noindex account route | account lifecycle | Request/status/restore/security semantics | contract reuse | UI layer | provider-neutral backend; platform presentation may differ | legacy reference / not started |
+| Onboarding `/onboarding` | `OnboardingFlowScreen.jsx` + components/store/domain/Brain | Authenticated routing state | core feature | All input steps, recommendations/manual targets, persistence, welcome/startup transitions | business/domain direct; UI conceptual | yes | native controls/gestures vs web desktop controls | legacy reference / not started |
+| Today `/today` | `DashboardScreen.jsx` + dashboard components/stores/Brain | Protected noindex core route | core feature | Hero metrics, logs, target context, guidance, feedback, ad placement policy | domain/store reuse | UI conceptual | native list/interactions; web renderer | legacy reference / not started |
+| History `/history` | `HistoryScreen.jsx` + components/store/repos | Protected noindex route | core feature | Ranges, grouping, historical targets, deletion, errors/cache | domain/store/repo contracts | UI conceptual | native virtualized list likely | legacy reference / not started |
+| Quick Log `/quick-log` | `QuickLogScreen.jsx`, `QuickAddComposer.jsx` | Protected noindex route | core feature | Search/filter/fast logging/validation/feedback | domain/store contracts | UI/composer conceptual | native keyboard/sheet | legacy reference / not started |
+| Meals `/meals` | `FoodLibraryScreen.jsx` + template components/store/repos | Protected noindex route | core/premium feature | Templates, create/edit/log, limits, auto-log, filters, feedback | domain/store contracts | UI/composer conceptual | native sheet/picker; web rendering | legacy reference / not started |
+| Insights `/insights` | `InsightsScreen.jsx` + insight components/Brain/charts | Protected noindex route | intelligence/chart feature | Ranges, highlights, adherence/consistency, guidance, current chart meaning | Brain/view-model direct/contract | UI/chart conceptual | Recharts.web vs future native chart renderer | legacy reference / not started |
+| Projection `/projection-simulator` | `ProjectionSimulatorScreen.jsx`, projection engine/controller, Brain boundaries | Protected noindex route | intelligence feature | Same formulas/target-aware interpretation/realism warnings | direct logic likely | UI/chart conceptual | platform rendering may differ | legacy reference / not started |
+| Profile `/profile` | `ProfileScreen.jsx`, profile components/store/repos | Protected noindex route | account/core feature | Identity/profile fields, photo, targets, subscription access | domain/store/repo contract | UI/forms conceptual | native image picker/storage surface | legacy reference / not started |
+| Premium `/premium` | `PremiumPlansScreen.jsx`, premium shared components, billing store/libs | Protected noindex route | billing/premium | Entitlement display, plan UX, purchase/restore per provider | entitlement contract reuse | UI conceptual | Paddle.web / RevenueCat.native | legacy reference / not started |
+| Notifications `/notifications` | `NotificationsScreen.jsx` | Protected noindex route | utility | Existing in-app behavior | contract/content reuse | UI layer | native push is later additive capability | legacy reference / not started |
+| More/settings `/more` logical destination | `MoreScreen.jsx`, `MoreOverlay.jsx`, `moreContextScreens.jsx` | App destination; Vercel noindex header exists; route ownership needs continued exact verification | navigation/utility | Existing menu sections and allowed contextual screens | contract reuse | UI/navigation conceptual | native navigation/sheet may differ | legacy reference / not started |
+| Admin `/admin` | `AdminScreen.jsx`, `adminApi.js`, Functions admin endpoints | Protected noindex admin route | web/admin | Authorization and operational tooling | contract reuse | UI layer | may remain web-focused inside universal repo | legacy reference / not started |
+| Wiki `/wiki` | `FitmacrosWikiScreen.jsx`, `wikiContent/**` | Protected noindex admin/documentation route | web/admin docs | Existing authorization/content/navigation behavior | content reuse | UI layer | may remain web-focused | legacy reference / not started |
+
+### Route topology baseline
+
+Verified from `src/app/seo/routeManifest.js`:
+
+- 45 manifest routes total.
+- 29 indexable public canonical routes.
+- 5 public noindex routes (`/login` plus 4 utility routes).
+- 11 protected noindex routes.
+- `vercel.json` additionally contains an explicit noindex header for `/more`; route behavior must continue to be verified from app routing rather than inferred from the header.
+
+## B. Shared UI/system inventory
+
+| System | Current implementation location | Current status | Migration category | Required parity | Reuse likely | Platform-specific expected | Migration status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| App shell | `src/components/layout/AppShell.jsx`, `ContentFrame.jsx` | Active shared shell with lazy screens/readiness/preload | shell | Navigation/content/crash/loading behavior | contract reuse | web/native shell split likely | legacy reference / not started |
+| Top navigation | `TopNav.jsx` | Active | navigation | Labels/actions/visibility/route behavior | contract reuse | native header behavior may differ | legacy reference / not started |
+| Bottom navigation | `BottomNav.jsx` | Active | navigation | Five primary tabs and app-state behavior | contract reuse | Expo Router native tabs/stack expected | legacy reference / not started |
+| `FoodEntryRow` | `src/components/ui/FoodEntryRow.jsx` | Shared across Today/History/Quick Log/Meals | shared UI | Nutritional hierarchy, actions, async feedback, accessibility | content contract reuse | interaction wrapper may differ | legacy reference / not started |
+| Composer system | `BottomComposer.jsx` + shared composer components | Active DOM/WebView sheet/modal contract | high-risk UI | Content, focus visibility, scroll, dismissal, actions, drag intent | content contract reuse | web shell + native sheet/gesture shell | legacy reference / not started |
+| Quick Add composer | `features/quick-log/components/QuickAddComposer.jsx` | Active | feature composer | Existing fast log form/action semantics | domain/form contract reuse | native keyboard/sheet | legacy reference / not started |
+| History adjustment editor | `features/history/components/HistoryAdjustmentEditor.jsx` | Active | feature composer | Adjustment validation/save/delete semantics | contract reuse | native sheet/form | legacy reference / not started |
+| Meal composer | `MealComposerForm.jsx` + Meals screen ownership | Active | feature composer | Create/edit template fields/actions | contract reuse | native sheet/picker | legacy reference / not started |
+| Consent sheet/banner | `components/consent/**`, `lib/consent/**` | Active | consent/platform | Preference semantics and gating outcomes | contract reuse | presentation/storage/provider can differ | legacy reference / not started |
+| Dialog/overlay primitives | `components/ui/overlays/**`, `DialogOverlay.jsx`, `SheetOverlay.jsx` | Active | shared UI | focus, dismissal, scroll lock, accessibility | conceptual rebuild | yes | legacy reference / not started |
+| Forms | `FormField`, `SharedFormControls`, specialized input components | Active | shared UI | validation, labels, input semantics | contract reuse | native inputs/pickers vs web HTML | legacy reference / not started |
+| Date control | `FormattedDateField.jsx`, related tests | Active | shared UI | Same accepted dates/format/domain values | contract reuse | native date picker likely | legacy reference / not started |
+| Toasts/feedback | `GlobalFeedbackLayer`, `ToastNotice`, UI store | Active | shared UI/state | Short feedback and async action semantics | store contract reuse | renderer differs | legacy reference / not started |
+| Loaders/readiness | `CenteredLoader`, `ScreenSkeletons`, `InitialScreenReadinessBoundary`, auth loader messages | Active | shell/shared UI | Real lifecycle loading; no duplicate/fake loaders | contract reuse | renderer differs | legacy reference / not started |
+| Charts | `src/lib/charts/rechartsAdapter.jsx`, `components/ui/charts/**`, feature charts | Active Recharts web architecture | chart | Numerical meaning, target lines, labels, accessibility summaries | data/view-model reuse | Recharts.web; future native renderer | legacy reference / not started |
+| Ads | `components/ads/AdSlot.jsx`, `lib/ads/**`, `lib/config/adsConfig.js` | Active web AdSense gating; live rollout controlled | platform integration | placement/premium/consent/host gates | policy contract reuse | AdSense.web / AdMob.native later | legacy reference / not started |
+| Premium gating | `components/premium/**`, billing store/domain | Active | shared product policy | Firestore entitlement interpretation and UI gating | direct/contract reuse | billing provider differs | legacy reference / not started |
+| PWA install/runtime | `lib/pwa/**`, manifest/service worker/offline page | Active | web/PWA | install/update/offline/recovery/access behavior | contract reuse | web only | legacy reference / not started |
+| Scanner/camera | `features/assisted-entry/**`, `CameraComposerView`, `InAppCameraPanel`, ZXing/browser APIs | Active browser path | assisted entry | Provider/API/quota/save/error semantics | service contract reuse | browser camera vs expo-camera native | legacy reference / not started |
+| Responsive/mobile web | CSS modules/tokens + mobile validators | Active | web UI | Current breakpoints/layout intent | conceptual rebuild in RN styles | web/native specializations | legacy reference / not started |
+| Accessibility | shared components, skip nav, tests/validators | Active guardrails | cross-cutting | labels/focus/touch/contrast/no new noise | behavior contract | semantic web vs RN accessibility props | legacy reference / not started |
+
+## C. Backend/business/data inventory
+
+| System | Current implementation location | Current status | Migration category | Required parity | Reuse likely | Platform-specific expected | Migration status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | legacy reference / not started |
+| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | legacy reference / not started |
+| Firestore rules | `firestore.rules` | Active fail-closed contract | backend/security | Same security semantics; backward compatible during dual-client window | direct preserve | none by UI platform | legacy reference / not started |
+| Firestore indexes | `firebase.indexes.json` | Active | backend/data | Preserve required query indexes | direct preserve | none | legacy reference / not started |
+| Storage rules | `storage.rules` | Active profile/meal image ownership | backend/security | Preserve access rules and object semantics | direct preserve | client provider differs | legacy reference / not started |
+| Cloud Functions | `functions/index.js` + helper modules/tests | Active separate Node 22 project | backend | Preserve endpoints/server-owned mutations/webhooks | direct preserve | no Expo route replacement | legacy reference / not started |
+| Profile data | `profileRepo`, `profileStore`, `domain/profile*` | Active | data/domain | Existing document compatibility and onboarding fields | direct/contract reuse | repo provider differs | legacy reference / not started |
+| Targets | `targetRepo`, `targetStore`, `domain/targets.js`, Brain target modules | Active | data/domain/Brain | Target provenance/history/active semantics | direct reuse | none in business logic | legacy reference / not started |
+| BMR/TDEE/macros | `src/core/engine/physiology/**`, metabolism/targets/domain macros | Active canonical logic | Brain/domain | Numerically equivalent outputs | direct reuse | none | legacy reference / not started |
+| Adherence/consistency | Brain behavior/progress/presentation modules | Active canonical logic | Brain | Same formulas and target-aware interpretation | direct reuse | none | legacy reference / not started |
+| Guidance/recommendations | Brain recommendations/presentation/surface modules | Active canonical logic | Brain | Same outputs for equivalent inputs | direct reuse | presentation renderer only | legacy reference / not started |
+| Projections | Brain projection + feature projection boundary | Active | Brain/domain | Same calculations/realism checks | direct reuse | UI/chart only | legacy reference / not started |
+| Brain memory/strategy | `src/core/engine/memory/**`, strategy lifecycle + stores/repos | Active hardened Brain v2 contract | Brain/data | Preserve memory/lifecycle/review receipts/suppression behavior | direct/contract reuse | persistence provider differs | legacy reference / not started |
+| Daily logs | `dailyLogRepo`, `dailyLogs/**`, daily log store, Functions endpoints | Active | data/domain | Read/write payloads, server-owned mutations, historical target snapshots | contract reuse | SDK/provider differs | legacy reference / not started |
+| Meals/templates | `templateRepo`, template store/domain, Functions template endpoints | Active | data/domain | Limits, mutations, images, logging semantics | contract reuse | SDK/UI differs | legacy reference / not started |
+| Auto-log | `domain/autoLog.js`, `autoLogServerSync.js`, template/store/Functions scheduled logic | Active premium/server-sync architecture | data/domain/backend | Premium-only slots/reconciliation/scheduling/no ordering drift | direct/contract reuse | lifecycle triggers need care | legacy reference / not started |
+| Weight logs | `weightLogRepo`, store/domain | Active | data/domain | Same day-key/weight history behavior | direct/contract reuse | provider differs | legacy reference / not started |
+| Billing entitlement | `billingRepo`, billing store/domain, Functions billing helpers | Active | product policy/backend | `users/{uid}/entitlements/premium` remains gating authority | direct/contract reuse | Paddle web / RevenueCat native | legacy reference / not started |
+| Paddle web billing | `src/lib/firebase/paddleBilling.js`, Functions Paddle endpoints/webhook | Active web provider | platform billing | Checkout/portal/environment/entitlement sync | contract reuse | web only | legacy reference / not started |
+| RevenueCat native billing | `src/lib/billing/revenueCat*`, Functions webhook | Active Capacitor implementation/test-store foundation | platform billing | Product/package/entitlement IDs and backend sync contract | contract reuse | replace Capacitor plugin with RN SDK | legacy reference / not started |
+| Analytics | `src/lib/observability/analytics.js`, `eventCatalog.js`, consent runtime | Active GA4/transport under consent | platform observability | Shared event names/properties/consent semantics | contract reuse | GA web / native provider later | legacy reference / not started |
+| Consent storage | `src/lib/consent/**` | Active scoped localStorage web model | platform/privacy | Preference meanings and deterministic state | contract reuse | native storage/CMP differs | legacy reference / not started |
+| Ad policy | `adsConfig`, runtime guards, AdSlot | Active | product/platform policy | placement/premium/consent/host policy | contract reuse | provider renderer differs | legacy reference / not started |
+| Public submissions | Functions contact/feedback/security/Turnstile helpers | Active | backend/web | Input/security/rate-limit behavior | direct preserve | web Turnstile surface | legacy reference / not started |
+| Account deletion | Functions deletion/status/restore + screen | Active | backend/account | Same lifecycle/security/retention semantics | direct/contract reuse | UI platform differs | legacy reference / not started |
+
+## D. Testing and release architecture inventory
+
+| Area | Verified current owner/status | Migration requirement |
+| --- | --- | --- |
+| Unit/integration tests | Vitest 3.x, `vite.config.js` test config, 245 source test/spec files | Preserve pure logic tests first; do not mass-convert during UI rewrite. |
+| Brain scenario suite | `src/core/engine/scenarios/**`, 31 named scenarios | Treat as migration golden/regression asset; output drift blocks dependent migration. |
+| Architecture boundaries | `src/lib/architecture/*Boundary.test.js` | Preserve and extend to platform boundaries. |
+| Firestore rule tests | `tests/firestore/**`, repo-owned emulator runner | Must pass before rules deployment. |
+| Functions tests | `functions/*.test.js`, separate package lifecycle | Keep separate from frontend migration. |
+| Repository validators | `scripts/validate-*.mjs`, package scripts | Update rather than delete when ownership changes. |
+| PWA validators | PWA asset/runtime/install/screen-access validators | Rebuild for Expo output paths while preserving behavior. |
+| Native validators | Capacitor/native phase/readiness validators | Remain valid for legacy reference until retirement; future Expo-aware validators added deliberately. |
+| Release planner | `scripts/plan-release.mjs` | Future classifier must understand Vercel/Firebase/EAS/native binary/EAS Update/docs-only classes. |
+| Packaging | `scripts/package-local-repo-zip.sh` | Preserve complete-repo handoff; future CNG generated dirs/build artifacts excluded when Expo owns native generation. |
+| Env handling | `.env`, `.env.development`, `functions/.env`, runtime config | Inventory names only; never copy secret values. VITE client-safe variables map deliberately to Expo conventions later. |
+
+## E. Current env-variable families to migrate later
+
+Verified client-facing families in code/config include:
+
+- `VITE_APP_*`
+- `VITE_FIREBASE_*`
+- `VITE_PADDLE_*`
+- `VITE_REVENUECAT_*`
+- `VITE_ANALYTICS_DEBUG`
+- `VITE_SENTRY_DSN`
+- `VITE_TURNSTILE_SITE_KEY`
+- `VITE_ADSENSE_*`
+- `VITE_OBSERVABILITY_INGEST_URL`
+
+Functions/server-only families include Paddle/RevenueCat webhook and API secrets, Resend secrets, public-origin allowlists, and other backend configuration. These must never be promoted to `EXPO_PUBLIC_*` merely to simplify migration.
+
+No env values are recorded in this documentation.

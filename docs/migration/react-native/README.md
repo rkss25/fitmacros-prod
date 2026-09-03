@@ -1,0 +1,36 @@
+# fitmacros React Native universal migration
+
+This directory is the durable, repository-contained control plane for the approved migration from the current React + Vite + Capacitor implementation to one universal Expo + React Native + React Native Web application.
+
+The migration is incremental. The current React/Vite/Capacitor application remains the production and behavioral reference until an explicit web/PWA parity and cutover gate passes.
+
+## Read order for every migration session
+
+1. `docs/dev-rule/development-session-rules.md`
+2. `docs/migration/react-native/STATUS.md`
+3. `docs/migration/react-native/MASTER-PLAN.md`
+4. `docs/migration/react-native/BASELINE-INVENTORY.md`
+5. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+6. `docs/migration/react-native/PARITY-MATRIX.md`
+7. `docs/migration/react-native/RISK-REGISTER.md`
+8. `docs/migration/react-native/VALIDATION-MATRIX.md`
+9. `docs/migration/react-native/CHECKPOINTS.md`
+10. The docs and code owners relevant to the exact authorized subphase.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
+| `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |
+| `BASELINE-INVENTORY.md` | Verified current routes, dependencies, backend/integration contracts, event/consent/ads/billing/PWA owners, and deferred baseline evidence. |
+| `PARITY-MATRIX.md` | Current product inventory and migration parity ledger. |
+| `ARCHITECTURE-DECISIONS.md` | Approved ADR-style migration decisions. |
+| `RISK-REGISTER.md` | Migration risks, mitigations, warning signs, and phase ownership. |
+| `VALIDATION-MATRIX.md` | Validation responsibilities by environment and current baseline evidence. |
+| `CHECKPOINTS.md` | Checkpoint/source-of-truth protocol for every migration implementation. |
+| `LEGACY-PORT-LEDGER.md` | Production React/Vite changes made after migration fork and their migration disposition. |
+| `WEB-CUTOVER-CHECKLIST.md` | Phase 1 web/PWA production cutover gate. |
+| `NATIVE-RELEASE-CHECKLIST.md` | Phase 2 iOS/Android release gate. |
+
+The approved PDF remains the high-level architecture plan. These Markdown files are the primary machine-readable operational reference inside the repository. Exact product behavior must still be verified from the latest code and tests rather than inferred from documentation.

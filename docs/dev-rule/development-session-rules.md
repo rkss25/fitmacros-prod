@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-08-30
+Updated: 2026-09-03
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -18,6 +18,14 @@ Source-of-truth order:
 Verify docs against code. Code is authoritative unless the user explicitly says otherwise. Always style the product as `fitmacros`.
 
 Never overwrite newer work, assume functionality without checking, reimplement existing features, remove intended features/placeholders without approval, mix unrelated work, or commit generated dependency/build folders.
+
+### Approved universal React Native migration precedence
+
+The Expo + React Native + React Native Web universal migration is explicitly approved and is governed by `docs/migration/react-native/MASTER-PLAN.md` and the current checkpoint in `docs/migration/react-native/STATUS.md`. That approval supersedes only legacy instructions that would otherwise require React/Vite/Capacitor to remain the permanent application architecture.
+
+Until the migration reaches an explicitly approved production cutover, the existing React/Vite/Capacitor application remains the live production implementation and the behavioral/visual reference. Do not remove or bypass it merely because migration work has started.
+
+All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
 ## Investigation and implementation
 

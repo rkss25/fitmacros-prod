@@ -1,0 +1,182 @@
+# fitmacros React Native migration architecture decisions
+
+These decisions are approved migration constraints. Future changes require an explicit user-approved ADR amendment; they must not be silently reversed by a later implementation session.
+
+## ADR-001 — Universal React Native architecture
+
+Status: **Accepted**
+
+Decision: Expo + React Native + React Native Web becomes the long-term fitmacros application architecture.
+
+Rationale: preserve one JavaScript/TypeScript product/business layer while moving iOS/Android away from WebView-rendered core UI.
+
+Consequences:
+
+- Vite/Capacitor remains active only until explicit Phase 1 cutover.
+- new application/platform/UI migration code is TypeScript.
+- React Native Web is the default shared web renderer, with explicit web-only React DOM allowed when technically appropriate.
+
+## ADR-002 — One primary application repository
+
+Status: **Accepted**
+
+Decision: fitmacros must remain one primary universal product repository.
+
+Rejected permanent alternatives:
+
+- React/Vite web + separate React Native mobile product app
+- React web + separate SwiftUI iOS + Kotlin Android product apps
+- separate iOS and Android business-logic codebases
+
+Controlled platform-specific files/adapters are allowed.
+
+## ADR-003 — Native mobile rendering
+
+Status: **Accepted**
+
+Decision: iOS and Android core UI must use native React Native rendering.
+
+Do not use a WebView/Expo DOM implementation as a shortcut for core product screens. WebView-based workarounds are migration inputs to understand product intent, not mechanisms to preserve.
+
+## ADR-004 — Web remains first-class
+
+Status: **Accepted**
+
+Decision: Web and PWA remain supported production products after migration.
+
+Consequences:
+
+- canonical `fitmacros.app` paths remain stable.
+- public SEO/static HTML remains mandatory.
+- browser-specific semantic components and integrations are permitted where RNW would reduce quality.
+
+## ADR-005 — Current production remains live during migration
+
+Status: **Accepted**
+
+Decision: React/Vite/Capacitor remains the live/reference implementation until explicit parity/cutover gates pass.
+
+Consequences:
+
+- do not delete Vite, Capacitor, `ios/`, `android/`, PWA runtime, or current production config during foundation work.
+- backend changes during dual-client migration must remain backward compatible.
+- legacy deployment/history must remain recoverable until cutover stability is confirmed.
+
+## ADR-006 — Brain remains canonical
+
+Status: **Accepted**
+
+Decision: `src/core/engine/**` and domain contracts remain the canonical calculations/intelligence implementation.
+
+Consequences:
+
+- do not duplicate Brain formulas by platform.
+- do not rewrite formulas while rewriting UI architecture.
+- preserve existing scenario/boundary tests.
+- output drift is a migration blocker unless separately approved as a product/Brain change.
+
+## ADR-007 — Platform adapters own SDK differences
+
+Status: **Accepted**
+
+Decision: browser/native SDK differences belong behind shared contracts/adapters.
+
+Examples:
+
+- Firebase JS SDK web vs React Native Firebase native
+- Paddle web vs RevenueCat native
+- AdSense web vs future AdMob native
+- browser camera/ZXing vs native Expo camera
+- localStorage/IndexedDB web vs native storage APIs
+- web analytics vs native analytics/crash providers
+
+Screens/stores must not accumulate scattered provider branching.
+
+## ADR-008 — Billing provider separation with shared entitlement
+
+Status: **Accepted**
+
+Decision:
+
+- Web/PWA billing stays Paddle.
+- Native billing moves from the current RevenueCat Capacitor plugin to RevenueCat React Native SDK.
+- app-wide gating stays based on Firestore `users/{uid}/entitlements/premium`.
+
+The UI does not directly grant durable entitlement.
+
+## ADR-009 — Deployment model
+
+Status: **Accepted**
+
+Decision:
+
+- Vercel remains planned Web/PWA hosting.
+- Expo EAS becomes planned native build/distribution.
+- App Store/TestFlight and Google Play remain native release endpoints.
+
+EAS Update may be used only after explicit runtime/version/channel policy and only for compatible JS/assets changes.
+
+## ADR-010 — Controlled specialization over forced visual identity
+
+Status: **Accepted**
+
+Decision: maximize sensible sharing, not 100% identical rendering.
+
+Web and native may have different navigation, picker, keyboard, sheet, list, gesture, chart, and semantic implementations when needed. The invariant is same product meaning/data/business behavior, not identical low-level mechanisms.
+
+## ADR-011 — Preserve PWA as a distinct web capability
+
+Status: **Accepted**
+
+Decision: PWA install/update/offline/service-worker behavior remains a web product capability after migration.
+
+Native offline/lifecycle behavior must be designed separately rather than inheriting service-worker assumptions.
+
+## ADR-012 — Preserve Firebase project, identity, data, Functions, and security model
+
+Status: **Accepted**
+
+Decision: migration reuses existing Firebase accounts, UIDs, Firestore data, Storage, Functions, rules, indexes, and entitlement documents.
+
+Schema/API changes are not migration conveniences. Any unavoidable backend change must be backward compatible while legacy production is live or isolated to safe test environments.
+
+## ADR-013 — Preserve current web integration owners
+
+Status: **Accepted**
+
+Decision: browser-only providers remain web-only within the universal repository.
+
+Examples:
+
+- Paddle
+- AdSense
+- GA4 web runtime
+- Cloudflare Turnstile
+- semantic/static public HTML
+- Recharts web renderer if retained for parity
+
+Native modules must not break StackBlitz/web export through top-level imports.
+
+## ADR-014 — CNG-generated native projects are not the long-term source of truth
+
+Status: **Accepted for target architecture; not yet implemented**
+
+Decision: once Expo CNG becomes authoritative, persistent native config belongs in Expo config/plugins/modules rather than hand-maintained generated project folders by default.
+
+Phase 1A exception: current committed Capacitor `ios/` and `android/` remain untouched because production/reference architecture is still Capacitor.
+
+## ADR-015 — Current stable tests are migration assets
+
+Status: **Accepted**
+
+Decision: do not mass-convert stable Vitest pure-logic tests while simultaneously rewriting application UI.
+
+Preserve proven tests first; add RN-specific test tooling around new UI. Test-runner consolidation can be a later dedicated cleanup only if it has clear benefit.
+
+## ADR-016 — Migration checkpoints are complete-repository handoffs
+
+Status: **Accepted**
+
+Decision: every approved migration implementation produces one complete repository ZIP and updates the migration control files in the same checkpoint.
+
+Future sessions must start from the latest approved checkpoint, never from the original Phase 1A baseline.

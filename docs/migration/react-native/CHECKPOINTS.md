@@ -1,0 +1,114 @@
+# fitmacros React Native migration checkpoints
+
+## Core principle
+
+**Small implementation scope, complete repository checkpoint.**
+
+A migration checkpoint is not complete because a few changed files exist. It is complete only when the authorized subphase is implemented, available validation has been run, migration status has been updated, and one complete repository ZIP is delivered.
+
+## Source-of-truth protocol
+
+Every migration step must:
+
+1. start from the latest user-approved complete repository ZIP.
+2. read `docs/dev-rule/development-session-rules.md` and the migration control docs.
+3. verify current code owners/tests before editing.
+4. implement only the authorized migration checkpoint.
+5. run all validation available in the current environment.
+6. record deferred checks truthfully.
+7. update `STATUS.md`, `PARITY-MATRIX.md`, ADR/risk docs when relevant, `CHANGELOG.md`, and any other durable owners affected.
+8. return one complete repository ZIP with project packaging rules preserved.
+9. make that approved ZIP the next source of truth.
+
+Never restart from an earlier checkpoint after a later one is approved.
+
+## Expected sequence
+
+```text
+Phase 1A — migration control baseline
+→ Phase 1B.1 — Expo universal foundation only
+→ Phase 1B.2 — universal routing and platform shells
+→ Phase 1B.3 — web/PWA/SEO foundation
+→ Phase 1B.4 — platform service adapters
+→ Phase 1B.5 — Brain/domain/runtime compatibility
+→ Phase 1B.6 — foundation integration gate
+→ Phase 1C+ — feature-by-feature migration
+→ Phase 1 full web/PWA parity and cutover
+→ Phase 2 — native mobile completion and polish
+→ store release gates
+```
+
+Do not combine these because they share a parent phase.
+
+## Git/deployment recovery requirement
+
+The approved architecture requires an immutable legacy recovery point and a clear migration branch in the actual GitHub-backed repository.
+
+The Phase 1A ZIP delivered to this environment contains no `.git` metadata, so this checkpoint cannot truthfully create or verify Git tags/branches.
+
+Before Phase 1B.1 implementation is merged in the Git-backed workspace:
+
+- create/confirm an immutable pre-migration tag for the approved legacy baseline.
+- preserve a recoverable React/Vite production branch/deployment state.
+- use a clearly named migration branch for Phase 1 work.
+- record the chosen tag/branch names in `STATUS.md` at the next checkpoint.
+
+Do not initialize a new unrelated Git history inside an archive merely to claim this requirement is complete.
+
+## Checkpoint acceptance template
+
+Every handoff should record:
+
+### Source
+
+- input ZIP name
+- input ZIP SHA-256 when practical
+- previous migration phase/status
+
+### Scope
+
+- exact authorized subphase
+- explicit out-of-scope items
+
+### Changed files
+
+- full list
+- architectural owner for each change
+
+### Validation
+
+- exact commands run
+- pass/fail result
+- exact blockers
+- native/device validation deferred if not performed
+
+### Release/deploy classification
+
+- dependency install required: Yes/No
+- Vercel deploy required: Yes/No
+- Firebase deploy required: Yes/No
+- EAS build/update required: Yes/No
+- local iOS build required: Yes/No
+- local Android build required: Yes/No
+
+### Output
+
+- complete repository ZIP
+- SHA-256
+- next authorized checkpoint
+
+## Phase 1B.1 hard boundary
+
+The next checkpoint may establish only the Expo universal foundation. It must not opportunistically migrate product screens, Brain formulas, Firebase schemas, billing behavior, ads, analytics, or production deployment.
+
+## Production-fix reconciliation rule
+
+If production React/Vite receives a fix after the migration fork:
+
+1. record it in `LEGACY-PORT-LEDGER.md`.
+2. determine whether the same product behavior exists in the migration architecture.
+3. port/reimplement the behavior at the correct shared/domain/platform layer.
+4. validate parity.
+5. close the ledger row only with evidence.
+
+Before production cutover, run a short reconciliation/freeze window so no legacy fix is lost.

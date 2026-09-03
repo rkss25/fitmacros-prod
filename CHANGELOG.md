@@ -1,3 +1,4 @@
+## 2026-09-03 — React Native universal migration Phase 1A control baseline — Established `docs/migration/react-native/` with the machine-readable master plan, status/parity/ADR/risk/validation/checkpoint ledgers and future cutover/release controls; recorded the verified React/Vite/Capacitor/Firebase/PWA/billing/ads/analytics/Brain baseline; and added only the minimum development-rule migration precedence. Phase 1B was not started, no runtime/dependency/product behavior changed, and the current React/Vite/Capacitor implementation remains live/reference production until explicit cutover.
 ## 2026-09-02 — AdSense ads.txt crawler delivery hardening + ADS-0 baseline — Added explicit Vercel plain-text/revalidation/crawler headers for `/ads.txt`, strengthened AdSense validation so the authorized seller file cannot be blocked or served with the wrong response contract, documented the user-confirmed AdSense `Not found` state, and froze the newest unified-advertising ADS-0 audit/ADS-1 boundary; live ads remain disabled and no ad IDs, CMP/AdMob dependencies, billing, or native behavior changed.
 ## 2026-08-31 — StackBlitz lockfile stability hardening — Removed the redundant lockfile `packageManager` duplicate, kept `package.json#packageManager` as the npm 10.9.2 authority, and aligned readiness/docs so normal StackBlitz/npm startup does not dirty the lockfile; no application, Firebase, native, billing, nutrition, Brain, or advertising behavior changed.
 ## 2026-08-30 — Native runtime connectivity, keyboard, and dependency hardening
@@ -70,7 +71,6 @@
 - Added a repo-owned `run-firestore-rule-tests.sh` boundary with Node/version/install checks and explicit Firebase project selection.
 - Preserved the standalone Firebase CLI deployment workflow and all Phase 6C Brain, Firestore rules, Functions, billing, ads, and native behavior. No Firebase Function source files changed.
 - Corrected local handoff coverage so the root `package-lock.json` is included whenever the deployment-tooling patch is applied, keeping the pinned npm metadata aligned with production-readiness validation.
-
 ## 2026-07-17 — Firebase CLI deprecation-noise cleanup
 - Replaced repeated `npx firebase-tools` execution with a repo-owned runner that requires the installed standalone Firebase CLI `15.24.0`.
 - Added a repo-owned setup script using Firebase's official standalone installer for local and Cloud Shell environments.

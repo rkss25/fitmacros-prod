@@ -27,6 +27,7 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 
 - `docs/dev-rule/`: durable development rules.
 - `docs/architecture/`: stable architecture and ownership references.
+- `docs/migration/`: approved architecture-transition control, parity, risk, validation, and checkpoint documentation.
 - `docs/release/`: current release and environment checklists.
 - `docs/ads/`: durable ads implementation and rollout notes.
 - `docs/updates/`: active status documents that are still operationally useful.

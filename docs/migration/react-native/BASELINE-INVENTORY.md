@@ -1,0 +1,323 @@
+# fitmacros Phase 1A verified baseline inventory
+
+Last verified: 2026-09-03
+
+Purpose: freeze the current React/Vite/Capacitor implementation contracts that later universal-migration checkpoints must preserve or deliberately replace. This is an inventory, not an implementation plan and not a source of secret values.
+
+## Source checkpoint
+
+- Input archive: `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip`
+- SHA-256: `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`
+- Archive Git metadata: absent; no `.git` directory was included.
+- Product identity: `fitmacros`
+- Current native application/bundle identity: `app.fitmacros.app`
+- Current canonical web domain contract: `fitmacros.app`
+
+Do not copy environment values, API keys, tokens, webhook secrets, credentials, or signing material into migration documentation. This inventory records names/contracts only.
+
+## Current dependency/runtime baseline
+
+Exact resolved versions from the current root lockfile unless otherwise stated:
+
+| Area | Verified baseline |
+| --- | --- |
+| React | 19.2.7 |
+| React DOM | 19.2.7 |
+| Vite | 6.4.3 |
+| Zustand | 5.0.14 |
+| Firebase JS SDK | 12.13.0 |
+| Recharts | 3.9.2 |
+| Capacitor core/iOS/Android | 8.4.1 |
+| Capacitor Firebase Authentication | 8.3.0 |
+| Capacitor Keyboard | 8.0.5 |
+| RevenueCat Capacitor | 13.2.2 |
+| ZXing browser | 0.1.5 |
+| Node | repo contract `>=22`; `.nvmrc` = `22`; inspected runtime `v22.16.0` |
+| npm | package manager contract `10.9.2`; inspected runtime `10.9.2` |
+| Firebase Functions | separate Node 22 project under `functions/` |
+
+The approved migration PDF records earlier patch versions for some dependencies. The current lockfile is authoritative for this legacy baseline.
+
+## Repository scale
+
+Verified directly from `src/`:
+
+- JavaScript: 526 `.js` files / 87,747 lines.
+- React JSX: 288 `.jsx` files / 44,250 lines.
+- CSS: 127 files / 18,594 lines.
+- Brain/core engine: 117 JS/JSX files / 27,046 lines.
+- Source tests/specs: 245 under `src/`.
+- Total repository tests/specs excluding dependency folders: 267.
+
+## Architecture ownership map
+
+| Contract | Current owner / reference |
+| --- | --- |
+| Client bootstrap | `src/main.jsx` |
+| Route orchestration | `src/app/routes.config.js`, `src/app/seo/routeManifest.js`, app shell code under `src/app/` |
+| Brain | `src/core/engine/**` |
+| Domain | `src/domain/**` |
+| State | `src/stores/**` |
+| Firebase client/repositories | `src/lib/firebase/**` |
+| Shared UI | `src/components/**` |
+| Feature composition | `src/features/**` |
+| Firebase Functions | `functions/**` |
+| Firestore security/schema paths | `firestore.rules`, `firebase.indexes.json`, `firebase.json` |
+| PWA | `public/sw.js`, `public/manifest.webmanifest`, `public/offline.html`, `src/lib/pwa/**` |
+| SEO/static public output | `src/app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json` |
+| Billing | `src/lib/billing/**`, `src/lib/firebase/paddleBilling.js`, Functions billing/webhook helpers |
+| Ads | `src/lib/ads/**`, `src/lib/config/adsConfig.js`, `src/components/ads/**` |
+| Consent | `src/lib/consent/**`, `src/components/consent/**` |
+| Analytics/observability | `src/lib/observability/**` |
+| Current native wrapper | `capacitor.config.json`, `ios/**`, `android/**`, `src/lib/native/**` |
+| Charts | `src/lib/charts/**`, especially `src/lib/charts/rechartsAdapter.jsx`, and chart UI components |
+| Release/package tooling | `scripts/**`, root `package.json` |
+
+## Route contract
+
+Verified current manifest: 45 route entries.
+
+### Indexable public — 29
+
+- `/`
+- `/features`
+- `/pricing`
+- `/about`
+- `/methodology`
+- `/contact`
+- `/support`
+- `/articles`
+- 16 canonical article slug routes generated from current article metadata
+- `/roadmap`
+- `/careers`
+- `/terms`
+- `/privacy`
+- `/cookies`
+
+### Public utility/noindex — 5
+
+- `/login`
+- `/faq`
+- `/troubleshooting`
+- `/status`
+- `/delete-account`
+
+### Protected/noindex — 11
+
+- `/today`
+- `/history`
+- `/quick-log`
+- `/insights`
+- `/profile`
+- `/premium`
+- `/notifications`
+- `/projection-simulator`
+- `/meals`
+- `/admin`
+- `/wiki`
+
+`vercel.json` also contains an explicit `/more` X-Robots-Tag rule. Future route migration must verify actual contextual `/more` behavior from current code before recreating it.
+
+## Shared presentation contracts
+
+- App shell/navigation: `src/components/layout/AppShell.jsx`, `TopNav.jsx`, `BottomNav.jsx`, `ContentFrame.jsx` and related tests.
+- Shared food row: `src/components/ui/FoodEntryRow.jsx`, used across daily/history/quick-log/template contexts.
+- Composer/sheet: `src/components/ui/BottomComposer.jsx` plus CSS/hooks/callers. Current implementation contains DOM focus/scroll locking, pointer gestures, `visualViewport`, CSS transforms, and Capacitor keyboard integration. Preserve product intent, not these WebView mechanisms, in React Native.
+- Toast/feedback: current shared UI/system components and feature-owned action sequences.
+- Charts: Recharts is currently routed through `src/lib/charts/rechartsAdapter.jsx`; chart calculations must remain independent from future renderer selection.
+
+## Firebase/Auth baseline
+
+### Client
+
+- Firebase JS SDK initialization and emulator/runtime config: `src/lib/firebase/client.js` and related modules.
+- Auth orchestration: `src/lib/firebase/auth.js`.
+- Current provider mechanics include browser Google popup/redirect, Capacitor-native Google credential bridging, Facebook popup, and email-link flow using a server endpoint.
+- Existing Firebase Auth users/UIDs remain migration invariants.
+
+### Firestore rule paths
+
+Current top-level/user-owned match contracts include:
+
+- `adminAuditLogs/{logId}`
+- `adminJobRuns/{jobId}`
+- `trialIdentities/{identityHash}`
+- `users/{uid}`
+- `users/{uid}/private/{documentId}`
+- `users/{uid}/brain_memory/{memoryId}`
+- `users/{uid}/onboarding_records/{recordId}`
+- `users/{uid}/targets/{targetId}`
+- `users/{uid}/program_phases/{phaseId}`
+- `users/{uid}/weight_logs/{dayId}`
+- `users/{uid}/templates/{templateId}`
+- `users/{uid}/daily_logs/{dayId}`
+- `users/{uid}/daily_logs/{dayId}/entries/{entryId}`
+- `users/{uid}/auto_log_slots/{slotKey}`
+- `users/{uid}/entitlements/{entitlementId}`
+
+The current Premium authority is `users/{uid}/entitlements/premium`.
+
+### Exported Cloud Functions
+
+Verified exports from `functions/index.js`:
+
+- observability: `ingestObservabilityRecord`
+- Paddle: `createPaddlePortalSession`, `createPremiumCheckoutIntent`, `createPaddleCustomerProfile`, `syncPaddleBillingState`, `paddleWebhook`
+- RevenueCat: `revenueCatWebhook`
+- meal images/scanner: `uploadMealImage`, `getMealImageDataUrl`, `deleteMealImage`, `lookupBarcodeProduct`, `estimateFoodPhoto`
+- daily logs: `getDailyLogDaySummary`, `listDailyLogDayEntries`, `listDailyLogSummariesPage`, `logDailyEntryFromTemplate`, `logCustomDailyEntry`, `upsertDailyAdjustment`, `deleteDailyEntry`
+- templates: `createTemplate`, `updateTemplate`, `deleteTemplate`
+- quotas: `checkUsageQuota`, `reserveUsageQuota`
+- auto-log/reconciliation: `syncAutoLogScheduleOnTemplateWrite`, `syncAutoLogSchedulesOnUserProfileWrite`, `syncAutoLogSchedulesOnPremiumEntitlementWrite`, `syncMyAutoLogNow`, `scheduledAutoLogBackfill`
+- premium/template reconciliation: `scheduledPremiumBillingReconciliation`, `scheduledTemplateAccessReconciliation`
+- retention/account lifecycle: `scheduledServerRetentionCleanup`, `scheduledAccountDeletionSweep`, `getAccountDeletionStatus`, `requestAccountDeletion`, `restoreAccountDeletion`
+- admin metrics/jobs: `syncAdminMetricsOnUserWrite`, `syncAdminMetricsOnPremiumEntitlementWrite`, `syncPremiumBillingQueueOnPremiumEntitlementWrite`, `syncTemplateAccessQueueOnPremiumEntitlementWrite`, `adminPreviewAutoBackfill`, `adminRunAutoBackfill`, `adminGetOverview`, `adminGetOverviewSummary`, `adminGetDailyUserMovement`, `adminGetAutoBackfillOverview`, `adminGetServerJobsOverview`, `adminPreviewServerJob`, `adminRunServerJob`, `adminRebuildMetricsAggregates`, `adminGetAuditLogs`, `adminGetJobRuns`
+- auth/email/public submissions: `requestEmailSignInLink`, `sendWelcomeEmail`, `submitContactInquiry`, `submitFeedback`
+
+Future migration code must keep server-owned mutations/server trust boundaries intact.
+
+## Billing baseline
+
+### Web/PWA
+
+- Provider: Paddle.
+- Client owner: `src/lib/firebase/paddleBilling.js` and billing runtime abstractions.
+- Checkout/portal state synchronizes through Firebase Functions rather than granting durable Premium directly in UI.
+- Price/client identifiers are environment-owned; documentation records their environment variable names, not values.
+
+### Current native/Capacitor preparation
+
+- Provider: RevenueCat Capacitor plugin.
+- Offering: `default`.
+- Entitlement: `premium`.
+- Monthly package: `$rc_monthly`.
+- Annual package: `$rc_annual`.
+- Verified product identifiers referenced by current tests/docs: `fitmacros_premium_monthly`, `fitmacros_premium_annual`.
+- Durable Premium state still resolves through Firestore entitlement synchronization.
+
+## Ads baseline
+
+Current owner: `src/lib/config/adsConfig.js` plus `src/lib/ads/**` and `src/components/ads/**`.
+
+Logical web placement IDs:
+
+- `dashboardMain` — Today
+- `historyMain` — History
+- `insightsMain` — Insights
+- `quickLogAfterSticky` — Quick Log
+- `templatesMain` — Meals
+
+Product-level current gates include Premium suppression and runtime guards that block native shells, localhost, WebContainers, staging, and preview deployments. AdSense publisher/slot values are environment-owned. `VITE_ADSENSE_LIVE_ENABLED` defaults false in source; Phase 1A did not change rollout state.
+
+AdMob is not implemented as live native inventory in the current product; its current config is a future placeholder/boundary only.
+
+## Consent baseline
+
+- Storage owner: `src/lib/consent/consentStorage.js`.
+- Base key: `fitmacros_consent_v1`.
+- Current scoped key shape: `fitmacros_consent_v1:<scope>` where scope defaults to `guest`.
+- Version: `1`.
+- Categories: `necessary`, `analytics`, `marketing`.
+- Necessary is always true; analytics/marketing remain explicit consent choices.
+
+Native migration must preserve preference meaning while using platform-appropriate storage/privacy mechanisms.
+
+## Analytics/observability baseline
+
+Current event catalog owner: `src/lib/observability/eventCatalog.js`. Current analytics is consent-gated and destinations are defined per event rather than scattered through screens.
+
+Verified event names:
+
+`app_opened`, `app_bootstrapped`, `page_view`, `landing_view`, `features_viewed`, `pricing_viewed`, `public_cta_clicked`, `pricing_cta_clicked`, `signup_entry_clicked`, `login_viewed`, `dashboard_viewed`, `quick_log_opened`, `more_opened`, `templates_viewed`, `profile_viewed`, `notifications_viewed`, `projection_simulator_opened`, `auth_initialized`, `login_started`, `login_succeeded`, `login_failed`, `signup_completed`, `logout_started`, `logout_succeeded`, `logout_failed`, `profile_loaded`, `profile_saved`, `profile_save_failed`, `onboarding_completed`, `onboarding_completion_failed`, `target_loaded`, `target_saved`, `target_save_failed`, `templates_loaded`, `template_created`, `template_create_failed`, `template_updated`, `template_update_failed`, `template_deleted`, `template_delete_failed`, `template_used`, `first_macro_logged`, `quick_add_used`, `daily_log_completed`, `streak_progressed`, `food_log_created`, `food_log_create_failed`, `food_log_deleted`, `food_log_delete_failed`, `history_viewed`, `history_loaded`, `history_load_failed`, `insights_opened`, `premium_viewed`, `premium_state_changed`, `paywall_opened`, `premium_upgrade_clicked`, `checkout_started`, `purchase_completed`, `billing_portal_opened`, `release_health_snapshot_captured`, `startup_smoke_checklist_captured`, `startup_diagnostics_captured`, `operational_readiness_captured`, `performance_metric_captured`, `brain_strategy_lifecycle_changed`, `brain_memory_load_outcome`, `brain_memory_write_outcome`, `brain_observed_tdee_evaluated`, `brain_surface_guidance_suppressed`, `app_error`.
+
+The web GA4 implementation currently lives in `src/lib/observability/analytics.js`; future native analytics must map from this shared event contract without duplicate publishing.
+
+## PWA/public-root baseline
+
+Critical root contracts verified in `public/`:
+
+- `/ads.txt`
+- `/robots.txt`
+- `/sitemap.xml`
+- `/manifest.webmanifest`
+- `/offline.html`
+- `/sw.js`
+- brand/icons/assets beneath `public/brand/`
+- other product static assets under `public/`
+
+Current service worker: `public/sw.js`. Current registration/update/runtime helpers: `src/lib/pwa/**`.
+
+The service-worker contract includes controlled cache/update/recovery behavior and provider/network exclusions. Native offline behavior must not be conflated with the PWA service worker.
+
+## Vercel/web delivery baseline
+
+Current owner: `vercel.json` plus Vite/prerender/validation scripts.
+
+Verified intent:
+
+- Vercel serves the current Vite/static/prerendered web/PWA output.
+- public/indexable routes have explicit prerender/static handling.
+- protected/application routes fall back to the SPA shell and remain noindex.
+- Firebase Auth helper traffic under `/__/auth/*` has a dedicated rewrite.
+- X-Robots-Tag and security/CSP headers are explicit migration contracts.
+- `/ads.txt` has crawler/plain-text delivery handling.
+
+Do not recreate these rules from memory; inspect the current `vercel.json` at the checkpoint where ownership is migrated.
+
+## Brain/domain baseline
+
+- Canonical Brain: `src/core/engine/**`.
+- Canonical product rules: `src/domain/**`.
+- Existing architecture/boundary guards: `src/lib/architecture/*Boundary*.test.js` and related tests.
+- Existing named scenario fixture catalog: 31 scenarios in `src/core/engine/scenarios/**`.
+- Current Brain status owner: `docs/updates/brain/status.md`.
+
+The 31 scenario definitions are existing migration assets, but this sandbox did not have a complete installed dependency tree, so executable golden outputs were not regenerated in Phase 1A. That evidence remains a gate before Brain/runtime migration begins.
+
+## Client environment-variable families
+
+Inventory names only; values remain in existing environment/config files and must not be copied into migration docs:
+
+- application/release: `VITE_APP_ENV`, `VITE_APP_VERSION`
+- Firebase: `VITE_FIREBASE_*`, `VITE_FIRESTORE_EMULATOR_PORT`
+- Paddle: `VITE_PADDLE_*`
+- RevenueCat: `VITE_REVENUECAT_*`
+- AdSense: `VITE_ADSENSE_*`
+- analytics/observability: `VITE_ANALYTICS_DEBUG`, `VITE_OBSERVABILITY_INGEST_URL`, `VITE_SENTRY_DSN`
+- bot protection: `VITE_TURNSTILE_SITE_KEY`
+- preview billing guard: `VITE_ENABLE_CLIENT_PREVIEW_BILLING`
+
+Functions secrets/non-client environment remain separate server-owned configuration and must never be promoted into future `EXPO_PUBLIC_*` values.
+
+## Testing/release baseline
+
+Key current script families verified in `package.json`/repo docs:
+
+- lint/typography checks
+- Vitest test suite
+- Functions tests
+- Firestore emulator/rules tests
+- Vite build/prerender
+- production readiness/deployment/release workflow validators
+- SEO/content/PWA/domain/ads/observability validators
+- Capacitor/native readiness/release validators
+- overlay/button/shared-contract validators
+- release planner
+- full-repository ZIP packaging
+
+See `VALIDATION-MATRIX.md` for what ran in this Phase 1A environment and what remains deferred.
+
+## Visual baseline evidence
+
+The master plan calls for representative current-product screenshots before presentation migration. No new screenshot set was captured in this sandbox because a clean dependency install/build could not be established. Screenshot capture is therefore an explicit deferred Phase 1A acceptance item, not falsely marked complete.
+
+Recommended capture set before the first route/UI migration:
+
+- public: home, features, pricing, article, support/legal
+- auth: login and startup/loading states
+- onboarding: representative input, ruler/gesture, recommendation/manual, welcome states
+- protected: Today, History, Quick Log, Meals, Insights, Profile, Premium, More/settings
+- shared overlays: composer, confirmation sheet, consent/preferences, date/input controls
+- representative web viewports already protected by current docs/tests, including 390×844, 430×932, 768×1024, and desktop/wide
+
+The screenshot set is a visual regression reference, not permission to preserve known WebView defects.

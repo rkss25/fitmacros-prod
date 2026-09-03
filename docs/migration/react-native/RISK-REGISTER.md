@@ -1,0 +1,43 @@
+# fitmacros React Native migration risk register
+
+Likelihood and impact are qualitative: Low / Medium / High / Critical impact where appropriate.
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Product behavior drift | High | High | Route/feature parity matrix, current code/tests as reference, small checkpoints | User action produces different data/state/result without approved change | All Phase 1 |
+| Visual drift | High | High | Reuse design tokens/intent, compare key viewports, shared-component-first migration, classify intentional differences | Layout hierarchy/spacing/typography changes unrelated to platform need | Feature migration |
+| Brain logic drift | Medium | Critical | Preserve engine, 31-scenario suite, boundary tests, avoid formula + UI rewrite together | Scenario or calculation output changes for same input | 1B.5 and feature migration |
+| Firebase contract breakage | Medium | Critical | Shared schemas/contracts, backward-compatible dual-client window, emulator tests | Legacy production fails after migration-branch backend change | 1B.4 through cutover |
+| Firestore security regression | Low/Medium | Critical | Rules remain authoritative; no client trusted-write shortcuts; emulator tests before deploy | New native path depends on writes denied/incorrectly allowed by rules | 1B.4 / Phase 2 |
+| Authentication regression | High | High | Shared AuthService/session state, provider adapters, preserve UIDs, test provider cancellation/refresh/relaunch | duplicate account, stuck startup, wrong onboarding route, callback failure | 1B.4, feature auth, Phase 2 |
+| Billing regression | Medium | Critical | Paddle.web / RevenueCat.native isolation, backend entitlement authority, provider contract tests | checkout provider initializes on wrong platform or purchase fails to sync | 1B.4, feature premium, Phase 2 |
+| Premium entitlement regression | Medium | Critical | Keep `users/{uid}/entitlements/premium` as source, same interpretation in stores/UI | paid user loses access or free user is incorrectly granted access | All billing/data migration |
+| PWA regression | High | High | Preserve manifest/service-worker contract, adapt Expo output paths deliberately, install/update/offline tests | install prompt disappears, stale cache, update loop, auth/API cached | 1B.3 through cutover |
+| SEO regression | High | High | Static export, exact routes/canonicals/robots/sitemap, generated HTML validation | public page becomes client-only, URL changes, noindex/index flips | 1B.2-1B.3 and cutover |
+| `ads.txt` / AdSense regression | Medium | High | Preserve root path/content/header contract and web-only ad runtime guards | crawler cannot read `/ads.txt` or live script loads outside gates | 1B.3 / integrations |
+| Analytics regression | Medium | High | Shared event catalog, consent gate, platform adapters, avoid duplicate providers | missing/duplicate events or events before consent | 1B.4 / integration migration |
+| Consent regression | Medium | Critical | Preserve preference meanings and migration semantics, platform-accurate storage/copy | existing choice reverses or analytics/ads start without gate | 1B.4 / cutover / Phase 2 |
+| Route/URL regression | High | High | Expo Router route groups without URL changes; route manifest parity tests | canonical path changes, back behavior breaks, protected route becomes indexable | 1B.2-1B.3 |
+| Data corruption | Low/Medium | Critical | No schema redesign for migration convenience, server-owned writes remain server-owned, safe test accounts/emulators | documents written with incompatible shapes or target snapshots lost | 1B.4 / features |
+| Native dependency incompatibility | High | High | Use stable Expo-compatible packages, `expo install`, doctor/CNG gates, isolate native imports | Metro/prebuild fails or native package requires ad-hoc generated edits | 1B.1 onward |
+| Expo/RN version compatibility | Medium | High | Re-check official stable compatibility at exact install time; pin lockfile; dedicated upgrades | peer conflicts, doctor failures, unsupported Node/iOS baseline | 1B.1 |
+| React Native Web incompatibility | Medium/High | High | Allow web-specific React DOM/adapters; never force RNW where browser quality suffers | semantic/SEO/provider/accessibility behavior degrades | 1B.2-1B.3/features |
+| Native dependency breaks web/StackBlitz | High | High | `.web/.native` boundaries, no top-level native imports in universal modules, web build tests | StackBlitz/web export fails from native module resolution/runtime globals | 1B.1 onward |
+| Web provider leaks into native | Medium | High | platform billing/ads/analytics/auth modules, boundary tests | Paddle/AdSense/window/document code imported by native bundle | 1B.4 onward |
+| Chart migration | High | High | Shared chart view model, retain Recharts.web for parity, native spike before lock-in | native performance/accessibility poor or numbers diverge | Insights/Phase 2 |
+| Composer/sheet migration complexity | High | High | Preserve ComposerContent contract; native sheet uses keyboard/safe-area/gesture primitives; web shell separate | hidden focused fields, drag/scroll fights, double resize | Quick Log/Meals/Phase 2 |
+| Onboarding gesture/control migration | High | High | Preserve validation/domain state; use platform-appropriate pickers/gestures | saved values differ, flow jumps, native input becomes awkward | feature migration / Phase 2 |
+| Environment variable exposure | Medium | Critical | Inventory before rename; only client-safe config to `EXPO_PUBLIC_*`; server secrets stay server-managed | secret/API credential copied into app config/public env | 1B.1/1B.4 |
+| Vercel deployment regression | Medium | High | Production-like preview, preserve headers/rewrites/static root assets, rollback rehearsal | Firebase auth helper, CSP, static rewrites or protected fallback break | 1B.3/cutover |
+| App Store / Play release failure | Medium | High | Phase 2 signing/privacy/product/link/device checklists, internal testing first | store validation/privacy/billing/signing rejection | Phase 2 |
+| Cross-platform behavior drift | High | High | shared domain/view models/contracts, same fixture inputs, platform adapters only | web/iOS/Android produce different mutations/calculations | All migrated features |
+| Accessibility regression | Medium | High | shared primitive defaults, semantic web, RN accessibility props, VoiceOver/TalkBack later | new unlabeled controls, broken focus, tiny targets, dynamic-type overflow | UI migration / Phase 2 |
+| Console/runtime warning normalization | Medium | Medium/High | touched scope must be clean; warnings are tracked blockers unless explicitly accepted | red screens, recurring RN warnings, browser console noise | All implementation phases |
+| AI/source-of-truth drift | High | Critical | `STATUS`, ADR, parity, checkpoints, one complete ZIP per checkpoint | later session starts from old ZIP or reverts approved architecture | All phases |
+| Premature deletion of legacy implementation | Medium | Critical | explicit cutover gate, recoverable Git/deployment baseline, deletion only after stable production | Vite/Capacitor removed because Expo skeleton merely builds | Phase 1 retirement only |
+| Production fix divergence during migration | High | High | `LEGACY-PORT-LEDGER.md`, reconciliation window before cutover | live React/Vite gets fix not represented in migration branch | Entire dual-client window |
+| Package/version churn during long migration | High | Medium/High | pin foundation versions; upgrades are dedicated audited checkpoints | opportunistic upgrades mixed with feature work | All phases |
+| Minimum iOS baseline surprise | Medium | High | explicitly accept actual stable Expo minimum before 1B.1; do not silently downgrade/upgrade architecture | selected Expo line excludes needed user/device support | 1B.1 / Phase 2 |
+| CNG configuration escape hatch abuse | Medium | High | persistent native changes go through config/plugins/modules; ADR required for exception | generated Xcode/Gradle files become hand-edited source of truth | 1B.1 / Phase 2 |
+| EAS Update misuse | Medium | High | explicit runtimeVersion/channels; release planner distinguishes native binary vs OTA | JS update references unavailable native module/config | Phase 2 release |
+| Validation false positives | Medium | High | record exact command/output/environment; never infer native tests | docs say "passed" without executable evidence | All phases |
