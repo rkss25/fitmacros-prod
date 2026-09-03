@@ -178,5 +178,25 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Type system | JS/JSX legacy | strict TypeScript baseline with JS allowed | no mass conversion | behavior unchanged |
 | Native configuration | committed Capacitor `ios/`/`android/` + `capacitor.config.json` | `app.config.ts` + expo-dev-client/CNG intent | Expo config added; no prebuild over legacy projects | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
-| Web/PWA | Vite/Vercel + current PWA/SEO | RNW dependency present only | no Expo PWA/SEO/export implementation | 1B.3 not started |
+| Web/PWA | Vite/Vercel + current PWA/SEO | Expo static-web configuration + migration web/PWA/SEO adapters | source foundation implemented; dependency-backed export evidence pending | Phase 1B.3 candidate |
 | Backend/data/Brain | existing Firebase + Brain/domain | no new provider/runtime owner in 1B.1 | untouched | parity preserved by non-change |
+
+
+## Phase 1B.3 web/PWA/SEO foundation checkpoint
+
+Phase 1B.3 establishes the browser delivery/metadata/PWA foundation without migrating page content or switching production hosting. The existing Vite site remains the executable product reference.
+
+| Foundation item | Current/reference owner | New universal owner | Phase 1B.3 result | Remaining parity work |
+| --- | --- | --- | --- | --- |
+| Static web output | Vite production build | `app.config.ts` + Expo Router static output | `web.output = static` declared; `npm run expo:web:build` added | dependency-backed export must still be run in a capable environment |
+| Global web HTML/PWA head | `index.html` + current public assets | `src/app/+html.tsx` | manifest, viewport, theme, favicon/touch icon and global browser metadata established | route/page content parity remains feature migration |
+| Route SEO metadata | `src/legacy-app/seo/routeManifest.js` + `routeMetadata.js` | `src/web/seo/RouteSeo.web.tsx` | Expo route placeholders emit current title/description/robots/canonical semantics through a migration bridge | migrate the SEO contract out of legacy ownership only when a later checkpoint can preserve exact behavior |
+| Native SEO boundary | not applicable | `src/web/seo/RouteSeo.native.tsx` | native no-op prevents browser head behavior leaking into native | native deep-link metadata belongs to later native work |
+| Dynamic article export | 16 current article slugs/prerender flow | `src/web/seo/articleStaticParams.ts` + `/articles/[slug]` | `generateStaticParams` is sourced from the verified current registry | article UI/content itself is not migrated |
+| Root public assets | `public/` | same `public/` contract under Expo export | ads.txt, robots, sitemap, manifest, icons and offline assets remain stable owners | exported-root evidence pending |
+| PWA service worker | `public/sw.js` + legacy registration | shared web contract + `WebPlatformBootstrap.web.tsx` | worker recognizes both legacy `/assets/` and Expo `/_expo/static/`; late hydration registration is safe | install/offline/update behavior must be tested against actual Expo export before cutover |
+| Vercel production | active `vercel.json` for Vite | `vercel.expo-preview.json` migration candidate | production file untouched; candidate preserves security headers/auth-helper rewrite while removing Vite SPA/static rewrites | production switch prohibited until cutover gate |
+| Public page presentation | current Vite screens/content | Expo placeholders only | deliberately not migrated | feature/public-content migration later |
+| Structured data / article body HTML | current Vite prerender pipeline | not yet migrated | no false parity claim | implement with actual public page migration |
+
+Phase 1B.3 source-level migration status: **implemented**. Static export/build evidence: **deferred in the AI environment because a complete dependency install could not finish**.

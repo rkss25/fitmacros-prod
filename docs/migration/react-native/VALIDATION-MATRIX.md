@@ -185,3 +185,38 @@ Current AI-environment evidence for Phase 1B.2:
 - dependency-backed `expo:config`, `expo:deps:check`, `expo:doctor`, Vite lint/tests/build, and full release checks remain subject to a dependency-capable environment and must not be reported as passed for the post-Phase-1B.2 edit until run.
 
 Native/device validation remains deferred. Phase 1B.2 does not authorize production EAS, App Store, Play, Firebase, or Vercel deployment.
+
+
+## 7. Phase 1B.3 web/PWA/SEO validation contract
+
+Required source-level checks:
+
+- `node scripts/validate-expo-foundation.mjs`
+- `npm run expo:routing:validate`
+- `npm run expo:web:source:validate`
+- current repository/deployment/release/PWA/content/ads/observability structural validators
+- syntax/type validation for touched Expo TypeScript where dependencies permit
+
+Required dependency-backed web proof before the Phase 1B.3 web foundation is treated as export-validated:
+
+1. successful clean root install from the committed lockfile;
+2. `npm run expo:web:build`;
+3. generated `dist/` contains the required root public assets and `/_expo/static/`;
+4. every required static/public/protected route emits the expected HTML path;
+5. public route title/description/canonical/robots values match the current contract;
+6. utility and protected routes remain noindex;
+7. all 16 verified article slugs export;
+8. exported service worker is build-stamped and passes the Expo-output PWA checks;
+9. `npm run expo:doctor` / dependency checks are rerun in an environment with reliable Expo/registry network access.
+
+Current AI-environment evidence for Phase 1B.3:
+
+- Expo foundation source validator — passed.
+- Expo routing validator — passed.
+- Expo web/PWA/SEO source validator — passed.
+- syntax-only TypeScript parse over touched TS/TSX — passed; this is not a dependency-backed typecheck.
+- existing structural validators passed: repository hygiene, deployment/release workflow, production readiness, baseline cleanup, Capacitor/native readiness, domain, public content (16 articles / 29 indexable routes), ads/runtime release, observability, PWA runtime/screen access/install, and overlay contract (103 checks).
+- online `npm ci` attempts did not finish within the execution window; deterministic offline install failed because required Expo packages were not cached.
+- therefore `expo:web:build`, generated-HTML validation, Expo Doctor, dependency-backed typecheck, Vite lint/tests/build and full release validation are **deferred, not passed**.
+
+Native compilation/device validation is not required for the Phase 1B.3 web foundation and remains deferred. No EAS, Firebase, or Vercel production deployment is authorized by this checkpoint.

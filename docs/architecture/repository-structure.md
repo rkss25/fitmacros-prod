@@ -33,19 +33,24 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
-## Phase 1B.2 universal routing foundation
+## Phase 1B.3 universal web/PWA/SEO foundation
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
 - `src/app/`: standard Expo Router route root for the universal application. It currently contains routing-only placeholder routes grouped under `(public)`, `(auth)`, `(onboarding)`, and `(protected)`.
 - `src/legacy-app/`: preserved React/Vite application orchestration that previously occupied `src/app/`. `src/main.jsx` continues to bootstrap this directory, so current production behavior remains unchanged.
 - `src/navigation/`: universal routing-shell primitives and placeholder presentation. `PlatformRouteShell.web.tsx` and `PlatformRouteShell.native.tsx` establish deliberate web/native shell resolution without importing product features.
-- `app.config.ts`: Expo application identity with the standard `src/app` router convention; the Phase 1B.1 custom route-root exception is removed.
+- `src/web/seo/`: migration-side web-only route metadata bridge and article static-parameter owner. Native resolves the SEO surface to a no-op.
+- `src/web/pwa/`: web-only Expo PWA bootstrap; native resolves to a no-op.
+- `src/app/+html.tsx`: global Expo web document/PWA head. Route-specific canonical/title/description metadata does not belong here.
+- `app.config.ts`: Expo application identity with the standard `src/app` router convention and static web output; the Phase 1B.1 custom route-root exception is removed.
 - `metro.config.cjs`: Expo Metro baseline in CommonJS form so the root package can remain ESM without breaking Expo Doctor's Metro-config loader.
 - `.easignore`: excludes the committed legacy Capacitor `ios/` and `android/` directories from future EAS/CNG uploads while preserving them in the repository.
 - `eas.json`: development/preview/production EAS profile placeholders; no EAS project or release is configured by Phase 1B.2.
 - `tsconfig.json` and `expo-env.d.ts`: strict TypeScript baseline for new migration code while allowing existing JavaScript to remain unchanged.
-- `scripts/validate-expo-foundation.mjs` and `scripts/validate-expo-routing.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, legacy-runtime preservation, and routing-only scope.
+- `scripts/validate-expo-foundation.mjs`, `scripts/validate-expo-routing.mjs`, and `scripts/validate-expo-web-foundation.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, dual-runtime preservation, static web/PWA/SEO source configuration, and generated-export evidence when `dist/` exists.
+- `public/`: remains the shared root-asset source for ads.txt, robots, sitemap, manifest, icons, offline shell, and service worker during the dual-runtime window.
+- `vercel.json`: remains the active Vite production configuration until explicit cutover. `vercel.expo-preview.json` is a migration-only static Expo preview candidate and must not silently replace production.
 
 The committed `ios/` and `android/` directories remain Capacitor production/reference projects. Expo CNG must not overwrite them in place.
 

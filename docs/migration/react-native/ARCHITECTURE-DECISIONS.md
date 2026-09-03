@@ -239,3 +239,47 @@ Constraints:
 - Phase 1B.2 shells contain no product feature, auth, Firebase, Brain, billing, ads, analytics, or PWA logic.
 - navigation chrome, auth gating, startup resolution, tabs, headers, and migrated feature UI remain later work.
 - platform-specific files must preserve one canonical URL/route contract.
+
+
+## ADR-021 — Expo static web output with route-scoped SEO ownership
+
+Status: **Accepted in Phase 1B.3**
+
+Decision: the universal web target uses Expo Router static output. `src/app/+html.tsx` owns only global browser/PWA HTML concerns, while route-specific title, description, robots and canonical metadata resolve through a web-only SEO boundary.
+
+Rationale: a single global canonical/title would be incorrect for fitmacros' public route set. During the dual-runtime migration, `RouteSeo.web.tsx` deliberately reads the verified current metadata contract under `src/legacy-app/seo/` rather than copying dozens of values into a second source of truth.
+
+Constraints:
+
+- this bridge is transitional ownership, not permission for permanent dependence on the legacy app.
+- native code receives a no-op SEO implementation and must not import browser head APIs.
+- public product content remains unmigrated in Phase 1B.3.
+- production does not switch to Expo merely because static output is configured.
+
+## ADR-022 — One web PWA service-worker contract spans the dual-runtime window
+
+Status: **Accepted in Phase 1B.3**
+
+Decision: retain the existing PWA service-worker behavior as the reference while making its build-asset recognition compatible with both Vite `/assets/` and Expo/Metro `/_expo/static/` output. Universal route startup mounts registration through a `.web` bootstrap; native resolves to a no-op.
+
+Rationale: rewriting the worker during the routing foundation would add unnecessary cache/update risk. Supporting both build namespaces lets the migration be previewed without breaking the still-live Vite contract.
+
+Constraints:
+
+- Firebase/Auth/backend/billing/ads/analytics network-only behavior must remain intact.
+- installed-PWA update/offline/recovery validation against a real Expo export remains required before cutover.
+- native offline behavior must not reuse the service-worker model.
+
+## ADR-023 — Vercel production configuration remains Vite-owned until cutover
+
+Status: **Accepted in Phase 1B.3**
+
+Decision: keep active `vercel.json` unchanged for the production/reference Vite application. `vercel.expo-preview.json` is a migration-only candidate for Expo static-output previews.
+
+Rationale: Phase 1B.3 is a foundation checkpoint, not production cutover. The candidate preserves the existing security-header/CSP and Firebase auth-helper rewrite contracts while intentionally omitting Vite-specific `.html` and SPA fallback rewrites that would be wrong for Expo static output.
+
+Constraints:
+
+- do not replace active `vercel.json` or point `fitmacros.app` at Expo in this checkpoint.
+- preview validation must prove canonical routes, root assets, headers, auth helper, noindex policy and PWA behavior before any later cutover.
+- header/security changes must be reconciled deliberately if production Vite receives fixes during migration.

@@ -7,6 +7,14 @@ const PERIODIC_UPDATE_CHECK_MS = 4 * 60 * 60 * 1000;
 
 let lastUpdateCheckAt = 0;
 
+function isProductionBuild() {
+  if (import.meta.env?.PROD === true) {
+    return true;
+  }
+
+  return typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
+}
+
 function hasControlledPage() {
   return Boolean(navigator.serviceWorker?.controller);
 }
@@ -119,12 +127,12 @@ export function registerFitmacrosServiceWorker() {
     return;
   }
 
-  if (!import.meta.env.PROD) {
+  if (!isProductionBuild()) {
     void unregisterExistingFitmacrosServiceWorkers();
     return;
   }
 
-  window.addEventListener('load', () => {
+  const register = () => {
     navigator.serviceWorker
       .register(SERVICE_WORKER_URL)
       .then((registration) => {
@@ -135,5 +143,12 @@ export function registerFitmacrosServiceWorker() {
       .catch(() => {
         // Service worker registration should never block app startup.
       });
-  }, { once: true });
+  };
+
+  if (document.readyState === 'complete') {
+    register();
+    return;
+  }
+
+  window.addEventListener('load', register, { once: true });
 }

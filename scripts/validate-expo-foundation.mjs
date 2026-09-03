@@ -26,6 +26,12 @@ for (const file of [
   'src/app/_layout.tsx',
   'src/navigation/shells/PlatformRouteShell.web.tsx',
   'src/navigation/shells/PlatformRouteShell.native.tsx',
+  'src/app/+html.tsx',
+  'src/web/seo/RouteSeo.web.tsx',
+  'src/web/seo/RouteSeo.native.tsx',
+  'src/web/pwa/WebPlatformBootstrap.web.tsx',
+  'src/web/pwa/WebPlatformBootstrap.native.tsx',
+  'vercel.expo-preview.json',
 ]) {
   assert(exists(file), `Missing Expo foundation file: ${file}`);
 }
@@ -68,12 +74,16 @@ assert(scripts['expo:deps:check'] === 'expo install --check', 'package.json must
 assert(scripts['expo:doctor'] === 'npx expo-doctor', 'package.json must expose expo:doctor.');
 assert(scripts['expo:typecheck'] === 'tsc --noEmit', 'package.json must expose expo:typecheck.');
 assert(scripts['expo:routing:validate'] === 'node ./scripts/validate-expo-routing.mjs', 'package.json must expose expo:routing:validate.');
+assert(scripts['expo:web:source:validate'] === 'node ./scripts/validate-expo-web-foundation.mjs --source-only', 'package.json must expose expo:web:source:validate.');
+assert(scripts['expo:web:validate'] === 'node ./scripts/validate-expo-web-foundation.mjs', 'package.json must expose expo:web:validate.');
+assert(scripts['expo:web:build']?.includes('expo export --platform web'), 'package.json must expose the Expo static web export build.');
 
 const appConfig = read('app.config.ts');
 assert(appConfig.includes("name: 'fitmacros'"), 'Expo config must preserve the fitmacros product name.');
 assert(appConfig.includes("bundleIdentifier: 'app.fitmacros.app'"), 'Expo iOS bundle identifier must preserve app.fitmacros.app.');
 assert(appConfig.includes("package: 'app.fitmacros.app'"), 'Expo Android package must preserve app.fitmacros.app.');
 assert(appConfig.includes("bundler: 'metro'"), 'Expo web must use Metro.');
+assert(appConfig.includes("output: 'static'"), 'Expo web must use static output from Phase 1B.3 onward.');
 assert(appConfig.includes("'expo-router'"), 'Expo config must include expo-router.');
 assert(!appConfig.includes('root:'), 'Phase 1B.2 must use the standard src/app Expo Router root, not a custom route root.');
 assert(appConfig.includes("'expo-dev-client'"), 'Expo config must include expo-dev-client.');
@@ -111,7 +121,7 @@ for (const legacyPath of [
   'public/sw.js',
   'public/manifest.webmanifest',
 ]) {
-  assert(exists(legacyPath), `Phase 1B.2 must preserve the current production/reference implementation: ${legacyPath}`);
+  assert(exists(legacyPath), `The migration must preserve the current production/reference implementation: ${legacyPath}`);
 }
 
 assert(read('src/main.jsx').includes("import('./legacy-app/App.jsx')"), 'Vite bootstrap must continue loading the preserved legacy application after src/app ownership transfers to Expo Router.');

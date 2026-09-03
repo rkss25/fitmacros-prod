@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; Phase 1B.2 universal routing/platform-shell foundation is implemented as the current migration checkpoint candidate. Product feature migration has not started.
+Status: approved architecture; Phase 1B.3 web/PWA/SEO foundation is implemented as the current migration checkpoint candidate. Product feature migration has not started.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -473,7 +473,18 @@ Implemented checkpoint scope: establish the standard `src/app/` Expo Router tree
 
 ### Phase 1B.3 — Web/PWA/SEO foundation
 
-Future scope: prove static web export, public root assets, SEO/PWA/Vercel compatibility, and browser-safe platform boundaries.
+Implemented checkpoint scope:
+
+- set Expo web output to static while Vite remains the production build.
+- add `src/app/+html.tsx` for global web/PWA head requirements without hardcoding route-specific canonicals.
+- bridge Expo route metadata to the verified current SEO manifest through a web-only `Head` renderer; native head behavior remains a no-op.
+- generate known article static parameters from the current 16-article registry.
+- keep the existing manifest/service-worker/offline/root assets and extend the service worker to recognize Expo `/_expo/static/` assets while retaining legacy Vite `/assets/` support.
+- register the service worker through a `.web.tsx` platform bootstrap while native remains isolated.
+- add an Expo static export/build validator and a separate Vercel migration candidate config that preserves headers/CSP and Firebase auth helper routing without replacing production `vercel.json`.
+- no public product UI/content, provider integration, or production deployment is migrated in this checkpoint.
+
+Dependency-backed static export evidence remains required before the checkpoint can be called fully validated.
 
 ### Phase 1B.4 — Platform service adapters
 

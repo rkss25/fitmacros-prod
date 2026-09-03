@@ -4,20 +4,18 @@ Last updated: 2026-09-03
 
 ## Current migration phase
 
-**Phase 1B.2 — universal routing and platform shells only**
+**Phase 1B.3 — web/PWA/SEO foundation only**
 
-Status: **implemented as the current checkpoint candidate; routing/foundation static validation passes. Dependency-backed post-edit validation and native compile/device validation remain to be rerun where the environment permits.**
+Status: **implemented as the current checkpoint candidate. Source/static guardrails pass. A dependency-backed Expo static export and online Expo Doctor rerun remain deferred because this execution environment cannot complete the root npm install.**
 
-Phase 1B.2 establishes the final standard Expo Router namespace and routing-shell architecture without migrating product screens, business logic, Firebase providers, Brain calculations, billing, ads, analytics, PWA behavior, or production deployment.
+Phase 1B.3 establishes the universal web build/SEO/PWA foundation without migrating any production product screen or switching `fitmacros.app` away from React/Vite.
 
 ## Source-of-truth checkpoint
 
-- Full repository input: `fitmacros_react_native_migration_phase1b1_expo_universal_foundation_full_repo_2026-09-03.zip`
-- Input repository SHA-256: `c64f9c072bc7e082a0447c0da17762897099479b64891c89ea7a0692d0eed9fc`
-- StackBlitz dependency state supplied by the user after `npm install` and `expo install --check`:
-  - `package.json` SHA-256: `6e83a397464ab963d27e2fe9658dad5d72845d8a90000fb483426d6ae3b2fd61`
-  - `package-lock.json` SHA-256: `f296fb703c2c4f7365471d9bc43064180a7b857f922e359a793c9f2ab83cfc91`
-- The user-provided package files supersede the older package files inside the Phase 1B.1 ZIP and are the dependency source of truth for this checkpoint.
+- Full repository input: `fitmacros_react_native_migration_phase1b2_universal_routing_platform_shells_full_repo_2026-09-03.zip`
+- Input repository SHA-256: `302cad8cf07f7e5f5eebe7d57b3e5963d52a1df879b5402b271ac2406d74fd12`
+- The Phase 1B.2 repository already contains the user-supplied StackBlitz `package.json` / `package-lock.json` state in which Expo corrected React Native to `0.86.3`.
+- Phase 1B.3 changes package scripts only; it adds no dependency, so `package-lock.json` remains unchanged.
 - Uploaded archives contain no `.git` metadata, so Git branch/tag operations cannot be truthfully performed or verified here.
 
 The actual GitHub-backed workspace must continue to preserve the immutable pre-migration recovery point and migration branch required by `CHECKPOINTS.md`.
@@ -26,95 +24,91 @@ The actual GitHub-backed workspace must continue to preserve the immutable pre-m
 
 **React + Vite + Capacitor remains the live production/reference architecture.**
 
-The routing namespace changed only to free the standard Expo Router path:
+- `src/main.jsx` still boots `src/legacy-app/App.jsx`.
+- `src/legacy-app/**`, `src/components/**`, `src/features/**`, `src/stores/**`, `src/lib/**`, `src/core/engine/**`, and `src/domain/**` remain the current product implementation.
+- `vite.config.js`, `index.html`, `vercel.json`, current SEO/prerender scripts, and the current Vite `npm run build` remain the production web/PWA path.
+- `capacitor.config.json`, committed `ios/**`, and committed `android/**` remain the live/reference native projects.
+- Firebase, Functions, Firestore rules/indexes, Storage rules, Brain/domain, Paddle, RevenueCat Capacitor, ads runtime, consent, and analytics implementations are unchanged.
 
-- `src/main.jsx` still owns the Vite bootstrap and now imports `src/legacy-app/App.jsx`.
-- `src/legacy-app/**` contains the current React/Vite orchestration, route configuration, SEO route manifest, and current navigation helpers formerly under `src/app/**`.
-- `src/components/**`, `src/features/**`, `src/stores/**`, `src/lib/**`, `src/core/engine/**`, and `src/domain/**` remain the current product implementation.
-- `capacitor.config.json`, committed `ios/**`, and committed `android/**` remain the current Capacitor native reference projects.
-- `public/sw.js`, `public/manifest.webmanifest`, current Vite SEO/prerender scripts, and `vercel.json` remain the production Web/PWA owners.
-- Firebase, Functions, Firestore rules/indexes, Storage rules, Brain/domain, Paddle, RevenueCat Capacitor, ads, consent, and analytics implementations are unchanged.
+No Vercel production deployment, Firebase deployment, EAS build, Expo Prebuild, or native application cutover is part of Phase 1B.3.
 
-No production cutover or deployment is part of Phase 1B.2.
+## Phase 1B.1 / 1B.2 carry-forward state
 
-## Phase 1B.1 dependency blocker closure
+The user explicitly authorized Phase 1B.3 from the delivered Phase 1B.2 checkpoint. The following earlier environment-limited validation remains recorded rather than retroactively claimed:
 
-The previous lockfile blocker is closed by user-provided StackBlitz evidence:
+- the StackBlitz dependency install and `expo install --check` produced the authoritative SDK-compatible root lockfile with React Native `0.86.3`.
+- Phase 1B.2 fixed the Metro ESM/CommonJS loader problem by using `metro.config.cjs`.
+- `.easignore` protects the committed Capacitor `ios/` and `android/` folders from future EAS/CNG upload ownership.
+- a fresh post-1B.2 online `expo-doctor`, full Expo typecheck, legacy lint/test/build, and native compilation were not completed in this AI environment.
 
-- `npm install` completed successfully and generated an Expo-aware lockfile.
-- the existing Vite development server started successfully afterward.
-- the Phase 1B.1 source validator passed.
-- `expo config --type public` parsed the universal config successfully.
-- `expo install --check` identified React Native `0.86.2` as incompatible with the installed Expo SDK 57 line and corrected it to `0.86.3`.
-- the resulting updated `package.json` and `package-lock.json` were supplied and incorporated into this checkpoint.
+Those deferred checks stay open until they run against a dependency-capable/native-capable copy of the current approved repository.
 
-The same `expo-doctor` run found:
+## Phase 1B.3 web/PWA/SEO foundation now present
 
-1. an ESM/CommonJS Metro config loader error — **fixed in Phase 1B.2 by moving to `metro.config.cjs`**.
-2. a mixed-repository warning because committed `ios/` and `android/` still exist — expected while Capacitor remains live/reference; **Phase 1B.2 adds `.easignore` so future EAS/CNG uploads exclude those legacy directories**.
-3. Expo config schema lookup failure caused by an online fetch/socket failure — rerun required.
-4. React Native Directory lookup failure caused by an external server response — rerun required.
-
-A fresh dependency-capable `expo-doctor` run after the Phase 1B.2 edit is still required before Doctor can be called clean.
-
-## Phase 1B.2 routing foundation now present
-
-| Area | Verified implementation | Status |
+| Area | Universal implementation | Status |
 | --- | --- | --- |
-| Expo Router root | standard `src/app/` | implemented; Phase 1B.1 custom root removed |
-| Root navigation | `src/app/_layout.tsx` using Expo Router `Stack` + `SafeAreaProvider` | implemented |
-| Public route group | `src/app/(public)/**` | implemented as routing-only placeholders |
-| Auth route group | `src/app/(auth)/**` | implemented with `/login` placeholder |
-| Onboarding route group | `src/app/(onboarding)/**` | implemented with `/onboarding` placeholder |
-| Protected route group | `src/app/(protected)/**` | implemented as routing-only placeholders |
-| Article route shape | `src/app/(public)/articles/[slug].tsx` | implemented; static params/SEO belong to 1B.3 |
-| Not-found route | `src/app/+not-found.tsx` | implemented placeholder |
-| Shared route placeholder | `src/navigation/RoutePlaceholder.tsx` | implemented; deliberately non-product |
-| Shared shell contract | `src/navigation/shells/RouteGroupShell.tsx` | implemented |
-| Web shell | `PlatformRouteShell.web.tsx` | implemented; browser framing only |
-| Native shell | `PlatformRouteShell.native.tsx` | implemented with safe-area framing |
-| Metro | `metro.config.cjs` | corrected for root ESM compatibility |
-| CNG/EAS upload boundary | `.easignore` excludes `/ios` and `/android` | implemented; legacy dirs remain committed |
-| Routing validator | `scripts/validate-expo-routing.mjs` | implemented and passed |
-| Foundation validator | `scripts/validate-expo-foundation.mjs` | updated for 0.86.3 and Phase 1B.2 ownership; passed |
+| Expo web output | `app.config.ts` sets Metro + `web.output = 'static'` | implemented |
+| Root web HTML | `src/app/+html.tsx` | manifest, theme/mobile metadata, favicon/touch icon, Inter preconnect/font, static AdSense account verification; no route-global canonical |
+| Route SEO bridge | `src/web/seo/RouteSeo.web.tsx` | uses Expo Router `Head` and the verified legacy SEO contract instead of duplicating metadata |
+| Native SEO boundary | `src/web/seo/RouteSeo.native.tsx` | deliberate no-op; browser head code does not enter native runtime |
+| Article static generation | `src/app/(public)/articles/[slug].tsx` + `src/web/seo/articleStaticParams.ts` | all known article slugs derive from the current article registry through `generateStaticParams` |
+| PWA web bootstrap | `src/web/pwa/WebPlatformBootstrap.web.tsx` | mounts existing fitmacros service-worker registration only on web |
+| Native PWA boundary | `src/web/pwa/WebPlatformBootstrap.native.tsx` | no-op |
+| Service worker build assets | `public/sw.js` | preserves Vite `/assets/` behavior and adds Expo `/_expo/static/` handling |
+| Service worker registration | `src/lib/pwa/registerServiceWorker.js` | retains legacy behavior, supports Vite + Expo production detection, and registers even when hydration occurs after `window.load` |
+| Static root assets | existing `public/` | manifest, service worker, offline page, robots, sitemap, ads.txt, icons/brand assets stay at stable root URLs and are expected to copy into Expo `dist/` |
+| Expo web build command | `npm run expo:web:build` | content/SEO generation → source guard → `expo export --platform web` → service-worker build stamp → export validation |
+| Expo web validator | `scripts/validate-expo-web-foundation.mjs` | validates source contract and, when `dist/` exists, static route HTML/root assets/metadata/noindex/article outputs |
+| Vercel candidate | `vercel.expo-preview.json` | production-like migration preview config: `npm run expo:web:build`, `dist`, clean URLs, current headers/CSP, Firebase auth rewrite, no Vite SPA/prerender rewrites |
+| Production Vercel config | `vercel.json` | intentionally unchanged and still owned by the live Vite deployment |
 
-## Canonical route coverage established in Phase 1B.2
+## SEO behavior established by the foundation
 
-### Public/indexable and utility path structure
+The Expo route placeholders now emit web metadata from the same current route contract used by the legacy application:
 
-The new Expo route tree contains explicit placeholders for the current static public/auth paths:
+- indexable public routes retain their current title, description, canonical URL, and `index, follow` intent.
+- utility routes retain their current noindex intent and canonical URL where the current contract defines one.
+- protected routes emit `noindex, nofollow, noarchive` and no canonical URL.
+- unknown/reserved migration routes such as `/onboarding`, `/feedback`, and `/install-app` use the fallback noindex metadata in generated HTML; the Expo Vercel candidate also applies noindex response headers to those paths.
+- the 16 current article slugs are the static-parameter source for Expo article HTML generation.
 
-`/`, `/features`, `/pricing`, `/about`, `/methodology`, `/contact`, `/support`, `/articles`, `/roadmap`, `/careers`, `/terms`, `/privacy`, `/cookies`, `/faq`, `/troubleshooting`, `/status`, `/delete-account`, `/login`.
+Structured-data/content parity is **not** claimed in Phase 1B.3 because the real public screen/content migration has not begun. The current Vite prerender remains the production/reference source for meaningful public HTML and JSON-LD until the relevant feature migration checkpoints.
 
-A dynamic `src/app/(public)/articles/[slug].tsx` establishes the `/articles/:slug` route shape for the 16 currently registered article slugs. Static parameter generation, crawler HTML, metadata, sitemap, and PWA behavior remain Phase 1B.3.
+## PWA behavior established by the foundation
 
-### Onboarding
+- the existing manifest, offline page, icons, `ads.txt`, robots, sitemap, and service worker remain the authoritative web root assets.
+- the service worker retains existing network-only treatment for Firebase/Auth/Functions, Paddle, ads, analytics, and Sentry-related endpoints.
+- Expo/Metro `/_expo/static/` build assets are now recognized by the cache safety logic while legacy Vite `/assets/` remains supported during the dual-runtime window.
+- the Expo web root mounts service-worker registration through a `.web.tsx` boundary; native does not import/register browser PWA behavior.
+- current install/update/offline/recovery product UI is not migrated yet; only the web runtime foundation needed to preserve that contract is established.
 
-`/onboarding` exists under the dedicated `(onboarding)` route group. No onboarding feature code is migrated.
+## Vercel migration safety
 
-### Protected application paths
+`vercel.json` is still the production Vite configuration and is not changed by Phase 1B.3.
 
-The new Expo route tree contains placeholders for the 11 current protected route-manifest paths:
+`vercel.expo-preview.json` exists only as the Expo migration candidate configuration. It deliberately:
 
-`/today`, `/history`, `/quick-log`, `/insights`, `/profile`, `/premium`, `/notifications`, `/projection-simulator`, `/meals`, `/admin`, `/wiki`.
+- builds with `npm run expo:web:build`.
+- publishes `dist`.
+- enables clean URLs for Expo static `.html` output.
+- preserves the current header/CSP set.
+- preserves the Firebase `/__/auth/*` reverse proxy.
+- omits Vite-specific public-page rewrites and the SPA catch-all because Expo static output is route HTML, not the legacy Vite SPA/prerender arrangement.
 
-It also reserves the currently authenticated-context URLs `/feedback` and `/install-app`, which are verified in the legacy More-context map but are not SEO/public manifest routes.
+It must not replace production `vercel.json` until a later explicitly approved production cutover checkpoint.
 
-`/more` is deliberately **not** created as a canonical Expo route. Current code verifies More as a logical navigation destination/overlay rather than a canonical route returned by the active route resolver. The existing Vercel `/more` noindex header remains legacy/reference configuration to reassess during Phase 1B.3.
+## What Phase 1B.3 deliberately does not do
 
-## What Phase 1B.2 deliberately does not do
-
-- no current product screen is rendered by the Expo route tree.
-- no authentication/session gate is moved to Expo Router.
-- no startup/onboarding resolution is migrated.
-- no top navigation, bottom navigation, More overlay, or product navigation chrome is migrated.
-- no public content or SEO metadata is migrated.
-- no static Expo web export/PWA/service-worker behavior is implemented.
-- no Firebase SDK adapter is added.
+- no public product screen/content is migrated from React/Vite to React Native Web.
+- no authenticated product feature is migrated.
+- no auth/session/onboarding startup logic is migrated.
+- no top nav, bottom nav, More overlay, or product shell chrome is migrated.
+- no Firebase JS/RNFirebase service adapter is added.
 - no Brain/domain/state runtime is migrated.
-- no Paddle, RevenueCat RN, AdSense, AdMob, analytics, consent, camera, scanner, notifications, or haptics implementation is added.
-- no Expo Prebuild, EAS project/build, Xcode build, or Android build is claimed.
-- no Vercel or Firebase deployment is performed.
+- no Paddle, RevenueCat RN, AdSense runtime, AdMob, analytics, consent, Turnstile, camera, scanner, notifications, or haptics provider migration is performed.
+- no structured-data/JSON-LD parity is claimed for Expo placeholder pages.
+- no production Vercel configuration or domain cutover is performed.
+- no Expo Prebuild/EAS/native compile is performed.
 
 ## Migration phase checklist
 
@@ -123,8 +117,9 @@ It also reserves the currently authenticated-context URLs `/feedback` and `/inst
 - [x] Phase 1B.1 — Expo universal foundation code/config created
 - [x] Phase 1B.1 — dependency/lockfile blocker closed with StackBlitz-generated package state
 - [x] Phase 1B.2 — standard Expo Router tree and platform shells implemented
-- [ ] Phase 1B.2 — dependency-backed post-edit Expo Doctor/typecheck/legacy regression rerun complete
-- [ ] Phase 1B.3 — web/PWA/SEO foundation
+- [ ] Phase 1B.2 — all dependency-backed/native deferred validation evidence closed
+- [x] Phase 1B.3 — web/PWA/SEO source foundation implemented
+- [ ] Phase 1B.3 — dependency-backed Expo static export + export validator completed
 - [ ] Phase 1B.4 — platform service adapters
 - [ ] Phase 1B.5 — Brain/domain/runtime compatibility
 - [ ] Phase 1B.6 — foundation integration gate
@@ -132,13 +127,16 @@ It also reserves the currently authenticated-context URLs `/feedback` and `/inst
 - [ ] Phase 1 full web/PWA parity/cutover
 - [ ] Phase 2 — native mobile completion and polish
 
-## Validation record — Phase 1B.2
+## Validation record — Phase 1B.3
 
 ### Passed in this implementation environment
 
 - `node scripts/validate-expo-foundation.mjs`
 - `node scripts/validate-expo-routing.mjs`
-- syntax-only TypeScript parse check over `src/app/**` + `src/navigation/**` using the globally available TypeScript compiler with `--noCheck` — passed
+- `node scripts/validate-expo-web-foundation.mjs --source-only`
+- syntax-only TypeScript parse over the touched Expo web/route files using global TypeScript `5.8.3` with `--noCheck`
+- `node --check scripts/validate-expo-web-foundation.mjs`
+- `node --check src/lib/pwa/registerServiceWorker.js`
 - `npm run repo:hygiene:validate`
 - `npm run deployment:validate`
 - `npm run release:workflow:validate`
@@ -155,33 +153,28 @@ It also reserves the currently authenticated-context URLs `/feedback` and `/inst
 - `npm run pwa:screen-access`
 - `npm run install:validate`
 - `npm run overlay:validate` — 103 checks
-- `npm run release:plan -- --stdin` over the 129 Phase 1B.2 path changes — legacy classifier reported frontend deploy + Capacitor sync + dependency install; this is recorded as a migration-era false positive for deploy/sync because the planner has not yet been made Expo-aware and this checkpoint does not authorize production deployment or Capacitor synchronization
+- `npm run release:plan -- <30 actual changed files>` — the still-legacy classifier recommends Vercel deploy, Capacitor sync, and dependency install because it sees `src/**`/`public/**`/`package.json`; those deployment/sync recommendations are intentionally **not authoritative** for this migration-only checkpoint. No production Vercel deploy or Capacitor sync is authorized.
 
-The routing validator verifies:
+### Dependency installation / export limitation
 
-- standard `src/app` ownership and removal of `src/expo-foundation`.
-- required public/auth/onboarding/protected group layouts.
-- exact static route coverage against the current legacy SEO/protected manifest.
-- the dynamic `/articles/[slug]` route shape.
-- no invented `/more` route.
-- no feature/Brain/domain/store/Firebase/legacy imports inside the new route tree.
-- web/native platform-shell files and native safe-area ownership.
+A root dependency install was attempted twice in this environment:
 
-### Dependency-backed validation still to rerun after this edit
+- online `npm ci --ignore-scripts --registry=https://registry.npmjs.org` exceeded the 240-second execution window.
+- online production-only `npm ci --omit=dev --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` exceeded the 300-second execution window.
+- deterministic offline `npm ci --offline --ignore-scripts --no-audit --no-fund` failed because the cache does not contain `@expo/cli`.
 
-A clean `npm ci --ignore-scripts --registry=https://registry.npmjs.org` was attempted in this AI environment but exceeded the 120-second execution window before dependencies became available. `npm run expo:typecheck` was then attempted and could not load Expo/React Native TypeScript bases or modules because this workspace still had no `node_modules`; its resulting missing-module/JSX-base errors are therefore recorded as an environment/dependency failure, not as a source-code typecheck result.
+Because a trustworthy `node_modules` tree could not be created here, the following are deferred rather than claimed:
 
-Still required in a dependency-capable workspace:
-
-- `npm ci`
+- `npm run expo:web:build`
+- generated `dist/` validation through `npm run expo:web:validate`
 - `npm run expo:typecheck`
 - `npm run expo:config`
 - `npm run expo:deps:check`
 - `npm run expo:doctor`
-- current Vite `npm run lint`, `npm run test`, and `npm run build`; the repository-level route/SEO/PWA static validators listed above already pass after the namespace move
-- Functions tests are not changed by this checkpoint but remain part of the strongest full-release validation when run
+- current Vite `npm run lint`, `npm run test`, and `npm run build`
+- full `npm run release:validate`
 
-These checks are not reported as passed until they actually run against this Phase 1B.2 repository.
+The static-export gate is therefore still open. A dependency-capable StackBlitz/local environment should run `npm ci` followed by `npm run expo:web:build`; the build command itself runs the Phase 1B.3 export validator.
 
 ### Native validation deferred
 
@@ -192,22 +185,23 @@ These checks are not reported as passed until they actually run against this Pha
 
 ## Known blockers / warnings
 
-1. **Git recovery proof:** uploaded ZIPs have no `.git`; immutable pre-migration tag/legacy branch/migration branch must be verified in the GitHub-backed workspace.
-2. **Expo Doctor rerun:** the Metro loader defect is fixed, but the updated checkpoint has not yet received a full online Doctor rerun.
-3. **Mixed legacy native folders:** committed Capacitor `ios/` and `android/` remain intentionally present. `.easignore` protects future EAS/CNG uploads; do not run `expo prebuild` over the repo folders in place.
-4. **Visual baseline evidence:** representative screenshots remain deferred and become mandatory before presentation-feature migration.
-5. **Brain golden execution evidence:** existing scenarios remain preserved and must be executed before Phase 1B.5 acceptance.
+1. **Expo static export evidence:** source implementation is present, but generated Expo `dist/` has not been produced in this AI environment due dependency-install limitations.
+2. **Expo Doctor rerun:** the earlier Metro defect is fixed, but a current online Doctor run remains unverified.
+3. **Git recovery proof:** uploaded ZIPs have no `.git`; immutable pre-migration tag/legacy branch/migration branch must be verified in the GitHub-backed workspace.
+4. **Mixed legacy native folders:** committed Capacitor `ios/` and `android/` remain intentionally present. `.easignore` protects future EAS/CNG uploads; do not run `expo prebuild` over the repo folders in place.
+5. **Visual baseline evidence:** representative screenshots remain deferred and become mandatory before presentation-feature migration.
+6. **Brain golden execution evidence:** existing scenarios remain preserved and must be executed before Phase 1B.5 acceptance.
 
-## Last completed migration checkpoint
-
-**Phase 1B.1 — Expo universal foundation**, with its dependency/lockfile blocker now closed by the supplied StackBlitz package state.
-
-## Current candidate checkpoint
+## Last approved migration checkpoint
 
 **Phase 1B.2 — universal routing and platform shells only.**
 
-## Next authorized migration checkpoint after Phase 1B.2 approval
+## Current candidate checkpoint
 
 **Phase 1B.3 — web/PWA/SEO foundation only.**
 
-Do not begin Phase 1B.3 from an older repository. Use the approved complete Phase 1B.2 ZIP and preserve the `src/app` / `src/legacy-app` ownership split until later cutover work explicitly retires the legacy runtime.
+## Next authorized migration checkpoint after Phase 1B.3 approval
+
+**Phase 1B.4 — platform service adapters only.**
+
+Do not begin Phase 1B.4 from an older repository. Use the approved complete Phase 1B.3 ZIP and preserve the current React/Vite/Capacitor production/reference runtime until explicit cutover.

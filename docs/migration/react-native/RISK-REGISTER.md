@@ -50,3 +50,13 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Expo CNG overwrites legacy Capacitor native projects | Medium | Critical | Do not run `expo prebuild` directly in the mixed checkpoint while committed `ios/`/`android/` are still Capacitor owners; validate CNG only in an isolated clean copy and transition ownership only at an approved checkpoint | generated Expo changes appear inside current Capacitor projects or native baseline validator suddenly drifts | 1B.1–1B.6 |
 | Temporary Expo Router root becomes permanent architecture | Closed | High | Phase 1B.2 removed `src/expo-foundation/`, removed the custom router-root config, and transferred standard `src/app/` ownership to Expo Router | regression would be reintroducing a custom route root or a second universal route tree | closed in 1B.2 |
 | Dual-runtime dependency conflict | Medium | High | Pin the SDK 57 compatibility set, run `expo install --check`/Expo Doctor, and continue running legacy Vite tests/build until cutover | Expo dependency alignment forces legacy React/Vite regression or Vite dependency resolution changes unexpectedly | 1B.1 through cutover |
+
+
+## Phase 1B.3 checkpoint additions
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo static-export evidence unavailable in current AI environment | Medium | High | Keep source validator strict; require `npm ci` + `npm run expo:web:build` in StackBlitz/local before treating export parity as proven | source config passes but no generated `dist/` can be inspected | 1B.3 acceptance |
+| SEO metadata bridge drifts from current legacy route contract | Low/Medium | High | Resolve metadata directly from the verified legacy owner and validate every route/exported HTML file | duplicated metadata appears or route title/canonical differs between runtimes | 1B.3 through public migration |
+| Dual-bundler service-worker cache drift | Medium | High | Preserve current worker policy and recognize both `/assets/` and `/_expo/static/`; run installed-PWA update/offline tests before cutover | stale build, wrong asset namespace, reload loop, authenticated endpoint served from cache | 1B.3 through cutover |
+| Expo preview Vercel headers drift from active production security contract | Medium | High | Keep production config untouched; source validator compares required headers/rewrites; reconcile production changes into migration candidate | CSP/security/auth-helper behavior differs in migration preview | 1B.3 through cutover |

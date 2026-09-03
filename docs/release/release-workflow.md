@@ -130,3 +130,16 @@ Every implementation handoff must explicitly state:
 - Native Capacitor sync: Yes/No
 - exact script/command when deployment is required
 - what validation ran and what could not run
+
+
+## Universal migration web preview — Phase 1B.3
+
+During the mixed-runtime migration, the normal frontend-deploy section above continues to describe the live React/Vite production application. Phase 1B.3 does **not** authorize replacing it.
+
+- active production configuration remains `vercel.json` and the Vite build.
+- `vercel.expo-preview.json` is a migration-only candidate for validating Expo static output with `npm run expo:web:build` and `dist/`.
+- the candidate preserves the current security/CSP header contract and Firebase auth-helper rewrite but deliberately omits Vite-specific static-file rewrites and SPA fallback behavior.
+- do not point `fitmacros.app` at the Expo output until the later parity/cutover gate is explicitly approved.
+- production fixes to headers/rewrites made during the migration must be reconciled into the Expo candidate before cutover.
+
+A Phase 1B.3 source-only checkpoint therefore requires **no Vercel production deployment**. A non-production preview may be used later for evidence, but it does not change the production architecture.

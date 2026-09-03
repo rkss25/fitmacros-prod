@@ -330,7 +330,7 @@ The legacy baseline above remains the current production/reference implementatio
 | --- | --- | --- |
 | Expo framework | `expo` SDK 57 line | universal migration foundation only |
 | React Native | `react-native` 0.86.3 | Expo SDK 57 compatibility correction applied by `expo install --check`; no feature screens migrated |
-| React Native Web | `react-native-web` 0.21 line | web renderer dependency; PWA/SEO migration deferred to 1B.3 |
+| React Native Web | `react-native-web` 0.21 line | web renderer dependency; Phase 1B.3 source-level static web/PWA/SEO foundation now exists, with export evidence pending |
 | React / React DOM | 19.2.3 compatibility baseline | aligned with Expo SDK 57; legacy Vite regression validation remains required |
 | Expo Router | 57 line + `expo-router/entry` | Phase 1B.2 now uses the standard `src/app/` route root; product routes remain placeholders only |
 | Expo development client | `expo-dev-client` 57 line | CNG/development-build foundation; no native build claimed |
@@ -352,3 +352,19 @@ Phase 1B.2 changes application namespace ownership without migrating product scr
 - `src/navigation/shells/PlatformRouteShell.web.tsx` and `.native.tsx` establish a deliberate platform shell boundary; native uses safe-area framing while web does not inherit native safe-area behavior.
 - `.easignore` excludes the committed Capacitor `ios/` and `android/` folders from future EAS/CNG uploads while keeping them in the repository as the live/reference native projects.
 - no Firebase, Brain/domain, billing, ads, analytics, PWA, SEO, auth-session, or feature implementation is imported into the new route tree in this checkpoint.
+
+
+## Phase 1B.3 web/PWA/SEO delta
+
+The current production/reference Vite web/PWA remains active. Phase 1B.3 adds only migration-side browser delivery foundations:
+
+- Expo web output is configured as static in `app.config.ts`.
+- `src/app/+html.tsx` owns global web/PWA HTML concerns without inventing route-specific canonical metadata.
+- `src/web/seo/RouteSeo.web.tsx` bridges Expo route placeholders to the current legacy SEO metadata contract; the native counterpart is intentionally a no-op.
+- all 16 verified article slugs feed `generateStaticParams` through `src/web/seo/articleStaticParams.ts`.
+- `src/web/pwa/WebPlatformBootstrap.web.tsx` registers the existing fitmacros service worker on web; native receives no service-worker code.
+- `public/sw.js` recognizes both Vite `/assets/` and Expo `/_expo/static/` build assets while preserving current network-only/cache safety rules.
+- `vercel.expo-preview.json` is a migration-only Expo static preview candidate; active production `vercel.json` is unchanged.
+- `scripts/validate-expo-web-foundation.mjs` checks both source configuration and, when `dist/` exists, generated route/assets/SEO/PWA evidence.
+
+No public-page UI/content, authentication, Firebase data path, Brain/domain behavior, billing, ads runtime, analytics runtime or production hosting was migrated by this delta. Dependency-backed Expo export evidence remains pending in this AI environment.

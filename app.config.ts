@@ -12,6 +12,7 @@ const config: ExpoConfig = {
   },
   web: {
     bundler: 'metro',
+    output: 'static',
   },
   plugins: ['expo-router', 'expo-dev-client'],
 };

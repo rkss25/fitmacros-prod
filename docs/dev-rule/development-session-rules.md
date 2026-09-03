@@ -31,6 +31,8 @@ During the mixed Phase 1 migration window, Capacitor commands and the committed 
 
 During Phase 1B.2 and later mixed-runtime checkpoints, `src/app/` is the Expo Router namespace and `src/legacy-app/` preserves the current React/Vite orchestration until cutover. Do not move product features into `src/app/` outside the specifically authorized migration subphase, and do not route new Vite work back into `src/app/`.
 
+From Phase 1B.3 onward, `app.config.ts` may declare the migration-side Expo static web output and `src/web/**` owns migration-only web/PWA/SEO boundaries. The active `vercel.json` and Vite production deployment remain authoritative until explicit cutover; `vercel.expo-preview.json` is preview-only and must not silently replace production.
+
 ## Investigation and implementation
 
 Before changes:

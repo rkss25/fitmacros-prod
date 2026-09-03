@@ -144,3 +144,22 @@ Phase 1B.2 may be approved when:
 9. one complete repository ZIP is delivered.
 
 After approval, the exact next authorized checkpoint is **Phase 1B.3 — web/PWA/SEO foundation only**.
+
+## Phase 1B.3 checkpoint acceptance
+
+Phase 1B.3 may be approved when:
+
+1. Expo web uses Metro with `web.output = 'static'` and the current Vite build remains the production/reference build.
+2. `src/app/+html.tsx` owns only global browser/PWA head requirements; route-specific title/description/robots/canonical behavior is emitted from the current verified SEO route contract through a web-only Expo Router head boundary.
+3. the known article registry drives `generateStaticParams` so every current canonical article slug can be emitted as static HTML without duplicating the slug list.
+4. the existing `public/` manifest, service worker, offline page, robots, sitemap, `ads.txt`, icons, and brand assets remain at stable root URLs in Expo static output.
+5. the service worker recognizes Expo `/_expo/static/` build assets while preserving legacy Vite `/assets/` handling and the existing network-only safety rules.
+6. service-worker registration is web-only and works whether hydration occurs before or after the browser `load` event; native does not import/register PWA behavior.
+7. a migration-only Vercel candidate preserves the current security/header/auth-helper contract while omitting Vite-specific HTML rewrites and does not replace production `vercel.json`.
+8. `npm run expo:web:build` successfully produces static `dist/` output and `npm run expo:web:validate` verifies route HTML, metadata/noindex behavior, article outputs, root assets, and the stamped service worker in a dependency-capable environment.
+9. no public feature UI, Firebase/provider adapter, Brain/domain runtime, billing/ads/analytics/consent integration, or production deployment is mixed into the checkpoint.
+10. one complete repository ZIP is delivered with all migration ledgers updated.
+
+If item 8 cannot run in the implementation environment, the source implementation may be delivered as a checkpoint candidate but must remain explicitly marked as awaiting dependency-backed static-export evidence.
+
+After approval, the exact next authorized checkpoint is **Phase 1B.4 — platform service adapters only**.

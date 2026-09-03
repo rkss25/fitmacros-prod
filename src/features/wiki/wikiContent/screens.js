@@ -17,7 +17,7 @@ export const screensArticle = {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
-            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.2 contains routing-only placeholders and route-group layouts, not migrated product screens.'],
+            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.3 still contains product placeholders, but the routes now participate in static-web/SEO/PWA foundation validation; product screen content is not migrated.'],
             ['src/legacy-app/routes.config.js', 'Current Vite app mapping from logical app-tab keys to browser paths.'],
             ['src/legacy-app/seo/routeManifest.js', 'Current production/reference public, utility, protected, indexability, sitemap, and metadata contract.'],
             ['src/components/layout/AppShell.jsx', 'Current Vite/Capacitor authenticated shell and lazy-loaded screen composition.'],
@@ -74,7 +74,7 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The public route manifest separates canonical public pages from utility/noindex pages. Canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. The homepage is generated as home.html and / rewrites to that file, while index.html remains the clean React SPA shell used by protected/fallback routes such as /today. This separation prevents public homepage fallback content from flashing or persisting on authenticated routes. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior.',
+          text: 'The current production public route manifest separates canonical public pages from utility/noindex pages. In the live Vite app, canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. The homepage is generated as home.html and / rewrites to that file, while index.html remains the clean React SPA shell used by protected/fallback routes such as /today. This separation prevents public homepage fallback content from flashing or persisting on authenticated routes. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior. Phase 1B.3 adds a separate Expo static-web candidate that reuses the verified route metadata contract and article registry, but it does not replace this production delivery model yet.',
         },
         {
           type: 'table',
