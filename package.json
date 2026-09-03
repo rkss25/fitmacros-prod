@@ -10,6 +10,12 @@
     "lint:typography": "node ./scripts/check-typography-guardrails.mjs",
     "ci:validate": "npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run build",
     "preview": "vite preview",
+    "expo:start": "expo start --dev-client",
+    "expo:web": "expo start --web",
+    "expo:config": "expo config --type public",
+    "expo:deps:check": "expo install --check",
+    "expo:doctor": "npx expo-doctor",
+    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:config && npm run expo:deps:check",
     "test": "vitest run --exclude tests/firestore/**",
     "test:run": "vitest run --exclude tests/firestore/**",
     "test:watch": "vitest --exclude tests/firestore/**",
@@ -69,18 +75,28 @@
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
     "@capacitor/android": "^8.4.1",
+    "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.4.1",
     "@capacitor/ios": "^8.4.1",
     "@capacitor/keyboard": "^8.0.5",
     "@revenuecat/purchases-capacitor": "^13.2.1",
     "@zxing/browser": "^0.1.5",
+    "expo": "~57.0.9",
+    "expo-constants": "~57.0.17",
+    "expo-dev-client": "~57.0.18",
+    "expo-linking": "~57.0.9",
+    "expo-router": "~57.0.18",
+    "expo-status-bar": "~57.0.1",
     "firebase": "12.13.0",
     "lucide-react": "^0.577.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.2",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-web": "~0.21.0",
     "recharts": "^3.8.1",
-    "zustand": "^5.0.11",
-    "@capacitor/app": "^8.0.0"
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.4.1",
@@ -96,11 +112,13 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
     "jsdom": "^28.1.0",
+    "typescript": "~6.0.3",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "npm@10.9.2"
+  "packageManager": "npm@10.9.2",
+  "main": "expo-router/entry"
 }

@@ -180,3 +180,32 @@ Status: **Accepted**
 Decision: every approved migration implementation produces one complete repository ZIP and updates the migration control files in the same checkpoint.
 
 Future sessions must start from the latest approved checkpoint, never from the original Phase 1A baseline.
+
+## ADR-017 — Temporary isolated Expo Router root during dual-runtime foundation
+
+Status: **Accepted for Phase 1B.1 only; must be resolved in Phase 1B.2**
+
+Decision: Phase 1B.1 uses `src/expo-foundation/` as the Expo Router root instead of immediately converting `src/app/`.
+
+Rationale: `src/app/` is currently the live React/Vite application owner and contains non-Expo-router modules. Expo Router treats files in its route root as pages, so pointing it at the legacy directory would either create invalid routes or require a broad production-routing move that is explicitly outside Phase 1B.1.
+
+Constraints:
+
+- `src/expo-foundation/` may contain only the minimal non-product `_layout.tsx` and `index.tsx` placeholder in this checkpoint.
+- no business logic, Firebase access, feature screen, Brain consumer, billing, ads, analytics, or PWA code may be duplicated into it.
+- Phase 1B.2 must establish the final universal routing/shell structure and remove the temporary custom-root exception when it is safe to do so.
+- the temporary root is not authorization for a permanent second frontend implementation.
+
+## ADR-018 — Expo SDK 57 foundation compatibility baseline
+
+Status: **Accepted for Phase 1B.1**
+
+Decision: Phase 1B.1 targets the current stable Expo SDK 57 compatibility line verified on 2026-09-03: React Native 0.86, React 19.2.3, React Native Web 0.21.x, Expo Router 57, and Node >=22.13.x.
+
+Rationale: the approved migration plan requires a stable, mutually compatible Expo/RN baseline and forbids opportunistic prerelease mixing.
+
+Consequences:
+
+- root dependencies add Expo/React Native/React Native Web/Router/dev-client foundations while legacy Vite/Capacitor remains present.
+- new migration application/config code is TypeScript; existing Brain/domain/legacy UI JavaScript is not mass-converted.
+- future SDK upgrades are dedicated audited checkpoints rather than incidental dependency updates.

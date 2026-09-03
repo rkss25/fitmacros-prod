@@ -42,6 +42,8 @@ const generatedArtifactPaths = [
   'node_modules',
   'functions/node_modules',
   '.DS_Store',
+  '.expo',
+  '.metro-cache',
   'coverage',
   'android/app/build',
   'ios/App/Pods',
@@ -51,6 +53,8 @@ const requiredIgnoreEntries = [
   'node_modules/',
   'dist/',
   'coverage/',
+  '.expo/',
+  '.metro-cache/',
   '.DS_Store',
   'android/app/build',
 ];

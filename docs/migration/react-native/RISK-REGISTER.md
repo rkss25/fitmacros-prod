@@ -41,3 +41,11 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | CNG configuration escape hatch abuse | Medium | High | persistent native changes go through config/plugins/modules; ADR required for exception | generated Xcode/Gradle files become hand-edited source of truth | 1B.1 / Phase 2 |
 | EAS Update misuse | Medium | High | explicit runtimeVersion/channels; release planner distinguishes native binary vs OTA | JS update references unavailable native module/config | Phase 2 release |
 | Validation false positives | Medium | High | record exact command/output/environment; never infer native tests | docs say "passed" without executable evidence | All phases |
+
+## Phase 1B.1 additions
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo CNG overwrites legacy Capacitor native projects | Medium | Critical | Do not run `expo prebuild` directly in the mixed checkpoint while committed `ios/`/`android/` are still Capacitor owners; validate CNG only in an isolated clean copy and transition ownership only at an approved checkpoint | generated Expo changes appear inside current Capacitor projects or native baseline validator suddenly drifts | 1B.1–1B.6 |
+| Temporary Expo Router root becomes permanent architecture | Medium | High | ADR-017 limits `src/expo-foundation/` to two placeholder files; foundation validator enforces this; Phase 1B.2 owns final route-root transition | product routes/features begin appearing under `src/expo-foundation/` or custom root survives beyond routing checkpoint without explicit ADR | 1B.1–1B.2 |
+| Dual-runtime dependency conflict | Medium | High | Pin the SDK 57 compatibility set, run `expo install --check`/Expo Doctor, and continue running legacy Vite tests/build until cutover | Expo dependency alignment forces legacy React/Vite regression or Vite dependency resolution changes unexpectedly | 1B.1 through cutover |

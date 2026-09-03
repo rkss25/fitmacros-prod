@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is a React + Vite + Firebase nutrition tracking app focused on macro and calorie tracking, PWA readiness, and a future Capacitor iOS/Android shell.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.1: an Expo + React Native + React Native Web foundation exists alongside the unchanged legacy runtime, but no product feature or production route has migrated yet.
 
 ## Source of truth
 
@@ -46,6 +46,21 @@ docs/updates/redesign/status.md
 Durable UI/redesign standards are merged into `docs/dev-rule/development-session-rules.md` so future sessions have one authoritative development-rule document.
 
 Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion. The repo baseline is now guarded by `npm run baseline:validate`.
+
+## Universal migration foundation commands
+
+Phase 1B.1 adds an Expo SDK 57 universal foundation without replacing the current Vite/Capacitor app. The temporary Expo Router root is `src/expo-foundation/` so the live Vite router under `src/app/` remains untouched until Phase 1B.2 establishes the universal routing/shell strategy.
+
+```bash
+npm run expo:foundation:validate
+npm run expo:config
+npm run expo:deps:check
+npm run expo:doctor
+npm run expo:start
+npm run expo:web
+```
+
+Do **not** run `npx expo prebuild` in this mixed Phase 1B.1 checkout: the committed `ios/` and `android/` directories are still the Capacitor production/reference projects. Clean CNG generation must be performed only in an isolated/native-capable validation workflow that cannot overwrite those legacy directories, and the final CNG ownership transition occurs at a later approved checkpoint.
 
 ## Common commands
 

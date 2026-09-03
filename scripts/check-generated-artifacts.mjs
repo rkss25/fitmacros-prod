@@ -20,6 +20,16 @@ const disallowedPaths = [
     reason: 'Vite cache output is generated locally and should not be kept in source control.',
   },
   {
+    path: '.expo',
+    type: 'directory',
+    reason: 'Expo CLI local state and generated route types are local build artifacts.',
+  },
+  {
+    path: '.metro-cache',
+    type: 'directory',
+    reason: 'Metro cache output is local build state and should not be kept in source control.',
+  },
+  {
     path: 'android/app/build',
     type: 'directory',
     reason: 'Android Gradle build output should be generated locally, not kept in source control.',
@@ -95,6 +105,8 @@ const requiredGitignoreEntries = [
   'dist/',
   'coverage/',
   '.vite/',
+  '.expo/',
+  '.metro-cache/',
   '*.log',
   '.firebase/',
   'firebase-debug.log',

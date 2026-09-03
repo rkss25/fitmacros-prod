@@ -4,118 +4,113 @@ Last updated: 2026-09-03
 
 ## Current migration phase
 
-**Phase 1A — Migration control baseline**
+**Phase 1B.1 — Expo universal foundation only**
 
-Status: **repository control/documentation scope complete; final Phase 1A gate has deferred environment evidence.**
+Status: **foundation implementation present; checkpoint acceptance is blocked by dependency/lockfile finalization in this network-restricted environment, then requires user approval.**
 
-No Expo, React Native, React Native Web, Expo Router, TypeScript migration scaffold, EAS configuration, feature migration, route migration, or production cutover has been implemented.
+Phase 1B.1 introduces the universal application toolchain and an isolated placeholder runtime only. It does **not** migrate any existing product route, feature, Firebase contract, Brain calculation, billing flow, ads runtime, analytics behavior, PWA behavior, or production deployment.
 
 ## Source-of-truth checkpoint
 
-- Input repository: `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip`
-- Input SHA-256: `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`
-- Uploaded archive contains no `.git` metadata. Git branch/tag operations cannot be truthfully performed or verified from this archive alone.
-- Ongoing source of truth after approval: the complete Phase 1A repository ZIP delivered from this session.
+- Input repository: `fitmacros_react_native_migration_phase1a_control_baseline_full_repo_2026-09-03.zip`
+- Input SHA-256: `195420d5a036b6f11aaa4fb752d756b884f65105b1a79a840334e3ea509f5ceb`
+- Previous approved checkpoint: Phase 1A migration-control baseline.
+- Uploaded archive still contains no `.git` metadata, so Git branch/tag operations cannot be truthfully performed or verified here.
+- Candidate ongoing source of truth after approval: the complete Phase 1B.1 repository ZIP delivered from this session.
 
-When this checkpoint is imported into the GitHub-backed workspace, preserve or create the immutable pre-migration Git recovery point required by `CHECKPOINTS.md` before any Phase 1B.1 implementation is merged.
+The actual GitHub-backed workspace must still preserve/confirm the immutable pre-migration recovery point required by `CHECKPOINTS.md` before migration work is merged into its long-lived migration branch.
 
-Verified current-state contracts are frozen in `BASELINE-INVENTORY.md`; migration parity is tracked in `PARITY-MATRIX.md`.
+## Current production/reference architecture
 
-## Current architecture
+**React + Vite + Capacitor remains the live production/reference architecture.**
 
-**Production/reference architecture remains React + Vite + Capacitor.**
+Preserved owners include:
 
-Verified from current code/config:
+- `src/main.jsx`, `src/app/**`, `vite.config.js`, and `index.html` for the current React/Vite client.
+- `capacitor.config.json`, `ios/**`, and `android/**` for the current Capacitor native projects.
+- `public/sw.js`, `public/manifest.webmanifest`, current SEO/prerender code, and Vercel configuration for the production Web/PWA contract.
+- `src/lib/firebase/**`, `firestore.rules`, `firebase.indexes.json`, `storage.rules`, and `functions/**` for the existing Firebase contract.
+- `src/core/engine/**` and `src/domain/**` for the canonical Brain/domain behavior.
 
-- React/React DOM application bootstrapped from `src/main.jsx` and current app shell/router code under `src/app/`.
-- Vite build/config remains active through `vite.config.js` and package scripts.
-- Capacitor 8.4.1 remains active through `capacitor.config.json`, `ios/`, and `android/`.
-- Firebase JS SDK remains the client data/auth backend implementation.
-- Firebase Functions remain a separate Node 22 project under `functions/`.
-- Web/PWA deployment contract remains Vercel + current prerender/service-worker/public-asset pipeline.
+No production cutover or deployment is part of Phase 1B.1.
 
-## Target architecture
+## Phase 1B.1 foundation now present
 
-Approved long-term target:
+| Foundation area | Verified implementation | Status |
+| --- | --- | --- |
+| Expo SDK | Root dependency on Expo SDK 57 line | implemented in package manifest; lockfile finalization blocked by environment |
+| React Native | React Native 0.86.2 + React 19.2.3 compatibility baseline | implemented in package manifest |
+| React Native Web | `react-native-web` 0.21 line + React DOM 19.2.3 | implemented in package manifest |
+| Expo Router | `expo-router` 57 line, `package.json#main = expo-router/entry` | implemented |
+| Metro | root `metro.config.js` extending Expo Metro defaults | implemented |
+| TypeScript | `tsconfig.json` extends `expo/tsconfig.base`; strict new TS with `allowJs`/no mass JS checking | implemented |
+| Development client | `expo-dev-client` dependency/config plugin + `expo:start` command | implemented |
+| Expo application config | `app.config.ts` preserves `fitmacros` + `app.fitmacros.app` iOS/Android identity | implemented |
+| EAS profiles | `eas.json` development/preview/production placeholders | implemented; no EAS project/build executed |
+| Expo Router placeholder | only `src/expo-foundation/_layout.tsx` + `index.tsx` | implemented; no product routes migrated |
+| CNG safety | config-plugin model established; committed Capacitor `ios/`/`android/` deliberately not prebuilt/overwritten | implemented as a guardrail; clean CNG proof deferred |
+| Foundation guard | `scripts/validate-expo-foundation.mjs` | implemented |
+| Generated artifact hygiene | `.expo/` and Metro cache ignored/excluded from source handoffs | implemented |
 
-- Expo
-- React Native
-- TypeScript for new application/platform/UI code
-- Expo Router
-- React Native Web
-- Web/PWA on Vercel
-- iOS/Android native React Native rendering
-- EAS for native build/distribution
-- one primary universal repository
+### Temporary Expo Router root
 
-## Verified dependency baseline
-
-Exact current resolutions from `package-lock.json`:
-
-- React 19.2.7
-- React DOM 19.2.7
-- Vite 6.4.3
-- Zustand 5.0.14
-- Firebase 12.13.0
-- Recharts 3.9.2
-- Capacitor core/iOS/Android 8.4.1
-- Capacitor Firebase Authentication 8.3.0
-- Capacitor Keyboard 8.0.5
-- RevenueCat Capacitor 13.2.2
-- ZXing browser 0.1.5
-- Node 22 contract; npm 10.9.2
-
-The approved PDF records slightly older patch versions for some packages. The latest repository lockfile is authoritative for the current baseline.
-
-## Current production deployment status
-
-Repository inspection confirms the production architecture/configuration remains Vercel + Vite/React/PWA with current Firebase/Capacitor assets intact.
-
-This Phase 1A session did **not**:
-
-- deploy Vercel
-- deploy Firebase
-- run EAS
-- build iOS
-- build Android
-- change production domain behavior
-
-External console/deployment state was not independently re-queried in this session and is not re-certified by this document.
+Expo Router normally expects `src/app`, but the live Vite implementation already owns that directory. Phase 1B.1 therefore uses the explicit temporary router root `src/expo-foundation/` to avoid renaming or altering live product routing. This is a migration-only exception and **must not become permanent**. Phase 1B.2 owns the final universal routing/shell transition.
 
 ## Migration phase checklist
 
-| Phase | Status | Notes |
-| --- | --- | --- |
-| Phase 1A — migration control baseline | **Control baseline delivered; gate evidence deferred** | Repository control/inventory is established; clean dependency-backed baseline, Git recovery-point proof, visual references, and executable Brain golden evidence remain deferred. |
-| Phase 1B.1 — Expo universal foundation | Not started | **Next authorized migration checkpoint only.** |
-| Phase 1B.2 — universal routing and platform shells | Not started | Must wait for approved 1B.1 checkpoint. |
-| Phase 1B.3 — web/PWA/SEO foundation | Not started | Must wait for approved 1B.2 checkpoint. |
-| Phase 1B.4 — platform service adapters | Not started | Must wait for approved 1B.3 checkpoint. |
-| Phase 1B.5 — Brain/domain/runtime compatibility | Not started | Must wait for approved 1B.4 checkpoint. |
-| Phase 1B.6 — foundation integration gate | Not started | Must wait for approved 1B.5 checkpoint. |
-| Phase 1C+ — feature-by-feature migration | Not started | No feature conversion authorized yet. |
-| Phase 2 — native mobile completion and polish | Not started | Store/native polish deferred until universal architecture is active. |
+- [x] Phase 1A — migration control baseline documentation/inventory created
+- [ ] Phase 1A Gate 1 evidence fully closed in a capable clean-install/visual-reference environment
+- [x] Phase 1B.1 — Expo universal foundation code/config created
+- [ ] Phase 1B.1 — full checkpoint validation/approval complete
+- [ ] Phase 1B.2 — universal routing and platform shells
+- [ ] Phase 1B.3 — web/PWA/SEO foundation
+- [ ] Phase 1B.4 — platform service adapters
+- [ ] Phase 1B.5 — Brain/domain/runtime compatibility
+- [ ] Phase 1B.6 — foundation integration gate
+- [ ] Phase 1C+ — feature-by-feature migration
+- [ ] Phase 1 full web/PWA parity/cutover
+- [ ] Phase 2 — native mobile completion and polish
 
 ## Platform migration status
 
-| Area | Current migration status |
+| Platform / system | Current status |
 | --- | --- |
-| Firebase | Preserved legacy/current implementation. No migration changes in Phase 1A. |
-| Web | React/Vite production/reference remains active. No Expo/RNW code exists yet. |
-| PWA | Existing manifest/service worker/install/update runtime preserved. No migration changes. |
-| iOS | Existing Capacitor project preserved. No Expo/CNG/EAS migration started. |
-| Android | Existing Capacitor project preserved. No Expo/CNG/EAS migration started. |
-| Billing | Paddle web + RevenueCat Capacitor/native separation preserved. No migration changes. |
-| Analytics | Existing consent-gated GA/observability implementation preserved. |
-| Ads | Existing AdSense web program preserved; live ads remain controlled by existing config. No AdMob implementation added. |
-| Brain/domain | Canonical engine/domain unchanged. Existing 31-scenario regression suite preserved. |
+| Production Web | unchanged React/Vite production reference; no cutover |
+| Expo Web/RNW | minimal non-product foundation exists; production static/PWA/SEO work belongs to 1B.3 |
+| PWA | unchanged legacy production implementation; no Expo PWA migration yet |
+| iOS | current Capacitor project preserved; Expo identity/dev-client config exists but no clean CNG/Xcode build claimed |
+| Android | current Capacitor project preserved; Expo identity/dev-client config exists but no clean CNG/Gradle build claimed |
+| Firebase | unchanged; no client adapter migration and no Firebase deployment |
+| Brain/domain | unchanged canonical JavaScript implementation; no runtime migration |
+| Billing | unchanged Paddle web + RevenueCat Capacitor/reference implementation; RN billing adapter not started |
+| Analytics/ads/consent | unchanged; platform adapters not started |
 
-## Phase 1A baseline verification
+## Validation record — Phase 1B.1
 
-### Completed static/repository validators
+### Environment/source checks completed
 
-The following current repository commands ran successfully in this environment:
+- Node runtime inspected: `v22.16.0`, satisfying Expo SDK 57 minimum Node 22.13.x.
+- npm runtime inspected: `10.9.2`, matching the repository package-manager pin.
+- Current official Expo SDK 57 compatibility was rechecked at implementation time: React Native 0.86, React 19.2.3, React Native Web 0.21.0, minimum Node 22.13.x.
+- Final `node scripts/validate-expo-foundation.mjs` reaches the new lockfile guard and fails on the unsynchronized Phase 1A lockfile; no other foundation-source failure is reported before that blocker.
+- `node scripts/check-generated-artifacts.mjs` passed before dependency-backed validation.
 
+### Dependency-install / lockfile status
+
+The dependency rule requires package-file changes and `package-lock.json` to be finalized in the same pass through the public npm registry. That could not be completed in this execution environment:
+
+- a clean root `npm ci` retry failed before the Phase 1B.1 edit with npm's internal `Exit handler never called!` error.
+- after adding the Expo manifest dependencies, `npm install --package-lock-only --registry=https://registry.npmjs.org` was retried with bounded fetch time and did not receive a registry response before timeout.
+- direct network diagnosis showed the container cannot resolve/connect to `registry.npmjs.org`.
+- an offline dependency attempt stopped with `ENOTCACHED` because Expo packages are not present in the local npm cache.
+
+Therefore the committed `package-lock.json` is deliberately **not fabricated or partially hand-edited**. It remains the Phase 1A lockfile and is not yet synchronized with the new Phase 1B.1 `package.json`. `scripts/validate-expo-foundation.mjs` now treats that mismatch as a hard checkpoint failure. Phase 1B.1 must not be called accepted until a capable environment runs the required public-registry install, commits the resulting lockfile, and passes the Expo dependency/config checks.
+
+### Repository/static validation completed
+
+The following checks passed after the Phase 1B.1 source changes and with generated dependency folders removed:
+
+- `node scripts/check-generated-artifacts.mjs`
 - `npm run repo:hygiene:validate`
 - `npm run deployment:validate`
 - `npm run release:workflow:validate`
@@ -124,70 +119,48 @@ The following current repository commands ran successfully in this environment:
 - `npm run capacitor:validate`
 - `npm run native:validate`
 - `npm run domain:validate`
-- `npm run content:validate` — 16 articles across 29 indexable public routes
+- `npm run content:validate`
 - `npm run ads:validate`
-- `npm run ads:release:validate` — current live-ads-disabled configuration accepted
+- `npm run ads:release:validate`
 - `npm run observability:validate`
 - `npm run pwa:runtime`
 - `npm run pwa:screen-access`
 - `npm run install:validate`
-- `npm run overlay:validate` — 103 checks
+- `npm run overlay:validate`
 
-### Validation that could not complete in this environment
+The strict Phase 1B.1 foundation validator currently fails **only because the package lock is intentionally still unsynchronized** with the new Expo dependency manifest. Dependency-backed `expo config`, `expo install --check`, `expo-doctor`, lint, Vitest, and build validation are therefore not claimed.
 
-A clean dependency install was attempted before dependency-based checks.
+The current legacy release planner classifies the new placeholder `src/` files as frontend/native-impacting and consequently suggests Vercel + Capacitor actions. That planner predates the universal migration split and is not an authorization to deploy this migration checkpoint. Phase 1B.1 remains explicitly non-production and must not be Vercel-deployed or Capacitor-synced merely because of that legacy classifier output.
 
-- Online `npm ci` did not complete within the sandbox execution window.
-- Offline root `npm ci` failed because `zustand-5.0.14.tgz` was not cached.
-- Offline Functions `npm ci` failed because `yallist-4.0.0.tgz` was not cached.
+### Deferred until a capable native environment
 
-Because a trustworthy clean dependency tree could not be established here, the following dependency-based checks are **deferred, not claimed**:
+- clean Expo CNG generation isolated from the legacy Capacitor `ios/`/`android/` directories
+- Xcode compile / iOS Simulator / physical iPhone
+- Android Gradle compile / Android Emulator / physical Android
+- EAS Build / Submit / Update
 
-- `npm run lint`
-- `npm run lint:typography`
-- `npm run lint:typography:contrast`
-- `npm run test`
-- `npm --prefix functions test`
-- `npm run build`
-- `npm run test:rules`
-- `npm run pwa:validate` as a full composed gate when it depends on build/install state
-- `npm run native:release:validate` as a full composed gate when dependency-backed subchecks are required
-- `npm run release:validate`
+These remain deferred and must not be reported as passed.
 
-`npm run performance:validate` was attempted and correctly stopped because `dist/assets` was absent; it requires `npm run build` first.
+## Known blockers / warnings
 
-No dependency, package manifest, lockfile, or runtime code was changed by Phase 1A.
+1. **Git recovery proof:** the archive has no `.git`; immutable pre-migration tag/legacy branch/migration branch must be verified in the GitHub-backed workspace.
+2. **Dependency/lockfile blocker:** the public npm registry is unreachable from this environment, so `package-lock.json` is still the Phase 1A lock and Phase 1B.1 acceptance is blocked until a capable environment regenerates it and passes Expo dependency checks.
+3. **CNG collision risk:** current `ios/` and `android/` are Capacitor production/reference projects. Running `expo prebuild` directly over them is prohibited during this checkpoint.
+4. **Visual baseline evidence:** Phase 1A representative screenshots remain deferred; they become mandatory before presentation-route migration.
+5. **Brain golden execution evidence:** the existing scenario/boundary suite remains preserved but must be run before 1B.5 Brain/runtime migration is accepted.
 
-## Deferred native validation
+## Last completed migration checkpoint
 
-Not run and not claimed:
+**Phase 1A — migration control baseline**, with its documented environment-deferred Gate 1 evidence still open.
 
-- Xcode build
-- iOS Simulator
-- physical iPhone
-- Android Studio/Gradle build
-- Android Emulator
-- physical Android
-- EAS Build
-- EAS Update
-- App Store/TestFlight behavior
-- Play behavior
-- native keyboard/gesture/haptics/camera/RevenueCat device behavior
-
-## Known blockers / operational prerequisites
-
-1. The uploaded ZIP contains no `.git` directory, so immutable Git tag/branch proof must be established in the actual GitHub-backed workspace rather than fabricated in this archive.
-2. Full dependency-based validation must be rerun from a clean successful `npm ci` environment before Phase 1B.1 code is accepted.
-3. Representative current-product visual reference screenshots were not captured because the app could not be cleanly installed/built in this sandbox; capture them before presentation-route migration begins.
-4. The existing 31 Brain scenario fixtures were inventoried, but executable golden outputs were not regenerated because the test dependencies could not be installed; establish/record that executable evidence before Brain/runtime migration.
-5. Expo/RN package versions must be checked against current stable official compatibility at Phase 1B.1 implementation time; Phase 1A intentionally installs nothing.
-
-## Current checkpoint disposition
-
-**Phase 1A control-baseline candidate delivered.** Repository-contained governance/inventory work is complete, but Gate 1A must not be treated as fully closed until the deferred baseline evidence below is completed in a capable environment.
-
-## Next authorized migration checkpoint
+## Current candidate checkpoint
 
 **Phase 1B.1 — Expo universal foundation only.**
 
-Close the deferred Gate 1A evidence above before Phase 1B.1 implementation begins. Do not begin Phase 1B.2 or any feature migration in the same implementation checkpoint.
+No Phase 1B.2 work has been executed.
+
+## Next authorized migration checkpoint after Phase 1B.1 approval
+
+**Phase 1B.2 — universal routing and platform shells only.**
+
+Do not begin 1B.2 from an older baseline. Use the approved full Phase 1B.1 repository ZIP and first resolve any acceptance blocker recorded in this status file.

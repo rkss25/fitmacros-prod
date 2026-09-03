@@ -33,6 +33,19 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
+## Phase 1B.1 universal migration foundation
+
+The repository now contains an Expo SDK 57 foundation alongside the unchanged production/reference Vite + Capacitor application. This is one migration repository, not a permanent second product implementation.
+
+- `app.config.ts`: Expo application identity and config-plugin source for the universal target.
+- `eas.json`: development/preview/production EAS profile placeholders; no EAS project or release is configured by Phase 1B.1.
+- `metro.config.js`: Expo Metro baseline.
+- `tsconfig.json` and `expo-env.d.ts`: strict TypeScript baseline for new migration code while allowing existing JavaScript to remain unchanged.
+- `src/expo-foundation/`: temporary two-file Expo Router placeholder root used only because the legacy Vite app already owns `src/app/`. Phase 1B.2 must replace this temporary root with the approved universal routing structure; product features must not be moved here opportunistically.
+- `scripts/validate-expo-foundation.mjs`: checkpoint guard that verifies the new foundation and that legacy Vite/Capacitor owners are still present.
+
+The committed `ios/` and `android/` directories remain Capacitor source/reference projects during this checkpoint. Expo CNG must not overwrite them.
+
 ## Cleanup rules
 
 - Do not remove placeholders that still have active inbound references or documented product intent.

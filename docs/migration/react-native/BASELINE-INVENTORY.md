@@ -321,3 +321,20 @@ Recommended capture set before the first route/UI migration:
 - representative web viewports already protected by current docs/tests, including 390×844, 430×932, 768×1024, and desktop/wide
 
 The screenshot set is a visual regression reference, not permission to preserve known WebView defects.
+
+## Phase 1B.1 migration-foundation delta
+
+The legacy baseline above remains the current production/reference implementation. Phase 1B.1 adds these migration-only root owners without changing product behavior:
+
+| Area | Added owner / configured baseline | Treatment |
+| --- | --- | --- |
+| Expo framework | `expo` SDK 57 line | universal migration foundation only |
+| React Native | `react-native` 0.86.2 | native renderer dependency; no feature screens migrated |
+| React Native Web | `react-native-web` 0.21 line | web renderer dependency; PWA/SEO migration deferred to 1B.3 |
+| React / React DOM | 19.2.3 compatibility baseline | aligned with Expo SDK 57; legacy Vite regression validation remains required |
+| Expo Router | 57 line + `expo-router/entry` | temporary root `src/expo-foundation/`; final routing belongs to 1B.2 |
+| Expo development client | `expo-dev-client` 57 line | CNG/development-build foundation; no native build claimed |
+| Metro | `metro.config.js` via `expo/metro-config` | Expo bundler baseline; Vite remains active production build |
+| TypeScript | `typescript` 6.0 line + Expo base tsconfig | new migration code only; JS Brain/domain/UI preserved |
+| App configuration | `app.config.ts` | preserves `fitmacros` and `app.fitmacros.app`; no secrets included |
+| EAS | `eas.json` | profile placeholders only; project/build/signing not configured in this checkpoint |

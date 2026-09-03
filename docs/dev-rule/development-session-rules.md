@@ -27,6 +27,8 @@ Until the migration reaches an explicitly approved production cutover, the exist
 
 All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
+During the mixed Phase 1 migration window, Capacitor commands and the committed `ios/` / `android/` projects remain legacy production/reference operations. Expo/CNG work must follow the active migration checkpoint in `docs/migration/react-native/STATUS.md`; do not run Expo Prebuild over the committed Capacitor native projects unless a later approved checkpoint explicitly transfers native-project ownership.
+
 ## Investigation and implementation
 
 Before changes:

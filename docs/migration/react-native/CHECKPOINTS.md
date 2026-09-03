@@ -112,3 +112,18 @@ If production React/Vite receives a fix after the migration fork:
 5. close the ledger row only with evidence.
 
 Before production cutover, run a short reconciliation/freeze window so no legacy fix is lost.
+
+## Phase 1B.1 checkpoint acceptance
+
+Phase 1B.1 may be approved when:
+
+1. the Expo SDK 57 / React Native / React Native Web / Router / TypeScript / dev-client foundation is present in the same root repository.
+2. the current Vite/Capacitor application and production configuration remain intact.
+3. the Expo placeholder contains no migrated product feature or canonical route tree.
+4. app identity remains `fitmacros` / `app.fitmacros.app`.
+5. `package-lock.json` is regenerated from the public npm registry in the same pass as the Phase 1B.1 package changes and the strict foundation/dependency checks pass.
+6. available foundation/config/dependency/legacy validation is recorded truthfully.
+7. native CNG/Xcode/Android/EAS checks that were not run are explicitly deferred.
+8. one complete repository ZIP is delivered.
+
+After approval, the next authorized checkpoint is **Phase 1B.2 — universal routing and platform shells only**. Phase 1B.2 must begin from this approved repository and must explicitly resolve the temporary `src/expo-foundation/` router-root exception rather than allowing a second route tree to grow accidentally.

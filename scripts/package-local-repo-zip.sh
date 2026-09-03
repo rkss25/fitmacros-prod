@@ -33,6 +33,8 @@ zip -qr "$OUTPUT_PATH" . \
   -x './dist' './dist/*' \
   -x './coverage' './coverage/*' \
   -x './.vite' './.vite/*' \
+  -x './.expo' './.expo/*' \
+  -x './.metro-cache' './.metro-cache/*' \
   -x './.DS_Store' './*/.DS_Store' './*/*/.DS_Store' \
   -x './android/app/build' './android/app/build/*' \
   -x './android/.gradle' './android/.gradle/*' \

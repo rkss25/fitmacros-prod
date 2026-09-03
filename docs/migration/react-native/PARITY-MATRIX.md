@@ -150,3 +150,18 @@ Verified client-facing families in code/config include:
 Functions/server-only families include Paddle/RevenueCat webhook and API secrets, Resend secrets, public-origin allowlists, and other backend configuration. These must never be promoted to `EXPO_PUBLIC_*` merely to simplify migration.
 
 No env values are recorded in this documentation.
+
+## Phase 1B.1 foundation checkpoint
+
+Phase 1B.1 deliberately migrates **no product parity row**. The foundation exists only to prove repository/tooling ownership before route/feature work.
+
+| Foundation item | Legacy owner preserved | New universal owner | Current result | Product parity status |
+| --- | --- | --- | --- | --- |
+| App runtime entry | `src/main.jsx` + Vite scripts | `package.json#main = expo-router/entry` for Expo commands | coexists; legacy remains production/reference | no feature migrated |
+| Route root | `src/app/**` | temporary `src/expo-foundation/**` | isolated placeholder only | canonical route parity not started; 1B.2 owns it |
+| Bundler | Vite | Metro via `metro.config.js` | both configs present; Vite remains production build | web cutover not started |
+| Type system | JS/JSX legacy | strict TypeScript baseline with JS allowed | no mass conversion | behavior unchanged |
+| Native configuration | committed Capacitor `ios/`/`android/` + `capacitor.config.json` | `app.config.ts` + expo-dev-client/CNG intent | Expo config added; no prebuild over legacy projects | native compile parity deferred |
+| Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
+| Web/PWA | Vite/Vercel + current PWA/SEO | RNW dependency present only | no Expo PWA/SEO/export implementation | 1B.3 not started |
+| Backend/data/Brain | existing Firebase + Brain/domain | no new provider/runtime owner in 1B.1 | untouched | parity preserved by non-change |

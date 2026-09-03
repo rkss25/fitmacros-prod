@@ -31,6 +31,7 @@ export const adminNotesArticle = {
             ['Firebase Functions source or functions/.env allowlist', 'Firebase Functions deploy required. Native backend verification must cover production web, iOS capacitor://localhost, and Android https://localhost.'],
             ['Firestore rules/index changes', 'Rules/index deploy required.'],
             ['Native bundled web assets', 'Run cap sync and rebuild native projects when native testing is intended.'],
+            ['Phase 1B.1 Expo foundation only', 'No production deploy is required. Install the updated root dependencies and run the Expo foundation/config/dependency checks. Do not prebuild over the legacy Capacitor ios/android directories.'],
           ],
         },
       ],

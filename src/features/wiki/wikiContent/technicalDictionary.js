@@ -43,6 +43,8 @@ export const technicalDictionaryArticle = {
         columns: ['Term', 'Verified meaning'],
         rows: [
           ['Release planner', 'scripts/plan-release.mjs classifies changed files and tells whether Firestore-only, Firebase backend/full, Vercel frontend, native Capacitor sync, or dependency installation is required.'],
+          ['Universal migration foundation', 'Phase 1B.1 adds Expo SDK 57, React Native, React Native Web, Expo Router, Metro, TypeScript, expo-dev-client, app.config.ts, and EAS profile placeholders without replacing the live Vite/Capacitor product. The temporary Expo Router root is src/expo-foundation until Phase 1B.2 resolves final route ownership.'],
+          ['Expo/CNG safety boundary', 'Do not run Expo prebuild over the committed ios/ and android/ directories while they remain the Capacitor production/reference projects. CNG generation must be isolated until a later approved ownership transition.'],
           ['Firebase CLI runner', 'scripts/run-firebase-cli.sh enforces the approved standalone Firebase CLI version without reinstalling firebase-tools through npx.'],
           ['Node 22 activator', 'scripts/activate-node-22.sh selects the exact Node 22 major through Cloud Shell nvm or the local Homebrew node@22 install before Firebase tests or deployment.'],
           ['Firestore rules test runner', 'scripts/run-firestore-rule-tests.sh starts the Firestore emulator through the approved CLI while executing Vitest with the explicit Node 22 runtime, avoiding standalone-CLI embedded-runtime drift.'],

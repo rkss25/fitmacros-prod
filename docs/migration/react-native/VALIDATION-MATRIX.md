@@ -125,12 +125,33 @@ Therefore dependency-backed checks that require a trustworthy complete `node_mod
 
 No Xcode, Android Studio/Gradle, simulator, device, EAS, TestFlight, or Play validation was performed or claimed.
 
-## 4. Required next validation before Phase 1B.1 acceptance
+## 4. Phase 1A deferred evidence carried into Phase 1B.1
 
-In an environment with dependency access:
+The user explicitly authorized Phase 1B.1 implementation while Phase 1A environment-limited evidence remained open. That authorization permits the scoped source work; it does not retroactively mark the deferred checks as passed.
 
-1. run clean root and Functions installs from committed lockfiles.
-2. run current legacy lint/tests/build/release validation to ensure the source baseline is still reproducible.
-3. preserve the Phase 1A migration docs/checkpoint while doing so.
-4. only then add Expo foundation dependencies/config within the explicitly authorized 1B.1 scope.
-5. after Expo setup, add the new Expo compatibility/doctor checks required by the master plan.
+Before Phase 1B.1 can be accepted in a dependency-capable environment:
+
+1. run the public-registry root install required by `development-session-rules.md` so the Phase 1B.1 `package-lock.json` is generated from the new package manifest.
+2. run a clean root install from that committed lockfile.
+3. run current legacy lint/tests/build/release validation to ensure the React/Vite/Capacitor reference still reproduces.
+4. run the new Expo config/dependency/doctor checks.
+5. preserve all Phase 1A and Phase 1B.1 control documentation while closing evidence; do not advance into 1B.2 until this checkpoint is approved.
+
+## 5. Phase 1B.1 foundation validation contract
+
+Required office/AI checks for this checkpoint:
+
+- `node scripts/validate-expo-foundation.mjs`
+- clean root dependency install from committed lockfile when environment permits
+- `npm run expo:config`
+- `npm run expo:deps:check`
+- `npm run expo:doctor`
+- existing legacy validators/tests/build relevant to proving React/Vite/Capacitor remains healthy
+- `npm run release:plan -- <actual changed files>`
+- package/hygiene validation after generated dependencies are removed from the handoff tree
+
+Native/CNG acceptance is deliberately separate:
+
+- never run `expo prebuild` over the committed Capacitor `ios/`/`android/` directories in this mixed checkpoint.
+- clean CNG generation must use an isolated copy/worktree where legacy native folders cannot be overwritten.
+- Xcode/Android/EAS compilation remains deferred unless actually run in a native-capable environment.
