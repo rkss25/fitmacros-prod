@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.1: an Expo + React Native + React Native Web foundation exists alongside the unchanged legacy runtime, but no product feature or production route has migrated yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.2: Expo Router owns the new universal `src/app/` route tree and platform-shell boundaries while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
 
 ## Source of truth
 
@@ -49,10 +49,12 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-Phase 1B.1 adds an Expo SDK 57 universal foundation without replacing the current Vite/Capacitor app. The temporary Expo Router root is `src/expo-foundation/` so the live Vite router under `src/app/` remains untouched until Phase 1B.2 establishes the universal routing/shell strategy.
+Phase 1B.2 establishes the standard Expo Router route root at `src/app/`, grouped public/auth/onboarding/protected shells, and web/native shell resolution without migrating product screens. The live Vite bootstrap now loads the preserved legacy application from `src/legacy-app/`.
 
 ```bash
 npm run expo:foundation:validate
+npm run expo:routing:validate
+npm run expo:typecheck
 npm run expo:config
 npm run expo:deps:check
 npm run expo:doctor
@@ -60,7 +62,7 @@ npm run expo:start
 npm run expo:web
 ```
 
-Do **not** run `npx expo prebuild` in this mixed Phase 1B.1 checkout: the committed `ios/` and `android/` directories are still the Capacitor production/reference projects. Clean CNG generation must be performed only in an isolated/native-capable validation workflow that cannot overwrite those legacy directories, and the final CNG ownership transition occurs at a later approved checkpoint.
+Do **not** run `npx expo prebuild` directly in this mixed migration checkout: the committed `ios/` and `android/` directories remain the Capacitor production/reference projects. `.easignore` excludes those legacy directories from future EAS/CNG uploads so clean Expo native projects can be generated without redefining the committed legacy folders as Expo source of truth. Local clean-CNG/native compile proof remains a later native-capable validation step.
 
 ## Common commands
 

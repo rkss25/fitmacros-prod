@@ -56,7 +56,7 @@ async function bootstrapApplication() {
   void initSentryObservability();
 
   try {
-    const appModule = await import('./app/App.jsx');
+    const appModule = await import('./legacy-app/App.jsx');
     const App = appModule.default;
 
     root.render(

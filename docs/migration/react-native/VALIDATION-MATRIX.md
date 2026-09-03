@@ -125,17 +125,20 @@ Therefore dependency-backed checks that require a trustworthy complete `node_mod
 
 No Xcode, Android Studio/Gradle, simulator, device, EAS, TestFlight, or Play validation was performed or claimed.
 
-## 4. Phase 1A deferred evidence carried into Phase 1B.1
+## 4. Earlier deferred evidence and Phase 1B.1 closure evidence
 
 The user explicitly authorized Phase 1B.1 implementation while Phase 1A environment-limited evidence remained open. That authorization permits the scoped source work; it does not retroactively mark the deferred checks as passed.
 
-Before Phase 1B.1 can be accepted in a dependency-capable environment:
+The StackBlitz dependency-capable run provided by the user closed the Phase 1B.1 lockfile blocker:
 
-1. run the public-registry root install required by `development-session-rules.md` so the Phase 1B.1 `package-lock.json` is generated from the new package manifest.
-2. run a clean root install from that committed lockfile.
-3. run current legacy lint/tests/build/release validation to ensure the React/Vite/Capacitor reference still reproduces.
-4. run the new Expo config/dependency/doctor checks.
-5. preserve all Phase 1A and Phase 1B.1 control documentation while closing evidence; do not advance into 1B.2 until this checkpoint is approved.
+1. `npm install` completed and generated a synchronized Expo-aware lockfile.
+2. the legacy `npm run dev` Vite server started successfully.
+3. `npm run expo:foundation:validate` reached and passed its source guard.
+4. `expo config --type public` parsed the Expo SDK 57 / Router / iOS / Android / Web configuration successfully.
+5. `expo install --check` corrected React Native from 0.86.2 to the SDK-compatible 0.86.3 and updated the dependency graph.
+6. the user supplied the resulting `package.json` and `package-lock.json`; those files are the dependency source of truth for Phase 1B.2.
+
+The same StackBlitz `expo-doctor` run reported one real Metro-config ESM/CommonJS loader problem, one expected mixed-repository CNG/native-directory warning, and two online-service failures. Phase 1B.2 fixes the Metro config and adds an EAS/CNG upload boundary; a fresh dependency-capable doctor rerun is still required before claiming Doctor clean.
 
 ## 5. Phase 1B.1 foundation validation contract
 
@@ -155,3 +158,30 @@ Native/CNG acceptance is deliberately separate:
 - never run `expo prebuild` over the committed Capacitor `ios/`/`android/` directories in this mixed checkpoint.
 - clean CNG generation must use an isolated copy/worktree where legacy native folders cannot be overwritten.
 - Xcode/Android/EAS compilation remains deferred unless actually run in a native-capable environment.
+
+
+## 6. Phase 1B.2 routing/platform-shell validation contract
+
+Required checks for this checkpoint:
+
+- `node scripts/validate-expo-foundation.mjs`
+- `npm run expo:routing:validate`
+- `npm run expo:typecheck` when dependencies are installed
+- `npm run expo:config`
+- `npm run expo:deps:check`
+- `npm run expo:doctor` with network-dependent failures distinguished from source failures
+- current Vite lint/tests/build and route/SEO/PWA validators to prove the `src/app` -> `src/legacy-app` namespace relocation did not change production/reference behavior
+- `npm run release:plan -- <actual changed files>`
+
+Current AI-environment evidence for Phase 1B.2:
+
+- `node scripts/validate-expo-foundation.mjs` — passed.
+- `node scripts/validate-expo-routing.mjs` — passed; verified the standard route root, route groups, canonical static route coverage, dynamic article route shape, no invented `/more`, routing-only imports, and web/native shell boundary.
+- syntax-only TypeScript parse check over `src/app/**` and `src/navigation/**` using global `tsc --noCheck` — passed; this checks parser/transpilation syntax only and is not a dependency-backed typecheck.
+- repository/static validators passed after the legacy namespace move: `repo:hygiene:validate`, `deployment:validate`, `release:workflow:validate`, `production:readiness:validate`, `baseline:validate`, `capacitor:validate`, `native:validate`, `domain:validate`, `content:validate` (16 articles / 29 indexable routes), `ads:validate`, `ads:release:validate`, `observability:validate`, `pwa:runtime`, `pwa:screen-access`, `install:validate`, and `overlay:validate` (103 checks).
+- `release:plan` analyzed the 129 Phase 1B.2 path changes and, as expected from the still-legacy classifier, recommended Vercel deploy and Capacitor sync. Those deploy/sync recommendations are not accepted as authoritative for the isolated migration namespace; no production deploy or Capacitor sync is authorized by this checkpoint.
+- a clean `npm ci --ignore-scripts --registry=https://registry.npmjs.org` was attempted but exceeded this environment's 120-second execution window.
+- `npm run expo:typecheck` was attempted afterward, but because dependencies were still absent it failed on missing Expo/React Native TypeScript bases/modules and JSX configuration. This is not recorded as a source typecheck failure or pass; it must be rerun after a successful install.
+- dependency-backed `expo:config`, `expo:deps:check`, `expo:doctor`, Vite lint/tests/build, and full release checks remain subject to a dependency-capable environment and must not be reported as passed for the post-Phase-1B.2 edit until run.
+
+Native/device validation remains deferred. Phase 1B.2 does not authorize production EAS, App Store, Play, Firebase, or Vercel deployment.

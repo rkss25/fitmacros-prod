@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { INDEXABLE_PUBLIC_ROUTES } from '../src/app/seo/routeManifest.js';
+import { INDEXABLE_PUBLIC_ROUTES } from '../src/legacy-app/seo/routeManifest.js';
 import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
 const root = process.cwd();
 const failures = [];

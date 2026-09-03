@@ -54,7 +54,7 @@ Verified directly from `src/`:
 | Contract | Current owner / reference |
 | --- | --- |
 | Client bootstrap | `src/main.jsx` |
-| Route orchestration | `src/app/routes.config.js`, `src/app/seo/routeManifest.js`, app shell code under `src/app/` |
+| Route orchestration | current production/reference owners moved without behavior change to `src/legacy-app/routes.config.js`, `src/legacy-app/seo/routeManifest.js`, and `src/legacy-app/**`; universal Expo Router owns `src/app/**` from Phase 1B.2 |
 | Brain | `src/core/engine/**` |
 | Domain | `src/domain/**` |
 | State | `src/stores/**` |
@@ -64,7 +64,7 @@ Verified directly from `src/`:
 | Firebase Functions | `functions/**` |
 | Firestore security/schema paths | `firestore.rules`, `firebase.indexes.json`, `firebase.json` |
 | PWA | `public/sw.js`, `public/manifest.webmanifest`, `public/offline.html`, `src/lib/pwa/**` |
-| SEO/static public output | `src/app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json` |
+| SEO/static public output | current production/reference owner `src/legacy-app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json`; Expo SEO/static output remains deferred to Phase 1B.3 |
 | Billing | `src/lib/billing/**`, `src/lib/firebase/paddleBilling.js`, Functions billing/webhook helpers |
 | Ads | `src/lib/ads/**`, `src/lib/config/adsConfig.js`, `src/components/ads/**` |
 | Consent | `src/lib/consent/**`, `src/components/consent/**` |
@@ -329,12 +329,26 @@ The legacy baseline above remains the current production/reference implementatio
 | Area | Added owner / configured baseline | Treatment |
 | --- | --- | --- |
 | Expo framework | `expo` SDK 57 line | universal migration foundation only |
-| React Native | `react-native` 0.86.2 | native renderer dependency; no feature screens migrated |
+| React Native | `react-native` 0.86.3 | Expo SDK 57 compatibility correction applied by `expo install --check`; no feature screens migrated |
 | React Native Web | `react-native-web` 0.21 line | web renderer dependency; PWA/SEO migration deferred to 1B.3 |
 | React / React DOM | 19.2.3 compatibility baseline | aligned with Expo SDK 57; legacy Vite regression validation remains required |
-| Expo Router | 57 line + `expo-router/entry` | temporary root `src/expo-foundation/`; final routing belongs to 1B.2 |
+| Expo Router | 57 line + `expo-router/entry` | Phase 1B.2 now uses the standard `src/app/` route root; product routes remain placeholders only |
 | Expo development client | `expo-dev-client` 57 line | CNG/development-build foundation; no native build claimed |
-| Metro | `metro.config.js` via `expo/metro-config` | Expo bundler baseline; Vite remains active production build |
+| Metro | `metro.config.cjs` via `expo/metro-config` | CommonJS config avoids Expo Doctor loading failure in the root ESM package; Vite remains active production build |
 | TypeScript | `typescript` 6.0 line + Expo base tsconfig | new migration code only; JS Brain/domain/UI preserved |
 | App configuration | `app.config.ts` | preserves `fitmacros` and `app.fitmacros.app`; no secrets included |
 | EAS | `eas.json` | profile placeholders only; project/build/signing not configured in this checkpoint |
+
+
+## Phase 1B.2 routing/platform-shell delta
+
+Phase 1B.2 changes application namespace ownership without migrating product screens:
+
+- `src/app/**` is now the standard Expo Router route tree.
+- the current React/Vite orchestration formerly under `src/app/**` is preserved under `src/legacy-app/**`; `src/main.jsx` still loads `src/legacy-app/App.jsx`.
+- explicit Expo route placeholders cover the verified canonical public/auth/protected paths, `/onboarding`, authenticated-context `/feedback` and `/install-app`, plus the dynamic `/articles/[slug]` shape.
+- `/more` is deliberately not invented as a canonical Expo route because the current runtime does not resolve it as a canonical path; current More is a logical app destination/overlay.
+- route-group layouts exist for `(public)`, `(auth)`, `(onboarding)`, and `(protected)`.
+- `src/navigation/shells/PlatformRouteShell.web.tsx` and `.native.tsx` establish a deliberate platform shell boundary; native uses safe-area framing while web does not inherit native safe-area behavior.
+- `.easignore` excludes the committed Capacitor `ios/` and `android/` folders from future EAS/CNG uploads while keeping them in the repository as the live/reference native projects.
+- no Firebase, Brain/domain, billing, ads, analytics, PWA, SEO, auth-session, or feature implementation is imported into the new route tree in this checkpoint.

@@ -36,7 +36,7 @@ const forbiddenPaths = [
   'src/features/dashboard/components/hero/MacroTrendHeroCard.jsx',
   'src/features/dashboard/components/hero/heroCardPrimitives.js',
   'src/features/dashboard/components/hero/DashboardHeroCards.module.css',
-  'src/app/AuthenticatedShell.module.css',
+  'src/legacy-app/AuthenticatedShell.module.css',
   'src/components/ui/AnalyticsSectionFrame.module.css',
   'src/features/history/components/HistoryCustomRangeModal.module.css',
   'src/features/insights/components/InsightsHighlightsSection.module.css',

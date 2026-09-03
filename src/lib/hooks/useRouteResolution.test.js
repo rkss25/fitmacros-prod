@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-vi.mock('../../app/routes.config', () => ({
+vi.mock('../../legacy-app/routes.config', () => ({
   ONBOARDING_ROUTE: '/onboarding',
   appRouteByTab: {
     dashboard: '/today',
@@ -42,7 +42,7 @@ vi.mock('../../app/routes.config', () => ({
   },
 }));
 
-vi.mock('../../app/seo/routeManifest', () => ({
+vi.mock('../../legacy-app/seo/routeManifest', () => ({
   getNormalizedPath: (p) => {
     if (!p || p === '/') return '/';
     return p.replace(/\/+$/, '') || '/';

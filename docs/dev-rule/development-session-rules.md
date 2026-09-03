@@ -29,6 +29,8 @@ All non-conflicting rules in this file remain binding throughout the migration, 
 
 During the mixed Phase 1 migration window, Capacitor commands and the committed `ios/` / `android/` projects remain legacy production/reference operations. Expo/CNG work must follow the active migration checkpoint in `docs/migration/react-native/STATUS.md`; do not run Expo Prebuild over the committed Capacitor native projects unless a later approved checkpoint explicitly transfers native-project ownership.
 
+During Phase 1B.2 and later mixed-runtime checkpoints, `src/app/` is the Expo Router namespace and `src/legacy-app/` preserves the current React/Vite orchestration until cutover. Do not move product features into `src/app/` outside the specifically authorized migration subphase, and do not route new Vite work back into `src/app/`.
+
 ## Investigation and implementation
 
 Before changes:

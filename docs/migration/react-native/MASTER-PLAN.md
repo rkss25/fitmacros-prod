@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; implementation has not started beyond Phase 1A migration-control documentation.
+Status: approved architecture; Phase 1B.2 universal routing/platform-shell foundation is implemented as the current migration checkpoint candidate. Product feature migration has not started.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -128,6 +128,8 @@ This differs slightly from the package versions recorded in the approved PDF bec
 - `src/lib/native/`, `ios/`, `android/`, `capacitor.config.json`: current Capacitor/native bridge.
 - `src/components/`: shared UI/layout/system/premium/consent/ads primitives.
 - `src/features/`: route/feature composition.
+- `src/legacy-app/`: current React/Vite application orchestration, route manifest, and current navigation state during the mixed migration window.
+- `src/app/`: Expo Router universal route tree from Phase 1B.2 onward; routing-only placeholders until feature migration.
 - `functions/`: separate Firebase Functions project for server-owned behavior.
 - `scripts/`: repository validators/build/release/deployment/package helpers.
 
@@ -456,7 +458,7 @@ Documentation, inventory, source-of-truth protocol, parity ledger, risk register
 
 ### Phase 1B.1 — Expo universal foundation only
 
-Future authorized scope:
+Implemented checkpoint scope:
 
 - initialize compatible stable Expo foundation
 - TypeScript baseline for new code
@@ -467,7 +469,7 @@ Future authorized scope:
 
 ### Phase 1B.2 — Universal routing and platform shells
 
-Future scope: establish route groups/shell boundaries and canonical-path strategy without migrating full product features.
+Implemented checkpoint scope: establish the standard `src/app/` Expo Router tree, public/auth/onboarding/protected route groups, canonical-path placeholders, and web/native shell boundaries without migrating product features. The live Vite orchestration is preserved under `src/legacy-app/`.
 
 ### Phase 1B.3 — Web/PWA/SEO foundation
 

@@ -1,6 +1,6 @@
 # fitmacros React Native migration parity matrix
 
-Status: Phase 1A inventory baseline. No item in this file has been migrated yet.
+Status: Phase 1B.2 routing/platform-shell structure is established. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
 
 Migration status values:
 
@@ -53,13 +53,28 @@ Reuse classification:
 
 ### Route topology baseline
 
-Verified from `src/app/seo/routeManifest.js`:
+Verified from `src/legacy-app/seo/routeManifest.js`:
 
 - 45 manifest routes total.
 - 29 indexable public canonical routes.
 - 5 public noindex routes (`/login` plus 4 utility routes).
 - 11 protected noindex routes.
 - `vercel.json` additionally contains an explicit noindex header for `/more`; route behavior must continue to be verified from app routing rather than inferred from the header.
+
+## A.1 Phase 1B.2 route-shell checkpoint
+
+Phase 1B.2 migrates **route ownership and shell boundaries only**, not the product screens listed above. The route files under `src/app/**` are placeholders whose job is to reserve the correct universal URL and shell. Current behavior remains owned by `src/legacy-app/**` plus the existing feature/component/store layers.
+
+| Route class | Current production/reference owner | New universal owner | Phase 1B.2 result | Product parity status |
+| --- | --- | --- | --- | --- |
+| Indexable public static paths | `src/legacy-app/seo/routeManifest.js` + public features/prerender | `src/app/(public)/**` | canonical path placeholders established | feature/content/SEO not migrated |
+| Articles | legacy article registry + route manifest | `src/app/(public)/articles/index.tsx` + `[slug].tsx` | hub + dynamic slug path shape established | static params/content/metadata deferred to 1B.3/feature migration |
+| Login | legacy public router/auth feature | `src/app/(auth)/login.tsx` | auth shell path established | auth/session UI not migrated |
+| Onboarding | legacy auth/bootstrap + onboarding feature | `src/app/(onboarding)/onboarding.tsx` | dedicated onboarding shell path established | onboarding behavior not migrated |
+| Protected manifest routes | legacy route config/manifest + AppShell | `src/app/(protected)/**` | 11 canonical protected paths established | auth gating/navigation/product UI not migrated |
+| Authenticated More-context URLs | legacy `authenticatedMoreScreenAccess.js` | protected placeholders for `/feedback` and `/install-app`; public utility/legal URLs remain under public route group | verified URL reservation only | contextual More behavior not migrated |
+| Logical More destination | current `MoreScreen`/`MoreOverlay` state | no `/more` Expo route | no canonical route invented because current resolver does not expose one | navigation behavior deferred |
+| Platform shell | current DOM/Capacitor shell behavior | `src/navigation/shells/PlatformRouteShell.*` | web/native shell boundary established; native safe area isolated | top/bottom nav, auth, keyboard, gestures, and feature chrome not migrated |
 
 ## B. Shared UI/system inventory
 
@@ -158,8 +173,8 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Foundation item | Legacy owner preserved | New universal owner | Current result | Product parity status |
 | --- | --- | --- | --- | --- |
 | App runtime entry | `src/main.jsx` + Vite scripts | `package.json#main = expo-router/entry` for Expo commands | coexists; legacy remains production/reference | no feature migrated |
-| Route root | `src/app/**` | temporary `src/expo-foundation/**` | isolated placeholder only | canonical route parity not started; 1B.2 owns it |
-| Bundler | Vite | Metro via `metro.config.js` | both configs present; Vite remains production build | web cutover not started |
+| Route root | current Vite orchestration now preserved at `src/legacy-app/**` | standard Expo `src/app/**` | Phase 1B.2 route groups/placeholders established | route structure migrated; product parity not started |
+| Bundler | Vite | Metro via `metro.config.cjs` | both configs present; Vite remains production build | web cutover not started |
 | Type system | JS/JSX legacy | strict TypeScript baseline with JS allowed | no mass conversion | behavior unchanged |
 | Native configuration | committed Capacitor `ios/`/`android/` + `capacitor.config.json` | `app.config.ts` + expo-dev-client/CNG intent | Expo config added; no prebuild over legacy projects | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |

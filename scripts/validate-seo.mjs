@@ -12,8 +12,8 @@ import {
   PUBLIC_ROUTE_SCREEN_MAP,
   getFallbackMetadata,
   seoRouteManifest,
-} from '../src/app/seo/routeManifest.js';
-import { appRouteByTab } from '../src/app/routes.config.js';
+} from '../src/legacy-app/seo/routeManifest.js';
+import { appRouteByTab } from '../src/legacy-app/routes.config.js';
 import { articleRegistry, getArticleBySlug, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
 import {
   ARTICLE_DECISION_GUIDE_SLUGS,

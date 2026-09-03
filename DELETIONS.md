@@ -2,6 +2,20 @@
 
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
+## 2026-09-03 — Phase 1B.2 routing namespace cleanup
+
+Removed migration-only files/config paths that are no longer valid after the standard Expo Router route root became authoritative:
+
+- `src/expo-foundation/_layout.tsx` — Phase 1B.1 temporary router placeholder; replaced by the standard `src/app/_layout.tsx`.
+- `src/expo-foundation/index.tsx` — Phase 1B.1 temporary placeholder route; replaced by the grouped `src/app/**` routing foundation.
+- `metro.config.js` — ESM-form Metro config that Expo Doctor could not load correctly in this root `type: module` package; replaced by `metro.config.cjs`.
+
+Relocation, not deletion of behavior:
+
+- the former React/Vite orchestration directory `src/app/**` moved to `src/legacy-app/**` so Expo Router can own the standard `src/app/` namespace. `src/main.jsx`, imports, validators, and current docs were updated to preserve the same live/reference Vite behavior.
+
+No product screen, route behavior, Firebase contract, Brain/domain logic, billing, ads, analytics, PWA implementation, Capacitor native project, or environment file was removed.
+
 
 ## 2026-08-30 — Verified unused source-boundary cleanup
 

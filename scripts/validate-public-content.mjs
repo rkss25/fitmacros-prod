@@ -7,7 +7,7 @@ import {
   INDEXABLE_PUBLIC_ROUTES,
   SITE_ORIGIN,
   seoRouteManifest,
-} from '../src/app/seo/routeManifest.js';
+} from '../src/legacy-app/seo/routeManifest.js';
 import {
   articleRegistry,
   getArticlePath,

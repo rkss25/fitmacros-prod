@@ -283,7 +283,7 @@ Post-approval activation is a separate phase and is not part of LVC-0 through LV
 
 ## Runtime and SEO owners
 
-- `src/app/seo/routeManifest.js` owns canonical/indexable public route metadata.
+- `src/legacy-app/seo/routeManifest.js` owns canonical/indexable public route metadata.
 - `scripts/prerender-public-pages.mjs` owns crawler-readable static public HTML.
 - `vercel.json` owns static public-route delivery before the SPA fallback.
 - `src/lib/config/adsConfig.js` owns publisher/slot/env config and the live kill switch.

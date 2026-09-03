@@ -53,7 +53,7 @@ Live requests remain controlled by the existing runtime decision order. Public p
 
 ### Canonical route ownership
 
-`src/app/seo/routeManifest.js` is the source of truth for indexable public routes, metadata, and sitemap eligibility. It includes the public product pages and every registered article detail route.
+`src/legacy-app/seo/routeManifest.js` is the source of truth for indexable public routes, metadata, and sitemap eligibility. It includes the public product pages and every registered article detail route.
 
 ### Static HTML generation
 
@@ -79,7 +79,7 @@ The safety rule is to prevent the live script/request from loading when a gate f
 - `src/lib/ads/adRuntimeGuards.js` owns production host, preview, WebContainer, staging, localhost, native-shell, and configured-placement decisions.
 - `src/components/ads/AdSlot.jsx` owns consent and premium gates before live rendering.
 - `src/lib/ads/adsQaRuntime.js` owns dev/local/WebContainer placeholder helpers only.
-- `src/app/seo/routeManifest.js`, `scripts/prerender-public-pages.mjs`, and `vercel.json` own public discovery and static delivery; they must not own ad eligibility.
+- `src/legacy-app/seo/routeManifest.js`, `scripts/prerender-public-pages.mjs`, and `vercel.json` own public discovery and static delivery; they must not own ad eligibility.
 
 Feature screens should only pass a placement key. They must not hard-code publisher IDs, slot IDs, runtime host rules, consent exceptions, premium exceptions, or crawler-review logic.
 

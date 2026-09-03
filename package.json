@@ -15,7 +15,7 @@
     "expo:config": "expo config --type public",
     "expo:deps:check": "expo install --check",
     "expo:doctor": "npx expo-doctor",
-    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:config && npm run expo:deps:check",
+    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:config && npm run expo:deps:check",
     "test": "vitest run --exclude tests/firestore/**",
     "test:run": "vitest run --exclude tests/firestore/**",
     "test:watch": "vitest --exclude tests/firestore/**",
@@ -70,7 +70,9 @@
     "release:workflow:validate": "node ./scripts/validate-release-workflows.mjs",
     "production:readiness:validate": "node ./scripts/validate-production-readiness.mjs",
     "content:validate": "node ./scripts/validate-public-content.mjs",
-    "content:production:validate": "node ./scripts/validate-public-content-production.mjs"
+    "content:production:validate": "node ./scripts/validate-public-content-production.mjs",
+    "expo:typecheck": "tsc --noEmit",
+    "expo:routing:validate": "node ./scripts/validate-expo-routing.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

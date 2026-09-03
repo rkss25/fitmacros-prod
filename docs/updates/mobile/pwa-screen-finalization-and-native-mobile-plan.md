@@ -44,8 +44,8 @@ Capacitor commands are now available for local native setup. Native Google auth 
 
 ## Implemented repository ownership
 
-- `src/app/authenticatedMoreScreenAccess.js` owns authenticated More screen access rules and the allowed More URL map.
-- `src/app/moreContextScreens.jsx` renders only allowed authenticated More utility/legal/account/support screens and returns `null` for blocked marketing keys and `article:*` keys.
+- `src/legacy-app/authenticatedMoreScreenAccess.js` owns authenticated More screen access rules and the allowed More URL map.
+- `src/legacy-app/moreContextScreens.jsx` renders only allowed authenticated More utility/legal/account/support screens and returns `null` for blocked marketing keys and `article:*` keys.
 - `src/features/more/MoreOverlay.jsx` no longer renders the COMPANY section for authenticated users.
 - `src/lib/pwa/isPwaContext.js` owns installed PWA/native context detection. It checks standalone display mode, iOS standalone launch, and an optional Capacitor native runtime if one is present.
 - `src/lib/pwa/pwaRouteGate.js` owns the installed PWA/native guest public-screen allowlist.

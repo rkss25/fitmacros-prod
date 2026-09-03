@@ -3,7 +3,7 @@ import {
   useActiveTab,
   useSetActiveTabAction,
 } from '../../stores/uiStore.selectors';
-import { appTabs } from '../../app/navigation';
+import { appTabs } from '../../legacy-app/navigation';
 import TapFeedbackButton from '../ui/TapFeedbackButton';
 
 import styles from './BottomNav.module.css';

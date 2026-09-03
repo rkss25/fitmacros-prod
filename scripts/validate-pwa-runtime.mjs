@@ -35,7 +35,7 @@ const [
   read('vercel.json'),
   read('src/lib/runtime/deploymentUpdateRecovery.js'),
   read('src/components/system/RuntimeFallbackScreen.jsx'),
-  read('src/app/App.jsx'),
+  read('src/legacy-app/App.jsx'),
   read('src/components/ui/GlobalFeedbackLayer.jsx'),
   read('src/main.jsx'),
 ]);

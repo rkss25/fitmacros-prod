@@ -13,17 +13,7 @@ const config: ExpoConfig = {
   web: {
     bundler: 'metro',
   },
-  plugins: [
-    [
-      'expo-router',
-      {
-        // Phase 1B.1 must preserve the live Vite application's existing src/app ownership.
-        // Phase 1B.2 is responsible for establishing the final Expo Router route tree.
-        root: './src/expo-foundation',
-      },
-    ],
-    'expo-dev-client',
-  ],
+  plugins: ['expo-router', 'expo-dev-client'],
 };
 
 export default config;

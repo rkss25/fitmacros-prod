@@ -11,16 +11,17 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'fitmacros uses route manifests for different jobs. routes.config maps authenticated app tabs to paths. routeManifest defines public SEO behavior and protected/noindex route behavior. AppShell decides which authenticated screen component is rendered for the active app tab.',
+          text: 'During the universal migration, routing has two intentionally separate owners. The new Expo Router route tree under src/app owns future universal URL/shell structure only. The live React/Vite application remains under src/legacy-app, where routes.config maps authenticated app tabs to paths, routeManifest defines current SEO/noindex behavior, and AppShell still renders the production/reference authenticated screens.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
-            ['src/app/routes.config.js', 'Maps app tab keys to browser paths and resolves app tabs from paths.'],
-            ['src/app/seo/routeManifest.js', 'Declares public routes, utility routes, protected routes, indexability, sitemap inclusion, and route metadata.'],
-            ['src/components/layout/AppShell.jsx', 'Lazy-loads authenticated screen components for app tab keys.'],
-            ['src/app/navigation.js', 'Defines bottom navigation items for primary authenticated destinations.'],
+            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.2 contains routing-only placeholders and route-group layouts, not migrated product screens.'],
+            ['src/legacy-app/routes.config.js', 'Current Vite app mapping from logical app-tab keys to browser paths.'],
+            ['src/legacy-app/seo/routeManifest.js', 'Current production/reference public, utility, protected, indexability, sitemap, and metadata contract.'],
+            ['src/components/layout/AppShell.jsx', 'Current Vite/Capacitor authenticated shell and lazy-loaded screen composition.'],
+            ['src/legacy-app/navigation.js', 'Current bottom-navigation item definitions for the live/reference application.'],
           ],
         },
       ],

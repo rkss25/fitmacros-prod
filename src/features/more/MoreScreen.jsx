@@ -1,4 +1,4 @@
-import { renderMoreContextScreen } from '../../app/moreContextScreens';
+import { renderMoreContextScreen } from '../../legacy-app/moreContextScreens';
 import { useUiStore } from '../../stores/uiStore';
 
 export default function MoreScreen() {

@@ -183,7 +183,7 @@ Future sessions must start from the latest approved checkpoint, never from the o
 
 ## ADR-017 — Temporary isolated Expo Router root during dual-runtime foundation
 
-Status: **Accepted for Phase 1B.1 only; must be resolved in Phase 1B.2**
+Status: **Resolved by Phase 1B.2**
 
 Decision: Phase 1B.1 uses `src/expo-foundation/` as the Expo Router root instead of immediately converting `src/app/`.
 
@@ -193,7 +193,7 @@ Constraints:
 
 - `src/expo-foundation/` may contain only the minimal non-product `_layout.tsx` and `index.tsx` placeholder in this checkpoint.
 - no business logic, Firebase access, feature screen, Brain consumer, billing, ads, analytics, or PWA code may be duplicated into it.
-- Phase 1B.2 must establish the final universal routing/shell structure and remove the temporary custom-root exception when it is safe to do so.
+- Phase 1B.2 established the standard `src/app/` Expo Router tree and removed the temporary custom-root exception. The preserved Vite orchestration now lives under `src/legacy-app/`.
 - the temporary root is not authorization for a permanent second frontend implementation.
 
 ## ADR-018 — Expo SDK 57 foundation compatibility baseline
@@ -209,3 +209,33 @@ Consequences:
 - root dependencies add Expo/React Native/React Native Web/Router/dev-client foundations while legacy Vite/Capacitor remains present.
 - new migration application/config code is TypeScript; existing Brain/domain/legacy UI JavaScript is not mass-converted.
 - future SDK upgrades are dedicated audited checkpoints rather than incidental dependency updates.
+
+
+## ADR-019 — Standard `src/app` ownership transfers to Expo Router
+
+Status: **Accepted in Phase 1B.2**
+
+Decision: the universal application uses Expo Router's standard `src/app/` route root. The current React/Vite orchestration is preserved under `src/legacy-app/` until production cutover.
+
+Rationale: Expo documentation strongly prefers `src/app` and warns that custom router roots can be inconsistently understood by tooling. Moving only the legacy orchestration namespace is safer than growing a permanent custom Expo route root.
+
+Constraints:
+
+- `src/main.jsx` must continue bootstrapping `src/legacy-app/App.jsx` while Vite is production/reference.
+- imports, validators, and durable docs that refer to the live legacy route manifest must point to `src/legacy-app/**`.
+- moving the namespace is not permission to change legacy routing behavior.
+- new `src/app/**` route files remain routing-only until their feature migration checkpoint is authorized.
+
+## ADR-020 — Platform shell specialization starts at the routing boundary
+
+Status: **Accepted in Phase 1B.2**
+
+Decision: route-group shells share one contract while web and native framing resolve through `.web.tsx` and `.native.tsx` implementations under `src/navigation/shells/`.
+
+Rationale: shell-level specialization is an intentional platform boundary and avoids scattering platform checks through future feature screens. Native safe-area framing belongs at the shell boundary; browser rendering must not inherit native-only mechanics.
+
+Constraints:
+
+- Phase 1B.2 shells contain no product feature, auth, Firebase, Brain, billing, ads, analytics, or PWA logic.
+- navigation chrome, auth gating, startup resolution, tabs, headers, and migrated feature UI remain later work.
+- platform-specific files must preserve one canonical URL/route contract.

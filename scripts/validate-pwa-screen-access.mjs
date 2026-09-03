@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   AUTHENTICATED_MORE_PATH_BY_SCREEN,
   isBlockedAuthenticatedMoreScreen,
-} from '../src/app/authenticatedMoreScreenAccess.js';
+} from '../src/legacy-app/authenticatedMoreScreenAccess.js';
 import { isBlockedPwaScreen } from '../src/lib/pwa/pwaRouteGate.js';
 
 const root = process.cwd();
@@ -22,7 +22,7 @@ function read(relativePath) {
 }
 
 const moreOverlaySource = read('src/features/more/MoreOverlay.jsx');
-const moreContextSource = read('src/app/moreContextScreens.jsx');
+const moreContextSource = read('src/legacy-app/moreContextScreens.jsx');
 const routeResolutionSource = read('src/lib/hooks/useRouteResolution.js');
 
 for (const label of ['COMPANY', 'Home', 'About', 'Features', 'Pricing', 'Articles', 'Roadmap', 'Careers']) {

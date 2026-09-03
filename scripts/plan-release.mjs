@@ -168,7 +168,7 @@ function printText() {
   if (!paths.length) {
     console.log('No changed files were provided. Pass file paths directly, pipe a path list with --stdin, or use --git in a git checkout.');
     console.log('Examples:');
-    console.log('  npm run release:plan -- src/app/App.jsx functions/index.js');
+    console.log('  npm run release:plan -- src/legacy-app/App.jsx functions/index.js');
     console.log('  git diff --name-only HEAD | npm run release:plan -- --stdin');
     console.log('  npm run release:plan -- --git');
     return;

@@ -1,0 +1,19 @@
+# Expo/EAS upload exclusions during the mixed React/Vite/Capacitor -> Expo migration.
+# The committed native folders below remain the live Capacitor reference projects in Git,
+# but EAS/CNG must generate clean Expo native projects instead of consuming them.
+/node_modules
+/functions/node_modules
+/dist
+/coverage
+/.vite
+/.expo
+/.metro-cache
+/.firebase
+*.log
+.DS_Store
+.env.local
+.env.*.local
+functions/.env.local
+functions/.env.*.local
+/ios
+/android

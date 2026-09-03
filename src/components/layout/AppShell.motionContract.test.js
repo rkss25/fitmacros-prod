@@ -17,7 +17,7 @@ describe('AppShell shared motion contract', () => {
     expect(tokenCss).toContain('--motion-duration-screen-transition: var(--motion-duration-standard);');
     expect(tokenCss).toContain('--motion-distance-screen-transition: 6px;');
     expect(tokenCss).toContain('--motion-duration-deliberate: 220ms;');
-    expect(navigationActions).toContain("import { appTabs } from '../app/navigation';");
+    expect(navigationActions).toContain("import { appTabs } from '../legacy-app/navigation';");
     expect(navigationActions).toContain('const TAB_TRANSITION_ORDER = appTabs.map((tab) => tab.key);');
     expect(navigationActions).toContain('function resolveActiveTabTransitionDirection(previousTab, nextTab)');
     expect(uiStoreHelpers).toContain("activeTabTransitionDirection: 'neutral'");

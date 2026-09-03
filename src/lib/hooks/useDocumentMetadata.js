@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { resolveMetadataForPath } from '../../app/seo/routeMetadata';
+import { resolveMetadataForPath } from '../../legacy-app/seo/routeMetadata';
 import { applyDocumentMetadata } from '../seo/documentMetadata';
 import { applyStructuredData, removeStructuredData } from '../seo/structuredData';
 

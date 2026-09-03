@@ -127,3 +127,20 @@ Phase 1B.1 may be approved when:
 8. one complete repository ZIP is delivered.
 
 After approval, the next authorized checkpoint is **Phase 1B.2 — universal routing and platform shells only**. Phase 1B.2 must begin from this approved repository and must explicitly resolve the temporary `src/expo-foundation/` router-root exception rather than allowing a second route tree to grow accidentally.
+
+
+## Phase 1B.2 checkpoint acceptance
+
+Phase 1B.2 may be approved when:
+
+1. the Phase 1B.1 package/lockfile state is synchronized and React Native is on the Expo SDK 57-compatible `0.86.3` resolution.
+2. Expo Router uses the standard `src/app/` route root with no remaining `src/expo-foundation/` custom-root exception.
+3. public, auth, onboarding, and protected route-group layouts exist and canonical route placeholders cover the verified legacy path contract without inventing `/more`.
+4. the current Vite orchestration is preserved under `src/legacy-app/`, and `src/main.jsx` still boots it without product behavior changes.
+5. web/native platform-shell boundaries exist outside feature UI and contain no migrated business/provider logic.
+6. Metro config loads through the ESM-safe CommonJS `metro.config.cjs` path.
+7. the committed Capacitor `ios/` and `android/` projects remain in the repo while `.easignore` prevents future EAS/CNG uploads from treating them as Expo native source.
+8. available routing/foundation/legacy validation is recorded truthfully and native/device checks remain deferred unless actually run.
+9. one complete repository ZIP is delivered.
+
+After approval, the exact next authorized checkpoint is **Phase 1B.3 — web/PWA/SEO foundation only**.

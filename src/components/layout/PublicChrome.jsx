@@ -7,7 +7,7 @@ import { appIcons } from '../ui/appIcons';
 import { useAuthStore } from '../../stores/authStore';
 import { footerColumns, mobileNavLinks, topNavLinks } from '../../features/public/publicNavConfig';
 import PublicSocialLinks from '../../features/public/components/PublicSocialLinks';
-import { PUBLIC_ROUTE_PATHS } from '../../app/seo/routeManifest.js';
+import { PUBLIC_ROUTE_PATHS } from '../../legacy-app/seo/routeManifest.js';
 
 const PUBLIC_HISTORY_KEY = 'fitmacros.publicHistory';
 const MAX_PUBLIC_HISTORY_ITEMS = 24;

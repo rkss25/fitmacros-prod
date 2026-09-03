@@ -5,9 +5,9 @@ import {
   appRouteByTab,
   getAppTabForPath,
   publicRouteMap,
-} from '../../app/routes.config';
-import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from '../../app/authenticatedMoreScreenAccess';
-import { getNormalizedPath } from '../../app/seo/routeManifest';
+} from '../../legacy-app/routes.config';
+import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from '../../legacy-app/authenticatedMoreScreenAccess';
+import { getNormalizedPath } from '../../legacy-app/seo/routeManifest';
 import { isBlockedPwaScreen } from '../pwa/pwaRouteGate';
 import { useRuntimeStore } from '../../stores/runtimeStore';
 

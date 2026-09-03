@@ -1,4 +1,4 @@
-import { appTabs } from '../app/navigation';
+import { appTabs } from '../legacy-app/navigation';
 import { blurActiveElementSafely } from '../lib/ui/mobileInteractionGuard';
 import { resolveMoreContextForTab } from './uiStore.helpers';
 

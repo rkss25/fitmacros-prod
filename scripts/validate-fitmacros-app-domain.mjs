@@ -62,7 +62,7 @@ notIncludes('functions/.env', 'webcontainer.io', 'Functions env must not keep st
 notIncludes('functions/.env', 'capacitor://localhost,https://fitmacros.app', 'Native origins must not be ordered before canonical production origins in Functions env.');
 assert(!/^PADDLE_ALLOWED_ORIGINS=.*capacitor:\/\/localhost/m.test(functionsEnv), 'Paddle allowed origins must stay web-only and must not include capacitor://localhost.');
 
-includes('src/app/seo/routeManifest.js', "export const SITE_ORIGIN = 'https://fitmacros.app';", 'SEO canonical origin must be fitmacros.app.');
+includes('src/legacy-app/seo/routeManifest.js', "export const SITE_ORIGIN = 'https://fitmacros.app';", 'SEO canonical origin must be fitmacros.app.');
 includes('index.html', '<link rel="canonical" href="https://fitmacros.app/" />', 'Root canonical URL must be fitmacros.app.');
 includes('public/robots.txt', 'Sitemap: https://fitmacros.app/sitemap.xml', 'robots.txt sitemap URL must use fitmacros.app.');
 includes('public/sitemap.xml', '<loc>https://fitmacros.app/</loc>', 'sitemap.xml must use fitmacros.app URLs.');

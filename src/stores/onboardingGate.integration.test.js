@@ -172,7 +172,7 @@ vi.mock('../features/public/InfoPageScreen', () => ({
   default: () => React.createElement('div', null, 'Public info screen'),
 }));
 
-const { default: App } = await import('../app/App.jsx');
+const { default: App } = await import('../legacy-app/App.jsx');
 const { useAuthStore } = await import('./authStore');
 const { useProfileStore } = await import('./profileStore');
 const { useTargetStore } = await import('./targetStore');

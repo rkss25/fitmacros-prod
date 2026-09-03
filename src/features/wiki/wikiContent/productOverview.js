@@ -36,8 +36,8 @@ export const productOverviewArticle = {
           type: 'table',
           columns: ['Surface', 'Audience', 'What belongs there', 'Verified owner'],
           rows: [
-            ['Public site', 'Logged-out and logged-in visitors', 'Landing, features, pricing, articles, support, legal, account deletion information, and public utility pages.', 'src/app/seo/routeManifest.js and public feature screens'],
-            ['Authenticated app', 'Signed-in users', 'Today, History, Quick Log, Meals, Insights, Profile, Premium, notifications, and hidden app destinations.', 'src/app/routes.config.js and src/components/layout/AppShell.jsx'],
+            ['Public site', 'Logged-out and logged-in visitors', 'Landing, features, pricing, articles, support, legal, account deletion information, and public utility pages.', 'src/legacy-app/seo/routeManifest.js for current production/reference behavior; src/app/(public) for the migration route shell'],
+            ['Authenticated app', 'Signed-in users', 'Today, History, Quick Log, Meals, Insights, Profile, Premium, notifications, and hidden app destinations.', 'src/legacy-app/routes.config.js and src/components/layout/AppShell.jsx for current behavior; src/app/(protected) for the migration route shell'],
             ['Premium layer', 'Users with paid access or purchase intent', 'Simulator access, advanced/premium surfaces, checkout, restore purchases, entitlement interpretation, and paid-feature gating.', 'billing store/selectors, premium screens, billing runtime helpers'],
             ['Admin layer', 'Accounts with server-issued admin claims', 'Admin screen and Wiki. These must stay hidden from regular users and excluded from public SEO/sitemap surfaces.', 'auth admin-claim selectors, More overlay, protected route manifest entries'],
           ],

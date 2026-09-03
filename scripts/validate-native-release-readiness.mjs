@@ -30,7 +30,7 @@ const iosProject = read('ios/App/App.xcodeproj/project.pbxproj');
 const entitlements = read('ios/App/App/App.entitlements');
 const bridge = read('src/lib/native/nativeAppUrlBridge.js');
 const authStore = read('src/stores/authStore.js');
-const app = read('src/app/App.jsx');
+const app = read('src/legacy-app/App.jsx');
 const phaseDoc = read('docs/updates/mobile/native-phase-6-release-readiness.md');
 
 assert(packageJson.dependencies?.['@capacitor/app'], 'package.json must include @capacitor/app for app URL/deep-link handling.');
