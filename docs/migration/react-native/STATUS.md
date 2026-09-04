@@ -4,13 +4,13 @@ Last updated: 2026-09-04
 
 ## Current migration phase
 
-**Phase 1B.6 — foundation integration gate only**
+**Phase 1B complete — foundation accepted; Phase 1C is next and not yet started**
 
-Status: **Phase 1B.5 is approved from the corrected StackBlitz evidence, and Phase 1B.6 source integration gate implementation is now present. The foundation gate adds public-asset completeness validation, a composed dependency-backed integration command, and isolated clean Expo CNG/prebuild validation that cannot overwrite the committed Capacitor native projects. No product feature has migrated and no production/native-project ownership has transferred.**
+Status: **Phase 1B.6 is accepted from the completed StackBlitz integration-gate evidence. The deterministic gate passed source/assets, the Phase 1B.1–1B.5 foundation chain, 45/45 focused Brain/runtime tests, TypeScript, Expo static export + generated SEO/PWA validation, isolated clean CNG/prebuild generation, lint, 1347/1347 full tests, and the legacy Vite production build with 29-route prerender/SEO validation. No product feature has migrated and no production/native-project ownership has transferred. Phase 1C is the next authorized checkpoint and has not started.**
 
 Phase 1B.6 integrates the completed Phase 1B.1–1B.5 foundation as one gate. It does not add feature behavior: Expo routes remain placeholders, React/Vite/Capacitor remains production/reference, and native provider implementations remain deferred.
 
-The first dependency-backed Phase 1B.6 StackBlitz gate run reached Expo static export successfully after passing source/assets, the Phase 1B.1–1B.5 foundation chain, 45/45 focused Brain/runtime tests, and TypeScript. Expo emitted the expected SEO titles as `<title data-rh="true">…</title>`, but the existing export validator required the exact serialization `<title>…</title>` and therefore reported 29 title-only failures. The validator now compares the exact title text while allowing harmless element attributes. Phase 1B.6 remains a candidate until the corrected integration gate is rerun through isolated CNG, lint, full tests, and the legacy Vite build.
+The corrected Phase 1B.6 rerun closed that title-serialization issue and completed the full deterministic gate. Expo emitted 100 static route outputs, `expo:web:validate` passed, isolated CNG generated clean iOS/Android projects outside the committed Capacitor directories, lint passed, the full suite passed 246/246 files and 1347/1347 tests, and the legacy Vite build prerendered and validated all 29 public SEO routes. Expo Doctor separately reported two external-service failures plus a StackBlitz workspace warning that `.expo` was not ignored. The canonical repository already contains `.expo/` in the root `.gitignore`, repository hygiene explicitly enforces that rule and rejects tracked/generated `.expo`, and the handoff ZIP contains no `.expo`; therefore no duplicate source ignore edit is required. A Git-backed workspace that previously tracked `.expo` must untrack that generated state locally before commit.
 
 ## Source-of-truth checkpoint
 
@@ -46,7 +46,7 @@ The user explicitly authorized Phase 1B.4 from the delivered Phase 1B.3 checkpoi
 - Expo Doctor local checks are clean in the corrected run; its two remaining failures are online-service fetch/server failures.
 - native compilation remains deferred until a native-capable environment.
 
-The remaining foundation evidence is now concentrated in Phase 1B.6: complete Expo static export from a complete workspace plus isolated CNG generation, followed later by native compilation/device gates.
+The Phase 1B foundation evidence is now closed for source, dependency-backed web/runtime validation, and isolated CNG generation. Xcode/Gradle compilation, simulator/device behavior, EAS, and deferred native provider parity remain later native-capable gates and are not retroactively claimed by Phase 1B.
 
 ## Phase 1B.3 web/PWA/SEO foundation now present
 
@@ -158,14 +158,14 @@ No Brain formula, recommendation rule, target authority, projection calculation,
 - [x] Phase 1B.2 — standard Expo Router tree and platform shells implemented
 - [ ] Phase 1B.2 — all dependency-backed/native deferred validation evidence closed
 - [x] Phase 1B.3 — web/PWA/SEO source foundation implemented
-- [ ] Phase 1B.3 — dependency-backed Expo static export + export validator completed from a complete workspace (source gate passes; one StackBlitz export was blocked by a missing binary asset in that workspace)
+- [x] Phase 1B.3 — dependency-backed Expo static export + export validator completed from the complete Phase 1B.6 workspace
 - [x] Phase 1B.4 — platform service adapters source boundary implemented
-- [ ] Phase 1B.4 — dependency-backed typecheck/Doctor validation closed
+- [x] Phase 1B.4 — dependency-backed adapter/config/typecheck validation closed; Doctor external-service limitations documented separately
 - [x] Phase 1B.5 — Brain/domain/runtime compatibility source boundary implemented
 - [x] Phase 1B.5 — dependency-backed StackBlitz validation executed and failures captured
 - [x] Phase 1B.5 — corrected Brain/domain/runtime/typecheck/Vite rerun passes (45/45 focused tests, 1347/1347 full tests, TypeScript clean, Vite build + 29-route SEO clean)
 - [x] Phase 1B.6 — source integration gate implemented
-- [ ] Phase 1B.6 — complete Expo web export + isolated CNG gate evidence closed
+- [x] Phase 1B.6 — complete deterministic integration gate accepted: Expo export/SEO, isolated CNG, lint, 1347/1347 tests, and legacy Vite build passed
 - [ ] Phase 1C+ — feature-by-feature migration
 - [ ] Phase 1 full web/PWA parity/cutover
 - [ ] Phase 2 — native mobile completion and polish
@@ -237,15 +237,11 @@ The static-export gate is therefore still open. A dependency-capable StackBlitz/
 
 ## Last approved migration checkpoint
 
-**Phase 1B.5 — Brain/domain/runtime compatibility only.**
+**Phase 1B.6 — foundation integration gate accepted.**
 
-The user's Phase 1B.5 instruction explicitly authorizes continuation from the delivered Phase 1B.4 full-repository checkpoint. Earlier dependency-backed validation gaps remain tracked; they are not a reason to restart from an older checkpoint.
+The completed deterministic gate is the accepted foundation checkpoint. Earlier Phase 1B source/dependency evidence is preserved in this file for history; do not restart from an older Phase 1B ZIP.
 
-## Current candidate checkpoint
-
-**Phase 1B.6 — foundation integration gate only.**
-
-## Next authorized migration checkpoint after Phase 1B.6 approval
+## Next authorized migration checkpoint
 
 **Phase 1C — feature-by-feature migration, beginning with onboarding + profile fundamentals.**
 
@@ -294,27 +290,18 @@ Phase 1B.5 is therefore accepted. No Xcode/Android/EAS/device validation is clai
 
 ## Validation record — Phase 1B.6
 
-### Phase 1B.5 acceptance evidence imported from the corrected StackBlitz run
+### Final accepted StackBlitz evidence
 
-- `npm run expo:foundation:validate` passed, including Phase 1B.2 routing, Phase 1B.3 web source, Phase 1B.4 adapter, Phase 1B.5 Brain/runtime, Expo config, and dependency checks.
-- `expo install --check` reported dependencies are up to date.
+- `npm run expo:integration:source:validate` passed, including exact 110-icon public-asset parity and no feature/native ownership drift.
+- the complete Phase 1B.1–1B.5 foundation/config/dependency chain passed and `expo install --check` reported dependencies are up to date.
 - `npm run expo:brain:test` passed 10/10 files and 45/45 tests.
 - `npm run expo:typecheck` passed with no errors.
-- `npm run lint` completed without an error.
-- `npm run test` passed 246/246 files and 1347/1347 tests.
-- `npm run build` passed, transformed 3257 modules, prerendered all 29 public routes, and passed SEO validation.
-- Expo Doctor reached 19/21; the two failures were network/server-backed checks only.
-- `npm run expo:web:build` reached Expo export but the StackBlitz workspace lacked `public/food-icons/chicken-breast.webp`; the approved repository contains that file and has an exact 110 registry / 110 WebP file match.
+- `npm run expo:web:build` completed, emitted 100 static route outputs, stamped the service worker, and `npm run expo:web:validate` passed after the title validator was corrected to compare canonical text independent of harmless React Helmet attributes.
+- `npm run expo:native:prebuild:validate` passed; clean Expo iOS/Android projects were generated only in a temporary workspace and the committed Capacitor native projects remained untouched.
+- lint passed.
+- the full Vitest suite passed 246/246 files and 1347/1347 tests.
+- the legacy Vite production build passed, transformed 3257 modules, prerendered all 29 public routes, and passed SEO validation for all 29 crawler-readable routes.
+- Expo Doctor separately reached 18/21 in the StackBlitz workspace. Two failures were explicit external-service failures (Expo config schema fetch and React Native Directory metadata). The third warning said `.expo` was not ignored, but the canonical repository already contains `.expo/` in root `.gitignore`, `validate-repo-hygiene.mjs` enforces it, generated-artifact validation rejects `.expo`, and the accepted ZIP contains no `.expo`. This is recorded as workspace Git/generated-state drift rather than a missing source rule.
+- Xcode compile, Android Gradle compile, simulators/devices, EAS, and deferred native-provider parity remain later native-capable gates; Phase 1B does not claim them.
 
-### Phase 1B.6 implementation-environment checks
-
-- `node scripts/validate-expo-public-assets.mjs` — verifies required PWA/SEO root assets and exact 110-to-110 canonical food-icon registry/public-file parity.
-- `node scripts/validate-foundation-integration.mjs` — verifies the Phase 1B.6 placeholder-only route boundary, legacy Vite ownership, production Vercel ownership, CNG ignore boundary, and safe integration scripts.
-- all repository/static validators available without dependency installation are rerun before handoff.
-
-### Evidence that remains external/dependency/native
-
-- rerun `npm run expo:web:build` from a complete workspace so Expo static export and generated-output validation finish.
-- run `npm run expo:native:prebuild:validate` after `npm ci`; this generates clean Expo native projects in a temporary directory and must leave committed Capacitor `ios/` / `android/` byte-identical.
-- run `npm run expo:doctor`; online-only failures may be documented when the external Expo/React Native Directory services are unavailable, but local config/Metro/package failures are not acceptable.
-- Xcode compile, Android Gradle compile, simulators/devices, and EAS remain separate native-capable gates and are not claimed by Phase 1B.6 source implementation.
+Phase 1B.6 is accepted. Phase 1C is the next authorized checkpoint and has not started.

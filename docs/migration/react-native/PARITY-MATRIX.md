@@ -199,7 +199,7 @@ Phase 1B.3 establishes the browser delivery/metadata/PWA foundation without migr
 | Public page presentation | current Vite screens/content | Expo placeholders only | deliberately not migrated | feature/public-content migration later |
 | Structured data / article body HTML | current Vite prerender pipeline | not yet migrated | no false parity claim | implement with actual public page migration |
 
-Phase 1B.3 source-level migration status: **implemented**. Static export/build evidence: **deferred in the AI environment because a complete dependency install could not finish**.
+Phase 1B.3 source-level migration status: **implemented and dependency-backed export evidence closed through the accepted Phase 1B.6 gate**. Expo static export generated 100 route outputs and the generated web/PWA/SEO validator passed.
 
 
 ## Phase 1B.4 platform service adapter checkpoint
@@ -242,10 +242,10 @@ Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, aut
 
 | Integration surface | Gate owner | Phase 1B.6 state | Remaining work before feature migration approval |
 | --- | --- | --- | --- |
-| Cross-phase source boundary | `scripts/validate-foundation-integration.mjs` | placeholder-only routes, legacy Vite ownership, production Vercel ownership, CNG safety boundary validated | rerun in final dependency workspace |
-| Public/static binary assets | `scripts/validate-expo-public-assets.mjs` | exact canonical food-icon registry/public file parity plus PWA/SEO root assets | Expo export must complete from a workspace containing all files |
-| Universal web export | `npm run expo:web:build` | source gate ready; prior corrected run reached export but workspace missed one binary asset | complete static export + generated-output validation |
+| Cross-phase source boundary | `scripts/validate-foundation-integration.mjs` | accepted; placeholder-only routes, legacy Vite ownership, production Vercel ownership, and CNG safety boundary validated | preserve through Phase 1C |
+| Public/static binary assets | `scripts/validate-expo-public-assets.mjs` | accepted; 110/110 canonical food icons plus PWA/SEO root assets validated | preserve exact parity |
+| Universal web export | `npm run expo:web:build` | accepted; 100 Expo static route outputs generated and web/PWA/SEO export validation passed | production cutover remains later |
 | Universal Brain/runtime | `npm run expo:brain:test` | corrected StackBlitz run passed 45/45 focused tests; full suite passed 1347/1347 | no feature consumer migration yet |
-| Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | isolated CNG/prebuild gate implemented; committed Capacitor projects protected | execute after npm ci; Xcode/Gradle compile still later |
+| Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | accepted; isolated CNG/prebuild passed and committed Capacitor projects remained protected | Xcode/Gradle compile still later |
 | Production ownership | `src/main.jsx`, `vercel.json`, committed Capacitor native dirs | unchanged legacy/reference owners | cutover prohibited until later web/native gates |
-| Feature presentation/state | Expo route placeholders only | deliberately not migrated | Phase 1C begins with onboarding + profile after 1B.6 approval |
+| Feature presentation/state | Expo route placeholders only | deliberately not migrated | Phase 1C is now authorized, beginning with onboarding + profile fundamentals |

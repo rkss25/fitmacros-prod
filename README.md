@@ -49,7 +49,7 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-Phase 1B.6 integrates the completed Phase 1B.1-1B.5 Expo/router/web/platform-service/Brain-runtime foundation without migrating a feature. The gate adds deterministic public-asset completeness checks, one composed foundation validation command, and an isolated Expo CNG/prebuild check that can generate clean native projects without touching the committed Capacitor `ios/` and `android/` reference projects.
+Phase 1B.6 is accepted and closes the Expo/router/web/platform-service/Brain-runtime foundation without migrating a feature. The deterministic gate validates public assets, the full Phase 1B foundation, Expo static web output, isolated CNG/prebuild generation, lint/tests, and the legacy Vite build without touching the committed Capacitor `ios/` and `android/` reference projects. Phase 1C is the next authorized migration checkpoint, beginning with onboarding + profile fundamentals.
 
 ```bash
 npm run expo:integration:source:validate

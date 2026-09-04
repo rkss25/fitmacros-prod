@@ -328,16 +328,17 @@ npm run expo:doctor
 
 Acceptance rule for Doctor: local package/config/Metro findings must be fixed. A failure may be classified as external only when Doctor explicitly reports an Expo API or React Native Directory network/server failure and all deterministic local gates pass.
 
-First Phase 1B.6 dependency-backed gate evidence:
+Final Phase 1B.6 dependency-backed acceptance evidence:
 
-- source/integration and 110-icon public-asset validation passed;
-- the Phase 1B.1–1B.5 foundation chain passed;
-- focused Brain/runtime tests passed 45/45;
-- `tsc --noEmit` passed;
-- Expo static export completed and emitted 100 static route outputs;
-- exported-output validation then stopped on 29 title-only assertions because Expo/React Helmet serialized valid titles with `data-rh="true"`;
-- the validator has been corrected to compare exact title text independent of harmless `<title>` attributes;
-- isolated CNG, lint, full tests, and the legacy Vite build were not reached in that gate run and remain required on rerun.
+- source/integration and exact 110-icon public-asset validation passed;
+- the complete Phase 1B.1–1B.5 foundation/config/dependency chain passed and Expo dependencies were reported up to date;
+- focused Brain/runtime tests passed 45/45 and `tsc --noEmit` passed;
+- Expo static export completed with 100 static route outputs and generated web/PWA/SEO validation passed;
+- isolated CNG/prebuild passed without modifying committed Capacitor native projects;
+- lint passed;
+- full Vitest passed 246/246 files and 1347/1347 tests;
+- the legacy Vite production build passed, prerendered 29 public routes, and passed 29-route SEO validation;
+- Expo Doctor separately reached 18/21: two failures were explicit external-service/network checks, while the `.expo` warning is recorded as StackBlitz workspace Git/generated-state drift because canonical `.gitignore` already contains `.expo/`, repository hygiene enforces it, and the accepted handoff contains no `.expo`.
 
 Native boundary:
 

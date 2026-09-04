@@ -72,7 +72,25 @@ The first full gate run passed source/integration validation, the exact 110-icon
 
 Exported-output validation stopped on 29 title-only assertions. Inspection of `dist/index.html` confirmed the canonical title text was correct and Expo/React Helmet serialized it as `<title data-rh="true">…</title>`. The validator had been checking for the exact byte sequence `<title>…</title>`, so it rejected valid static metadata solely because of the harmless `data-rh` attribute.
 
-The corrective rule remains strict: extract the `<title>` text and compare it exactly with the canonical SEO title while allowing attributes on the element. Wrong or missing title text still fails. No route metadata or SEO runtime behavior was changed. Because the composed gate stopped at exported-output validation, isolated CNG, lint, full tests, and the legacy Vite build remain required on the corrected rerun.
+The corrective rule remains strict: extract the `<title>` text and compare it exactly with the canonical SEO title while allowing attributes on the element. Wrong or missing title text still fails. No route metadata or SEO runtime behavior was changed. The corrected rerun subsequently passed exported-output validation and continued through isolated CNG, lint, the full test suite, and the legacy Vite build; that final evidence is recorded below.
+
+## Final Phase 1B.6 acceptance evidence
+
+The corrected StackBlitz rerun completed the deterministic integration gate end-to-end:
+
+- source/integration validation passed with no feature migration or native ownership transfer;
+- public asset integrity passed for all 110 canonical food icons plus required PWA/SEO root assets;
+- the Phase 1B.1–1B.5 validator chain passed and Expo dependencies were reported up to date;
+- focused Brain/runtime tests passed 45/45 and TypeScript passed;
+- Expo static export generated 100 route outputs and `expo:web:validate` passed;
+- isolated Expo CNG/prebuild generated clean native projects outside committed Capacitor `ios/` / `android/` and preserved those legacy directories;
+- lint passed;
+- the full Vitest suite passed 246/246 files and 1347/1347 tests;
+- the legacy Vite build passed, prerendered 29 public routes, and passed SEO validation for all 29 crawler-readable routes.
+
+Expo Doctor was intentionally run separately. It reached 18/21 in StackBlitz: the Expo config schema fetch and React Native Directory metadata checks failed because external services/network responses were unavailable, and one project-setup warning said `.expo` was not ignored. The canonical repository already has `.expo/` in root `.gitignore`, repository hygiene enforces that exact ignore rule, generated-artifact validation rejects `.expo`, and the accepted source ZIP contains no `.expo`. Therefore the warning is treated as StackBlitz workspace Git/generated-state drift rather than a missing repository rule. In a Git-backed workspace where `.expo` was previously tracked, untrack that generated directory locally before commit; do not add `.expo` to source.
+
+**Acceptance:** Phase 1B.6 is accepted. Phase 1B foundation work is complete; Phase 1C is the next authorized checkpoint and has not started.
 
 ## Public asset integrity gate
 
@@ -126,7 +144,7 @@ Those items remain later native/provider/Phase 2 gates.
 
 ## Feature-migration boundary
 
-Until Phase 1B.6 is approved:
+The following boundary remains in force at the accepted Phase 1B.6 checkpoint and until each Phase 1C feature is explicitly migrated:
 
 - all Expo route files remain placeholders;
 - no product feature may import or initialize platform providers through the route tree;
@@ -134,4 +152,4 @@ Until Phase 1B.6 is approved:
 - production continues to use React/Vite/Capacitor and active `vercel.json`;
 - `vercel.expo-preview.json` remains migration-only.
 
-After Phase 1B.6 approval, the exact next authorized work is **Phase 1C — feature-by-feature migration**, starting with onboarding + profile fundamentals according to `MASTER-PLAN.md`.
+Phase 1B.6 is approved. The exact next authorized work is **Phase 1C — feature-by-feature migration**, starting with onboarding + profile fundamentals according to `MASTER-PLAN.md`.

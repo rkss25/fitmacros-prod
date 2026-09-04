@@ -216,4 +216,6 @@ Phase 1B.6 may be approved when:
 9. Xcode/Gradle compile, simulator/device, EAS, and native provider parity remain explicitly deferred unless actually run.
 10. one complete repository ZIP is delivered with the Phase 1B.6 integration evidence and blockers documented.
 
-After approval, the exact next authorized checkpoint is **Phase 1C — feature-by-feature migration**, beginning with **onboarding + profile fundamentals**.
+**Acceptance status (2026-09-04): satisfied.** The corrected deterministic gate passed source/assets, the complete Phase 1B.1–1B.5 chain, 45/45 Brain/runtime tests, TypeScript, Expo static export + generated SEO/PWA validation, isolated CNG/prebuild, lint, 246/246 test files / 1347/1347 tests, and the legacy Vite build with 29-route prerender/SEO validation. Expo Doctor's two online-service failures remain documented; its `.expo` warning is a StackBlitz workspace Git-state discrepancy because the canonical repository already ignores and rejects `.expo` through source hygiene guards.
+
+The exact next authorized checkpoint is **Phase 1C — feature-by-feature migration**, beginning with **onboarding + profile fundamentals**.

@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; Phase 1B.4 platform service adapters are implemented as the current migration checkpoint candidate. Product feature migration has not started.
+Status: approved architecture; Phase 1B foundation work through 1B.6 is accepted from dependency-backed integration evidence. Phase 1C is the next authorized checkpoint; product feature migration has not started.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -484,7 +484,7 @@ Implemented checkpoint scope:
 - add an Expo static export/build validator and a separate Vercel migration candidate config that preserves headers/CSP and Firebase auth helper routing without replacing production `vercel.json`.
 - no public product UI/content, provider integration, or production deployment is migrated in this checkpoint.
 
-Dependency-backed static export evidence remains required before the checkpoint can be called fully validated.
+Dependency-backed static export evidence is closed through the accepted Phase 1B.6 gate: Expo static export generated 100 route outputs and the generated web/PWA/SEO validator passed.
 
 ### Phase 1B.4 — Platform service adapters
 
@@ -510,7 +510,7 @@ Implemented checkpoint scope:
 - add source/runtime boundary guards and parity tests that compare the universal runtime to the canonical engine across the existing 31 named Brain scenarios.
 - do not wire product screens/routes to the runtime yet and do not install native provider dependencies.
 
-Dependency-backed execution of the scenario/runtime parity suite remains required before the checkpoint is considered fully validated.
+Dependency-backed scenario/runtime parity evidence is closed: the focused suite passed 45/45 and the full legacy suite passed 1347/1347 in the accepted Phase 1B.6 gate.
 
 ### Phase 1B.6 — Foundation integration gate
 
@@ -523,6 +523,8 @@ Implemented checkpoint scope:
 - add an isolated native-prebuild validator that copies the project to a temporary workspace, excludes the committed Capacitor native projects, generates clean Expo iOS/Android projects there, verifies application identity, and proves the original native directories are unchanged.
 - keep Expo Doctor separate from the deterministic composed gate because its config-schema and React Native Directory checks require external services; online-only failures must still be documented rather than silently ignored.
 - do not compile Xcode/Gradle, run simulators/devices/EAS, install deferred native providers, migrate product features, or transfer production/native-project ownership in this checkpoint.
+
+Acceptance evidence: **Phase 1B.6 passed on 2026-09-04.** The deterministic gate completed Expo web export/SEO validation, isolated CNG/prebuild, lint, 45/45 focused Brain/runtime tests, TypeScript, 1347/1347 full tests, and the legacy Vite build/29-route SEO prerender. Expo Doctor external-service failures are documented separately; the `.expo` warning was workspace state because canonical source already ignores and rejects `.expo`.
 
 ### Phase 1C+ — Feature-by-feature migration
 

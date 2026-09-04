@@ -391,7 +391,7 @@ The legacy production/reference providers remain unchanged. Phase 1B.4 adds migr
 - `src/stores/coreEngine.selectors.js` keeps the current legacy hook/store API but delegates the pure selected engine-output builder to the universal runtime.
 - Among pre-existing canonical domain modules, `src/domain/templateUsageLimits.js` is the only file changed in this checkpoint; `src/domain/indexPublic.js` is newly added as a re-export-only public barrel. Direct `window.localStorage` access was replaced by a guarded `globalThis` capability probe so the module is import-safe outside a browser while retaining the same web quota/storage semantics when localStorage exists. This is not a native persistence implementation.
 - `scripts/validate-brain-runtime-compatibility.mjs`, focused runtime/domain tests, and `universalRuntimeBoundary.test.js` guard against duplicated Brain logic and runtime/provider leakage.
-- source validation confirms the catalog still contains exactly 31 named Brain scenarios; executable scenario/runtime parity remains deferred until dependencies are available.
+- source validation confirms the catalog still contains exactly 31 named Brain scenarios; executable runtime parity is now closed by the accepted 45/45 focused and 1347/1347 full StackBlitz suites.
 
 No Firebase schema, Function endpoint, target formula, adherence/consistency rule, guidance rule, projection formula, Brain memory/strategy semantics, product feature, or production startup path is migrated by this delta.
 
@@ -399,7 +399,7 @@ No Firebase schema, Function endpoint, target formula, adherence/consistency rul
 ## Phase 1B.6 foundation integration delta
 
 - Phase 1B.5 corrected StackBlitz acceptance evidence is now recorded: 45/45 focused Brain/runtime tests, clean TypeScript, 1347/1347 full tests, successful legacy Vite build, 29-route prerender/SEO pass, and dependencies up to date.
-- Expo Doctor local project checks are clean in the corrected run; two online-service checks failed because the external fetch/server response was unavailable.
+- the final Phase 1B.6 deterministic gate passed Expo export/SEO validation, isolated CNG/prebuild, lint, 45/45 focused Brain/runtime tests, TypeScript, 1347/1347 full tests, and the legacy Vite build/29-route SEO prerender. Expo Doctor separately reported two online-service failures; its `.expo` warning is workspace Git/generated-state drift because canonical `.gitignore` already contains `.expo/` and repo hygiene rejects generated/tracked `.expo`.
 - the approved full repository contains all 110 `src/domain/foodIcons.js` WebP assets under `public/food-icons/`; one StackBlitz workspace missed `chicken-breast.webp`, so Phase 1B.6 adds exact asset-integrity validation before Expo export.
 - `scripts/validate-foundation-integration.mjs` guards placeholder-only route ownership and prevents feature/provider migration during the gate.
 - `scripts/validate-expo-native-prebuild.mjs` provides isolated CNG generation without touching the committed Capacitor native projects. It does not claim Xcode/Gradle compilation.

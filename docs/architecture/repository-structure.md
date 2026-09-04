@@ -33,7 +33,9 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
-## Phase 1B.6 universal foundation integration gate
+## Accepted Phase 1B.6 universal foundation integration gate
+
+Phase 1B.6 is accepted from the completed deterministic StackBlitz gate. Phase 1C is the next authorized migration layer; the ownership map below remains the foundation that new feature work must build on.
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
