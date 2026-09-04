@@ -37,53 +37,75 @@ function stderr(result) {
   return String(result.stderr || '').trim();
 }
 
+function output(result) {
+  return String(result.stdout || '').trim();
+}
+
+function parseCommitsFromPlainLog(text) {
+  const commits = [];
+  const seen = new Set();
+  for (const match of String(text || '').matchAll(/^commit\s+([0-9a-f]{7,64})\s*$/gim)) {
+    const commit = match[1];
+    if (!seen.has(commit)) {
+      seen.add(commit);
+      commits.push(commit);
+    }
+  }
+  return commits;
+}
+
+function resolveGitObject(spec) {
+  const result = git(['rev-parse', spec]);
+  return {
+    status: result.status,
+    value: output(result),
+    error: stderr(result),
+  };
+}
+
 if (!fs.existsSync(path.join(root, '.git'))) {
   console.error('No .git directory is available. Run this helper in the GitHub-backed StackBlitz/local checkout.');
   process.exit(1);
 }
 
-// StackBlitz/WebContainer Git does not expose every native Git plumbing command.
-// Use only the porcelain commands already needed by the project workflow: log + rev-parse.
-let commitsResult = git(['log', '--all', '--format=%H']);
+// StackBlitz/WebContainer exposes only a subset of native Git CLI options.
+// Enumerate history with plain `git log` and parse the standard `commit <sha>` lines.
+const commitsResult = git(['log']);
 if (commitsResult.status !== 0) {
-  commitsResult = git(['log', '--format=%H']);
-}
-if (commitsResult.status !== 0) {
-  console.error(stderr(commitsResult) || 'Unable to enumerate Git history with git log.');
+  console.error(stderr(commitsResult) || 'Unable to enumerate Git history with plain git log.');
   process.exit(1);
 }
 
-const commits = [...new Set(String(commitsResult.stdout || '').trim().split(/\r?\n/).filter(Boolean))];
+const commits = parseCommitsFromPlainLog(commitsResult.stdout);
 if (!commits.length) {
-  console.error('Git history is empty. Fetch the repository history before locating the Phase 1A baseline.');
+  console.error('Git history is empty or this Git runtime returned an unexpected plain-log format. Run `git log` and inspect the output before continuing; do not guess the baseline tag target.');
   process.exit(1);
 }
 
 const matches = [];
-let revParsePathSupportChecked = false;
+let historicalPathSupportChecked = false;
 
 for (const commit of commits) {
   let matchesBaseline = true;
   for (const [relativePath, expectedBlob] of Object.entries(expectedGitBlobs)) {
-    const result = git(['rev-parse', '--verify', `${commit}:${relativePath}`]);
-    if (!revParsePathSupportChecked) {
-      revParsePathSupportChecked = true;
-      const message = stderr(result);
-      if (result.status !== 0 && /not a git command|unknown option|unsupported/i.test(message)) {
-        console.error('This Git runtime cannot resolve historical path objects with git rev-parse. Run this helper in a full Git checkout (for example the Mac development checkout) instead of guessing the tag target.');
+    const resolved = resolveGitObject(`${commit}:${relativePath}`);
+    if (!historicalPathSupportChecked) {
+      historicalPathSupportChecked = true;
+      if (resolved.status !== 0 && /not a git command|unknown option|unsupported/i.test(resolved.error)) {
+        console.error('This Git runtime cannot resolve historical path objects with plain git rev-parse. Run the recovery helper in the full Mac/GitHub checkout instead of guessing the tag target.');
         process.exit(3);
       }
     }
-    const actualBlob = String(result.stdout || '').trim();
-    if (result.status !== 0 || actualBlob !== expectedBlob) {
+    if (resolved.status !== 0 || resolved.value !== expectedBlob) {
       matchesBaseline = false;
       break;
     }
   }
+
   if (matchesBaseline) {
     const hasMigrationMarker = migrationOnlyMarkers.some((relativePath) => {
-      const markerResult = git(['rev-parse', '--verify', `${commit}:${relativePath}`]);
-      return markerResult.status === 0 && String(markerResult.stdout || '').trim();
+      const marker = resolveGitObject(`${commit}:${relativePath}`);
+      return marker.status === 0 && Boolean(marker.value);
     });
     if (!hasMigrationMarker) matches.push(commit);
   }
@@ -96,8 +118,5 @@ if (!matches.length) {
 }
 
 console.log('Phase 1A baseline commit candidate(s), newest first:');
-for (const commit of matches) {
-  const subject = git(['log', '-1', '--format=%h %ci %s', commit]);
-  console.log(`- ${String(subject.stdout || commit).trim()}`);
-}
-console.log('Use the newest matching commit as the immutable pre-rn-migration-2026-09-03 tag target, then verify with npm run migration:phase1b:git:verify.');
+for (const commit of matches) console.log(`- ${commit}`);
+console.log('Use the first commit above as the immutable pre-rn-migration-2026-09-03 tag target, then verify with npm run migration:phase1b:git:verify.');

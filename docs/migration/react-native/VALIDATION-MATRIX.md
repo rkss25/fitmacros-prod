@@ -143,6 +143,13 @@ Therefore dependency-backed checks that require a trustworthy complete `node_mod
 
 No Xcode, Android Studio/Gradle, simulator, device, EAS, TestFlight, or Play validation was performed or claimed.
 
+## Real Phase 1B Git-runtime compatibility evidence
+
+- StackBlitz first rejected `git rev-list`; the recovery helpers were changed to avoid that plumbing command.
+- A subsequent run rejected `git log --format`, confirming that even common `git log` formatting options are unavailable in the WebContainer Git shim.
+- Current helpers intentionally use plain `git log`, positional `git rev-parse`, direct `.git/HEAD` reading, plain `git remote`/`git fetch`, and plain `git status`; no formatted Git output is required.
+- Phase 1B item 4 remains pending until the baseline commit/tag and migration branch are proven in the GitHub-backed workspace; no native roots are removed merely because helper compatibility changed.
+
 ## 4. Earlier deferred evidence and Phase 1B.1 closure evidence
 
 The user explicitly authorized Phase 1B.1 implementation while Phase 1A environment-limited evidence remained open. That authorization permits the scoped source work; it does not retroactively mark the deferred checks as passed.

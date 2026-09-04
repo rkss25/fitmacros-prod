@@ -42,53 +42,62 @@ function output(result) {
   return String(result.stdout || '').trim();
 }
 
+function resolve(spec) {
+  const result = git(['rev-parse', spec]);
+  return { status: result.status, value: output(result) };
+}
+
+function currentBranchFromHeadFile() {
+  const headPath = path.join(root, '.git', 'HEAD');
+  if (!fs.existsSync(headPath)) return '';
+  const head = fs.readFileSync(headPath, 'utf8').trim();
+  const prefix = 'ref: refs/heads/';
+  return head.startsWith(prefix) ? head.slice(prefix.length) : '';
+}
+
 if (!fs.existsSync(path.join(root, '.git'))) {
   fail('No .git directory is available. Run this check in the GitHub-backed migration checkout, not from a ZIP-only handoff.');
 } else {
-  const branchResult = git(['branch', '--show-current']);
-  const branch = output(branchResult);
-  if (branchResult.status !== 0) fail('Unable to read the current Git branch.');
-  else if (branch !== expectedBranch) fail(`Current branch must be ${expectedBranch}; found ${branch || '(detached HEAD)'}.`);
+  const branch = currentBranchFromHeadFile();
+  if (!branch) fail('Unable to read the current branch from .git/HEAD or the checkout is detached.');
+  else if (branch !== expectedBranch) fail(`Current branch must be ${expectedBranch}; found ${branch}.`);
 
-  const tagCommitResult = git(['log', '-1', '--format=%H', expectedTag]);
-  const tagCommit = output(tagCommitResult);
-  if (tagCommitResult.status !== 0 || !tagCommit) {
-    fail(`Missing immutable baseline tag ${expectedTag}.`);
+  const tag = resolve(expectedTag);
+  const tagCommit = tag.value;
+  if (tag.status !== 0 || !tagCommit) {
+    fail(`Missing lightweight baseline tag ${expectedTag}.`);
   } else {
     for (const [relativePath, expectedBlob] of Object.entries(expectedGitBlobs)) {
-      const fileResult = git(['rev-parse', '--verify', `${expectedTag}:${relativePath}`]);
-      const actualBlob = output(fileResult);
-      if (fileResult.status !== 0 || actualBlob !== expectedBlob) {
-        fail(`${expectedTag}:${relativePath} does not match the Phase 1A baseline Git-object fingerprint.`);
-      }
+      const file = resolve(`${expectedTag}:${relativePath}`);
+      if (file.status !== 0 || file.value !== expectedBlob) fail(`${expectedTag}:${relativePath} does not match the Phase 1A baseline Git-object fingerprint.`);
     }
     for (const relativePath of migrationOnlyMarkers) {
-      const markerResult = git(['rev-parse', '--verify', `${expectedTag}:${relativePath}`]);
-      if (markerResult.status === 0 && output(markerResult)) fail(`${expectedTag} contains migration-only path ${relativePath}; the tag must point to the last pre-migration commit.`);
+      const marker = resolve(`${expectedTag}:${relativePath}`);
+      if (marker.status === 0 && marker.value) fail(`${expectedTag} contains migration-only path ${relativePath}; the tag must point to the last pre-migration commit.`);
     }
   }
 
-  const remoteResult = git(['remote', '-v']);
-  if (remoteResult.status !== 0 || !/^origin\s/m.test(output(remoteResult))) {
+  const remotes = git(['remote']);
+  const remoteNames = output(remotes).split(/\r?\n/).filter(Boolean);
+  if (remotes.status !== 0 || !remoteNames.includes('origin')) {
     fail('Git remote origin is missing; the rollback tag and migration branch must be preserved remotely before native ownership transfer.');
   } else {
     const fetchOrigin = git(['fetch', 'origin']);
     if (fetchOrigin.status !== 0) {
       fail('Unable to refresh origin. Check GitHub/network access before native ownership transfer.');
     } else {
-      const localHead = output(git(['log', '-1', '--format=%H', 'HEAD']));
-      const remoteBranch = git(['log', '-1', '--format=%H', `origin/${expectedBranch}`]);
-      const remoteBranchHead = output(remoteBranch);
-      if (remoteBranch.status !== 0 || !remoteBranchHead) fail(`Remote origin does not contain branch ${expectedBranch}. Push the migration branch before native ownership transfer.`);
-      else if (localHead && remoteBranchHead !== localHead) fail(`Remote branch ${expectedBranch} is not at the current local HEAD. Commit and push the Phase 1B candidate before native ownership transfer.`);
+      const localHead = resolve('HEAD');
+      const remoteBranch = resolve(`origin/${expectedBranch}`);
+      if (localHead.status !== 0 || !localHead.value) fail('Unable to resolve the current local HEAD.');
+      if (remoteBranch.status !== 0 || !remoteBranch.value) fail(`Remote origin does not contain branch ${expectedBranch}. Push the migration branch before native ownership transfer.`);
+      else if (localHead.value && remoteBranch.value !== localHead.value) fail(`Remote branch ${expectedBranch} is not at the current local HEAD. Commit and push the Phase 1B candidate before native ownership transfer.`);
 
-      let fetchTag = git(['fetch', 'origin', 'tag', expectedTag]);
-      if (fetchTag.status !== 0) fetchTag = git(['fetch', 'origin', `refs/tags/${expectedTag}`]);
+      const fetchTag = git(['fetch', 'origin', 'tag', expectedTag]);
       if (fetchTag.status !== 0) {
-        fail(`Remote origin does not contain tag ${expectedTag}. Push the immutable tag before native ownership transfer.`);
+        fail(`Remote origin does not expose lightweight tag ${expectedTag}. Push the immutable tag before native ownership transfer.`);
       } else {
-        const remoteTagCommit = output(git(['log', '-1', '--format=%H', 'FETCH_HEAD']));
-        if (tagCommit && remoteTagCommit && remoteTagCommit !== tagCommit) fail(`Remote tag ${expectedTag} does not resolve to the same baseline commit as the local tag.`);
+        const refreshedTag = resolve(expectedTag);
+        if (tagCommit && refreshedTag.value && refreshedTag.value !== tagCommit) fail(`Remote tag ${expectedTag} does not resolve to the same baseline commit as the local tag.`);
       }
     }
   }
