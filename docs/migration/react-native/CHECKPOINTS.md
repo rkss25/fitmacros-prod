@@ -192,7 +192,7 @@ Phase 1B.5 may be approved when:
 5. the legacy `src/stores/coreEngine.selectors.js` keeps its public export/hook behavior while delegating its pure engine-output builder to the universal runtime boundary rather than maintaining duplicate orchestration.
 6. remaining direct browser ownership inside canonical domain code is removed or reduced to cross-runtime-safe capability probing without changing product semantics; no native persistence parity is falsely claimed before the relevant storage-provider checkpoint.
 7. the existing 31 named Brain scenarios remain present, and runtime parity tests compare universal runtime outputs against the canonical engine for those scenarios.
-8. `npm run expo:brain:validate` and all available structural/foundation guards pass; `npm run expo:brain:test`, dependency-backed typecheck/Doctor/build, and native validation are recorded honestly if the environment cannot execute them.
+8. `npm run expo:brain:validate`, `npm run expo:brain:test`, `npm run expo:typecheck`, legacy Vite tests/build, and the available Expo foundation/web checks pass in a dependency-capable environment; Vite/Vitest and Expo/TypeScript must resolve the same `@ -> src` boundary, and platform-suffixed modules must typecheck without neutral runtime duplication.
 9. no product feature, Firebase/provider implementation, billing/ads/analytics/consent behavior, production Vercel configuration, Firestore contract, or native dependency is migrated in this checkpoint.
 10. one complete repository ZIP is delivered with migration ledgers updated.
 

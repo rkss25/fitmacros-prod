@@ -6,14 +6,15 @@ Last updated: 2026-09-04
 
 **Phase 1B.5 — Brain/domain/runtime compatibility only**
 
-Status: **implemented as the current checkpoint candidate. Source/runtime guardrails pass; the canonical Brain engine itself is unchanged. Dependency-backed Vitest/Expo typecheck/Doctor/build evidence remains deferred in this execution environment because a clean `npm ci` did not complete within the execution window.**
+Status: **corrective checkpoint implemented after dependency-backed StackBlitz validation exposed migration-boundary issues. The canonical Brain engine itself remains unchanged. Source guardrails now pass with fixes for Vite alias resolution, platform-suffixed TypeScript declarations, neutral shell typing, projection-wrapper typing, and the scenario-parity test boundary. A clean StackBlitz rerun is still required before Phase 1B.5 can be approved.**
 
 Phase 1B.5 establishes a platform-neutral TypeScript runtime boundary around the existing canonical Brain/domain code, extracts the pure engine-output state bridge from the legacy Zustand selector file, and adds parity/source guards without redesigning formulas, recommendations, Firebase contracts, UI, or provider behavior.
 
 ## Source-of-truth checkpoint
 
-- Full repository input: `fitmacros_react_native_migration_phase1b4_platform_service_adapters_full_repo_2026-09-03.zip`
-- Input repository SHA-256: `2026a5536c3f0c3010992b03fa93ce43829756ffba3fc5c7fa56cbeb13ffa746`
+- Corrective repository input: `fitmacros_react_native_migration_phase1b5_brain_domain_runtime_compatibility_full_repo_2026-09-04.zip`
+- Corrective input SHA-256: `dd7a8f44ef57601eb0af8f02f92f8b28ae1c8c7cfc787907362d6fa8200d247f`
+- Original Phase 1B.5 parent checkpoint: `fitmacros_react_native_migration_phase1b4_platform_service_adapters_full_repo_2026-09-03.zip`
 - The repository retains the user-supplied StackBlitz dependency state in which Expo corrected React Native to `0.86.3`.
 - Phase 1B.5 adds runtime/domain/state source contracts, tests, validators, and package scripts only; it adds no dependency, so `package-lock.json` remains unchanged.
 - Uploaded archives contain no `.git` metadata, so Git branch/tag operations cannot be truthfully performed or verified here.
@@ -129,7 +130,7 @@ Native adapters must not import the current Capacitor auth/billing/link/keyboard
 | Universal domain runtime | `src/runtime/domain/domainRuntime.ts` | re-exports the canonical domain public boundary; no second domain implementation |
 | Legacy Zustand compatibility | `src/stores/coreEngine.selectors.js` | React/store hook orchestration remains live, but its pure `buildSelectedCoreEngineOutput` now delegates to the universal runtime boundary instead of owning a duplicate engine orchestration path |
 | Template usage domain storage probe | `src/domain/templateUsageLimits.js` | direct `window.localStorage` dependency replaced with a guarded `globalThis` capability probe; current web behavior is preserved while module import remains safe when localStorage is absent |
-| Regression evidence | existing 31 Brain scenarios + new runtime parity tests | source guard confirms all 31 named scenarios remain present; dependency-backed execution remains required before final Phase 1B.5 acceptance |
+| Regression evidence | existing 31 Brain scenarios + engine-owned runtime parity tests | StackBlitz executed the suite and confirmed the canonical scenario/public-runtime tests pass, while exposing one boundary-test placement defect that is now corrected without weakening the boundary rule; a clean rerun remains required |
 
 No Brain formula, recommendation rule, target authority, projection calculation, durable-memory schema, or strategy lifecycle behavior was redesigned. No feature route consumes the runtime boundary yet; feature migration remains Phase 1C+.
 
@@ -157,7 +158,8 @@ No Brain formula, recommendation rule, target authority, projection calculation,
 - [x] Phase 1B.4 — platform service adapters source boundary implemented
 - [ ] Phase 1B.4 — dependency-backed typecheck/Doctor validation closed
 - [x] Phase 1B.5 — Brain/domain/runtime compatibility source boundary implemented
-- [ ] Phase 1B.5 — dependency-backed Brain/domain/runtime parity suite completed
+- [x] Phase 1B.5 — dependency-backed StackBlitz validation executed and failures captured
+- [ ] Phase 1B.5 — corrected Brain/domain/runtime/typecheck/web/Vite rerun passes
 - [ ] Phase 1B.6 — foundation integration gate
 - [ ] Phase 1C+ — feature-by-feature migration
 - [ ] Phase 1 full web/PWA parity/cutover
@@ -221,12 +223,12 @@ The static-export gate is therefore still open. A dependency-capable StackBlitz/
 
 ## Known blockers / warnings
 
-1. **Expo static export evidence:** source implementation is present, but generated Expo `dist/` has not been produced in this AI environment due dependency-install limitations.
-2. **Expo Doctor rerun:** the earlier Metro defect is fixed, but a current online Doctor run remains unverified.
+1. **Expo static export evidence:** StackBlitz reached the Expo export step but a stale `metro.config.js` retained in the merged workspace caused the old ESM/CommonJS error. The repository source of truth contains only `metro.config.cjs`; clean/merged workspaces must remove the superseded `.js` file before rerunning.
+2. **Expo Doctor online checks:** StackBlitz reached Expo Doctor. The local Metro error came from that stale workspace file; the config-schema and React Native Directory checks also reported network/server-response failures and remain external rerun items.
 3. **Git recovery proof:** uploaded ZIPs have no `.git`; immutable pre-migration tag/legacy branch/migration branch must be verified in the GitHub-backed workspace.
 4. **Mixed legacy native folders:** committed Capacitor `ios/` and `android/` remain intentionally present. `.easignore` protects future EAS/CNG uploads; do not run `expo prebuild` over the repo folders in place.
 5. **Visual baseline evidence:** representative screenshots remain deferred and become mandatory before presentation-feature migration.
-6. **Brain golden/runtime execution evidence:** the source guard confirms the canonical 31-scenario catalog and runtime parity tests are present, but `npm run expo:brain:test` could not execute without a completed root dependency install; this remains required before final Phase 1B.5 acceptance.
+6. **Brain/runtime acceptance rerun:** StackBlitz executed the focused and full suites. Canonical Brain scenario/public-runtime coverage passed, but the prior candidate had one runtime test importing an internal scenario fixture, one Vite alias-resolution defect, and four TypeScript errors. Those issues are corrected in this candidate; the same dependency-backed commands must now be rerun cleanly before approval.
 
 ## Last approved migration checkpoint
 
@@ -265,23 +267,39 @@ Do not begin Phase 1B.6 from an older repository. Use the approved complete Phas
 - no Xcode/Android/EAS/device validation was performed or claimed.
 ## Validation record — Phase 1B.5
 
-### Passed in this implementation environment
+### User-run StackBlitz evidence from the prior candidate
 
-- `node scripts/validate-brain-runtime-compatibility.mjs` — passed; verifies the universal runtime files, public Brain/domain delegation, no provider/UI ownership in runtime contracts, guarded domain storage compatibility, pure-store delegation, and presence of all 31 canonical named Brain scenarios.
-- `node scripts/validate-expo-foundation.mjs` — passed.
-- `npm run expo:routing:validate` — passed.
-- `npm run expo:web:source:validate` — passed.
-- `npm run expo:adapters:validate` — passed.
-- syntax-only TypeScript parse of the new non-test runtime TypeScript files using global TypeScript `5.8.3` with `noCheck` — passed; this is not the dependency-backed project typecheck.
-- `node --check` passed for the new Brain validator and touched JavaScript boundary files.
-- canonical `src/core/engine/**` non-test source hashes were compared before/after implementation and are unchanged. Among pre-existing canonical domain modules, only `src/domain/templateUsageLimits.js` changed: the direct browser `window.localStorage` probe was replaced by a capability-guarded `globalThis` probe without changing quota calculations. `src/domain/indexPublic.js` is newly added and contains re-exports only.
-- repository/static validators rerun successfully: `repo:hygiene:validate`, `deployment:validate`, `release:workflow:validate`, `production:readiness:validate`, `baseline:validate`, `capacitor:validate`, `native:validate`, `domain:validate`, `content:validate` (16 articles / 29 indexable routes), `ads:validate`, `ads:release:validate`, `observability:validate`, `pwa:runtime`, `pwa:screen-access`, `install:validate`, and `overlay:validate` (103 checks).
-- `npm run release:plan -- <30 actual changed files>` reported no Firestore/Firebase deployment. The still-legacy classifier recommends Vercel deployment, Capacitor sync, and dependency installation because it treats `src/**` and any `package.json` edit as runtime/dependency impact; those recommendations are not authoritative for this migration-only compatibility checkpoint. Phase 1B.5 changes package scripts only, changes no dependency versions, and does not authorize production deployment or Capacitor sync.
+- `npm ci` completed successfully with the known non-fatal Expo/React Native worklets peer warning.
+- `npm run expo:brain:validate` passed and verified all 31 named Brain scenarios.
+- `npm run expo:brain:test` reached 44/45 passing tests; the only failure was `engineBoundary.test.js`, correctly rejecting `src/runtime/brain/brainRuntime.test.ts` importing the internal `brainScenarioFixtures` module.
+- full `npm run test` reached 244/246 passing files and 1341/1342 passing tests; the failures were the same engine-boundary defect plus Vite/Vitest inability to resolve the new `@/` runtime imports.
+- `npm run expo:typecheck` reported exactly four errors: unresolved platform-suffixed `RouteSeo` and `WebPlatformBootstrap` modules, missing `RouteShellKind` import, and an overly narrow inferred JS signature for projection guidance.
+- `npm run build` failed because Vite had no `@ -> src` alias even though TypeScript/Expo did.
+- `npm run expo:web:build` and Expo Doctor encountered the old `exports is not defined` Metro error because the StackBlitz workspace retained a superseded `metro.config.js` from an earlier merged checkpoint; the delivered repository itself contains only `metro.config.cjs`. Expo Doctor also had two network-backed check failures.
 
-### Dependency-backed evidence still deferred
+### Corrective changes in this candidate
 
-- Phase 1B.5 adds no dependency and intentionally leaves `package-lock.json` unchanged.
-- a clean `npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` was attempted and exceeded the 240-second execution window; no generated dependency tree is included in the handoff.
-- therefore `npm run expo:brain:test` (including the canonical 31-scenario suite and runtime parity tests), `npm run expo:typecheck`, `npm run expo:doctor`, `npm run expo:web:build`, current Vite lint/tests/build, Functions tests, audits, and full `npm run release:validate` remain deferred rather than claimed.
-- no Xcode, Android Studio/Gradle, simulator/device, EAS Build, TestFlight, or Play validation was performed or claimed.
+- `vite.config.js` now resolves `@` to `src`, aligning Vite/Vitest with the Expo/TypeScript path contract.
+- scenario-fixture parity coverage moved to `src/core/engine/scenarios/brainRuntimeParity.test.ts`; the runtime-layer test now stays on the public Brain boundary, so the architecture rule is preserved rather than weakened.
+- `RouteSeo.d.ts` and `WebPlatformBootstrap.d.ts` provide TypeScript declarations for Metro's `.web.tsx` / `.native.tsx` runtime resolution without creating neutral runtime implementations.
+- `PlatformRouteShell.tsx` imports its missing `RouteShellKind` type.
+- `brainRuntime.ts` adapts the JS-inferred projection-guidance signature at the TypeScript compatibility boundary; canonical `src/core/engine/publicRuntime.js` remains unchanged.
+- the Phase 1B.5 and web-foundation source validators were strengthened to enforce these corrections.
+
+### Passed in this implementation environment after the corrective changes
+
+- `node scripts/validate-expo-foundation.mjs`
+- `node scripts/validate-expo-routing.mjs`
+- `node scripts/validate-expo-web-foundation.mjs --source-only`
+- `node scripts/validate-platform-service-adapters.mjs`
+- `node scripts/validate-brain-runtime-compatibility.mjs` — verifies all 31 canonical named Brain scenarios remain present.
+- a static reproduction of `engineBoundary.test.js` passed with zero violations.
+- touched TypeScript/TSX/declaration files passed syntax/transpile parsing with the available global TypeScript compiler.
+- canonical Brain production source was not changed by this corrective delta.
+- a clean `npm ci --no-audit --no-fund` was attempted again in this AI environment and exceeded the 240-second execution window; no `node_modules` tree was retained.
+- `npm run release:plan -- <15 corrective files>` reported no Firebase deployment; its Vercel/Capacitor/dependency recommendations remain legacy-classifier false positives for this migration-only corrective checkpoint.
+
+### Acceptance evidence still required
+
+Run the same StackBlitz dependency-backed gate again from this corrected repository: `npm ci`, `npm run expo:foundation:validate`, `npm run expo:brain:test`, `npm run expo:typecheck`, `npm run expo:doctor`, `npm run expo:web:build`, `npm run lint`, `npm run test`, and `npm run build`. If the workspace was updated by merging ZIP contents, delete any stale root `metro.config.js` first; the repository source of truth uses `metro.config.cjs`. No Xcode/Android/EAS/device validation is claimed here.
 

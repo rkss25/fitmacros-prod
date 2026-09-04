@@ -1,18 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { runCoreEngine } from '@/core/engine/publicRuntime';
-import { brainScenarioCatalog } from '@/core/engine/scenarios/brainScenarioFixtures';
 import {
   analyzeUniversalInsightsSurface,
   analyzeUniversalTodaySurface,
   buildUniversalBrainOutput,
   runUniversalBrainEngine,
 } from './brainRuntime';
-
-function resolveInput(input: unknown, context: Record<string, unknown> = {}) {
-  return typeof input === 'function'
-    ? (input as (context: Record<string, unknown>) => Record<string, unknown>)(context)
-    : input;
-}
 
 describe('universal Brain runtime', () => {
   it('preserves canonical core-engine output through the state compatibility boundary', () => {
@@ -82,34 +75,6 @@ describe('universal Brain runtime', () => {
     expect(contract.metabolism).toEqual(canonicalOutput.metabolism);
     expect(contract.memory).toEqual(canonicalOutput.memory);
     expect(contract.strategy).toEqual(canonicalOutput.strategy);
-  });
-
-  it('matches the canonical engine for every named Brain scenario engine step', () => {
-    for (const scenario of brainScenarioCatalog) {
-      const canonicalOutputs: Record<string, unknown>[] = [];
-      const runtimeOutputs: Record<string, unknown>[] = [];
-      const steps = Array.isArray(scenario.engineSteps) && scenario.engineSteps.length
-        ? scenario.engineSteps
-        : scenario.engineInput
-          ? [scenario.engineInput]
-          : [];
-
-      for (const step of steps) {
-        const resolvedInput = resolveInput(step, {
-          scenario,
-          engineOutputs: canonicalOutputs,
-          lastEngineOutput: canonicalOutputs.at(-1) || null,
-        }) as Record<string, unknown>;
-        const canonicalOutput = runCoreEngine(resolvedInput);
-        const runtimeOutput = runUniversalBrainEngine(resolvedInput);
-
-        expect(runtimeOutput, scenario.scenarioId).toEqual(canonicalOutput);
-        canonicalOutputs.push(canonicalOutput);
-        runtimeOutputs.push(runtimeOutput);
-      }
-
-      expect(runtimeOutputs, scenario.scenarioId).toEqual(canonicalOutputs);
-    }
   });
 
   it('keeps Today and Insights analysis behind the same public engine surface', () => {

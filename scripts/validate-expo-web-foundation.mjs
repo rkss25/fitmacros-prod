@@ -37,9 +37,11 @@ for (const file of [
   'src/app/+html.tsx',
   'src/web/seo/RouteSeo.web.tsx',
   'src/web/seo/RouteSeo.native.tsx',
+  'src/web/seo/RouteSeo.d.ts',
   'src/web/seo/articleStaticParams.ts',
   'src/web/pwa/WebPlatformBootstrap.web.tsx',
   'src/web/pwa/WebPlatformBootstrap.native.tsx',
+  'src/web/pwa/WebPlatformBootstrap.d.ts',
   'vercel.expo-preview.json',
 ]) {
   assert(exists(file), `Missing Phase 1B.3 web foundation file: ${file}`);

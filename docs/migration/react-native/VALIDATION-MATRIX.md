@@ -279,16 +279,15 @@ The Brain/runtime validator must prove:
 6. the existing 31 named Brain scenarios remain present and the universal runtime parity test exercises their engine steps against the canonical public runtime;
 7. no product feature/Expo route is migrated to the new runtime in this compatibility-only checkpoint.
 
-Current AI-environment evidence for Phase 1B.5:
+Current evidence for Phase 1B.5:
 
-- `npm run expo:brain:validate` — passed; source guard confirmed all 31 named Brain scenario IDs remain present.
-- Expo foundation, routing, web-source, and platform-adapter source guards — passed.
-- repository/static validators passed: repository hygiene, deployment/release workflow, production readiness, baseline cleanup, Capacitor/native readiness, domain, public content (16 articles / 29 indexable routes), ads/runtime release, observability, PWA runtime/screen access/install, and overlay contract (103 checks).
-- SHA-256 comparison confirmed every non-test file under `src/core/engine/**` is unchanged from Phase 1B.4; among pre-existing files under `src/domain/**`, only `templateUsageLimits.js` changed, and that edit is limited to a guarded runtime capability probe with quota/business rules unchanged; `src/domain/indexPublic.js` is new and contains re-exports only.
-- syntax-only parsing of the new non-test runtime TypeScript passed using the available global TypeScript compiler with `noCheck`; this is not a dependency-backed project typecheck.
-- a clean online `npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` was attempted and exceeded the 240-second execution window.
+- StackBlitz completed `npm ci` and executed the focused Brain suite, project typecheck, Expo Doctor, Expo web build, full Vitest suite, and Vite build against the prior candidate.
+- canonical Brain scenario/public-runtime tests passed; the prior candidate exposed one architecture-boundary test placement defect, one Vite alias defect, four TypeScript compatibility errors, and a stale-workspace Metro config artifact.
+- this corrective candidate fixes those repository-owned defects without changing canonical Brain production code or weakening engine boundaries.
+- source validation now passes for Expo foundation, routing, web/PWA/SEO, platform adapters, Brain/runtime compatibility, and a static reproduction of the engine import boundary.
+- the final dependency-backed rerun remains required because the corrected source has not yet been executed in StackBlitz.
 
-Dependency-backed acceptance evidence remains required when a complete install is available:
+Dependency-backed acceptance evidence remains required on the corrected candidate:
 
 - `npm run expo:brain:test` — must execute the canonical scenario/public-runtime tests plus the new universal-runtime parity/boundary tests;
 - `npm run expo:typecheck`;

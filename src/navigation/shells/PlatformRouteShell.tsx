@@ -1,6 +1,8 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import type { RouteShellKind } from './routeShellTypes';
+
 type PlatformRouteShellProps = PropsWithChildren<{
   kind: RouteShellKind;
 }>;

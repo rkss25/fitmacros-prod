@@ -16,6 +16,10 @@ import type {
   UniversalBrainRuntime,
 } from './brainRuntime.contract';
 
+const runProjectionGuidanceEngineCompat = runProjectionGuidanceEngine as unknown as (
+  input?: ProjectionGuidanceRuntimeInput
+) => Record<string, unknown>;
+
 function buildContractLayer(output: Record<string, unknown>): BrainRuntimeContractLayer {
   const presentation = (output.presentation || {}) as Record<string, unknown>;
 
@@ -54,7 +58,7 @@ export const buildSelectedCoreEngineOutput = buildUniversalBrainOutput;
 export function runUniversalProjectionGuidance(
   input: ProjectionGuidanceRuntimeInput = {}
 ): Record<string, unknown> {
-  return runProjectionGuidanceEngine(input) as Record<string, unknown>;
+  return runProjectionGuidanceEngineCompat(input);
 }
 
 export function analyzeUniversalTodaySurface(

@@ -52,6 +52,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: '@',
+        replacement: fileURLToPath(new URL('./src', import.meta.url)),
+      },
+      {
         find: /^recharts$/,
         replacement: fileURLToPath(new URL('./src/lib/charts/rechartsAdapter.jsx', import.meta.url)),
       },

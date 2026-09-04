@@ -44,6 +44,7 @@ for (const requiredFile of [
   'src/runtime/domain/domainRuntime.ts',
   'src/domain/indexPublic.js',
   'src/runtime/brain/brainRuntime.test.ts',
+  'src/core/engine/scenarios/brainRuntimeParity.test.ts',
   'src/runtime/state/brainRuntimeState.test.ts',
   'src/runtime/domain/domainRuntime.test.ts',
   'src/lib/architecture/universalRuntimeBoundary.test.js',
@@ -184,8 +185,19 @@ assert(new Set(scenarioIds).size === scenarioIds.length, 'Brain scenario IDs mus
 
 const runtimeTestSource = read('src/runtime/brain/brainRuntime.test.ts');
 assert(
-  runtimeTestSource.includes('brainScenarioCatalog') && runtimeTestSource.includes('toEqual(canonicalOutput)'),
-  'Universal Brain runtime tests must compare the migration runtime against canonical scenario engine outputs.'
+  !runtimeTestSource.includes('brainScenarioFixtures'),
+  'Runtime-layer tests must not bypass the public Brain boundary to import internal scenario fixtures.'
+);
+const parityTestSource = read('src/core/engine/scenarios/brainRuntimeParity.test.ts');
+assert(
+  parityTestSource.includes('brainScenarioCatalog') && parityTestSource.includes('toEqual(canonicalOutput)'),
+  'Engine-owned runtime parity tests must compare the universal runtime against canonical scenario engine outputs.'
+);
+
+const viteConfigSource = read('vite.config.js');
+assert(
+  viteConfigSource.includes("find: '@'") && viteConfigSource.includes("new URL('./src', import.meta.url)"),
+  'Legacy Vite/Vitest must resolve the same @ -> src alias used by the Expo/TypeScript runtime.'
 );
 
 const packageJson = JSON.parse(read('package.json'));
