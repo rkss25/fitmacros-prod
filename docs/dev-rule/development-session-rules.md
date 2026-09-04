@@ -33,6 +33,8 @@ During Phase 1B.2 and later mixed-runtime checkpoints, `src/app/` is the Expo Ro
 
 From Phase 1B.3 onward, `app.config.ts` may declare the migration-side Expo static web output and `src/web/**` owns migration-only web/PWA/SEO boundaries. The active `vercel.json` and Vite production deployment remain authoritative until explicit cutover; `vercel.expo-preview.json` is preview-only and must not silently replace production.
 
+From Phase 1B.4 onward, provider differences belong behind `src/platform/**` and `src/data/**` contracts/adapters. Universal feature/store/Brain code must not import Firebase SDKs, Paddle, AdSense, browser camera APIs, Capacitor plugins, or deferred native SDKs directly. Web adapters may delegate to the verified legacy owners during the dual-runtime window; native adapters must remain explicit pending/no-op boundaries until their provider implementation is authorized rather than falling back to WebView/Capacitor/browser code.
+
 ## Investigation and implementation
 
 Before changes:

@@ -220,3 +220,38 @@ Current AI-environment evidence for Phase 1B.3:
 - therefore `expo:web:build`, generated-HTML validation, Expo Doctor, dependency-backed typecheck, Vite lint/tests/build and full release validation are **deferred, not passed**.
 
 Native compilation/device validation is not required for the Phase 1B.3 web foundation and remains deferred. No EAS, Firebase, or Vercel production deployment is authorized by this checkpoint.
+
+## 8. Phase 1B.4 platform-service adapter validation contract
+
+Required source-level checks:
+
+- `npm run expo:adapters:validate`
+- `node scripts/validate-expo-foundation.mjs`
+- `npm run expo:routing:validate`
+- `npm run expo:web:source:validate`
+- repository/deployment/release/PWA/content/ads/observability structural validators
+- syntax/type validation for new `src/platform/**` and `src/data/**` TypeScript when dependencies permit
+
+The adapter validator must prove:
+
+1. every approved service has paired `.web.ts` and `.native.ts` boundaries plus a shared contract;
+2. shared contracts contain no provider runtime imports or browser/native branching;
+3. web auth/data/Paddle/GA4/AdSense/consent/camera adapters delegate to verified existing owners rather than reimplementing product behavior;
+4. native adapters do not import Capacitor, Firebase JS web runtime, Paddle, AdSense, GA4 browser runtime, or browser camera/ZXing owners;
+5. React Native Firebase, RevenueCat React Native, Expo Camera, AsyncStorage/SecureStore, Expo Haptics, Expo Notifications, and AdMob remain uninstalled until explicitly authorized;
+6. the native link adapter may use `expo-linking` because that dependency already belongs to the approved Expo foundation;
+7. `src/app/**`, `src/features/**`, `src/stores/**`, `src/core/**`, and `src/domain/**` do not consume the new adapters during this adapter-only checkpoint.
+
+Current AI-environment dependency evidence for Phase 1B.4:
+
+- a clean online `npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` was attempted and exceeded the 180-second execution window; no generated `node_modules` tree is included in the handoff.
+- the dependency graph itself was not changed by Phase 1B.4, and the synchronized `package-lock.json` remains byte-for-byte unchanged from the approved Phase 1B.3 checkpoint.
+
+Dependency-backed checks remain required when a complete install is available:
+
+- `npm run expo:typecheck`
+- `npm run expo:doctor`
+- `npm run expo:web:build` (also closes the still-open Phase 1B.3 static-export evidence)
+- current Vite lint/tests/build and applicable release validation
+
+No native provider functionality may be claimed from source structure alone. Xcode/Android/EAS/device validation remains deferred unless it is actually performed.

@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; Phase 1B.3 web/PWA/SEO foundation is implemented as the current migration checkpoint candidate. Product feature migration has not started.
+Status: approved architecture; Phase 1B.4 platform service adapters are implemented as the current migration checkpoint candidate. Product feature migration has not started.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -488,7 +488,14 @@ Dependency-backed static export evidence remains required before the checkpoint 
 
 ### Phase 1B.4 — Platform service adapters
 
-Future scope: establish contracts and provider boundaries for auth/data/storage/billing/analytics/ads/camera/etc. without broad feature conversion.
+Implemented checkpoint scope:
+
+- establish shared adapter/status contracts under `src/platform/` and Firebase repository-set contracts under `src/data/`.
+- keep current web behavior owned by the verified legacy modules; `.web.ts` adapters delegate rather than reimplement Firebase Auth/data, Paddle, GA4, AdSense, consent, and browser camera behavior.
+- reserve native provider boundaries for React Native Firebase, RevenueCat React Native, AdMob, Expo Camera, AsyncStorage/SecureStore, Expo Haptics, and Expo Notifications without installing or initializing those deferred SDKs in this checkpoint.
+- use the already-installed `expo-linking` dependency for the native link adapter.
+- keep native providers explicitly unavailable when their dependency/integration phase has not been authorized; do not fall back to Capacitor or browser SDKs in native.
+- do not wire feature screens, stores, Brain/domain consumers, or production startup into the adapters yet.
 
 ### Phase 1B.5 — Brain/domain/runtime compatibility
 

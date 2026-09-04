@@ -163,3 +163,20 @@ Phase 1B.3 may be approved when:
 If item 8 cannot run in the implementation environment, the source implementation may be delivered as a checkpoint candidate but must remain explicitly marked as awaiting dependency-backed static-export evidence.
 
 After approval, the exact next authorized checkpoint is **Phase 1B.4 — platform service adapters only**.
+
+## Phase 1B.4 checkpoint acceptance
+
+Phase 1B.4 may be approved when:
+
+1. `src/platform/**` contains shared contracts and `.web.ts` / `.native.ts` provider boundaries for auth, billing, analytics, ads, consent, camera, local storage, links, haptics, and notifications.
+2. `src/data/contracts/**` and `src/data/firebase/**` establish a Firebase repository provider boundary without duplicating Firestore paths/schema semantics.
+3. web adapters delegate to the verified current Firebase JS/Paddle/GA4/AdSense/consent/browser-camera owners where those providers are already active.
+4. native adapters do not reuse Capacitor/browser provider implementations; unavailable native providers are explicit pending boundaries rather than false parity.
+5. no deferred native-provider dependency is installed merely to make the adapter tree look complete; provider installation belongs to the checkpoint that can validate the actual integration.
+6. the already-approved `expo-linking` dependency may back the native link adapter.
+7. product routes/features/stores/Brain/domain code do not begin consuming the adapters in this checkpoint.
+8. `npm run expo:adapters:validate` and all available existing foundation/static validators pass, with dependency/native limitations recorded truthfully.
+9. no production Vercel/Firebase deployment, Capacitor sync, EAS build, or production behavior change is performed for the adapter-only checkpoint.
+10. one complete repository ZIP is delivered with migration ledgers updated.
+
+After approval, the exact next authorized checkpoint is **Phase 1B.5 — Brain/domain/runtime compatibility only**.

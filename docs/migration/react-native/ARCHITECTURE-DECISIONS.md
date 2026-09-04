@@ -283,3 +283,19 @@ Constraints:
 - do not replace active `vercel.json` or point `fitmacros.app` at Expo in this checkpoint.
 - preview validation must prove canonical routes, root assets, headers, auth helper, noindex policy and PWA behavior before any later cutover.
 - header/security changes must be reconciled deliberately if production Vite receives fixes during migration.
+
+## ADR-024 — Migration adapters may delegate on web while native providers stay explicit pending
+
+Status: **Accepted in Phase 1B.4**
+
+Decision: Phase 1B.4 establishes typed `.web.ts` / `.native.ts` service boundaries before feature migration. During the dual-runtime window, web adapters may delegate directly to the verified current Firebase JS/Paddle/GA4/AdSense/consent/browser-camera owners instead of rewriting working provider logic. Native adapters must either use an already-approved universal dependency or remain explicitly `pending` with no implementation until their native provider integration is authorized.
+
+Rationale: provider boundaries need to exist before features move, but installing every native SDK or rewriting stable web integrations in the same checkpoint would combine too many risks. An explicit pending adapter is safer than silently falling back to Capacitor, WebView, browser APIs, or a fake no-op for business-critical services.
+
+Constraints:
+
+- shared contracts contain no runtime SDK initialization or `Platform.OS` branching.
+- Expo native adapters must not import the current Capacitor auth/billing/native bridges, Firebase JS web client, Paddle, AdSense, GA4 browser runtime, or browser camera/ZXing owners.
+- deferred native providers are not reported as functional merely because their contract exists.
+- no product feature, store, Brain/domain consumer, or Expo route may consume the new service boundaries until its authorized migration checkpoint.
+- Firestore paths/schema semantics remain owned by the existing repositories/contracts; Phase 1B.4 does not duplicate or rename them.

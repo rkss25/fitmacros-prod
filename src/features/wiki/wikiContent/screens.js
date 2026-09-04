@@ -17,7 +17,7 @@ export const screensArticle = {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
-            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.3 still contains product placeholders, but the routes now participate in static-web/SEO/PWA foundation validation; product screen content is not migrated.'],
+            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.4 still contains product placeholders; the routes participate in static-web/SEO/PWA foundation validation while platform service adapters remain unconsumed by product screens.'],
             ['src/legacy-app/routes.config.js', 'Current Vite app mapping from logical app-tab keys to browser paths.'],
             ['src/legacy-app/seo/routeManifest.js', 'Current production/reference public, utility, protected, indexability, sitemap, and metadata contract.'],
             ['src/components/layout/AppShell.jsx', 'Current Vite/Capacitor authenticated shell and lazy-loaded screen composition.'],

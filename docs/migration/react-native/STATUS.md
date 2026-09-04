@@ -4,18 +4,18 @@ Last updated: 2026-09-03
 
 ## Current migration phase
 
-**Phase 1B.3 — web/PWA/SEO foundation only**
+**Phase 1B.4 — platform service adapters only**
 
-Status: **implemented as the current checkpoint candidate. Source/static guardrails pass. A dependency-backed Expo static export and online Expo Doctor rerun remain deferred because this execution environment cannot complete the root npm install.**
+Status: **implemented as the current checkpoint candidate. Source/static adapter guardrails pass. Dependency-backed Expo typecheck/Doctor/build evidence and the earlier Phase 1B.3 static export remain deferred in this execution environment.**
 
-Phase 1B.3 establishes the universal web build/SEO/PWA foundation without migrating any production product screen or switching `fitmacros.app` away from React/Vite.
+Phase 1B.4 establishes typed provider boundaries for auth, Firebase data repositories, billing, analytics, ads, consent, camera, local storage, links, haptics, and notifications without migrating product features or replacing the live React/Vite/Capacitor providers.
 
 ## Source-of-truth checkpoint
 
-- Full repository input: `fitmacros_react_native_migration_phase1b2_universal_routing_platform_shells_full_repo_2026-09-03.zip`
-- Input repository SHA-256: `302cad8cf07f7e5f5eebe7d57b3e5963d52a1df879b5402b271ac2406d74fd12`
-- The Phase 1B.2 repository already contains the user-supplied StackBlitz `package.json` / `package-lock.json` state in which Expo corrected React Native to `0.86.3`.
-- Phase 1B.3 changes package scripts only; it adds no dependency, so `package-lock.json` remains unchanged.
+- Full repository input: `fitmacros_react_native_migration_phase1b3_web_pwa_seo_foundation_full_repo_2026-09-03.zip`
+- Input repository SHA-256: `78c761d415f60af214313f86fd58cf66cdbf42256d7ba4adc41708980b6933f9`
+- The repository retains the user-supplied StackBlitz `package.json` / `package-lock.json` state in which Expo corrected React Native to `0.86.3`.
+- Phase 1B.4 adds source contracts/adapters and package scripts only; it adds no dependency, so `package-lock.json` remains unchanged.
 - Uploaded archives contain no `.git` metadata, so Git branch/tag operations cannot be truthfully performed or verified here.
 
 The actual GitHub-backed workspace must continue to preserve the immutable pre-migration recovery point and migration branch required by `CHECKPOINTS.md`.
@@ -30,11 +30,11 @@ The actual GitHub-backed workspace must continue to preserve the immutable pre-m
 - `capacitor.config.json`, committed `ios/**`, and committed `android/**` remain the live/reference native projects.
 - Firebase, Functions, Firestore rules/indexes, Storage rules, Brain/domain, Paddle, RevenueCat Capacitor, ads runtime, consent, and analytics implementations are unchanged.
 
-No Vercel production deployment, Firebase deployment, EAS build, Expo Prebuild, or native application cutover is part of Phase 1B.3.
+No Vercel production deployment, Firebase deployment, EAS build, Expo Prebuild, or native application cutover is part of Phase 1B.4.
 
-## Phase 1B.1 / 1B.2 carry-forward state
+## Phase 1B.1–1B.3 carry-forward state
 
-The user explicitly authorized Phase 1B.3 from the delivered Phase 1B.2 checkpoint. The following earlier environment-limited validation remains recorded rather than retroactively claimed:
+The user explicitly authorized Phase 1B.4 from the delivered Phase 1B.3 checkpoint. Earlier environment-limited validation remains recorded rather than retroactively claimed:
 
 - the StackBlitz dependency install and `expo install --check` produced the authoritative SDK-compatible root lockfile with React Native `0.86.3`.
 - Phase 1B.2 fixed the Metro ESM/CommonJS loader problem by using `metro.config.cjs`.
@@ -97,6 +97,27 @@ Structured-data/content parity is **not** claimed in Phase 1B.3 because the real
 
 It must not replace production `vercel.json` until a later explicitly approved production cutover checkpoint.
 
+## Phase 1B.4 platform service adapters now present
+
+| Concern | Shared boundary | Web provider | Native provider state |
+| --- | --- | --- | --- |
+| Adapter metadata | `src/platform/serviceAdapter.ts` | common immutable status/implementation envelope | same contract |
+| Auth | `src/platform/auth/**` | delegates to current Firebase JS Auth owner | React Native Firebase Auth reserved; pending, no Capacitor fallback |
+| Firebase repositories/data | `src/data/contracts/firebaseDataService.ts`, `src/data/firebase/**` | delegates to existing profile/onboarding/daily-log/target/template/billing/Brain-memory/weight/image/etc. repositories | React Native Firebase reserved; repository implementation pending |
+| Billing | `src/platform/billing/**` | Paddle + current billing runtime | RevenueCat React Native reserved; current Capacitor RevenueCat implementation excluded |
+| Analytics | `src/platform/analytics/**` | current GA4/observability analytics owner | native analytics provider pending; browser GA runtime excluded |
+| Ads | `src/platform/ads/**` | current AdSense policy/provider owner | AdMob reserved; pending and not installed |
+| Consent | `src/platform/consent/**` | current web consent runtime/storage | native consent/storage model pending; browser cookie/localStorage mechanics not copied |
+| Camera | `src/platform/camera/**` | current browser media/ZXing camera owner | Expo Camera reserved; pending and not installed |
+| Key/value storage | `src/platform/storage/**` | safe async wrapper over browser localStorage | AsyncStorage/SecureStore reserved; pending and not installed |
+| Links | `src/platform/links/**` | browser URL boundary | active adapter using already-installed `expo-linking` |
+| Haptics | `src/platform/haptics/**` | intentional no-op | Expo Haptics reserved; pending and not installed |
+| Notifications | `src/platform/notifications/**` | browser capability/status boundary only | Expo Notifications reserved; pending and not installed |
+
+The adapters are **not wired into `src/app/**`, product features, Zustand stores, Brain/domain consumers, or legacy production startup** in this checkpoint. That non-use is intentional: Phase 1B.4 creates architectural seams without changing product behavior.
+
+Native adapters must not import the current Capacitor auth/billing/link/keyboard implementations or browser-only Firebase/Paddle/AdSense/ZXing/GA4 code. Where a native provider is not yet authorized/installed, the adapter reports `pending` with `implementation: null` instead of pretending parity.
+
 ## What Phase 1B.3 deliberately does not do
 
 - no public product screen/content is migrated from React/Vite to React Native Web.
@@ -120,7 +141,8 @@ It must not replace production `vercel.json` until a later explicitly approved p
 - [ ] Phase 1B.2 — all dependency-backed/native deferred validation evidence closed
 - [x] Phase 1B.3 — web/PWA/SEO source foundation implemented
 - [ ] Phase 1B.3 — dependency-backed Expo static export + export validator completed
-- [ ] Phase 1B.4 — platform service adapters
+- [x] Phase 1B.4 — platform service adapters source boundary implemented
+- [ ] Phase 1B.4 — dependency-backed typecheck/Doctor validation closed
 - [ ] Phase 1B.5 — Brain/domain/runtime compatibility
 - [ ] Phase 1B.6 — foundation integration gate
 - [ ] Phase 1C+ — feature-by-feature migration
@@ -194,14 +216,36 @@ The static-export gate is therefore still open. A dependency-capable StackBlitz/
 
 ## Last approved migration checkpoint
 
-**Phase 1B.2 — universal routing and platform shells only.**
+**Phase 1B.3 — web/PWA/SEO foundation only.**
+
+The user's Phase 1B.4 instruction authorizes continuation from the delivered Phase 1B.3 full-repository checkpoint. Its source implementation is therefore the active approved migration baseline, while its dependency-backed static-export evidence remains an open validation item rather than a reason to restart from an older checkpoint.
 
 ## Current candidate checkpoint
 
-**Phase 1B.3 — web/PWA/SEO foundation only.**
-
-## Next authorized migration checkpoint after Phase 1B.3 approval
-
 **Phase 1B.4 — platform service adapters only.**
 
-Do not begin Phase 1B.4 from an older repository. Use the approved complete Phase 1B.3 ZIP and preserve the current React/Vite/Capacitor production/reference runtime until explicit cutover.
+## Next authorized migration checkpoint after Phase 1B.4 approval
+
+**Phase 1B.5 — Brain/domain/runtime compatibility only.**
+
+Do not begin Phase 1B.5 from an older repository. Use the approved complete Phase 1B.4 ZIP and preserve the current React/Vite/Capacitor production/reference runtime until explicit cutover.
+
+
+## Validation record — Phase 1B.4
+
+### Passed in this implementation environment
+
+- `node scripts/validate-platform-service-adapters.mjs` — passed; verifies all required `.web.ts`/`.native.ts` pairs, shared contracts, web delegation owners, native-provider reservations, no browser/Capacitor leakage into native adapters, no deferred native-provider dependency installation, and no premature feature/store/Brain consumption.
+- `node scripts/validate-expo-foundation.mjs` — passed.
+- `node scripts/validate-expo-routing.mjs` — passed.
+- `node scripts/validate-expo-web-foundation.mjs --source-only` — passed.
+- repository/static validators listed in `VALIDATION-MATRIX.md` were rerun for this checkpoint.
+- `npm run release:plan -- <52 actual changed files>` reported no Firebase deployment, but the still-legacy classifier recommends Vercel deployment, Capacitor sync, and dependency installation because it classifies any `src/**` and `package.json` change as runtime-impacting. Those recommendations are not authoritative for this adapter-only migration checkpoint: no production Vercel deployment or Capacitor sync is authorized, and Phase 1B.4 changes no dependency versions.
+
+### Dependency/native evidence still deferred
+
+- Phase 1B.4 adds no dependency and leaves the synchronized `package-lock.json` unchanged.
+- a clean online `npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` was attempted for this checkpoint and exceeded the 180-second execution window; no generated `node_modules` tree was retained in the repository handoff.
+- a clean dependency-backed `npm run expo:typecheck`, `npm run expo:doctor`, `npm run expo:web:build`, Vite lint/tests/build, and full release validation must still be run in a dependency-capable environment before those checks are claimed.
+- React Native Firebase, RevenueCat React Native, Expo Camera, AsyncStorage/SecureStore, Expo Haptics, Expo Notifications, and AdMob are intentionally **not installed** by this checkpoint.
+- no Xcode/Android/EAS/device validation was performed or claimed.

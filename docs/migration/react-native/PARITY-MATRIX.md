@@ -1,6 +1,6 @@
 # fitmacros React Native migration parity matrix
 
-Status: Phase 1B.2 routing/platform-shell structure is established. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
+Status: Phase 1B.4 platform-service boundaries are established on top of the routing/web foundation. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
 
 Migration status values:
 
@@ -88,17 +88,17 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Quick Add composer | `features/quick-log/components/QuickAddComposer.jsx` | Active | feature composer | Existing fast log form/action semantics | domain/form contract reuse | native keyboard/sheet | legacy reference / not started |
 | History adjustment editor | `features/history/components/HistoryAdjustmentEditor.jsx` | Active | feature composer | Adjustment validation/save/delete semantics | contract reuse | native sheet/form | legacy reference / not started |
 | Meal composer | `MealComposerForm.jsx` + Meals screen ownership | Active | feature composer | Create/edit template fields/actions | contract reuse | native sheet/picker | legacy reference / not started |
-| Consent sheet/banner | `components/consent/**`, `lib/consent/**` | Active | consent/platform | Preference semantics and gating outcomes | contract reuse | presentation/storage/provider can differ | legacy reference / not started |
+| Consent sheet/banner | `components/consent/**`, `lib/consent/**` | Active | consent/platform | Preference semantics and gating outcomes | contract reuse | presentation/storage/provider can differ | Phase 1B.4 service boundary established; UI/native implementation not migrated |
 | Dialog/overlay primitives | `components/ui/overlays/**`, `DialogOverlay.jsx`, `SheetOverlay.jsx` | Active | shared UI | focus, dismissal, scroll lock, accessibility | conceptual rebuild | yes | legacy reference / not started |
 | Forms | `FormField`, `SharedFormControls`, specialized input components | Active | shared UI | validation, labels, input semantics | contract reuse | native inputs/pickers vs web HTML | legacy reference / not started |
 | Date control | `FormattedDateField.jsx`, related tests | Active | shared UI | Same accepted dates/format/domain values | contract reuse | native date picker likely | legacy reference / not started |
 | Toasts/feedback | `GlobalFeedbackLayer`, `ToastNotice`, UI store | Active | shared UI/state | Short feedback and async action semantics | store contract reuse | renderer differs | legacy reference / not started |
 | Loaders/readiness | `CenteredLoader`, `ScreenSkeletons`, `InitialScreenReadinessBoundary`, auth loader messages | Active | shell/shared UI | Real lifecycle loading; no duplicate/fake loaders | contract reuse | renderer differs | legacy reference / not started |
 | Charts | `src/lib/charts/rechartsAdapter.jsx`, `components/ui/charts/**`, feature charts | Active Recharts web architecture | chart | Numerical meaning, target lines, labels, accessibility summaries | data/view-model reuse | Recharts.web; future native renderer | legacy reference / not started |
-| Ads | `components/ads/AdSlot.jsx`, `lib/ads/**`, `lib/config/adsConfig.js` | Active web AdSense gating; live rollout controlled | platform integration | placement/premium/consent/host gates | policy contract reuse | AdSense.web / AdMob.native later | legacy reference / not started |
+| Ads | `components/ads/AdSlot.jsx`, `lib/ads/**`, `lib/config/adsConfig.js` | Active web AdSense gating; live rollout controlled | platform integration | placement/premium/consent/host gates | policy contract reuse | AdSense.web / AdMob.native later | Phase 1B.4 provider boundary established; feature renderer not migrated |
 | Premium gating | `components/premium/**`, billing store/domain | Active | shared product policy | Firestore entitlement interpretation and UI gating | direct/contract reuse | billing provider differs | legacy reference / not started |
 | PWA install/runtime | `lib/pwa/**`, manifest/service worker/offline page | Active | web/PWA | install/update/offline/recovery/access behavior | contract reuse | web only | legacy reference / not started |
-| Scanner/camera | `features/assisted-entry/**`, `CameraComposerView`, `InAppCameraPanel`, ZXing/browser APIs | Active browser path | assisted entry | Provider/API/quota/save/error semantics | service contract reuse | browser camera vs expo-camera native | legacy reference / not started |
+| Scanner/camera | `features/assisted-entry/**`, `CameraComposerView`, `InAppCameraPanel`, ZXing/browser APIs | Active browser path | assisted entry | Provider/API/quota/save/error semantics | service contract reuse | browser camera vs expo-camera native | Phase 1B.4 camera boundary established; scanner feature/native camera not migrated |
 | Responsive/mobile web | CSS modules/tokens + mobile validators | Active | web UI | Current breakpoints/layout intent | conceptual rebuild in RN styles | web/native specializations | legacy reference / not started |
 | Accessibility | shared components, skip nav, tests/validators | Active guardrails | cross-cutting | labels/focus/touch/contrast/no new noise | behavior contract | semantic web vs RN accessibility props | legacy reference / not started |
 
@@ -106,8 +106,8 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 
 | System | Current implementation location | Current status | Migration category | Required parity | Reuse likely | Platform-specific expected | Migration status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | legacy reference / not started |
-| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | legacy reference / not started |
+| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | Phase 1B.4 repository provider boundary established; native client implementation pending |
+| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | Phase 1B.4 auth provider boundary established; auth/session feature migration pending |
 | Firestore rules | `firestore.rules` | Active fail-closed contract | backend/security | Same security semantics; backward compatible during dual-client window | direct preserve | none by UI platform | legacy reference / not started |
 | Firestore indexes | `firebase.indexes.json` | Active | backend/data | Preserve required query indexes | direct preserve | none | legacy reference / not started |
 | Storage rules | `storage.rules` | Active profile/meal image ownership | backend/security | Preserve access rules and object semantics | direct preserve | client provider differs | legacy reference / not started |
@@ -124,11 +124,11 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Auto-log | `domain/autoLog.js`, `autoLogServerSync.js`, template/store/Functions scheduled logic | Active premium/server-sync architecture | data/domain/backend | Premium-only slots/reconciliation/scheduling/no ordering drift | direct/contract reuse | lifecycle triggers need care | legacy reference / not started |
 | Weight logs | `weightLogRepo`, store/domain | Active | data/domain | Same day-key/weight history behavior | direct/contract reuse | provider differs | legacy reference / not started |
 | Billing entitlement | `billingRepo`, billing store/domain, Functions billing helpers | Active | product policy/backend | `users/{uid}/entitlements/premium` remains gating authority | direct/contract reuse | Paddle web / RevenueCat native | legacy reference / not started |
-| Paddle web billing | `src/lib/firebase/paddleBilling.js`, Functions Paddle endpoints/webhook | Active web provider | platform billing | Checkout/portal/environment/entitlement sync | contract reuse | web only | legacy reference / not started |
-| RevenueCat native billing | `src/lib/billing/revenueCat*`, Functions webhook | Active Capacitor implementation/test-store foundation | platform billing | Product/package/entitlement IDs and backend sync contract | contract reuse | replace Capacitor plugin with RN SDK | legacy reference / not started |
-| Analytics | `src/lib/observability/analytics.js`, `eventCatalog.js`, consent runtime | Active GA4/transport under consent | platform observability | Shared event names/properties/consent semantics | contract reuse | GA web / native provider later | legacy reference / not started |
-| Consent storage | `src/lib/consent/**` | Active scoped localStorage web model | platform/privacy | Preference meanings and deterministic state | contract reuse | native storage/CMP differs | legacy reference / not started |
-| Ad policy | `adsConfig`, runtime guards, AdSlot | Active | product/platform policy | placement/premium/consent/host policy | contract reuse | provider renderer differs | legacy reference / not started |
+| Paddle web billing | `src/lib/firebase/paddleBilling.js`, Functions Paddle endpoints/webhook | Active web provider | platform billing | Checkout/portal/environment/entitlement sync | contract reuse | web only | Phase 1B.4 web billing adapter delegates to current Paddle owner; UI not migrated |
+| RevenueCat native billing | `src/lib/billing/revenueCat*`, Functions webhook | Active Capacitor implementation/test-store foundation | platform billing | Product/package/entitlement IDs and backend sync contract | contract reuse | replace Capacitor plugin with RN SDK | Phase 1B.4 reserves RevenueCat RN boundary; Capacitor provider is not reused |
+| Analytics | `src/lib/observability/analytics.js`, `eventCatalog.js`, consent runtime | Active GA4/transport under consent | platform observability | Shared event names/properties/consent semantics | contract reuse | GA web / native provider later | Phase 1B.4 analytics provider boundary established; native provider pending |
+| Consent storage | `src/lib/consent/**` | Active scoped localStorage web model | platform/privacy | Preference meanings and deterministic state | contract reuse | native storage/CMP differs | Phase 1B.4 consent/storage boundary established; native model pending |
+| Ad policy | `adsConfig`, runtime guards, AdSlot | Active | product/platform policy | placement/premium/consent/host policy | contract reuse | provider renderer differs | Phase 1B.4 web policy/provider adapter established; AdMob pending |
 | Public submissions | Functions contact/feedback/security/Turnstile helpers | Active | backend/web | Input/security/rate-limit behavior | direct preserve | web Turnstile surface | legacy reference / not started |
 | Account deletion | Functions deletion/status/restore + screen | Active | backend/account | Same lifecycle/security/retention semantics | direct/contract reuse | UI platform differs | legacy reference / not started |
 
@@ -179,7 +179,7 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Native configuration | committed Capacitor `ios/`/`android/` + `capacitor.config.json` | `app.config.ts` + expo-dev-client/CNG intent | Expo config added; no prebuild over legacy projects | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
 | Web/PWA | Vite/Vercel + current PWA/SEO | Expo static-web configuration + migration web/PWA/SEO adapters | source foundation implemented; dependency-backed export evidence pending | Phase 1B.3 candidate |
-| Backend/data/Brain | existing Firebase + Brain/domain | no new provider/runtime owner in 1B.1 | untouched | parity preserved by non-change |
+| Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1B.4 web repository adapter established; native RNFirebase implementation pending | no product data consumer migrated; Brain parity preserved by non-change |
 
 
 ## Phase 1B.3 web/PWA/SEO foundation checkpoint
@@ -200,3 +200,24 @@ Phase 1B.3 establishes the browser delivery/metadata/PWA foundation without migr
 | Structured data / article body HTML | current Vite prerender pipeline | not yet migrated | no false parity claim | implement with actual public page migration |
 
 Phase 1B.3 source-level migration status: **implemented**. Static export/build evidence: **deferred in the AI environment because a complete dependency install could not finish**.
+
+
+## Phase 1B.4 platform service adapter checkpoint
+
+Phase 1B.4 establishes provider seams only. It does not claim feature parity and does not move any store/screen/Brain consumer onto the new services yet.
+
+| Service area | Current/reference owner | New universal boundary | Web state | Native state |
+| --- | --- | --- | --- | --- |
+| Auth | `src/lib/firebase/auth.js` | `src/platform/auth/**` | delegates to current Firebase JS Auth behavior | RNFirebase Auth reserved; pending |
+| Firebase repositories | `src/lib/firebase/*Repo.js` and approved API helpers | `src/data/contracts/firebaseDataService.ts`, `src/data/firebase/**` | current repository set exposed without duplicating Firestore paths | React Native Firebase reserved; pending |
+| Billing | Paddle + current billing runtime | `src/platform/billing/**` | Paddle delegates retained | RevenueCat RN reserved; current Capacitor provider excluded |
+| Analytics | `src/lib/observability/analytics.js` | `src/platform/analytics/**` | GA4/current observability delegates retained | native provider pending |
+| Ads | AdSense runtime/policy | `src/platform/ads/**` | AdSense policy/provider delegates retained | AdMob reserved; pending |
+| Consent | current consent runtime/storage | `src/platform/consent/**` | current semantics/storage delegates retained | native consent/storage pending |
+| Camera | browser media + ZXing camera owner | `src/platform/camera/**` | current camera delegates retained | Expo Camera reserved; pending |
+| Local key/value storage | direct browser localStorage owners | `src/platform/storage/**` | safe async localStorage boundary | AsyncStorage/SecureStore reserved; pending |
+| Links | browser/native URL mechanics | `src/platform/links/**` | browser URL boundary | `expo-linking` active because it is already in the approved foundation dependency set |
+| Haptics | none required on web | `src/platform/haptics/**` | intentional no-op | Expo Haptics reserved; pending |
+| Notifications | browser/in-app behavior only | `src/platform/notifications/**` | browser capability/status boundary | Expo Notifications reserved; pending |
+
+`src/app/**`, `src/features/**`, `src/stores/**`, `src/core/**`, and `src/domain/**` are guarded against consuming these adapters during Phase 1B.4. Product behavior therefore remains owned by the existing React/Vite/Capacitor implementation until later migration checkpoints.

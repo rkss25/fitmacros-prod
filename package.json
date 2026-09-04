@@ -15,7 +15,7 @@
     "expo:config": "expo config --type public",
     "expo:deps:check": "expo install --check",
     "expo:doctor": "npx expo-doctor",
-    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:config && npm run expo:deps:check",
+    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:adapters:validate && npm run expo:config && npm run expo:deps:check",
     "test": "vitest run --exclude tests/firestore/**",
     "test:run": "vitest run --exclude tests/firestore/**",
     "test:watch": "vitest --exclude tests/firestore/**",
@@ -75,7 +75,8 @@
     "expo:routing:validate": "node ./scripts/validate-expo-routing.mjs",
     "expo:web:source:validate": "node ./scripts/validate-expo-web-foundation.mjs --source-only",
     "expo:web:validate": "node ./scripts/validate-expo-web-foundation.mjs",
-    "expo:web:build": "npm run content:validate && npm run seo:generate && npm run expo:web:source:validate && expo export --platform web && node ./scripts/stamp-service-worker-build.mjs && npm run expo:web:validate"
+    "expo:web:build": "npm run content:validate && npm run seo:generate && npm run expo:web:source:validate && expo export --platform web && node ./scripts/stamp-service-worker-build.mjs && npm run expo:web:validate",
+    "expo:adapters:validate": "node ./scripts/validate-platform-service-adapters.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

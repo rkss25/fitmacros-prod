@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.2: Expo Router owns the new universal `src/app/` route tree and platform-shell boundaries while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.4: Expo Router owns the universal `src/app/` route tree, the migration-side web/PWA/SEO foundation is present, and platform service/provider boundaries now live under `src/platform/` and `src/data/` while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
 
 ## Source of truth
 
@@ -49,11 +49,13 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-Phase 1B.2 establishes the standard Expo Router route root at `src/app/`, grouped public/auth/onboarding/protected shells, and web/native shell resolution without migrating product screens. The live Vite bootstrap now loads the preserved legacy application from `src/legacy-app/`.
+Phase 1B.4 preserves the Phase 1B.1-1B.3 Expo/router/web foundation and adds typed platform-service boundaries for auth, Firebase data repositories, billing, analytics, ads, consent, camera, local storage, links, haptics, and notifications. Web adapters delegate to the verified current owners where an active provider already exists. Native adapters either use an already-approved universal dependency (`expo-linking`) or remain explicitly pending without importing Capacitor/browser providers. No feature/store/Brain code consumes these adapters yet.
 
 ```bash
 npm run expo:foundation:validate
 npm run expo:routing:validate
+npm run expo:web:source:validate
+npm run expo:adapters:validate
 npm run expo:typecheck
 npm run expo:config
 npm run expo:deps:check

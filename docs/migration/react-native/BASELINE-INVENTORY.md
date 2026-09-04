@@ -64,7 +64,7 @@ Verified directly from `src/`:
 | Firebase Functions | `functions/**` |
 | Firestore security/schema paths | `firestore.rules`, `firebase.indexes.json`, `firebase.json` |
 | PWA | `public/sw.js`, `public/manifest.webmanifest`, `public/offline.html`, `src/lib/pwa/**` |
-| SEO/static public output | current production/reference owner `src/legacy-app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json`; Expo SEO/static output remains deferred to Phase 1B.3 |
+| SEO/static public output | current production/reference owner `src/legacy-app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json`; Expo SEO/static source foundation is present from Phase 1B.3; dependency-backed export evidence remains pending |
 | Billing | `src/lib/billing/**`, `src/lib/firebase/paddleBilling.js`, Functions billing/webhook helpers |
 | Ads | `src/lib/ads/**`, `src/lib/config/adsConfig.js`, `src/components/ads/**` |
 | Consent | `src/lib/consent/**`, `src/components/consent/**` |
@@ -368,3 +368,15 @@ The current production/reference Vite web/PWA remains active. Phase 1B.3 adds on
 - `scripts/validate-expo-web-foundation.mjs` checks both source configuration and, when `dist/` exists, generated route/assets/SEO/PWA evidence.
 
 No public-page UI/content, authentication, Firebase data path, Brain/domain behavior, billing, ads runtime, analytics runtime or production hosting was migrated by this delta. Dependency-backed Expo export evidence remains pending in this AI environment.
+
+
+## Phase 1B.4 platform-service delta
+
+The legacy production/reference providers remain unchanged. Phase 1B.4 adds migration-side service boundaries only:
+
+- `src/platform/**` owns typed `.web.ts` / `.native.ts` adapter seams for auth, billing, analytics, ads, consent, camera, local key/value storage, links, haptics, and notifications.
+- `src/data/contracts/firebaseDataService.ts` describes the verified Firebase repository set without copying Firestore paths or document rules.
+- `src/data/firebase/firebaseDataService.web.ts` delegates to current repository modules; the native counterpart reserves React Native Firebase and remains explicitly pending.
+- web adapters keep Firebase JS/Paddle/GA4/AdSense/browser-camera behavior in their current owners.
+- native adapters do not reuse Capacitor/browser providers. Only `expo-linking`, already installed by the Expo foundation, is active natively in this checkpoint.
+- no feature, store, Brain/domain consumer, Firebase schema, Function endpoint, or production startup path is migrated to the adapters yet.
