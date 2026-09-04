@@ -338,7 +338,7 @@ The recovery keeps the Phase 6C memory contract unchanged while making deploymen
 - persisted memory remains advisory only: it cannot authorize access, create guidance without current evidence, or independently change targets
 - every repo-owned deploy containing Firestore rules now runs the emulator suite before any Firebase resource is changed
 - a Firestore-only deployment path updates rules and indexes without reinstalling, testing, updating, or deleting Functions
-- deployment scripts select the exact Node 22 major in Cloud Shell and local macOS environments before tests or deployment
+- deployment scripts select the exact `.nvmrc` runtime (currently Node 22.23.1) in Cloud Shell and local macOS environments before tests or deployment
 
 Firebase Function source remains unchanged by this recovery. Phase 6C still provides durable memory only through the existing safe-consumption and no-target-authority boundaries.
 

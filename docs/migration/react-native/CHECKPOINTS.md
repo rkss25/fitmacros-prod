@@ -160,6 +160,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Master-plan Phase 1B — audit all nine requirements and complete only the missing foundation items.**
+**Master-plan Phase 1B — complete the externally gated CNG/native ownership transfer and acceptance run.**
 
-Do not start Phase 1C Brain/domain completion, Phase 1D data migration, Phase 1E design-system migration, or Phase 1I onboarding/Profile feature work until Phase 1B is accepted against the controlling PDF.
+Items 1–3 and 5–9 are implemented in the current candidate. Item 4 must remain blocked until `pre-rn-migration-2026-09-03` and `migration/react-native-universal` are verified in the real Git checkout; only then may tracked legacy `ios/` and `android/` be removed from the migration branch. After that, run `npm run migration:phase1b:validate`, the cumulative integration gate, and Expo Doctor separately. Do not start Phase 1C until this is accepted.

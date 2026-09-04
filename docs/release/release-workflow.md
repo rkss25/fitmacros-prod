@@ -34,7 +34,7 @@ Before local or Cloud Shell Firebase deployment, install or update the repo-vali
 bash scripts/setup-firebase-cli.sh
 ```
 
-The repo pins Node 22 in `.nvmrc`, and deployment scripts activate that exact major through `scripts/activate-node-22.sh`. Firestore rules validation uses `npm run test:rules`; the repo-owned runner explicitly keeps Vitest on that Node 22 binary even when the standalone Firebase CLI embeds another runtime.
+The repo pins Node `22.23.1` in `.nvmrc`, and deployment scripts activate that exact patch through `scripts/activate-node-22.sh`. Firestore rules validation uses `npm run test:rules`; the repo-owned runner explicitly keeps Vitest on that pinned Node binary even when the standalone Firebase CLI embeds another runtime.
 
 ### Firestore-only deploy
 

@@ -8,22 +8,24 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 
 1. `docs/dev-rule/development-session-rules.md`
 2. `docs/migration/react-native/PHASE-1A-CLOSURE.md`
-3. `docs/migration/react-native/STATUS.md`
-4. `docs/migration/react-native/MASTER-PLAN.md`
-5. `docs/migration/react-native/BASELINE-INVENTORY.md`
-6. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-7. `docs/migration/react-native/PARITY-MATRIX.md`
-8. `docs/migration/react-native/RISK-REGISTER.md`
-9. `docs/migration/react-native/VALIDATION-MATRIX.md`
-10. `docs/migration/react-native/CHECKPOINTS.md`
-11. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-12. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+3. `docs/migration/react-native/PHASE-1B-FOUNDATION.md`
+4. `docs/migration/react-native/STATUS.md`
+5. `docs/migration/react-native/MASTER-PLAN.md`
+6. `docs/migration/react-native/BASELINE-INVENTORY.md`
+7. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+8. `docs/migration/react-native/PARITY-MATRIX.md`
+9. `docs/migration/react-native/RISK-REGISTER.md`
+10. `docs/migration/react-native/VALIDATION-MATRIX.md`
+11. `docs/migration/react-native/CHECKPOINTS.md`
+12. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+13. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `PHASE-1A-CLOSURE.md` | Seven-item Phase 1A closure ledger, evidence provenance, and explicit external safety gates. |
+| `PHASE-1B-FOUNDATION.md` | Real nine-item Phase 1B ledger, app-variant/Node/CNG contracts, Git ownership-transfer gate, and acceptance commands. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |
 | `BASELINE-INVENTORY.md` | Verified current routes, dependencies, backend/integration contracts, event/consent/ads/billing/PWA owners, and deferred baseline evidence. |

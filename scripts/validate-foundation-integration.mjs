@@ -24,7 +24,9 @@ const requiredFiles = [
 for (const file of requiredFiles) if (!exists(file)) fail(`Missing Phase 1B.6 integration-gate file: ${file}`);
 
 if (exists('metro.config.js')) fail('Superseded metro.config.js must not coexist with metro.config.cjs.');
-if (!exists('ios') || !exists('android')) fail('Legacy Capacitor ios/ and android/ reference projects must remain present until explicit cutover.');
+const legacyIosPresent = exists('ios');
+const legacyAndroidPresent = exists('android');
+if (legacyIosPresent !== legacyAndroidPresent) fail('Legacy native reference directories must either both remain before CNG ownership transfer or both be absent after transfer.');
 
 if (exists('src/main.jsx')) {
   const main = read('src/main.jsx');
@@ -71,7 +73,11 @@ if (fs.existsSync(routeRoot)) {
 
 if (exists('.easignore')) {
   const ignoreLines = new Set(read('.easignore').split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
-  for (const entry of ['/ios', '/android']) if (!ignoreLines.has(entry)) fail(`.easignore must preserve ${entry} during the mixed migration window.`);
+  for (const entry of ['/ios', '/android']) if (!ignoreLines.has(entry)) fail(`.easignore must exclude ${entry} so EAS/CNG never consumes committed/generated native roots.`);
+}
+if (exists('.gitignore')) {
+  const ignoreLines = new Set(read('.gitignore').split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
+  for (const entry of ['/ios', '/android']) if (!ignoreLines.has(entry)) fail(`.gitignore must ignore ${entry} because Expo CNG owns generated native roots.`);
 }
 
 if (exists('package.json')) {
@@ -104,4 +110,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Expo Phase 1B.6 foundation integration source validation passed. No product feature migration or native-project ownership transfer was detected.');
+console.log('Expo cross-foundation integration source validation passed. No unauthorized product feature migration was detected.');

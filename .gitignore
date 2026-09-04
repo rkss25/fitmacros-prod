@@ -4,6 +4,8 @@ coverage/
 .vite/
 .expo/
 .metro-cache/
+/ios
+/android
 *.log
 .firebase/
 firebase-debug.log

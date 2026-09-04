@@ -4,11 +4,11 @@ Last updated: 2026-09-04
 
 ## Current controlling master-plan phase
 
-**Phase 1A — freeze, inventory and executable baseline: source/control closure accepted with two explicit external safety gates.**
+**Phase 1B — Create the Expo universal foundation: repository implementation candidate complete for items 1–3 and 5–9; item 4 is stopped at the required external Git recovery gate.**
 
-The repository phase numbering has been reconciled to the controlling PDF. Historical internal labels `Phase 1B.1` through `Phase 1B.6` remain valid names for already-approved implementation checkpoints only; they are **not** the controlling master-plan phase sequence.
+The repository phase numbering remains reconciled to the controlling PDF. Historical internal labels `Phase 1B.1` through `Phase 1B.6` are implementation-history names only and are **not** the controlling master-plan sequence.
 
-The next master-plan phase to audit and complete is **Phase 1B — Create the Expo universal foundation**, using all nine requirements in section 6.2 of the PDF. Do not jump to onboarding/profile; that protected-feature migration belongs to **Phase 1I**.
+Phase 1C is not authorized yet. The migration branch must first verify the immutable pre-migration Git tag/branch contract, remove the tracked legacy `ios/` and `android/` directories only after that proof exists, and rerun the real Phase 1B acceptance gate.
 
 ## Phase 1A closure state
 
@@ -30,6 +30,21 @@ Two artifacts cannot be truthfully produced from the uploaded ZIP-only environme
 2. **Authenticated visual reference capture** — current reference screenshots must be captured before accepting each presentation-bearing protected route migration. Synthetic screenshots are not acceptable baseline evidence.
 
 These gates do not authorize skipping master-plan phases. They constrain the later actions that depend on the missing external evidence.
+
+
+## Real Phase 1B nine-item status
+
+See `PHASE-1B-FOUNDATION.md` for the controlling ledger.
+
+- Items 1–3: implemented — Expo SDK 57/TypeScript/Router, standard `src/app` + Metro, static web output.
+- Item 4: `expo-dev-client` and isolated CNG are implemented; migration-branch native ownership transfer remains **externally blocked** until the real Git recovery tag/branch is verified.
+- Item 5: implemented — `app.config.ts`, `eas.json`, canonical production identity `app.fitmacros.app`.
+- Item 6: implemented — development/preview/production variants use distinct device identities and schemes.
+- Item 7: implemented — `.nvmrc` pins Node `22.23.1`; npm/lockfile and Functions Node 22 compatibility are preserved.
+- Item 8: implemented — Expo Doctor and dependency validation scripts exist.
+- Item 9: implemented — platform/data adapter directories and dependency-boundary guards exist.
+
+The current ZIP therefore remains a **Phase 1B candidate**, not an accepted Phase 1B checkpoint.
 
 ## Ongoing repository source of truth
 
@@ -102,6 +117,6 @@ These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-**Audit and complete master-plan Phase 1B only.**
+**Close master-plan Phase 1B item 4 in the GitHub-backed workspace, then run the Phase 1B acceptance validation.**
 
-Use the nine numbered requirements in section 6.2 of the controlling PDF. Existing groundwork may satisfy some requirements, but verify each against actual code. Do not implement Phase 1C or later work as part of that Phase 1B closure unless a change is strictly necessary to preserve already-approved code.
+Do not begin Phase 1C until the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch are verified against the Phase 1A fingerprints, the migration branch no longer tracks legacy generated native projects, and the Phase 1B acceptance commands pass.

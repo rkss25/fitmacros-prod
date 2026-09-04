@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 
 # This script is designed to be sourced by repo-owned deployment/test scripts.
-# It keeps Firebase tooling on the same Node 22 major targeted by Functions.
+# It keeps Firebase tooling on the exact Node 22 patch pinned for Expo SDK 57.
 
-fitmacros_node_major() {
-  node -p "process.versions.node.split('.')[0]" 2>/dev/null || true
+FITMACROS_NODE_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FITMACROS_PINNED_NODE_VERSION="$(tr -d '[:space:]' < "$FITMACROS_NODE_REPO_ROOT/.nvmrc")"
+
+fitmacros_node_version() {
+  node -p "process.versions.node" 2>/dev/null || true
 }
 
-fitmacros_try_nvm_node_22() {
+fitmacros_try_nvm_node() {
   local nvm_script=""
   local candidate=""
 
@@ -26,8 +29,8 @@ fitmacros_try_nvm_node_22() {
   set +u
   # shellcheck disable=SC1090
   source "$nvm_script"
-  nvm install 22 >/dev/null
-  nvm use 22 >/dev/null
+  nvm install "$FITMACROS_PINNED_NODE_VERSION" >/dev/null
+  nvm use "$FITMACROS_PINNED_NODE_VERSION" >/dev/null
   set -u
 }
 
@@ -42,19 +45,18 @@ fitmacros_try_homebrew_node_22() {
   hash -r
 }
 
-CURRENT_MAJOR="$(fitmacros_node_major)"
-if [[ "$CURRENT_MAJOR" != "22" ]]; then
-  fitmacros_try_nvm_node_22 \
+CURRENT_VERSION="$(fitmacros_node_version)"
+if [[ "$CURRENT_VERSION" != "$FITMACROS_PINNED_NODE_VERSION" ]]; then
+  fitmacros_try_nvm_node \
     || fitmacros_try_homebrew_node_22 \
     || true
 fi
 
-CURRENT_MAJOR="$(fitmacros_node_major)"
-if [[ "$CURRENT_MAJOR" != "22" ]]; then
-  echo "Node 22 is required for fitmacros Firebase deployment and Firestore rules tests." >&2
-  echo "Current runtime: $(node -v 2>/dev/null || echo unavailable)" >&2
-  echo "Cloud Shell: nvm install 22 && nvm use 22" >&2
-  echo "macOS Homebrew: export PATH=\"$(brew --prefix node@22 2>/dev/null || echo /opt/homebrew/opt/node@22)/bin:\$PATH\"" >&2
+CURRENT_VERSION="$(fitmacros_node_version)"
+if [[ "$CURRENT_VERSION" != "$FITMACROS_PINNED_NODE_VERSION" ]]; then
+  echo "Node $FITMACROS_PINNED_NODE_VERSION is required for fitmacros migration/Firebase tooling." >&2
+  echo "Current runtime: ${CURRENT_VERSION:-unavailable}" >&2
+  echo "Use an nvm-managed runtime: nvm install $FITMACROS_PINNED_NODE_VERSION && nvm use $FITMACROS_PINNED_NODE_VERSION" >&2
   return 2 2>/dev/null || exit 2
 fi
 

@@ -27,9 +27,9 @@ Until the migration reaches an explicitly approved production cutover, the exist
 
 All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
-During mixed Phase 1, the committed `ios/` / `android/` projects remain the Capacitor production/reference projects. Never run Expo Prebuild over them; use the isolated migration validator until a later approved checkpoint explicitly transfers ownership.
+During the current Phase 1B candidate, committed `ios/` / `android/` remain the Capacitor production/reference projects because the real Git recovery tag/branch cannot be proven from ZIP-only handoffs. Never run Expo Prebuild over them. After the immutable baseline tag and `migration/react-native-universal` branch are verified and preserved remotely, use the repo-owned `npm run migration:phase1b:native:transfer` guard to stage removal of the tracked legacy roots; do not bypass its recovery/worktree checks. Expo CNG then owns ignored/generated `ios/` / `android/`.
 
-The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only and do not replace Phases 1C–1M. After the 2026-09-04 reconciliation, the next phase to audit/complete is the real **Phase 1B — Create the Expo universal foundation**; onboarding + Profile fundamentals belongs to **Phase 1I**.
+The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. The real nine-item **Phase 1B — Create the Expo universal foundation** is currently a candidate with item 4 stopped at its Git/CNG ownership prerequisite; Phase 1C may start only after that gate and acceptance validations pass. Onboarding + Profile fundamentals belongs to **Phase 1I**.
 
 Preserve approved early groundwork without treating it as automatic phase acceptance: `src/runtime/**` maps mainly to Phase 1C, `src/platform/**` / `src/data/**` to Phase 1D, `src/app/` route groups/shells to Phase 1F, and `src/web/**` to Phase 1G. `src/legacy-app/` remains the Vite reference until Phase 1M cutover.
 
@@ -148,7 +148,7 @@ Install or update the repo-validated standalone Firebase CLI before local or Clo
 bash scripts/setup-firebase-cli.sh
 ```
 
-The repo pins Node 22 in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. It selects Node 22 through Cloud Shell `nvm` or the local Homebrew `node@22` install and refuses to continue on another major. Firebase commands use `scripts/run-firebase-cli.sh` and must not install Firebase through `npx`. Firestore rules tests run through `scripts/run-firestore-rule-tests.sh`, which invokes Vitest with that explicit Node 22 binary instead of the standalone CLI's embedded runtime.
+The repo pins Node `22.23.1` in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. The helper prefers nvm for that exact patch and fails closed if the active runtime does not match; a Homebrew `node@22` fallback is accepted only when it resolves to the pinned patch. Firebase commands use `scripts/run-firebase-cli.sh` and must not install Firebase through `npx`. Firestore rules tests run through `scripts/run-firestore-rule-tests.sh` with the explicit pinned Node binary.
 
 ### Firestore-only deploy
 
@@ -188,7 +188,7 @@ bash scripts/verify-firebase-backend.sh fitmacros-219b1
 
 The deploy scripts run this automatically after a successful deploy. Use `FITMACROS_SKIP_FIREBASE_VERIFY=1` only when Cloud Shell or local networking is unavailable, and state that limitation in the handoff.
 
-All Firebase scripts must run from the repo root, activate the exact Node 22 major, reject internal-registry lockfiles, and use the repo-validated standalone Firebase CLI. Every deploy that includes Firestore rules must install root dependencies and pass emulator tests before release. Deploys that include Functions must also install Functions dependencies from the committed lockfile, pass Functions tests, deploy the named resources together, and verify the deployed backend contract.
+All Firebase scripts must run from the repo root, activate the exact pinned Node `22.23.1` runtime, reject internal-registry lockfiles, and use the repo-validated standalone Firebase CLI. Every deploy that includes Firestore rules must install root dependencies and pass emulator tests before release. Deploys that include Functions must also install Functions dependencies from the committed lockfile, pass Functions tests, deploy the named resources together, and verify the deployed backend contract.
 
 ## Dependency rules
 

@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase numbering was reconciled on 2026-09-04 to the controlling migration PDF: Phase 1A source/control baseline is closed with explicit external Git/authenticated-visual safety gates, and the next phase to audit/complete is the real Phase 1B universal foundation. Already-approved Expo Router, web/PWA/SEO, platform-adapter and Brain/runtime groundwork is preserved but must be mapped to the correct later master-plan phases rather than treated as authorization to jump to feature migration.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed. The real nine-item Phase 1B universal foundation is now a repository implementation candidate: items 1–3 and 5–9 are implemented, while item 4 is intentionally blocked until the real Git recovery tag/branch is verified before legacy native-project ownership transfers to Expo CNG. No Phase 1C work is authorized yet.
 
 ## Source of truth
 
@@ -49,10 +49,16 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence for the already-present migration groundwork, but it is not a controlling master-plan phase. The next authorized work is to audit/complete the nine requirements of master-plan Phase 1B. Onboarding + Profile fundamentals belongs to master-plan Phase 1I and is not yet authorized.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the real nine-item ledger. The current candidate must complete the external Git/CNG ownership-transfer gate and Phase 1B acceptance validations before Phase 1C begins; onboarding + Profile fundamentals remains Phase 1I.
 
 ```bash
 npm run migration:phase1a:validate
+npm run migration:phase1b:source:validate
+npm run migration:phase1b:validate
+npm run migration:phase1b:git:find-baseline
+npm run migration:phase1b:git:verify
+npm run migration:phase1b:native:transfer
+npm run expo:variants:validate
 npm run expo:integration:source:validate
 npm run expo:foundation:validate
 npm run expo:routing:validate
@@ -71,7 +77,7 @@ npm run expo:start
 npm run expo:web
 ```
 
-Do **not** run `npx expo prebuild` directly in this mixed migration checkout: the committed `ios/` and `android/` directories remain the Capacitor production/reference projects. `.easignore` excludes those legacy directories from future EAS/CNG uploads. Use `npm run expo:native:prebuild:validate` for a temporary isolated CNG generation check; Xcode/Gradle compilation remains a separate native-capable validation step.
+Do **not** run `npx expo prebuild` directly over the current candidate's committed Capacitor `ios/` and `android/`. Use `npm run expo:native:prebuild:validate` for isolated CNG proof. Only after the immutable baseline tag and `migration/react-native-universal` branch are verified/pushed may those tracked roots be removed from the migration branch; Expo then regenerates ignored/untracked native projects from config. Xcode/Gradle compilation remains a separate native-capable validation step.
 
 ## Common commands
 
@@ -145,7 +151,7 @@ Firebase-affecting changes must use the repo-owned scripts; do not reconstruct d
 bash scripts/setup-firebase-cli.sh
 ```
 
-The repo pins Node 22 in `.nvmrc`, and deployment scripts activate that exact major through `scripts/activate-node-22.sh`. Run Firestore rules tests with `npm run test:rules`; the repo-owned runner pins Vitest to that Node 22 binary so the standalone Firebase CLI cannot run it through its embedded runtime.
+The repo pins Node `22.23.1` in `.nvmrc`, and deployment scripts activate that exact patch through `scripts/activate-node-22.sh`. Run Firestore rules tests with `npm run test:rules`; the repo-owned runner pins Vitest to that runtime so the standalone Firebase CLI cannot introduce Node-version drift.
 
 Firestore rules/indexes only:
 

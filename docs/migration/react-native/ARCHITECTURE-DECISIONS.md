@@ -352,3 +352,21 @@ Consequences:
 - onboarding + Profile fundamentals remains Phase 1I;
 - the next authorized phase after Phase 1A closure is the real Phase 1B;
 - destructive native-project ownership transfer remains blocked until the Phase 1A Git recovery point is verified in the Git-backed workspace.
+
+## ADR-027 — Phase 1B application variants use one Expo config selector
+
+**Decision:** `FITMACROS_APP_VARIANT` selects exactly one of development, preview, or production in `app.config.ts`. Development uses `app.fitmacros.app.dev` / `fitmacros-dev`, preview uses `app.fitmacros.app.preview` / `fitmacros-preview`, and production preserves `app.fitmacros.app` / `fitmacros`. EAS profiles set the selector explicitly; config without the variable defaults to production.
+
+**Why:** Phase 1B requires development builds to coexist with preview/production on a device without changing the canonical production identity. Provider registrations for the additional identifiers belong to later provider/auth/billing phases and are not fabricated in foundation work.
+
+## ADR-028 — Phase 1B pins Node 22.23.1 while preserving npm and Functions contracts
+
+**Decision:** `.nvmrc` and EAS build profiles pin Node `22.23.1`; `packageManager` remains `npm@10.9.2`, the committed lockfile remains authoritative, root `engines.node` keeps its existing `>=22` compatibility declaration, and Firebase Functions remain on engine major `22`.
+
+**Why:** Expo SDK 57 requires Node 22.13.x or newer, and the SDK 57 EAS build image at this checkpoint uses Node 22.23.1. An exact development/build pin improves reproducibility without rewriting the Functions runtime contract or forcing a lockfile-only metadata change.
+
+## ADR-029 — CNG ownership transfer is conditional on real Git recovery proof
+
+**Decision:** root `/ios` and `/android` are ignored as future CNG-generated roots and EAS excludes them from source upload. The Phase 1B candidate ZIP still contains the tracked legacy Capacitor projects because ZIP handoffs have no `.git`. The migration branch may remove those projects only after the immutable pre-migration tag and `migration/react-native-universal` branch are verified and pushed to `origin`.
+
+**Why:** The master plan explicitly conditions native-project removal on a safe migration recovery point. Deleting the only preserved native baseline from a ZIP-only environment would be an irreversible sequencing error. After the external Git gate, generated Expo native roots are not long-term source of truth and remain ignored/untracked.

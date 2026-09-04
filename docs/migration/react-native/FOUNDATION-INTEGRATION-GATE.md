@@ -1,10 +1,10 @@
-# fitmacros Phase 1B.6 foundation integration gate
+# fitmacros historical internal Phase 1B.6 foundation integration gate
 
 Last updated: 2026-09-04
 
 ## Purpose
 
-Phase 1B.6 is the final foundation-only checkpoint before feature migration begins. It does not migrate a product screen or provider. Its job is to prove that the work from Phase 1B.1 through Phase 1B.5 behaves as one coherent universal foundation while the existing React/Vite/Capacitor implementation remains the production/reference runtime.
+This document preserves the historical internal `Phase 1B.6` composed regression gate. It is **not** the controlling master-plan Phase 1B acceptance ledger; that owner is `PHASE-1B-FOUNDATION.md`. The internal gate proves the already-present Expo/router/web/adapter/Brain groundwork behaves coherently while the existing React/Vite/Capacitor implementation remains production/reference.
 
 The gate has four responsibilities:
 

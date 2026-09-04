@@ -1,0 +1,70 @@
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const root = process.cwd();
+const expoBin = process.platform === 'win32'
+  ? path.join(root, 'node_modules', '.bin', 'expo.cmd')
+  : path.join(root, 'node_modules', '.bin', 'expo');
+
+const variants = {
+  development: {
+    name: 'fitmacros dev',
+    applicationId: 'app.fitmacros.app.dev',
+    scheme: 'fitmacros-dev',
+  },
+  preview: {
+    name: 'fitmacros preview',
+    applicationId: 'app.fitmacros.app.preview',
+    scheme: 'fitmacros-preview',
+  },
+  production: {
+    name: 'fitmacros',
+    applicationId: 'app.fitmacros.app',
+    scheme: 'fitmacros',
+  },
+};
+
+const failures = [];
+const fail = (message) => failures.push(message);
+
+for (const [variantName, expected] of Object.entries(variants)) {
+  const result = spawnSync(expoBin, ['config', '--type', 'public', '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      EXPO_NO_TELEMETRY: '1',
+      FITMACROS_APP_VARIANT: variantName,
+    },
+    maxBuffer: 10 * 1024 * 1024,
+  });
+
+  if (result.status !== 0) {
+    fail(`${variantName}: expo config failed with status ${result.status ?? 'unknown'}: ${String(result.stderr || result.stdout || '').trim()}`);
+    continue;
+  }
+
+  let config;
+  try {
+    config = JSON.parse(result.stdout);
+  } catch (error) {
+    fail(`${variantName}: Expo config output was not valid JSON (${error.message}).`);
+    continue;
+  }
+
+  if (config.name !== expected.name) fail(`${variantName}: expected app name ${expected.name}, got ${config.name ?? 'missing'}.`);
+  if (config.ios?.bundleIdentifier !== expected.applicationId) fail(`${variantName}: expected iOS bundle id ${expected.applicationId}, got ${config.ios?.bundleIdentifier ?? 'missing'}.`);
+  if (config.android?.package !== expected.applicationId) fail(`${variantName}: expected Android package ${expected.applicationId}, got ${config.android?.package ?? 'missing'}.`);
+  if (config.scheme !== expected.scheme) fail(`${variantName}: expected scheme ${expected.scheme}, got ${config.scheme ?? 'missing'}.`);
+  if (config.extra?.appVariant !== variantName) fail(`${variantName}: expected extra.appVariant=${variantName}, got ${config.extra?.appVariant ?? 'missing'}.`);
+  if (config.web?.bundler !== 'metro') fail(`${variantName}: web bundler must remain metro.`);
+  if (config.web?.output !== 'static') fail(`${variantName}: web output must remain static.`);
+}
+
+if (failures.length) {
+  console.error(`Expo application variant validation failed (${failures.length}):`);
+  failures.forEach((message) => console.error(`- ${message}`));
+  process.exit(1);
+}
+
+console.log('Expo application variant validation passed for development, preview, and production identities.');

@@ -249,3 +249,20 @@ Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, aut
 | Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | accepted; isolated CNG/prebuild passed and committed Capacitor projects remained protected | Xcode/Gradle compile still later |
 | Production ownership | `src/main.jsx`, `vercel.json`, committed Capacitor native dirs | unchanged legacy/reference owners | cutover prohibited until later web/native gates |
 | Feature presentation/state | Expo route placeholders only | deliberately not migrated | no feature migration yet; onboarding + Profile fundamentals belongs to master-plan Phase 1I after Phases 1B–1H are accepted |
+
+## Master-plan Phase 1B foundation ledger
+
+Phase 1B is architecture foundation, not product-feature parity. The current candidate establishes Expo SDK 57/TypeScript/Router, `src/app` + Metro, static web output, `expo-dev-client`/CNG, production config identity, coexisting development/preview/production app variants, exact Node `22.23.1`, Expo validation scripts, and platform dependency boundaries.
+
+| Foundation concern | Legacy/reference owner | Universal candidate owner | Current state |
+| --- | --- | --- | --- |
+| App bootstrap/tooling | Vite + Capacitor | Expo SDK 57 + Expo Router + Metro | candidate implemented; production remains legacy |
+| Web output architecture | Vite build/prerender | Expo static export | candidate implemented/proven historically; rerun candidate gate pending |
+| Native project ownership | tracked Capacitor `ios/` + `android/` | CNG-generated ignored roots | transfer blocked until immutable Git recovery proof is verified/pushed |
+| Production app identity | `app.fitmacros.app` | `app.fitmacros.app` | preserved |
+| Development coexistence | legacy workflow | `app.fitmacros.app.dev` / `fitmacros-dev` | candidate implemented |
+| Preview coexistence | legacy workflow | `app.fitmacros.app.preview` / `fitmacros-preview` | candidate implemented |
+| Runtime toolchain | Node 22 major | `.nvmrc` + EAS Node `22.23.1`; npm lockfile preserved | candidate implemented |
+| Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | candidate implemented; provider completion belongs to later phases |
+
+No row above means a production feature has migrated. Phase 1C remains blocked until the Phase 1B item-4 Git/CNG transfer and acceptance commands pass.

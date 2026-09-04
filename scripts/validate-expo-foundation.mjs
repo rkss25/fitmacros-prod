@@ -72,6 +72,7 @@ assert(scripts['expo:web'] === 'expo start --web', 'package.json must expose exp
 assert(scripts['expo:config'] === 'expo config --type public', 'package.json must expose expo:config.');
 assert(scripts['expo:deps:check'] === 'expo install --check', 'package.json must expose expo:deps:check.');
 assert(scripts['expo:doctor'] === 'npx expo-doctor', 'package.json must expose expo:doctor.');
+assert(scripts['expo:variants:validate'] === 'node ./scripts/validate-expo-app-variants.mjs', 'package.json must expose expo:variants:validate.');
 assert(scripts['expo:typecheck'] === 'tsc --noEmit', 'package.json must expose expo:typecheck.');
 assert(scripts['expo:routing:validate'] === 'node ./scripts/validate-expo-routing.mjs', 'package.json must expose expo:routing:validate.');
 assert(scripts['expo:web:source:validate']?.includes('npm run expo:assets:validate') && scripts['expo:web:source:validate']?.includes('validate-expo-web-foundation.mjs --source-only'), 'package.json must expose expo:web:source:validate with public asset integrity before the Phase 1B.3 source guard.');
@@ -83,9 +84,10 @@ assert(scripts['expo:integration:source:validate']?.includes('validate-foundatio
 assert(Boolean(scripts['expo:integration:gate']), 'package.json must expose expo:integration:gate.');
 
 const appConfig = read('app.config.ts');
-assert(appConfig.includes("name: 'fitmacros'"), 'Expo config must preserve the fitmacros product name.');
-assert(appConfig.includes("bundleIdentifier: 'app.fitmacros.app'"), 'Expo iOS bundle identifier must preserve app.fitmacros.app.');
-assert(appConfig.includes("package: 'app.fitmacros.app'"), 'Expo Android package must preserve app.fitmacros.app.');
+assert(appConfig.includes("name: 'fitmacros'"), 'Expo config must preserve the production fitmacros product name.');
+assert(appConfig.includes("applicationId: 'app.fitmacros.app'"), 'Expo production application identity must preserve app.fitmacros.app.');
+assert(appConfig.includes("applicationId: 'app.fitmacros.app.dev'"), 'Expo development variant must use an independent application identity.');
+assert(appConfig.includes("applicationId: 'app.fitmacros.app.preview'"), 'Expo preview variant must use an independent application identity.');
 assert(appConfig.includes("bundler: 'metro'"), 'Expo web must use Metro.');
 assert(appConfig.includes("output: 'static'"), 'Expo web must use static output from Phase 1B.3 onward.');
 assert(appConfig.includes("'expo-router'"), 'Expo config must include expo-router.');
@@ -104,7 +106,14 @@ const eas = JSON.parse(read('eas.json'));
 assert(eas.build?.development?.developmentClient === true, 'EAS development profile must produce a development client.');
 assert(eas.build?.development?.distribution === 'internal', 'EAS development profile must use internal distribution.');
 assert(eas.build?.preview?.distribution === 'internal', 'EAS preview profile must use internal distribution.');
-assert(Boolean(eas.build?.production), 'EAS production profile placeholder must exist.');
+assert(Boolean(eas.build?.production), 'EAS production profile must exist.');
+assert(eas.build?.development?.env?.FITMACROS_APP_VARIANT === 'development', 'EAS development profile must select the development application variant.');
+assert(eas.build?.preview?.env?.FITMACROS_APP_VARIANT === 'preview', 'EAS preview profile must select the preview application variant.');
+assert(eas.build?.production?.env?.FITMACROS_APP_VARIANT === 'production', 'EAS production profile must select the production application variant.');
+
+assert(read('.nvmrc').trim() === '22.23.1', 'Phase 1B must pin Node 22.23.1 in .nvmrc.');
+assert(packageJson.engines?.node === '>=22', 'package.json engines must preserve the existing Node 22+ project contract.');
+assert(lockRoot.engines?.node === packageJson.engines?.node, 'package-lock.json root Node engine must match package.json.');
 
 const tsconfig = JSON.parse(read('tsconfig.json'));
 assert(tsconfig.extends === 'expo/tsconfig.base', 'tsconfig.json must extend expo/tsconfig.base.');
@@ -120,15 +129,20 @@ for (const legacyPath of [
   'src/legacy-app/routes.config.js',
   'src/legacy-app/seo/routeManifest.js',
   'capacitor.config.json',
-  'ios',
-  'android',
   'public/sw.js',
   'public/manifest.webmanifest',
 ]) {
   assert(exists(legacyPath), `The migration must preserve the current production/reference implementation: ${legacyPath}`);
 }
 
-assert(read('src/main.jsx').includes("import('./legacy-app/App.jsx')"), 'Vite bootstrap must continue loading the preserved legacy application after src/app ownership transfers to Expo Router.');
+assert(read('src/main.jsx').includes("import('./legacy-app/App.jsx')"), 'Vite bootstrap must continue loading the preserved legacy application until production cutover.');
+
+const legacyIosPresent = exists('ios');
+const legacyAndroidPresent = exists('android');
+assert(legacyIosPresent === legacyAndroidPresent, 'Legacy native reference directories must either both remain before CNG ownership transfer or both be absent after transfer.');
+const gitignore = read('.gitignore');
+assert(/^\/ios$/m.test(gitignore), '.gitignore must ignore generated Expo ios/ under CNG.');
+assert(/^\/android$/m.test(gitignore), '.gitignore must ignore generated Expo android/ under CNG.');
 
 if (failures.length) {
   console.error('Expo foundation validation failed:');

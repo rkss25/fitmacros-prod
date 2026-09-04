@@ -363,3 +363,22 @@ Native boundary:
 - `expo:native:prebuild:validate` is clean **generation**, not compilation.
 - it must use a temporary workspace and must never overwrite committed Capacitor `ios/` / `android/`.
 - Xcode, Gradle, simulators, devices, and EAS remain home/native-capable evidence.
+
+## 11. Real master-plan Phase 1B candidate — 2026-09-04
+
+The nine-item Phase 1B ledger is owned by `PHASE-1B-FOUNDATION.md`; historical internal `1B.1`–`1B.6` sections above remain regression evidence only.
+
+Repository-side validation completed in the AI handoff environment:
+
+- `npm run migration:phase1b:source:validate` — passed for items 1–3 and 5–9; item 4 reported the expected external Git/native-ownership blocker.
+- `npm run migration:phase1b:validate` — intentionally exited with status 2 at item 4 before dependency-backed work, proving the formal gate cannot falsely accept a ZIP-only checkout while legacy native roots remain.
+- `node scripts/validate-expo-foundation.mjs` — passed after variant/Node/CNG source-contract updates.
+- `node scripts/validate-foundation-integration.mjs` — passed; no unauthorized product feature migration was detected.
+- `node scripts/validate-platform-service-adapters.mjs` — passed.
+- `npm run migration:phase1a:validate` — passed, preserving the frozen baseline evidence.
+- syntax checks for the new/changed Phase 1B validators — passed.
+- `package-lock.json` remains unchanged because Phase 1B adds no dependency versions.
+
+Dependency-backed validation for the **new Phase 1B candidate configuration** is not claimed in this AI environment: online `npm ci` did not finish within the execution window, so `expo:variants:validate`, the updated isolated CNG run, TypeScript, and `expo:deps:check` must run in the complete StackBlitz/local workspace.
+
+Formal Phase 1B acceptance is additionally blocked by item 4. The GitHub-backed workspace must verify the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch, push that recovery state to `origin`, run the fail-closed `npm run migration:phase1b:native:transfer` helper to stage removal of tracked legacy `ios/` and `android/`, commit that transfer, then run `npm run migration:phase1b:validate`, `npm run expo:integration:gate`, and `npm run expo:doctor`. Expo Doctor network/API-only failures may be documented separately; local project findings are blockers.

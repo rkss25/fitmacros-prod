@@ -12,7 +12,7 @@ bash scripts/setup-firebase-cli.sh
 
 The repo currently requires Firebase CLI `15.24.0`. Firebase commands run through `scripts/run-firebase-cli.sh`; the repo does not install `firebase-tools` through `npx`.
 
-The repo pins Node 22 in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. The helper selects Node 22 through Cloud Shell `nvm` or the local Homebrew `node@22` install and fails closed if Node 22 cannot be selected. This avoids Cloud Shell Node 24 engine drift and the standalone CLI's embedded Node runtime when Vitest is launched.
+The repo pins Node `22.23.1` in `.nvmrc`, and deployment/Firestore-test scripts source `scripts/activate-node-22.sh`. The helper prefers nvm for that exact patch and fails closed unless the active runtime matches it; a Homebrew `node@22` fallback is usable only when it resolves to the pinned patch. This avoids Cloud Shell/runtime drift and the standalone CLI's embedded Node runtime when Vitest is launched.
 
 ## Firestore-only deploy
 

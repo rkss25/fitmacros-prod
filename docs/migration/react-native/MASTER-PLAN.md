@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture. Phase numbering was reconciled on 2026-09-04 to the controlling PDF after historical internal checkpoint labels 1B.1–1B.6 were found to have crossed later master-plan phase boundaries. Phase 1A source/control closure is accepted with explicit Git/authenticated-visual external safety gates; the next phase to audit/complete is the real Phase 1B with its nine numbered requirements. No product feature migration is authorized yet.
+Status: approved architecture. Phase 1A source/control closure is accepted. The real nine-item Phase 1B Expo universal foundation is now a repository implementation candidate: items 1–3 and 5–9 are implemented, while item 4 is intentionally stopped at the controlling Git recovery prerequisite before legacy Capacitor native projects may be removed from the migration branch. No Phase 1C work is authorized until that external ownership-transfer gate and the Phase 1B acceptance validations pass.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -100,7 +100,7 @@ The committed lockfile, not package.json ranges, is the exact dependency resolut
 | Capacitor Keyboard | 8.0.5 |
 | RevenueCat Capacitor | 13.2.2 resolved; package range `^13.2.1` |
 | ZXing browser | 0.1.5 |
-| Node contract | `.nvmrc` = 22; root `engines.node >=22`; Functions `engines.node = 22` |
+| Node contract at Phase 1A baseline | `.nvmrc` = 22; root `engines.node >=22`; Functions `engines.node = 22` |
 | npm contract | `npm@10.9.2` |
 
 This differs slightly from the package versions recorded in the approved PDF because the latest repository lockfile contains newer compatible patch resolutions. Future migration work must use the latest repository as source of truth and re-run Expo compatibility checks before adding Expo dependencies.
@@ -458,7 +458,7 @@ Freeze the exact legacy recovery artifact, executable/source validation evidence
 
 ### Phase 1B — Create the Expo universal foundation
 
-Establish Expo SDK 57 + TypeScript + Expo Router, `src/app`/Metro/static-web output, expo-dev-client/CNG, app/EAS configuration and application variants, exact Node/npm/lockfile compatibility, Expo Doctor/dependency checks, and platform dependency boundaries. This phase has nine numbered requirements and must be audited directly before acceptance.
+Establish Expo SDK 57 + TypeScript + Expo Router, `src/app`/Metro/static-web output, expo-dev-client/CNG, app/EAS configuration and application variants, exact Node/npm/lockfile compatibility, Expo Doctor/dependency checks, and platform dependency boundaries. The repository-side implementation for items 1–3 and 5–9 is complete; item 4 remains gated on real Git recovery proof before the migration branch removes legacy `ios/` and `android/`. See `PHASE-1B-FOUNDATION.md`.
 
 ### Phase 1C — Migrate Brain/domain contracts first
 

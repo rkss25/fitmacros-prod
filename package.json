@@ -15,7 +15,7 @@
     "expo:config": "expo config --type public",
     "expo:deps:check": "expo install --check",
     "expo:doctor": "npx expo-doctor",
-    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:adapters:validate && npm run expo:brain:validate && npm run expo:config && npm run expo:deps:check",
+    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:adapters:validate && npm run expo:brain:validate && npm run expo:variants:validate && npm run expo:config && npm run expo:deps:check",
     "test": "vitest run --exclude tests/firestore/**",
     "test:run": "vitest run --exclude tests/firestore/**",
     "test:watch": "vitest --exclude tests/firestore/**",
@@ -83,7 +83,13 @@
     "expo:native:prebuild:validate": "node ./scripts/validate-expo-native-prebuild.mjs",
     "expo:integration:source:validate": "node ./scripts/validate-foundation-integration.mjs && npm run expo:assets:validate",
     "expo:integration:gate": "npm run expo:integration:source:validate && npm run expo:foundation:validate && npm run expo:brain:test && npm run expo:typecheck && npm run expo:web:build && npm run expo:native:prebuild:validate && npm run lint && npm run test && npm run build",
-    "migration:phase1a:validate": "node ./scripts/validate-phase1a-closure.mjs"
+    "migration:phase1a:validate": "node ./scripts/validate-phase1a-closure.mjs",
+    "expo:variants:validate": "node ./scripts/validate-expo-app-variants.mjs",
+    "migration:phase1b:git:verify": "node ./scripts/verify-phase1b-git-recovery.mjs",
+    "migration:phase1b:native:transfer": "node ./scripts/finalize-phase1b-native-ownership.mjs",
+    "migration:phase1b:source:validate": "node ./scripts/validate-phase1b-foundation.mjs --source-only",
+    "migration:phase1b:validate": "node ./scripts/validate-phase1b-foundation.mjs && npm run expo:variants:validate && npm run expo:native:prebuild:validate && npm run expo:typecheck && npm run expo:deps:check",
+    "migration:phase1b:git:find-baseline": "node ./scripts/find-phase1a-git-baseline.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
