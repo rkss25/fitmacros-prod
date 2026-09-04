@@ -85,3 +85,12 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Stale superseded config survives ZIP merge in StackBlitz | Medium | Medium/High | foundation validator forbids `metro.config.js` beside `metro.config.cjs`; apply checkpoints to a clean tree or delete superseded files explicitly when a workspace merge cannot remove them | Expo Doctor/export reports the old CommonJS-in-ESM Metro error even though the approved ZIP contains only `.cjs` | All migration checkpoints |
 | Partial workspace upload drops binary public assets | Medium | High | Validate registry-to-disk asset parity before Expo export and package complete repo ZIPs | Expo export fails while copying a referenced public file | 1B.6 onward |
 | Integration gate accidentally mutates legacy native projects | Low | Critical | Run Expo Prebuild only through the isolated temporary-workspace validator and compare legacy native directory hashes before/after | committed ios/android files change during foundation validation | 1B.6 |
+
+
+## Phase-control reconciliation risk — 2026-09-04
+
+| Risk | State | Severity | Mitigation | Warning sign | Gate |
+| --- | --- | --- | --- | --- | --- |
+| Master-plan phase-number drift causes later work to start out of order | Closed for governance; monitor continuously | Critical | controlling PDF titles are now reproduced in `MASTER-PLAN.md`, `CHECKPOINTS.md`, `STATUS.md`; `migration:phase1a:validate` rejects the known Phase 1C/onboarding mislabel | any prompt/doc says onboarding/Profile is Phase 1C or treats internal 1B.1–1B.6 as the master-plan sequence | every migration checkpoint |
+| ZIP-only handoff loses Git recovery provenance before native-project ownership transfer | Open external gate | High | immutable archive SHA is pinned; do not remove legacy native projects until actual Git tag/commit is verified | proposal deletes/replaces committed Capacitor `ios/`/`android/` without recorded tag/commit evidence | Phase 1B item 4 |
+| Missing authenticated screenshot baseline allows visual regressions to go unnoticed | Open external per-route gate | High | six public/static references are committed; require current authenticated reference captures before each presentation-bearing route migration | route UI migration starts without route-local reference screenshots | Phase 1E onward / each presentation route |

@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.6 foundation integration: Expo Router owns the universal `src/app/` route tree, the migration-side web/PWA/SEO foundation is present, platform service/provider boundaries live under `src/platform/` and `src/data/`, and the platform-neutral Brain/domain/state compatibility surface lives under `src/runtime/` while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase numbering was reconciled on 2026-09-04 to the controlling migration PDF: Phase 1A source/control baseline is closed with explicit external Git/authenticated-visual safety gates, and the next phase to audit/complete is the real Phase 1B universal foundation. Already-approved Expo Router, web/PWA/SEO, platform-adapter and Brain/runtime groundwork is preserved but must be mapped to the correct later master-plan phases rather than treated as authorization to jump to feature migration.
 
 ## Source of truth
 
@@ -49,9 +49,10 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-Phase 1B.6 is accepted and closes the Expo/router/web/platform-service/Brain-runtime foundation without migrating a feature. The deterministic gate validates public assets, the full Phase 1B foundation, Expo static web output, isolated CNG/prebuild generation, lint/tests, and the legacy Vite build without touching the committed Capacitor `ios/` and `android/` reference projects. Phase 1C is the next authorized migration checkpoint, beginning with onboarding + profile fundamentals.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence for the already-present migration groundwork, but it is not a controlling master-plan phase. The next authorized work is to audit/complete the nine requirements of master-plan Phase 1B. Onboarding + Profile fundamentals belongs to master-plan Phase 1I and is not yet authorized.
 
 ```bash
+npm run migration:phase1a:validate
 npm run expo:integration:source:validate
 npm run expo:foundation:validate
 npm run expo:routing:validate

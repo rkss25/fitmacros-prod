@@ -335,3 +335,20 @@ Constraints:
 - the asset guard must fail before Expo export if the repository/workspace is missing a registered public binary asset.
 - Expo Doctor local findings are blocking; explicit network/server-only failures are documented external evidence.
 - Xcode/Gradle compilation, native providers, devices, EAS, product feature migration, and production cutover remain later checkpoints.
+
+
+## ADR-14 — Master-plan phase numbering is authoritative
+
+Status: **Accepted 2026-09-04**
+
+Decision: the phase names/numbers in `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf` are controlling. Historical internal labels `1B.1`–`1B.6` remain traceability names only and must never be used to rename or skip master-plan Phases 1C–1M.
+
+Rationale: the internal checkpoints intentionally made foundation work smaller and reviewable, but they accidentally crossed master-plan ownership boundaries. Preserving the implementation while correcting the labels is safer than rolling back validated groundwork.
+
+Consequences:
+
+- already-approved routing/web/platform/Brain groundwork remains in source;
+- each real master-plan phase must still be audited against every numbered requirement before acceptance;
+- onboarding + Profile fundamentals remains Phase 1I;
+- the next authorized phase after Phase 1A closure is the real Phase 1B;
+- destructive native-project ownership transfer remains blocked until the Phase 1A Git recovery point is verified in the Git-backed workspace.

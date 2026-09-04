@@ -33,9 +33,9 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
-## Accepted Phase 1B.6 universal foundation integration gate
+## Current dual-runtime migration groundwork
 
-Phase 1B.6 is accepted from the completed deterministic StackBlitz gate. Phase 1C is the next authorized migration layer; the ownership map below remains the foundation that new feature work must build on.
+The historical internal Phase 1B.6 integration gate passed and remains valid regression evidence, but the controlling master-plan numbering was reconciled on 2026-09-04. Phase 1A source/control baseline is the current closed master-plan gate; the next phase to audit/complete is the real Phase 1B universal foundation. The ownership map below describes already-approved groundwork that must be preserved and mapped to its correct master-plan phase rather than treated as feature-migration authorization.
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
@@ -62,7 +62,7 @@ The repository contains both the live/reference Vite + Capacitor application and
 - `scripts/validate-foundation-integration.mjs`: Phase 1B.6 source ownership guard that keeps Expo routes as placeholders and prevents production/native ownership drift.
 - `scripts/validate-expo-public-assets.mjs`: exact public asset inventory guard, including the 110 canonical food-icon WebP files.
 - `scripts/validate-expo-native-prebuild.mjs`: isolated temporary-workspace CNG generation check; it must never run Prebuild over committed Capacitor native directories.
-- `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md`: composed gate/evidence owner before feature migration.
+- `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md`: historical internal composed foundation gate/evidence owner; preserve it as regression infrastructure while master-plan phases are audited in order.
 
 The committed `ios/` and `android/` directories remain Capacitor production/reference projects. Expo CNG must not overwrite them in place.
 

@@ -1,0 +1,740 @@
+{
+  "schemaVersion": 1,
+  "evidenceType": "phase1a-brain-domain-golden-baseline",
+  "capturedAt": "2026-09-04",
+  "sourceArchive": "fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip",
+  "sourceArchiveSha256": "7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a",
+  "sourceFixturePath": "src/core/engine/scenarios/brainScenarioFixtures.js",
+  "sourceFixtureSha256": "3c2b145cebd6d7351ca0e5edf9cd0f221e1fee190415b125138af32c60b6a16a",
+  "canonicalEngineTreeFileCount": 117,
+  "canonicalEngineTreeSha256": "8506c8ba73ea32447fecf33262412cd5c461b371b46f030ef2779789e4e1998f",
+  "scenarioCount": 31,
+  "notes": [
+    "This freezes the expected observable contracts already encoded by the legacy baseline scenario fixtures; it does not introduce or approve new Brain behavior.",
+    "The same 117 canonical engine files remain byte-identical in the 2026-09-04 accepted migration repository when the later engine-owned runtime parity test is excluded.",
+    "Later migration tests may add wrappers or parity coverage, but any drift in these canonical expectations is a migration blocker unless separately approved as a Brain behavior change."
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "cut_low_logging_should_not_adjust_target",
+      "description": "Sparse cut logs should prioritize logging evidence over target adjustment.",
+      "scope": [
+        "engine",
+        "recommendations",
+        "evidence",
+        "execution"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "primaryConfidence": "low",
+        "executionBasis": "planned_target_fallback",
+        "executionCanUseActualIntake": false,
+        "executionDiagnosticsInclude": [
+          "planned_target_used_for_phase_energy",
+          "execution_data_not_reliable_for_actual_intake"
+        ],
+        "evidenceIdsInclude": [
+          "evidence.adaptive.improve_logging_first.recommendation_basis"
+        ],
+        "blockedSignalReasonsInclude": [
+          "low_logging_coverage",
+          "execution_reliability_insufficient",
+          "weight_trend_missing"
+        ],
+        "decisionTypesInclude": [
+          "improve_logging_first"
+        ]
+      }
+    },
+    {
+      "scenarioId": "cut_strong_adherence_flat_weight_plateau_watch",
+      "description": "A conservative cut with strong logs and flat trend should flag calorie tightening rather than a logging problem.",
+      "scope": [
+        "engine",
+        "recommendations",
+        "evidence",
+        "progress"
+      ],
+      "expected": {
+        "primaryRecommendationType": "consider_lowering_calories",
+        "primaryConfidence": "high",
+        "executionBasis": "actual_logged_intake",
+        "executionCanUseActualIntake": true,
+        "weightTrendDirection": "flat",
+        "adaptiveNotesInclude": [
+          "weight_trend_not_matching_goal_expectation"
+        ],
+        "evidenceIdsInclude": [
+          "evidence.adaptive.consider_lowering_calories.recommendation_basis"
+        ],
+        "signalValuesInclude": [
+          "actual_logged_intake",
+          "flat"
+        ],
+        "decisionTypesInclude": [
+          "consider_lowering_calories"
+        ]
+      }
+    },
+    {
+      "scenarioId": "cut_over_target_but_still_below_tdee",
+      "description": "Today guidance should preserve TDEE context when a cut day is over target but still below maintenance.",
+      "scope": [
+        "today"
+      ],
+      "expected": {
+        "todayCardIdsInclude": [
+          "today-summary",
+          "today-action-family"
+        ],
+        "todayTextIncludes": [
+          "below TDEE",
+          "stop here"
+        ],
+        "todayTextExcludes": [
+          "above TDEE"
+        ]
+      }
+    },
+    {
+      "scenarioId": "gain_underfueling_with_high_protein",
+      "description": "A gain phase with high protein but actual intake below plan should preserve the under-fueling execution signal.",
+      "scope": [
+        "engine",
+        "execution",
+        "programPhase"
+      ],
+      "expected": {
+        "primaryRecommendationType": "keep_current_target",
+        "executionBasis": "actual_logged_intake",
+        "executionCanUseActualIntake": true,
+        "executionDiagnosticsInclude": [
+          "execution_actual_deficit_against_gain"
+        ],
+        "adaptiveNotesInclude": [
+          "program_phase:gain",
+          "phase_energy:misaligned",
+          "phase_weight_trend:misaligned"
+        ],
+        "executionDeltas": {
+          "kcalVsTarget": -900,
+          "proteinVsTarget": 40
+        },
+        "signalValuesInclude": [
+          "actual_logged_intake",
+          "down"
+        ]
+      }
+    },
+    {
+      "scenarioId": "maintenance_high_variance_stable_average",
+      "description": "Insights should not over-trust a clean average when maintenance days are highly variable.",
+      "scope": [
+        "insights"
+      ],
+      "expected": {
+        "insightsCardIdsInclude": [
+          "insights-trust"
+        ],
+        "insightsTextIncludes": [
+          "weekly average looks cleaner than the daily execution"
+        ],
+        "insightsToneById": {
+          "insights-trust": "warning"
+        }
+      }
+    },
+    {
+      "scenarioId": "weekend_overshoot_good_weekdays",
+      "description": "Insights should preserve the weekend drift signal instead of hiding it behind a clean weekday pattern.",
+      "scope": [
+        "insights",
+        "behavior"
+      ],
+      "expected": {
+        "insightsCardIdsInclude": [
+          "insights-weekend-pattern"
+        ],
+        "insightsTextIncludes": [
+          "Weekends are carrying most of the weekly drift"
+        ],
+        "insightsToneById": {
+          "insights-weekend-pattern": "warning"
+        }
+      }
+    },
+    {
+      "scenarioId": "manual_target_differs_from_recommended_but_safe",
+      "description": "A safe manual target should be respected while still carrying target-alignment evidence.",
+      "scope": [
+        "engine",
+        "targets",
+        "evidence"
+      ],
+      "expected": {
+        "primaryRecommendationType": "keep_current_target",
+        "primaryConfidence": "high",
+        "executionBasis": "actual_logged_intake",
+        "signalValuesInclude": [
+          "slightly_misaligned"
+        ],
+        "evidenceIdsInclude": [
+          "evidence.adaptive.keep_current_target.recommendation_basis"
+        ],
+        "suggestedAdjustmentType": "hold_current_targets"
+      }
+    },
+    {
+      "scenarioId": "manual_target_below_floor_fix_target_first",
+      "description": "A target below the hard minimum should be blocked by target viability before normal coaching.",
+      "scope": [
+        "engine",
+        "targets",
+        "recommendations"
+      ],
+      "expected": {
+        "primaryRecommendationType": "fix_target_first",
+        "viabilityStatus": "invalid",
+        "viabilityReasonsInclude": [
+          "kcal_below_hard_minimum",
+          "macros_obviously_broken"
+        ],
+        "evidenceIdsInclude": [
+          "evidence.adaptive.fix_target_first.recommendation_basis"
+        ],
+        "blockedSignalReasonsInclude": [
+          "target_not_viable"
+        ]
+      }
+    },
+    {
+      "scenarioId": "protein_crowding_do_not_recommend_more_protein",
+      "description": "Today guidance should avoid asking for more protein when protein is already crowding the day.",
+      "scope": [
+        "today"
+      ],
+      "expected": {
+        "todayCardIdsInclude": [
+          "today-fat-tight"
+        ],
+        "todayCardIdsExclude": [
+          "today-protein-gap"
+        ],
+        "todayTextExcludes": [
+          "Protein is still",
+          "Protein Shake"
+        ]
+      }
+    },
+    {
+      "scenarioId": "fat_crowding_recommend_leaner_finish",
+      "description": "Today guidance should prefer a leaner finish when fat is tight and protein remains short.",
+      "scope": [
+        "today"
+      ],
+      "expected": {
+        "todayCardIdsInclude": [
+          "today-protein-gap",
+          "today-template-suggestion-0"
+        ],
+        "todayTextIncludes": [
+          "Lean Rice Bowl",
+          "leaner protein source"
+        ],
+        "todayTextExcludes": [
+          "Fried Combo"
+        ]
+      }
+    },
+    {
+      "scenarioId": "carb_floor_low_carb_cut_warning",
+      "description": "A low-carb cut target should remain visible as a target-quality warning.",
+      "scope": [
+        "engine",
+        "targets"
+      ],
+      "expected": {
+        "viabilityStatus": "questionable",
+        "viabilityReasonsInclude": [
+          "carbs_below_30g",
+          "carbs_below_science_floor"
+        ],
+        "distributionNotesInclude": [
+          "carbs_below_30g",
+          "carbs_below_science_floor"
+        ],
+        "evidenceIdsInclude": [
+          "evidence.adaptive.consider_revised_recommendation.recommendation_basis"
+        ]
+      }
+    },
+    {
+      "scenarioId": "target_changed_mid_range_uses_daily_snapshots",
+      "description": "Historical execution should compare logged days against their daily target snapshots, not only the latest active target.",
+      "scope": [
+        "engine",
+        "execution",
+        "dailyContext"
+      ],
+      "expected": {
+        "executionBasis": "actual_logged_intake",
+        "executionPlanned": {
+          "averageTargetKcal": 2000,
+          "averageProteinG": 163,
+          "averageCarbsG": 205,
+          "averageFatG": 60,
+          "source": "daily_context_targets"
+        },
+        "executionActual": {
+          "averageLoggedKcal": 2000
+        },
+        "executionReliability": {
+          "targetSnapshotCoverage": 100
+        }
+      }
+    },
+    {
+      "scenarioId": "active_program_phase_cut_expected_down_but_actual_up",
+      "description": "Active cut phases should preserve both energy and weight-trend misalignment evidence.",
+      "scope": [
+        "engine",
+        "programPhase",
+        "execution"
+      ],
+      "expected": {
+        "primaryRecommendationType": "keep_current_target",
+        "executionBasis": "actual_logged_intake",
+        "executionDiagnosticsInclude": [
+          "execution_actual_surplus_against_cut"
+        ],
+        "adaptiveNotesInclude": [
+          "program_phase:cut",
+          "phase_energy:misaligned",
+          "phase_weight_trend:misaligned"
+        ],
+        "weightTrendDirection": "up",
+        "executionDeltas": {
+          "kcalVsTarget": 700
+        }
+      }
+    },
+    {
+      "scenarioId": "active_program_phase_gain_expected_up_but_actual_down",
+      "description": "Active gain phases should preserve execution-underfueling and weight-trend misalignment evidence.",
+      "scope": [
+        "engine",
+        "programPhase",
+        "execution"
+      ],
+      "expected": {
+        "primaryRecommendationType": "keep_current_target",
+        "executionBasis": "actual_logged_intake",
+        "executionDiagnosticsInclude": [
+          "execution_actual_deficit_against_gain"
+        ],
+        "adaptiveNotesInclude": [
+          "program_phase:gain",
+          "phase_energy:misaligned",
+          "phase_weight_trend:misaligned"
+        ],
+        "weightTrendDirection": "down",
+        "executionDeltas": {
+          "kcalVsTarget": -900
+        }
+      }
+    },
+    {
+      "scenarioId": "observed_tdee_low_logging_stays_unavailable",
+      "description": "Observed TDEE should remain unavailable when actual intake coverage is too weak.",
+      "scope": [
+        "engine",
+        "metabolism",
+        "evidence"
+      ],
+      "expected": {
+        "metabolismStatus": "insufficient",
+        "metabolismConfidence": "insufficient",
+        "metabolismRecommendedUse": "formula_tdee_only",
+        "metabolismCanInformRecommendations": false,
+        "metabolismReasonsInclude": [
+          "observed_tdee_insufficient_logged_days",
+          "observed_tdee_logging_coverage_too_low"
+        ],
+        "metabolismEvidenceIdsInclude": [
+          "evidence.metabolism.observed_tdee"
+        ],
+        "blockedSignalReasonsInclude": [
+          "observed_tdee_insufficient_data"
+        ]
+      }
+    },
+    {
+      "scenarioId": "observed_tdee_stable_weight_matches_execution",
+      "description": "A mature stable-weight window should estimate observed TDEE near average logged intake without replacing formula TDEE.",
+      "scope": [
+        "engine",
+        "metabolism",
+        "evidence"
+      ],
+      "expected": {
+        "metabolismStatus": "available",
+        "metabolismConfidence": "high",
+        "metabolismRecommendedUse": "scenario_input_eligible",
+        "metabolismCanInformRecommendations": true,
+        "metabolismObservedTdeeRange": [
+          2375,
+          2425
+        ],
+        "metabolismEvidenceIdsInclude": [
+          "evidence.metabolism.observed_tdee"
+        ],
+        "signalValuesInclude": [
+          2400
+        ]
+      }
+    },
+    {
+      "scenarioId": "observed_tdee_target_change_reduces_confidence",
+      "description": "Target changes inside the observed-TDEE window should reduce confidence without discarding an otherwise plausible estimate.",
+      "scope": [
+        "engine",
+        "metabolism",
+        "dailyContext"
+      ],
+      "expected": {
+        "metabolismStatus": "available",
+        "metabolismConfidence": "moderate",
+        "metabolismRecommendedUse": "supporting_evidence",
+        "metabolismCanInformRecommendations": true,
+        "metabolismObservedTdeeRange": [
+          2390,
+          2410
+        ],
+        "metabolismTargetChangeCount": 1,
+        "metabolismReasonsInclude": [
+          "observed_tdee_target_changed_within_window"
+        ]
+      }
+    },
+    {
+      "scenarioId": "memory_repeated_weekend_drift_becomes_active",
+      "description": "Repeated weekend overshoot across independent weeks should become an evidence-backed computed memory risk.",
+      "scope": [
+        "engine",
+        "memory",
+        "evidence",
+        "insights"
+      ],
+      "expected": {
+        "memoryStatus": "available",
+        "memoryRiskTypesInclude": [
+          "recurring_weekend_drift"
+        ],
+        "memoryPatternStatusByType": {
+          "recurring_weekend_drift": "active"
+        },
+        "memoryEvidenceIdsInclude": [
+          "evidence.memory.recurring_weekend_drift"
+        ],
+        "memoryCanTriggerTargetChangeAlone": false,
+        "insightsCardIdsInclude": [
+          "insights-weekend-pattern"
+        ],
+        "insightsMemoryInfluencedIdsInclude": [
+          "insights-weekend-pattern"
+        ],
+        "insightsMemoryEvidenceIdsById": {
+          "insights-weekend-pattern": [
+            "evidence.memory.recurring_weekend_drift"
+          ]
+        },
+        "insightsFirstFindingId": "insights-weekend-pattern"
+      }
+    },
+    {
+      "scenarioId": "memory_low_logging_separates_missing_data_from_food_behavior",
+      "description": "Sparse logging should create a logging reliability memory while blocking confident food-behavior memory.",
+      "scope": [
+        "engine",
+        "memory",
+        "execution"
+      ],
+      "expected": {
+        "memoryStatus": "available",
+        "memoryRiskTypesInclude": [
+          "recurring_logging_gap"
+        ],
+        "memoryPatternStatusByType": {
+          "recurring_logging_gap": "active",
+          "recurring_calorie_overshoot": "insufficient"
+        },
+        "memoryPatternReasonsByType": {
+          "recurring_calorie_overshoot": [
+            "memory_food_pattern_blocked_by_data_quality"
+          ]
+        },
+        "memoryCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "memory_recent_improvement_resolves_old_overshoot_pattern",
+      "description": "Recent controlled execution should resolve an older calorie-overshoot memory instead of keeping it permanently active.",
+      "scope": [
+        "engine",
+        "memory"
+      ],
+      "expected": {
+        "memoryStatus": "available",
+        "memoryPatternStatusByType": {
+          "recurring_calorie_overshoot": "resolved"
+        },
+        "memoryPatternDirectionByType": {
+          "recurring_calorie_overshoot": "improving"
+        },
+        "memoryPatternReasonsByType": {
+          "recurring_calorie_overshoot": [
+            "memory_recent_evidence_contradicts_pattern"
+          ]
+        },
+        "memoryCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "memory_fat_crowding_guides_today_lean_recovery",
+      "description": "Active fat-crowding memory should safely prioritize a lean recovery action when the current day supports it.",
+      "scope": [
+        "engine",
+        "memory",
+        "today"
+      ],
+      "expected": {
+        "memoryRiskTypesInclude": [
+          "recurring_fat_crowding"
+        ],
+        "todayCardIdsInclude": [
+          "today-action-family"
+        ],
+        "todayTextIncludes": [
+          "lighter recovery choice"
+        ],
+        "todayMemoryInfluencedIdsInclude": [
+          "today-summary",
+          "today-action-family"
+        ],
+        "todayMemoryEvidenceIdsById": {
+          "today-action-family": [
+            "evidence.memory.recurring_fat_crowding"
+          ]
+        },
+        "memoryCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_low_logging_shared_across_reporting_ranges",
+      "description": "A logging-first strategy should remain identical on Today and Insights even when Insights renders a different reporting range.",
+      "scope": [
+        "engine",
+        "strategy",
+        "today",
+        "insights",
+        "rangeIsolation"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "active",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "strategyLifecycleEvent": "started",
+        "strategyManualTargetProtected": true,
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false,
+        "strategyTitleParity": true,
+        "alternateInsightsStrategyTitleParity": true,
+        "insightsSuppressedAnalysisIdsInclude": [
+          "insights-logging-consistency"
+        ],
+        "insightsSuppressedCountMinimum": 1
+      }
+    },
+    {
+      "scenarioId": "strategy_manual_target_review_remains_user_controlled",
+      "description": "A calorie-review strategy should protect a manual target and never auto-apply the suggested change.",
+      "scope": [
+        "engine",
+        "strategy",
+        "targets"
+      ],
+      "expected": {
+        "primaryRecommendationType": "consider_lowering_calories",
+        "strategyStatus": "active",
+        "strategyPrimaryObjective": "evaluate_calorie_decrease",
+        "strategyLifecycleEvent": "started",
+        "strategyManualTargetProtected": true,
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_target_review_receipt_completes_same_day",
+      "description": "A real target-review receipt should complete a review strategy without waiting for a later calendar day.",
+      "scope": [
+        "engine",
+        "strategy",
+        "lifecycle",
+        "targets"
+      ],
+      "expected": {
+        "primaryRecommendationType": "consider_lowering_calories",
+        "strategyStatus": "completed",
+        "strategyPrimaryObjective": "evaluate_calorie_decrease",
+        "strategyLifecycleEvent": "completed",
+        "strategyManualTargetProtected": true,
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false,
+        "strategyCompletionReasonsInclude": [
+          "strategy_completion_criteria_satisfied"
+        ]
+      }
+    },
+    {
+      "scenarioId": "strategy_terminal_cooldown_prevents_next_day_restart",
+      "description": "A completed strategy with unchanged context and evidence should stay terminal on the next day.",
+      "scope": [
+        "engine",
+        "strategy",
+        "lifecycle"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "completed",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "strategyLifecycleEvent": "completed",
+        "strategyLifecycleReasonsInclude": [
+          "strategy_terminal_cooldown_active"
+        ],
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_terminal_rolling_window_does_not_restart",
+      "description": "A completed strategy should remain terminal when the canonical coaching window advances without a material coaching change.",
+      "scope": [
+        "engine",
+        "strategy",
+        "lifecycle",
+        "rangeIsolation"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "completed",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "strategyLifecycleEvent": "completed",
+        "strategyLifecycleReasonsInclude": [
+          "strategy_terminal_cooldown_active"
+        ],
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_terminal_material_target_change_reeligible",
+      "description": "A completed strategy should become eligible again when the active target identity materially changes.",
+      "scope": [
+        "engine",
+        "strategy",
+        "lifecycle",
+        "targets"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "active",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "strategyLifecycleEvent": "replaced",
+        "strategyReasonsInclude": [
+          "strategy_terminal_context_changed"
+        ],
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_terminal_program_phase_change_reeligible",
+      "description": "A completed strategy should become eligible again when the active program phase materially changes.",
+      "scope": [
+        "engine",
+        "strategy",
+        "lifecycle",
+        "programPhase"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "active",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "strategyLifecycleEvent": "replaced",
+        "strategyReasonsInclude": [
+          "strategy_terminal_context_changed"
+        ],
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_conflict_suppression_preserves_distinct_warning",
+      "description": "Shared strategy suppression should remove duplicate logging guidance while preserving a distinct weekend warning.",
+      "scope": [
+        "engine",
+        "strategy",
+        "insights",
+        "presentation"
+      ],
+      "expected": {
+        "primaryRecommendationType": "improve_logging_first",
+        "strategyStatus": "active",
+        "strategyPrimaryObjective": "improve_logging_consistency",
+        "insightsSuppressedAnalysisIdsInclude": [
+          "insights-logging-consistency"
+        ],
+        "insightsRetainedAnalysisIdsInclude": [
+          "insights-weekend-pattern"
+        ],
+        "insightsRetainedToneById": {
+          "insights-weekend-pattern": "warning"
+        },
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "strategy_memory_support_is_advisory_not_completion_gate",
+      "description": "Mature durable memory may support a strategy, but its criterion should remain advisory rather than blocking lifecycle completion.",
+      "scope": [
+        "engine",
+        "strategy",
+        "memory",
+        "lifecycle"
+      ],
+      "expected": {
+        "strategyStatus": "active",
+        "strategyAdvisoryCriteriaMinimum": 1,
+        "strategyCanAutoApplyTargetChange": false,
+        "strategyCanTriggerTargetChangeAlone": false,
+        "memoryCanTriggerTargetChangeAlone": false
+      }
+    },
+    {
+      "scenarioId": "projection_aggressive_timeline_flags_realism",
+      "description": "Projection should continue flagging an unrealistic target-date timeline without needing UI logic.",
+      "scope": [
+        "projection"
+      ],
+      "expected": {
+        "projectionTargetDateRealismLabel": "Very aggressive",
+        "projectionInsightTitlesInclude": [
+          "Projection outlook"
+        ],
+        "projectionAdaptiveTimelineLabel": "aggressive",
+        "projectionChartMinimumPoints": 2
+      }
+    }
+  ]
+}

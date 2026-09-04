@@ -60,6 +60,24 @@ Every checkpoint records what actually ran, not what a future environment is exp
 | EAS Build | EAS | foundation/release checkpoints when authorized |
 | TestFlight / Play internal | store distribution | Phase 2 release |
 
+## 2A. Phase 1A closure reconciliation — 2026-09-04
+
+The controlling Phase 1A requirements were re-audited after the repository phase-numbering error was discovered. This closure pass does not rewrite historical test evidence or pretend ZIP-only artifacts contain Git history.
+
+Added/verified closure evidence:
+
+- immutable original legacy archive SHA-256: `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`;
+- critical baseline file fingerprints in `evidence/phase1a/BASELINE-MANIFEST.md`;
+- 45-route contract remains 29 indexable public + 5 public utility/noindex + 11 protected/noindex;
+- 31 unique Brain/domain expected scenario contracts materialized in `evidence/phase1a/brain-domain-golden-baseline.json`;
+- canonical 117-file Brain tree fingerprint is identical between the immutable legacy archive and current repository when the later engine-owned runtime-parity test is excluded;
+- six checksum-pinned public/static screenshot references captured directly from immutable legacy prerendered HTML at 390×844, 430×932, 768×1024 and 1440×900;
+- authenticated/protected visual capture remains an explicit hard pre-route gate because this sandbox cannot establish a real authenticated legacy session;
+- Git recovery tag/branch/commit proof remains an explicit external gate because the archive/handoff ZIPs contain no `.git`;
+- current carry-forward regression evidence remains the accepted 2026-09-04 45/45 focused Brain/runtime, 246/246 files / 1347/1347 full tests, TypeScript, lint, Expo export/CNG, legacy Vite build and 29-route SEO result.
+
+`npm run migration:phase1a:validate` validates the checksum-pinned source/control evidence and the corrected master-plan phase mapping. Its pass does **not** claim that the external Git tag or authenticated screenshot artifacts were produced; those remain explicitly gated where later destructive/native-ownership or presentation migration work depends on them.
+
 ## 3. Phase 1A run record — 2026-09-03
 
 ### Environment
@@ -93,7 +111,7 @@ Every checkpoint records what actually ran, not what a future environment is exp
 
 - Verified baseline contracts are recorded in `BASELINE-INVENTORY.md`.
 - Existing 31 Brain scenario definitions were located and preserved; executable output regeneration is deferred with the test suite.
-- Visual reference screenshot capture is deferred because the application could not be cleanly installed/built in this sandbox.
+- At the original 2026-09-03 run, visual reference screenshot capture was deferred because the application could not be cleanly installed/built in that sandbox. The 2026-09-04 closure pass later captured six public/static archive references; authenticated/protected visuals remain a hard pre-route external gate.
 
 ### Dependency install limitation
 

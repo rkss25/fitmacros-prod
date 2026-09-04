@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; Phase 1B foundation work through 1B.6 is accepted from dependency-backed integration evidence. Phase 1C is the next authorized checkpoint; product feature migration has not started.
+Status: approved architecture. Phase numbering was reconciled on 2026-09-04 to the controlling PDF after historical internal checkpoint labels 1B.1–1B.6 were found to have crossed later master-plan phase boundaries. Phase 1A source/control closure is accepted with explicit Git/authenticated-visual external safety gates; the next phase to audit/complete is the real Phase 1B with its nine numbered requirements. No product feature migration is authorized yet.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -450,104 +450,91 @@ StackBlitz is not a native emulator. Native claims require native evidence.
 
 ## 23. Phased migration sequence
 
-The approved high-level Phase 1 plan is executed through deliberately small checkpoints.
+The controlling high-level sequence is taken directly from the approved PDF. Small repository checkpoints may subdivide one phase, but they must not replace or rename later phases.
 
-### Phase 1A — Migration control baseline
+### Phase 1A — Freeze, inventory and executable baseline
 
-Documentation, inventory, source-of-truth protocol, parity ledger, risk register, validation model, and baseline verification only. No Expo installation or application migration.
+Freeze the exact legacy recovery artifact, executable/source validation evidence, route/feature parity inventory, representative visual references, Brain/domain golden expectations, integration contracts, and Vercel delivery/security contract. See `PHASE-1A-CLOSURE.md`.
 
-### Phase 1B.1 — Expo universal foundation only
+### Phase 1B — Create the Expo universal foundation
 
-Implemented checkpoint scope:
+Establish Expo SDK 57 + TypeScript + Expo Router, `src/app`/Metro/static-web output, expo-dev-client/CNG, app/EAS configuration and application variants, exact Node/npm/lockfile compatibility, Expo Doctor/dependency checks, and platform dependency boundaries. This phase has nine numbered requirements and must be audited directly before acceptance.
 
-- initialize compatible stable Expo foundation
-- TypeScript baseline for new code
-- Expo Router/Metro configuration
-- development client/CNG foundations
-- app identity/config placeholders backed by current product contract
-- no feature migration
+### Phase 1C — Migrate Brain/domain contracts first
 
-### Phase 1B.2 — Universal routing and platform shells
+Preserve the canonical Brain/domain implementation, port existing boundary/golden tests, create typed public contracts, and prohibit formula drift. Already-approved runtime work exists as early groundwork but does not by itself accept the phase.
 
-Implemented checkpoint scope: establish the standard `src/app/` Expo Router tree, public/auth/onboarding/protected route groups, canonical-path placeholders, and web/native shell boundaries without migrating product features. The live Vite orchestration is preserved under `src/legacy-app/`.
+### Phase 1D — Data, Firebase and environment abstraction
 
-### Phase 1B.3 — Web/PWA/SEO foundation
+Establish platform-neutral auth/data repository contracts, web Firebase JS implementations, native React Native Firebase implementations as required for compile validation, stable Functions/server boundaries, and safe VITE-to-EXPO client environment mapping. Existing adapter work is early groundwork only.
 
-Implemented checkpoint scope:
+### Phase 1E — Universal design system and UI primitives
 
-- set Expo web output to static while Vite remains the production build.
-- add `src/app/+html.tsx` for global web/PWA head requirements without hardcoding route-specific canonicals.
-- bridge Expo route metadata to the verified current SEO manifest through a web-only `Head` renderer; native head behavior remains a no-op.
-- generate known article static parameters from the current 16-article registry.
-- keep the existing manifest/service-worker/offline/root assets and extend the service worker to recognize Expo `/_expo/static/` assets while retaining legacy Vite `/assets/` support.
-- register the service worker through a `.web.tsx` platform bootstrap while native remains isolated.
-- add an Expo static export/build validator and a separate Vercel migration candidate config that preserves headers/CSP and Firebase auth helper routing without replacing production `vercel.json`.
-- no public product UI/content, provider integration, or production deployment is migrated in this checkpoint.
+Migrate approved tokens and shared primitives to universal React Native architecture without redesigning product behavior.
 
-Dependency-backed static export evidence is closed through the accepted Phase 1B.6 gate: Expo static export generated 100 route outputs and the generated web/PWA/SEO validator passed.
+### Phase 1F — Expo Router and web route architecture
 
-### Phase 1B.4 — Platform service adapters
+Map every canonical route into Expo Router groups, preserve protected/noindex semantics, statically enumerate article slugs, define global web head requirements, keep native/web layouts decoupled, and preserve deep-link intent. Existing route-shell work is early groundwork only.
 
-Implemented checkpoint scope:
+### Phase 1G — Public website, SEO and PWA migration
 
-- establish shared adapter/status contracts under `src/platform/` and Firebase repository-set contracts under `src/data/`.
-- keep current web behavior owned by the verified legacy modules; `.web.ts` adapters delegate rather than reimplement Firebase Auth/data, Paddle, GA4, AdSense, consent, and browser camera behavior.
-- reserve native provider boundaries for React Native Firebase, RevenueCat React Native, AdMob, Expo Camera, AsyncStorage/SecureStore, Expo Haptics, and Expo Notifications without installing or initializing those deferred SDKs in this checkpoint.
-- use the already-installed `expo-linking` dependency for the native link adapter.
-- keep native providers explicitly unavailable when their dependency/integration phase has not been authorized; do not fall back to Capacitor or browser SDKs in native.
-- do not wire feature screens, stores, Brain/domain consumers, or production startup into the adapters yet.
+Migrate real public page/article presentation and preserve SEO/PWA/root-asset/service-worker/Vercel contracts. Existing static-export/SEO/PWA infrastructure is early groundwork only; placeholder routes are not public-page parity.
 
-### Phase 1B.5 — Brain/domain/runtime compatibility
+### Phase 1H — Authentication/session migration
 
-Implemented checkpoint scope:
+Restore supported web auth behavior, preserve Firebase UIDs/session semantics, establish shared auth/session state, preserve onboarding-vs-onboarded startup routing and real loader lifecycle behavior, and keep native provider mechanics behind adapters.
 
-- preserve `src/core/engine/**` as the canonical Brain implementation; no formula or recommendation redesign.
-- add a typed universal runtime under `src/runtime/brain/**` that delegates only to the existing public Brain runtime boundary.
-- add a platform-neutral runtime-state snapshot contract under `src/runtime/state/**` so future universal features can supply profile, target, log, range, weight, phase, memory, and strategy inputs without coupling Brain computation to Zustand/Firebase/browser/native providers.
-- add `src/domain/indexPublic.js` plus `src/runtime/domain/domainRuntime.ts` as one public, tree-shakeable domain boundary that re-exports canonical rules rather than copying them.
-- move the pure `buildSelectedCoreEngineOutput` orchestration out of the React/Zustand selector module and into the universal runtime while preserving the existing selector export and hook behavior.
-- replace the remaining direct `window.localStorage` probe in domain template-usage helpers with a guarded `globalThis` capability probe so the module can load in non-browser JS runtimes without changing current web quota semantics.
-- add source/runtime boundary guards and parity tests that compare the universal runtime to the canonical engine across the existing 31 named Brain scenarios.
-- do not wire product screens/routes to the runtime yet and do not install native provider dependencies.
+### Phase 1I — Protected feature migration sequence
 
-Dependency-backed scenario/runtime parity evidence is closed: the focused suite passed 45/45 and the full legacy suite passed 1347/1347 in the accepted Phase 1B.6 gate.
+Migrate protected product behavior in dependency order:
 
-### Phase 1B.6 — Foundation integration gate
-
-Implemented checkpoint scope:
-
-- accept the corrected Phase 1B.5 runtime checkpoint from dependency-backed evidence: foundation/config/dependency checks pass, focused Brain/runtime suite passes 45/45, TypeScript passes, full Vitest passes 1347/1347, and the legacy Vite production build/29-route SEO prerender passes.
-- add a deterministic public-asset integrity gate that verifies required PWA/SEO root assets and exact parity between the 110 canonical food-icon registry entries and `public/food-icons/*.webp`, preventing partial binary workspace imports from failing only after Expo export begins.
-- add a Phase 1B.6 source integration guard that proves Expo routes are still placeholders, the legacy Vite entry remains active, production Vercel remains Vite-owned, the CNG ignore boundary remains intact, and no product feature/provider/runtime consumption has started through the route tree.
-- add a composed dependency-backed integration command that reruns Phase 1B.1–1B.5 guards, Brain parity tests, TypeScript, Expo static web export, isolated clean CNG generation, legacy lint/tests, and the legacy production build.
-- add an isolated native-prebuild validator that copies the project to a temporary workspace, excludes the committed Capacitor native projects, generates clean Expo iOS/Android projects there, verifies application identity, and proves the original native directories are unchanged.
-- keep Expo Doctor separate from the deterministic composed gate because its config-schema and React Native Directory checks require external services; online-only failures must still be documented rather than silently ignored.
-- do not compile Xcode/Gradle, run simulators/devices/EAS, install deferred native providers, migrate product features, or transfer production/native-project ownership in this checkpoint.
-
-Acceptance evidence: **Phase 1B.6 passed on 2026-09-04.** The deterministic gate completed Expo web export/SEO validation, isolated CNG/prebuild, lint, 45/45 focused Brain/runtime tests, TypeScript, 1347/1347 full tests, and the legacy Vite build/29-route SEO prerender. Expo Doctor external-service failures are documented separately; the `.expo` warning was workspace state because canonical source already ignores and rejects `.expo`.
-
-### Phase 1C+ — Feature-by-feature migration
-
-Dependency order:
-
-1. onboarding + profile fundamentals
-2. Today/daily logging
+1. Onboarding + Profile fundamentals
+2. Today / daily logging
 3. History
 4. Quick Log
 5. Meals/templates + auto-log
 6. Insights + Projection
-7. Premium/billing UI
-8. Notifications/More/settings/account lifecycle
-9. assisted entry/scanner web behavior
-10. Admin/Wiki/remaining protected utilities
+7. Premium / billing UI
+8. Notifications, More/settings, account lifecycle
+9. Assisted entry/scanner web behavior
+10. Admin + Wiki + remaining protected utilities
 
-Every migrated feature must preserve web parity and maintain native compilation viability before dependent work is treated as complete.
+Each feature requires web parity and native compile viability before dependent work is accepted.
+
+### Phase 1J — Web-only integrations inside the universal repo
+
+Keep Paddle, AdSense, Turnstile, GA4/web observability and other browser-only providers behind web adapters and shared contracts so they do not leak into native bundles.
+
+### Phase 1K — Vercel/build/release pipeline migration
+
+Transfer production web build ownership from Vite to Expo static export, migrate Vercel output/headers/rewrites, update validators/release classification, and preserve StackBlitz/web build viability.
+
+### Phase 1L — Continuous native compile gate
+
+Continuously prove the universal architecture can generate/compile/launch native development builds at meaningful foundation/dependency/feature milestones; native visual polish remains Phase 2.
+
+### Phase 1M — Full parity, cutover and retirement
+
+Complete the parity matrix, run full web/PWA/integration/native smoke evidence, rehearse rollback, obtain explicit user approval, promote Expo web to production, monitor, and only then retire legacy Vite/Capacitor ownership.
 
 ### Phase 2 — Native mobile completion and polish
 
-Complete native navigation, keyboard, sheets/composers, gestures, lists, charts, camera, native auth/deep links, RevenueCat, notifications, native analytics/crashes, AdMob when approved, real-device QA, signing, EAS/store release.
+Complete native navigation, keyboard, sheets/composers, gestures, lists, charts, camera, native auth/deep links, RevenueCat, notifications, analytics/crash reporting, AdMob when separately approved, real-device QA, signing, EAS/store release. Phase 2 is not a second rewrite.
 
-Phase 2 is not a second rewrite. It completes native quality inside the same universal repository produced by Phase 1.
+### Historical internal checkpoint mapping
+
+The already-approved internal labels `1B.1`–`1B.6` are retained only for traceability:
+
+| Internal label | Work already present | Correct master-plan relationship |
+| --- | --- | --- |
+| 1B.1 | Expo/TS/Router/dev-client/config foundation | Phase 1B groundwork |
+| 1B.2 | route groups/platform shells | Phase 1F groundwork + Phase 1B router-root setup |
+| 1B.3 | static web/PWA/SEO infrastructure | Phase 1G groundwork + Phase 1B static output |
+| 1B.4 | platform/data service boundaries | Phase 1D groundwork + Phase 1B item 9 |
+| 1B.5 | Brain/domain/runtime compatibility | Phase 1C groundwork |
+| 1B.6 | composed deterministic foundation gate | internal validation checkpoint only |
+
+Do not roll this work back. Also do not use these historical labels to skip the actual master-plan gates.
 
 ## 24. Parity requirements
 

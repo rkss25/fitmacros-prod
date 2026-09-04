@@ -272,7 +272,7 @@ Do not recreate these rules from memory; inspect the current `vercel.json` at th
 - Existing named scenario fixture catalog: 31 scenarios in `src/core/engine/scenarios/**`.
 - Current Brain status owner: `docs/updates/brain/status.md`.
 
-The 31 scenario definitions are existing migration assets. The corrected Phase 1B.5 dependency-backed StackBlitz run verified the universal-runtime boundary with 45/45 focused tests and the complete legacy suite with 1347/1347 tests, so Phase 1B.5 runtime parity is accepted; these scenarios remain mandatory regression assets for later feature migration.
+The 31 scenario definitions are existing migration assets. Phase 1A closure now materializes their expected observable contracts in `evidence/phase1a/brain-domain-golden-baseline.json`, pinned to the immutable legacy archive and fixture hashes. The canonical 117-file Brain tree has the same deterministic fingerprint in the legacy baseline and current migration repository (excluding only the later added engine-owned runtime parity test), proving that migration groundwork did not rewrite canonical Brain behavior. Later 45/45 focused and 1347/1347 full-suite evidence remains carry-forward regression evidence.
 
 ## Client environment-variable families
 
@@ -309,16 +309,9 @@ See `VALIDATION-MATRIX.md` for what ran in this Phase 1A environment and what re
 
 ## Visual baseline evidence
 
-The master plan calls for representative current-product screenshots before presentation migration. No new screenshot set was captured in this sandbox because a clean dependency install/build could not be established. Screenshot capture is therefore an explicit deferred Phase 1A acceptance item, not falsely marked complete.
+Phase 1A closure captured six checksum-pinned public/static references directly from the immutable legacy archive's committed prerendered HTML, covering 390×844, 430×932, 768×1024 and 1440×900. See `evidence/phase1a/VISUAL-BASELINE.md` and `evidence/phase1a/screenshots/`.
 
-Recommended capture set before the first route/UI migration:
-
-- public: home, features, pricing, article, support/legal
-- auth: login and startup/loading states
-- onboarding: representative input, ruler/gesture, recommendation/manual, welcome states
-- protected: Today, History, Quick Log, Meals, Insights, Profile, Premium, More/settings
-- shared overlays: composer, confirmation sheet, consent/preferences, date/input controls
-- representative web viewports already protected by current docs/tests, including 390×844, 430×932, 768×1024, and desktop/wide
+Authenticated/protected runtime screenshots cannot be truthfully generated in this sandbox because the archive contains no such captures and the environment cannot establish a real authenticated application origin/session. They therefore remain a **hard pre-route presentation gate**: before accepting each protected/public presentation migration, capture the current production/reference screen at the applicable representative viewports. Synthetic images are not valid evidence.
 
 The screenshot set is a visual regression reference, not permission to preserve known WebView defects.
 

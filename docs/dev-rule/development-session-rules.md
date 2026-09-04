@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-09-03
+Updated: 2026-09-04
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -27,17 +27,17 @@ Until the migration reaches an explicitly approved production cutover, the exist
 
 All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
-During the mixed Phase 1 migration window, Capacitor commands and the committed `ios/` / `android/` projects remain legacy production/reference operations. Expo/CNG work must follow the active migration checkpoint in `docs/migration/react-native/STATUS.md`; do not run Expo Prebuild over the committed Capacitor native projects unless a later approved checkpoint explicitly transfers native-project ownership.
+During mixed Phase 1, the committed `ios/` / `android/` projects remain the Capacitor production/reference projects. Never run Expo Prebuild over them; use the isolated migration validator until a later approved checkpoint explicitly transfers ownership.
 
-During Phase 1B.2 and later mixed-runtime checkpoints, `src/app/` is the Expo Router namespace and `src/legacy-app/` preserves the current React/Vite orchestration until cutover. Do not move product features into `src/app/` outside the specifically authorized migration subphase, and do not route new Vite work back into `src/app/`.
+The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only and do not replace Phases 1C–1M. After the 2026-09-04 reconciliation, the next phase to audit/complete is the real **Phase 1B — Create the Expo universal foundation**; onboarding + Profile fundamentals belongs to **Phase 1I**.
 
-From Phase 1B.3 onward, `app.config.ts` may declare the migration-side Expo static web output and `src/web/**` owns migration-only web/PWA/SEO boundaries. The active `vercel.json` and Vite production deployment remain authoritative until explicit cutover; `vercel.expo-preview.json` is preview-only and must not silently replace production.
+Preserve approved early groundwork without treating it as automatic phase acceptance: `src/runtime/**` maps mainly to Phase 1C, `src/platform/**` / `src/data/**` to Phase 1D, `src/app/` route groups/shells to Phase 1F, and `src/web/**` to Phase 1G. `src/legacy-app/` remains the Vite reference until Phase 1M cutover.
 
-From Phase 1B.4 onward, provider differences belong behind `src/platform/**` and `src/data/**` contracts/adapters. Universal feature/store/Brain code must not import Firebase SDKs, Paddle, AdSense, browser camera APIs, Capacitor plugins, or deferred native SDKs directly. Web adapters may delegate to the verified legacy owners during the dual-runtime window; native adapters must remain explicit pending/no-op boundaries until their provider implementation is authorized rather than falling back to WebView/Capacitor/browser code.
+The active `vercel.json` and Vite deployment remain production-authoritative; `vercel.expo-preview.json` is preview-only. Provider differences stay behind `src/platform/**` / `src/data/**`; universal code must not import Firebase, Paddle, AdSense, browser camera, Capacitor, or deferred native SDKs directly.
 
-From Phase 1B.5 onward, `src/core/engine/**` remains the canonical Brain calculation owner and `src/domain/**` remains the canonical product-rule owner. Universal consumers must use the typed `src/runtime/**` compatibility boundary and `src/domain/indexPublic.js`; do not duplicate Brain formulas, domain decisions, or platform-specific copies. `src/runtime/**` must remain free of React UI, Zustand ownership, Firebase/provider SDKs, and browser/native runtime assumptions. The pure `buildSelectedCoreEngineOutput` implementation belongs to the universal Brain runtime while the legacy store selector only delegates to it during the mixed-runtime window.
+`src/core/engine/**` remains the canonical Brain owner and `src/domain/**` the canonical product-rule owner. Universal consumers use `src/runtime/**` and `src/domain/indexPublic.js`; do not duplicate formulas/decisions or add React, Zustand, provider SDK, browser, or native-runtime ownership to `src/runtime/**`.
 
-Phase 1B.6 is accepted. Foundation integration remains validated through `npm run expo:integration:gate`. Never run Expo Prebuild directly against the committed legacy native folders; use `npm run expo:native:prebuild:validate`, which generates clean projects only in a temporary copy and verifies the legacy native directory hashes remain unchanged. `npm run expo:assets:validate` remains required before Expo static export so partial repository/workspace uploads cannot silently omit registered public binary assets. Phase 1C feature migration is now authorized only checkpoint-by-checkpoint, beginning with onboarding + profile fundamentals; do not migrate later features opportunistically.
+Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as regression guards. Do not remove legacy native projects until the real Git recovery tag required by Phase 1A/1B is verified.
 
 ## Investigation and implementation
 

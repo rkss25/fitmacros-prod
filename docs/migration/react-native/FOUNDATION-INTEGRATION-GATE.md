@@ -90,7 +90,7 @@ The corrected StackBlitz rerun completed the deterministic integration gate end-
 
 Expo Doctor was intentionally run separately. It reached 18/21 in StackBlitz: the Expo config schema fetch and React Native Directory metadata checks failed because external services/network responses were unavailable, and one project-setup warning said `.expo` was not ignored. The canonical repository already has `.expo/` in root `.gitignore`, repository hygiene enforces that exact ignore rule, generated-artifact validation rejects `.expo`, and the accepted source ZIP contains no `.expo`. Therefore the warning is treated as StackBlitz workspace Git/generated-state drift rather than a missing repository rule. In a Git-backed workspace where `.expo` was previously tracked, untrack that generated directory locally before commit; do not add `.expo` to source.
 
-**Acceptance:** Phase 1B.6 is accepted. Phase 1B foundation work is complete; Phase 1C is the next authorized checkpoint and has not started.
+**Historical acceptance:** the internal checkpoint labeled Phase 1B.6 passed its deterministic integration gate. After the 2026-09-04 master-plan reconciliation, this is retained as cross-foundation regression evidence only; it does not mean the controlling PDF's full Phase 1B or any later phase is automatically accepted.
 
 ## Public asset integrity gate
 
@@ -152,4 +152,4 @@ The following boundary remains in force at the accepted Phase 1B.6 checkpoint an
 - production continues to use React/Vite/Capacitor and active `vercel.json`;
 - `vercel.expo-preview.json` remains migration-only.
 
-Phase 1B.6 is approved. The exact next authorized work is **Phase 1C — feature-by-feature migration**, starting with onboarding + profile fundamentals according to `MASTER-PLAN.md`.
+The historical internal Phase 1B.6 gate remains approved as regression infrastructure. The exact next authorized master-plan work is **Phase 1B — Create the Expo universal foundation**, audited against all nine section 6.2 requirements. Onboarding + Profile fundamentals belongs to Phase 1I and is not authorized yet.

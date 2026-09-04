@@ -82,7 +82,8 @@
     "expo:assets:validate": "node ./scripts/validate-expo-public-assets.mjs",
     "expo:native:prebuild:validate": "node ./scripts/validate-expo-native-prebuild.mjs",
     "expo:integration:source:validate": "node ./scripts/validate-foundation-integration.mjs && npm run expo:assets:validate",
-    "expo:integration:gate": "npm run expo:integration:source:validate && npm run expo:foundation:validate && npm run expo:brain:test && npm run expo:typecheck && npm run expo:web:build && npm run expo:native:prebuild:validate && npm run lint && npm run test && npm run build"
+    "expo:integration:gate": "npm run expo:integration:source:validate && npm run expo:foundation:validate && npm run expo:brain:test && npm run expo:typecheck && npm run expo:web:build && npm run expo:native:prebuild:validate && npm run lint && npm run test && npm run build",
+    "migration:phase1a:validate": "node ./scripts/validate-phase1a-closure.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

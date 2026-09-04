@@ -1,6 +1,6 @@
 # fitmacros React Native migration parity matrix
 
-Status: Phase 1B.5 adds a platform-neutral compatibility runtime over the canonical Brain/domain code on top of the Phase 1B.4 platform-service boundaries. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
+Status: product feature parity remains legacy-reference/not-started. Historical internal checkpoints 1B.1–1B.6 are retained as traceability labels only; their work maps across master-plan Phases 1B/1C/1D/1F/1G and does not authorize protected feature migration.
 
 Migration status values:
 
@@ -248,4 +248,4 @@ Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, aut
 | Universal Brain/runtime | `npm run expo:brain:test` | corrected StackBlitz run passed 45/45 focused tests; full suite passed 1347/1347 | no feature consumer migration yet |
 | Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | accepted; isolated CNG/prebuild passed and committed Capacitor projects remained protected | Xcode/Gradle compile still later |
 | Production ownership | `src/main.jsx`, `vercel.json`, committed Capacitor native dirs | unchanged legacy/reference owners | cutover prohibited until later web/native gates |
-| Feature presentation/state | Expo route placeholders only | deliberately not migrated | Phase 1C is now authorized, beginning with onboarding + profile fundamentals |
+| Feature presentation/state | Expo route placeholders only | deliberately not migrated | no feature migration yet; onboarding + Profile fundamentals belongs to master-plan Phase 1I after Phases 1B–1H are accepted |

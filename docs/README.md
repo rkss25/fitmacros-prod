@@ -8,6 +8,7 @@ The current codebase is always the implementation source of truth. Documentation
 | --- | --- |
 | `dev-rule/development-session-rules.md` | Governing development, delivery, validation, and workflow rules. |
 | `architecture/repository-structure.md` | Repository ownership boundaries and cleanup rules. |
+| `migration/react-native/PHASE-1A-CLOSURE.md` | Phase 1A seven-item closure ledger, immutable baseline evidence, and external safety gates. |
 | `migration/react-native/MASTER-PLAN.md` | Machine-readable controlling architecture for the approved Expo + React Native universal migration. |
 | `migration/react-native/CHECKPOINTS.md` | Migration checkpoint/source-of-truth protocol and handoff gates. |
 | `release/prelaunch-checklist.md` | Web, Firebase, native, and store-release checklist. |
@@ -23,7 +24,7 @@ The current codebase is always the implementation source of truth. Documentation
 
 | Area | Current files |
 | --- | --- |
-| React Native universal migration | `migration/react-native/STATUS.md`, `migration/react-native/BASELINE-INVENTORY.md`, `migration/react-native/PARITY-MATRIX.md`, `migration/react-native/ARCHITECTURE-DECISIONS.md`, `migration/react-native/RISK-REGISTER.md`, `migration/react-native/VALIDATION-MATRIX.md`, and related checkpoint/cutover ledgers |
+| React Native universal migration | `migration/react-native/PHASE-1A-CLOSURE.md`, `migration/react-native/STATUS.md`, `migration/react-native/MASTER-PLAN.md`, `migration/react-native/BASELINE-INVENTORY.md`, `migration/react-native/PARITY-MATRIX.md`, `migration/react-native/ARCHITECTURE-DECISIONS.md`, `migration/react-native/RISK-REGISTER.md`, `migration/react-native/VALIDATION-MATRIX.md`, and related checkpoint/cutover ledgers |
 | Product Intelligence | `updates/brain/status.md`, `updates/brain/brain-v2-audit-2026-07-18.md`, `updates/brain/fitmacros-brain-v2-final-implementation-audit-2026-07-24.pdf`, `updates/brain/phase-7b-strategy-lifecycle.md`, `updates/brain/phase-7c-shared-strategy-presentation.md`, `updates/brain/phase-7d-final-hardening.md` |
 | Redesign | `updates/redesign/status.md` |
 | Firebase | `updates/firebase/firebase-operation-inventory.md`, provider setup notes, domain migration, and deferred Storage CORS follow-up |
