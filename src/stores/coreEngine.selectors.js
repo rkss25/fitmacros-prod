@@ -11,7 +11,7 @@ import {
 } from './brainStrategyLifecycleStore.selectors';
 import { useBrainStrategyProgress } from './brainStrategyProgressStore.selectors';
 
-import { runCoreEngine } from '../core/engine/publicRuntime';
+import { buildSelectedCoreEngineOutput } from '../runtime/brain/brainRuntime';
 import { buildSelectedCoreEngineInsights } from './coreEngine.presentation';
 import { getTodayKey } from '../lib/utils/date';
 import {
@@ -25,66 +25,12 @@ import { useSavedProfile } from './profileStore.selectors';
 import { useEngineTargetState } from './targetStore.selectors';
 import { trackBrainObservedTdee } from '../lib/observability/brainTelemetry';
 
-// 🔒 SAFE ADDITIVE CONTRACT (NO OVERRIDES)
-function buildContract(output = {}) {
-  return {
-    contract: {
-      targets: output?.targets || {},
-      progress: output?.progress || {},
-      execution: output?.execution || {},
-      metabolism: output?.metabolism || {},
-      memory: output?.memory || {},
-      strategy: output?.strategy || {},
-      guidance: output?.presentation?.guidance || {},
-      insights: output?.presentation?.smartInsights || [],
-      status: output?.status || {},
-      context: output?.context || {},
-    }
-  };
-}
+export { buildSelectedCoreEngineOutput };
 
 function buildFallbackDateRange(todayKey = getTodayKey()) {
   return {
     startDate: todayKey,
     endDate: todayKey,
-  };
-}
-
-export function buildSelectedCoreEngineOutput({
-  profile = {},
-  targetState = null,
-  dailyLogs = [],
-  dateRange = null,
-  todayKey = getTodayKey(),
-  weightHistory = [],
-  programPhases = [],
-  activeProgramPhase = null,
-  persistedMemory = null,
-  previousStrategy = null,
-  strategyProgress = {},
-} = {}) {
-  const resolvedTodayKey = todayKey || getTodayKey();
-
-  const rawOutput = runCoreEngine({
-    profile: profile || {},
-    activeTarget: targetState?.active || null,
-    dailyLogs: Array.isArray(dailyLogs) ? dailyLogs : [],
-    dateRange: dateRange || buildFallbackDateRange(resolvedTodayKey),
-    todayKey: resolvedTodayKey,
-    weightHistory: Array.isArray(weightHistory) ? weightHistory : [],
-    programPhases: Array.isArray(programPhases) ? programPhases : [],
-    activeProgramPhase: activeProgramPhase || null,
-    persistedMemory: persistedMemory || null,
-    previousStrategy: previousStrategy || null,
-    strategyProgress: strategyProgress || {},
-  });
-
-  const contractLayer = buildContract(rawOutput);
-
-  // ✅ DO NOT override anything from engine
-  return {
-    ...rawOutput,
-    ...contractLayer,
   };
 }
 

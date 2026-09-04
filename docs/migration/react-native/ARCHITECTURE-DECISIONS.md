@@ -299,3 +299,22 @@ Constraints:
 - deferred native providers are not reported as functional merely because their contract exists.
 - no product feature, store, Brain/domain consumer, or Expo route may consume the new service boundaries until its authorized migration checkpoint.
 - Firestore paths/schema semantics remain owned by the existing repositories/contracts; Phase 1B.4 does not duplicate or rename them.
+
+
+## ADR-025 — Canonical Brain/domain remain authoritative behind a typed universal runtime
+
+Status: **Accepted in Phase 1B.5**
+
+Decision: `src/core/engine/**` remains the single canonical Brain implementation and `src/domain/**` remains the single canonical product-rule implementation. The universal application consumes them through `src/runtime/**` typed compatibility boundaries and `src/domain/indexPublic.js`; Phase 1B.5 does not translate formulas, duplicate domain rules, or move Brain computation into platform/provider layers.
+
+Rationale: rewriting calculation logic at the same time as changing the rendering/runtime architecture would make output drift difficult to distinguish from migration defects. A typed wrapper preserves the proven JavaScript engine now while giving future React Native/TypeScript feature code a stable platform-neutral contract.
+
+Constraints:
+
+- `src/runtime/brain/**` may call only approved canonical Brain public surfaces; it must not copy physiology, target, adherence, consistency, guidance, projection, memory, or strategy formulas.
+- `src/runtime/state/**` owns a normalized input snapshot contract only. It must not become a second Zustand store, persistence system, Firebase repository, or business-rule owner.
+- `src/runtime/domain/**` re-exports the canonical domain public boundary; platform-specific domain copies are prohibited.
+- the legacy `src/stores/coreEngine.selectors.js` may keep React/Zustand orchestration during the dual-runtime window, but its pure engine-output construction delegates to the universal runtime.
+- canonical domain modules intended for universal import must not require browser-only globals at module/runtime boundaries. Capability-safe access is allowed when it preserves existing web semantics; it does not imply that native persistence behavior has been implemented.
+- the 31 existing Brain scenarios and architecture boundaries are migration regression assets. Dependency-backed parity execution is required before Phase 1B.5 is accepted as fully validated.
+- product features must not be migrated to this runtime until their authorized feature/subphase; Phase 1B.5 is compatibility infrastructure only.

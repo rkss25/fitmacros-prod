@@ -15,7 +15,7 @@
     "expo:config": "expo config --type public",
     "expo:deps:check": "expo install --check",
     "expo:doctor": "npx expo-doctor",
-    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:adapters:validate && npm run expo:config && npm run expo:deps:check",
+    "expo:foundation:validate": "node ./scripts/validate-expo-foundation.mjs && npm run expo:routing:validate && npm run expo:web:source:validate && npm run expo:adapters:validate && npm run expo:brain:validate && npm run expo:config && npm run expo:deps:check",
     "test": "vitest run --exclude tests/firestore/**",
     "test:run": "vitest run --exclude tests/firestore/**",
     "test:watch": "vitest --exclude tests/firestore/**",
@@ -76,7 +76,9 @@
     "expo:web:source:validate": "node ./scripts/validate-expo-web-foundation.mjs --source-only",
     "expo:web:validate": "node ./scripts/validate-expo-web-foundation.mjs",
     "expo:web:build": "npm run content:validate && npm run seo:generate && npm run expo:web:source:validate && expo export --platform web && node ./scripts/stamp-service-worker-build.mjs && npm run expo:web:validate",
-    "expo:adapters:validate": "node ./scripts/validate-platform-service-adapters.mjs"
+    "expo:adapters:validate": "node ./scripts/validate-platform-service-adapters.mjs",
+    "expo:brain:validate": "node ./scripts/validate-brain-runtime-compatibility.mjs",
+    "expo:brain:test": "vitest run src/core/engine/scenarios/brainScenarios.test.js src/core/engine/publicRuntime.test.js src/runtime/brain/brainRuntime.test.ts src/runtime/state/brainRuntimeState.test.ts src/runtime/domain/domainRuntime.test.ts src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/consumerViewModelBoundary.test.js src/lib/architecture/domainAdapterBoundary.test.js src/lib/architecture/engineBoundary.test.js src/lib/architecture/guidanceBoundary.test.js src/lib/architecture/guidanceSurfaceBoundary.test.js src/lib/architecture/projectionBoundary.test.js src/lib/architecture/universalRuntimeBoundary.test.js"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

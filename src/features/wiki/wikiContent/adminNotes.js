@@ -33,6 +33,7 @@ export const adminNotesArticle = {
             ['Native bundled web assets', 'Run cap sync and rebuild native projects when native testing is intended.'],
             ['Phase 1B.1 Expo foundation only', 'No production deploy is required. Install the updated root dependencies and run the Expo foundation/config/dependency checks. Do not prebuild over the legacy Capacitor ios/android directories.'],
             ['Phase 1B.4 platform service adapters', 'No production deploy, Firebase deploy, or Capacitor sync is required for the adapter-only checkpoint. Run the adapter/source guards and dependency-backed Expo checks when available; deferred native providers stay uninstalled until their authorized integration phase.'],
+            ['Phase 1B.5 Brain/domain/runtime compatibility', 'No production deploy, Firebase deploy, or Capacitor sync is required for this compatibility-only checkpoint. The canonical Brain/domain remains authoritative, the universal runtime delegates rather than rewrites formulas, and the focused 31-scenario/runtime parity suite must be executed once a complete dependency install is available.'],
           ],
         },
       ],

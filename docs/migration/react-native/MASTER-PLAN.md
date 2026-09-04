@@ -499,7 +499,18 @@ Implemented checkpoint scope:
 
 ### Phase 1B.5 — Brain/domain/runtime compatibility
 
-Future scope: bring canonical Brain/domain/state contracts into the universal runtime with behavior-preserving tests and no formula redesign.
+Implemented checkpoint scope:
+
+- preserve `src/core/engine/**` as the canonical Brain implementation; no formula or recommendation redesign.
+- add a typed universal runtime under `src/runtime/brain/**` that delegates only to the existing public Brain runtime boundary.
+- add a platform-neutral runtime-state snapshot contract under `src/runtime/state/**` so future universal features can supply profile, target, log, range, weight, phase, memory, and strategy inputs without coupling Brain computation to Zustand/Firebase/browser/native providers.
+- add `src/domain/indexPublic.js` plus `src/runtime/domain/domainRuntime.ts` as one public, tree-shakeable domain boundary that re-exports canonical rules rather than copying them.
+- move the pure `buildSelectedCoreEngineOutput` orchestration out of the React/Zustand selector module and into the universal runtime while preserving the existing selector export and hook behavior.
+- replace the remaining direct `window.localStorage` probe in domain template-usage helpers with a guarded `globalThis` capability probe so the module can load in non-browser JS runtimes without changing current web quota semantics.
+- add source/runtime boundary guards and parity tests that compare the universal runtime to the canonical engine across the existing 31 named Brain scenarios.
+- do not wire product screens/routes to the runtime yet and do not install native provider dependencies.
+
+Dependency-backed execution of the scenario/runtime parity suite remains required before the checkpoint is considered fully validated.
 
 ### Phase 1B.6 — Foundation integration gate
 

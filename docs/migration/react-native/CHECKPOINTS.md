@@ -180,3 +180,22 @@ Phase 1B.4 may be approved when:
 10. one complete repository ZIP is delivered with migration ledgers updated.
 
 After approval, the exact next authorized checkpoint is **Phase 1B.5 — Brain/domain/runtime compatibility only**.
+
+## Phase 1B.5 checkpoint acceptance
+
+Phase 1B.5 may be approved when:
+
+1. `src/core/engine/**` remains the canonical Brain implementation and no formula/recommendation/projection/strategy behavior is redesigned for migration convenience.
+2. a typed universal runtime boundary under `src/runtime/brain/**` delegates only to the existing public Brain runtime surface.
+3. a platform-neutral runtime-state contract under `src/runtime/state/**` can supply Brain inputs without importing React hooks, Zustand stores, Firebase repositories, platform adapters, or browser/native SDKs.
+4. `src/domain/indexPublic.js` and `src/runtime/domain/domainRuntime.ts` expose canonical domain rules without copying or branching business logic by platform.
+5. the legacy `src/stores/coreEngine.selectors.js` keeps its public export/hook behavior while delegating its pure engine-output builder to the universal runtime boundary rather than maintaining duplicate orchestration.
+6. remaining direct browser ownership inside canonical domain code is removed or reduced to cross-runtime-safe capability probing without changing product semantics; no native persistence parity is falsely claimed before the relevant storage-provider checkpoint.
+7. the existing 31 named Brain scenarios remain present, and runtime parity tests compare universal runtime outputs against the canonical engine for those scenarios.
+8. `npm run expo:brain:validate` and all available structural/foundation guards pass; `npm run expo:brain:test`, dependency-backed typecheck/Doctor/build, and native validation are recorded honestly if the environment cannot execute them.
+9. no product feature, Firebase/provider implementation, billing/ads/analytics/consent behavior, production Vercel configuration, Firestore contract, or native dependency is migrated in this checkpoint.
+10. one complete repository ZIP is delivered with migration ledgers updated.
+
+If dependency-backed scenario/runtime tests cannot execute in the implementation environment, the source implementation may be delivered as a checkpoint candidate, but final Phase 1B.5 acceptance must retain that evidence as open rather than treating the source guard as a substitute for executable parity.
+
+After approval, the exact next authorized checkpoint is **Phase 1B.6 — foundation integration gate only**.

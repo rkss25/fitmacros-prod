@@ -2,12 +2,22 @@ import { FREE_TEMPLATE_LIMIT, FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from './fe
 
 const STORAGE_KEY = 'fitmacros.templateManagementUsage';
 
-function getStorage() {
-  if (typeof window === 'undefined') {
+function getStorage(environment = globalThis) {
+  try {
+    const storage = environment?.localStorage;
+
+    if (
+      !storage ||
+      typeof storage.getItem !== 'function' ||
+      typeof storage.setItem !== 'function'
+    ) {
+      return null;
+    }
+
+    return storage;
+  } catch {
     return null;
   }
-
-  return window.localStorage;
 }
 
 export function getTemplateManagementWeekKey(referenceDate = new Date()) {

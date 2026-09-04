@@ -1,6 +1,6 @@
 # fitmacros React Native migration parity matrix
 
-Status: Phase 1B.4 platform-service boundaries are established on top of the routing/web foundation. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
+Status: Phase 1B.5 adds a platform-neutral compatibility runtime over the canonical Brain/domain code on top of the Phase 1B.4 platform-service boundaries. Product feature parity remains legacy-reference/not-started unless a later feature checkpoint explicitly migrates it.
 
 Migration status values:
 
@@ -114,11 +114,11 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Cloud Functions | `functions/index.js` + helper modules/tests | Active separate Node 22 project | backend | Preserve endpoints/server-owned mutations/webhooks | direct preserve | no Expo route replacement | legacy reference / not started |
 | Profile data | `profileRepo`, `profileStore`, `domain/profile*` | Active | data/domain | Existing document compatibility and onboarding fields | direct/contract reuse | repo provider differs | legacy reference / not started |
 | Targets | `targetRepo`, `targetStore`, `domain/targets.js`, Brain target modules | Active | data/domain/Brain | Target provenance/history/active semantics | direct reuse | none in business logic | legacy reference / not started |
-| BMR/TDEE/macros | `src/core/engine/physiology/**`, metabolism/targets/domain macros | Active canonical logic | Brain/domain | Numerically equivalent outputs | direct reuse | none | legacy reference / not started |
-| Adherence/consistency | Brain behavior/progress/presentation modules | Active canonical logic | Brain | Same formulas and target-aware interpretation | direct reuse | none | legacy reference / not started |
-| Guidance/recommendations | Brain recommendations/presentation/surface modules | Active canonical logic | Brain | Same outputs for equivalent inputs | direct reuse | presentation renderer only | legacy reference / not started |
-| Projections | Brain projection + feature projection boundary | Active | Brain/domain | Same calculations/realism checks | direct reuse | UI/chart only | legacy reference / not started |
-| Brain memory/strategy | `src/core/engine/memory/**`, strategy lifecycle + stores/repos | Active hardened Brain v2 contract | Brain/data | Preserve memory/lifecycle/review receipts/suppression behavior | direct/contract reuse | persistence provider differs | legacy reference / not started |
+| BMR/TDEE/macros | `src/core/engine/physiology/**`, metabolism/targets/domain macros; universal entry via `src/runtime/brain/**` | Active canonical logic; universal wrapper established | Brain/domain | Numerically equivalent outputs | direct canonical reuse through runtime | none | Phase 1B.5 runtime-compatible; feature consumers not migrated |
+| Adherence/consistency | Brain behavior/progress/presentation modules; universal entry via `src/runtime/brain/**` | Active canonical logic; universal wrapper established | Brain | Same formulas and target-aware interpretation | direct canonical reuse through runtime | none | Phase 1B.5 runtime-compatible; feature consumers not migrated |
+| Guidance/recommendations | Brain recommendations/presentation/surface modules; universal entry via `src/runtime/brain/**` | Active canonical logic; Today/Insights wrappers established | Brain | Same outputs for equivalent inputs | direct canonical reuse through runtime | presentation renderer only | Phase 1B.5 runtime-compatible; feature consumers not migrated |
+| Projections | Brain projection + feature projection boundary; universal entry via `src/runtime/brain/**` | Active; universal projection wrapper established | Brain/domain | Same calculations/realism checks | direct canonical reuse through runtime | UI/chart only | Phase 1B.5 runtime-compatible; feature consumers not migrated |
+| Brain memory/strategy | `src/core/engine/memory/**`, strategy lifecycle + stores/repos; neutral input snapshot under `src/runtime/state/**` | Active hardened Brain v2 contract; state input boundary established | Brain/data | Preserve memory/lifecycle/review receipts/suppression behavior | direct/contract reuse | persistence provider differs | Phase 1B.5 runtime-compatible; persistence/features not migrated |
 | Daily logs | `dailyLogRepo`, `dailyLogs/**`, daily log store, Functions endpoints | Active | data/domain | Read/write payloads, server-owned mutations, historical target snapshots | contract reuse | SDK/provider differs | legacy reference / not started |
 | Meals/templates | `templateRepo`, template store/domain, Functions template endpoints | Active | data/domain | Limits, mutations, images, logging semantics | contract reuse | SDK/UI differs | legacy reference / not started |
 | Auto-log | `domain/autoLog.js`, `autoLogServerSync.js`, template/store/Functions scheduled logic | Active premium/server-sync architecture | data/domain/backend | Premium-only slots/reconciliation/scheduling/no ordering drift | direct/contract reuse | lifecycle triggers need care | legacy reference / not started |
@@ -221,3 +221,18 @@ Phase 1B.4 establishes provider seams only. It does not claim feature parity and
 | Notifications | browser/in-app behavior only | `src/platform/notifications/**` | browser capability/status boundary | Expo Notifications reserved; pending |
 
 `src/app/**`, `src/features/**`, `src/stores/**`, `src/core/**`, and `src/domain/**` are guarded against consuming these adapters during Phase 1B.4. Product behavior therefore remains owned by the existing React/Vite/Capacitor implementation until later migration checkpoints.
+
+
+## Phase 1B.5 Brain/domain/runtime compatibility delta
+
+| Item | Current canonical owner | Universal migration owner | Required parity | Phase 1B.5 status |
+| --- | --- | --- | --- | --- |
+| Brain public runtime | `src/core/engine/publicRuntime.js`, `src/core/engine/indexPublic.js` | `src/runtime/brain/**` | Wrapper output must equal canonical output for equivalent inputs | source boundary complete; dependency-backed parity test pending |
+| Brain calculation formulas | `src/core/engine/**` | no duplicate owner | No formula/recommendation/target/projection drift | canonical non-test engine hashes unchanged from Phase 1B.4 |
+| Domain rules | `src/domain/**` | `src/domain/indexPublic.js` + `src/runtime/domain/domainRuntime.ts` | Same product-rule semantics | public runtime barrel complete; only browser-storage capability probe changed |
+| Engine/store bridge | `src/stores/coreEngine.selectors.js` | `src/runtime/brain/brainRuntime.ts` for pure engine-output construction | Existing store consumers retain output/API while pure orchestration becomes runtime-neutral | compatibility delegation implemented; store UI/hooks remain legacy |
+| Runtime state input | legacy Zustand/Firebase-owned state sources | `src/runtime/state/**` snapshot contract | Shape/normalization only; no duplicated persistence or business decisions | source contract complete; consumers not migrated |
+| Golden/regression scenarios | 31 named fixtures under `src/core/engine/scenarios/**` | `src/runtime/brain/brainRuntime.test.ts` compares universal wrapper to canonical runtime | All canonical scenario engine steps remain equivalent | all 31 source scenarios verified present; executable Vitest run deferred |
+| Platform/runtime globals | domain modules intended for shared use | canonical domain code with capability-safe access | Import must not require browser-only globals | direct `window.localStorage` ownership removed from template usage-limit import path; native persistence parity not claimed |
+
+Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, auto-log, or any other feature consumer to the new runtime. Their feature/UI parity rows remain legacy-reference/not-started until the authorized feature migration phases.

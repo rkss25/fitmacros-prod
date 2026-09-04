@@ -255,3 +255,45 @@ Dependency-backed checks remain required when a complete install is available:
 - current Vite lint/tests/build and applicable release validation
 
 No native provider functionality may be claimed from source structure alone. Xcode/Android/EAS/device validation remains deferred unless it is actually performed.
+
+
+## 9. Phase 1B.5 Brain/domain/runtime compatibility validation contract
+
+Required source-level checks for this checkpoint:
+
+- `npm run expo:brain:validate`
+- `node scripts/validate-expo-foundation.mjs`
+- `npm run expo:routing:validate`
+- `npm run expo:web:source:validate`
+- `npm run expo:adapters:validate`
+- existing repository/deployment/release/PWA/content/ads/observability structural validators
+- syntax/type validation for new `src/runtime/**` TypeScript when dependencies permit
+
+The Brain/runtime validator must prove:
+
+1. the canonical `src/core/engine/**` public runtime remains the only Brain calculation owner and the universal runtime delegates to it instead of copying formulas;
+2. `src/runtime/**` contains no React UI, Zustand store, Firebase/provider SDK, browser global, or native SDK ownership;
+3. `src/domain/indexPublic.js` is a public barrel over the existing canonical domain modules rather than a second product-rule implementation;
+4. the legacy `src/stores/coreEngine.selectors.js` keeps its existing consumer API while delegating the pure engine-output builder to the universal runtime;
+5. domain code imported by the universal runtime does not directly assume browser-only storage/cookie/media globals;
+6. the existing 31 named Brain scenarios remain present and the universal runtime parity test exercises their engine steps against the canonical public runtime;
+7. no product feature/Expo route is migrated to the new runtime in this compatibility-only checkpoint.
+
+Current AI-environment evidence for Phase 1B.5:
+
+- `npm run expo:brain:validate` — passed; source guard confirmed all 31 named Brain scenario IDs remain present.
+- Expo foundation, routing, web-source, and platform-adapter source guards — passed.
+- repository/static validators passed: repository hygiene, deployment/release workflow, production readiness, baseline cleanup, Capacitor/native readiness, domain, public content (16 articles / 29 indexable routes), ads/runtime release, observability, PWA runtime/screen access/install, and overlay contract (103 checks).
+- SHA-256 comparison confirmed every non-test file under `src/core/engine/**` is unchanged from Phase 1B.4; among pre-existing files under `src/domain/**`, only `templateUsageLimits.js` changed, and that edit is limited to a guarded runtime capability probe with quota/business rules unchanged; `src/domain/indexPublic.js` is new and contains re-exports only.
+- syntax-only parsing of the new non-test runtime TypeScript passed using the available global TypeScript compiler with `noCheck`; this is not a dependency-backed project typecheck.
+- a clean online `npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org` was attempted and exceeded the 240-second execution window.
+
+Dependency-backed acceptance evidence remains required when a complete install is available:
+
+- `npm run expo:brain:test` — must execute the canonical scenario/public-runtime tests plus the new universal-runtime parity/boundary tests;
+- `npm run expo:typecheck`;
+- `npm run expo:doctor`;
+- `npm run expo:web:build` where the still-open Phase 1B.3 generated-export evidence is being closed;
+- current Vite lint/tests/build and applicable release validation.
+
+No native Brain implementation exists separately, so Xcode/Android/EAS/device validation is not a formula-parity substitute. Native runtime compilation remains deferred until an authorized native-capable gate actually runs it.

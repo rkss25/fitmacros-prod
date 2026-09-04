@@ -8,6 +8,7 @@ const SEARCH_ROOTS = [
   path.join(PROJECT_ROOT, 'src', 'features'),
   path.join(PROJECT_ROOT, 'src', 'stores'),
   path.join(PROJECT_ROOT, 'src', 'components'),
+  path.join(PROJECT_ROOT, 'src', 'runtime'),
 ];
 const ALLOWED_ENGINE_IMPORT_SUFFIXES = [
   '/core/engine/indexPublic',

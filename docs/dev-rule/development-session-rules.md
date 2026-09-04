@@ -35,6 +35,8 @@ From Phase 1B.3 onward, `app.config.ts` may declare the migration-side Expo stat
 
 From Phase 1B.4 onward, provider differences belong behind `src/platform/**` and `src/data/**` contracts/adapters. Universal feature/store/Brain code must not import Firebase SDKs, Paddle, AdSense, browser camera APIs, Capacitor plugins, or deferred native SDKs directly. Web adapters may delegate to the verified legacy owners during the dual-runtime window; native adapters must remain explicit pending/no-op boundaries until their provider implementation is authorized rather than falling back to WebView/Capacitor/browser code.
 
+From Phase 1B.5 onward, `src/core/engine/**` remains the canonical Brain calculation owner and `src/domain/**` remains the canonical product-rule owner. Universal consumers must use the typed `src/runtime/**` compatibility boundary and `src/domain/indexPublic.js`; do not duplicate Brain formulas, domain decisions, or platform-specific copies. `src/runtime/**` must remain free of React UI, Zustand ownership, Firebase/provider SDKs, and browser/native runtime assumptions. The pure `buildSelectedCoreEngineOutput` implementation belongs to the universal Brain runtime while the legacy store selector only delegates to it during the mixed-runtime window.
+
 ## Investigation and implementation
 
 Before changes:

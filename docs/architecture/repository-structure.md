@@ -33,7 +33,7 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
-## Phase 1B.4 universal platform-service foundation
+## Phase 1B.5 universal Brain/domain/runtime foundation
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
@@ -45,13 +45,15 @@ The repository contains both the live/reference Vite + Capacitor application and
 - `src/platform/`: typed platform-service contracts plus `.web.ts` / `.native.ts` provider adapters for auth, billing, analytics, ads, consent, camera, local storage, links, haptics, and notifications. Web adapters delegate to current verified owners; deferred native providers remain explicit `pending` adapters instead of importing Capacitor/browser implementations.
 - `src/data/contracts/`: shared Firebase data-service contract for the current repository ownership set without duplicating Firestore paths/schema logic.
 - `src/data/firebase/`: web adapter exposes the current Firebase JS repository set; native adapter reserves React Native Firebase and remains unavailable until its provider implementation is explicitly authorized.
+- `src/runtime/`: platform-neutral compatibility surface for the canonical Brain/domain/state inputs. `src/runtime/brain/**` delegates to the existing Brain public runtime, `src/runtime/domain/**` re-exports the canonical domain public boundary, and `src/runtime/state/**` defines plain input snapshots without React/Zustand/Firebase/provider ownership.
+- `src/domain/indexPublic.js`: tree-shakeable public domain barrel for universal consumers; it re-exports existing domain owners instead of duplicating product rules.
 - `src/app/+html.tsx`: global Expo web document/PWA head. Route-specific canonical/title/description metadata does not belong here.
 - `app.config.ts`: Expo application identity with the standard `src/app` router convention and static web output; the Phase 1B.1 custom route-root exception is removed.
 - `metro.config.cjs`: Expo Metro baseline in CommonJS form so the root package can remain ESM without breaking Expo Doctor's Metro-config loader.
 - `.easignore`: excludes the committed legacy Capacitor `ios/` and `android/` directories from future EAS/CNG uploads while preserving them in the repository.
 - `eas.json`: development/preview/production EAS profile placeholders; no EAS project or release is configured by Phase 1B.2.
 - `tsconfig.json` and `expo-env.d.ts`: strict TypeScript baseline for new migration code while allowing existing JavaScript to remain unchanged.
-- `scripts/validate-expo-foundation.mjs`, `scripts/validate-expo-routing.mjs`, `scripts/validate-expo-web-foundation.mjs`, and `scripts/validate-platform-service-adapters.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, dual-runtime preservation, static web/PWA/SEO configuration, generated-export evidence, and provider-leakage/service-boundary rules.
+- `scripts/validate-expo-foundation.mjs`, `scripts/validate-expo-routing.mjs`, `scripts/validate-expo-web-foundation.mjs`, `scripts/validate-platform-service-adapters.mjs`, and `scripts/validate-brain-runtime-compatibility.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, dual-runtime preservation, static web/PWA/SEO configuration, generated-export evidence, provider leakage, and canonical Brain/domain/runtime compatibility.
 - `public/`: remains the shared root-asset source for ads.txt, robots, sitemap, manifest, icons, offline shell, and service worker during the dual-runtime window.
 - `vercel.json`: remains the active Vite production configuration until explicit cutover. `vercel.expo-preview.json` is a migration-only static Expo preview candidate and must not silently replace production.
 

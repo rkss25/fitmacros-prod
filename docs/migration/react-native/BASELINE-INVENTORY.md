@@ -272,7 +272,7 @@ Do not recreate these rules from memory; inspect the current `vercel.json` at th
 - Existing named scenario fixture catalog: 31 scenarios in `src/core/engine/scenarios/**`.
 - Current Brain status owner: `docs/updates/brain/status.md`.
 
-The 31 scenario definitions are existing migration assets, but this sandbox did not have a complete installed dependency tree, so executable golden outputs were not regenerated in Phase 1A. That evidence remains a gate before Brain/runtime migration begins.
+The 31 scenario definitions are existing migration assets. Phase 1B.5 was explicitly authorized with the dependency-backed execution evidence still deferred: source validation confirms all 31 named scenarios remain present and adds universal-runtime parity tests, but a complete installed dependency tree is still required to execute those tests before Phase 1B.5 can be considered fully validated.
 
 ## Client environment-variable families
 
@@ -380,3 +380,17 @@ The legacy production/reference providers remain unchanged. Phase 1B.4 adds migr
 - web adapters keep Firebase JS/Paddle/GA4/AdSense/browser-camera behavior in their current owners.
 - native adapters do not reuse Capacitor/browser providers. Only `expo-linking`, already installed by the Expo foundation, is active natively in this checkpoint.
 - no feature, store, Brain/domain consumer, Firebase schema, Function endpoint, or production startup path is migrated to the adapters yet.
+
+
+## Phase 1B.5 Brain/domain/runtime compatibility delta
+
+- `src/core/engine/**` remains the canonical Brain and is not copied into the universal runtime. SHA-256 comparison against the Phase 1B.4 source confirmed every non-test canonical engine file is unchanged.
+- `src/runtime/brain/**` is a TypeScript compatibility boundary over the existing Brain `publicRuntime` surface; it does not own formulas.
+- `src/domain/indexPublic.js` is the canonical domain public barrel and `src/runtime/domain/domainRuntime.ts` re-exports it for universal consumers.
+- `src/runtime/state/**` defines a platform-neutral input snapshot for profile/targets/logs/range/weight/phase/memory/strategy state without React, Zustand, Firebase, browser, or native SDK ownership.
+- `src/stores/coreEngine.selectors.js` keeps the current legacy hook/store API but delegates the pure selected engine-output builder to the universal runtime.
+- Among pre-existing canonical domain modules, `src/domain/templateUsageLimits.js` is the only file changed in this checkpoint; `src/domain/indexPublic.js` is newly added as a re-export-only public barrel. Direct `window.localStorage` access was replaced by a guarded `globalThis` capability probe so the module is import-safe outside a browser while retaining the same web quota/storage semantics when localStorage exists. This is not a native persistence implementation.
+- `scripts/validate-brain-runtime-compatibility.mjs`, focused runtime/domain tests, and `universalRuntimeBoundary.test.js` guard against duplicated Brain logic and runtime/provider leakage.
+- source validation confirms the catalog still contains exactly 31 named Brain scenarios; executable scenario/runtime parity remains deferred until dependencies are available.
+
+No Firebase schema, Function endpoint, target formula, adherence/consistency rule, guidance rule, projection formula, Brain memory/strategy semantics, product feature, or production startup path is migrated by this delta.
