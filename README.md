@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.5: Expo Router owns the universal `src/app/` route tree, the migration-side web/PWA/SEO foundation is present, platform service/provider boundaries live under `src/platform/` and `src/data/`, and a platform-neutral Brain/domain/state compatibility surface now lives under `src/runtime/` while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell. The approved universal migration is now in Phase 1B.6 foundation integration: Expo Router owns the universal `src/app/` route tree, the migration-side web/PWA/SEO foundation is present, platform service/provider boundaries live under `src/platform/` and `src/data/`, and the platform-neutral Brain/domain/state compatibility surface lives under `src/runtime/` while the existing React/Vite/Capacitor product remains the live production/reference runtime under `src/legacy-app/`. No product feature has migrated yet.
 
 ## Source of truth
 
@@ -49,9 +49,10 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-Phase 1B.5 preserves the Phase 1B.1-1B.4 Expo/router/web/platform-service foundation and adds a typed universal compatibility surface over the canonical Brain/domain code. `src/runtime/brain/**` delegates to `src/core/engine/publicRuntime.js`; `src/runtime/domain/**` re-exports `src/domain/indexPublic.js`; and `src/runtime/state/**` normalizes runtime inputs without taking ownership of Zustand, Firebase, providers, or product decisions. The legacy store selector keeps its public API but delegates pure engine-output construction to the runtime. No product feature consumes the new runtime yet.
+Phase 1B.6 integrates the completed Phase 1B.1-1B.5 Expo/router/web/platform-service/Brain-runtime foundation without migrating a feature. The gate adds deterministic public-asset completeness checks, one composed foundation validation command, and an isolated Expo CNG/prebuild check that can generate clean native projects without touching the committed Capacitor `ios/` and `android/` reference projects.
 
 ```bash
+npm run expo:integration:source:validate
 npm run expo:foundation:validate
 npm run expo:routing:validate
 npm run expo:web:source:validate
@@ -62,11 +63,14 @@ npm run expo:typecheck
 npm run expo:config
 npm run expo:deps:check
 npm run expo:doctor
+npm run expo:assets:validate
+npm run expo:native:prebuild:validate
+npm run expo:integration:gate
 npm run expo:start
 npm run expo:web
 ```
 
-Do **not** run `npx expo prebuild` directly in this mixed migration checkout: the committed `ios/` and `android/` directories remain the Capacitor production/reference projects. `.easignore` excludes those legacy directories from future EAS/CNG uploads so clean Expo native projects can be generated without redefining the committed legacy folders as Expo source of truth. Local clean-CNG/native compile proof remains a later native-capable validation step.
+Do **not** run `npx expo prebuild` directly in this mixed migration checkout: the committed `ios/` and `android/` directories remain the Capacitor production/reference projects. `.easignore` excludes those legacy directories from future EAS/CNG uploads. Use `npm run expo:native:prebuild:validate` for a temporary isolated CNG generation check; Xcode/Gradle compilation remains a separate native-capable validation step.
 
 ## Common commands
 

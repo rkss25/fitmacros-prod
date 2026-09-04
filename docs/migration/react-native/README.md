@@ -15,7 +15,8 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 7. `docs/migration/react-native/RISK-REGISTER.md`
 8. `docs/migration/react-native/VALIDATION-MATRIX.md`
 9. `docs/migration/react-native/CHECKPOINTS.md`
-10. The docs and code owners relevant to the exact authorized subphase.
+10. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when Phase 1B.6 or later foundation evidence is relevant.
+11. The docs and code owners relevant to the exact authorized subphase.
 
 ## Files
 
@@ -29,6 +30,7 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 | `RISK-REGISTER.md` | Migration risks, mitigations, warning signs, and phase ownership. |
 | `VALIDATION-MATRIX.md` | Validation responsibilities by environment and current baseline evidence. |
 | `CHECKPOINTS.md` | Checkpoint/source-of-truth protocol for every migration implementation. |
+| `FOUNDATION-INTEGRATION-GATE.md` | Phase 1B.6 composed web/CNG/boundary gate, accepted evidence, and remaining native blockers. |
 | `LEGACY-PORT-LEDGER.md` | Production React/Vite changes made after migration fork and their migration disposition. |
 | `WEB-CUTOVER-CHECKLIST.md` | Phase 1 web/PWA production cutover gate. |
 | `NATIVE-RELEASE-CHECKLIST.md` | Phase 2 iOS/Android release gate. |

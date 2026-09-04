@@ -37,6 +37,8 @@ From Phase 1B.4 onward, provider differences belong behind `src/platform/**` and
 
 From Phase 1B.5 onward, `src/core/engine/**` remains the canonical Brain calculation owner and `src/domain/**` remains the canonical product-rule owner. Universal consumers must use the typed `src/runtime/**` compatibility boundary and `src/domain/indexPublic.js`; do not duplicate Brain formulas, domain decisions, or platform-specific copies. `src/runtime/**` must remain free of React UI, Zustand ownership, Firebase/provider SDKs, and browser/native runtime assumptions. The pure `buildSelectedCoreEngineOutput` implementation belongs to the universal Brain runtime while the legacy store selector only delegates to it during the mixed-runtime window.
 
+From Phase 1B.6 onward, foundation integration is validated through `npm run expo:integration:gate`. Never run Expo Prebuild directly against the committed legacy native folders; use `npm run expo:native:prebuild:validate`, which generates clean projects only in a temporary copy and verifies the legacy native directory hashes remain unchanged. `npm run expo:assets:validate` is required before Expo static export so partial repository/workspace uploads cannot silently omit registered public binary assets. Phase 1B.6 still forbids product feature migration until the gate is approved.
+
 ## Investigation and implementation
 
 Before changes:

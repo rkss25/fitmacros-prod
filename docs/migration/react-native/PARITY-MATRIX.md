@@ -227,12 +227,25 @@ Phase 1B.4 establishes provider seams only. It does not claim feature parity and
 
 | Item | Current canonical owner | Universal migration owner | Required parity | Phase 1B.5 status |
 | --- | --- | --- | --- | --- |
-| Brain public runtime | `src/core/engine/publicRuntime.js`, `src/core/engine/indexPublic.js` | `src/runtime/brain/**` | Wrapper output must equal canonical output for equivalent inputs | source boundary complete; dependency-backed parity test pending |
+| Brain public runtime | `src/core/engine/publicRuntime.js`, `src/core/engine/indexPublic.js` | `src/runtime/brain/**` | Wrapper output must equal canonical output for equivalent inputs | source boundary complete; corrected StackBlitz focused parity suite passed 45/45 |
 | Brain calculation formulas | `src/core/engine/**` | no duplicate owner | No formula/recommendation/target/projection drift | canonical non-test engine hashes unchanged from Phase 1B.4 |
 | Domain rules | `src/domain/**` | `src/domain/indexPublic.js` + `src/runtime/domain/domainRuntime.ts` | Same product-rule semantics | public runtime barrel complete; only browser-storage capability probe changed |
 | Engine/store bridge | `src/stores/coreEngine.selectors.js` | `src/runtime/brain/brainRuntime.ts` for pure engine-output construction | Existing store consumers retain output/API while pure orchestration becomes runtime-neutral | compatibility delegation implemented; store UI/hooks remain legacy |
 | Runtime state input | legacy Zustand/Firebase-owned state sources | `src/runtime/state/**` snapshot contract | Shape/normalization only; no duplicated persistence or business decisions | source contract complete; consumers not migrated |
-| Golden/regression scenarios | 31 named fixtures under `src/core/engine/scenarios/**` | `src/runtime/brain/brainRuntime.test.ts` compares universal wrapper to canonical runtime | All canonical scenario engine steps remain equivalent | all 31 source scenarios verified present; executable Vitest run deferred |
+| Golden/regression scenarios | 31 named fixtures under `src/core/engine/scenarios/**` | `src/runtime/brain/brainRuntime.test.ts` compares universal wrapper to canonical runtime | All canonical scenario engine steps remain equivalent | all 31 scenarios verified; engine-owned universal parity coverage passed in corrected focused/full StackBlitz suites |
 | Platform/runtime globals | domain modules intended for shared use | canonical domain code with capability-safe access | Import must not require browser-only globals | direct `window.localStorage` ownership removed from template usage-limit import path; native persistence parity not claimed |
 
 Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, auto-log, or any other feature consumer to the new runtime. Their feature/UI parity rows remain legacy-reference/not-started until the authorized feature migration phases.
+
+
+## Phase 1B.6 foundation integration gate
+
+| Integration surface | Gate owner | Phase 1B.6 state | Remaining work before feature migration approval |
+| --- | --- | --- | --- |
+| Cross-phase source boundary | `scripts/validate-foundation-integration.mjs` | placeholder-only routes, legacy Vite ownership, production Vercel ownership, CNG safety boundary validated | rerun in final dependency workspace |
+| Public/static binary assets | `scripts/validate-expo-public-assets.mjs` | exact canonical food-icon registry/public file parity plus PWA/SEO root assets | Expo export must complete from a workspace containing all files |
+| Universal web export | `npm run expo:web:build` | source gate ready; prior corrected run reached export but workspace missed one binary asset | complete static export + generated-output validation |
+| Universal Brain/runtime | `npm run expo:brain:test` | corrected StackBlitz run passed 45/45 focused tests; full suite passed 1347/1347 | no feature consumer migration yet |
+| Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | isolated CNG/prebuild gate implemented; committed Capacitor projects protected | execute after npm ci; Xcode/Gradle compile still later |
+| Production ownership | `src/main.jsx`, `vercel.json`, committed Capacitor native dirs | unchanged legacy/reference owners | cutover prohibited until later web/native gates |
+| Feature presentation/state | Expo route placeholders only | deliberately not migrated | Phase 1C begins with onboarding + profile after 1B.6 approval |

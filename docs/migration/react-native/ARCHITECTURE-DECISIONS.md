@@ -316,5 +316,22 @@ Constraints:
 - `src/runtime/domain/**` re-exports the canonical domain public boundary; platform-specific domain copies are prohibited.
 - the legacy `src/stores/coreEngine.selectors.js` may keep React/Zustand orchestration during the dual-runtime window, but its pure engine-output construction delegates to the universal runtime.
 - canonical domain modules intended for universal import must not require browser-only globals at module/runtime boundaries. Capability-safe access is allowed when it preserves existing web semantics; it does not imply that native persistence behavior has been implemented.
-- the 31 existing Brain scenarios and architecture boundaries are migration regression assets. Dependency-backed parity execution is required before Phase 1B.5 is accepted as fully validated.
+- the 31 existing Brain scenarios and architecture boundaries are migration regression assets. The corrected Phase 1B.5 dependency-backed run passed the focused 45-test runtime suite and full 1347-test suite; later feature checkpoints must preserve that regression authority.
 - product features must not be migrated to this runtime until their authorized feature/subphase; Phase 1B.5 is compatibility infrastructure only.
+
+
+## ADR-026 — Foundation integration uses deterministic local gates plus isolated CNG generation
+
+Status: **Accepted in Phase 1B.6**
+
+Decision: the final foundation checkpoint uses one deterministic source/integration guard, one explicit public-asset completeness guard, one composed dependency-backed integration command, and one isolated temporary-workspace Expo Prebuild validator. Expo Doctor remains separate because part of its result depends on external services.
+
+Rationale: Phase 1B must end with proof that the previously separate routing/web/provider/Brain foundations coexist without beginning feature migration. Running Prebuild directly over committed Capacitor native projects would destroy the mixed-runtime safety boundary, while treating a transient Doctor network failure as a deterministic project failure would make the gate non-reproducible.
+
+Constraints:
+
+- Expo route files remain placeholders throughout Phase 1B.6.
+- `expo:native:prebuild:validate` may generate native projects only outside the repository native directories and must verify the legacy directory hashes are unchanged.
+- the asset guard must fail before Expo export if the repository/workspace is missing a registered public binary asset.
+- Expo Doctor local findings are blocking; explicit network/server-only failures are documented external evidence.
+- Xcode/Gradle compilation, native providers, devices, EAS, product feature migration, and production cutover remain later checkpoints.

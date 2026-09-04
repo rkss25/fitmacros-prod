@@ -514,7 +514,15 @@ Dependency-backed execution of the scenario/runtime parity suite remains require
 
 ### Phase 1B.6 — Foundation integration gate
 
-Future scope: prove the universal foundation can build/export web and can be prepared for clean native compilation, with boundary tests and documented blockers, before feature migration.
+Implemented checkpoint scope:
+
+- accept the corrected Phase 1B.5 runtime checkpoint from dependency-backed evidence: foundation/config/dependency checks pass, focused Brain/runtime suite passes 45/45, TypeScript passes, full Vitest passes 1347/1347, and the legacy Vite production build/29-route SEO prerender passes.
+- add a deterministic public-asset integrity gate that verifies required PWA/SEO root assets and exact parity between the 110 canonical food-icon registry entries and `public/food-icons/*.webp`, preventing partial binary workspace imports from failing only after Expo export begins.
+- add a Phase 1B.6 source integration guard that proves Expo routes are still placeholders, the legacy Vite entry remains active, production Vercel remains Vite-owned, the CNG ignore boundary remains intact, and no product feature/provider/runtime consumption has started through the route tree.
+- add a composed dependency-backed integration command that reruns Phase 1B.1–1B.5 guards, Brain parity tests, TypeScript, Expo static web export, isolated clean CNG generation, legacy lint/tests, and the legacy production build.
+- add an isolated native-prebuild validator that copies the project to a temporary workspace, excludes the committed Capacitor native projects, generates clean Expo iOS/Android projects there, verifies application identity, and proves the original native directories are unchanged.
+- keep Expo Doctor separate from the deterministic composed gate because its config-schema and React Native Directory checks require external services; online-only failures must still be documented rather than silently ignored.
+- do not compile Xcode/Gradle, run simulators/devices/EAS, install deferred native providers, migrate product features, or transfer production/native-project ownership in this checkpoint.
 
 ### Phase 1C+ — Feature-by-feature migration
 

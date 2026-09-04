@@ -4,19 +4,19 @@ Last updated: 2026-09-04
 
 ## Current migration phase
 
-**Phase 1B.5 — Brain/domain/runtime compatibility only**
+**Phase 1B.6 — foundation integration gate only**
 
-Status: **corrective checkpoint implemented after dependency-backed StackBlitz validation exposed migration-boundary issues. The canonical Brain engine itself remains unchanged. Source guardrails now pass with fixes for Vite alias resolution, platform-suffixed TypeScript declarations, neutral shell typing, projection-wrapper typing, and the scenario-parity test boundary. A clean StackBlitz rerun is still required before Phase 1B.5 can be approved.**
+Status: **Phase 1B.5 is approved from the corrected StackBlitz evidence, and Phase 1B.6 source integration gate implementation is now present. The foundation gate adds public-asset completeness validation, a composed dependency-backed integration command, and isolated clean Expo CNG/prebuild validation that cannot overwrite the committed Capacitor native projects. No product feature has migrated and no production/native-project ownership has transferred.**
 
-Phase 1B.5 establishes a platform-neutral TypeScript runtime boundary around the existing canonical Brain/domain code, extracts the pure engine-output state bridge from the legacy Zustand selector file, and adds parity/source guards without redesigning formulas, recommendations, Firebase contracts, UI, or provider behavior.
+Phase 1B.6 integrates the completed Phase 1B.1–1B.5 foundation as one gate. It does not add feature behavior: Expo routes remain placeholders, React/Vite/Capacitor remains production/reference, and native provider implementations remain deferred.
 
 ## Source-of-truth checkpoint
 
-- Corrective repository input: `fitmacros_react_native_migration_phase1b5_brain_domain_runtime_compatibility_full_repo_2026-09-04.zip`
-- Corrective input SHA-256: `dd7a8f44ef57601eb0af8f02f92f8b28ae1c8c7cfc787907362d6fa8200d247f`
+- Phase 1B.6 input checkpoint: `fitmacros_react_native_migration_phase1b5_corrective_full_repo_2026-09-04.zip`
+- Phase 1B.6 input SHA-256: `c169c6418ba073232d76ffa02c61f55c758da4a218715d3eb055eb127c8aaac9`
 - Original Phase 1B.5 parent checkpoint: `fitmacros_react_native_migration_phase1b4_platform_service_adapters_full_repo_2026-09-03.zip`
 - The repository retains the user-supplied StackBlitz dependency state in which Expo corrected React Native to `0.86.3`.
-- Phase 1B.5 adds runtime/domain/state source contracts, tests, validators, and package scripts only; it adds no dependency, so `package-lock.json` remains unchanged.
+- Phase 1B.6 changes validation/scripts/documentation only; it adds no dependency, so `package-lock.json` remains unchanged.
 - Uploaded archives contain no `.git` metadata, so Git branch/tag operations cannot be truthfully performed or verified here.
 
 The actual GitHub-backed workspace must continue to preserve the immutable pre-migration recovery point and migration branch required by `CHECKPOINTS.md`.
@@ -31,7 +31,7 @@ The actual GitHub-backed workspace must continue to preserve the immutable pre-m
 - `capacitor.config.json`, committed `ios/**`, and committed `android/**` remain the live/reference native projects.
 - Firebase, Functions, Firestore rules/indexes, Storage rules, Paddle, RevenueCat Capacitor, ads runtime, consent, and analytics implementations are unchanged. Canonical Brain calculations and domain business semantics are unchanged; the only edit to a pre-existing canonical domain module is a runtime-safe capability probe in `src/domain/templateUsageLimits.js`; `src/domain/indexPublic.js` is a new re-export-only public barrel so importing the canonical domain does not assume `window.localStorage` exists.
 
-No Vercel production deployment, Firebase deployment, EAS build, Expo Prebuild, or native application cutover is part of Phase 1B.5.
+No Vercel production deployment, Firebase deployment, EAS build, in-place Expo Prebuild, or native application cutover is part of Phase 1B.6.
 
 ## Phase 1B.1–1B.3 carry-forward state
 
@@ -40,9 +40,11 @@ The user explicitly authorized Phase 1B.4 from the delivered Phase 1B.3 checkpoi
 - the StackBlitz dependency install and `expo install --check` produced the authoritative SDK-compatible root lockfile with React Native `0.86.3`.
 - Phase 1B.2 fixed the Metro ESM/CommonJS loader problem by using `metro.config.cjs`.
 - `.easignore` protects the committed Capacitor `ios/` and `android/` folders from future EAS/CNG upload ownership.
-- a fresh post-1B.2 online `expo-doctor`, full Expo typecheck, legacy lint/test/build, and native compilation were not completed in this AI environment.
+- corrected StackBlitz evidence now closes the TypeScript, focused Brain/runtime, full Vitest, and legacy Vite build gaps through Phase 1B.5.
+- Expo Doctor local checks are clean in the corrected run; its two remaining failures are online-service fetch/server failures.
+- native compilation remains deferred until a native-capable environment.
 
-Those deferred checks stay open until they run against a dependency-capable/native-capable copy of the current approved repository.
+The remaining foundation evidence is now concentrated in Phase 1B.6: complete Expo static export from a complete workspace plus isolated CNG generation, followed later by native compilation/device gates.
 
 ## Phase 1B.3 web/PWA/SEO foundation now present
 
@@ -154,13 +156,14 @@ No Brain formula, recommendation rule, target authority, projection calculation,
 - [x] Phase 1B.2 — standard Expo Router tree and platform shells implemented
 - [ ] Phase 1B.2 — all dependency-backed/native deferred validation evidence closed
 - [x] Phase 1B.3 — web/PWA/SEO source foundation implemented
-- [ ] Phase 1B.3 — dependency-backed Expo static export + export validator completed
+- [ ] Phase 1B.3 — dependency-backed Expo static export + export validator completed from a complete workspace (source gate passes; one StackBlitz export was blocked by a missing binary asset in that workspace)
 - [x] Phase 1B.4 — platform service adapters source boundary implemented
 - [ ] Phase 1B.4 — dependency-backed typecheck/Doctor validation closed
 - [x] Phase 1B.5 — Brain/domain/runtime compatibility source boundary implemented
 - [x] Phase 1B.5 — dependency-backed StackBlitz validation executed and failures captured
-- [ ] Phase 1B.5 — corrected Brain/domain/runtime/typecheck/web/Vite rerun passes
-- [ ] Phase 1B.6 — foundation integration gate
+- [x] Phase 1B.5 — corrected Brain/domain/runtime/typecheck/Vite rerun passes (45/45 focused tests, 1347/1347 full tests, TypeScript clean, Vite build + 29-route SEO clean)
+- [x] Phase 1B.6 — source integration gate implemented
+- [ ] Phase 1B.6 — complete Expo web export + isolated CNG gate evidence closed
 - [ ] Phase 1C+ — feature-by-feature migration
 - [ ] Phase 1 full web/PWA parity/cutover
 - [ ] Phase 2 — native mobile completion and polish
@@ -223,28 +226,28 @@ The static-export gate is therefore still open. A dependency-capable StackBlitz/
 
 ## Known blockers / warnings
 
-1. **Expo static export evidence:** StackBlitz reached the Expo export step but a stale `metro.config.js` retained in the merged workspace caused the old ESM/CommonJS error. The repository source of truth contains only `metro.config.cjs`; clean/merged workspaces must remove the superseded `.js` file before rerunning.
-2. **Expo Doctor online checks:** StackBlitz reached Expo Doctor. The local Metro error came from that stale workspace file; the config-schema and React Native Directory checks also reported network/server-response failures and remain external rerun items.
+1. **Expo static export evidence:** the corrected StackBlitz run reached Expo export with Metro/config/type/runtime checks clean, but that workspace was missing `public/food-icons/chicken-breast.webp`. The full repository source of truth contains the file and all 110 canonical food icons; Phase 1B.6 now validates exact registry/disk asset parity before export.
+2. **Expo Doctor online checks:** corrected StackBlitz validation reached 19/21. The two failures were external fetch/server failures for Expo config schema and React Native Directory metadata; local Metro/config/package checks no longer failed.
 3. **Git recovery proof:** uploaded ZIPs have no `.git`; immutable pre-migration tag/legacy branch/migration branch must be verified in the GitHub-backed workspace.
 4. **Mixed legacy native folders:** committed Capacitor `ios/` and `android/` remain intentionally present. `.easignore` protects future EAS/CNG uploads; do not run `expo prebuild` over the repo folders in place.
 5. **Visual baseline evidence:** representative screenshots remain deferred and become mandatory before presentation-feature migration.
-6. **Brain/runtime acceptance rerun:** StackBlitz executed the focused and full suites. Canonical Brain scenario/public-runtime coverage passed, but the prior candidate had one runtime test importing an internal scenario fixture, one Vite alias-resolution defect, and four TypeScript errors. Those issues are corrected in this candidate; the same dependency-backed commands must now be rerun cleanly before approval.
+6. **Native compile evidence:** Phase 1B.6 can validate clean CNG generation in an isolated temporary copy, but Xcode/Gradle compilation, simulator/device launch, and EAS remain deferred to a native-capable environment.
 
 ## Last approved migration checkpoint
 
-**Phase 1B.4 — platform service adapters only.**
+**Phase 1B.5 — Brain/domain/runtime compatibility only.**
 
 The user's Phase 1B.5 instruction explicitly authorizes continuation from the delivered Phase 1B.4 full-repository checkpoint. Earlier dependency-backed validation gaps remain tracked; they are not a reason to restart from an older checkpoint.
 
 ## Current candidate checkpoint
 
-**Phase 1B.5 — Brain/domain/runtime compatibility only.**
-
-## Next authorized migration checkpoint after Phase 1B.5 approval
-
 **Phase 1B.6 — foundation integration gate only.**
 
-Do not begin Phase 1B.6 from an older repository. Use the approved complete Phase 1B.5 ZIP and preserve the current React/Vite/Capacitor production/reference runtime until explicit cutover.
+## Next authorized migration checkpoint after Phase 1B.6 approval
+
+**Phase 1C — feature-by-feature migration, beginning with onboarding + profile fundamentals.**
+
+Do not begin Phase 1C from an older repository. Use the approved complete Phase 1B.6 ZIP and preserve the current React/Vite/Capacitor production/reference runtime until the later explicit cutover gate.
 
 
 ## Validation record — Phase 1B.4
@@ -267,39 +270,49 @@ Do not begin Phase 1B.6 from an older repository. Use the approved complete Phas
 - no Xcode/Android/EAS/device validation was performed or claimed.
 ## Validation record — Phase 1B.5
 
-### User-run StackBlitz evidence from the prior candidate
+### Prior-candidate failures and corrective resolution
 
-- `npm ci` completed successfully with the known non-fatal Expo/React Native worklets peer warning.
-- `npm run expo:brain:validate` passed and verified all 31 named Brain scenarios.
-- `npm run expo:brain:test` reached 44/45 passing tests; the only failure was `engineBoundary.test.js`, correctly rejecting `src/runtime/brain/brainRuntime.test.ts` importing the internal `brainScenarioFixtures` module.
-- full `npm run test` reached 244/246 passing files and 1341/1342 passing tests; the failures were the same engine-boundary defect plus Vite/Vitest inability to resolve the new `@/` runtime imports.
-- `npm run expo:typecheck` reported exactly four errors: unresolved platform-suffixed `RouteSeo` and `WebPlatformBootstrap` modules, missing `RouteShellKind` import, and an overly narrow inferred JS signature for projection guidance.
-- `npm run build` failed because Vite had no `@ -> src` alias even though TypeScript/Expo did.
-- `npm run expo:web:build` and Expo Doctor encountered the old `exports is not defined` Metro error because the StackBlitz workspace retained a superseded `metro.config.js` from an earlier merged checkpoint; the delivered repository itself contains only `metro.config.cjs`. Expo Doctor also had two network-backed check failures.
+The first Phase 1B.5 candidate exposed one engine-boundary test placement defect, missing Vite `@ -> src` alias resolution, four TypeScript compatibility errors, and a stale `metro.config.js` retained in the merged StackBlitz workspace. The corrective checkpoint fixed those issues without changing canonical Brain production code or dependency versions.
 
-### Corrective changes in this candidate
+### Final corrected StackBlitz acceptance evidence
 
-- `vite.config.js` now resolves `@` to `src`, aligning Vite/Vitest with the Expo/TypeScript path contract.
-- scenario-fixture parity coverage moved to `src/core/engine/scenarios/brainRuntimeParity.test.ts`; the runtime-layer test now stays on the public Brain boundary, so the architecture rule is preserved rather than weakened.
-- `RouteSeo.d.ts` and `WebPlatformBootstrap.d.ts` provide TypeScript declarations for Metro's `.web.tsx` / `.native.tsx` runtime resolution without creating neutral runtime implementations.
-- `PlatformRouteShell.tsx` imports its missing `RouteShellKind` type.
-- `brainRuntime.ts` adapts the JS-inferred projection-guidance signature at the TypeScript compatibility boundary; canonical `src/core/engine/publicRuntime.js` remains unchanged.
-- the Phase 1B.5 and web-foundation source validators were strengthened to enforce these corrections.
+- `npm ci` completed successfully from the committed lockfile with the known non-fatal Expo/React Native worklets peer warning.
+- `npm run expo:foundation:validate` passed, including routing, web source, platform adapters, Brain/runtime source, Expo config, and dependency checks.
+- `expo install --check` reported dependencies are up to date.
+- `npm run expo:brain:test` passed 10/10 files and 45/45 tests.
+- `npm run expo:typecheck` passed with no errors.
+- `npm run lint` completed without an error.
+- `npm run test` passed 246/246 files and 1347/1347 tests.
+- `npm run build` passed, transformed 3257 modules, prerendered all 29 public routes, and passed SEO validation.
+- Expo Doctor reached 19/21 checks; the two failures were explicit external fetch/server failures for Expo config schema and React Native Directory metadata.
+- Expo static export reached file-copy work but the StackBlitz workspace lacked one binary public icon; that is carried into Phase 1B.6 asset-integrity/export gating rather than treated as a Brain/runtime defect.
 
-### Passed in this implementation environment after the corrective changes
+Phase 1B.5 is therefore accepted. No Xcode/Android/EAS/device validation is claimed.
 
-- `node scripts/validate-expo-foundation.mjs`
-- `node scripts/validate-expo-routing.mjs`
-- `node scripts/validate-expo-web-foundation.mjs --source-only`
-- `node scripts/validate-platform-service-adapters.mjs`
-- `node scripts/validate-brain-runtime-compatibility.mjs` — verifies all 31 canonical named Brain scenarios remain present.
-- a static reproduction of `engineBoundary.test.js` passed with zero violations.
-- touched TypeScript/TSX/declaration files passed syntax/transpile parsing with the available global TypeScript compiler.
-- canonical Brain production source was not changed by this corrective delta.
-- a clean `npm ci --no-audit --no-fund` was attempted again in this AI environment and exceeded the 240-second execution window; no `node_modules` tree was retained.
-- `npm run release:plan -- <15 corrective files>` reported no Firebase deployment; its Vercel/Capacitor/dependency recommendations remain legacy-classifier false positives for this migration-only corrective checkpoint.
 
-### Acceptance evidence still required
+## Validation record — Phase 1B.6
 
-Run the same StackBlitz dependency-backed gate again from this corrected repository: `npm ci`, `npm run expo:foundation:validate`, `npm run expo:brain:test`, `npm run expo:typecheck`, `npm run expo:doctor`, `npm run expo:web:build`, `npm run lint`, `npm run test`, and `npm run build`. If the workspace was updated by merging ZIP contents, delete any stale root `metro.config.js` first; the repository source of truth uses `metro.config.cjs`. No Xcode/Android/EAS/device validation is claimed here.
+### Phase 1B.5 acceptance evidence imported from the corrected StackBlitz run
 
+- `npm run expo:foundation:validate` passed, including Phase 1B.2 routing, Phase 1B.3 web source, Phase 1B.4 adapter, Phase 1B.5 Brain/runtime, Expo config, and dependency checks.
+- `expo install --check` reported dependencies are up to date.
+- `npm run expo:brain:test` passed 10/10 files and 45/45 tests.
+- `npm run expo:typecheck` passed with no errors.
+- `npm run lint` completed without an error.
+- `npm run test` passed 246/246 files and 1347/1347 tests.
+- `npm run build` passed, transformed 3257 modules, prerendered all 29 public routes, and passed SEO validation.
+- Expo Doctor reached 19/21; the two failures were network/server-backed checks only.
+- `npm run expo:web:build` reached Expo export but the StackBlitz workspace lacked `public/food-icons/chicken-breast.webp`; the approved repository contains that file and has an exact 110 registry / 110 WebP file match.
+
+### Phase 1B.6 implementation-environment checks
+
+- `node scripts/validate-expo-public-assets.mjs` — verifies required PWA/SEO root assets and exact 110-to-110 canonical food-icon registry/public-file parity.
+- `node scripts/validate-foundation-integration.mjs` — verifies the Phase 1B.6 placeholder-only route boundary, legacy Vite ownership, production Vercel ownership, CNG ignore boundary, and safe integration scripts.
+- all repository/static validators available without dependency installation are rerun before handoff.
+
+### Evidence that remains external/dependency/native
+
+- rerun `npm run expo:web:build` from a complete workspace so Expo static export and generated-output validation finish.
+- run `npm run expo:native:prebuild:validate` after `npm ci`; this generates clean Expo native projects in a temporary directory and must leave committed Capacitor `ios/` / `android/` byte-identical.
+- run `npm run expo:doctor`; online-only failures may be documented when the external Expo/React Native Directory services are unavailable, but local config/Metro/package failures are not acceptable.
+- Xcode compile, Android Gradle compile, simulators/devices, and EAS remain separate native-capable gates and are not claimed by Phase 1B.6 source implementation.

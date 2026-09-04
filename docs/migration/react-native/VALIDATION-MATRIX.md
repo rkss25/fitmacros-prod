@@ -279,20 +279,57 @@ The Brain/runtime validator must prove:
 6. the existing 31 named Brain scenarios remain present and the universal runtime parity test exercises their engine steps against the canonical public runtime;
 7. no product feature/Expo route is migrated to the new runtime in this compatibility-only checkpoint.
 
-Current evidence for Phase 1B.5:
+Final corrected Phase 1B.5 evidence:
 
-- StackBlitz completed `npm ci` and executed the focused Brain suite, project typecheck, Expo Doctor, Expo web build, full Vitest suite, and Vite build against the prior candidate.
-- canonical Brain scenario/public-runtime tests passed; the prior candidate exposed one architecture-boundary test placement defect, one Vite alias defect, four TypeScript compatibility errors, and a stale-workspace Metro config artifact.
-- this corrective candidate fixes those repository-owned defects without changing canonical Brain production code or weakening engine boundaries.
-- source validation now passes for Expo foundation, routing, web/PWA/SEO, platform adapters, Brain/runtime compatibility, and a static reproduction of the engine import boundary.
-- the final dependency-backed rerun remains required because the corrected source has not yet been executed in StackBlitz.
+- StackBlitz `npm ci` completed from the committed lockfile.
+- `npm run expo:foundation:validate` passed through routing, web source, platform adapters, Brain/runtime source, Expo config, and dependency compatibility.
+- `npm run expo:brain:test` passed 10/10 files and 45/45 tests.
+- `npm run expo:typecheck` passed.
+- `npm run lint` completed without an error.
+- `npm run test` passed 246/246 files and 1347/1347 tests.
+- `npm run build` passed, including 29-route prerender and SEO validation.
+- Expo Doctor had no local config/Metro/package failure; its remaining two failures were explicit online fetch/server failures.
+- Expo web export reached asset-copy work but the StackBlitz workspace was missing one binary public icon. That issue is now owned by the Phase 1B.6 asset/export gate, not by the Brain/runtime checkpoint.
 
-Dependency-backed acceptance evidence remains required on the corrected candidate:
-
-- `npm run expo:brain:test` — must execute the canonical scenario/public-runtime tests plus the new universal-runtime parity/boundary tests;
-- `npm run expo:typecheck`;
-- `npm run expo:doctor`;
-- `npm run expo:web:build` where the still-open Phase 1B.3 generated-export evidence is being closed;
-- current Vite lint/tests/build and applicable release validation.
+Phase 1B.5 is accepted.
 
 No native Brain implementation exists separately, so Xcode/Android/EAS/device validation is not a formula-parity substitute. Native runtime compilation remains deferred until an authorized native-capable gate actually runs it.
+
+
+## 10. Phase 1B.6 foundation integration validation contract
+
+Required deterministic/source checks:
+
+- `npm run expo:integration:source:validate`
+- `npm run expo:assets:validate`
+- all Phase 1B.1–1B.5 source validators through `npm run expo:foundation:validate`
+
+Required dependency-backed integration evidence:
+
+- `npm run expo:brain:test`
+- `npm run expo:typecheck`
+- `npm run expo:web:build`
+- `npm run expo:native:prebuild:validate`
+- `npm run lint`
+- `npm run test`
+- `npm run build`
+
+The convenience composition is:
+
+```bash
+npm run expo:integration:gate
+```
+
+Expo Doctor remains separately recorded because it includes non-deterministic online checks:
+
+```bash
+npm run expo:doctor
+```
+
+Acceptance rule for Doctor: local package/config/Metro findings must be fixed. A failure may be classified as external only when Doctor explicitly reports an Expo API or React Native Directory network/server failure and all deterministic local gates pass.
+
+Native boundary:
+
+- `expo:native:prebuild:validate` is clean **generation**, not compilation.
+- it must use a temporary workspace and must never overwrite committed Capacitor `ios/` / `android/`.
+- Xcode, Gradle, simulators, devices, and EAS remain home/native-capable evidence.

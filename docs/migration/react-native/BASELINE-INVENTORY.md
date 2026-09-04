@@ -272,7 +272,7 @@ Do not recreate these rules from memory; inspect the current `vercel.json` at th
 - Existing named scenario fixture catalog: 31 scenarios in `src/core/engine/scenarios/**`.
 - Current Brain status owner: `docs/updates/brain/status.md`.
 
-The 31 scenario definitions are existing migration assets. Phase 1B.5 was explicitly authorized with the dependency-backed execution evidence still deferred: source validation confirms all 31 named scenarios remain present and adds universal-runtime parity tests, but a complete installed dependency tree is still required to execute those tests before Phase 1B.5 can be considered fully validated.
+The 31 scenario definitions are existing migration assets. The corrected Phase 1B.5 dependency-backed StackBlitz run verified the universal-runtime boundary with 45/45 focused tests and the complete legacy suite with 1347/1347 tests, so Phase 1B.5 runtime parity is accepted; these scenarios remain mandatory regression assets for later feature migration.
 
 ## Client environment-variable families
 
@@ -394,3 +394,13 @@ The legacy production/reference providers remain unchanged. Phase 1B.4 adds migr
 - source validation confirms the catalog still contains exactly 31 named Brain scenarios; executable scenario/runtime parity remains deferred until dependencies are available.
 
 No Firebase schema, Function endpoint, target formula, adherence/consistency rule, guidance rule, projection formula, Brain memory/strategy semantics, product feature, or production startup path is migrated by this delta.
+
+
+## Phase 1B.6 foundation integration delta
+
+- Phase 1B.5 corrected StackBlitz acceptance evidence is now recorded: 45/45 focused Brain/runtime tests, clean TypeScript, 1347/1347 full tests, successful legacy Vite build, 29-route prerender/SEO pass, and dependencies up to date.
+- Expo Doctor local project checks are clean in the corrected run; two online-service checks failed because the external fetch/server response was unavailable.
+- the approved full repository contains all 110 `src/domain/foodIcons.js` WebP assets under `public/food-icons/`; one StackBlitz workspace missed `chicken-breast.webp`, so Phase 1B.6 adds exact asset-integrity validation before Expo export.
+- `scripts/validate-foundation-integration.mjs` guards placeholder-only route ownership and prevents feature/provider migration during the gate.
+- `scripts/validate-expo-native-prebuild.mjs` provides isolated CNG generation without touching the committed Capacitor native projects. It does not claim Xcode/Gradle compilation.
+- no dependency version, Firebase path/schema, Brain formula, feature behavior, production deployment config, or native project ownership changes in this delta.

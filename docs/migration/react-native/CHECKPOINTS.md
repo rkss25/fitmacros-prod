@@ -199,3 +199,21 @@ Phase 1B.5 may be approved when:
 If dependency-backed scenario/runtime tests cannot execute in the implementation environment, the source implementation may be delivered as a checkpoint candidate, but final Phase 1B.5 acceptance must retain that evidence as open rather than treating the source guard as a substitute for executable parity.
 
 After approval, the exact next authorized checkpoint is **Phase 1B.6 — foundation integration gate only**.
+
+
+## Phase 1B.6 checkpoint acceptance
+
+Phase 1B.6 may be approved when:
+
+1. Phase 1B.5 corrected dependency-backed evidence is accepted: foundation/config/dependency checks pass, focused Brain/runtime tests pass, TypeScript passes, the full legacy test suite passes, and the legacy Vite build/SEO prerender remains healthy.
+2. `npm run expo:integration:source:validate` passes and proves the Expo route tree is still placeholder-only, `src/main.jsx` still boots the legacy app, production `vercel.json` remains Vite-owned, and the `.easignore` native-ownership boundary remains intact.
+3. `npm run expo:assets:validate` confirms all required PWA/SEO root assets and exact parity between the canonical food-icon registry and `public/food-icons/*.webp`.
+4. `npm run expo:web:build` completes from a full repository workspace and `npm run expo:web:validate` passes on generated static output.
+5. `npm run expo:native:prebuild:validate` generates clean Expo iOS/Android projects only in its isolated temporary workspace, verifies `app.fitmacros.app`, and proves the committed Capacitor native projects were untouched.
+6. `npm run expo:brain:test`, `npm run expo:typecheck`, `npm run lint`, `npm run test`, and `npm run build` pass from the same dependency state used by the gate.
+7. Expo Doctor has no local project/config/Metro/package failure. External config-schema or React Native Directory failures may remain documented only when the output explicitly identifies network/server unavailability.
+8. no feature screen, provider implementation, state store, Firebase contract, Brain formula, billing/ads/analytics/consent behavior, production Vercel config, or committed native project is migrated by the integration gate.
+9. Xcode/Gradle compile, simulator/device, EAS, and native provider parity remain explicitly deferred unless actually run.
+10. one complete repository ZIP is delivered with the Phase 1B.6 integration evidence and blockers documented.
+
+After approval, the exact next authorized checkpoint is **Phase 1C — feature-by-feature migration**, beginning with **onboarding + profile fundamentals**.

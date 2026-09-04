@@ -73,12 +73,16 @@
     "content:production:validate": "node ./scripts/validate-public-content-production.mjs",
     "expo:typecheck": "tsc --noEmit",
     "expo:routing:validate": "node ./scripts/validate-expo-routing.mjs",
-    "expo:web:source:validate": "node ./scripts/validate-expo-web-foundation.mjs --source-only",
+    "expo:web:source:validate": "npm run expo:assets:validate && node ./scripts/validate-expo-web-foundation.mjs --source-only",
     "expo:web:validate": "node ./scripts/validate-expo-web-foundation.mjs",
     "expo:web:build": "npm run content:validate && npm run seo:generate && npm run expo:web:source:validate && expo export --platform web && node ./scripts/stamp-service-worker-build.mjs && npm run expo:web:validate",
     "expo:adapters:validate": "node ./scripts/validate-platform-service-adapters.mjs",
     "expo:brain:validate": "node ./scripts/validate-brain-runtime-compatibility.mjs",
-    "expo:brain:test": "vitest run src/core/engine/scenarios/brainScenarios.test.js src/core/engine/publicRuntime.test.js src/runtime/brain/brainRuntime.test.ts src/core/engine/scenarios/brainRuntimeParity.test.ts src/runtime/state/brainRuntimeState.test.ts src/runtime/domain/domainRuntime.test.ts src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/consumerViewModelBoundary.test.js src/lib/architecture/domainAdapterBoundary.test.js src/lib/architecture/engineBoundary.test.js src/lib/architecture/guidanceBoundary.test.js src/lib/architecture/guidanceSurfaceBoundary.test.js src/lib/architecture/projectionBoundary.test.js src/lib/architecture/universalRuntimeBoundary.test.js"
+    "expo:brain:test": "vitest run src/core/engine/scenarios/brainScenarios.test.js src/core/engine/publicRuntime.test.js src/runtime/brain/brainRuntime.test.ts src/core/engine/scenarios/brainRuntimeParity.test.ts src/runtime/state/brainRuntimeState.test.ts src/runtime/domain/domainRuntime.test.ts src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/consumerViewModelBoundary.test.js src/lib/architecture/domainAdapterBoundary.test.js src/lib/architecture/engineBoundary.test.js src/lib/architecture/guidanceBoundary.test.js src/lib/architecture/guidanceSurfaceBoundary.test.js src/lib/architecture/projectionBoundary.test.js src/lib/architecture/universalRuntimeBoundary.test.js",
+    "expo:assets:validate": "node ./scripts/validate-expo-public-assets.mjs",
+    "expo:native:prebuild:validate": "node ./scripts/validate-expo-native-prebuild.mjs",
+    "expo:integration:source:validate": "node ./scripts/validate-foundation-integration.mjs && npm run expo:assets:validate",
+    "expo:integration:gate": "npm run expo:integration:source:validate && npm run expo:foundation:validate && npm run expo:brain:test && npm run expo:typecheck && npm run expo:web:build && npm run expo:native:prebuild:validate && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
