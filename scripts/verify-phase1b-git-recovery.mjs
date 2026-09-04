@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -9,81 +8,95 @@ const expectedBranch = 'migration/react-native-universal';
 const failures = [];
 const fail = (message) => failures.push(message);
 
-const fingerprints = {
-  'package.json': '158cce3a32bf1ad80bf1a9bda08eb09f02840d291a5991299c592c267369274c',
-  'package-lock.json': '69194f1e75a8e35c6b09c9126cf5fa2f3ea0299f74394b8395337042d3e2b5b0',
-  'src/app/seo/routeManifest.js': 'f08e8affc60892676ddc49c661cd80ea34b9812ad95437f5c5e3327b91222b48',
-  'src/app/routes.config.js': '699c0db5faccf3c452a6ff09e3790e471280ae9f8d61c142ee16d0437a9a8dc8',
-  'src/core/engine/scenarios/brainScenarioFixtures.js': '3c2b145cebd6d7351ca0e5edf9cd0f221e1fee190415b125138af32c60b6a16a',
-  'firestore.rules': '013b488b4befa952d6df2f0de5c8cc5e8437d2d73944ca96695906c6fed603e2',
-  'firebase.indexes.json': '29b18f49830c3ea6a864786f973e8e64a90698cfee79271d3110dbe8d191c969',
-  'vercel.json': 'bd228afd35060b0e3c9edd00b258cad50807ac62f76f89a6bb02f20e82f5824b',
-  'public/manifest.webmanifest': 'af06860f42f5d1f131ec893d6200d9fef6e67bd9aa7d047c74ed57048b586fef',
-  'public/sw.js': '29d98f99ca4513afdd9c97bf4cfa9fed2b668f1a90f93e67984ec5ec1be38509',
+const expectedGitBlobs = {
+  'package.json': '526f644aa27c28ab1cb2e74e05370af8ac3fa44c',
+  'package-lock.json': '25ec611ebf3d8490ae650377b3db472118919d61',
+  'src/app/seo/routeManifest.js': '5b60a6d65cdea50bf71c0363f3b5d0ace57ffb4d',
+  'src/app/routes.config.js': '5c013d9553c8d9a5bc76529964f139b3c03a91c0',
+  'src/core/engine/scenarios/brainScenarioFixtures.js': 'd275b641373a0d6821d5d806ddccc614f66ac04e',
+  'firestore.rules': 'c0317015281a89dd21ad9c049330f13286b2bc36',
+  'firebase.indexes.json': '4e94e9ce188e91d1388a488a7a1325b4328f8dcc',
+  'vercel.json': '96a52410e96b0562cd914c54058a927d52173155',
+  'public/manifest.webmanifest': 'e05e2fc1313610f9eece71cf7da807f6d24b9480',
+  'public/sw.js': '4435d427dce6f56397b82ca54f73308fc957b82d',
 };
+const migrationOnlyMarkers = [
+  'app.config.ts',
+  'eas.json',
+  'metro.config.cjs',
+  'docs/migration/react-native/README.md',
+  'scripts/validate-phase1a-closure.mjs',
+  'src/app/_layout.tsx',
+  'src/platform/serviceAdapter.ts',
+];
 
-function git(args, options = {}) {
+function git(args) {
   return spawnSync('git', args, {
     cwd: root,
-    encoding: options.encoding === null ? null : 'utf8',
+    encoding: 'utf8',
     maxBuffer: 20 * 1024 * 1024,
   });
 }
 
-function remoteRef(ref) {
-  const result = git(['ls-remote', 'origin', ref]);
-  if (result.status !== 0) {
-    fail(`Unable to verify ${ref} on origin. Check GitHub/network access before native ownership transfer.`);
-    return '';
-  }
-  const line = String(result.stdout || '').trim().split(/\r?\n/).find(Boolean) || '';
-  return line.split(/\s+/)[0] || '';
+function output(result) {
+  return String(result.stdout || '').trim();
 }
 
 if (!fs.existsSync(path.join(root, '.git'))) {
   fail('No .git directory is available. Run this check in the GitHub-backed migration checkout, not from a ZIP-only handoff.');
 } else {
   const branchResult = git(['branch', '--show-current']);
-  const branch = String(branchResult.stdout || '').trim();
+  const branch = output(branchResult);
   if (branchResult.status !== 0) fail('Unable to read the current Git branch.');
   else if (branch !== expectedBranch) fail(`Current branch must be ${expectedBranch}; found ${branch || '(detached HEAD)'}.`);
 
-  const tagCommitResult = git(['rev-parse', '--verify', `${expectedTag}^{commit}`]);
-  const tagCommit = String(tagCommitResult.stdout || '').trim();
+  const tagCommitResult = git(['log', '-1', '--format=%H', expectedTag]);
+  const tagCommit = output(tagCommitResult);
   if (tagCommitResult.status !== 0 || !tagCommit) {
     fail(`Missing immutable baseline tag ${expectedTag}.`);
   } else {
-    for (const [relativePath, expectedHash] of Object.entries(fingerprints)) {
-      const fileResult = git(['show', `${expectedTag}:${relativePath}`], { encoding: null });
-      if (fileResult.status !== 0 || !fileResult.stdout) {
-        fail(`${expectedTag} does not contain baseline file ${relativePath}.`);
-        continue;
+    for (const [relativePath, expectedBlob] of Object.entries(expectedGitBlobs)) {
+      const fileResult = git(['rev-parse', '--verify', `${expectedTag}:${relativePath}`]);
+      const actualBlob = output(fileResult);
+      if (fileResult.status !== 0 || actualBlob !== expectedBlob) {
+        fail(`${expectedTag}:${relativePath} does not match the Phase 1A baseline Git-object fingerprint.`);
       }
-      const actualHash = crypto.createHash('sha256').update(fileResult.stdout).digest('hex');
-      if (actualHash !== expectedHash) {
-        fail(`${expectedTag}:${relativePath} does not match the Phase 1A baseline fingerprint.`);
+    }
+    for (const relativePath of migrationOnlyMarkers) {
+      const markerResult = git(['rev-parse', '--verify', `${expectedTag}:${relativePath}`]);
+      if (markerResult.status === 0 && output(markerResult)) fail(`${expectedTag} contains migration-only path ${relativePath}; the tag must point to the last pre-migration commit.`);
+    }
+  }
+
+  const remoteResult = git(['remote', '-v']);
+  if (remoteResult.status !== 0 || !/^origin\s/m.test(output(remoteResult))) {
+    fail('Git remote origin is missing; the rollback tag and migration branch must be preserved remotely before native ownership transfer.');
+  } else {
+    const fetchOrigin = git(['fetch', 'origin']);
+    if (fetchOrigin.status !== 0) {
+      fail('Unable to refresh origin. Check GitHub/network access before native ownership transfer.');
+    } else {
+      const localHead = output(git(['log', '-1', '--format=%H', 'HEAD']));
+      const remoteBranch = git(['log', '-1', '--format=%H', `origin/${expectedBranch}`]);
+      const remoteBranchHead = output(remoteBranch);
+      if (remoteBranch.status !== 0 || !remoteBranchHead) fail(`Remote origin does not contain branch ${expectedBranch}. Push the migration branch before native ownership transfer.`);
+      else if (localHead && remoteBranchHead !== localHead) fail(`Remote branch ${expectedBranch} is not at the current local HEAD. Commit and push the Phase 1B candidate before native ownership transfer.`);
+
+      let fetchTag = git(['fetch', 'origin', 'tag', expectedTag]);
+      if (fetchTag.status !== 0) fetchTag = git(['fetch', 'origin', `refs/tags/${expectedTag}`]);
+      if (fetchTag.status !== 0) {
+        fail(`Remote origin does not contain tag ${expectedTag}. Push the immutable tag before native ownership transfer.`);
+      } else {
+        const remoteTagCommit = output(git(['log', '-1', '--format=%H', 'FETCH_HEAD']));
+        if (tagCommit && remoteTagCommit && remoteTagCommit !== tagCommit) fail(`Remote tag ${expectedTag} does not resolve to the same baseline commit as the local tag.`);
       }
     }
   }
 
-  const originResult = git(['remote', 'get-url', 'origin']);
-  if (originResult.status !== 0 || !String(originResult.stdout || '').trim()) {
-    fail('Git remote origin is missing; the rollback tag must be preserved in the GitHub-backed repository before native ownership transfer.');
-  } else {
-    const localTagRefResult = git(['rev-parse', `refs/tags/${expectedTag}`]);
-    const localTagRef = String(localTagRefResult.stdout || '').trim();
-    const remoteTagRef = remoteRef(`refs/tags/${expectedTag}`);
-    if (!remoteTagRef) fail(`Remote origin does not contain tag ${expectedTag}. Push the tag before native ownership transfer.`);
-    else if (localTagRef && remoteTagRef !== localTagRef) fail(`Remote tag ${expectedTag} does not match the local immutable tag object/ref.`);
-
-    const remoteBranchRef = remoteRef(`refs/heads/${expectedBranch}`);
-    if (!remoteBranchRef) fail(`Remote origin does not contain branch ${expectedBranch}. Push the migration branch before native ownership transfer.`);
-  }
-
   if (!failures.length) {
     console.log(`Phase 1A Git recovery proof verified: ${expectedTag} -> ${tagCommit}`);
-    console.log(`Active migration branch verified: ${expectedBranch}`);
-    console.log('Remote origin contains the same immutable baseline tag and the migration branch. Native ownership transfer may proceed through the guarded repo helper.');
+    console.log(`Active migration branch verified and synchronized with origin: ${expectedBranch}`);
+    console.log('Remote origin contains the immutable baseline tag. Native ownership transfer may proceed through the guarded repo helper.');
   }
 }
 

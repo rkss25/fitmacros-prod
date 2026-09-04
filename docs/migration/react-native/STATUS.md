@@ -37,7 +37,7 @@ These gates do not authorize skipping master-plan phases. They constrain the lat
 See `PHASE-1B-FOUNDATION.md` for the controlling ledger.
 
 - Items 1–3: implemented — Expo SDK 57/TypeScript/Router, standard `src/app` + Metro, static web output.
-- Item 4: `expo-dev-client` and isolated CNG are implemented; migration-branch native ownership transfer remains **externally blocked** until the real Git recovery tag/branch is verified.
+- Item 4: `expo-dev-client` and isolated CNG are implemented; migration-branch native ownership transfer remains **externally blocked** until the real Git recovery tag/branch is verified. The first StackBlitz recovery run confirmed that its Git shim does not expose `git rev-list`; repo helpers now use the demonstrated `git log`/`git rev-parse`/`git fetch` path instead of depending on that plumbing command.
 - Item 5: implemented — `app.config.ts`, `eas.json`, canonical production identity `app.fitmacros.app`.
 - Item 6: implemented — development/preview/production variants use distinct device identities and schemes.
 - Item 7: implemented — `.nvmrc` pins Node `22.23.1`; npm/lockfile and Functions Node 22 compatibility are preserved.

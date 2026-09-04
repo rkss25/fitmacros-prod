@@ -61,7 +61,7 @@ npm run migration:phase1b:git:verify
 npm run migration:phase1b:native:transfer
 ```
 
-The first helper identifies the Git commit whose tracked critical files match all Phase 1A baseline fingerprints. The second verifies the local tag/branch, validates the tag contents, and confirms that `origin` contains the same immutable tag plus the migration branch. The third is a fail-closed `git rm` helper: it requires that remote recovery proof and a clean worktree before staging removal of the tracked legacy native roots.
+The first helper identifies the Git commit whose tracked critical files match all Phase 1A baseline fingerprints. It deliberately uses `git log` plus `git rev-parse <commit>:<path>` and precomputed Git blob IDs instead of `git rev-list`/`git show`, because the Git runtime available in StackBlitz may omit native Git plumbing commands. The second verifies the local tag/branch, validates the tag contents through the same Git-object fingerprints, refreshes `origin` with `git fetch`, and confirms that the immutable tag plus migration branch exist remotely without depending on `git ls-remote`. The third remains fail-closed: it requires remote recovery proof and a clean worktree before removing the legacy native roots; if `git rm` is unavailable, it only accepts a filesystem fallback when `git status` proves both roots are tracked deletions.
 
 Only after those checks pass may the migration branch remove tracked `ios/` and `android/`. CNG then remains the owner; generated native roots stay ignored/untracked.
 

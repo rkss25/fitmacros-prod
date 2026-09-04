@@ -372,6 +372,7 @@ Repository-side validation completed in the AI handoff environment:
 
 - `npm run migration:phase1b:source:validate` — passed for items 1–3 and 5–9; item 4 reported the expected external Git/native-ownership blocker.
 - `npm run migration:phase1b:validate` — intentionally exited with status 2 at item 4 before dependency-backed work, proving the formal gate cannot falsely accept a ZIP-only checkout while legacy native roots remain.
+- First GitHub-backed StackBlitz recovery attempt: `migration:phase1b:git:find-baseline` reached the real repository but StackBlitz reported `git: 'rev-list' is not a git command`; this is a tool-runtime compatibility finding, not a baseline mismatch. The helper was corrected to identify commits from `git log` and compare precomputed Git blob IDs through `git rev-parse`, while the verifier no longer depends on `git show`/`git ls-remote`.
 - `node scripts/validate-expo-foundation.mjs` — passed after variant/Node/CNG source-contract updates.
 - `node scripts/validate-foundation-integration.mjs` — passed; no unauthorized product feature migration was detected.
 - `node scripts/validate-platform-service-adapters.mjs` — passed.
