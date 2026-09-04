@@ -29,6 +29,19 @@ function assertHtmlContains(routePath, html, expected, message) {
   assert(html.includes(expected), `${routePath}: ${message}`);
 }
 
+function escapeHtmlText(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function assertHtmlTitle(routePath, html, expectedTitle) {
+  const match = html.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i);
+  const expected = escapeHtmlText(expectedTitle);
+  assert(match?.[1] === expected, `${routePath}: static HTML title must match the current SEO contract.`);
+}
+
 const appConfig = read('app.config.ts');
 assert(appConfig.includes("bundler: 'metro'"), 'Expo web must continue using Metro.');
 assert(appConfig.includes("output: 'static'"), 'Phase 1B.3 must configure Expo Router web output as static.');
@@ -140,7 +153,7 @@ if (!sourceOnly) {
     assert(exists(relativeHtmlPath), `Expo static export is missing indexable route HTML for ${route.path} (${relativeHtmlPath}).`);
     if (!exists(relativeHtmlPath)) continue;
     const html = read(relativeHtmlPath);
-    assertHtmlContains(route.path, html, `<title>${route.title}</title>`, 'static HTML title must match the current SEO contract.');
+    assertHtmlTitle(route.path, html, route.title);
     assertHtmlContains(route.path, html, `content="${route.description.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`, 'static HTML must contain the route description.');
     assertHtmlContains(route.path, html, `content="${route.robots}"`, 'static HTML must contain the route robots directive.');
     assertHtmlContains(route.path, html, `href="${route.canonicalUrl}"`, 'static HTML must contain the canonical URL.');

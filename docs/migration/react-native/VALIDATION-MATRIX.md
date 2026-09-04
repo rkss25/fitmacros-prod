@@ -328,6 +328,17 @@ npm run expo:doctor
 
 Acceptance rule for Doctor: local package/config/Metro findings must be fixed. A failure may be classified as external only when Doctor explicitly reports an Expo API or React Native Directory network/server failure and all deterministic local gates pass.
 
+First Phase 1B.6 dependency-backed gate evidence:
+
+- source/integration and 110-icon public-asset validation passed;
+- the Phase 1B.1–1B.5 foundation chain passed;
+- focused Brain/runtime tests passed 45/45;
+- `tsc --noEmit` passed;
+- Expo static export completed and emitted 100 static route outputs;
+- exported-output validation then stopped on 29 title-only assertions because Expo/React Helmet serialized valid titles with `data-rh="true"`;
+- the validator has been corrected to compare exact title text independent of harmless `<title>` attributes;
+- isolated CNG, lint, full tests, and the legacy Vite build were not reached in that gate run and remain required on rerun.
+
 Native boundary:
 
 - `expo:native:prebuild:validate` is clean **generation**, not compilation.

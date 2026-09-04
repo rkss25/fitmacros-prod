@@ -10,6 +10,8 @@ Status: **Phase 1B.5 is approved from the corrected StackBlitz evidence, and Pha
 
 Phase 1B.6 integrates the completed Phase 1B.1–1B.5 foundation as one gate. It does not add feature behavior: Expo routes remain placeholders, React/Vite/Capacitor remains production/reference, and native provider implementations remain deferred.
 
+The first dependency-backed Phase 1B.6 StackBlitz gate run reached Expo static export successfully after passing source/assets, the Phase 1B.1–1B.5 foundation chain, 45/45 focused Brain/runtime tests, and TypeScript. Expo emitted the expected SEO titles as `<title data-rh="true">…</title>`, but the existing export validator required the exact serialization `<title>…</title>` and therefore reported 29 title-only failures. The validator now compares the exact title text while allowing harmless element attributes. Phase 1B.6 remains a candidate until the corrected integration gate is rerun through isolated CNG, lint, full tests, and the legacy Vite build.
+
 ## Source-of-truth checkpoint
 
 - Phase 1B.6 input checkpoint: `fitmacros_react_native_migration_phase1b5_corrective_full_repo_2026-09-04.zip`

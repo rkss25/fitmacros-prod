@@ -66,6 +66,14 @@ npm run expo:doctor
 
 A Doctor failure is not ignored. The exact failed checks must be recorded. Phase 1B.6 may only treat a Doctor result as externally blocked when the failures are demonstrably online-service failures and all local config/package/Metro checks are clean.
 
+## First Phase 1B.6 StackBlitz gate evidence
+
+The first full gate run passed source/integration validation, the exact 110-icon asset contract, the complete Phase 1B.1–1B.5 foundation chain, 45/45 focused Brain/runtime tests, and TypeScript. Expo static export then completed successfully and emitted 100 static route outputs.
+
+Exported-output validation stopped on 29 title-only assertions. Inspection of `dist/index.html` confirmed the canonical title text was correct and Expo/React Helmet serialized it as `<title data-rh="true">…</title>`. The validator had been checking for the exact byte sequence `<title>…</title>`, so it rejected valid static metadata solely because of the harmless `data-rh` attribute.
+
+The corrective rule remains strict: extract the `<title>` text and compare it exactly with the canonical SEO title while allowing attributes on the element. Wrong or missing title text still fails. No route metadata or SEO runtime behavior was changed. Because the composed gate stopped at exported-output validation, isolated CNG, lint, full tests, and the legacy Vite build remain required on the corrected rerun.
+
 ## Public asset integrity gate
 
 ```bash
