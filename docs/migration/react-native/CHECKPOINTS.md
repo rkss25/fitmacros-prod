@@ -1,6 +1,6 @@
 # fitmacros React Native migration checkpoints
 
-Last reconciled: 2026-09-04
+Last reconciled: 2026-09-05
 
 ## Core principle
 
@@ -49,14 +49,9 @@ Protected-feature order under Phase 1I begins with onboarding + Profile fundamen
 
 `PHASE-1A-CLOSURE.md` is the acceptance ledger.
 
-Phase 1A source/control baseline is accepted for continued non-destructive migration work because the exact legacy archive is checksum-pinned, route/integration inventories are frozen, the 31 Brain/domain expected contracts are materialized, and executable evidence has clear provenance.
+Phase 1A remains incomplete. Item 2 is satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`. This supersedes the earlier source/control acceptance claim; it does not turn failed commands or blocked nested checks into passes.
 
-Two external safety gates remain binding:
-
-- no native-project ownership transfer/removal of legacy generated native projects until the GitHub-backed workspace verifies the immutable pre-migration Git recovery point;
-- no presentation-bearing route migration acceptance until current authenticated/reference visuals for that route are captured at the required representative viewports.
-
-Do not fabricate either artifact from a ZIP-only environment.
+Item 4 remains a Phase 1A closure blocker: key authenticated/mobile runtime visual references at agreed desktop/mobile viewports are missing. Public/static captures alone are insufficient. Preserve all later-phase work as pre-existing groundwork; do not begin native ownership transfer or Phase 1C.
 
 ## Git/deployment recovery requirement
 
@@ -160,6 +155,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Master-plan Phase 1B — complete the externally gated CNG/native ownership transfer and acceptance run.**
+**Phase 1A item 4 — representative authenticated/mobile visual baseline evidence remains incomplete.**
 
-Items 1–3 and 5–9 are implemented in the current candidate. Item 4 must remain blocked until `pre-rn-migration-2026-09-03` and `migration/react-native-universal` are verified in the real Git checkout; only then may tracked legacy `ios/` and `android/` be removed from the migration branch. After that, run `npm run migration:phase1b:validate`, the cumulative integration gate, and Expo Doctor separately. Do not start Phase 1C until this is accepted.
+This task authorizes only documentation reconciliation and focused checks. Stop afterward. Phase 1B ownership transfer and Phase 1C remain unauthorized. Local recovery refs now resolve as recorded in `STATUS.md`; remote preservation is not reassessed by this reconciliation.

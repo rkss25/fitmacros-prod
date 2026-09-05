@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture. Phase 1A source/control closure is accepted. The real nine-item Phase 1B Expo universal foundation is now a repository implementation candidate: items 1–3 and 5–9 are implemented, while item 4 is intentionally stopped at the controlling Git recovery prerequisite before legacy Capacitor native projects may be removed from the migration branch. No Phase 1C work is authorized until that external ownership-transfer gate and the Phase 1B acceptance validations pass.
+Status: approved architecture; original PDF controls. As reconciled on 2026-09-05, Phase 1A item 2 is satisfied by exact-baseline evidence and explained failure dispositions, while item 4 remains incomplete. Phase 1A is not complete. Existing Phase 1B/later implementation is pre-existing groundwork; no native ownership transfer or Phase 1C is authorized. See `PHASE-1A-CLOSURE.md`.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 

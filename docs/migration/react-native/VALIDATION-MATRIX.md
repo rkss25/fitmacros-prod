@@ -6,6 +6,21 @@
 
 Every checkpoint records what actually ran, not what a future environment is expected to pass.
 
+## Current Phase 1A disposition — 2026-09-05
+
+**Item 2 satisfied; item 4 incomplete; Phase 1A not complete.** Exact commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` was validated in a detached worktree. See `evidence/phase1a/EXACT-BASELINE-VALIDATION.md` for exact commands, timestamps, exits, environment, test counts and failure dispositions. This carry-forward evidence supersedes the earlier item-2 PARTIAL disposition without rerunning suites.
+
+Root/Functions installation, 1345 root tests, 126 Functions tests, equivalent rules payload (43 tests), legacy build/SEO, domain and screen-access checks passed. Composite release/native gates, executable-mode checks, Functions audit, performance budget and generated Capacitor checks retain their explained failures. Blocked nested native checks remain unverified. No source/dependency fixes or native compile/launch are claimed.
+
+The following historical records retain their original provenance. Their earlier source/control closure or pre-route-only interpretation does not supersede the current Phase 1A item 4 obligation. The evidence validator checks frozen artifacts and phase labels; a pass is not full Gate 1A acceptance.
+
+### Focused documentation checks — 2026-09-05
+
+- `npm run migration:phase1a:validate`: exit 0; frozen evidence files/hashes, inventories and phase-label checks pass. Its legacy “source/control closure” output does not establish Phase 1A completion or item 4 visual coverage.
+- `git diff --check`: exit 0; no whitespace errors.
+- `npm run release:plan -- <all eight changed documentation paths>`: exit 0; documentation-only classification, no deployment, native sync or dependency installation required. The planner's generic full-release recommendation is not run for this documentation-only scope.
+- No baseline suites, builds, dependency installations, native commands or screenshot capture were rerun. No validation script was changed.
+
 ## 1. Validation possible in ordinary AI / office / web-oriented environments
 
 | Validation | Current owner/tool | When required | Evidence expected |

@@ -1,14 +1,12 @@
 # fitmacros React Native migration status
 
-Last updated: 2026-09-04
+Last updated: 2026-09-05
 
 ## Current controlling master-plan phase
 
-**Phase 1B — Create the Expo universal foundation: repository implementation candidate complete for items 1–3 and 5–9; item 4 is stopped at the required external Git recovery gate.**
+**Phase 1A — Freeze, inventory and executable baseline: incomplete. Item 2 is satisfied; item 4 remains incomplete.**
 
-The repository phase numbering remains reconciled to the controlling PDF. Historical internal labels `Phase 1B.1` through `Phase 1B.6` are implementation-history names only and are **not** the controlling master-plan sequence.
-
-Phase 1C is not authorized yet. The migration branch must first verify the immutable pre-migration Git tag/branch contract, remove the tracked legacy `ios/` and `android/` directories only after that proof exists, and rerun the real Phase 1B acceptance gate.
+The 2026-09-05 documentation reconciliation supersedes the earlier claim of Phase 1A closure. Exact-baseline failures are recorded and explained in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands remain failed. Existing Phase 1B and later implementation is pre-existing groundwork, not phase acceptance. Neither Phase 1B native ownership transfer nor Phase 1C work is authorized.
 
 ## Phase 1A closure state
 
@@ -24,13 +22,11 @@ See `PHASE-1A-CLOSURE.md` for the seven-item ledger and evidence provenance.
 - Firebase/Functions/entitlement/analytics/billing/ads/consent/PWA contracts: inventoried in `BASELINE-INVENTORY.md`
 - Vercel rewrite/header/Firebase-auth-helper/X-Robots contracts: inventoried
 
-Two artifacts cannot be truthfully produced from the uploaded ZIP-only environment and remain hard safety gates rather than being waived:
+The exact remaining visual closure blocker is **Phase 1A item 4**: representative key authenticated/mobile runtime screenshots at agreed desktop/mobile viewports. Six public/static captures do not satisfy this missing coverage. This requirement remains part of Phase 1A, not merely a later pre-route gate.
 
-1. **Git recovery proof** — the real GitHub-backed workspace must verify an immutable pre-migration tag/commit and migration branch before later native-project ownership transfer/removal of legacy generated native projects.
-2. **Authenticated visual reference capture** — current reference screenshots must be captured before accepting each presentation-bearing protected route migration. Synthetic screenshots are not acceptable baseline evidence.
+Local Git observations on 2026-09-05: active branch `migration/react-native-universal`, HEAD `ff1a97243d5a9bfe1fa9a10fb035fb1baf677b7b`; clean checkout before reconciliation; recovery tag and `legacy/react-vite-production` both resolve to `8b51ec5465b22f3d07060d04f37852649a5cdcd8`. Remote preservation was not reassessed and native-transfer prerequisites are not accepted here.
 
-These gates do not authorize skipping master-plan phases. They constrain the later actions that depend on the missing external evidence.
-
+The following Phase 1B inventory is historical candidate context only; it grants no authority to proceed.
 
 ## Real Phase 1B nine-item status
 
@@ -106,7 +102,7 @@ Expo Doctor separately reported external service/network failures plus a StackBl
 
 ## External/native evidence not claimed
 
-- no Git tag/commit/remote proof from the ZIP handoff
+- ZIP handoff lacked Git proof; local refs are now observed above, remote preservation not reassessed
 - no Xcode compilation
 - no Android/Gradle compilation
 - no simulator/physical-device validation
@@ -117,6 +113,6 @@ These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-**Close master-plan Phase 1B item 4 in the GitHub-backed workspace, then run the Phase 1B acceptance validation.**
+Only Phase 1A documentation reconciliation is authorized in this task. The next closure action would be representative authenticated/mobile visual capture under item 4, subject to a separate request. Stop after documentation checks.
 
 Do not begin Phase 1C until the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch are verified against the Phase 1A fingerprints, the migration branch no longer tracks legacy generated native projects, and the Phase 1B acceptance commands pass.

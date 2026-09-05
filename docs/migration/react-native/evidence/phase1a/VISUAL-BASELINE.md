@@ -51,4 +51,4 @@ Required reference widths include 390×844, 430×932, 768×1024 and a desktop/wi
 
 ## Acceptance rule
 
-No protected/public presentation migration may be accepted without route-local visual reference evidence captured before that route's presentation implementation changes. This converts the unavailable authenticated screenshot portion into a hard pre-route gate rather than silently dropping the master-plan requirement.
+**Phase 1A item 4 remains INCOMPLETE.** The 2026-09-05 reconciliation supersedes the earlier pre-route-only disposition: representative key authenticated/mobile runtime captures at agreed desktop/mobile viewports are required for Phase 1A closure. The hard pre-route gate also remains; it does not replace item 4. No screenshots were captured in this documentation task.
