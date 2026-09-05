@@ -157,4 +157,4 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 **Phase 1A item 4 — representative authenticated/mobile visual baseline evidence remains incomplete.**
 
-This task authorizes only documentation reconciliation and focused checks. Stop afterward. Phase 1B ownership transfer and Phase 1C remain unauthorized. Local recovery refs now resolve as recorded in `STATUS.md`; remote preservation is not reassessed by this reconciliation.
+The approved item 4 capture implementation is now present: `evidence/phase1a/runtime-visual-baseline.json` defines the 20-state matrix and `npm run migration:phase1a:visual:capture` performs guided real-runtime capture without storing credentials or modifying application code. The current AI environment cannot execute the authenticated screenshots because its managed Chromium blocks the local app origin. Run the capture on the normal Mac/Chrome legacy Vite environment, review the PNGs, then rerun formal Phase 1A validation. Stop at Phase 1A; Phase 1B ownership transfer and Phase 1C remain unauthorized.

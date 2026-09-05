@@ -35,7 +35,7 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 
 ## Current dual-runtime migration groundwork
 
-The controlling master-plan numbering was reconciled on 2026-09-04. Phase 1A is closed and the real nine-item Phase 1B universal foundation is now a repository implementation candidate: items 1–3 and 5–9 are implemented, while item 4 remains stopped at the real Git recovery prerequisite before native-project ownership can transfer to Expo CNG. The ownership map below preserves already-approved groundwork without treating later-phase work as accepted feature migration.
+The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again on 2026-09-05 after exact-baseline reconciliation. Phase 1A remains open because item 4 authenticated/mobile visual evidence is still missing. The real nine-item Phase 1B universal foundation exists as pre-existing candidate groundwork, but native ownership transfer and Phase 1C remain unauthorized until Phase 1A is formally accepted. The ownership map below preserves already-approved groundwork without treating later-phase work as accepted feature migration.
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 

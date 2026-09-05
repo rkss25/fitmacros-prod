@@ -22,9 +22,9 @@ See `PHASE-1A-CLOSURE.md` for the seven-item ledger and evidence provenance.
 - Firebase/Functions/entitlement/analytics/billing/ads/consent/PWA contracts: inventoried in `BASELINE-INVENTORY.md`
 - Vercel rewrite/header/Firebase-auth-helper/X-Robots contracts: inventoried
 
-The exact remaining visual closure blocker is **Phase 1A item 4**: representative key authenticated/mobile runtime screenshots at agreed desktop/mobile viewports. Six public/static captures do not satisfy this missing coverage. This requirement remains part of Phase 1A, not merely a later pre-route gate.
+The exact remaining visual closure blocker is **Phase 1A item 4**: representative key authenticated/mobile runtime screenshots at agreed desktop/mobile viewports. Six public/static captures do not satisfy this missing coverage. The repository now contains the approved 20-state capture manifest and a guided Chrome/Chromium capture helper, but no authenticated runtime PNGs have been fabricated in this tool environment. This requirement remains part of Phase 1A, not merely a later pre-route gate.
 
-Local Git observations on 2026-09-05: active branch `migration/react-native-universal`, HEAD `ff1a97243d5a9bfe1fa9a10fb035fb1baf677b7b`; clean checkout before reconciliation; recovery tag and `legacy/react-vite-production` both resolve to `8b51ec5465b22f3d07060d04f37852649a5cdcd8`. Remote preservation was not reassessed and native-transfer prerequisites are not accepted here.
+Input approved handoff checkpoint: `d3733c0feb35294b3ea4e90be408a004381a4364` (`docs: reconcile Phase 1A item 2 baseline evidence`). This item-4 capture-tooling checkpoint is layered on top of that source state. The ZIP intentionally contains no `.git`, so the input checkpoint identity is user-provided handoff provenance rather than locally re-resolved Git evidence. The user separately confirmed GitHub `main` and `migration/react-native-universal` at that commit before this handoff. Recovery references remain protected and native-transfer prerequisites are not changed by this task.
 
 The following Phase 1B inventory is historical candidate context only; it grants no authority to proceed.
 
@@ -107,12 +107,12 @@ Expo Doctor separately reported external service/network failures plus a StackBl
 - no Android/Gradle compilation
 - no simulator/physical-device validation
 - no EAS Build/Submit/Update evidence
-- no authenticated screenshot baseline from this sandbox
+- no authenticated screenshot baseline from this sandbox; managed Chromium blocks the local legacy runtime and no authenticated fitmacros credentials/session are available to the tool environment
 
 These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-Only Phase 1A documentation reconciliation is authorized in this task. The next closure action would be representative authenticated/mobile visual capture under item 4, subject to a separate request. Stop after documentation checks.
+Phase 1A item 4 capture preparation is now implemented and authorized. The next closure action is to run `npm run migration:phase1a:visual:capture` against the real legacy Vite runtime from a normal authenticated Mac/Chrome session, review the 20 PNGs for privacy/state correctness, then rerun the formal Phase 1A validator and reconcile closure docs. Stop at Phase 1A; do not begin Phase 1B native ownership transfer or Phase 1C.
 
 Do not begin Phase 1C until the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch are verified against the Phase 1A fingerprints, the migration branch no longer tracks legacy generated native projects, and the Phase 1B acceptance commands pass.

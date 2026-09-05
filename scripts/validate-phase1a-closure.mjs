@@ -5,11 +5,13 @@ import process from 'node:process';
 
 const root = process.cwd();
 const failures = [];
+const allowPendingRuntimeVisuals = process.argv.includes('--allow-pending-runtime-visuals');
 
 const requiredFiles = [
   'docs/migration/react-native/PHASE-1A-CLOSURE.md',
   'docs/migration/react-native/evidence/phase1a/BASELINE-MANIFEST.md',
   'docs/migration/react-native/evidence/phase1a/VISUAL-BASELINE.md',
+  'docs/migration/react-native/evidence/phase1a/runtime-visual-baseline.json',
   'docs/migration/react-native/evidence/phase1a/brain-domain-golden-baseline.json',
   'docs/migration/react-native/BASELINE-INVENTORY.md',
   'docs/migration/react-native/PARITY-MATRIX.md',
@@ -45,8 +47,8 @@ if (!phase1a.includes('external Git evidence pending')) {
   failures.push('Phase 1A closure ledger must not pretend Git tag/branch evidence exists in ZIP-only handoffs');
 }
 
-if (!visual.includes('authenticated external capture remains a hard pre-route gate') && !visual.includes('hard pre-route gate')) {
-  failures.push('visual baseline evidence must preserve the authenticated screenshot hard gate');
+if (!visual.includes('manual-target') || !visual.includes('current legacy/reference implementation has no manual-target onboarding branch')) {
+  failures.push('visual baseline evidence must record the approved manual-target onboarding exception from the current reference implementation');
 }
 
 const goldenPath = path.join(root, 'docs/migration/react-native/evidence/phase1a/brain-domain-golden-baseline.json');
@@ -86,6 +88,120 @@ for (const [filename, expected] of screenshotHashes) {
   }
 }
 
+const runtimeVisualPath = path.join(root, 'docs/migration/react-native/evidence/phase1a/runtime-visual-baseline.json');
+const runtimeVisual = JSON.parse(fs.readFileSync(runtimeVisualPath, 'utf8'));
+const expectedRuntimeCaptures = new Map([
+  ['login-startup-390x844', [390, 844]],
+  ['session-restored-today-430x932', [430, 932]],
+  ['onboarding-input-390x844', [390, 844]],
+  ['onboarding-measurement-430x932', [430, 932]],
+  ['onboarding-recommendation-768x1024', [768, 1024]],
+  ['onboarding-welcome-390x844', [390, 844]],
+  ['today-390x844', [390, 844]],
+  ['today-430x932', [430, 932]],
+  ['today-768x1024', [768, 1024]],
+  ['today-1440x900', [1440, 900]],
+  ['history-390x844', [390, 844]],
+  ['quick-log-430x932', [430, 932]],
+  ['meals-390x844', [390, 844]],
+  ['insights-768x1024', [768, 1024]],
+  ['profile-1440x900', [1440, 900]],
+  ['premium-430x932', [430, 932]],
+  ['more-settings-390x844', [390, 844]],
+  ['composer-overlay-390x844', [390, 844]],
+  ['date-surface-430x932', [430, 932]],
+  ['consent-surface-390x844', [390, 844]],
+]);
+
+if (runtimeVisual.schemaVersion !== 1) {
+  failures.push('runtime visual baseline manifest must use schemaVersion 1');
+}
+
+if (!String(runtimeVisual.sourceRuntime || '').includes('React + Vite + Capacitor')) {
+  failures.push('runtime visual baseline must identify the legacy React + Vite + Capacitor reference runtime');
+}
+
+if (runtimeVisual.capturePolicy?.syntheticImagesAllowed !== false) {
+  failures.push('runtime visual baseline must prohibit synthetic screenshot evidence');
+}
+
+if (runtimeVisual.capturePolicy?.applicationCodeModificationForCaptureAllowed !== false) {
+  failures.push('runtime visual baseline must prohibit application-code changes made only to facilitate screenshot capture');
+}
+
+const manualTargetException = (runtimeVisual.exceptions || []).find((entry) => entry.id === 'onboarding-manual-target');
+if (manualTargetException?.disposition !== 'not-applicable-to-current-reference') {
+  failures.push('runtime visual baseline must retain the approved manual-target onboarding exception');
+}
+
+const runtimeVisualComplete = runtimeVisual.status === 'complete';
+
+if (!runtimeVisualComplete && !visual.includes('Phase 1A item 4 remains INCOMPLETE')) {
+  failures.push('visual baseline evidence must retain the Phase 1A item 4 incomplete state while runtime captures are pending');
+}
+
+if (runtimeVisualComplete && !allowPendingRuntimeVisuals) {
+  if (visual.includes('Phase 1A item 4 remains INCOMPLETE')) {
+    failures.push('visual baseline documentation still marks Phase 1A item 4 incomplete after the runtime manifest is complete');
+  }
+  if (phase1a.includes('| **INCOMPLETE** — public/static captured and runtime capture tooling is ready;')) {
+    failures.push('Phase 1A closure ledger still marks item 4 incomplete after the runtime manifest is complete');
+  }
+}
+
+const runtimeCapturesById = new Map((runtimeVisual.captures || []).map((capture) => [capture.id, capture]));
+for (const [id, [width, height]] of expectedRuntimeCaptures) {
+  const capture = runtimeCapturesById.get(id);
+  if (!capture) {
+    failures.push(`runtime visual baseline is missing required capture definition: ${id}`);
+    continue;
+  }
+
+  if (capture.viewport?.width !== width || capture.viewport?.height !== height) {
+    failures.push(`runtime visual baseline viewport drifted for ${id}; expected ${width}x${height}`);
+  }
+
+  if (!capture.filename || path.basename(capture.filename) !== capture.filename || !capture.filename.endsWith('.png')) {
+    failures.push(`runtime visual baseline filename is invalid for ${id}`);
+  }
+
+  if (capture.status !== 'complete') {
+    if (!allowPendingRuntimeVisuals) {
+      failures.push(`Phase 1A item 4 runtime visual evidence is pending: ${id}`);
+    }
+    continue;
+  }
+
+  if (!/^[a-f0-9]{64}$/.test(String(capture.sha256 || ''))) {
+    failures.push(`runtime visual baseline SHA-256 is missing/invalid for ${id}`);
+    continue;
+  }
+
+  const capturePath = path.join(root, 'docs/migration/react-native/evidence/phase1a/screenshots', capture.filename);
+  if (!fs.existsSync(capturePath)) {
+    failures.push(`runtime visual baseline screenshot is missing for ${id}: ${capture.filename}`);
+    continue;
+  }
+
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(capturePath)).digest('hex');
+  if (actual !== capture.sha256) {
+    failures.push(`runtime visual baseline screenshot fingerprint drifted for ${id}`);
+  }
+}
+
+if (runtimeCapturesById.size !== expectedRuntimeCaptures.size) {
+  failures.push(`runtime visual baseline must define exactly ${expectedRuntimeCaptures.size} approved capture states`);
+}
+
+if (!allowPendingRuntimeVisuals) {
+  if (runtimeVisual.status !== 'complete') {
+    failures.push('Phase 1A item 4 runtime visual baseline status is not complete');
+  }
+  if (!runtimeVisual.completedAt) {
+    failures.push('Phase 1A item 4 runtime visual baseline completedAt is missing');
+  }
+}
+
 const baselineInventory = fs.readFileSync(path.join(root, 'docs/migration/react-native/BASELINE-INVENTORY.md'), 'utf8');
 for (const expected of ['Verified current manifest: 45 route entries.', '### Indexable public — 29', '### Public utility/noindex — 5', '### Protected/noindex — 11']) {
   if (!baselineInventory.includes(expected)) {
@@ -120,11 +236,16 @@ for (const phase of [
 }
 
 if (failures.length) {
-  console.error(`Phase 1A closure validation failed (${failures.length}):`);
+  console.error(`Phase 1A validation failed (${failures.length}):`);
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log('Phase 1A source/control closure validation passed.');
-console.log('Verified: immutable baseline manifest, 31 Brain/domain golden contracts, route inventory, six public/static visual references, and master-plan phase reconciliation.');
-console.log('External safety gates remain explicit: verify the real Git recovery tag before native-project ownership transfer, and capture authenticated route visuals before each presentation migration.');
+if (allowPendingRuntimeVisuals && runtimeVisual.status !== 'complete') {
+  console.log('Phase 1A source/evidence structure validation passed with runtime visuals explicitly pending.');
+  console.log(`Verified: immutable baseline manifest, 31 Brain/domain golden contracts, route inventory, six public/static screenshots, runtime capture plan, and master-plan phase reconciliation.`);
+  console.log('Formal Phase 1A acceptance remains blocked by item 4 authenticated/mobile runtime screenshots.');
+} else {
+  console.log('Phase 1A validation passed.');
+  console.log(`Verified: immutable baseline manifest, 31 Brain/domain golden contracts, route inventory, six public/static screenshots, ${expectedRuntimeCaptures.size} checksum-pinned runtime screenshots, and master-plan phase reconciliation.`);
+}

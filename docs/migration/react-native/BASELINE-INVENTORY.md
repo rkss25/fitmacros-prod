@@ -311,9 +311,11 @@ See `VALIDATION-MATRIX.md` for what ran in this Phase 1A environment and what re
 
 Phase 1A closure captured six checksum-pinned public/static references directly from the immutable legacy archive's committed prerendered HTML, covering 390×844, 430×932, 768×1024 and 1440×900. See `evidence/phase1a/VISUAL-BASELINE.md` and `evidence/phase1a/screenshots/`.
 
-Authenticated/protected runtime screenshots cannot be truthfully generated in this sandbox because the archive contains no such captures and the environment cannot establish a real authenticated application origin/session. They therefore remain a **hard pre-route presentation gate**: before accepting each protected/public presentation migration, capture the current production/reference screen at the applicable representative viewports. Synthetic images are not valid evidence.
+Authenticated/protected runtime screenshots still cannot be truthfully generated in this sandbox: the managed Chromium available here blocks the local legacy runtime, and the tool environment has no authenticated fitmacros session/credentials. Synthetic images are not valid evidence.
 
-The screenshot set is a visual regression reference, not permission to preserve known WebView defects.
+The repository now carries an approved 20-state authenticated/mobile capture contract in `evidence/phase1a/runtime-visual-baseline.json` plus `npm run migration:phase1a:visual:capture`, a dependency-free guided Chrome/Chromium capture helper that operates against the real legacy Vite reference runtime without changing application code or storing credentials. The current onboarding implementation has no manual-target branch; that state is explicitly recorded as not applicable to the current reference rather than fabricated.
+
+Phase 1A item 4 remains incomplete until those runtime PNGs are captured and checksum-pinned. The screenshot set is a visual regression reference, not permission to preserve known WebView defects.
 
 ## Phase 1B.1 migration-foundation delta
 

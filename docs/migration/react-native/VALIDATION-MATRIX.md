@@ -12,11 +12,24 @@ Every checkpoint records what actually ran, not what a future environment is exp
 
 Root/Functions installation, 1345 root tests, 126 Functions tests, equivalent rules payload (43 tests), legacy build/SEO, domain and screen-access checks passed. Composite release/native gates, executable-mode checks, Functions audit, performance budget and generated Capacitor checks retain their explained failures. Blocked nested native checks remain unverified. No source/dependency fixes or native compile/launch are claimed.
 
-The following historical records retain their original provenance. Their earlier source/control closure or pre-route-only interpretation does not supersede the current Phase 1A item 4 obligation. The evidence validator checks frozen artifacts and phase labels; a pass is not full Gate 1A acceptance.
+The following historical records retain their original provenance. Their earlier source/control closure or pre-route-only interpretation does not supersede the current Phase 1A item 4 obligation.
+
+### Phase 1A item 4 capture-tooling checks — 2026-09-05
+
+- `node --check scripts/capture-phase1a-visual-baseline.mjs`: passed.
+- `node scripts/capture-phase1a-visual-baseline.mjs --plan`: passed; printed the approved 20-state matrix and manual-target exception without launching a browser or changing evidence.
+- `npm run migration:phase1a:source:validate`: exit 0; frozen Phase 1A evidence, the approved 20-state pending runtime capture manifest, manual-target exception, and phase mapping all validate without claiming formal closure.
+- `npm run migration:phase1a:validate`: exit 1 as intended; reports all 20 runtime captures pending plus incomplete manifest status/completion timestamp. This is the formal Phase 1A gate and must remain red until item 4 evidence exists.
+- `npm run migration:phase1a:visual:capture -- --verify`: exit 1 as intended; verified 0/20 runtime captures are currently present and listed every pending capture ID.
+- `npm run repo:hygiene:validate`: exit 1 on the existing active-CHANGELOG size guard. The input ZIP already had a 253-line `CHANGELOG.md` against the <=250 guard; this checkpoint adds the required migration entry and does not opportunistically archive unrelated historical changelog content.
+- `npm run release:plan -- <15 changed paths>`: exit 0. The generic planner classifies `package.json` as dependency/runtime-impacting because it cannot distinguish script-only edits; actual package dependency/version/lockfile state is unchanged, so no dependency install, Vercel deploy, Capacitor sync, Firebase deploy, EAS build/update, or native rebuild is required for this evidence/tooling checkpoint.
+- Direct authenticated screenshot execution was not possible in this AI environment because the available managed browser/runtime cannot provide a legitimate interactive fitmacros session. No credentials, authenticated session, synthetic screenshot, application-code change, native ownership change, or baseline rerun was used to work around that restriction.
+
+The source/evidence validator and formal acceptance gate are now intentionally distinct. A source validation pass is not Phase 1A acceptance.
 
 ### Focused documentation checks — 2026-09-05
 
-- `npm run migration:phase1a:validate`: exit 0; frozen evidence files/hashes, inventories and phase-label checks pass. Its legacy “source/control closure” output does not establish Phase 1A completion or item 4 visual coverage.
+- Historical pre-tooling `npm run migration:phase1a:validate`: exit 0; at that time it checked only frozen source/control evidence. This result is retained as provenance and no longer represents the current formal gate behavior.
 - `git diff --check`: exit 0; no whitespace errors.
 - `npm run release:plan -- <all eight changed documentation paths>`: exit 0; documentation-only classification, no deployment, native sync or dependency installation required. The planner's generic full-release recommendation is not run for this documentation-only scope.
 - No baseline suites, builds, dependency installations, native commands or screenshot capture were rerun. No validation script was changed.
@@ -91,7 +104,7 @@ Added/verified closure evidence:
 - Git recovery tag/branch/commit proof remains an explicit external gate because the archive/handoff ZIPs contain no `.git`;
 - current carry-forward regression evidence remains the accepted 2026-09-04 45/45 focused Brain/runtime, 246/246 files / 1347/1347 full tests, TypeScript, lint, Expo export/CNG, legacy Vite build and 29-route SEO result.
 
-`npm run migration:phase1a:validate` validates the checksum-pinned source/control evidence and the corrected master-plan phase mapping. Its pass does **not** claim that the external Git tag or authenticated screenshot artifacts were produced; those remain explicitly gated where later destructive/native-ownership or presentation migration work depends on them.
+`npm run migration:phase1a:source:validate` now validates the checksum-pinned source/control evidence, pending runtime capture plan, and corrected master-plan phase mapping without claiming formal closure. `npm run migration:phase1a:validate` is reserved for formal acceptance and must fail until the authenticated/mobile runtime screenshot set is complete and hash-verified.
 
 ## 3. Phase 1A run record — 2026-09-03
 

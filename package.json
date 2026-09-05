@@ -89,7 +89,9 @@
     "migration:phase1b:native:transfer": "node ./scripts/finalize-phase1b-native-ownership.mjs",
     "migration:phase1b:source:validate": "node ./scripts/validate-phase1b-foundation.mjs --source-only",
     "migration:phase1b:validate": "node ./scripts/validate-phase1b-foundation.mjs && npm run expo:variants:validate && npm run expo:native:prebuild:validate && npm run expo:typecheck && npm run expo:deps:check",
-    "migration:phase1b:git:find-baseline": "node ./scripts/find-phase1a-git-baseline.mjs"
+    "migration:phase1b:git:find-baseline": "node ./scripts/find-phase1a-git-baseline.mjs",
+    "migration:phase1a:source:validate": "node ./scripts/validate-phase1a-closure.mjs --allow-pending-runtime-visuals",
+    "migration:phase1a:visual:capture": "node ./scripts/capture-phase1a-visual-baseline.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

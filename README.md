@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed. The real nine-item Phase 1B universal foundation is now a repository implementation candidate: items 1–3 and 5–9 are implemented, while item 4 is intentionally blocked until the real Git recovery tag/branch is verified before legacy native-project ownership transfers to Expo CNG. No Phase 1C work is authorized yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is **not yet closed**: exact-baseline item 2 is satisfied, while item 4 authenticated/mobile visual evidence remains the formal blocker. The repository includes approved later-phase groundwork and a Phase 1A guided capture helper, but no Phase 1B native ownership transfer or Phase 1C work is authorized yet.
 
 ## Source of truth
 

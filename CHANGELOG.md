@@ -1,3 +1,7 @@
+## 2026-09-05 — Phase 1A item 4 authenticated visual-capture preparation
+
+Added a dependency-free Chrome/Chromium guided capture helper and a machine-readable 20-state runtime visual manifest covering the approved 390×844, 430×932, 768×1024 and 1440×900 reference viewports. Formal `migration:phase1a:validate` now fails until authenticated/mobile PNGs are present and hash-verified, while `migration:phase1a:source:validate` preserves a truthful source/evidence check during the pending external capture. Recorded the approved manual-target onboarding exception because the current legacy `OnboardingFlowScreen` has no such branch, and corrected stale high-level docs that still said Phase 1A was closed. No product UI, Brain/domain, Firebase, Functions, billing, ads, native ownership, dependencies, or existing public screenshot evidence changed.
+
 ## 2026-09-05 — Phase 1A documentation reconciliation
 
 Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`, with command provenance and explained failures preserved. Marked item 2 satisfied under the original plan's no-unexplained-failures requirement; retained item 4 as incomplete and corrected premature Phase 1A closure/next-action records. No baseline rerun, application/dependency/native/Git-ref change, Phase 1B ownership transfer or Phase 1C work.
