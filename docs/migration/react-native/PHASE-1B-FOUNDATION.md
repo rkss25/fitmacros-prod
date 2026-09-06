@@ -1,6 +1,6 @@
 # Phase 1B — Expo universal foundation
 
-Last updated: 2026-09-05
+Last updated: 2026-09-06
 
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.2.
 
@@ -65,7 +65,7 @@ npm run migration:phase1b:git:verify
 npm run migration:phase1b:native:transfer
 ```
 
-The first helper identifies the Git commit whose tracked critical files match all Phase 1A baseline fingerprints. StackBlitz's Git shim was observed rejecting `git log --format`, so the helper now uses plain `git log`, parses the standard `commit <sha>` lines, and resolves historical file objects with positional `git rev-parse <commit>:<path>` only. The second reads the current branch directly from `.git/HEAD`, validates the local lightweight tag through the same Git-object fingerprints, refreshes `origin` with plain `git fetch`, and resolves local/remote refs with positional `git rev-parse`; it does not depend on `git branch --show-current`, `git log --format`, or `git ls-remote`. The third is also minimal-Git compatible: it uses plain `git status`, removes the native roots through the filesystem only after recovery proof and a clean tree, and restores them unless plain `git status` proves both roots are tracked deletions.
+Durable Phase 1A evidence already records exact validated baseline commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md` and the Phase 1A closure ledger. The finder therefore resolves that exact commit directly instead of rescanning repository history or trying to rediscover it from a second fingerprint system. It verifies expected legacy React/Vite/Capacitor markers are present and checked migration-only paths are absent. The verifier reads the current branch directly from `.git/HEAD`, requires `pre-rn-migration-2026-09-03` and `legacy/react-vite-production` to resolve to the exact validated baseline commit, refreshes `origin` with plain `git fetch`, and requires the active `migration/react-native-universal` branch plus both recovery refs to be preserved remotely. The transfer helper remains minimal-Git compatible: it uses plain `git status`, removes the native roots through the filesystem only after recovery proof and a clean tree, and restores them unless plain `git status` proves both roots are tracked deletions.
 
 Only after those checks pass may the migration branch remove tracked `ios/` and `android/`. CNG then remains the owner; generated native roots stay ignored/untracked.
 

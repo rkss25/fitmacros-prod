@@ -1,3 +1,7 @@
+## 2026-09-06 — Phase 1B Git recovery helper reconciliation
+
+Corrected the Phase 1B recovery helpers to use the already-approved exact Phase 1A baseline commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` recorded by the exact-baseline validation instead of rescanning Git history with a second hard-coded blob-fingerprint set. `migration:phase1b:git:find-baseline` now resolves that exact commit and checks legacy/migration markers directly. `migration:phase1b:git:verify` now requires the immutable `pre-rn-migration-2026-09-03` tag and `legacy/react-vite-production` branch to point to that exact commit, verifies the active `migration/react-native-universal` branch is synchronized to origin, and confirms both recovery refs are preserved remotely before native ownership transfer. No native roots, application code, dependencies, Firebase behavior, Brain/domain logic, or later migration phases were changed.
+
 ## 2026-09-05 — Phase 1A item 4 waiver and Phase 1B activation
 - Recorded the user's explicit decision to waive the remaining Phase 1A item 4 authenticated/mobile runtime screenshots and proceed with the migration; the 20-state capture matrix remains preserved and incomplete rather than being relabeled as passed.
 - Added machine-readable `phase1a-item4-waiver.json` evidence and updated the formal Phase 1A validator so closure is truthful under the explicit waiver without fabricating screenshot hashes/files.

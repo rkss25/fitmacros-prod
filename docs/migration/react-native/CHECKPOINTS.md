@@ -1,6 +1,6 @@
 # fitmacros React Native migration checkpoints
 
-Last reconciled: 2026-09-05
+Last reconciled: 2026-09-06
 
 ## Core principle
 
@@ -157,4 +157,4 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 **Phase 1B item 4 — verify Git recovery, then transfer native-project ownership to CNG.**
 
-Phase 1A item 4 is explicitly waived and no further runtime screenshot work is required for Phase 1A. In the GitHub-backed checkout, run `npm run migration:phase1b:git:find-baseline` if the immutable baseline tag is not already proven, then `npm run migration:phase1b:git:verify`. Only after recovery proof passes may `npm run migration:phase1b:native:transfer` stage removal of tracked legacy `ios/` and `android/` from the migration branch. Then run the Phase 1B acceptance gates. Stop before Phase 1C unless Phase 1B is formally accepted.
+Phase 1A item 4 is explicitly waived and no further runtime screenshot work is required for Phase 1A. Durable Phase 1A evidence identifies exact pre-migration commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8`; do not rescan history or substitute another commit. In the GitHub-backed checkout, use `npm run migration:phase1b:git:find-baseline` to confirm that exact commit is available, create/preserve `pre-rn-migration-2026-09-03` and `legacy/react-vite-production` at that commit, continue from `migration/react-native-universal`, then run `npm run migration:phase1b:git:verify`. Only after recovery proof passes may `npm run migration:phase1b:native:transfer` stage removal of tracked legacy `ios/` and `android/` from the migration branch. Then run the Phase 1B acceptance gates. Stop before Phase 1C unless Phase 1B is formally accepted.

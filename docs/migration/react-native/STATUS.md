@@ -1,6 +1,6 @@
 # fitmacros React Native migration status
 
-Last updated: 2026-09-05
+Last updated: 2026-09-06
 
 ## Current controlling master-plan phase
 
@@ -35,7 +35,7 @@ The following Phase 1B inventory is the active controlling ledger. Later-phase g
 See `PHASE-1B-FOUNDATION.md` for the controlling ledger.
 
 - Items 1–3: implemented — Expo SDK 57/TypeScript/Router, standard `src/app` + Metro, static web output.
-- Item 4: `expo-dev-client` and isolated CNG are implemented; migration-branch native ownership transfer remains **externally blocked** until the real Git recovery tag/branch is verified. StackBlitz recovery runs confirmed that its Git shim rejects both `git rev-list` and `git log --format`. Repo helpers therefore use plain `git log`, positional `git rev-parse`, direct `.git/HEAD` branch reading, plain `git remote`/`git fetch`, and plain `git status` only; destructive native removal remains fail-closed.
+- Item 4: `expo-dev-client` and isolated CNG are implemented; migration-branch native ownership transfer remains **externally blocked** until the real Git recovery refs are verified. Durable Phase 1A evidence already records exact baseline commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8`. The earlier history-scanning finder produced no match because its hard-coded Git-blob fingerprint set did not reconcile with that already-approved exact-commit evidence. The recovery helpers now resolve the recorded exact commit directly, require the immutable tag and legacy branch to point to it, verify legacy markers/no migration-only markers, and keep destructive native removal fail-closed.
 - Item 5: implemented — `app.config.ts`, `eas.json`, canonical production identity `app.fitmacros.app`.
 - Item 6: implemented — development/preview/production variants use distinct device identities and schemes.
 - Item 7: implemented — `.nvmrc` pins Node `22.23.1`; npm/lockfile and Functions Node 22 compatibility are preserved.
