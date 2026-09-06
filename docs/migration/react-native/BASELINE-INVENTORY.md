@@ -315,7 +315,7 @@ Authenticated/protected runtime screenshots still cannot be truthfully generated
 
 The repository now carries an approved 20-state authenticated/mobile capture contract in `evidence/phase1a/runtime-visual-baseline.json` plus `npm run migration:phase1a:visual:capture`, a dependency-free guided Chrome/Chromium capture helper that operates against the real legacy Vite reference runtime without changing application code or storing credentials. The current onboarding implementation has no manual-target branch; that state is explicitly recorded as not applicable to the current reference rather than fabricated.
 
-Phase 1A item 4 remains incomplete until those runtime PNGs are captured and checksum-pinned. The screenshot set is a visual regression reference, not permission to preserve known WebView defects.
+As of 2026-09-05, the user explicitly waived completion of those runtime PNGs for Phase 1A closure. The 20-state matrix remains preserved and incomplete; no missing runtime screenshot is claimed as passed evidence. Any later visual-regression use remains a reference, not permission to preserve known WebView defects.
 
 ## Phase 1B.1 migration-foundation delta
 

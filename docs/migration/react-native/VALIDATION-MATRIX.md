@@ -8,7 +8,7 @@ Every checkpoint records what actually ran, not what a future environment is exp
 
 ## Current Phase 1A disposition — 2026-09-05
 
-**Item 2 satisfied; item 4 incomplete; Phase 1A not complete.** Exact commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` was validated in a detached worktree. See `evidence/phase1a/EXACT-BASELINE-VALIDATION.md` for exact commands, timestamps, exits, environment, test counts and failure dispositions. This carry-forward evidence supersedes the earlier item-2 PARTIAL disposition without rerunning suites.
+**Phase 1A closed; item 4 explicitly waived by the user rather than passed by screenshot evidence.** Exact commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` was validated in a detached worktree. See `evidence/phase1a/EXACT-BASELINE-VALIDATION.md` for exact commands, timestamps, exits, environment, test counts and failure dispositions. This carry-forward evidence supersedes the earlier item-2 PARTIAL disposition without rerunning suites.
 
 Root/Functions installation, 1345 root tests, 126 Functions tests, equivalent rules payload (43 tests), legacy build/SEO, domain and screen-access checks passed. Composite release/native gates, executable-mode checks, Functions audit, performance budget and generated Capacitor checks retain their explained failures. Blocked nested native checks remain unverified. No source/dependency fixes or native compile/launch are claimed.
 
@@ -19,8 +19,9 @@ The following historical records retain their original provenance. Their earlier
 - `node --check scripts/capture-phase1a-visual-baseline.mjs`: passed.
 - `node scripts/capture-phase1a-visual-baseline.mjs --plan`: passed; printed the approved 20-state matrix and manual-target exception without launching a browser or changing evidence.
 - `npm run migration:phase1a:source:validate`: exit 0; frozen Phase 1A evidence, the approved 20-state pending runtime capture manifest, manual-target exception, and phase mapping all validate without claiming formal closure.
-- `npm run migration:phase1a:validate`: exit 1 as intended; reports all 20 runtime captures pending plus incomplete manifest status/completion timestamp. This is the formal Phase 1A gate and must remain red until item 4 evidence exists.
-- `npm run migration:phase1a:visual:capture -- --verify`: exit 1 as intended; verified 0/20 runtime captures are currently present and listed every pending capture ID.
+- Historical pre-waiver `npm run migration:phase1a:validate`: exit 1 as intended at that time because all 20 runtime captures were pending.
+- Historical pre-waiver `npm run migration:phase1a:visual:capture -- --verify`: exit 1 as intended; verified 0/20 runtime captures were present.
+- 2026-09-05 user decision: runtime screenshot completion is explicitly waived for Phase 1A. `phase1a-item4-waiver.json` is now the acceptance evidence for item 4; no missing screenshot is relabeled as complete.
 - `npm run repo:hygiene:validate`: exit 1 on the existing active-CHANGELOG size guard. The input ZIP already had a 253-line `CHANGELOG.md` against the <=250 guard; this checkpoint adds the required migration entry and does not opportunistically archive unrelated historical changelog content.
 - `npm run release:plan -- <15 changed paths>`: exit 0. The generic planner classifies `package.json` as dependency/runtime-impacting because it cannot distinguish script-only edits; actual package dependency/version/lockfile state is unchanged, so no dependency install, Vercel deploy, Capacitor sync, Firebase deploy, EAS build/update, or native rebuild is required for this evidence/tooling checkpoint.
 - Direct authenticated screenshot execution was not possible in this AI environment because the available managed browser/runtime cannot provide a legitimate interactive fitmacros session. No credentials, authenticated session, synthetic screenshot, application-code change, native ownership change, or baseline rerun was used to work around that restriction.
@@ -100,11 +101,11 @@ Added/verified closure evidence:
 - 31 unique Brain/domain expected scenario contracts materialized in `evidence/phase1a/brain-domain-golden-baseline.json`;
 - canonical 117-file Brain tree fingerprint is identical between the immutable legacy archive and current repository when the later engine-owned runtime-parity test is excluded;
 - six checksum-pinned public/static screenshot references captured directly from immutable legacy prerendered HTML at 390×844, 430×932, 768×1024 and 1440×900;
-- authenticated/protected visual capture remains an explicit hard pre-route gate because this sandbox cannot establish a real authenticated legacy session;
+- authenticated/protected visual capture was explicitly waived by the user for Phase 1A closure on 2026-09-05; the 20-state matrix remains preserved and incomplete rather than being falsely marked passed;
 - Git recovery tag/branch/commit proof remains an explicit external gate because the archive/handoff ZIPs contain no `.git`;
 - current carry-forward regression evidence remains the accepted 2026-09-04 45/45 focused Brain/runtime, 246/246 files / 1347/1347 full tests, TypeScript, lint, Expo export/CNG, legacy Vite build and 29-route SEO result.
 
-`npm run migration:phase1a:source:validate` now validates the checksum-pinned source/control evidence, pending runtime capture plan, and corrected master-plan phase mapping without claiming formal closure. `npm run migration:phase1a:validate` is reserved for formal acceptance and must fail until the authenticated/mobile runtime screenshot set is complete and hash-verified.
+`npm run migration:phase1a:source:validate` validates the checksum-pinned source/control evidence, preserved runtime capture plan, explicit item-4 waiver, and corrected master-plan phase mapping. `npm run migration:phase1a:validate` is the formal acceptance gate and now passes only when the waiver record is present and truthful or the runtime set is genuinely complete; it never treats missing screenshots as completed evidence.
 
 ## 3. Phase 1A run record — 2026-09-03
 

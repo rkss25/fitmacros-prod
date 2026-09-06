@@ -13,20 +13,20 @@ This document reconciles the repository to the master plan's real Phase 1A defin
 | 1 | migration tag/branch + exact baseline checksum/version | immutable archive and fingerprints in `evidence/phase1a/BASELINE-MANIFEST.md`; archive SHA-256 is pinned | Local tag and legacy branch resolve to `8b51ec5465b22f3d07060d04f37852649a5cdcd8`; active migration branch exists. Earlier **external Git evidence pending** wording described ZIP-only evidence. Remote preservation was not reassessed here; native ownership remains protected |
 | 2 | full currently applicable validation baseline recorded | exact-commit 2026-09-05 results and dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md` and `VALIDATION-MATRIX.md` | **satisfied** — failures are explained and retained; this does not mark failed commands as passing |
 | 3 | route/feature inventory and parity seed | `BASELINE-INVENTORY.md` and `PARITY-MATRIX.md`; 45 manifest routes = 29 indexable public + 5 public utility/noindex + 11 protected/noindex | **closed** |
-| 4 | representative visual screenshots | six checksum-pinned public/static screenshots in `evidence/phase1a/screenshots/`; approved 20-state runtime capture manifest in `evidence/phase1a/runtime-visual-baseline.json`; guided capture helper `npm run migration:phase1a:visual:capture` | **INCOMPLETE** — public/static captured and runtime capture tooling is ready; authenticated/mobile PNG evidence still requires execution in an authorized real session |
+| 4 | representative visual screenshots | six checksum-pinned public/static screenshots in `evidence/phase1a/screenshots/`; approved 20-state runtime capture manifest retained in `evidence/phase1a/runtime-visual-baseline.json`; explicit user waiver recorded in `evidence/phase1a/phase1a-item4-waiver.json` | **WAIVED BY USER** — runtime/authenticated PNG completion is not claimed; the user explicitly waived this Phase 1A evidence requirement on 2026-09-05 and instructed the migration to proceed |
 | 5 | golden Brain/domain fixture outputs | `evidence/phase1a/brain-domain-golden-baseline.json`: 31 scenario expected-output contracts; original/current canonical engine tree fingerprint is identical | **closed** |
 | 6 | Firebase/Functions/entitlement/analytics/billing/ads/consent/PWA inventory | `BASELINE-INVENTORY.md` | **closed** |
 | 7 | Vercel redirects/rewrites/security/X-Robots/auth-helper contract | `BASELINE-INVENTORY.md`, `PARITY-MATRIX.md`, current `vercel.json` reference | **closed** |
 
 ## Gate 1A decision
 
-**Phase 1A remains incomplete. Item 2 is satisfied; item 4 remains a closure blocker.**
+**Phase 1A is closed. Item 4 is closed by explicit user waiver, not by screenshot completion.**
 
 The controlling PDF, page 17, section 6.1 item 2 requires full applicable validation pass/fail evidence and no unexplained failing baseline; it does not require every baseline command to pass. The exact-commit run makes known failures distinguishable from later migration regressions. The user approved this disposition on 2026-09-05. Failed composite gates remain failed, and their blocked nested checks remain unverified.
 
-This supersedes the earlier source/control closure interpretation. Item 4 cannot be postponed solely to a later per-route gate: capture representative public and key authenticated/mobile layouts at agreed desktop/mobile viewports before declaring Phase 1A complete. The six static public references do not fulfill the missing runtime coverage.
+The controlling plan ordinarily requires item 4 before Gate 1A. On 2026-09-05 the user explicitly overrode that requirement for Phase 1A closure, confirmed an older legacy-repository backup is retained, and instructed the migration to move on without the runtime screenshot set. The repository therefore records a waiver instead of inventing missing evidence. The six public/static references remain valid; the 20-state runtime matrix is preserved for historical/reference use and no pending runtime PNG is represented as complete.
 
-No Phase 1B native ownership transfer or Phase 1C work is authorized. Later-phase implementation remains pre-existing groundwork. Local recovery refs were observed, but remote recovery/ownership prerequisites are not accepted by this documentation reconciliation.
+Phase 1B is now the active controlling phase. Its own Git recovery/native-ownership safety prerequisite is **not** waived by the screenshot decision: legacy `ios/` and `android/` must remain untouched until the Phase 1B recovery verifier passes in the GitHub-backed migration checkout. Later-phase implementation remains pre-existing groundwork until its controlling phase is accepted.
 
 
 ## Phase 1A item 4 capture implementation — 2026-09-05
@@ -35,7 +35,7 @@ The approved capture matrix is now machine-readable in `evidence/phase1a/runtime
 
 The current legacy/reference onboarding implementation has no manual-target branch. The approved evidence disposition is recorded as `onboarding-manual-target: not-applicable-to-current-reference`; the real `recommendedPlan` state is required instead. No onboarding behavior was added or removed.
 
-`npm run migration:phase1a:source:validate` verifies the evidence structure while allowing the runtime captures to remain pending. The formal `npm run migration:phase1a:validate` now fails until all 20 runtime screenshots exist and match their recorded hashes.
+`npm run migration:phase1a:source:validate` and the formal `npm run migration:phase1a:validate` verify the preserved evidence structure plus `phase1a-item4-waiver.json`. Formal acceptance does not require the 20 runtime PNGs after the explicit waiver, and the validator reports that distinction rather than claiming screenshot completion.
 
 ## Exact baseline recovery identity
 
@@ -64,8 +64,6 @@ The accepted migration repository subsequently passed 246/246 Vitest files and 1
 
 ## Next master-plan work
 
-Complete the outstanding Phase 1A item 4 visual evidence before requesting Phase 1A acceptance. Capture preparation is now implemented without changing application code: run `npm run migration:phase1a:visual:capture` from the legacy Vite reference runtime in a normal authenticated Mac/Chrome session, review the resulting PNGs, then rerun `npm run migration:phase1a:validate` and reconcile this ledger only if the formal gate passes.
+**Phase 1B — Create the Expo universal foundation** is now active. Items 1–3 and 5–9 are already implemented as verified groundwork. The next action is Phase 1B item 4: verify the immutable recovery tag plus `migration/react-native-universal` branch in the GitHub-backed checkout, then use the guarded native-ownership transfer helper.
 
-**Phase 1B — Create the Expo universal foundation** remains the next numbered phase after Phase 1A acceptance and separate authorization; its ownership transfer is not the current action.
-
-Do not jump to onboarding/profile. That work belongs to Phase 1I after Phases 1B through 1H have been accepted in master-plan order.
+Do not jump to Phase 1C or onboarding/profile. Phase 1C starts only after Phase 1B item 4 and the Phase 1B acceptance gates pass; onboarding/profile remains Phase 1I.

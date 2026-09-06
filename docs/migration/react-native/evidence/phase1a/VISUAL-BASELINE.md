@@ -29,7 +29,7 @@ These six captures already cover the agreed reference widths 390×844, 430×932,
 
 ## Authenticated/mobile runtime capture implementation
 
-**Pending external execution — not falsely marked complete.**
+**WAIVED FOR PHASE 1A CLOSURE — not falsely marked complete.**
 
 The repository now contains an explicit, checksum-ready capture plan in:
 
@@ -65,7 +65,7 @@ The approved runtime matrix contains 20 representative captures:
 | Representative date/range surface | 430×932 |
 | Representative consent surface | 390×844 |
 
-This environment still cannot execute that authenticated capture honestly: the available managed Chromium has a global URL block policy and cannot load the local legacy Vite origin, and no authenticated fitmacros session/credentials are available to the tool environment. Synthetic screenshots remain prohibited.
+The runtime capture matrix is retained as historical/reference tooling. On 2026-09-05 the user explicitly waived completion of these 20 runtime screenshots for Phase 1A closure and instructed the migration to proceed. The waiver is recorded in `phase1a-item4-waiver.json`. Synthetic screenshots remain prohibited, and no missing runtime PNG is marked complete.
 
 ### Manual-target onboarding exception
 
@@ -81,10 +81,10 @@ This is an evidence exception only. It does not authorize a product change and d
 
 ## Validation behavior
 
-`npm run migration:phase1a:source:validate` checks the frozen evidence, the 20-state runtime capture plan, the manual-target exception, and migration phase mapping while allowing the runtime PNGs to remain explicitly pending.
+`npm run migration:phase1a:source:validate` checks the frozen evidence, the preserved 20-state runtime capture plan, the manual-target exception, the explicit item-4 waiver, and migration phase mapping.
 
-`npm run migration:phase1a:validate` is the **formal Phase 1A gate**. It now fails until all 20 runtime captures exist, are marked complete in `runtime-visual-baseline.json`, and their SHA-256 values match the actual PNGs. This prevents a source-only validator pass from being misread as formal Phase 1A acceptance.
+`npm run migration:phase1a:validate` is the **formal Phase 1A gate**. With the explicit waiver present, it verifies the waiver instead of requiring the 20 runtime PNGs. It must not report those screenshots as completed evidence.
 
 ## Acceptance rule
 
-**Phase 1A item 4 remains INCOMPLETE.** Six public/static references are valid and preserved; the 20 approved authenticated/mobile runtime captures still require execution in an environment where the legacy reference runtime can be opened and authenticated legitimately. Phase 1B native ownership transfer and Phase 1C remain out of scope until Phase 1A is formally accepted.
+**Phase 1A item 4 is WAIVED BY USER for Phase 1A closure.** Six public/static references are valid and preserved. The 20 authenticated/mobile runtime captures remain uncompleted and are not claimed as evidence. Phase 1B may proceed, subject to its independent Git recovery/native-ownership safety gate.

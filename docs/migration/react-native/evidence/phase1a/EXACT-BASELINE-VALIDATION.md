@@ -8,7 +8,7 @@ Source report, command ledger and stdout/stderr logs remain at `/private/tmp/fit
 
 Environment: macOS arm64, Node 22.23.1, actual npm 10.9.8 (declared 10.9.2), OpenJDK 25.0.2, Firebase CLI 15.24.0. No tooling/dependency/source fixes were made. Root and Functions manifests/lockfiles remained unchanged. Baseline tracked/staged/untracked state was clean before disposal of ignored generated outputs. Active checkout, AGENTS.md, .agents/**, native roots and recovery refs were preserved.
 
-**Phase 1A item 2: satisfied.** PDF page 17, section 6.1 item 2 requires recorded pass/fail output and no unexplained failing baseline. The failures below are explained baseline facts; acceptance of this evidence is not acceptance of release readiness or a waiver of future applicable gates. Phase 1A item 4 remains incomplete; no native compile/launch or authenticated screenshots are claimed.
+**Phase 1A item 2: satisfied.** PDF page 17, section 6.1 item 2 requires recorded pass/fail output and no unexplained failing baseline. The failures below are explained baseline facts; acceptance of this evidence is not acceptance of release readiness or a waiver of future applicable gates. At the time of this exact-baseline run, Phase 1A item 4 remained incomplete and no authenticated screenshots were claimed. On 2026-09-05 the user later explicitly waived item 4 for Phase 1A closure; that later disposition is recorded separately in `phase1a-item4-waiver.json`. No native compile/launch is claimed here.
 
 ## Outcomes and failure dispositions
 

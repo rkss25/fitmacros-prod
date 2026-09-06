@@ -1,3 +1,9 @@
+## 2026-09-05 — Phase 1A item 4 waiver and Phase 1B activation
+- Recorded the user's explicit decision to waive the remaining Phase 1A item 4 authenticated/mobile runtime screenshots and proceed with the migration; the 20-state capture matrix remains preserved and incomplete rather than being relabeled as passed.
+- Added machine-readable `phase1a-item4-waiver.json` evidence and updated the formal Phase 1A validator so closure is truthful under the explicit waiver without fabricating screenshot hashes/files.
+- Marked Phase 1A closed and Phase 1B active in migration status/checkpoint/validation documentation. Phase 1B item 4 Git recovery and guarded CNG/native ownership transfer remains the next blocker; Phase 1C remains unauthorized until Phase 1B acceptance.
+- No application UI, Brain/domain logic, Firebase behavior, billing, dependencies, native project contents, Expo CNG output, or production deployment behavior changed.
+
 ## 2026-09-05 — Phase 1A item 4 authenticated visual-capture preparation
 
 Added a dependency-free Chrome/Chromium guided capture helper and a machine-readable 20-state runtime visual manifest covering the approved 390×844, 430×932, 768×1024 and 1440×900 reference viewports. Formal `migration:phase1a:validate` now fails until authenticated/mobile PNGs are present and hash-verified, while `migration:phase1a:source:validate` preserves a truthful source/evidence check during the pending external capture. Recorded the approved manual-target onboarding exception because the current legacy `OnboardingFlowScreen` has no such branch, and corrected stale high-level docs that still said Phase 1A was closed. No product UI, Brain/domain, Firebase, Functions, billing, ads, native ownership, dependencies, or existing public screenshot evidence changed.

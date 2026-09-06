@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is **not yet closed**: exact-baseline item 2 is satisfied, while item 4 authenticated/mobile visual evidence remains the formal blocker. The repository includes approved later-phase groundwork and a Phase 1A guided capture helper, but no Phase 1B native ownership transfer or Phase 1C work is authorized yet.
+fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed as of 2026-09-05 with item 4 runtime screenshots explicitly waived by the user rather than falsely marked complete. Phase 1B is active; items 1–3 and 5–9 are implemented, while item 4 Git recovery/native ownership transfer remains the current blocker before Phase 1C.
 
 ## Source of truth
 
@@ -49,7 +49,7 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the real nine-item ledger. The current candidate must complete the external Git/CNG ownership-transfer gate and Phase 1B acceptance validations before Phase 1C begins; onboarding + Profile fundamentals remains Phase 1I.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the real nine-item ledger. The active Phase 1B must complete the external Git/CNG ownership-transfer gate and Phase 1B acceptance validations before Phase 1C begins; onboarding + Profile fundamentals remains Phase 1I.
 
 ```bash
 npm run migration:phase1a:validate

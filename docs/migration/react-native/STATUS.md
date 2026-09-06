@@ -4,9 +4,11 @@ Last updated: 2026-09-05
 
 ## Current controlling master-plan phase
 
-**Phase 1A — Freeze, inventory and executable baseline: incomplete. Item 2 is satisfied; item 4 remains incomplete.**
+**Phase 1B — Create the Expo universal foundation: active. Item 4 native ownership transfer is the only remaining implementation blocker.**
 
-The 2026-09-05 documentation reconciliation supersedes the earlier claim of Phase 1A closure. Exact-baseline failures are recorded and explained in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands remain failed. Existing Phase 1B and later implementation is pre-existing groundwork, not phase acceptance. Neither Phase 1B native ownership transfer nor Phase 1C work is authorized.
+Phase 1A is closed as of 2026-09-05. Items 1, 2, 3, 5, 6 and 7 are satisfied. Phase 1A item 4 is explicitly **waived by the user**, not reported as passed: the user instructed the migration to move on without the authenticated/mobile runtime screenshot set and confirmed an older legacy-repository backup is retained. The machine-readable waiver is `evidence/phase1a/phase1a-item4-waiver.json`. The approved 20-state capture matrix remains preserved but incomplete.
+
+Existing Phase 1B and later implementation remains preserved. Phase 1B may now proceed, but the screenshot waiver does not waive Phase 1B's independent Git recovery/CNG ownership prerequisite. Phase 1C is not authorized until Phase 1B item 4 and the Phase 1B acceptance gates pass.
 
 ## Phase 1A closure state
 
@@ -22,11 +24,11 @@ See `PHASE-1A-CLOSURE.md` for the seven-item ledger and evidence provenance.
 - Firebase/Functions/entitlement/analytics/billing/ads/consent/PWA contracts: inventoried in `BASELINE-INVENTORY.md`
 - Vercel rewrite/header/Firebase-auth-helper/X-Robots contracts: inventoried
 
-The exact remaining visual closure blocker is **Phase 1A item 4**: representative key authenticated/mobile runtime screenshots at agreed desktop/mobile viewports. Six public/static captures do not satisfy this missing coverage. The repository now contains the approved 20-state capture manifest and a guided Chrome/Chromium capture helper, but no authenticated runtime PNGs have been fabricated in this tool environment. This requirement remains part of Phase 1A, not merely a later pre-route gate.
+Phase 1A item 4 was explicitly waived by the user on 2026-09-05. The six public/static captures remain valid; the approved 20-state runtime manifest and guided capture helper are retained without claiming the missing runtime PNGs as completed evidence.
 
 Input approved handoff checkpoint: `d3733c0feb35294b3ea4e90be408a004381a4364` (`docs: reconcile Phase 1A item 2 baseline evidence`). This item-4 capture-tooling checkpoint is layered on top of that source state. The ZIP intentionally contains no `.git`, so the input checkpoint identity is user-provided handoff provenance rather than locally re-resolved Git evidence. The user separately confirmed GitHub `main` and `migration/react-native-universal` at that commit before this handoff. Recovery references remain protected and native-transfer prerequisites are not changed by this task.
 
-The following Phase 1B inventory is historical candidate context only; it grants no authority to proceed.
+The following Phase 1B inventory is the active controlling ledger. Later-phase groundwork listed below remains pre-existing only.
 
 ## Real Phase 1B nine-item status
 
@@ -40,7 +42,7 @@ See `PHASE-1B-FOUNDATION.md` for the controlling ledger.
 - Item 8: implemented — Expo Doctor and dependency validation scripts exist.
 - Item 9: implemented — platform/data adapter directories and dependency-boundary guards exist.
 
-The current ZIP therefore remains a **Phase 1B candidate**, not an accepted Phase 1B checkpoint.
+Phase 1B is **active but not yet accepted**. Item 4 remains pending at the Git recovery/native-ownership transfer prerequisite.
 
 ## Ongoing repository source of truth
 
@@ -113,6 +115,6 @@ These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-Phase 1A item 4 capture preparation is now implemented and authorized. The next closure action is to run `npm run migration:phase1a:visual:capture` against the real legacy Vite runtime from a normal authenticated Mac/Chrome session, review the 20 PNGs for privacy/state correctness, then rerun the formal Phase 1A validator and reconcile closure docs. Stop at Phase 1A; do not begin Phase 1B native ownership transfer or Phase 1C.
+Phase 1B item 4 is the next authorized action. In the GitHub-backed StackBlitz checkout, verify the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch with the repository helpers. Only after that proof passes may `npm run migration:phase1b:native:transfer` remove the tracked legacy Capacitor `ios/` and `android/` roots from the migration branch. Then run the Phase 1B acceptance gates.
 
-Do not begin Phase 1C until the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch are verified against the Phase 1A fingerprints, the migration branch no longer tracks legacy generated native projects, and the Phase 1B acceptance commands pass.
+Do not begin Phase 1C until the immutable recovery proof is verified, the migration branch no longer tracks legacy generated native projects, and the Phase 1B acceptance commands pass.

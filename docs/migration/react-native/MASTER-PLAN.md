@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; original PDF controls. As reconciled on 2026-09-05, Phase 1A item 2 is satisfied by exact-baseline evidence and explained failure dispositions, while item 4 remains incomplete. Phase 1A is not complete. Existing Phase 1B/later implementation is pre-existing groundwork; no native ownership transfer or Phase 1C is authorized. See `PHASE-1A-CLOSURE.md`.
+Status: approved architecture; original PDF controls. As reconciled on 2026-09-05, Phase 1A item 2 is satisfied by exact-baseline evidence and explained failure dispositions, while item 4 is explicitly waived by the user rather than claimed complete. Phase 1A is closed and Phase 1B is active. Existing later-phase implementation remains pre-existing groundwork; Phase 1B native ownership transfer still requires its independent Git recovery proof, and Phase 1C remains unauthorized until Phase 1B acceptance. See `PHASE-1A-CLOSURE.md`.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "status": "pending",
-  "controllingRequirement": "Phase 1A item 4 — representative public and key authenticated/mobile visual references",
+  "status": "waived",
+  "controllingRequirement": "Phase 1A item 4 \u2014 representative public and key authenticated/mobile visual references",
   "sourceRepositoryCheckpoint": "d3733c0feb35294b3ea4e90be408a004381a4364",
   "checkpointProvenance": "User-approved 2026-09-05 handoff checkpoint; Git metadata is intentionally absent from the full-repository ZIP.",
   "sourceRuntime": "Current React + Vite + Capacitor legacy/reference application; Expo placeholder routes are not valid capture sources.",
@@ -136,7 +136,7 @@
     },
     {
       "id": "today-390x844",
-      "label": "Today — narrow mobile web",
+      "label": "Today \u2014 narrow mobile web",
       "filename": "runtime-today-390x844.png",
       "viewport": {
         "width": 390,
@@ -152,7 +152,7 @@
     },
     {
       "id": "today-430x932",
-      "label": "Today — large phone",
+      "label": "Today \u2014 large phone",
       "filename": "runtime-today-430x932.png",
       "viewport": {
         "width": 430,
@@ -168,7 +168,7 @@
     },
     {
       "id": "today-768x1024",
-      "label": "Today — tablet",
+      "label": "Today \u2014 tablet",
       "filename": "runtime-today-768x1024.png",
       "viewport": {
         "width": 768,
@@ -184,7 +184,7 @@
     },
     {
       "id": "today-1440x900",
-      "label": "Today — desktop/wide",
+      "label": "Today \u2014 desktop/wide",
       "filename": "runtime-today-1440x900.png",
       "viewport": {
         "width": 1440,
@@ -359,5 +359,7 @@
       "captureOrigin": ""
     }
   ],
-  "completedAt": ""
+  "completedAt": "",
+  "waiverEvidence": "docs/migration/react-native/evidence/phase1a/phase1a-item4-waiver.json",
+  "waiverNote": "Phase 1A item 4 runtime screenshots were explicitly waived by the user on 2026-09-05. Capture definitions remain preserved and are not claimed complete."
 }

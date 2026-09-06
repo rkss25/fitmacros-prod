@@ -49,9 +49,9 @@ Protected-feature order under Phase 1I begins with onboarding + Profile fundamen
 
 `PHASE-1A-CLOSURE.md` is the acceptance ledger.
 
-Phase 1A remains incomplete. Item 2 is satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`. This supersedes the earlier source/control acceptance claim; it does not turn failed commands or blocked nested checks into passes.
+Phase 1A is closed as of 2026-09-05. Item 2 remains satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands and blocked nested checks are not relabeled as passes.
 
-Item 4 remains a Phase 1A closure blocker: key authenticated/mobile runtime visual references at agreed desktop/mobile viewports are missing. Public/static captures alone are insufficient. Preserve all later-phase work as pre-existing groundwork; do not begin native ownership transfer or Phase 1C.
+Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B is now active; Phase 1C remains blocked until Phase 1B acceptance.
 
 ## Git/deployment recovery requirement
 
@@ -155,6 +155,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Phase 1A item 4 — representative authenticated/mobile visual baseline evidence remains incomplete.**
+**Phase 1B item 4 — verify Git recovery, then transfer native-project ownership to CNG.**
 
-The approved item 4 capture implementation is now present: `evidence/phase1a/runtime-visual-baseline.json` defines the 20-state matrix and `npm run migration:phase1a:visual:capture` performs guided real-runtime capture without storing credentials or modifying application code. The current AI environment cannot execute the authenticated screenshots because its managed Chromium blocks the local app origin. Run the capture on the normal Mac/Chrome legacy Vite environment, review the PNGs, then rerun formal Phase 1A validation. Stop at Phase 1A; Phase 1B ownership transfer and Phase 1C remain unauthorized.
+Phase 1A item 4 is explicitly waived and no further runtime screenshot work is required for Phase 1A. In the GitHub-backed checkout, run `npm run migration:phase1b:git:find-baseline` if the immutable baseline tag is not already proven, then `npm run migration:phase1b:git:verify`. Only after recovery proof passes may `npm run migration:phase1b:native:transfer` stage removal of tracked legacy `ios/` and `android/` from the migration branch. Then run the Phase 1B acceptance gates. Stop before Phase 1C unless Phase 1B is formally accepted.

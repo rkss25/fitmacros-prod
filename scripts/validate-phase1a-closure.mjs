@@ -12,6 +12,7 @@ const requiredFiles = [
   'docs/migration/react-native/evidence/phase1a/BASELINE-MANIFEST.md',
   'docs/migration/react-native/evidence/phase1a/VISUAL-BASELINE.md',
   'docs/migration/react-native/evidence/phase1a/runtime-visual-baseline.json',
+  'docs/migration/react-native/evidence/phase1a/phase1a-item4-waiver.json',
   'docs/migration/react-native/evidence/phase1a/brain-domain-golden-baseline.json',
   'docs/migration/react-native/BASELINE-INVENTORY.md',
   'docs/migration/react-native/PARITY-MATRIX.md',
@@ -90,6 +91,8 @@ for (const [filename, expected] of screenshotHashes) {
 
 const runtimeVisualPath = path.join(root, 'docs/migration/react-native/evidence/phase1a/runtime-visual-baseline.json');
 const runtimeVisual = JSON.parse(fs.readFileSync(runtimeVisualPath, 'utf8'));
+const runtimeVisualWaiverPath = path.join(root, 'docs/migration/react-native/evidence/phase1a/phase1a-item4-waiver.json');
+const runtimeVisualWaiver = JSON.parse(fs.readFileSync(runtimeVisualWaiverPath, 'utf8'));
 const expectedRuntimeCaptures = new Map([
   ['login-startup-390x844', [390, 844]],
   ['session-restored-today-430x932', [430, 932]],
@@ -135,9 +138,32 @@ if (manualTargetException?.disposition !== 'not-applicable-to-current-reference'
 }
 
 const runtimeVisualComplete = runtimeVisual.status === 'complete';
+const runtimeVisualWaived = runtimeVisual.status === 'waived' && runtimeVisualWaiver.status === 'waived-by-user';
 
-if (!runtimeVisualComplete && !visual.includes('Phase 1A item 4 remains INCOMPLETE')) {
-  failures.push('visual baseline evidence must retain the Phase 1A item 4 incomplete state while runtime captures are pending');
+if (runtimeVisualWaiver.schemaVersion !== 1) {
+  failures.push('Phase 1A item 4 waiver must use schemaVersion 1');
+}
+if (runtimeVisualWaiver.status !== 'waived-by-user') {
+  failures.push('Phase 1A item 4 waiver must explicitly record waived-by-user status');
+}
+if (runtimeVisualWaiver.waivedAt !== '2026-09-05') {
+  failures.push('Phase 1A item 4 waiver must preserve the approved 2026-09-05 waiver date');
+}
+if (!String(runtimeVisualWaiver.truthfulness || '').includes('No missing runtime screenshot is marked complete')) {
+  failures.push('Phase 1A item 4 waiver must explicitly prohibit relabeling missing runtime screenshots as completed evidence');
+}
+if (runtimeVisual.waiverEvidence !== 'docs/migration/react-native/evidence/phase1a/phase1a-item4-waiver.json') {
+  failures.push('runtime visual baseline must point to the explicit Phase 1A item 4 waiver evidence');
+}
+
+if (!runtimeVisualComplete && !runtimeVisualWaived && !visual.includes('Phase 1A item 4 remains INCOMPLETE')) {
+  failures.push('visual baseline evidence must retain the Phase 1A item 4 incomplete state while runtime captures are pending and no waiver exists');
+}
+
+if (runtimeVisualWaived) {
+  if (!visual.includes('WAIVED BY USER')) failures.push('visual baseline evidence must clearly record that Phase 1A item 4 was waived by the user');
+  if (!phase1a.includes('**WAIVED BY USER**')) failures.push('Phase 1A closure ledger must clearly record the item 4 user waiver');
+  if (visual.includes('Phase 1A item 4 remains INCOMPLETE')) failures.push('visual baseline documentation still marks item 4 incomplete after the explicit waiver');
 }
 
 if (runtimeVisualComplete && !allowPendingRuntimeVisuals) {
@@ -166,7 +192,7 @@ for (const [id, [width, height]] of expectedRuntimeCaptures) {
   }
 
   if (capture.status !== 'complete') {
-    if (!allowPendingRuntimeVisuals) {
+    if (!allowPendingRuntimeVisuals && !runtimeVisualWaived) {
       failures.push(`Phase 1A item 4 runtime visual evidence is pending: ${id}`);
     }
     continue;
@@ -193,9 +219,9 @@ if (runtimeCapturesById.size !== expectedRuntimeCaptures.size) {
   failures.push(`runtime visual baseline must define exactly ${expectedRuntimeCaptures.size} approved capture states`);
 }
 
-if (!allowPendingRuntimeVisuals) {
+if (!allowPendingRuntimeVisuals && !runtimeVisualWaived) {
   if (runtimeVisual.status !== 'complete') {
-    failures.push('Phase 1A item 4 runtime visual baseline status is not complete');
+    failures.push('Phase 1A item 4 runtime visual baseline status is not complete or explicitly waived');
   }
   if (!runtimeVisual.completedAt) {
     failures.push('Phase 1A item 4 runtime visual baseline completedAt is missing');
@@ -241,7 +267,11 @@ if (failures.length) {
   process.exit(1);
 }
 
-if (allowPendingRuntimeVisuals && runtimeVisual.status !== 'complete') {
+if (runtimeVisualWaived) {
+  console.log('Phase 1A validation passed with explicit user waiver of item 4 runtime screenshots.');
+  console.log('Verified: immutable baseline manifest, 31 Brain/domain golden contracts, route inventory, six public/static screenshots, preserved 20-state runtime capture matrix, explicit waiver evidence, and master-plan phase reconciliation.');
+  console.log('No missing authenticated/mobile runtime screenshot is claimed as completed evidence.');
+} else if (allowPendingRuntimeVisuals && runtimeVisual.status !== 'complete') {
   console.log('Phase 1A source/evidence structure validation passed with runtime visuals explicitly pending.');
   console.log(`Verified: immutable baseline manifest, 31 Brain/domain golden contracts, route inventory, six public/static screenshots, runtime capture plan, and master-plan phase reconciliation.`);
   console.log('Formal Phase 1A acceptance remains blocked by item 4 authenticated/mobile runtime screenshots.');

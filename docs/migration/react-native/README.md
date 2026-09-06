@@ -24,7 +24,7 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 
 | File | Purpose |
 | --- | --- |
-| `PHASE-1A-CLOSURE.md` | Seven-item Phase 1A closure ledger, evidence provenance, and explicit external safety gates. |
+| `PHASE-1A-CLOSURE.md` | Seven-item Phase 1A closure ledger, including the explicit 2026-09-05 user waiver of runtime screenshot item 4 and external safety gates. |
 | `PHASE-1B-FOUNDATION.md` | Real nine-item Phase 1B ledger, app-variant/Node/CNG contracts, Git ownership-transfer gate, and acceptance commands. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |

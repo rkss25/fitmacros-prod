@@ -1,10 +1,14 @@
 # Phase 1B — Expo universal foundation
 
-Last updated: 2026-09-04
+Last updated: 2026-09-05
 
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.2.
 
 This ledger uses the **real nine numbered Phase 1B requirements**. Historical repository labels `1B.1` through `1B.6` are retained only as implementation-history names and must not replace the master-plan sequence.
+
+## Phase 1A entry condition
+
+Phase 1A is closed as of 2026-09-05 with an explicit user waiver of Phase 1A item 4 runtime screenshot completion. The waiver is recorded in `evidence/phase1a/phase1a-item4-waiver.json`; missing runtime screenshots are not represented as passed evidence. This authorizes Phase 1B to proceed but does **not** waive this phase's independent Git recovery/native-ownership safety requirement.
 
 ## Requirement ledger
 
@@ -96,7 +100,7 @@ npm run expo:doctor
 
 ## Phase decision
 
-**Phase 1B is not yet formally accepted in this ZIP.**
+**Phase 1B is active and not yet formally accepted in this ZIP.**
 
 Items 1–3 and 5–9 are implemented. Item 4 is correctly stopped at its explicit safety condition: the real Git recovery tag/branch proof must exist before committed legacy native projects are removed from the migration branch.
 
