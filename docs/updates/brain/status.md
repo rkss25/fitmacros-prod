@@ -1,6 +1,6 @@
 # fitmacros Product Intelligence status
 
-Updated: 2026-07-27
+Updated: 2026-09-07
 
 ## Purpose
 
@@ -20,6 +20,18 @@ This document replaces the old PI1-PI7 phase-note stack with one concise status 
 - Keep adherence capped and target-aware.
 - Keep future coaching/marketplace ideas separate from current tracking logic until explicitly approved.
 
+
+
+
+## Universal migration Phase 1C — typed Brain/domain public contracts
+
+Implementation candidate: 2026-09-07
+
+The React Native migration now adds explicit TypeScript contracts around the existing Brain/domain public boundary without changing Brain behavior. Canonical physiology, target, execution, observed-TDEE, memory, strategy, coaching, projection and presentation logic remains under `src/core/engine/**`; canonical product/domain rules remain under `src/domain/**`.
+
+The migration type layer now names the stable product inputs used by the Brain — profile, target provenance/macros, daily history, weight history, program phases and date range — plus the stable top-level Brain output. These types are deliberately extensible and do not become formula, persistence, Firebase, UI or provider owners.
+
+The frozen 31-scenario Brain catalog, public-engine consumer boundaries and Brain v2 hardening cases remain the regression authority. Phase 1C formal acceptance requires the focused Brain/domain scenario/boundary suite plus TypeScript validation. No behavior change, target auto-application, Firebase schema change, billing change, UI migration or native provider implementation is introduced by this contract work.
 
 ## Brain v2 Phase 1 — Evidence foundation
 

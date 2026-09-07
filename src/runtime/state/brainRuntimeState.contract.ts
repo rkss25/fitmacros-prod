@@ -1,42 +1,45 @@
-export type BrainRuntimeRecord = Record<string, unknown>;
+import type {
+  BrainRuntimeDateRangeModel,
+  DailyLogRuntimeModel,
+  DomainRuntimeRecord,
+  MacroTargetRuntimeModel,
+  ProfileRuntimeModel,
+  ProgramPhaseRuntimeModel,
+  WeightLogRuntimeModel,
+} from '../domain/domainRuntime.contract';
 
-export type BrainRuntimeDateRange = {
-  startDate?: string;
-  endDate?: string;
-  requestedStartDate?: string;
-  requestedEndDate?: string;
-  [key: string]: unknown;
-};
+export type BrainRuntimeRecord = DomainRuntimeRecord;
+export type BrainRuntimeDateRange = BrainRuntimeDateRangeModel;
 
 export type BrainRuntimeTargetState = {
-  active?: BrainRuntimeRecord | null;
-  recommended?: BrainRuntimeRecord | null;
+  active?: MacroTargetRuntimeModel | null;
+  recommended?: MacroTargetRuntimeModel | null;
   [key: string]: unknown;
 };
 
 export type BrainRuntimeStateInput = {
-  profile?: BrainRuntimeRecord | null;
+  profile?: ProfileRuntimeModel | null;
   targetState?: BrainRuntimeTargetState | null;
-  dailyLogs?: BrainRuntimeRecord[] | null;
+  dailyLogs?: DailyLogRuntimeModel[] | null;
   dateRange?: BrainRuntimeDateRange | null;
   todayKey?: string;
-  weightHistory?: BrainRuntimeRecord[] | null;
-  programPhases?: BrainRuntimeRecord[] | null;
-  activeProgramPhase?: BrainRuntimeRecord | null;
+  weightHistory?: WeightLogRuntimeModel[] | null;
+  programPhases?: ProgramPhaseRuntimeModel[] | null;
+  activeProgramPhase?: ProgramPhaseRuntimeModel | null;
   persistedMemory?: BrainRuntimeRecord | null;
   previousStrategy?: BrainRuntimeRecord | null;
   strategyProgress?: BrainRuntimeRecord | null;
 };
 
 export type BrainRuntimeStateSnapshot = {
-  profile: BrainRuntimeRecord;
-  activeTarget: BrainRuntimeRecord | null;
-  dailyLogs: BrainRuntimeRecord[];
+  profile: ProfileRuntimeModel;
+  activeTarget: MacroTargetRuntimeModel | null;
+  dailyLogs: DailyLogRuntimeModel[];
   dateRange: BrainRuntimeDateRange;
   todayKey: string;
-  weightHistory: BrainRuntimeRecord[];
-  programPhases: BrainRuntimeRecord[];
-  activeProgramPhase: BrainRuntimeRecord | null;
+  weightHistory: WeightLogRuntimeModel[];
+  programPhases: ProgramPhaseRuntimeModel[];
+  activeProgramPhase: ProgramPhaseRuntimeModel | null;
   persistedMemory: BrainRuntimeRecord | null;
   previousStrategy: BrainRuntimeRecord | null;
   strategyProgress: BrainRuntimeRecord;

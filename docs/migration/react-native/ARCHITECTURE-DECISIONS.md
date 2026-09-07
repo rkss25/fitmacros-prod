@@ -317,6 +317,7 @@ Constraints:
 - the legacy `src/stores/coreEngine.selectors.js` may keep React/Zustand orchestration during the dual-runtime window, but its pure engine-output construction delegates to the universal runtime.
 - canonical domain modules intended for universal import must not require browser-only globals at module/runtime boundaries. Capability-safe access is allowed when it preserves existing web semantics; it does not imply that native persistence behavior has been implemented.
 - the 31 existing Brain scenarios and architecture boundaries are migration regression assets. The corrected Phase 1B.5 dependency-backed run passed the focused 45-test runtime suite and full 1347-test suite; later feature checkpoints must preserve that regression authority.
+- Phase 1C strengthens this accepted architecture with explicit typed profile/target/history/program-phase and stable top-level Brain output contracts under `src/runtime/**`; these are type/interface boundaries only and do not move or rewrite canonical formulas. Formal Phase 1C acceptance remains tied to the focused scenario/boundary/typecheck gate.
 - product features must not be migrated to this runtime until their authorized feature/subphase; Phase 1B.5 is compatibility infrastructure only.
 
 

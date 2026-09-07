@@ -1,3 +1,7 @@
+## 2026-09-07 — React Native migration Phase 1C typed Brain/domain contract candidate
+
+Completed the verified Phase 1C type-boundary gap without changing canonical Brain/domain behavior: added public profile/target/history/program-phase/date-range and stable Brain output contracts, a Phase 1C source/test/typecheck gate, and matching migration/Brain status documentation. Source/static validation and an isolated runtime TypeScript compile pass; current dependency-backed Vitest/repository typecheck remain pending because `npm ci` timed out in the AI environment, so Phase 1D is not yet authorized.
+
 ## 2026-09-07 — Phase 1B CNG ownership transfer and closure
 
 Accepted the user's explicit backup-based recovery exception for master-plan Phase 1B item 4, removed the legacy committed `ios/` and `android/` roots from the migration repository, kept generated native roots ignored under Expo CNG, and updated the Phase 1B validator/docs/agent safety rules so no Git tag/branch recovery exercise is required for this completed checkpoint. Phase 1B is now accepted and Phase 1C Brain/domain contracts are next; no Brain formulas, product features, Firebase behavior, billing, dependency versions, Vercel production ownership, EAS/native compile claims, or production cutover changed. Also aligned the baseline cleanup validator with the previously approved canonical development-workflows document and archived older changelog sections to satisfy the existing active-changelog hygiene limit without deleting history.

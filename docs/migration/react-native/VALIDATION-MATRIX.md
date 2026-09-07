@@ -445,3 +445,37 @@ Repository-side validation completed in the AI handoff environment:
 - `package-lock.json` remains unchanged because Phase 1B adds no dependency versions.
 
 That 2026-09-04 candidate record is historical. Phase 1B later closed on 2026-09-07 under the explicit backup-recovery native-ownership exception documented near the top of this matrix. The current AI environment again could not complete `npm ci`; accepted dependency-backed foundation evidence is carried forward only because dependency/config/product owners were unchanged by the closure checkpoint. Expo Doctor remains a separate network-sensitive diagnostic, with local project findings blocking and explicit external service failures documented separately.
+
+
+## 12. Phase 1C Brain/domain contracts validation contract — 2026-09-07
+
+Master-plan Phase 1C acceptance requires all seven section 6.3 requirements to be true at once. The repository now exposes three focused commands:
+
+```bash
+npm run migration:phase1c:source:validate
+npm run migration:phase1c:test
+npm run migration:phase1c:validate
+```
+
+`migration:phase1c:source:validate` proves source ownership and evidence invariants without requiring dependency installation:
+
+1. canonical Brain/domain implementation remains under `src/core/engine/**` + `src/domain/**` and stays JavaScript under `allowJs: true` / `checkJs: false`;
+2. the universal Brain runtime delegates only through `core/engine/publicRuntime` and the domain runtime re-exports `domain/indexPublic`;
+3. explicit public types exist for profile, target provenance/macros, daily history, weight history, program phases, date ranges, Brain inputs and stable top-level Brain output;
+4. the Phase 1A frozen scenario fixture hash remains unchanged and exactly 31 unique scenarios remain;
+5. target-provenance, historical-target, observed-TDEE, strategy-review/cooldown and conflict-suppression Brain v2 hardening scenarios remain present;
+6. Today/Insights/Projection consumer boundary tests remain present and constrain consumers to approved public engine surfaces;
+7. `src/runtime/**` remains free of UI/store/provider/browser/native SDK ownership.
+
+`migration:phase1c:test` runs the canonical `src/core/engine`, `src/domain`, universal `src/runtime` tests plus the relevant Brain/consumer architecture boundaries. Equivalent-input output drift is a blocker; tests/baselines must not be weakened to hide drift.
+
+`migration:phase1c:validate` composes the source contract, focused regression suite and repository `expo:typecheck` (`tsc --noEmit`). This is the **formal Phase 1C acceptance command**.
+
+Current AI-environment evidence:
+
+- `npm run migration:phase1c:source:validate` — PASS;
+- isolated TypeScript compilation of non-test `src/runtime/**` using the container's TypeScript compiler — PASS;
+- canonical Brain tree and domain tree deterministic hashes were identical before/after the Phase 1C implementation change;
+- `npm ci` timed out twice in this AI environment, so current `vitest` and repository `expo:typecheck` results are not claimed.
+
+Acceptance state: **candidate / dependency-backed gate pending**. Run `npm run migration:phase1c:validate` in the dependency-capable Workflow 1 StackBlitz environment after deployment. Do not advance to Phase 1D until it passes and the Phase 1C ledger is reconciled.

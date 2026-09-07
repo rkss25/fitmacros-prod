@@ -266,3 +266,16 @@ Phase 1B is architecture foundation, not product-feature parity. Phase 1B is acc
 | Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | accepted foundation; provider completion belongs to later phases |
 
 No row above means a production feature has migrated. Phase 1B is accepted; Phase 1C is now the next authorized phase.
+
+
+## Phase 1C Brain/domain contract candidate — 2026-09-07
+
+| Contract area | Canonical owner | Universal public owner | Current Phase 1C candidate | Remaining acceptance evidence |
+| --- | --- | --- | --- | --- |
+| Brain formulas/orchestration | `src/core/engine/**` | `src/runtime/brain/**` delegates to `publicRuntime` | unchanged canonical source; stable top-level typed output added | `migration:phase1c:validate` |
+| Domain product rules | `src/domain/**` | `src/domain/indexPublic.js` + `src/runtime/domain/**` | unchanged canonical rules; typed public domain models added | `migration:phase1c:validate` |
+| Runtime state input | canonical domain/state shapes | `src/runtime/state/**` | profile/target/history/program-phase inputs are now explicitly typed | `migration:phase1c:validate` |
+| Today / Insights / Projection Brain access | current feature view models | approved `indexPublic` / `publicRuntime` surfaces | existing consumer-boundary guards preserved; no feature migration performed | focused boundary tests in Phase 1C gate |
+| Brain v2 hardening | canonical 31-scenario catalog | same canonical fixtures + universal parity test | provenance, historical target snapshots, observed TDEE, review receipts/cooldown and conflict suppression preserved | focused scenario tests in Phase 1C gate |
+
+No product screen, Firebase repository, billing provider, web/native presentation, or feature state has migrated merely because the typed Brain/domain contract now exists. Feature parity remains owned by later controlling phases.

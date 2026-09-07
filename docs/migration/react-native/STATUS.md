@@ -4,7 +4,7 @@ Last updated: 2026-09-07
 
 ## Current controlling master-plan phase
 
-**Phase 1C — Migrate Brain/domain contracts first: next authorized phase. No new Phase 1C implementation is included in the Phase 1B closure checkpoint.**
+**Phase 1C — Migrate Brain/domain contracts first: implementation candidate active. Source/static contract validation passes; the dependency-backed Brain/domain regression + TypeScript gate remains pending before formal acceptance.**
 
 Phase 1A is closed. Phase 1A item 4 remains explicitly waived by the user rather than reported as completed screenshot evidence.
 
@@ -60,6 +60,27 @@ The current AI environment could not complete a clean `npm ci` within the execut
 
 `npm run migration:phase1b:validate` now resolves to the comprehensive deterministic Phase 1B integration gate when dependencies are available. Expo Doctor remains a separate network-sensitive diagnostic; external service failures are not silently converted into source failures.
 
+
+## Phase 1C implementation candidate — 2026-09-07
+
+The current Phase 1C candidate preserves `src/core/engine/**` and `src/domain/**` byte-for-byte while completing the typed universal boundary around them:
+
+- `src/runtime/domain/domainRuntime.contract.ts` now defines explicit public profile, target-provenance/macros, daily-history, weight-history, program-phase and date-range models;
+- `src/runtime/state/brainRuntimeState.contract.ts` consumes those domain models for the platform-neutral Brain snapshot;
+- `src/runtime/brain/brainRuntime.contract.ts` exposes typed engine input, stable top-level engine output and Today/Insights/Projection public contracts;
+- `src/runtime/index.ts` exports the public type surface for later universal consumers;
+- `scripts/validate-phase1c-brain-domain.mjs` and `migration:phase1c:*` scripts enforce canonical ownership, the frozen 31-scenario baseline, Brain v2 hardening fixtures, consumer boundaries and formal type/test acceptance.
+
+Current source/static evidence:
+
+- `npm run migration:phase1c:source:validate` — **PASS**;
+- isolated dependency-free TypeScript compile of non-test `src/runtime/**` — **PASS**;
+- canonical `src/core/engine/**` deterministic tree hash before/after this implementation remained `31c3b3332d9c78181f9c621302945812bc9aaf87809649163bb12a4725f42c97` across 118 files;
+- canonical `src/domain/**` deterministic tree hash before/after remained `45a042ca2c1dbd6a1ed8b6aaefd96ec25e5342940b4b77be31a42688f54a1450` across 32 files;
+- the frozen scenario fixture SHA-256 remains `3c2b145cebd6d7351ca0e5edf9cd0f221e1fee190415b125138af32c60b6a16a` and the catalog remains 31 scenarios.
+
+The AI environment could not complete `npm ci` within the execution window, so current `vitest`/repository `expo:typecheck` execution is **pending rather than claimed**. Formal Phase 1C acceptance therefore requires `npm run migration:phase1c:validate` in the dependency-capable Workflow 1 StackBlitz environment after this repository is deployed. Phase 1D remains unauthorized until that gate passes and the Phase 1C ledger is reconciled to accepted.
+
 ## Current production/reference architecture
 
 **React + Vite remains the live production/reference web/PWA architecture until explicit Phase 1M cutover approval.**
@@ -99,6 +120,6 @@ These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-**Phase 1C — Migrate Brain/domain contracts first.**
+**Complete the formal Phase 1C acceptance gate.**
 
-Start by verifying the existing `src/core/engine/**`, `src/domain/**`, `src/runtime/**`, public typed boundaries and golden/boundary tests against the seven controlling Phase 1C requirements. Preserve pre-existing groundwork; do not rewrite Brain formulas or duplicate domain rules. Implement only what is actually missing, then run the focused Brain/domain migration gate before proceeding to Phase 1D.
+Deploy the current Phase 1C candidate under Workflow 1 and run `npm run migration:phase1c:validate` in StackBlitz. If the source, focused Brain/domain regression and TypeScript checks all pass, reconcile `PHASE-1C-BRAIN-DOMAIN.md` and the migration status to accepted. Do not begin Phase 1D before that formal acceptance.

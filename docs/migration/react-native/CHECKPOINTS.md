@@ -151,6 +151,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Phase 1C — Migrate Brain/domain contracts first.**
+**Phase 1C formal acceptance — Brain/domain contracts.**
 
-Phase 1B is accepted. Begin Phase 1C by auditing its seven controlling requirements against the existing canonical `src/core/engine/**`, `src/domain/**`, `src/runtime/**`, typed/public boundaries and golden/boundary tests. Preserve the substantial pre-existing Phase 1C groundwork; do not rewrite Brain formulas, duplicate domain rules, or reimplement already-satisfied contracts. Implement only verified gaps and stop before Phase 1D until Phase 1C is formally accepted.
+The Phase 1C implementation candidate now completes the typed public contract gap while preserving the canonical Brain/domain implementation. Source/static validation passes. The exact next checkpoint is the dependency-backed `npm run migration:phase1c:validate` gate in Workflow 1 StackBlitz; Phase 1D remains blocked until that gate passes and Phase 1C is formally accepted.

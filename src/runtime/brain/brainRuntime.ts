@@ -8,6 +8,8 @@ import { createBrainRuntimeStateSnapshot } from '../state/brainRuntimeState';
 import type { BrainRuntimeStateInput } from '../state/brainRuntimeState.contract';
 import type {
   BrainEngineInput,
+  BrainEngineOutput,
+  BrainPresentationItem,
   BrainRuntimeContractLayer,
   BrainRuntimeOutput,
   InsightsSurfaceRuntimeInput,
@@ -18,9 +20,9 @@ import type {
 
 const runProjectionGuidanceEngineCompat = runProjectionGuidanceEngine as unknown as (
   input?: ProjectionGuidanceRuntimeInput
-) => Record<string, unknown>;
+) => BrainEngineOutput;
 
-function buildContractLayer(output: Record<string, unknown>): BrainRuntimeContractLayer {
+function buildContractLayer(output: BrainEngineOutput): BrainRuntimeContractLayer {
   const presentation = (output.presentation || {}) as Record<string, unknown>;
 
   return {
@@ -31,14 +33,14 @@ function buildContractLayer(output: Record<string, unknown>): BrainRuntimeContra
     memory: (output.memory || {}) as Record<string, unknown>,
     strategy: (output.strategy || {}) as Record<string, unknown>,
     guidance: (presentation.guidance || {}) as Record<string, unknown>,
-    insights: (presentation.smartInsights || []) as unknown[],
+    insights: (presentation.smartInsights || []) as BrainPresentationItem[],
     status: (output.status || {}) as Record<string, unknown>,
     context: (output.context || {}) as Record<string, unknown>,
   };
 }
 
-export function runUniversalBrainEngine(input: BrainEngineInput = {}): Record<string, unknown> {
-  return runCoreEngine(input) as Record<string, unknown>;
+export function runUniversalBrainEngine(input: BrainEngineInput = {}): BrainEngineOutput {
+  return runCoreEngine(input) as BrainEngineOutput;
 }
 
 export function buildUniversalBrainOutput(
@@ -57,20 +59,20 @@ export const buildSelectedCoreEngineOutput = buildUniversalBrainOutput;
 
 export function runUniversalProjectionGuidance(
   input: ProjectionGuidanceRuntimeInput = {}
-): Record<string, unknown> {
+): BrainEngineOutput {
   return runProjectionGuidanceEngineCompat(input);
 }
 
 export function analyzeUniversalTodaySurface(
   input: TodaySurfaceRuntimeInput = {}
-): unknown[] {
-  return analyzeTodaySurface(input) as unknown[];
+): BrainPresentationItem[] {
+  return analyzeTodaySurface(input) as BrainPresentationItem[];
 }
 
 export function analyzeUniversalInsightsSurface(
   input: InsightsSurfaceRuntimeInput = {}
-): unknown[] {
-  return analyzeInsightsSurface(input) as unknown[];
+): BrainPresentationItem[] {
+  return analyzeInsightsSurface(input) as BrainPresentationItem[];
 }
 
 export const universalBrainRuntime: UniversalBrainRuntime = Object.freeze({

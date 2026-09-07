@@ -10,6 +10,8 @@ export {
 
 export type {
   BrainEngineInput,
+  BrainEngineOutput,
+  BrainPresentationItem,
   BrainRuntimeContractLayer,
   BrainRuntimeOutput,
   InsightsSurfaceRuntimeInput,
@@ -29,5 +31,21 @@ export type {
   BrainRuntimeStateSnapshot,
   BrainRuntimeTargetState,
 } from './state/brainRuntimeState.contract';
+
+export type {
+  BrainRuntimeDateRangeModel,
+  DailyLogContextSnapshotRuntimeModel,
+  DailyLogRuntimeModel,
+  DomainRuntimeRecord,
+  FitmacrosActivityLevel,
+  FitmacrosGoal,
+  FitmacrosSex,
+  FitmacrosTargetSource,
+  MacroTargetRuntimeModel,
+  MacroTotalsRuntimeModel,
+  ProfileRuntimeModel,
+  ProgramPhaseRuntimeModel,
+  WeightLogRuntimeModel,
+} from './domain/domainRuntime.contract';
 
 export * from './domain/domainRuntime';

@@ -93,7 +93,10 @@
     "migration:phase1b:validate": "node ./scripts/validate-phase1b-foundation.mjs && npm run expo:integration:gate",
     "migration:phase1b:git:find-baseline": "node ./scripts/find-phase1a-git-baseline.mjs",
     "migration:phase1a:source:validate": "node ./scripts/validate-phase1a-closure.mjs --allow-pending-runtime-visuals",
-    "migration:phase1a:visual:capture": "node ./scripts/capture-phase1a-visual-baseline.mjs"
+    "migration:phase1a:visual:capture": "node ./scripts/capture-phase1a-visual-baseline.mjs",
+    "migration:phase1c:source:validate": "node ./scripts/validate-phase1c-brain-domain.mjs && npm run expo:brain:validate && npm run domain:validate",
+    "migration:phase1c:test": "vitest run src/core/engine src/domain src/runtime src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/consumerViewModelBoundary.test.js src/lib/architecture/domainAdapterBoundary.test.js src/lib/architecture/engineBoundary.test.js src/lib/architecture/guidanceBoundary.test.js src/lib/architecture/guidanceSurfaceBoundary.test.js src/lib/architecture/projectionBoundary.test.js src/lib/architecture/universalRuntimeBoundary.test.js --pool=forks --poolOptions.forks.singleFork=true",
+    "migration:phase1c:validate": "npm run migration:phase1c:source:validate && npm run migration:phase1c:test && npm run expo:typecheck"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",
