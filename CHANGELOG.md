@@ -1,3 +1,11 @@
+## 2026-09-07 — Phase 1B CNG ownership transfer and closure
+
+Accepted the user's explicit backup-based recovery exception for master-plan Phase 1B item 4, removed the legacy committed `ios/` and `android/` roots from the migration repository, kept generated native roots ignored under Expo CNG, and updated the Phase 1B validator/docs/agent safety rules so no Git tag/branch recovery exercise is required for this completed checkpoint. Phase 1B is now accepted and Phase 1C Brain/domain contracts are next; no Brain formulas, product features, Firebase behavior, billing, dependency versions, Vercel production ownership, EAS/native compile claims, or production cutover changed. Also aligned the baseline cleanup validator with the previously approved canonical development-workflows document and archived older changelog sections to satisfy the existing active-changelog hygiene limit without deleting history.
+
+## 2026-09-07 — Canonical development workflows and StackBlitz sync helpers
+
+Added `docs/dev-rule/development-workflows.md` as the single Workflow 1/2/3 authority, made Workflow 1 the normal AI → full-repo ZIP → StackBlitz review/commit/push → GitHub/Vercel path, kept Workflow 2 equivalent with Mac/native tooling available, and limited Workflow 3 to explicitly selected direct local-agent work. Added non-destructive `stackblitz:sync-status` and explicit destructive `stackblitz:hard-sync` (`origin/main` wins, no `git restore`), then aligned AGENTS/docs/relevant skills by reference without changing product behavior, migration phase definitions, Firebase/native ownership, Brain/domain logic, billing, or dependency versions.
+
 ## 2026-09-06 — Phase 1B Git recovery helper reconciliation
 
 Corrected the Phase 1B recovery helpers to use the already-approved exact Phase 1A baseline commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8` recorded by the exact-baseline validation instead of rescanning Git history with a second hard-coded blob-fingerprint set. `migration:phase1b:git:find-baseline` now resolves that exact commit and checks legacy/migration markers directly. `migration:phase1b:git:verify` now requires the immutable `pre-rn-migration-2026-09-03` tag and `legacy/react-vite-production` branch to point to that exact commit, verifies the active `migration/react-native-universal` branch is synchronized to origin, and confirms both recovery refs are preserved remotely before native ownership transfer. No native roots, application code, dependencies, Firebase behavior, Brain/domain logic, or later migration phases were changed.
@@ -203,13 +211,6 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Added `repo:hygiene:validate` and included it in `release:validate` to guard against generated artifacts, personal paths, missing cleanup records, and active-changelog growth.
 - Re-verified the audit cleanup candidates and preserved actively referenced placeholders, validator-owned native phase docs, product logic, UI behavior, Firebase paths, billing, ads, and native configuration.
 
-## 2026-07-13 — Phase 4 performance, ads, and observability finalization
-
-- Bounded client and server template reads to 250 records and added a server-enforced maximum library capacity.
-- Removed global all-authenticated-route preloading while preserving contextual and delayed overlay preloads.
-- Added live AdSense release configuration and production observability validators.
-- Routed remaining Firebase client diagnostics through the shared observability logger.
-- Added the Phase 4 checks to `release:validate` and documented deployment requirements.
 # 2026-07-13 — Phase 2 high-priority pre-release hardening
 ## 2026-07-13 — Phase 3 native pre-release hardening
 
@@ -237,30 +238,6 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Added a release validation gate, updated native/release validators, patched Functions production dependency vulnerabilities, and refreshed Billing/Data Model Wiki plus native billing docs.
 - No broad UI redesign, onboarding flow, simulator math, food logging math, AdSense placement behavior, public page routing, or native keyboard/chrome behavior was changed.
 
-# 2026-07-12 — Native keyboard event source correction
-
-- Corrected the native keyboard/chrome contract so Capacitor native shells no longer treat visualViewport-only movement as keyboard-open; Android emulator scrolling or viewport movement should not hide TopNav and BottomNav unless Capacitor Keyboard reports an actual keyboard show event.
-- Changed the shared native keyboard bridge to attempt the safe `Keyboard.show()` request for any Capacitor native platform after a focused text input receives focus, instead of limiting that request to Android only.
-- Blocked AdSlot QA placeholder previews inside Capacitor native shells so native builds remain ad-free while AdSense review/live rollout stays web-only.
-- Updated tests, native Phase 3 validation, AdSense validation, Wiki/docs, and this changelog. No Firebase, billing, auth, food logging, scanner/camera business logic, simulator math, onboarding, live AdSense rollout, or public-page ads were changed.
-
-# 2026-07-12 — Native keyboard focus chrome guard fix
-
-- Corrected a native shell regression where Capacitor focused-input state could hide both TopNav and BottomNav before the iOS/Android soft keyboard was actually visible.
-- Removed `data-native-input-focused="true"` as a chrome-hide selector from TopNav, BottomNav, and ContentFrame masking while preserving real keyboard-open hiding through `data-virtual-keyboard-open="true"` and `data-native-keyboard-open="true"` plus composer hiding through `data-bottom-composer-open="true"`.
-- Updated native Phase 3 validation/docs and the CSS/UI Wiki contract so future native fixes do not reintroduce focus-only nav hiding.
-- No AdSense runtime, Firebase, billing, auth, food logging, scanner/camera business logic, simulator math, or onboarding behavior was changed.
-
-# 2026-07-10 — AdSense review-state handoff and post-approval checklist
-
-- Documented the user-confirmed Google AdSense operational state after deployment: `ads.txt` is live, site ownership is verified, site review is requested, Google CMP was selected for the European regulations message, and Auto Ads should remain off.
-- Added `docs/updates/adsense-site-review-status.md` so the next development session knows what to wait for and exactly what to do once AdSense marks `fitmacros.app` as Ready; expanded `docs/ads/adsense-phased-implementation.md`, `docs/README.md`, `README.md`, and the admin Billing Wiki AdSense section with the Vercel env requirements, post-approval slot-ID rollout, authenticated-page crawler/demo-account follow-up, and rollback steps.
-- Preserved the existing guarded AdSlot implementation, live-off default, manual-placement strategy, premium/ad-free promise, consent gate, native-shell block, public-page ad-free scope, Firebase rules/functions, billing logic, scanner/camera flows, onboarding, simulator, and native project files.
-## 2026-07-13 — Emergency Firebase Backend Deploy Helper
-- Removed the Functions-local `firebase-tools` dev dependency from `functions/package.json` so deploy-discovery installs do not pull the full Firebase CLI dependency tree.
-- Pruned `functions/package-lock.json` to production Functions dependencies only.
-- Updated the local native sync helper to install Functions production dependencies with `--omit=dev` for faster, safer Firebase SDK discovery.
-- Added `scripts/deploy-firebase-backend.sh` for coordinated Functions, Firestore rules, and Firestore indexes deployment without running the full local native sync.
 # 2026-07-01 — Native Phase 0/1 foundation guardrails
 - Historical validator-owned checkpoint retained so native Phase 0/1 release validation can prove the foundation guardrail implementation is still represented in active handoff history.
 # 2026-07-10 — Native Phase 5B RevenueCat Test Store integration

@@ -99,8 +99,8 @@ assert(metroConfig.includes("require('expo/metro-config')"), 'Metro config must 
 assert(metroConfig.includes('module.exports = config'), 'Metro config must export CommonJS for the ESM-package Expo Doctor compatibility fix.');
 
 const easIgnore = read('.easignore');
-assert(/^\/ios$/m.test(easIgnore), '.easignore must exclude the committed legacy Capacitor ios directory from EAS/CNG uploads.');
-assert(/^\/android$/m.test(easIgnore), '.easignore must exclude the committed legacy Capacitor android directory from EAS/CNG uploads.');
+assert(/^\/ios$/m.test(easIgnore), '.easignore must exclude generated ios/ from EAS/CNG source uploads.');
+assert(/^\/android$/m.test(easIgnore), '.easignore must exclude generated android/ from EAS/CNG source uploads.');
 
 const eas = JSON.parse(read('eas.json'));
 assert(eas.build?.development?.developmentClient === true, 'EAS development profile must produce a development client.');

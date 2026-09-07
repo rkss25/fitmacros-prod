@@ -367,6 +367,26 @@ Consequences:
 
 ## ADR-029 — CNG ownership transfer is conditional on real Git recovery proof
 
+**Status:** Superseded for Phase 1B item 4 by ADR-030 after explicit user approval on 2026-09-07. The underlying recoverability principle remains valid.
+
 **Decision:** root `/ios` and `/android` are ignored as future CNG-generated roots and EAS excludes them from source upload. The Phase 1B candidate ZIP still contains the tracked legacy Capacitor projects because ZIP handoffs have no `.git`. The migration branch may remove those projects only after the immutable pre-migration tag and `migration/react-native-universal` branch are verified and pushed to `origin`.
 
 **Why:** The master plan explicitly conditions native-project removal on a safe migration recovery point. Deleting the only preserved native baseline from a ZIP-only environment would be an irreversible sequencing error. After the external Git gate, generated Expo native roots are not long-term source of truth and remain ignored/untracked.
+
+
+## ADR-030 — Phase 1B native ownership uses the approved full-backup recovery exception
+
+**Status:** Accepted 2026-09-07
+
+**Decision:** For master-plan Phase 1B item 4, the user explicitly approved the checksum-pinned full legacy baseline archive plus additional user-retained full legacy repository backups as sufficient recovery protection. No additional Git tag/branch recovery work is required for this completed checkpoint. Root `ios/` and `android/` are removed from repository source and Expo CNG owns generated native roots through `app.config.ts`, config/plugins and other durable native configuration.
+
+**Why:** The product already has multiple complete legacy backups and the repeated Git/tag recovery exercise introduced operational complexity without improving actual recoverability. The master plan's safety intent is preserved by durable full-repository backups while the later explicit user instruction overrides only the Git-specific mechanism.
+
+**Constraints:**
+
+- `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json` is the machine-readable acceptance record.
+- the known legacy baseline archive remains `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip` with SHA-256 `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`.
+- no Git tag, branch or historical commit is claimed as verified by this exception.
+- generated Expo `ios/` and `android/` roots remain ignored/untracked and are not long-term repository source.
+- `src/main.jsx`, `src/legacy-app/**`, `capacitor.config.json`, Vite production web/PWA, Firebase/backend contracts, Brain/domain behavior and product features are not retired or migrated by this decision.
+- Xcode/Gradle compile, simulator/device launch, EAS, store readiness and production cutover remain separate later gates.

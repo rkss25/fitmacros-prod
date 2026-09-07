@@ -26,7 +26,7 @@ The controlling PDF, page 17, section 6.1 item 2 requires full applicable valida
 
 The controlling plan ordinarily requires item 4 before Gate 1A. On 2026-09-05 the user explicitly overrode that requirement for Phase 1A closure, confirmed an older legacy-repository backup is retained, and instructed the migration to move on without the runtime screenshot set. The repository therefore records a waiver instead of inventing missing evidence. The six public/static references remain valid; the 20-state runtime matrix is preserved for historical/reference use and no pending runtime PNG is represented as complete.
 
-Phase 1B is now the active controlling phase. Its own Git recovery/native-ownership safety prerequisite is **not** waived by the screenshot decision: legacy `ios/` and `android/` must remain untouched until the Phase 1B recovery verifier passes in the GitHub-backed migration checkout. Later-phase implementation remains pre-existing groundwork until its controlling phase is accepted.
+Phase 1B subsequently completed on 2026-09-07. Its native-ownership recovery prerequisite was satisfied by a separate explicit user-approved backup-recovery exception; the Phase 1A screenshot waiver did not itself authorize that transfer. Later-phase implementation remains pre-existing groundwork until its controlling phase is accepted.
 
 
 ## Phase 1A item 4 capture implementation — 2026-09-05
@@ -64,6 +64,4 @@ The accepted migration repository subsequently passed 246/246 Vitest files and 1
 
 ## Next master-plan work
 
-**Phase 1B — Create the Expo universal foundation** is now active. Items 1–3 and 5–9 are already implemented as verified groundwork. The next action is Phase 1B item 4: verify the immutable recovery tag plus `migration/react-native-universal` branch in the GitHub-backed checkout, then use the guarded native-ownership transfer helper.
-
-Do not jump to Phase 1C or onboarding/profile. Phase 1C starts only after Phase 1B item 4 and the Phase 1B acceptance gates pass; onboarding/profile remains Phase 1I.
+**Phase 1B — Create the Expo universal foundation** subsequently closed on 2026-09-07 under the separately approved backup-recovery exception for item 4. Phase 1C is therefore the next authorized phase; onboarding/profile remains Phase 1I.

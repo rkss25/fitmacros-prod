@@ -27,6 +27,24 @@ For migration sequencing:
 
 Historical labels such as `1B.1` through `1B.6` are internal implementation checkpoints, not controlling master-plan phase numbers.
 
+## Development workflow
+
+The canonical workflow definitions live in:
+
+`docs/dev-rule/development-workflows.md`
+
+Every session must identify and follow one of these exact workflows:
+
+- `Workflow 1 — Online Repo`
+- `Workflow 2 — Local Mac`
+- `Workflow 3 — Direct Local Agent`
+
+`Workflow 1 — Online Repo` is the normal/default fitmacros workflow unless the user explicitly indicates local/native work or direct local-agent work. Once the workflow is clear, do not ask the user to explain it again. A workflow may change between sessions.
+
+Do not duplicate the full workflow definitions in other docs or skills. Do not add routine branches, tags, worktrees, clone steps, recovery procedures, packaging steps, or Git synchronization commands merely because a workflow is selected. Use Git synchronization only when there is a real synchronization problem. Workflows 1 and 2 require the AI to deliver the complete updated repository ZIP; Workflow 3 does not pretend a ZIP handoff occurred when a direct local agent modified the real local repository.
+
+The workflow document controls development mechanics only. It does not redefine migration phases/gates, source-of-truth rules, validation, architecture, platform support, Firebase safety, or production ownership.
+
 ## Mandatory reading
 
 Before migration work, inspect the files relevant to the requested task, beginning with:
@@ -73,18 +91,13 @@ The active migration branch is:
 
 `migration/react-native-universal`
 
-Recovery references include:
+Phase 1B native ownership transfer is now protected by the explicit 2026-09-07 backup-recovery exception in `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`. The checksum-pinned legacy baseline archive plus user-confirmed additional full legacy backups satisfy that completed checkpoint; future sessions must not reopen the Git-tag/branch recovery exercise unless new contradictory evidence appears.
 
-- `pre-rn-migration-2026-09-03`
-- `legacy/react-vite-production`
-
-Do not move, delete, force-update, or rewrite these recovery references.
-
-Do not force push, rewrite Git history, reset destructively, or perform destructive Git cleanup unless explicitly authorized.
+Do not force push, rewrite Git history, reset destructively, or perform destructive Git cleanup unless explicitly authorized and genuinely necessary.
 
 ## Production ownership
 
-The existing React/Vite/Capacitor application remains the production/reference implementation until explicit migration cutover.
+The existing React/Vite web/PWA application remains the production/reference implementation until explicit migration cutover. The former committed Capacitor native baseline is preserved in the checksum-pinned legacy backup set; generated Expo native projects are now CNG-owned outputs in the migration repository.
 
 Preserve:
 
@@ -98,11 +111,9 @@ Do not switch production ownership to Expo prematurely.
 
 ## Native ownership
 
-Committed root `ios/` and `android/` currently represent legacy/native migration state.
+Phase 1B transferred native-project ownership to Expo CNG under the explicit user-approved backup-recovery exception. Root `ios/` and `android/` are no longer repository source; they are generated/ignored CNG outputs.
 
-Never delete, overwrite, regenerate, or run Expo Prebuild over committed native roots unless the active master-plan requirement explicitly authorizes the ownership transfer and all required recovery gates have been proven.
-
-Generated Expo native projects are not automatically source of truth.
+Persistent native configuration belongs in `app.config.ts`, Expo config/plugins and other durable config/module owners. Do not commit generated CNG roots or treat them as long-term source of truth. Run Prebuild only when the controlling task requires generated native projects, and keep production/native cutover separate from this ownership decision.
 
 ## Architecture
 

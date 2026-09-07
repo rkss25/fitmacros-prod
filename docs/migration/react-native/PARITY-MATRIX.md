@@ -176,7 +176,7 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Route root | current Vite orchestration now preserved at `src/legacy-app/**` | standard Expo `src/app/**` | Phase 1B.2 route groups/placeholders established | route structure migrated; product parity not started |
 | Bundler | Vite | Metro via `metro.config.cjs` | both configs present; Vite remains production build | web cutover not started |
 | Type system | JS/JSX legacy | strict TypeScript baseline with JS allowed | no mass conversion | behavior unchanged |
-| Native configuration | committed Capacitor `ios/`/`android/` + `capacitor.config.json` | `app.config.ts` + expo-dev-client/CNG intent | Expo config added; no prebuild over legacy projects | native compile parity deferred |
+| Native configuration | legacy Capacitor baseline preserved in full-repo backups + `capacitor.config.json` retained during Phase 1 | `app.config.ts` + expo-dev-client/CNG | Phase 1B ownership transfer accepted; generated native roots are ignored/untracked | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
 | Web/PWA | Vite/Vercel + current PWA/SEO | Expo static-web configuration + migration web/PWA/SEO adapters | source foundation implemented; dependency-backed export evidence pending | Phase 1B.3 candidate |
 | Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1B.4 web repository adapter established; native RNFirebase implementation pending | no product data consumer migrated; Brain parity preserved by non-change |
@@ -246,23 +246,23 @@ Phase 1B.5 does **not** migrate Today, Insights, Projection, targets, meals, aut
 | Public/static binary assets | `scripts/validate-expo-public-assets.mjs` | accepted; 110/110 canonical food icons plus PWA/SEO root assets validated | preserve exact parity |
 | Universal web export | `npm run expo:web:build` | accepted; 100 Expo static route outputs generated and web/PWA/SEO export validation passed | production cutover remains later |
 | Universal Brain/runtime | `npm run expo:brain:test` | corrected StackBlitz run passed 45/45 focused tests; full suite passed 1347/1347 | no feature consumer migration yet |
-| Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | accepted; isolated CNG/prebuild passed and committed Capacitor projects remained protected | Xcode/Gradle compile still later |
-| Production ownership | `src/main.jsx`, `vercel.json`, committed Capacitor native dirs | unchanged legacy/reference owners | cutover prohibited until later web/native gates |
+| Clean native generation | `scripts/validate-expo-native-prebuild.mjs` | accepted; isolated CNG/prebuild passed, and Phase 1B later removed legacy committed native roots under the explicit backup-recovery exception | Xcode/Gradle compile still later |
+| Production ownership | `src/main.jsx`, `vercel.json`, legacy React/Vite product owners | web/PWA production remains legacy/reference; native project source ownership moved to CNG | cutover prohibited until later web/native gates |
 | Feature presentation/state | Expo route placeholders only | deliberately not migrated | no feature migration yet; onboarding + Profile fundamentals belongs to master-plan Phase 1I after Phases 1B–1H are accepted |
 
 ## Master-plan Phase 1B foundation ledger
 
-Phase 1B is architecture foundation, not product-feature parity. The current candidate establishes Expo SDK 57/TypeScript/Router, `src/app` + Metro, static web output, `expo-dev-client`/CNG, production config identity, coexisting development/preview/production app variants, exact Node `22.23.1`, Expo validation scripts, and platform dependency boundaries.
+Phase 1B is architecture foundation, not product-feature parity. Phase 1B is accepted and establishes Expo SDK 57/TypeScript/Router, `src/app` + Metro, static web output, `expo-dev-client`/CNG, production config identity, coexisting development/preview/production app variants, exact Node `22.23.1`, Expo validation scripts, platform dependency boundaries, and CNG ownership of generated native roots.
 
 | Foundation concern | Legacy/reference owner | Universal candidate owner | Current state |
 | --- | --- | --- | --- |
-| App bootstrap/tooling | Vite + Capacitor | Expo SDK 57 + Expo Router + Metro | candidate implemented; production remains legacy |
-| Web output architecture | Vite build/prerender | Expo static export | candidate implemented/proven historically; rerun candidate gate pending |
-| Native project ownership | tracked Capacitor `ios/` + `android/` | CNG-generated ignored roots | transfer blocked until immutable Git recovery proof is verified/pushed |
-| Production app identity | `app.fitmacros.app` | `app.fitmacros.app` | preserved |
-| Development coexistence | legacy workflow | `app.fitmacros.app.dev` / `fitmacros-dev` | candidate implemented |
-| Preview coexistence | legacy workflow | `app.fitmacros.app.preview` / `fitmacros-preview` | candidate implemented |
-| Runtime toolchain | Node 22 major | `.nvmrc` + EAS Node `22.23.1`; npm lockfile preserved | candidate implemented |
-| Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | candidate implemented; provider completion belongs to later phases |
+| App bootstrap/tooling | Vite + Capacitor reference | Expo SDK 57 + Expo Router + Metro | accepted foundation; production web/PWA remains legacy |
+| Web output architecture | Vite build/prerender | Expo static export | accepted foundation; production cutover remains later |
+| Native project ownership | legacy Capacitor roots preserved in checksum-pinned full backups | CNG-generated ignored roots | accepted under explicit 2026-09-07 backup-recovery exception; root `ios/`/`android/` removed from repository source |
+| Production app identity | `app.fitmacros.app` | `app.fitmacros.app` | accepted/preserved |
+| Development coexistence | legacy workflow | `app.fitmacros.app.dev` / `fitmacros-dev` | accepted foundation |
+| Preview coexistence | legacy workflow | `app.fitmacros.app.preview` / `fitmacros-preview` | accepted foundation |
+| Runtime toolchain | Node 22 major | `.nvmrc` + EAS Node `22.23.1`; npm lockfile preserved | accepted foundation |
+| Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | accepted foundation; provider completion belongs to later phases |
 
-No row above means a production feature has migrated. Phase 1C remains blocked until the Phase 1B item-4 Git/CNG transfer and acceptance commands pass.
+No row above means a production feature has migrated. Phase 1B is accepted; Phase 1C is now the next authorized phase.

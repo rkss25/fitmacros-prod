@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-07",
+  "phase": "Phase 1B",
+  "requirement": 4,
+  "decision": "user-approved-backup-recovery-exception",
+  "status": "accepted",
+  "summary": "The user explicitly approved existing full legacy repository backups as sufficient recovery protection for the Phase 1B CNG native-ownership transfer and instructed the migration to proceed without additional Git tag/branch recovery work.",
+  "recoveryEvidence": {
+    "checksumPinnedLegacyArchive": {
+      "name": "fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip",
+      "sha256": "7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a"
+    },
+    "additionalUserRetainedLegacyBackupsConfirmed": true
+  },
+  "nativeOwnershipTransfer": {
+    "from": "legacy committed Capacitor ios/android roots",
+    "to": "Expo Continuous Native Generation from app.config.ts/config plugins with generated ios/android ignored and untracked",
+    "removePaths": [
+      "ios",
+      "android"
+    ],
+    "preserveDuringPhase1": [
+      "src/main.jsx",
+      "src/legacy-app",
+      "capacitor.config.json",
+      "legacy React/Vite production web/PWA behavior"
+    ]
+  },
+  "acceptanceConditions": [
+    "root ios/ and android/ are absent from the delivered migration repository",
+    ".gitignore and .easignore continue to exclude generated /ios and /android",
+    "expo-dev-client remains configured",
+    "isolated Expo CNG/prebuild validation generates clean iOS and Android projects from configuration",
+    "Phase 1B source/foundation/type/dependency gates pass",
+    "no Git tag or recovery branch is claimed as verified by this exception",
+    "no Xcode, Gradle, simulator, emulator, device, EAS build, or store validation is claimed by this exception"
+  ],
+  "explicitNonClaims": {
+    "gitTagVerified": false,
+    "legacyRecoveryBranchVerified": false,
+    "nativeCompileVerified": false,
+    "nativeLaunchVerified": false,
+    "productionCutoverAuthorized": false
+  }
+}

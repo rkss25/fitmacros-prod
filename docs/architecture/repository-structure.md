@@ -35,7 +35,7 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 
 ## Current dual-runtime migration groundwork
 
-The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again on 2026-09-05 after exact-baseline reconciliation. Phase 1A remains open because item 4 authenticated/mobile visual evidence is still missing. The real nine-item Phase 1B universal foundation exists as pre-existing candidate groundwork, but native ownership transfer and Phase 1C remain unauthorized until Phase 1A is formally accepted. The ownership map below preserves already-approved groundwork without treating later-phase work as accepted feature migration.
+The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again after the Phase 1A waiver. Phase 1A is closed and Phase 1B is accepted as of 2026-09-07. Phase 1B native ownership transferred to Expo CNG under the explicit user-approved backup-recovery exception; Phase 1C is the next authorized phase. The ownership map below preserves already-approved groundwork without treating later-phase work as automatically accepted.
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
@@ -52,7 +52,7 @@ The repository contains both the live/reference Vite + Capacitor application and
 - `src/app/+html.tsx`: global Expo web document/PWA head. Route-specific canonical/title/description metadata does not belong here.
 - `app.config.ts`: Expo configuration source of truth with the standard `src/app` Router convention, Metro/static web output, canonical production identity `app.fitmacros.app`, and explicit development/preview/production variant identities selected by `FITMACROS_APP_VARIANT`.
 - `metro.config.cjs`: Expo Metro baseline in CommonJS form so the root package can remain ESM without breaking Expo Doctor's Metro-config loader.
-- `.easignore`: excludes legacy/generated root `ios/` and `android/` from EAS upload so CNG creates clean native projects; the current candidate ZIP still carries the legacy Capacitor roots only because the external Git recovery proof required before ownership transfer is unavailable in ZIP-only handoffs.
+- `.easignore`: excludes generated root `ios/` and `android/` from EAS upload so CNG creates clean native projects from authoritative configuration.
 - `eas.json`: development/preview/production EAS profiles select distinct application variants and pin Node `22.23.1`; no EAS release or production cutover is authorized by Phase 1B.
 - `tsconfig.json` and `expo-env.d.ts`: strict TypeScript baseline for new migration code while allowing existing JavaScript to remain unchanged.
 - `scripts/validate-expo-foundation.mjs`, `scripts/validate-expo-routing.mjs`, `scripts/validate-expo-web-foundation.mjs`, `scripts/validate-platform-service-adapters.mjs`, and `scripts/validate-brain-runtime-compatibility.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, dual-runtime preservation, static web/PWA/SEO configuration, generated-export evidence, provider leakage, and canonical Brain/domain/runtime compatibility.
@@ -61,10 +61,10 @@ The repository contains both the live/reference Vite + Capacitor application and
 
 - `scripts/validate-foundation-integration.mjs`: Phase 1B.6 source ownership guard that keeps Expo routes as placeholders and prevents production/native ownership drift.
 - `scripts/validate-expo-public-assets.mjs`: exact public asset inventory guard, including the 110 canonical food-icon WebP files.
-- `scripts/validate-expo-native-prebuild.mjs`: isolated temporary-workspace CNG generation check; it must never run Prebuild over committed Capacitor native directories.
+- `scripts/validate-expo-native-prebuild.mjs`: isolated temporary-workspace CNG generation check; it verifies clean native projects from configuration without making generated roots repository source.
 - `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md`: historical internal composed foundation gate/evidence owner; preserve it as regression infrastructure while master-plan phases are audited in order.
 
-In this Phase 1B candidate ZIP, committed `ios/` and `android/` remain Capacitor production/reference projects because the required Git recovery tag cannot be verified without `.git`. After the verified migration tag/branch is safely pushed, those tracked roots are removed from the migration branch and Expo CNG becomes authoritative; generated roots stay ignored/untracked. Expo Prebuild must never overwrite the legacy projects in place.
+Phase 1B removed the legacy committed `ios/` and `android/` roots under the explicit user-approved backup-recovery exception. Expo CNG is now authoritative for generated native projects; generated roots stay ignored/untracked and persistent native configuration belongs in `app.config.ts`, Expo config/plugins and other durable native owners. The checksum-pinned legacy archive and user-retained full backups preserve the former Capacitor native baseline.
 
 ## Cleanup rules
 

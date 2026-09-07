@@ -87,4 +87,4 @@ This is an evidence exception only. It does not authorize a product change and d
 
 ## Acceptance rule
 
-**Phase 1A item 4 is WAIVED BY USER for Phase 1A closure.** Six public/static references are valid and preserved. The 20 authenticated/mobile runtime captures remain uncompleted and are not claimed as evidence. Phase 1B may proceed, subject to its independent Git recovery/native-ownership safety gate.
+**Phase 1A item 4 is WAIVED BY USER for Phase 1A closure.** Six public/static references are valid and preserved. The 20 authenticated/mobile runtime captures remain uncompleted and are not claimed as evidence. Phase 1B later closed under its separate explicit backup-recovery native-ownership exception.

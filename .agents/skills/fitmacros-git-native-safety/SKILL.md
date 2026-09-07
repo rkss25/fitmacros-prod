@@ -5,11 +5,15 @@ description: Govern fitmacros branch/tag operations, recovery points, baseline c
 
 # fitmacros Git and native safety
 
+Use `docs/dev-rule/development-workflows.md` for development mechanics. Do not introduce branches, tags, worktrees, clone procedures, recovery procedures, or routine sync commands merely because a workflow is active. Git/native safety machinery is justified only by a real synchronization/recovery/native-ownership requirement or a controlling migration gate. Prefer `npm run stackblitz:sync-status` for a non-destructive StackBlitz/GitHub check when synchronization is genuinely in question. `npm run stackblitz:hard-sync` is an explicitly destructive reset of StackBlitz to `origin/main`; never run it without the user's explicit intent.
+
 Follow root `AGENTS.md`. Use sibling `../fitmacros-migration-control/SKILL.md` for controlling migration requirements/sequencing and `../fitmacros-validation-evidence/SKILL.md` for validation and evidence quality. This skill governs safe execution and recovery, not phase acceptance. Repository paths below are root-relative.
+
+Phase 1B item 4 exception: on 2026-09-07 the user explicitly approved the checksum-pinned full legacy baseline archive plus additional retained full legacy backups as sufficient recovery protection for the CNG ownership transfer. The machine-readable record is `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`. That completed checkpoint does not require future sessions to recreate or repair Git tags/branches unless new contradictory evidence appears.
 
 ## Resolve protected recovery state
 
-Resolve these refs from current Git state when relevant; never hard-code commit hashes as permanent truth:
+The following historical refs may exist and remain protected if present. Resolve them only when a current task genuinely depends on them; do not create/repair them for the completed Phase 1B item 4 checkpoint:
 
 - Immutable-by-project-policy tag: `refs/tags/pre-rn-migration-2026-09-03`.
 - Legacy recovery branch: `refs/heads/legacy/react-vite-production`.
@@ -40,7 +44,7 @@ Distinguish legacy committed Capacitor roots, isolated/generated Expo CNG projec
 Before deleting, replacing, regenerating, or transferring root `ios/` or `android/`:
 
 1. Use migration-control to verify the exact controlling requirement authorizes the transition, required gates are proven, and the user's specific authorized scope permits the destructive action.
-2. Verify every required recovery ref locally and remotely, record exact resolved commits, and inspect the required legacy content at those commits to prove recoverability. A recovery tag alone does not authorize deletion.
+2. Verify the recovery evidence required by the active controlling decision. For the completed Phase 1B item 4 transfer, the explicit backup-recovery exception is the accepted evidence and no additional Git recovery ref is required. For any future task that explicitly requires Git refs, verify those refs locally/remotely before destructive work.
 3. Verify a clean working tree except explicitly approved changes; identify and preserve those changes without silently stashing or discarding them.
 4. Inspect `package.json` and the guarded repository script intended for the operation, including child commands, failure behavior, and output paths. Prefer that script over ad-hoc deletion; stop if its behavior exceeds authorization or its safety checks cannot be proven.
 5. State exactly which paths should be deleted, added, modified, or remain untracked and which refs should remain unchanged. Provide the recovery procedure before execution.

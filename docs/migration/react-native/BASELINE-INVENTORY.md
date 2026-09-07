@@ -64,12 +64,12 @@ Verified directly from `src/`:
 | Firebase Functions | `functions/**` |
 | Firestore security/schema paths | `firestore.rules`, `firebase.indexes.json`, `firebase.json` |
 | PWA | `public/sw.js`, `public/manifest.webmanifest`, `public/offline.html`, `src/lib/pwa/**` |
-| SEO/static public output | current production/reference owner `src/legacy-app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json`; Expo SEO/static source foundation is present from Phase 1B.3; dependency-backed export evidence remains pending |
+| SEO/static public output | current production/reference owner `src/legacy-app/seo/**`, `scripts/**` validators/prerender helpers, `vercel.json`; Expo SEO/static foundation is present and accepted Phase 1B carry-forward evidence includes dependency-backed static export/web validation |
 | Billing | `src/lib/billing/**`, `src/lib/firebase/paddleBilling.js`, Functions billing/webhook helpers |
 | Ads | `src/lib/ads/**`, `src/lib/config/adsConfig.js`, `src/components/ads/**` |
 | Consent | `src/lib/consent/**`, `src/components/consent/**` |
 | Analytics/observability | `src/lib/observability/**` |
-| Current native wrapper | `capacitor.config.json`, `ios/**`, `android/**`, `src/lib/native/**` |
+| Legacy native reference | `capacitor.config.json`, `src/lib/native/**`, plus checksum-pinned full legacy backups containing the former Capacitor `ios/**` and `android/**`; active migration native roots are CNG-generated/ignored |
 | Charts | `src/lib/charts/**`, especially `src/lib/charts/rechartsAdapter.jsx`, and chart UI components |
 | Release/package tooling | `scripts/**`, root `package.json` |
 
@@ -325,7 +325,7 @@ The legacy baseline above remains the current production/reference implementatio
 | --- | --- | --- |
 | Expo framework | `expo` SDK 57 line | universal migration foundation only |
 | React Native | `react-native` 0.86.3 | Expo SDK 57 compatibility correction applied by `expo install --check`; no feature screens migrated |
-| React Native Web | `react-native-web` 0.21 line | web renderer dependency; Phase 1B.3 source-level static web/PWA/SEO foundation now exists, with export evidence pending |
+| React Native Web | `react-native-web` 0.21 line | web renderer dependency; Phase 1B static web/PWA/SEO foundation is accepted with carry-forward dependency-backed export evidence |
 | React / React DOM | 19.2.3 compatibility baseline | aligned with Expo SDK 57; legacy Vite regression validation remains required |
 | Expo Router | 57 line + `expo-router/entry` | Phase 1B.2 now uses the standard `src/app/` route root; product routes remain placeholders only |
 | Expo development client | `expo-dev-client` 57 line | CNG/development-build foundation; no native build claimed |
@@ -345,7 +345,7 @@ Phase 1B.2 changes application namespace ownership without migrating product scr
 - `/more` is deliberately not invented as a canonical Expo route because the current runtime does not resolve it as a canonical path; current More is a logical app destination/overlay.
 - route-group layouts exist for `(public)`, `(auth)`, `(onboarding)`, and `(protected)`.
 - `src/navigation/shells/PlatformRouteShell.web.tsx` and `.native.tsx` establish a deliberate platform shell boundary; native uses safe-area framing while web does not inherit native safe-area behavior.
-- `.easignore` excludes the committed Capacitor `ios/` and `android/` folders from future EAS/CNG uploads while keeping them in the repository as the live/reference native projects.
+- `.easignore` excludes generated `ios/` and `android/` roots from EAS/CNG source upload. Phase 1B later removed the committed Capacitor roots under the explicit backup-recovery exception; the checksum-pinned legacy archive preserves that native baseline.
 - no Firebase, Brain/domain, billing, ads, analytics, PWA, SEO, auth-session, or feature implementation is imported into the new route tree in this checkpoint.
 
 
@@ -397,5 +397,5 @@ No Firebase schema, Function endpoint, target formula, adherence/consistency rul
 - the final Phase 1B.6 deterministic gate passed Expo export/SEO validation, isolated CNG/prebuild, lint, 45/45 focused Brain/runtime tests, TypeScript, 1347/1347 full tests, and the legacy Vite build/29-route SEO prerender. Expo Doctor separately reported two online-service failures; its `.expo` warning is workspace Git/generated-state drift because canonical `.gitignore` already contains `.expo/` and repo hygiene rejects generated/tracked `.expo`.
 - the approved full repository contains all 110 `src/domain/foodIcons.js` WebP assets under `public/food-icons/`; one StackBlitz workspace missed `chicken-breast.webp`, so Phase 1B.6 adds exact asset-integrity validation before Expo export.
 - `scripts/validate-foundation-integration.mjs` guards placeholder-only route ownership and prevents feature/provider migration during the gate.
-- `scripts/validate-expo-native-prebuild.mjs` provides isolated CNG generation without touching the committed Capacitor native projects. It does not claim Xcode/Gradle compilation.
+- `scripts/validate-expo-native-prebuild.mjs` provides isolated CNG generation from configuration and does not claim Xcode/Gradle compilation. After Phase 1B ownership transfer, generated root native projects remain ignored/untracked.
 - no dependency version, Firebase path/schema, Brain formula, feature behavior, production deployment config, or native project ownership changes in this delta.

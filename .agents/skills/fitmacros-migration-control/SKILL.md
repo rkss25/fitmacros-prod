@@ -5,6 +5,8 @@ description: Govern tasks that change or evaluate the fitmacros React Native / E
 
 # fitmacros migration control
 
+Use `docs/dev-rule/development-workflows.md` for how work is handed off and executed. Workflow selection does not redefine migration phases, gates, production ownership, recovery requirements, or approved branch topology. Do not create extra branches/tags or synchronization steps merely to implement a workflow; preserve only Git structures genuinely required by the controlling migration plan or an actual repository problem.
+
 Apply root `AGENTS.md` guardrails. Paths below are repository-relative; migration document names refer to `docs/migration/react-native/`. This workflow does not expand user authorization.
 
 ## Establish authority and current state

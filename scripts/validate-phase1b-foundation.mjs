@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const sourceOnly = process.argv.includes('--source-only');
@@ -10,6 +9,7 @@ const fail = (message) => failures.push(message);
 const notePending = (message) => pending.push(message);
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
+const recoveryExceptionPath = 'docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json';
 
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));
@@ -79,8 +79,6 @@ if (functionsPkg.engines?.node !== '22') fail('Phase 1B item 7: Firebase Functio
 if (scripts['expo:doctor'] !== 'npx expo-doctor') fail('Phase 1B item 8: package.json must expose expo:doctor.');
 if (scripts['expo:deps:check'] !== 'expo install --check') fail('Phase 1B item 8: package.json must expose expo:deps:check.');
 if (scripts['expo:variants:validate'] !== 'node ./scripts/validate-expo-app-variants.mjs') fail('Phase 1B item 6: package.json must expose expo:variants:validate.');
-if (scripts['migration:phase1b:git:verify'] !== 'node ./scripts/verify-phase1b-git-recovery.mjs') fail('Phase 1B item 4: package.json must expose the Git recovery verifier.');
-if (scripts['migration:phase1b:native:transfer'] !== 'node ./scripts/finalize-phase1b-native-ownership.mjs') fail('Phase 1B item 4: package.json must expose the guarded native ownership transfer.');
 
 for (const directory of [
   'src/platform/analytics',
@@ -111,20 +109,46 @@ if (!gitignoreLines.has('/ios') || !gitignoreLines.has('/android')) {
   fail('Phase 1B item 4: generated Expo ios/android roots must be ignored for CNG ownership.');
 }
 if (!exists('scripts/validate-expo-native-prebuild.mjs')) fail('Phase 1B item 4: isolated CNG/prebuild validator is missing.');
-if (!exists('scripts/finalize-phase1b-native-ownership.mjs')) fail('Phase 1B item 4: guarded Git native-ownership transfer helper is missing.');
 
-const legacyNativePresent = exists('ios') || exists('android');
-if (legacyNativePresent) {
-  notePending('Phase 1B item 4 native ownership transfer is not complete: legacy Capacitor ios/android are still present. Verify/push the Git recovery tag/branch, then use the guarded native-ownership transfer helper.');
-} else if (exists('.git')) {
-  const gitProof = spawnSync(process.execPath, ['scripts/verify-phase1b-git-recovery.mjs'], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 20 * 1024 * 1024,
-  });
-  if (gitProof.status !== 0) fail(`Phase 1B item 4: CNG ownership requires verified migration branch/tag proof. ${String(gitProof.stderr || gitProof.stdout || '').trim()}`);
-} else {
-  fail('Phase 1B item 4: ios/android are absent but .git is unavailable, so safe legacy recovery cannot be verified.');
+function validateBackupRecoveryException() {
+  const failureCountBefore = failures.length;
+  if (!exists(recoveryExceptionPath)) return false;
+  let evidence;
+  try {
+    evidence = JSON.parse(read(recoveryExceptionPath));
+  } catch (error) {
+    fail(`Phase 1B item 4: backup-recovery exception evidence is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    return false;
+  }
+
+  if (evidence?.phase !== 'Phase 1B' || evidence?.requirement !== 4 || evidence?.decision !== 'user-approved-backup-recovery-exception' || evidence?.status !== 'accepted') {
+    fail('Phase 1B item 4: backup-recovery exception evidence does not contain the approved Phase 1B item 4 decision contract.');
+    return false;
+  }
+  const archive = evidence?.recoveryEvidence?.checksumPinnedLegacyArchive;
+  if (archive?.name !== 'fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip') {
+    fail('Phase 1B item 4: backup-recovery exception does not identify the approved checksum-pinned legacy archive.');
+  }
+  if (archive?.sha256 !== '7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a') {
+    fail('Phase 1B item 4: backup-recovery exception legacy archive SHA-256 does not match the approved Phase 1A baseline archive.');
+  }
+  if (evidence?.recoveryEvidence?.additionalUserRetainedLegacyBackupsConfirmed !== true) {
+    fail('Phase 1B item 4: backup-recovery exception must record the user-confirmed additional legacy backups.');
+  }
+  if (evidence?.explicitNonClaims?.gitTagVerified !== false || evidence?.explicitNonClaims?.legacyRecoveryBranchVerified !== false) {
+    fail('Phase 1B item 4: backup-recovery exception must explicitly avoid claiming Git recovery refs were verified.');
+  }
+  return failures.length === failureCountBefore;
+}
+
+const legacyIosPresent = exists('ios');
+const legacyAndroidPresent = exists('android');
+if (legacyIosPresent !== legacyAndroidPresent) {
+  fail('Phase 1B item 4: ios/android ownership state is inconsistent; both roots must either remain before transfer or be absent after transfer.');
+} else if (legacyIosPresent && legacyAndroidPresent) {
+  notePending('Phase 1B item 4 native ownership transfer is not complete: legacy Capacitor ios/android are still present. The approved backup-recovery exception authorizes their removal from the migration repository.');
+} else if (!validateBackupRecoveryException()) {
+  fail(`Phase 1B item 4: ios/android are absent but the approved backup-recovery exception is missing or invalid (${recoveryExceptionPath}).`);
 }
 
 if (failures.length) {
@@ -136,7 +160,7 @@ if (failures.length) {
 if (!sourceOnly && pending.length) {
   console.error('Master-plan Phase 1B cannot be formally accepted yet:');
   pending.forEach((message) => console.error(`- ${message}`));
-  console.error('Run this gate again in the GitHub-backed migration branch after the immutable baseline tag is verified and tracked legacy ios/android are removed from the migration branch.');
+  console.error('Run this gate again after the user-approved backup-recovery exception is recorded and the legacy ios/android roots are removed from the migration repository.');
   process.exit(2);
 }
 
@@ -144,5 +168,5 @@ console.log('Master-plan Phase 1B source foundation validation passed for items 
 if (pending.length) {
   pending.forEach((message) => console.log(`PENDING: ${message}`));
 } else {
-  console.log('Phase 1B item 4 CNG/native-project ownership is also verified.');
+  console.log('Phase 1B item 4 CNG/native-project ownership is verified under the explicit user-approved backup-recovery exception.');
 }

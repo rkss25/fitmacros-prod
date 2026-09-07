@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase application with a Capacitor iOS/Android production/reference shell while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed as of 2026-09-05 with item 4 runtime screenshots explicitly waived by the user rather than falsely marked complete. Phase 1B is active; items 1–3 and 5–9 are implemented, while item 4 Git recovery/native ownership transfer remains the current blocker before Phase 1C.
+fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted as of 2026-09-07; native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception, and Phase 1C — Brain/domain contracts — is the next authorized phase.
 
 ## Source of truth
 
@@ -26,6 +26,7 @@ Core docs kept intentionally:
 ```text
 CHANGELOG.md
 DELETIONS.md
+docs/dev-rule/development-workflows.md
 docs/dev-rule/development-session-rules.md
 docs/ads/adsense-phased-implementation.md
 docs/updates/adsense-site-review-status.md
@@ -49,7 +50,7 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the real nine-item ledger. The active Phase 1B must complete the external Git/CNG ownership-transfer gate and Phase 1B acceptance validations before Phase 1C begins; onboarding + Profile fundamentals remains Phase 1I.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the accepted real nine-item ledger. Phase 1B is closed; Phase 1C is next. Onboarding + Profile fundamentals remains Phase 1I.
 
 ```bash
 npm run migration:phase1a:validate
@@ -77,7 +78,7 @@ npm run expo:start
 npm run expo:web
 ```
 
-Do **not** run `npx expo prebuild` directly over the current candidate's committed Capacitor `ios/` and `android/`. Use `npm run expo:native:prebuild:validate` for isolated CNG proof. Only after the immutable baseline tag and `migration/react-native-universal` branch are verified/pushed may those tracked roots be removed from the migration branch; Expo then regenerates ignored/untracked native projects from config. Xcode/Gradle compilation remains a separate native-capable validation step.
+Root `ios/` and `android/` are now CNG-generated/ignored outputs rather than repository source. Use `npm run expo:native:prebuild:validate` for isolated generation proof; run direct Prebuild only when a native-capable task actually requires generated projects. Xcode/Gradle compilation remains a separate native-capable validation step and is not implied by Phase 1B closure.
 
 ## Common commands
 
@@ -90,11 +91,15 @@ npm run lint:typography:contrast
 npm run test
 npm run build
 npm run repo:zip-local
+npm run stackblitz:sync-status
+npm run stackblitz:hard-sync   # destructive: reset StackBlitz to origin/main
 npm run release:plan -- --git
 npm run release:validate
 ```
 
 `npm run repo:zip-local` packages the current local repo into a timestamped full repo ZIP while excluding `node_modules`, `functions/node_modules`, and `dist`; it intentionally keeps `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` for source-of-truth handoffs.
+
+The canonical development workflow definitions are in `docs/dev-rule/development-workflows.md`. Workflow 1 (Online Repo) is the normal/default workflow: the AI returns the complete full-repo ZIP, the user replaces/reviews it in StackBlitz, and StackBlitz commit/push updates GitHub directly. Do not add synchronization steps when StackBlitz and GitHub are already in sync. `stackblitz:sync-status` is read-only apart from refreshing `origin`; `stackblitz:hard-sync` is intentionally destructive and makes local StackBlitz `main` match `origin/main`.
 
 Focused checks:
 

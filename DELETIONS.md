@@ -1,5 +1,25 @@
 # fitmacros deletion ledger
 
+## 2026-09-07 — Phase 1B CNG native-root ownership transfer
+
+Removed the legacy committed native project roots from the active migration repository after the user explicitly approved full legacy repository backups as sufficient recovery protection for Phase 1B item 4:
+
+- `ios/` — legacy Capacitor iOS project tree
+- `android/` — legacy Capacitor Android project tree
+
+Recovery and ownership:
+
+- the checksum-pinned full legacy baseline archive `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip` remains identified by SHA-256 `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`;
+- the user confirmed additional full legacy backups are retained;
+- the explicit exception is recorded at `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`;
+- generated Expo `ios/` and `android/` roots remain ignored/untracked under CNG and are recreated from `app.config.ts`/Expo configuration when genuinely needed.
+
+This does not remove `src/main.jsx`, `src/legacy-app/**`, `capacitor.config.json`, Capacitor dependencies, legacy web/PWA production behavior, Firebase/backend contracts, billing, Brain/domain logic, or product features. It does not claim Xcode/Gradle/device/EAS validation or production native cutover.
+
+Documentation-only archival in the same checkpoint:
+
+- moved older July 10–13 changelog sections from active `CHANGELOG.md` to `docs/archive/2026-pre-release/CHANGELOG-2026-07-10-to-2026-07-13-additional.md` so the active changelog satisfies the existing repository hygiene limit; no historical record was deleted.
+
 This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
 
 ## 2026-09-03 — Phase 1B.2 routing namespace cleanup

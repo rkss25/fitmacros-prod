@@ -144,12 +144,12 @@ Those items remain later native/provider/Phase 2 gates.
 
 ## Feature-migration boundary
 
-The following boundary remains in force at the accepted Phase 1B.6 checkpoint and until each Phase 1C feature is explicitly migrated:
+The following boundary remains useful regression guidance after the accepted historical Phase 1B.6 checkpoint and until the corresponding later feature phases migrate each surface:
 
 - all Expo route files remain placeholders;
 - no product feature may import or initialize platform providers through the route tree;
 - no feature is considered migrated merely because its shared Brain/domain/provider contract now exists;
-- production continues to use React/Vite/Capacitor and active `vercel.json`;
+- production web/PWA continues to use React/Vite and active `vercel.json`; native production cutover remains later;
 - `vercel.expo-preview.json` remains migration-only.
 
-The historical internal Phase 1B.6 gate remains approved as regression infrastructure. The exact next authorized master-plan work is **Phase 1B — Create the Expo universal foundation**, audited against all nine section 6.2 requirements. Onboarding + Profile fundamentals belongs to Phase 1I and is not authorized yet.
+The historical internal Phase 1B.6 gate remains approved as regression infrastructure. Phase 1B later closed on 2026-09-07 under the explicit backup-recovery ownership exception. The exact next authorized master-plan work is **Phase 1C — Migrate Brain/domain contracts first**. Onboarding + Profile fundamentals remains Phase 1I and is not authorized yet.

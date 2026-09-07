@@ -7,6 +7,8 @@ description: Handle fitmacros Expo/React Native configuration, native dependenci
 
 Follow root `AGENTS.md`. Read sibling `../fitmacros-migration-control/SKILL.md` for migration sequencing, `../fitmacros-validation-evidence/SKILL.md` for checks and proof, and `../fitmacros-git-native-safety/SKILL.md` for Git/recovery/native ownership operations when applicable. Repository paths below are root-relative. This skill does not authorize migration progression, ownership transfer, or release.
 
+Use `docs/dev-rule/development-workflows.md` for development mechanics. Workflow 1 is StackBlitz/web-capable only; Workflow 2 makes Mac/native tooling available; Workflow 3 applies only when the user explicitly chooses a direct local coding agent. Do not duplicate those workflow definitions or add Git/sync steps simply because native tooling is involved.
+
 ## Establish current platform and source owners
 
 fitmacros targets one universal Expo + React Native repository for Web/PWA, iOS, and Android. The known migration baseline includes Expo SDK 57 and CNG; do not use that historical statement as installed-version evidence. Inspect current `package.json`, `package-lock.json`, `app.config.ts`, `eas.json`, and `.nvmrc` before asserting versions. Distinguish declared ranges, locked resolutions, and actually installed tools/packages.
@@ -21,7 +23,7 @@ Inspect current `package.json` scripts and the selected helpers before choosing 
 
 For Doctor failures, identify repository/config defects versus network-backed or external metadata failures. Inspect existing ignore/config entries before changing them. Do not duplicate entries or alter dependencies merely to silence external warnings or improve cleanliness.
 
-Distinguish four ownership states: authoritative Expo source/configuration; isolated/generated CNG validation projects; legacy committed Capacitor roots; and any future master-plan-authorized Expo native ownership state. Root directory presence or Expo configuration does not establish permission to regenerate.
+Distinguish four ownership states: authoritative Expo source/configuration; isolated/generated CNG validation projects; legacy Capacitor roots preserved in recovery artifacts; and the accepted Expo CNG ownership state where root native projects are generated/ignored rather than repository source. Root directory presence or Expo configuration does not establish permission to regenerate.
 
 Before every Prebuild/CNG operation:
 

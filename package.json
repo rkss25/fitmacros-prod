@@ -55,6 +55,8 @@
     "native:phase5:validate": "npm run native:phase5b:validate",
     "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs",
     "repo:zip-local": "bash ./scripts/package-local-repo-zip.sh",
+    "stackblitz:sync-status": "node ./scripts/stackblitz-sync-status.mjs",
+    "stackblitz:hard-sync": "node ./scripts/stackblitz-hard-sync.mjs",
     "native:phase5b:validate": "npm run native:phase5a:validate && node ./scripts/validate-native-phase-05b.mjs",
     "release:validate": "npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate",
     "native:release:validate": "npm run native:phase5:validate && node ./scripts/validate-native-release-readiness.mjs",
@@ -88,7 +90,7 @@
     "migration:phase1b:git:verify": "node ./scripts/verify-phase1b-git-recovery.mjs",
     "migration:phase1b:native:transfer": "node ./scripts/finalize-phase1b-native-ownership.mjs",
     "migration:phase1b:source:validate": "node ./scripts/validate-phase1b-foundation.mjs --source-only",
-    "migration:phase1b:validate": "node ./scripts/validate-phase1b-foundation.mjs && npm run expo:variants:validate && npm run expo:native:prebuild:validate && npm run expo:typecheck && npm run expo:deps:check",
+    "migration:phase1b:validate": "node ./scripts/validate-phase1b-foundation.mjs && npm run expo:integration:gate",
     "migration:phase1b:git:find-baseline": "node ./scripts/find-phase1a-git-baseline.mjs",
     "migration:phase1a:source:validate": "node ./scripts/validate-phase1a-closure.mjs --allow-pending-runtime-visuals",
     "migration:phase1a:visual:capture": "node ./scripts/capture-phase1a-visual-baseline.mjs"

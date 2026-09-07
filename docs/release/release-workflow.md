@@ -75,11 +75,7 @@ bash scripts/deploy-firebase-full.sh fitmacros-219b1
 
 Required when `src/**`, `public/**`, `index.html`, app dependencies, Vite/build configuration, public metadata, ads runtime, PWA assets, or user-visible docs in the deployed app changed.
 
-Office workflow remains:
-
-```text
-ChatGPT full repo ZIP → StackBlitz GitHub-backed project → GitHub → Vercel frontend deploy
-```
+Development mechanics are defined canonically in `docs/dev-rule/development-workflows.md`. Under `Workflow 1 — Online Repo`, frontend delivery remains AI full-repo ZIP → StackBlitz review/commit/push → GitHub → Vercel. Do not duplicate or expand the workflow here.
 
 Deploy Firebase first when the frontend depends on new Functions, rules, indexes, Storage rules, or backend allowlist behavior.
 
@@ -87,16 +83,7 @@ Deploy Firebase first when the frontend depends on new Functions, rules, indexes
 
 Required before iOS/Android testing when frontend bundle code, shared CSS, Capacitor config, native helper code, native platform files, dependencies, or native assets changed.
 
-Home workflow remains:
-
-```bash
-ZIP="$HOME/Downloads/<latest-full-repo>.zip"
-LOCAL_REPO="$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
-unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
-chmod +x /tmp/fitmacros-sync-local-native-repo.sh
-FITMACROS_LOCAL_REPO="$LOCAL_REPO" FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
-cd "$LOCAL_REPO"
-```
+Under `Workflow 2 — Local Mac`, use the AI-delivered full repository on the Mac and run only the native sync/build/test operations required by the change. Local helper scripts remain optional implementation tools, not mandatory workflow steps. See `docs/dev-rule/development-workflows.md`.
 
 ## Release validation
 

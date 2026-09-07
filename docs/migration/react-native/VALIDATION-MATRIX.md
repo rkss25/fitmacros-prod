@@ -35,6 +35,34 @@ The source/evidence validator and formal acceptance gate are now intentionally d
 - `npm run release:plan -- <all eight changed documentation paths>`: exit 0; documentation-only classification, no deployment, native sync or dependency installation required. The planner's generic full-release recommendation is not run for this documentation-only scope.
 - No baseline suites, builds, dependency installations, native commands or screenshot capture were rerun. No validation script was changed.
 
+## Phase 1B closure evidence — 2026-09-07
+
+**Phase 1B accepted; item 4 completed under the explicit user-approved backup-recovery exception.** The accepted recovery record is `evidence/phase1b/native-ownership-backup-exception.json`. Root `ios/` and `android/` are absent from repository source and remain ignored/generated CNG outputs. The exception deliberately does not claim Git tag/branch verification or native compile/launch evidence.
+
+Current source/static checks after ownership transfer:
+
+- `npm run migration:phase1b:source:validate` — PASS; all nine source requirements, including item 4 exception/ownership state, verified.
+- `node scripts/validate-expo-foundation.mjs` — PASS.
+- `node scripts/validate-expo-routing.mjs` — PASS.
+- `node scripts/validate-expo-web-foundation.mjs --source-only` — PASS.
+- `node scripts/validate-platform-service-adapters.mjs` — PASS.
+- `node scripts/validate-brain-runtime-compatibility.mjs` — PASS; 31 canonical named Brain scenarios verified.
+- `node scripts/validate-foundation-integration.mjs` — PASS.
+- `node scripts/validate-expo-public-assets.mjs` — PASS; 110 canonical food icons plus required root PWA/SEO assets.
+- `npm run deployment:validate` — PASS.
+- `npm run release:workflow:validate` — PASS.
+- `npm run baseline:validate` — PASS after adding the previously approved canonical `docs/dev-rule/development-workflows.md` to the durable dev-rule allowlist.
+
+Current dependency-backed rerun limitation:
+
+- two clean `npm ci` attempts in the AI environment exceeded the execution window before `node_modules` was produced;
+- `npm run migration:phase1b:validate` therefore reached the now-passing Phase 1B source validator but stopped at `expo:variants:validate` because the local Expo dependency tree was unavailable;
+- this is recorded as an environment/install limitation, not as a source/config failure and not as a pass.
+
+Accepted carry-forward dependency-backed evidence from 2026-09-04 remains applicable because the 2026-09-07 closure checkpoint did not change dependency versions, `package-lock.json`, `app.config.ts`, `eas.json`, Brain/domain formulas, web foundation, platform adapters or product behavior: focused Brain/runtime 45/45, full Vitest 246/246 files / 1347/1347 tests, TypeScript, lint, Expo static export/web/PWA/SEO validation, isolated CNG/prebuild, legacy Vite build and 29-route SEO validation.
+
+The formal `migration:phase1b:validate` script now maps to the comprehensive deterministic integration gate when dependencies are present. Expo Doctor remains separate because network/service-only failures are not deterministic source evidence.
+
 ## 1. Validation possible in ordinary AI / office / web-oriented environments
 
 | Validation | Current owner/tool | When required | Evidence expected |
@@ -172,12 +200,12 @@ Therefore dependency-backed checks that require a trustworthy complete `node_mod
 
 No Xcode, Android Studio/Gradle, simulator, device, EAS, TestFlight, or Play validation was performed or claimed.
 
-## Real Phase 1B Git-runtime compatibility evidence
+## Historical Phase 1B Git-runtime compatibility evidence
 
-- StackBlitz first rejected `git rev-list`; the recovery helpers were changed to avoid that plumbing command.
-- A subsequent run rejected `git log --format`, confirming that even common `git log` formatting options are unavailable in the WebContainer Git shim.
-- Current helpers intentionally use plain `git log`, positional `git rev-parse`, direct `.git/HEAD` reading, plain `git remote`/`git fetch`, and plain `git status`; no formatted Git output is required.
-- Phase 1B item 4 remains pending until the baseline commit/tag and migration branch are proven in the GitHub-backed workspace; no native roots are removed merely because helper compatibility changed.
+- Earlier StackBlitz experiments rejected several normal Git options and led to recovery-helper complexity.
+- Those experiments are retained only as historical evidence.
+- On 2026-09-07 the user explicitly approved the checksum-pinned full legacy archive plus additional full legacy backups as the recovery mechanism for Phase 1B item 4.
+- Phase 1B acceptance no longer depends on recreating the earlier Git tag/branch proof; no Git ref is falsely reported as verified by the backup exception.
 
 ## 4. Earlier deferred evidence and Phase 1B.1 closure evidence
 
@@ -397,7 +425,7 @@ Final Phase 1B.6 dependency-backed acceptance evidence:
 Native boundary:
 
 - `expo:native:prebuild:validate` is clean **generation**, not compilation.
-- it must use a temporary workspace and must never overwrite committed Capacitor `ios/` / `android/`.
+- it uses a temporary workspace; after Phase 1B ownership transfer the generated root `ios/` / `android/` remain disposable/ignored CNG outputs rather than repository source.
 - Xcode, Gradle, simulators, devices, and EAS remain home/native-capable evidence.
 
 ## 11. Real master-plan Phase 1B candidate — 2026-09-04
@@ -416,6 +444,4 @@ Repository-side validation completed in the AI handoff environment:
 - syntax checks for the new/changed Phase 1B validators — passed.
 - `package-lock.json` remains unchanged because Phase 1B adds no dependency versions.
 
-Dependency-backed validation for the **new Phase 1B candidate configuration** is not claimed in this AI environment: online `npm ci` did not finish within the execution window, so `expo:variants:validate`, the updated isolated CNG run, TypeScript, and `expo:deps:check` must run in the complete StackBlitz/local workspace.
-
-Formal Phase 1B acceptance is additionally blocked by item 4. The GitHub-backed workspace must verify the immutable `pre-rn-migration-2026-09-03` tag and `migration/react-native-universal` branch, push that recovery state to `origin`, run the fail-closed `npm run migration:phase1b:native:transfer` helper to stage removal of tracked legacy `ios/` and `android/`, commit that transfer, then run `npm run migration:phase1b:validate`, `npm run expo:integration:gate`, and `npm run expo:doctor`. Expo Doctor network/API-only failures may be documented separately; local project findings are blockers.
+That 2026-09-04 candidate record is historical. Phase 1B later closed on 2026-09-07 under the explicit backup-recovery native-ownership exception documented near the top of this matrix. The current AI environment again could not complete `npm ci`; accepted dependency-backed foundation evidence is carried forward only because dependency/config/product owners were unchanged by the closure checkpoint. Expo Doctor remains a separate network-sensitive diagnostic, with local project findings blocking and explicit external service failures documented separately.

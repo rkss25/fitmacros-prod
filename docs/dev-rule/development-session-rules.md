@@ -27,9 +27,9 @@ Until the migration reaches an explicitly approved production cutover, the exist
 
 All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
-During the current Phase 1B candidate, committed `ios/` / `android/` remain the Capacitor production/reference projects because the real Git recovery tag/branch cannot be proven from ZIP-only handoffs. Never run Expo Prebuild over them. After the immutable baseline tag and `migration/react-native-universal` branch are verified and preserved remotely, use the repo-owned `npm run migration:phase1b:native:transfer` guard to stage removal of the tracked legacy roots; do not bypass its recovery/worktree checks. Expo CNG then owns ignored/generated `ios/` / `android/`.
+Phase 1B native ownership transfer is complete under the explicit 2026-09-07 backup-recovery exception. Root `ios/` / `android/` are no longer repository source and remain ignored/generated CNG outputs. The checksum-pinned full legacy baseline archive plus user-confirmed additional legacy backups are the accepted recovery protection for that completed checkpoint; do not reopen Git tag/branch recovery work without new contradictory evidence.
 
-The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. Phase 1A is closed with a 2026-09-05 explicit user waiver of item 4 runtime screenshots. The real nine-item **Phase 1B — Create the Expo universal foundation** is active with item 4 stopped at its Git/CNG ownership prerequisite; Phase 1C may start only after that gate and acceptance validations pass. Onboarding + Profile fundamentals belongs to **Phase 1I**.
+The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. Phase 1A is closed with a 2026-09-05 explicit user waiver of item 4 runtime screenshots. The real nine-item **Phase 1B — Create the Expo universal foundation** is accepted as of 2026-09-07; item 4 used the explicit user-approved backup-recovery exception and CNG now owns generated native roots. **Phase 1C — Migrate Brain/domain contracts first** is the next authorized phase. Onboarding + Profile fundamentals belongs to **Phase 1I**.
 
 Preserve approved early groundwork without treating it as automatic phase acceptance: `src/runtime/**` maps mainly to Phase 1C, `src/platform/**` / `src/data/**` to Phase 1D, `src/app/` route groups/shells to Phase 1F, and `src/web/**` to Phase 1G. `src/legacy-app/` remains the Vite reference until Phase 1M cutover.
 
@@ -37,7 +37,7 @@ The active `vercel.json` and Vite deployment remain production-authoritative; `v
 
 `src/core/engine/**` remains the canonical Brain owner and `src/domain/**` the canonical product-rule owner. Universal consumers use `src/runtime/**` and `src/domain/indexPublic.js`; do not duplicate formulas/decisions or add React, Zustand, provider SDK, browser, or native-runtime ownership to `src/runtime/**`.
 
-Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as regression guards. Do not remove legacy native projects until the real Git recovery tag required by Phase 1A/1B is verified.
+Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as regression guards. Generated Expo native roots stay ignored/untracked under CNG; do not reintroduce the removed legacy Capacitor `ios/` / `android/` trees into the active migration repository.
 
 ## Investigation and implementation
 
@@ -61,68 +61,23 @@ Update the admin Wiki under `src/features/wiki/wikiContent/` when behavior, calc
 
 Update `CHANGELOG.md`, relevant docs, and `DELETIONS.md` when applicable. Never put secrets or private data in docs.
 
-## Office and home workflows
+## Development workflows
 
-### Office
+`docs/dev-rule/development-workflows.md` is the single authority for `Workflow 1 — Online Repo`, `Workflow 2 — Local Mac`, and `Workflow 3 — Direct Local Agent`. Workflow 1 is the default unless the user explicitly selects local/native or direct local-agent work. Once identified, follow the workflow automatically; do not ask the user to explain it again.
 
-```text
-ChatGPT full repo ZIP
-→ StackBlitz GitHub-backed project
-→ GitHub
-→ Vercel frontend deploy
-→ Google Cloud Shell for Firebase deploys
-```
+Workflows 1 and 2 require the AI to deliver the complete updated repository ZIP. If StackBlitz exports only a partial workspace, reconcile it with the last authoritative full-repo artifact; do not make the user reconstruct the full ZIP. Workflow 3 applies only when an explicitly chosen local agent edits the actual local repo.
 
-### Home
-
-```text
-latest approved repo ZIP
-→ local Mac repo sync
-→ install only when package files changed
-→ build + Capacitor sync
-→ iOS/Android testing
-→ package full repo
-→ sync back through StackBlitz/GitHub
-```
-
-Default paths:
-
-```text
-Repo:   $HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros
-Backup: $HOME/myFiles/Micro SaaS/fitmacros/Backup/Repositories
-```
-
-Override with `FITMACROS_LOCAL_REPO` and `FITMACROS_BACKUP_ROOT`. Never commit username-specific paths.
+Do not add routine Git/sync/recovery steps when StackBlitz and GitHub are already in sync. Use `npm run stackblitz:sync-status` only when sync is genuinely in question. `npm run stackblitz:hard-sync` is destructive and explicitly makes StackBlitz `main` match `origin/main`. Workflow mechanics never override migration, source-of-truth, validation, platform, Firebase, security, or no-regression rules.
 
 ## Authoritative repo scripts
 
-Do not recreate these workflows from memory.
+These are task-specific repository tools, not default workflow steps. Use them only when the current task genuinely requires them; the canonical Workflow 1/2/3 mechanics remain in `docs/dev-rule/development-workflows.md`.
 
-### Local native ZIP sync
+Do not recreate these tools from memory.
 
-```bash
-ZIP="$HOME/Downloads/<latest-full-repo>.zip"
-LOCAL_REPO="$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
-unzip -p "$ZIP" scripts/sync-local-native-repo-from-zip.sh > /tmp/fitmacros-sync-local-native-repo.sh
-chmod +x /tmp/fitmacros-sync-local-native-repo.sh
-FITMACROS_LOCAL_REPO="$LOCAL_REPO" FITMACROS_OPEN_PLATFORM=both /tmp/fitmacros-sync-local-native-repo.sh "$ZIP"
-cd "$LOCAL_REPO"
-```
+### Optional local/native helpers
 
-### Restore local backup
-
-```bash
-cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
-bash scripts/restore-local-native-repo-backup.sh
-```
-
-### Package local repo
-
-```bash
-cd "$HOME/myFiles/Micro SaaS/fitmacros/Local Native/fitmacros"
-npm run repo:zip-local
-```
-
+Repository-owned local/native sync, backup/restore, and packaging helpers may remain available under `scripts/`, but they are not default Workflow 1/2/3 steps. Use them only when the current task genuinely requires local/native repository handling; do not make the user run recovery or packaging procedures merely to continue ordinary development.
 
 ### Release planning
 

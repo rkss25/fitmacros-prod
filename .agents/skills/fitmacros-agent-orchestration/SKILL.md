@@ -5,6 +5,8 @@ description: Plan, assign, isolate, coordinate, review, and integrate multiple C
 
 # fitmacros agent orchestration
 
+Use `docs/dev-rule/development-workflows.md` for the active development workflow. Direct local coding-agent work is Workflow 3 and must be explicitly selected by the user; do not infer it merely because Codex/Claude tooling or a Mac exists. Workflow 1/2 handoffs remain full-repository ZIP based. Do not duplicate the workflow definitions here.
+
 Follow root `AGENTS.md`. Read applicable sibling skills by their `../<skill-name>/SKILL.md` paths: `fitmacros-migration-control` for sequencing, `fitmacros-validation-evidence` for proof, `fitmacros-git-native-safety` for worktrees/integration/recovery, and `fitmacros-expo-native` for native work. Do not reproduce their workflows in worker prompts.
 
 Use a lead/reviewer model: lead/integrator → bounded implementation, validation, or specialist workers → lead review/integration → required acceptance gate. Optimize elapsed development time without increasing architecture, merge, source-of-truth, or migration risk, not agent count. Follow active tool/delegation permissions; loading this skill alone does not authorize spawning agents, Git mutations, or expanded task scope.

@@ -1,6 +1,6 @@
 # fitmacros React Native migration checkpoints
 
-Last reconciled: 2026-09-06
+Last reconciled: 2026-09-07
 
 ## Core principle
 
@@ -51,22 +51,18 @@ Protected-feature order under Phase 1I begins with onboarding + Profile fundamen
 
 Phase 1A is closed as of 2026-09-05. Item 2 remains satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands and blocked nested checks are not relabeled as passes.
 
-Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B is now active; Phase 1C remains blocked until Phase 1B acceptance.
+Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B subsequently closed on 2026-09-07; Phase 1C is now next.
 
-## Git/deployment recovery requirement
+## Native recovery requirement
 
-The immutable legacy archive recovery identity is:
+The legacy recovery identity retained for Phase 1B item 4 is:
 
 - `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip`
 - SHA-256 `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`
 
-The archive contains no `.git`. Therefore the real GitHub-backed workspace must still verify:
+On 2026-09-07 the user explicitly approved the checksum-pinned full legacy archive plus additional user-retained full legacy backups as sufficient recovery protection for native-project ownership transfer. This exception is recorded in `evidence/phase1b/native-ownership-backup-exception.json` and supersedes only the Git-specific tag/branch recovery mechanism for this completed Phase 1B checkpoint.
 
-- an immutable pre-migration tag/commit;
-- a recoverable React/Vite production branch/deployment state;
-- the dedicated migration branch used for Phase 1 work.
-
-Do not initialize unrelated Git history inside an archive merely to claim this requirement is complete.
+Do not invent, repair, or require extra Git recovery refs for Phase 1B item 4 unless new contradictory evidence appears.
 
 ## Historical internal checkpoint labels
 
@@ -90,7 +86,7 @@ The next implementation/audit must evaluate the nine section 6.2 requirements di
 1. Expo SDK 57 + TypeScript + Expo Router using stable tooling.
 2. `src/app` as Expo Router root and Metro web bundler.
 3. static web output.
-4. `expo-dev-client` + CNG, with generated native-project ownership transferred only after the immutable migration recovery tag safely preserves the Capacitor baseline.
+4. `expo-dev-client` + CNG, with native-project ownership transferred after safe legacy recovery is preserved. For the accepted 2026-09-07 checkpoint, the user-approved checksum-pinned backup exception satisfies that recovery condition.
 5. `app.config.ts`, `eas.json`, and production identity `app.fitmacros.app` unless an explicit provider/store requirement proves otherwise.
 6. real development/preview/production application variants that can coexist on devices.
 7. exact supported Node 22 LTS patch + npm + committed lockfiles while preserving Functions compatibility.
@@ -155,6 +151,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Phase 1B item 4 — verify Git recovery, then transfer native-project ownership to CNG.**
+**Phase 1C — Migrate Brain/domain contracts first.**
 
-Phase 1A item 4 is explicitly waived and no further runtime screenshot work is required for Phase 1A. Durable Phase 1A evidence identifies exact pre-migration commit `8b51ec5465b22f3d07060d04f37852649a5cdcd8`; do not rescan history or substitute another commit. In the GitHub-backed checkout, use `npm run migration:phase1b:git:find-baseline` to confirm that exact commit is available, create/preserve `pre-rn-migration-2026-09-03` and `legacy/react-vite-production` at that commit, continue from `migration/react-native-universal`, then run `npm run migration:phase1b:git:verify`. Only after recovery proof passes may `npm run migration:phase1b:native:transfer` stage removal of tracked legacy `ios/` and `android/` from the migration branch. Then run the Phase 1B acceptance gates. Stop before Phase 1C unless Phase 1B is formally accepted.
+Phase 1B is accepted. Begin Phase 1C by auditing its seven controlling requirements against the existing canonical `src/core/engine/**`, `src/domain/**`, `src/runtime/**`, typed/public boundaries and golden/boundary tests. Preserve the substantial pre-existing Phase 1C groundwork; do not rewrite Brain formulas, duplicate domain rules, or reimplement already-satisfied contracts. Implement only verified gaps and stop before Phase 1D until Phase 1C is formally accepted.

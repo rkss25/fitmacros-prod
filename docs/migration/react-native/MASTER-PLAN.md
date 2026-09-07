@@ -1,6 +1,6 @@
 # fitmacros universal React Native migration master plan
 
-Status: approved architecture; original PDF controls. As reconciled on 2026-09-05, Phase 1A item 2 is satisfied by exact-baseline evidence and explained failure dispositions, while item 4 is explicitly waived by the user rather than claimed complete. Phase 1A is closed and Phase 1B is active. Existing later-phase implementation remains pre-existing groundwork; Phase 1B native ownership transfer still requires its independent Git recovery proof, and Phase 1C remains unauthorized until Phase 1B acceptance. See `PHASE-1A-CLOSURE.md`.
+Status: approved architecture; original PDF controls. As of 2026-09-07, Phase 1A is closed, Phase 1B is accepted, and Phase 1C is the next authorized phase. Phase 1B item 4 used the explicit user-approved backup-recovery exception recorded in `evidence/phase1b/native-ownership-backup-exception.json`; this overrides only the Git-specific recovery mechanism, not the requirement to preserve legacy recovery or the rest of the migration sequence. Existing later-phase implementation remains pre-existing groundwork until its controlling phase is audited.
 
 Controlling high-level source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`.
 
@@ -419,6 +419,8 @@ Charts are abstracted from Brain calculations.
 
 ## 22. StackBlitz / GitHub / Vercel / EAS workflow
 
+The migration-specific intent below is preserved from the controlling plan. The canonical day-to-day development mechanics and exact Workflow 1/2/3 names are defined in `docs/dev-rule/development-workflows.md`; that workflow document does not change migration phase sequencing, gates, ownership, or cutover rules.
+
 ### Office
 
 ```text
@@ -458,7 +460,7 @@ Freeze the exact legacy recovery artifact, executable/source validation evidence
 
 ### Phase 1B — Create the Expo universal foundation
 
-Establish Expo SDK 57 + TypeScript + Expo Router, `src/app`/Metro/static-web output, expo-dev-client/CNG, app/EAS configuration and application variants, exact Node/npm/lockfile compatibility, Expo Doctor/dependency checks, and platform dependency boundaries. The repository-side implementation for items 1–3 and 5–9 is complete; item 4 remains gated on real Git recovery proof before the migration branch removes legacy `ios/` and `android/`. See `PHASE-1B-FOUNDATION.md`.
+Establish Expo SDK 57 + TypeScript + Expo Router, `src/app`/Metro/static-web output, expo-dev-client/CNG, app/EAS configuration and application variants, exact Node/npm/lockfile compatibility, Expo Doctor/dependency checks, and platform dependency boundaries. Phase 1B is accepted. Item 4 completed under the explicit user-approved backup-recovery exception: the checksum-pinned legacy archive plus additional user-retained backups protect recovery, root `ios/` and `android/` are removed from repository source, and Expo CNG owns generated native roots. See `PHASE-1B-FOUNDATION.md`.
 
 ### Phase 1C — Migrate Brain/domain contracts first
 
