@@ -96,7 +96,10 @@
     "migration:phase1a:visual:capture": "node ./scripts/capture-phase1a-visual-baseline.mjs",
     "migration:phase1c:source:validate": "node ./scripts/validate-phase1c-brain-domain.mjs && npm run expo:brain:validate && npm run domain:validate",
     "migration:phase1c:test": "vitest run src/core/engine src/domain src/runtime src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/consumerViewModelBoundary.test.js src/lib/architecture/domainAdapterBoundary.test.js src/lib/architecture/engineBoundary.test.js src/lib/architecture/guidanceBoundary.test.js src/lib/architecture/guidanceSurfaceBoundary.test.js src/lib/architecture/projectionBoundary.test.js src/lib/architecture/universalRuntimeBoundary.test.js --pool=forks --poolOptions.forks.singleFork=true",
-    "migration:phase1c:validate": "npm run migration:phase1c:source:validate && npm run migration:phase1c:test && npm run expo:typecheck"
+    "migration:phase1c:validate": "npm run migration:phase1c:source:validate && npm run migration:phase1c:test && npm run expo:typecheck",
+    "migration:phase1d:source:validate": "node ./scripts/validate-phase1d-data-firebase.mjs && npm run expo:adapters:validate",
+    "migration:phase1d:test": "vitest run src/runtime/config/clientEnvironment.test.js src/data/firebase/firebaseDataService.web.test.js src/data/firebase/firebaseDataService.native.test.js src/platform/auth/authService.native.test.js src/lib/firebase/schemaCompatibility.test.js src/lib/firebase/securityContract.test.js src/lib/firebase/dailyLogRepo.serverContract.test.js src/features/public/lib/publicSubmissionApi.test.js --pool=forks --poolOptions.forks.singleFork=true",
+    "migration:phase1d:validate": "npm run migration:phase1d:source:validate && npm run migration:phase1d:test && npm run expo:typecheck"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

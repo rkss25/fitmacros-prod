@@ -1,6 +1,6 @@
-## 2026-09-07 — React Native migration Phase 1C typed Brain/domain contract candidate
+## 2026-09-07 — Phase 1C accepted + Phase 1D data/Firebase/environment candidate
 
-Completed the verified Phase 1C type-boundary gap without changing canonical Brain/domain behavior: added public profile/target/history/program-phase/date-range and stable Brain output contracts, a Phase 1C source/test/typecheck gate, and matching migration/Brain status documentation. Source/static validation and an isolated runtime TypeScript compile pass; current dependency-backed Vitest/repository typecheck remain pending because `npm ci` timed out in the AI environment, so Phase 1D is not yet authorized.
+Recorded the Workflow 1 Phase 1C gate as accepted after 56/56 test files, 404/404 tests and `tsc --noEmit`, then implemented the controlling Phase 1D abstraction in the same larger checkpoint: provider-neutral auth/data contracts, shared Firestore-path and Functions-endpoint catalogs, current Firebase JS web delegation with emulator/security ownership preserved, browser-free fail-closed RNFirebase-target native compile shells, and explicit client-safe VITE→EXPO_PUBLIC environment mapping with server-only Functions configuration kept separate. Added focused Phase 1D source/import/regression/typecheck gates and reconciled migration/architecture/Brain docs. No Firebase schema/rules/index/Functions behavior, Brain formula, billing behavior, UI/feature consumer, dependency version, Vercel production ownership, or live native provider flow changed; formal Phase 1D dependency-backed validation remains the acceptance gate before Phase 1E.
 
 ## 2026-09-07 — Phase 1B CNG ownership transfer and closure
 

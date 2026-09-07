@@ -106,8 +106,8 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 
 | System | Current implementation location | Current status | Migration category | Required parity | Reuse likely | Platform-specific expected | Migration status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | Phase 1B.4 repository provider boundary established; native client implementation pending |
-| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | Phase 1B.4 auth provider boundary established; auth/session feature migration pending |
+| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | Phase 1D candidate preserves Firebase JS web/emulator behavior, records shared schema/env contracts, and provides a browser-free RNFirebase-target native compile shell; live native provider activation not yet claimed |
+| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | Phase 1D candidate makes the auth contract provider-neutral, preserves Firebase JS web behavior and adds a fail-closed RNFirebase-target native compile shell; Phase 1H still owns real auth/session migration |
 | Firestore rules | `firestore.rules` | Active fail-closed contract | backend/security | Same security semantics; backward compatible during dual-client window | direct preserve | none by UI platform | legacy reference / not started |
 | Firestore indexes | `firebase.indexes.json` | Active | backend/data | Preserve required query indexes | direct preserve | none | legacy reference / not started |
 | Storage rules | `storage.rules` | Active profile/meal image ownership | backend/security | Preserve access rules and object semantics | direct preserve | client provider differs | legacy reference / not started |
@@ -146,7 +146,7 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Native validators | Capacitor/native phase/readiness validators | Remain valid for legacy reference until retirement; future Expo-aware validators added deliberately. |
 | Release planner | `scripts/plan-release.mjs` | Future classifier must understand Vercel/Firebase/EAS/native binary/EAS Update/docs-only classes. |
 | Packaging | `scripts/package-local-repo-zip.sh` | Preserve complete-repo handoff; future CNG generated dirs/build artifacts excluded when Expo owns native generation. |
-| Env handling | `.env`, `.env.development`, `functions/.env`, runtime config | Inventory names only; never copy secret values. VITE client-safe variables map deliberately to Expo conventions later. |
+| Env handling | `.env`, `.env.development`, `functions/.env`, runtime config | Phase 1D candidate maps client-safe VITE names explicitly to EXPO_PUBLIC names in `src/runtime/config/clientEnvironment.ts`; Functions/server-only key families remain separate and values are never copied into docs/source. |
 
 ## E. Current env-variable families to migrate later
 
@@ -179,7 +179,7 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Native configuration | legacy Capacitor baseline preserved in full-repo backups + `capacitor.config.json` retained during Phase 1 | `app.config.ts` + expo-dev-client/CNG | Phase 1B ownership transfer accepted; generated native roots are ignored/untracked | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
 | Web/PWA | Vite/Vercel + current PWA/SEO | Expo static-web configuration + migration web/PWA/SEO adapters | source foundation implemented; dependency-backed export evidence pending | Phase 1B.3 candidate |
-| Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1B.4 web repository adapter established; native RNFirebase implementation pending | no product data consumer migrated; Brain parity preserved by non-change |
+| Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1D candidate completes provider-neutral repository groups, shared schema/Functions contracts, Firebase JS web delegation and RNFirebase-target native compile shells | no product data consumer migrated; Brain parity preserved by non-change |
 
 
 ## Phase 1B.3 web/PWA/SEO foundation checkpoint
@@ -208,8 +208,8 @@ Phase 1B.4 establishes provider seams only. It does not claim feature parity and
 
 | Service area | Current/reference owner | New universal boundary | Web state | Native state |
 | --- | --- | --- | --- | --- |
-| Auth | `src/lib/firebase/auth.js` | `src/platform/auth/**` | delegates to current Firebase JS Auth behavior | RNFirebase Auth reserved; pending |
-| Firebase repositories | `src/lib/firebase/*Repo.js` and approved API helpers | `src/data/contracts/firebaseDataService.ts`, `src/data/firebase/**` | current repository set exposed without duplicating Firestore paths | React Native Firebase reserved; pending |
+| Auth | `src/lib/firebase/auth.js` | `src/platform/auth/**` | delegates to current Firebase JS Auth behavior | Phase 1D browser-free non-null compile shell targets RNFirebase Auth and remains unavailable/fail-closed until native provider activation |
+| Firebase repositories | `src/lib/firebase/*Repo.js` and approved API helpers | `src/data/contracts/firebaseDataService.ts`, `firebaseSchema.ts`, `functionsContract.ts`, `src/data/firebase/**` | current repository/API owners exposed through provider-neutral contracts; shared path/server contracts recorded without changing behavior | Phase 1D browser-free non-null compile shell targets RNFirebase app/auth/firestore/functions/storage and remains unavailable/fail-closed until native provider activation |
 | Billing | Paddle + current billing runtime | `src/platform/billing/**` | Paddle delegates retained | RevenueCat RN reserved; current Capacitor provider excluded |
 | Analytics | `src/lib/observability/analytics.js` | `src/platform/analytics/**` | GA4/current observability delegates retained | native provider pending |
 | Ads | AdSense runtime/policy | `src/platform/ads/**` | AdSense policy/provider delegates retained | AdMob reserved; pending |

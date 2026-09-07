@@ -49,3 +49,16 @@ export type {
 } from './domain/domainRuntime.contract';
 
 export * from './domain/domainRuntime';
+
+export {
+  CLIENT_ENVIRONMENT_MAP,
+  SERVER_ONLY_ENVIRONMENT_KEYS,
+  getExpoLegacyEnvironment,
+  mapExpoPublicEnvironment,
+  readExpoPublicEnvironment,
+} from './config/clientEnvironment';
+export type {
+  ClientEnvironment,
+  ExpoPublicEnvironmentKey,
+  LegacyClientEnvironmentKey,
+} from './config/clientEnvironment';

@@ -391,3 +391,23 @@ Consequences:
 - generated Expo `ios/` and `android/` roots remain ignored/untracked and are not long-term repository source.
 - `src/main.jsx`, `src/legacy-app/**`, `capacitor.config.json`, Vite production web/PWA, Firebase/backend contracts, Brain/domain behavior and product features are not retired or migrated by this decision.
 - Xcode/Gradle compile, simulator/device launch, EAS, store readiness and production cutover remain separate later gates.
+
+## ADR-031 — Phase 1D data contracts are provider-neutral; native provider shells fail closed
+
+**Status:** Accepted 2026-09-07
+
+**Decision:** Phase 1D moves the durable application-facing auth/data contract away from provider-derived TypeScript shapes. Web adapters continue delegating to the existing Firebase JS repositories and HTTP API owners. Native auth/data entry points expose the same method shape without browser/Capacitor imports, remain explicitly unavailable, and fail closed until React Native Firebase provider activation is authorized and validated in a native-capable milestone.
+
+Client environment migration is explicit name mapping: client-safe `VITE_*` names map to `EXPO_PUBLIC_*`; Functions/server-only environment families never map into `EXPO_PUBLIC_*`.
+
+**Why:** Feature migration needs stable contracts before screens/stores move, but installing or claiming live native Firebase providers without a native consumer/build gate would add dependency risk and create false evidence. A non-null compile contract prevents platform shape drift while preserving the master plan's React Native Firebase target and Phase 2 provider-flow completion.
+
+**Constraints:**
+
+- `src/data/contracts/**` and `src/platform/auth/authService.contract.ts` contain no Firebase JS/RNFirebase/Capacitor runtime imports.
+- current Firestore schema, Functions endpoint/server ownership, security rules, read/write policies and serializers remain unchanged.
+- web continues using Firebase JS SDK and preserves emulator behavior.
+- native source must not fall back to Firebase JS/browser providers; pending operations fail closed.
+- RNFirebase app/auth/firestore/functions/storage remain the intended native provider family; live package/provider activation is not claimed by Phase 1D source structure alone.
+- `functions/.env` and server-only secret/config families remain independent from Expo public environment mapping.
+- product features/stores are not migrated to the new data service until their controlling phases.

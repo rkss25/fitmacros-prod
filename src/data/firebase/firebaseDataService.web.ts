@@ -1,41 +1,54 @@
-import * as adminClaims from '@/lib/firebase/adminClaims';
-import * as autoLogServerSync from '@/lib/firebase/autoLogServerSync';
-import * as billing from '@/lib/firebase/billingRepo';
-import * as brainMemory from '@/lib/firebase/brainMemoryRepo';
-import * as dailyLogs from '@/lib/firebase/dailyLogRepo';
-import * as foodImages from '@/lib/firebase/foodImageRepo';
-import * as onboarding from '@/lib/firebase/onboardingRepo';
-import * as profilePhotos from '@/lib/firebase/profilePhotoRepo';
-import * as profile from '@/lib/firebase/profileRepo';
-import * as programPhase from '@/lib/firebase/programPhaseRepo';
-import * as sessionWarmup from '@/lib/firebase/sessionWarmupRepo';
-import * as targets from '@/lib/firebase/targetRepo';
-import * as templates from '@/lib/firebase/templateRepo';
-import * as usageQuota from '@/lib/firebase/usageQuotaApi';
-import * as weightLogs from '@/lib/firebase/weightLogRepo';
-import * as welcomeEmail from '@/lib/firebase/welcomeEmail';
+import * as adminClaimsModule from '@/lib/firebase/adminClaims';
+import * as autoLogModule from '@/lib/firebase/autoLogServerSync';
+import * as billingModule from '@/lib/firebase/billingRepo';
+import * as brainMemoryModule from '@/lib/firebase/brainMemoryRepo';
+import * as dailyLogsModule from '@/lib/firebase/dailyLogRepo';
+import * as foodImagesModule from '@/lib/firebase/foodImageRepo';
+import * as onboardingModule from '@/lib/firebase/onboardingRepo';
+import * as profileImagesModule from '@/lib/firebase/profilePhotoRepo';
+import * as profileModule from '@/lib/firebase/profileRepo';
+import * as programPhaseModule from '@/lib/firebase/programPhaseRepo';
+import * as sessionWarmupModule from '@/lib/firebase/sessionWarmupRepo';
+import * as targetsModule from '@/lib/firebase/targetRepo';
+import * as templatesModule from '@/lib/firebase/templateRepo';
+import * as usageQuotaModule from '@/lib/firebase/usageQuotaApi';
+import * as weightLogsModule from '@/lib/firebase/weightLogRepo';
+import * as welcomeEmailModule from '@/lib/firebase/welcomeEmail';
+import * as publicSubmissionsModule from '@/features/public/lib/publicSubmissionApi';
+import * as scannerModule from '@/features/assisted-entry/scannerApi';
+import * as accountLifecycleModule from '@/features/account/lib/accountDeletionApi';
+import * as adminApiModule from '@/features/admin/adminApi';
 import { createPlatformServiceAdapter, createPlatformServiceStatus } from '@/platform/serviceAdapter';
 
 import type { FirebaseDataRepositories, FirebaseDataService } from '../contracts/firebaseDataService';
 
-const implementation: FirebaseDataRepositories = Object.freeze({
-  profile,
-  onboarding,
-  dailyLogs,
-  targets,
-  templates,
-  billing,
-  brainMemory,
-  weightLogs,
-  profilePhotos,
-  foodImages,
-  programPhase,
-  sessionWarmup,
-  usageQuota,
-  autoLogServerSync,
-  adminClaims,
-  welcomeEmail,
-});
+const implementation = Object.freeze({
+  profile: profileModule,
+  onboarding: onboardingModule,
+  dailyLogs: dailyLogsModule,
+  history: Object.freeze({
+    listDailySummariesPage: dailyLogsModule.listDailySummariesPage,
+    listDailySummaries: dailyLogsModule.listDailySummaries,
+    listDayEntries: dailyLogsModule.listDayEntries,
+  }),
+  targets: targetsModule,
+  templates: templatesModule,
+  billingEntitlements: billingModule,
+  brainMemory: brainMemoryModule,
+  weightLogs: weightLogsModule,
+  profileImages: profileImagesModule,
+  foodImages: foodImagesModule,
+  programPhase: programPhaseModule,
+  sessionWarmup: sessionWarmupModule,
+  usageQuota: usageQuotaModule,
+  autoLog: autoLogModule,
+  adminClaims: adminClaimsModule,
+  welcomeEmail: welcomeEmailModule,
+  publicSubmissions: publicSubmissionsModule,
+  scanner: scannerModule,
+  accountLifecycle: accountLifecycleModule,
+  adminApi: adminApiModule,
+}) as unknown as FirebaseDataRepositories;
 
 const firebaseDataService: FirebaseDataService = createPlatformServiceAdapter({
   status: createPlatformServiceStatus({

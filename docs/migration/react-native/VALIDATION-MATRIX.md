@@ -478,4 +478,38 @@ Current AI-environment evidence:
 - canonical Brain tree and domain tree deterministic hashes were identical before/after the Phase 1C implementation change;
 - `npm ci` timed out twice in this AI environment, so current `vitest` and repository `expo:typecheck` results are not claimed.
 
-Acceptance state: **candidate / dependency-backed gate pending**. Run `npm run migration:phase1c:validate` in the dependency-capable Workflow 1 StackBlitz environment after deployment. Do not advance to Phase 1D until it passes and the Phase 1C ledger is reconciled.
+Acceptance state: **ACCEPTED — 2026-09-07**. Workflow 1 StackBlitz ran `npm run migration:phase1c:validate`: source validation passed; 56/56 test files and 404/404 tests passed; `tsc --noEmit` passed with no errors. Phase 1D is authorized.
+
+
+## 13. Phase 1D data/Firebase/environment validation contract — 2026-09-07
+
+Phase 1D is the active candidate. Its focused commands are:
+
+```bash
+npm run migration:phase1d:source:validate
+npm run migration:phase1d:test
+npm run migration:phase1d:validate
+```
+
+`migration:phase1d:source:validate` proves the seven section 6.4 source contracts:
+
+1. provider-neutral auth/data service interfaces cover the current profile/onboarding/daily log/history/template/target/entitlement/Brain-memory/weight/image/quota/submission/scanner/account/admin owners;
+2. the web data/auth implementation delegates to the existing Firebase JS repositories and preserves emulator ownership in `src/lib/firebase/client.js`;
+3. native data/auth entry points are browser/Capacitor-free, expose non-null compile-safe shells, fail closed, and lock React Native Firebase as the intended provider family without falsely claiming package/provider activation;
+4. shared Functions endpoint contracts remain exported from `functions/index.js`, and no privileged/server implementation moves into client data/UI;
+5. client-safe VITE names have explicit EXPO_PUBLIC mappings;
+6. Functions environment/server-only key families remain separate and are not promoted to EXPO_PUBLIC;
+7. focused import tests exist for web/native data, native auth and environment mapping.
+
+`migration:phase1d:test` runs the new import/environment tests plus existing Firebase schema/security/server-contract and public-submission tests. Firestore emulator/rules deployment tests are not required because Phase 1D changes no rules/indexes/backend behavior.
+
+`migration:phase1d:validate` composes the source contract, focused regression/import suite and `tsc --noEmit`. This is the formal Workflow 1 acceptance command.
+
+Current AI-environment evidence:
+
+- `node scripts/validate-phase1d-data-firebase.mjs` — PASS;
+- `node scripts/validate-platform-service-adapters.mjs` — PASS after reconciling the historical Phase 1B.4 guard with the new Phase 1D non-null native compile shells;
+- isolated strict TypeScript compilation of the touched data/auth/environment TypeScript — PASS;
+- dependency-backed Vitest/repository Expo typecheck — pending in StackBlitz because the handoff excludes `node_modules`.
+
+Acceptance state: **candidate / Workflow 1 formal gate pending**. If `npm run migration:phase1d:validate` passes, reconcile Phase 1D acceptance together with the next Phase 1E implementation delivery rather than creating a documentation-only checkpoint.

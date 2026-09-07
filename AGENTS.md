@@ -93,7 +93,7 @@ The active migration branch is:
 
 Phase 1B native ownership transfer is now protected by the explicit 2026-09-07 backup-recovery exception in `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`. The checksum-pinned legacy baseline archive plus user-confirmed additional full legacy backups satisfy that completed checkpoint; future sessions must not reopen the Git-tag/branch recovery exercise unless new contradictory evidence appears.
 
-Phase 1C Brain/domain typed-contract implementation is now active. Preserve canonical `src/core/engine/**` and `src/domain/**` behavior exactly; formal Phase 1C acceptance requires `npm run migration:phase1c:validate`. Do not begin Phase 1D until that gate has passed and the Phase 1C ledger is reconciled.
+Phase 1C Brain/domain contracts are accepted after the 2026-09-07 Workflow 1 gate passed 56/56 test files, 404/404 tests and `tsc --noEmit`. Preserve canonical `src/core/engine/**` and `src/domain/**` behavior exactly. Phase 1D data/Firebase/environment abstraction is now the active implementation candidate; formal acceptance requires `npm run migration:phase1d:validate`. Do not begin Phase 1E until that gate passes. Per the user's approved larger-checkpoint workflow, Phase 1D acceptance documentation may be reconciled in the same delivery that begins Phase 1E rather than as a documentation-only handoff.
 
 Do not force push, rewrite Git history, reset destructively, or perform destructive Git cleanup unless explicitly authorized and genuinely necessary.
 

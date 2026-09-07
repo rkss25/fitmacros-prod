@@ -10,16 +10,17 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 2. `docs/migration/react-native/PHASE-1A-CLOSURE.md`
 3. `docs/migration/react-native/PHASE-1B-FOUNDATION.md`
 4. `docs/migration/react-native/PHASE-1C-BRAIN-DOMAIN.md`
-5. `docs/migration/react-native/STATUS.md`
-6. `docs/migration/react-native/MASTER-PLAN.md`
-7. `docs/migration/react-native/BASELINE-INVENTORY.md`
-8. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-9. `docs/migration/react-native/PARITY-MATRIX.md`
-10. `docs/migration/react-native/RISK-REGISTER.md`
-11. `docs/migration/react-native/VALIDATION-MATRIX.md`
-12. `docs/migration/react-native/CHECKPOINTS.md`
-13. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-14. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+5. `docs/migration/react-native/PHASE-1D-DATA-FIREBASE.md`
+7. `docs/migration/react-native/STATUS.md`
+7. `docs/migration/react-native/MASTER-PLAN.md`
+8. `docs/migration/react-native/BASELINE-INVENTORY.md`
+9. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+10. `docs/migration/react-native/PARITY-MATRIX.md`
+11. `docs/migration/react-native/RISK-REGISTER.md`
+12. `docs/migration/react-native/VALIDATION-MATRIX.md`
+13. `docs/migration/react-native/CHECKPOINTS.md`
+14. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+15. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -27,7 +28,8 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 | --- | --- |
 | `PHASE-1A-CLOSURE.md` | Seven-item Phase 1A closure ledger, including the explicit 2026-09-05 user waiver of runtime screenshot item 4 and external safety gates. |
 | `PHASE-1B-FOUNDATION.md` | Accepted real nine-item Phase 1B ledger, app-variant/Node/CNG contracts, explicit backup-recovery ownership-transfer exception, and closure evidence. |
-| `PHASE-1C-BRAIN-DOMAIN.md` | Seven-item Phase 1C Brain/domain typed-contract ledger and focused acceptance gate. |
+| `PHASE-1C-BRAIN-DOMAIN.md` | Accepted seven-item Phase 1C Brain/domain typed-contract ledger and Workflow 1 validation evidence. |
+| `PHASE-1D-DATA-FIREBASE.md` | Seven-item Phase 1D data/Firebase/environment abstraction ledger, native-provider interpretation, and focused acceptance gate. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |
 | `BASELINE-INVENTORY.md` | Verified current routes, dependencies, backend/integration contracts, event/consent/ads/billing/PWA owners, and deferred baseline evidence. |

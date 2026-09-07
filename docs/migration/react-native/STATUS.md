@@ -4,7 +4,7 @@ Last updated: 2026-09-07
 
 ## Current controlling master-plan phase
 
-**Phase 1C — Migrate Brain/domain contracts first: implementation candidate active. Source/static contract validation passes; the dependency-backed Brain/domain regression + TypeScript gate remains pending before formal acceptance.**
+**Phase 1D — Data, Firebase and environment abstraction: implementation candidate active. Phase 1C is accepted after the Workflow 1 formal gate passed 56/56 test files, 404/404 tests and TypeScript.**
 
 Phase 1A is closed. Phase 1A item 4 remains explicitly waived by the user rather than reported as completed screenshot evidence.
 
@@ -61,25 +61,29 @@ The current AI environment could not complete a clean `npm ci` within the execut
 `npm run migration:phase1b:validate` now resolves to the comprehensive deterministic Phase 1B integration gate when dependencies are available. Expo Doctor remains a separate network-sensitive diagnostic; external service failures are not silently converted into source failures.
 
 
-## Phase 1C implementation candidate — 2026-09-07
+## Phase 1C acceptance — 2026-09-07
 
-The current Phase 1C candidate preserves `src/core/engine/**` and `src/domain/**` byte-for-byte while completing the typed universal boundary around them:
+Phase 1C is **accepted**. The deployed Workflow 1 candidate passed `npm run migration:phase1c:validate` in StackBlitz:
 
-- `src/runtime/domain/domainRuntime.contract.ts` now defines explicit public profile, target-provenance/macros, daily-history, weight-history, program-phase and date-range models;
-- `src/runtime/state/brainRuntimeState.contract.ts` consumes those domain models for the platform-neutral Brain snapshot;
-- `src/runtime/brain/brainRuntime.contract.ts` exposes typed engine input, stable top-level engine output and Today/Insights/Projection public contracts;
-- `src/runtime/index.ts` exports the public type surface for later universal consumers;
-- `scripts/validate-phase1c-brain-domain.mjs` and `migration:phase1c:*` scripts enforce canonical ownership, the frozen 31-scenario baseline, Brain v2 hardening fixtures, consumer boundaries and formal type/test acceptance.
+- Phase 1C source validation — PASS;
+- 31 canonical named Brain scenarios verified;
+- focused Brain/domain/runtime/architecture suite — **56/56 test files, 404/404 tests passed**;
+- `tsc --noEmit` — PASS with no errors.
 
-Current source/static evidence:
+Canonical Brain/domain ownership remains unchanged; no formula drift was approved or detected. See `PHASE-1C-BRAIN-DOMAIN.md` for the seven-item accepted ledger.
 
-- `npm run migration:phase1c:source:validate` — **PASS**;
-- isolated dependency-free TypeScript compile of non-test `src/runtime/**` — **PASS**;
-- canonical `src/core/engine/**` deterministic tree hash before/after this implementation remained `31c3b3332d9c78181f9c621302945812bc9aaf87809649163bb12a4725f42c97` across 118 files;
-- canonical `src/domain/**` deterministic tree hash before/after remained `45a042ca2c1dbd6a1ed8b6aaefd96ec25e5342940b4b77be31a42688f54a1450` across 32 files;
-- the frozen scenario fixture SHA-256 remains `3c2b145cebd6d7351ca0e5edf9cd0f221e1fee190415b125138af32c60b6a16a` and the catalog remains 31 scenarios.
+## Phase 1D implementation candidate — 2026-09-07
 
-The AI environment could not complete `npm ci` within the execution window, so current `vitest`/repository `expo:typecheck` execution is **pending rather than claimed**. Formal Phase 1C acceptance therefore requires `npm run migration:phase1c:validate` in the dependency-capable Workflow 1 StackBlitz environment after this repository is deployed. Phase 1D remains unauthorized until that gate passes and the Phase 1C ledger is reconciled to accepted.
+The current Phase 1D candidate advances the existing Phase 1B.4 groundwork into the controlling data/Firebase/environment phase without changing product behavior or backend contracts:
+
+- provider-neutral auth and data repository/service contracts now cover profile, onboarding, daily logs/history, templates, targets, entitlements, Brain memory, weights, images, quotas, submissions, scanner, account lifecycle and admin APIs;
+- shared Firestore path and Functions endpoint contracts are explicit under `src/data/contracts/**`;
+- the web implementation delegates to the current Firebase JS repositories and existing HTTP API owners, preserving emulator/security/schema behavior;
+- native auth/data adapters expose non-null browser-free compile shells, fail closed, and reserve React Native Firebase as the provider family without falsely claiming live provider/package activation;
+- `src/runtime/config/clientEnvironment.ts` explicitly maps client-safe `VITE_*` names to `EXPO_PUBLIC_*` names while excluding server-only Functions secrets/config;
+- `scripts/validate-phase1d-data-firebase.mjs` and `migration:phase1d:*` commands enforce the seven controlling requirements and web/native import separation.
+
+No Firebase/Firestore schema, rules, indexes, Functions implementation, billing behavior, product store, Brain formula, Vercel production ownership, or feature consumer was migrated by this candidate. Formal Phase 1D acceptance requires `npm run migration:phase1d:validate` in the dependency-capable Workflow 1 StackBlitz environment.
 
 ## Current production/reference architecture
 
@@ -106,7 +110,7 @@ No Vercel production cutover, Firebase deployment, EAS release, native applicati
 | `1B.5` | Brain/domain/runtime compatibility and parity | substantial Phase 1C groundwork |
 | `1B.6` | deterministic cross-foundation integration gate | internal validation checkpoint only |
 
-Presence of early groundwork does not automatically accept later phases. Phase 1C must begin by auditing its actual numbered requirements against the current code and preserving the already-approved Brain/domain groundwork rather than reimplementing it.
+Presence of early groundwork does not automatically accept later phases. Phase 1C is now accepted; Phase 1D is the active candidate and builds on the earlier adapter groundwork without reimplementing current Firebase behavior.
 
 ## External/native evidence not claimed
 
@@ -120,6 +124,6 @@ These remain explicit when their controlling phase/gate requires them.
 
 ## Next authorized work
 
-**Complete the formal Phase 1C acceptance gate.**
+**Run the formal Phase 1D data/Firebase/environment gate.**
 
-Deploy the current Phase 1C candidate under Workflow 1 and run `npm run migration:phase1c:validate` in StackBlitz. If the source, focused Brain/domain regression and TypeScript checks all pass, reconcile `PHASE-1C-BRAIN-DOMAIN.md` and the migration status to accepted. Do not begin Phase 1D before that formal acceptance.
+Deploy the current candidate under Workflow 1 and run `npm run migration:phase1d:validate` in StackBlitz. If it passes, Phase 1D can be reconciled to accepted together with the next authorized Phase 1E implementation checkpoint rather than creating a documentation-only handoff. No Firebase deployment or native provider release is required by this candidate.

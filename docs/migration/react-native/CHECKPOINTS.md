@@ -51,7 +51,7 @@ Protected-feature order under Phase 1I begins with onboarding + Profile fundamen
 
 Phase 1A is closed as of 2026-09-05. Item 2 remains satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands and blocked nested checks are not relabeled as passes.
 
-Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B subsequently closed on 2026-09-07; Phase 1C is now next.
+Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B subsequently closed on 2026-09-07; Phase 1C is accepted after its 56-file / 404-test + TypeScript Workflow 1 gate; Phase 1D is now active.
 
 ## Native recovery requirement
 
@@ -151,6 +151,6 @@ Before production cutover, run a reconciliation/freeze window so no legacy fix i
 
 ## Current exact next checkpoint
 
-**Phase 1C formal acceptance — Brain/domain contracts.**
+**Phase 1D formal acceptance — Data, Firebase and environment abstraction.**
 
-The Phase 1C implementation candidate now completes the typed public contract gap while preserving the canonical Brain/domain implementation. Source/static validation passes. The exact next checkpoint is the dependency-backed `npm run migration:phase1c:validate` gate in Workflow 1 StackBlitz; Phase 1D remains blocked until that gate passes and Phase 1C is formally accepted.
+Phase 1C is accepted. The Phase 1D candidate now completes the provider-neutral auth/data contract layer, current Firebase JS web delegation, browser-free native compile shells, shared schema/Functions contracts, safe client environment mapping and web/native import guards. Run `npm run migration:phase1d:validate` in Workflow 1 StackBlitz. If it passes, reconcile Phase 1D acceptance together with the next Phase 1E implementation delivery rather than creating a documentation-only checkpoint.

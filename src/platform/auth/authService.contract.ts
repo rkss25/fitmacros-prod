@@ -1,20 +1,27 @@
 import type { PlatformServiceAdapter } from '../serviceAdapter';
 
-type LegacyAuthModule = typeof import('@/lib/firebase/auth');
+export type AuthUserLike = Readonly<{
+  uid: string;
+  email?: string | null;
+  displayName?: string | null;
+  photoURL?: string | null;
+}> & Record<string, unknown>;
 
-export type AuthServiceImplementation = Pick<
-  LegacyAuthModule,
-  | 'isCurrentEmailSignInLink'
-  | 'getPendingEmailLinkEmail'
-  | 'sendEmailSignInLink'
-  | 'completeEmailLinkSignIn'
-  | 'completePendingEmailLinkSignIn'
-  | 'getPreferredGoogleSignInMethod'
-  | 'signInWithGoogle'
-  | 'signInWithFacebook'
-  | 'resolveGoogleRedirectSignInResult'
-  | 'observeAuthState'
-  | 'signOutUser'
->;
+export type AuthObserver = (user: AuthUserLike | null) => void;
+export type AuthUnsubscribe = () => void;
+
+export type AuthServiceImplementation = Readonly<{
+  isCurrentEmailSignInLink(link?: string): boolean;
+  getPendingEmailLinkEmail(): string;
+  sendEmailSignInLink(email: string): Promise<unknown>;
+  completeEmailLinkSignIn(email: string, link?: string): Promise<unknown>;
+  completePendingEmailLinkSignIn(link?: string): Promise<unknown>;
+  getPreferredGoogleSignInMethod(): unknown;
+  signInWithGoogle(): Promise<unknown>;
+  signInWithFacebook(): Promise<unknown>;
+  resolveGoogleRedirectSignInResult(): Promise<unknown>;
+  observeAuthState(callback: AuthObserver): AuthUnsubscribe;
+  signOutUser(): Promise<unknown>;
+}>;
 
 export type AuthService = PlatformServiceAdapter<AuthServiceImplementation>;

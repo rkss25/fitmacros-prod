@@ -67,8 +67,18 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | --- | --- | --- | --- | --- | --- |
 | Provider leakage across platform bundles | Medium | Critical | `.web`/`.native` adapters plus source guard forbid browser/Capacitor providers in Expo native and deferred native SDKs in web | Expo native bundle imports Paddle/AdSense/Firebase JS/Capacitor or web export initializes a native-only SDK | 1B.4 onward |
 | Adapter contract becomes a second business-logic owner | Medium | High | adapters delegate/provider-map only; Firestore paths, entitlement rules, Brain logic, quotas and product decisions remain in existing domain/repository/backend owners | formulas, entitlement decisions, Firestore paths or mutation semantics appear under `src/platform/**` | 1B.4 onward |
-| Pending native adapter mistaken for completed native parity | Medium | High | every deferred native service reports `mode: pending`, `available: false`, and `implementation: null`; status docs explicitly list deferred provider packages | a handoff claims native auth/data/billing/camera/ads/notifications are working before their SDK/provider work exists | 1B.4 through Phase 2 |
+| Pending native adapter mistaken for completed native parity | Medium | High | deferred services remain explicit `mode: pending` / `available: false`; Phase 1D auth/data now use non-null fail-closed compile shells while billing/camera/ads/notifications remain deferred as documented | a handoff claims a pending compile shell or reserved provider is a working native Firebase/auth/billing/camera/ads/notification flow | 1B.4 through Phase 2 |
 | Legacy web delegation becomes permanent coupling | Medium | Medium/High | treat legacy imports as a dual-runtime migration bridge; move stable shared contracts to durable owners during the relevant feature/data checkpoints | production cutover approaches while universal web still depends on `src/legacy-app` or provider boundaries cannot be tested independently | 1C through cutover |
+
+
+## Phase 1D checkpoint additions
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| RNFirebase-target compile shell is mistaken for a live native provider | Medium | High | native auth/data adapters stay `pending`, `available: false`, fail closed, and record the intended RNFirebase module family without claiming installed packages or device validation | feature code starts depending on native Firebase success or a handoff calls the pending shell production/native parity | Phase 1D through Phase 2 |
+| Client environment mapping exposes server-only configuration | Low/Medium | Critical | explicit VITE→EXPO_PUBLIC allowlist, server-only denylist, source validator, and independent `functions/.env` ownership; values never copied into source/docs | Paddle/Resend/webhook/allowlist/server credential appears under `EXPO_PUBLIC_*` | Phase 1D onward |
+| Functions endpoint catalog drifts from backend ownership | Low/Medium | High | `functionsContract.ts` records names only; source validator verifies every client/server endpoint remains exported from `functions/index.js`; implementation stays in `functions/**` | endpoint disappears/renames or privileged implementation appears in `src/app`/`src/data` | Phase 1D through cutover |
+| Provider-neutral repository contract becomes a second schema/business owner | Medium | High | contract groups and path templates describe stable shapes/ownership only; serializers, rules, domain logic and mutations remain in current repositories/Functions | data contract begins normalizing product values, granting entitlement, changing paths, or bypassing server writes | Phase 1D onward |
 
 
 ## Phase 1B.5 checkpoint additions

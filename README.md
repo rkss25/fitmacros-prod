@@ -1,6 +1,6 @@
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted as of 2026-09-07; native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception. Phase 1C — Brain/domain contracts — now has an implementation candidate with source/static validation passing; formal `migration:phase1c:validate` remains required before Phase 1D.
+fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted and native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception. Phase 1C — Brain/domain contracts — is accepted after the 2026-09-07 Workflow 1 gate passed 56/56 test files, 404/404 tests and TypeScript. Phase 1D — data, Firebase and environment abstraction — is now the active implementation candidate.
 
 ## Source of truth
 
@@ -50,13 +50,16 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the accepted real nine-item ledger. Phase 1B is closed. Phase 1C typed-contract implementation is active and awaits its formal focused regression/typecheck gate before acceptance. Onboarding + Profile fundamentals remains Phase 1I.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the accepted real nine-item ledger. Phase 1B and Phase 1C are closed. Phase 1D data/Firebase/environment abstraction is the active candidate; `npm run migration:phase1d:validate` is its formal focused gate. Onboarding + Profile fundamentals remains Phase 1I.
 
 ```bash
 npm run migration:phase1a:validate
 npm run migration:phase1c:source:validate
 npm run migration:phase1c:test
 npm run migration:phase1c:validate
+npm run migration:phase1d:source:validate
+npm run migration:phase1d:test
+npm run migration:phase1d:validate
 npm run migration:phase1b:source:validate
 npm run migration:phase1b:validate
 npm run migration:phase1b:git:find-baseline

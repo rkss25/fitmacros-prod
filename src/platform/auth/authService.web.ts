@@ -15,7 +15,7 @@ import {
 import { createPlatformServiceAdapter, createPlatformServiceStatus } from '../serviceAdapter';
 import type { AuthService, AuthServiceImplementation } from './authService.contract';
 
-const implementation: AuthServiceImplementation = Object.freeze({
+const implementation = Object.freeze({
   isCurrentEmailSignInLink,
   getPendingEmailLinkEmail,
   sendEmailSignInLink,
@@ -27,7 +27,7 @@ const implementation: AuthServiceImplementation = Object.freeze({
   resolveGoogleRedirectSignInResult,
   observeAuthState,
   signOutUser,
-});
+}) as unknown as AuthServiceImplementation;
 
 const authService: AuthService = createPlatformServiceAdapter({
   status: createPlatformServiceStatus({

@@ -140,7 +140,7 @@ const authWeb = read('src/platform/auth/authService.web.ts');
 assert(authWeb.includes("from '@/lib/firebase/auth'"), 'Web auth adapter must delegate to the current verified Firebase JS Auth owner.');
 const authNative = read('src/platform/auth/authService.native.ts');
 assert(authNative.includes("provider: 'react-native-firebase-auth'"), 'Native auth adapter must reserve React Native Firebase Auth as the target provider.');
-assert(authNative.includes('implementation: null'), 'Native auth provider must remain explicitly unavailable until its SDK/provider work is authorized.');
+assert(authNative.includes('implementation,'), 'Native auth adapter must expose the Phase 1D compile-safe implementation shell.');
 
 const dataWeb = read('src/data/firebase/firebaseDataService.web.ts');
 for (const owner of [
@@ -158,8 +158,8 @@ for (const owner of [
   assert(dataWeb.includes(`/firebase/${owner}'`), `Web Firebase data adapter must delegate to existing owner ${owner}.`);
 }
 const dataNative = read('src/data/firebase/firebaseDataService.native.ts');
-assert(dataNative.includes("provider: 'react-native-firebase'"), 'Native Firebase data boundary must reserve React Native Firebase as the provider family.');
-assert(dataNative.includes('implementation: null'), 'Native Firebase repository implementation must remain pending in this checkpoint.');
+assert(dataNative.includes('NATIVE_FIREBASE_PROVIDER'), 'Native Firebase data boundary must reserve the Phase 1D React Native Firebase provider plan.');
+assert(dataNative.includes('createPendingNativeFirebaseRepositories()'), 'Native Firebase data adapter must expose the Phase 1D compile-safe repository shell.');
 
 const billingWeb = read('src/platform/billing/billingService.web.ts');
 assert(billingWeb.includes("from '@/lib/firebase/paddleBilling'"), 'Web billing adapter must preserve Paddle ownership.');
