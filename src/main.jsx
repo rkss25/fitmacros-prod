@@ -5,7 +5,10 @@ import './styles/globals.css';
 import ErrorBoundary from './components/system/ErrorBoundary.jsx';
 import RuntimeFallbackScreen from './components/system/RuntimeFallbackScreen.jsx';
 import { reportError } from './lib/observability/errorReporter';
-import { initSentryObservability } from './lib/observability/sentry';
+import {
+  configureWebPlatformIntegrations,
+  initializeWebPlatformIntegrations,
+} from './platform/web-integrations/webIntegrationRuntime.web';
 import { installGlobalRuntimeGuards } from './lib/runtime/installGlobalRuntimeGuards';
 import {
   buildRecoveryIssue,
@@ -17,6 +20,8 @@ import { recoveryReasonCodes } from './lib/runtime/recoveryReasonCodes';
 import { handleDeploymentUpdateError, requestDeploymentUpdateReload } from './lib/runtime/deploymentUpdateRecovery';
 import { useRuntimeStore } from './stores/runtimeStore';
 import { registerFitmacrosServiceWorker } from './lib/pwa/registerServiceWorker';
+
+configureWebPlatformIntegrations();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
@@ -53,7 +58,7 @@ async function bootstrapApplication() {
 
   bootstrapInFlight = true;
   installGlobalRuntimeGuards();
-  void initSentryObservability();
+  void initializeWebPlatformIntegrations();
 
   try {
     const appModule = await import('./legacy-app/App.jsx');

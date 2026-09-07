@@ -17,10 +17,10 @@ export default function RoutePlaceholder({ path, shell }: RoutePlaceholderProps)
         <Text accessibilityRole="header" style={styles.brand}>
           fitmacros
         </Text>
-        <Text style={styles.title}>Universal web foundation</Text>
+        <Text style={styles.title}>Universal route foundation</Text>
         <Text style={styles.path}>{path}</Text>
         <Text style={styles.detail}>
-          Phase 1B.3 validates the {shell} route on the universal web/PWA/SEO foundation. Product UI is not migrated in this checkpoint.
+          Phase 1F preserves the {shell} route contract in Expo Router. Product UI remains on the legacy/reference implementation until its authorized migration phase.
         </Text>
       </View>
     </>

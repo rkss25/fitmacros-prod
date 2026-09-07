@@ -1,6 +1,6 @@
 # fitmacros React Native migration parity matrix
 
-Status: product feature parity remains legacy-reference/not-started. Historical internal checkpoints 1B.1–1B.6 are retained as traceability labels only; their work maps across master-plan Phases 1B/1C/1D/1F/1G and does not authorize protected feature migration.
+Status: Phase 1G public website/article presentation is user-accepted for sequencing with formal validation deferred. Phase 1H authentication/session architecture and Expo `/login` are migrated as a candidate; onboarding and protected feature screens remain legacy-reference/not-started behind the new shared session gates. Historical internal checkpoints 1B.1–1B.6 are traceability labels only.
 
 Migration status values:
 
@@ -18,27 +18,27 @@ Reuse classification:
 
 | Area / route | Current implementation owner | Current status | Migration category | Required parity | Reuse likely | Conceptual reimplementation | Platform specialization | Migration status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Landing `/` | `src/features/public/LandingScreen.jsx`, `PublicRouter.jsx`, route manifest/prerender | Active public canonical route | public web/SEO | Content, responsive layout, CTA/navigation, static HTML, canonical metadata | contract/content reuse | UI layer | Web semantic/static implementation expected | legacy reference / not started |
-| Features `/features` | `src/features/public/FeaturesScreen.jsx` | Active public canonical route | public web/SEO | Content, navigation, static HTML, SEO | contract/content reuse | UI layer | Web semantic/static implementation expected | legacy reference / not started |
-| Pricing `/pricing` | `src/features/public/PricingScreen.jsx` | Active public canonical route | public web/billing presentation | Plan presentation, navigation, static HTML, SEO; provider logic stays separated | contract reuse | UI layer | Web Paddle links/checkout behavior | legacy reference / not started |
-| About `/about` | `src/features/public/AboutScreen.jsx` | Active public canonical route | public web/SEO | Content/trust/navigation/metadata | contract/content reuse | UI layer | Web semantic HTML acceptable | legacy reference / not started |
-| Methodology `/methodology` | `src/features/public/MethodologyScreen.jsx`, `methodologyContent.js` | Active public canonical route | public web/SEO | Current methodology content and evidence framing | direct content reuse | UI layer | Web semantic HTML expected | legacy reference / not started |
-| Contact `/contact` | `InfoPageScreen`, `publicContentRuntime`, Functions submission path | Active public canonical route | public web + backend integration | Form/content/error/success/security/Turnstile contract | contract reuse | form UI | Web Turnstile/provider specialization | legacy reference / not started |
-| Support `/support` | `InfoPageScreen`, public content | Active public canonical route | public web/SEO | Content/navigation/static HTML | direct content reuse | UI layer | web-first | legacy reference / not started |
-| Articles `/articles` | `ArticlesScreen.jsx`, article registry/content | Active public canonical hub | public web/SEO | 16 article discovery, semantics, links, static HTML | direct content reuse | UI layer | web-first semantic output | legacy reference / not started |
-| Article detail `/articles/:slug` | `ArticleDetailScreen.jsx`, `features/public/articles/**` | 16 canonical article routes | public web/SEO | Exact slugs/content/metadata/schema/discoverability | direct content reuse | UI layer | web static route rendering | legacy reference / not started |
-| Roadmap `/roadmap` | `RoadmapScreen.jsx` | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | legacy reference / not started |
-| Careers `/careers` | public content + router | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | legacy reference / not started |
-| Terms `/terms` | `src/features/legal/TermsScreen.jsx` | Active public canonical/legal route | legal/public | Current legal content and canonical route | content reuse | UI layer | web semantic; native may link/app-render as approved | legacy reference / not started |
-| Privacy `/privacy` | `src/features/legal/PrivacyScreen.jsx` | Active public canonical/legal route | legal/public | Current privacy content and route | content reuse | UI layer | platform wording may require truthful native additions | legacy reference / not started |
-| Cookies `/cookies` | public info content/runtime | Active public canonical route | legal/consent | Current web cookie content | content reuse | UI layer | native copy must not falsely describe cookies | legacy reference / not started |
-| Login `/login` | `src/features/auth/LoginScreen.jsx`, `src/lib/firebase/auth.js` | Public noindex auth resolver | auth/session | Same Firebase users, provider/error/startup semantics | contract reuse | UI layer | Firebase JS web vs native provider adapters | legacy reference / not started |
-| FAQ `/faq` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | legacy reference / not started |
-| Troubleshooting `/troubleshooting` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | legacy reference / not started |
-| Status `/status` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first | legacy reference / not started |
-| Delete Account `/delete-account` | `DeleteAccountScreen.jsx`, Functions endpoints | Utility noindex account route | account lifecycle | Request/status/restore/security semantics | contract reuse | UI layer | provider-neutral backend; platform presentation may differ | legacy reference / not started |
-| Onboarding `/onboarding` | `OnboardingFlowScreen.jsx` + components/store/domain/Brain | Authenticated routing state | core feature | All current input steps, recommendation, persistence, welcome/startup transitions; master-plan manual-target expectation is **not present in the current legacy reference** and is a documented Phase 1A evidence exception rather than a fabricated baseline state | business/domain direct; UI conceptual | yes | native controls/gestures vs web desktop controls | legacy reference / not started |
-| Today `/today` | `DashboardScreen.jsx` + dashboard components/stores/Brain | Protected noindex core route | core feature | Hero metrics, logs, target context, guidance, feedback, ad placement policy | domain/store reuse | UI conceptual | native list/interactions; web renderer | legacy reference / not started |
+| Landing `/` | `src/features/public/LandingScreen.jsx`, `PublicRouter.jsx`, route manifest/prerender | Active public canonical route | public web/SEO | Content, responsive layout, CTA/navigation, static HTML, canonical metadata | contract/content reuse | UI layer | Web semantic/static implementation expected | Phase 1G candidate — Expo static content migrated; formal export/visual parity pending |
+| Features `/features` | `src/features/public/FeaturesScreen.jsx` | Active public canonical route | public web/SEO | Content, navigation, static HTML, SEO | contract/content reuse | UI layer | Web semantic/static implementation expected | Phase 1G candidate — Expo static content migrated; formal export/visual parity pending |
+| Pricing `/pricing` | `src/features/public/PricingScreen.jsx` | Active public canonical route | public web/billing presentation | Plan presentation, navigation, static HTML, SEO; provider logic stays separated | contract reuse | UI layer | Web Paddle links/checkout behavior | Phase 1J candidate — presentation remains migrated and Paddle provider calls are now reached through `BillingService.web`; formal gate pending |
+| About `/about` | `src/features/public/AboutScreen.jsx` | Active public canonical route | public web/SEO | Content/trust/navigation/metadata | contract/content reuse | UI layer | Web semantic HTML acceptable | Phase 1G candidate — Expo static content migrated; formal export/visual parity pending |
+| Methodology `/methodology` | `src/features/public/MethodologyScreen.jsx`, `methodologyContent.js` | Active public canonical route | public web/SEO | Current methodology content and evidence framing | direct content reuse | UI layer | Web semantic HTML expected | Phase 1G candidate — content/references/update dates migrated; formal export parity pending |
+| Contact `/contact` | `ContactForm`, `PublicBotProtection`, Functions submission path | Active public canonical route | public web + backend integration | Form/content/error/success/security/Turnstile contract | direct current-form reuse | form UI | Web Turnstile/provider specialization | Phase 1J candidate — Expo web restores current Contact form through the web bot-protection adapter; Functions/security contract unchanged |
+| Support `/support` | `InfoPageScreen`, public content | Active public canonical route | public web/SEO | Content/navigation/static HTML | direct content reuse | UI layer | web-first | Phase 1G candidate — static help content/navigation migrated; formal export parity pending |
+| Articles `/articles` | `ArticlesScreen.jsx`, article registry/content | Active public canonical hub | public web/SEO | 16 article discovery, semantics, links, static HTML | direct content reuse | UI layer | web-first semantic output | Phase 1G candidate — hub/pillars/reading paths migrated; formal export parity pending |
+| Article detail `/articles/:slug` | `ArticleDetailScreen.jsx`, `features/public/articles/**` | 16 canonical article routes | public web/SEO | Exact slugs/content/metadata/schema/discoverability | direct content reuse | UI layer | web static route rendering | Phase 1G candidate — 16 registry-owned article pages migrated through static params; formal export parity pending |
+| Roadmap `/roadmap` | `RoadmapScreen.jsx` | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | Phase 1G candidate — shared static content migrated; formal export/visual parity pending |
+| Careers `/careers` | public content + router | Active public canonical route | public web/SEO | Content/navigation/metadata | content reuse | UI layer | web-first | Phase 1G candidate — Expo static content migrated; formal export parity pending |
+| Terms `/terms` | `src/features/legal/TermsScreen.jsx` | Active public canonical/legal route | legal/public | Current legal content and canonical route | content reuse | UI layer | web semantic; native may link/app-render as approved | Phase 1G candidate — current legal document reused in Expo web; formal export parity pending |
+| Privacy `/privacy` | `src/features/legal/PrivacyScreen.jsx` | Active public canonical/legal route | legal/public | Current privacy content and route | content reuse | UI layer | platform wording may require truthful native additions | Phase 1G candidate — current legal document reused in Expo web; formal export parity pending |
+| Cookies `/cookies` | public info content/runtime | Active public canonical route | legal/consent | Current web cookie content | content reuse | UI layer | native copy must not falsely describe cookies | Phase 1G candidate — cookie-policy content migrated; authenticated consent controls remain Phase 1H/1J |
+| Login `/login` | `src/features/auth/LoginScreen.jsx`, `src/lib/firebase/auth.js`, `src/platform/auth/**`, `src/runtime/auth/**` | Public noindex auth resolver | auth/session | Same Firebase users, provider/error/startup semantics | contract reuse | UI layer | Firebase JS web active; native provider shell fail-closed until Phase 2 | Phase 1H candidate — web login/providers/session migrated through shared boundary; native provider activation deferred |
+| FAQ `/faq` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | Phase 1G candidate — utility noindex content migrated; formal export parity pending |
+| Troubleshooting `/troubleshooting` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first / app link possible | Phase 1G candidate — utility noindex content migrated; formal export parity pending |
+| Status `/status` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first | Phase 1G candidate — utility noindex content migrated; formal export parity pending |
+| Delete Account `/delete-account` | `DeleteAccountScreen.jsx`, Functions endpoints | Utility noindex account route | account lifecycle | Request/status/restore/security semantics | contract reuse | UI layer | provider-neutral backend; platform presentation may differ | Phase 1G candidate — public noindex deletion guidance migrated; signed-in deletion flow remains Phase 1I |
+| Onboarding `/onboarding` | `OnboardingFlowScreen.jsx` + components/store/domain/Brain; Expo `AuthRouteBoundary` | Authenticated routing state | core feature | All current input steps, recommendation, persistence, welcome/startup transitions; master-plan manual-target expectation is **not present in the current legacy reference** and is a documented Phase 1A evidence exception rather than a fabricated baseline state | business/domain direct; UI conceptual | yes | native controls/gestures vs web desktop controls | legacy reference / not started |
+| Today `/today` | `DashboardScreen.jsx` + dashboard components/stores/Brain; Expo `AuthRouteBoundary` | Protected noindex core route | core feature | Hero metrics, logs, target context, guidance, feedback, ad placement policy | domain/store reuse | UI conceptual | native list/interactions; web renderer | legacy reference / not started |
 | History `/history` | `HistoryScreen.jsx` + components/store/repos | Protected noindex route | core feature | Ranges, grouping, historical targets, deletion, errors/cache | domain/store/repo contracts | UI conceptual | native virtualized list likely | legacy reference / not started |
 | Quick Log `/quick-log` | `QuickLogScreen.jsx`, `QuickAddComposer.jsx` | Protected noindex route | core feature | Search/filter/fast logging/validation/feedback | domain/store contracts | UI/composer conceptual | native keyboard/sheet | legacy reference / not started |
 | Meals `/meals` | `FoodLibraryScreen.jsx` + template components/store/repos | Protected noindex route | core/premium feature | Templates, create/edit/log, limits, auto-log, filters, feedback | domain/store contracts | UI/composer conceptual | native sheet/picker; web rendering | legacy reference / not started |
@@ -106,8 +106,8 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 
 | System | Current implementation location | Current status | Migration category | Required parity | Reuse likely | Platform-specific expected | Migration status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | Phase 1D candidate preserves Firebase JS web/emulator behavior, records shared schema/env contracts, and provides a browser-free RNFirebase-target native compile shell; live native provider activation not yet claimed |
-| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | Phase 1D candidate makes the auth contract provider-neutral, preserves Firebase JS web behavior and adds a fail-closed RNFirebase-target native compile shell; Phase 1H still owns real auth/session migration |
+| Firebase client config | `src/lib/firebase/client.js`, `src/lib/config/runtimeConfig*` | Active Firebase JS SDK client | data/platform | Same project/config semantics/emulator behavior | contract reuse | JS SDK web / RNFirebase native | Phase 1D accepted implementation preserves Firebase JS web/emulator behavior, records shared schema/env contracts, and provides a browser-free RNFirebase-target native compile shell; live native provider activation not yet claimed |
+| Firebase Auth | `src/lib/firebase/auth.js`, `authProviders.js`, `nativeGoogleAuth.js`, auth store | Active | auth/platform | Same UIDs/session/onboarding resolution/providers actually supported | contract reuse | web/native providers | Phase 1D accepted implementation makes the auth contract provider-neutral, preserves Firebase JS web behavior and adds a fail-closed RNFirebase-target native compile shell; Phase 1H still owns real auth/session migration |
 | Firestore rules | `firestore.rules` | Active fail-closed contract | backend/security | Same security semantics; backward compatible during dual-client window | direct preserve | none by UI platform | legacy reference / not started |
 | Firestore indexes | `firebase.indexes.json` | Active | backend/data | Preserve required query indexes | direct preserve | none | legacy reference / not started |
 | Storage rules | `storage.rules` | Active profile/meal image ownership | backend/security | Preserve access rules and object semantics | direct preserve | client provider differs | legacy reference / not started |
@@ -146,7 +146,7 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Native validators | Capacitor/native phase/readiness validators | Remain valid for legacy reference until retirement; future Expo-aware validators added deliberately. |
 | Release planner | `scripts/plan-release.mjs` | Future classifier must understand Vercel/Firebase/EAS/native binary/EAS Update/docs-only classes. |
 | Packaging | `scripts/package-local-repo-zip.sh` | Preserve complete-repo handoff; future CNG generated dirs/build artifacts excluded when Expo owns native generation. |
-| Env handling | `.env`, `.env.development`, `functions/.env`, runtime config | Phase 1D candidate maps client-safe VITE names explicitly to EXPO_PUBLIC names in `src/runtime/config/clientEnvironment.ts`; Functions/server-only key families remain separate and values are never copied into docs/source. |
+| Env handling | `.env`, `.env.development`, `functions/.env`, runtime config | Phase 1D accepted implementation maps client-safe VITE names explicitly to EXPO_PUBLIC names in `src/runtime/config/clientEnvironment.ts`; Functions/server-only key families remain separate and values are never copied into docs/source. |
 
 ## E. Current env-variable families to migrate later
 
@@ -179,7 +179,7 @@ Phase 1B.1 deliberately migrates **no product parity row**. The foundation exist
 | Native configuration | legacy Capacitor baseline preserved in full-repo backups + `capacitor.config.json` retained during Phase 1 | `app.config.ts` + expo-dev-client/CNG | Phase 1B ownership transfer accepted; generated native roots are ignored/untracked | native compile parity deferred |
 | Native build profiles | local Capacitor/Xcode/Gradle workflow | `eas.json` dev/preview/production placeholders | profiles declared; no EAS project/build | native release not started |
 | Web/PWA | Vite/Vercel + current PWA/SEO | Expo static-web configuration + migration web/PWA/SEO adapters | source foundation implemented; dependency-backed export evidence pending | Phase 1B.3 candidate |
-| Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1D candidate completes provider-neutral repository groups, shared schema/Functions contracts, Firebase JS web delegation and RNFirebase-target native compile shells | no product data consumer migrated; Brain parity preserved by non-change |
+| Backend/data/Brain | existing Firebase + Brain/domain | `src/data/**` provider boundary; Brain/domain unchanged | Phase 1D accepted implementation completes provider-neutral repository groups, shared schema/Functions contracts, Firebase JS web delegation and RNFirebase-target native compile shells | no product data consumer migrated; Brain parity preserved by non-change |
 
 
 ## Phase 1B.3 web/PWA/SEO foundation checkpoint
@@ -265,17 +265,115 @@ Phase 1B is architecture foundation, not product-feature parity. Phase 1B is acc
 | Runtime toolchain | Node 22 major | `.nvmrc` + EAS Node `22.23.1`; npm lockfile preserved | accepted foundation |
 | Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | accepted foundation; provider completion belongs to later phases |
 
-No row above means a production feature has migrated. Phase 1B is accepted; Phase 1C is now the next authorized phase.
+The public rows above represent the current Expo migration state; they do not mean production has cut over. Phase 1B–1D are accepted under recorded gates, Phase 1E through Phase 1I are accepted for sequencing with deferred evidence as recorded, and Phase 1J web-only integrations is the active candidate.
 
 
-## Phase 1C Brain/domain contract candidate — 2026-09-07
+## Phase 1C Brain/domain contracts — accepted 2026-09-07
 
-| Contract area | Canonical owner | Universal public owner | Current Phase 1C candidate | Remaining acceptance evidence |
+| Contract area | Canonical owner | Universal public owner | Accepted Phase 1C result | Evidence |
 | --- | --- | --- | --- | --- |
-| Brain formulas/orchestration | `src/core/engine/**` | `src/runtime/brain/**` delegates to `publicRuntime` | unchanged canonical source; stable top-level typed output added | `migration:phase1c:validate` |
-| Domain product rules | `src/domain/**` | `src/domain/indexPublic.js` + `src/runtime/domain/**` | unchanged canonical rules; typed public domain models added | `migration:phase1c:validate` |
-| Runtime state input | canonical domain/state shapes | `src/runtime/state/**` | profile/target/history/program-phase inputs are now explicitly typed | `migration:phase1c:validate` |
-| Today / Insights / Projection Brain access | current feature view models | approved `indexPublic` / `publicRuntime` surfaces | existing consumer-boundary guards preserved; no feature migration performed | focused boundary tests in Phase 1C gate |
-| Brain v2 hardening | canonical 31-scenario catalog | same canonical fixtures + universal parity test | provenance, historical target snapshots, observed TDEE, review receipts/cooldown and conflict suppression preserved | focused scenario tests in Phase 1C gate |
+| Brain formulas/orchestration | `src/core/engine/**` | `src/runtime/brain/**` delegates to `publicRuntime` | unchanged canonical source; stable top-level typed output added | Workflow 1 `migration:phase1c:validate` PASS |
+| Domain product rules | `src/domain/**` | `src/domain/indexPublic.js` + `src/runtime/domain/**` | unchanged canonical rules; typed public domain models added | 56/56 files, 404/404 tests + TypeScript PASS |
+| Runtime state input | canonical domain/state shapes | `src/runtime/state/**` | profile/target/history/program-phase inputs explicitly typed | accepted gate |
+| Today / Insights / Projection Brain access | current feature view models | approved `indexPublic` / `publicRuntime` surfaces | consumer-boundary guards preserved; no feature migration performed | focused boundary tests passed |
+| Brain v2 hardening | canonical 31-scenario catalog | same canonical fixtures + universal parity test | provenance, historical target snapshots, observed TDEE, review receipts/cooldown and conflict suppression preserved | canonical scenario tests passed |
 
-No product screen, Firebase repository, billing provider, web/native presentation, or feature state has migrated merely because the typed Brain/domain contract now exists. Feature parity remains owned by later controlling phases.
+No product screen or formula was migrated/reimplemented by Phase 1C.
+
+
+## Phase 1D data/Firebase/environment contracts — accepted 2026-09-07
+
+| Contract area | Current/reference owner | Universal owner | Accepted Phase 1D result | Remaining later work |
+| --- | --- | --- | --- | --- |
+| Auth/data interface | current Firebase repositories/auth owners | `src/platform/auth/**`, `src/data/contracts/**` | provider-neutral contract surface accepted | real provider/session migration remains Phase 1H/native milestones |
+| Web Firebase | Firebase JS SDK/current repositories | `src/data/firebase/firebaseDataService.web.ts` | delegates to existing behavior; emulator/security/schema semantics preserved | feature consumers migrate only in controlling feature phases |
+| Native Firebase | no active RNFirebase provider flow yet | `src/data/firebase/firebaseDataService.native.ts`, `authService.native.ts` | browser-free non-null fail-closed compile shells accepted | live RNFirebase activation/device validation remains later |
+| Functions/server mutations | `functions/**` + existing API owners | shared endpoint catalog only | server ownership preserved; no privileged logic moved client-side | none in Phase 1D |
+| Client environment | Vite client-safe env families | `src/runtime/config/clientEnvironment.ts` | explicit safe VITE→EXPO_PUBLIC name mapping accepted | actual deployment env values remain environment-owned |
+
+Formal Workflow 1 evidence: source + platform-adapter validation PASS, **8/8 focused files / 30/30 tests**, TypeScript PASS. No Firebase deployment was required.
+
+
+## Phase 1E universal design-system/UI-primitives sequencing acceptance — 2026-09-07
+
+| Presentation area | Legacy/reference owner | Universal candidate owner | Current Phase 1E state | Parity / acceptance note |
+| --- | --- | --- | --- | --- |
+| Design tokens/theme | `src/styles/tokens.css`, `src/styles/globals.css` | `src/design/**` | typed light/dark/accent/macro, typography, spacing, radius, control, shadow, motion and breakpoint roles implemented | values are migrated from approved legacy roles; no redesign claim |
+| Core primitives | `src/components/ui/**` + feature CSS | `src/components/primitives/**` | required Button/Pressable/Text/Card/Input/Select/feedback/loading/icon/badge/row/section/toast/overlay interfaces implemented | production screens remain on legacy UI; formal gate pending |
+| Input/picker semantics | web form controls/current CSS | `Input.tsx`, `Select.web.tsx`, `Select.tsx` | RN TextInput/inputMode plus semantic web `<select>` and native/universal picker shell | preserves platform-correct control semantics |
+| Composer abstraction | `src/components/ui/BottomComposer.jsx` + CSS | shared `ComposerContent` + platform `ComposerShell` | content/presentation split implemented; legacy BottomComposer retained | no DOM workaround port; native gesture hardening remains Phase 2 |
+| Accessibility defaults | per-current-component behavior | shared primitive helpers/defaults | role/state, touch target, labels/hints, live-region and modal defaults implemented | screen-level QA comes with migrated consumers |
+| Platform import safety | mixed legacy web/runtime ownership | Phase 1E validator + `.web`/`.native` split | browser/native leakage guard implemented | formal Workflow 1 gate deferred |
+
+Current AI source validator and TS syntax transpile pass. The user explicitly accepted Phase 1E for sequencing on 2026-09-07 while keeping `npm run migration:phase1e:validate` deferred; no passing result is fabricated. No feature route moved to these primitives, so route/visual parity is not falsely claimed.
+
+
+## Phase 1F Expo Router/web route architecture sequencing acceptance — 2026-09-07
+
+| Routing area | Legacy/reference owner | Universal Phase 1F owner | Current state | Parity / acceptance note |
+| --- | --- | --- | --- | --- |
+| Canonical/static paths | `src/legacy-app/seo/routeManifest.js`, `routes.config.js` | `src/app/**`, `src/navigation/routes/routeContract.ts` | 32 static runtime paths + dynamic article route shape recorded | source validator cross-checks against current legacy path sets; `/more` remains absent |
+| Public/indexability policy | legacy SEO manifest + Vercel headers | `routeContract.ts`, `RouteSeo.web.tsx`, `vercel.expo-preview.json` | indexable/noindex roles preserved | Phase 1G now consumes this contract for migrated public presentation; formal route gate remains deferred |
+| Protected route shells | legacy tab/context routing | `src/app/(protected)/**`, platform route shells | 11 canonical protected + 2 verified runtime-context paths noindex | no auth/session/feature behavior migrated yet; Phase 1H/1I remain later |
+| Article static paths | article registry + legacy SEO routes | `[slug].tsx`, `articleStaticParams.ts` | 16 known slugs drive `generateStaticParams` | formal static-export gate pending |
+| Global web head | legacy `index.html` + web policies | `src/app/+html.tsx` | manifest/icons/theme/mobile tags + static AdSense verification preserved | Phase 1J runtime providers initialize through explicit `.web` bootstrap/adapters, not unconditional head scripts |
+| Platform route framing | browser/Capacitor shells | `RouteGroupShell` + `PlatformRouteShell.web/native` | web/native layout boundary preserved | no native visual/navigation polish claim |
+| Deep-link route intent | browser URLs/current native URL intent | `src/navigation/routes/deepLinkIntent.ts` | canonical path intent is platform-neutral | iOS universal links / Android App Links / provider callbacks remain Phase 2 |
+
+AI source evidence: `npm run migration:phase1f:source:validate` passed, including the existing Expo routing validator. The user subsequently authorized Phase 1G after reviewing the Phase 1F delivery, so Phase 1F is accepted for sequencing while `npm run migration:phase1f:validate` remains deferred. Phase 1G replaces only the public-group placeholders; auth/onboarding/protected feature parity is still not claimed.
+
+## Phase 1G public website / SEO / PWA candidate — 2026-09-07
+
+| Public-web area | Legacy/reference owner | Universal Phase 1G owner | Candidate state | Remaining gate/integration |
+| --- | --- | --- | --- | --- |
+| Public route presentation | `LandingScreen`, public feature/info/legal screens, `PublicChrome` | `src/app/(public)/**` + `src/features/public/universal/PublicRouteScreen.web.tsx` | 17 static public routes migrated from placeholders to real semantic web content | dependency-backed static export + visual parity evidence |
+| Article hub/details | article registry/pillars/methodology + legacy screens | same content owners rendered by Expo; `[slug].tsx` static params | 16 canonical article slugs migrated; update/source metadata rendered | exported HTML/title/excerpt validation pending formal gate |
+| Public visual system | `src/styles/globals.css`, public layout primitives/classes | `PublicSiteChrome.web.tsx` + approved legacy public CSS/layout primitives | current class/tokens/nav configuration reused; no redesign | responsive screenshot comparison still required before cutover |
+| Route SEO | legacy route manifest/metadata | `RouteSeo.web.tsx` | title/description/robots/canonical/social semantics preserved through verified bridge | real export evidence pending formal gate |
+| Root public assets | `public/**` | same root owner | ads.txt/robots/sitemap/manifest/icons/offline/SW preserved | exported-root validation pending formal gate |
+| Vercel preview delivery | current `vercel.json` reference | `vercel.expo-preview.json` | current header prefix/security/noindex rules + Firebase auth-helper rewrite preserved | production config remains untouched until Phase 1M |
+| PWA runtime | `public/sw.js`, PWA registration/update helpers | same worker + `WebPlatformBootstrap.web.tsx` | Expo `/_expo/static/`, legacy `/assets/`, network-only providers, bounded cache/content-type/offline/update safeguards validated at source level | real installed-PWA QA remains later cutover evidence |
+| Contact provider form | legacy ContactForm/Turnstile/Functions submission | `PublicRouteScreen.web` → current `ContactForm` + web bot-protection adapter | current provider-backed form restored in Expo web | formal Phase 1J test/export validation pending |
+| Cookie preference controls | legacy consent store/sheet | intentionally not pulled into public renderer | policy document migrated | authenticated session + consent interaction belongs Phase 1H/1J |
+| Public analytics/ads runtime | legacy analytics/AdSense under consent | `AnalyticsService.web`, `AdsService.web`, `webIntegrationRuntime.web` | consent/event/ADS gates preserved; provider startup isolated to web | formal Phase 1J test/export/PWA validation pending |
+
+Phase 1G source evidence currently passes for 17 static public routes + 16 article slugs and the evolved Phase 1F/foundation route guards. Formal `npm run migration:phase1g:validate` remains outstanding and intentionally chains the deferred Phase 1E and Phase 1F gates. React/Vite remains production/reference until Phase 1M cutover.
+
+
+### Phase 1H auth/session parity note — 2026-09-07
+
+The Expo route tree now shares one app-level session model for web/native. Web still uses the same Firebase users/UIDs and exact Google/Facebook/email-link implementation through `AuthService.web` and the current `authStore`; `/login` reuses the current `LoginScreen`. Authenticated-vs-guest public CTA behavior and onboarding/protected routing semantics are restored. Actual onboarding/Today/etc. screen presentation is still Phase 1I work, so guarded placeholders are not feature parity. Native provider SDK activation and native Google/Apple/deep-link completion remain Phase 2 and are not claimed.
+
+
+## Phase 1I protected-feature parity candidate — 2026-09-07
+
+Phase 1I restores **web parity by reusing the current production/reference feature owners** inside a `.web` migration bridge. This is deliberate migration coexistence, not a second web implementation. Native entries are browser-free React Native compile surfaces; actual native compile/launch evidence remains pending and native feature parity is not claimed.
+
+| Phase 1I group | Current/reference web owner reused by Expo web | Web candidate state | Native Phase 1 state | Remaining acceptance evidence |
+| --- | --- | --- | --- | --- |
+| 1. Onboarding + Profile | `OnboardingFlowScreen.jsx`, `ProfileScreen.jsx` | exact current owners mounted through persistent authenticated runtime; live profile snapshot updates session/onboarding route gate | RN primitive route surface | dependency-backed tests/web export + iOS/Android compile/launch |
+| 2. Today / daily logging | `DashboardScreen.jsx` + existing log/target/guidance stores/components | exact current owner | RN primitive route surface | same |
+| 3. History | `HistoryScreen.jsx` | exact current owner | RN primitive route surface | same |
+| 4. Quick Log | `QuickLogScreen.jsx` | exact current owner; current composer/scanner launch points retained | RN primitive route surface | same |
+| 5. Meals/templates + auto-log | `FoodLibraryScreen.jsx`, template store/server mutation owners | exact current owner; `syncMyAutoLogNow` and Premium auto-log gating preserved | RN primitive route surface | same |
+| 6. Insights + Projection | `InsightsScreen.jsx`, `ProjectionSimulatorScreen.jsx` | exact current owners and canonical Brain boundaries retained | RN primitive route surface; native chart renderer not selected | same |
+| 7. Premium / billing UI | `PremiumPlansScreen.jsx`, Paddle web runtime policy | exact current web owner | RN primitive route surface; no RevenueCat activation | same |
+| 8. Notifications / More / account lifecycle | `NotificationsScreen.jsx`, `MoreScreen.jsx`, `MoreOverlay.jsx`, account lifecycle owners | exact current owners/context paths retained | protected routes compile surfaces; public utility native fallback remains non-provider | same |
+| 9. Assisted entry/scanner web | `BarcodeScannerComposer.jsx`, `MealScannerComposer.jsx` | current browser scanner entry behavior retained in Quick Log/Meals | native camera/scanner intentionally deferred to Phase 2 | web tests + later native camera Phase 2 |
+| 10. Admin + Wiki + remaining protected utilities | `AdminScreen.jsx`, `FitmacrosWikiScreen.jsx`, current authenticated utility owners | exact current owners retained | RN primitive route surfaces | dependency-backed tests + iOS/Android compile/launch |
+
+Protected route-state parity is bridged through the verified `appRouteByTab`, `getAppTabForPath` and `AUTHENTICATED_MORE_PATH_BY_SCREEN` contracts. `/more` remains non-canonical. The persistent web layout keeps the existing bootstrap/warmup runtime mounted across sibling protected URL changes.
+
+
+## Phase 1J web-only integration parity candidate — 2026-09-07
+
+| Integration | Current/reference owner | Universal Phase 1J owner | Candidate parity state | Remaining evidence |
+| --- | --- | --- | --- | --- |
+| Paddle web billing | `src/lib/firebase/paddleBilling.js`, billing runtime, Functions entitlement sync | `src/platform/billing/billingService.web.ts` | current checkout/customer/portal provider methods reused; Premium/Profile no longer bypass adapter; native contains no Paddle | focused tests + formal type/web build |
+| AdSense web ads | `adsConfig`, `adRuntimeGuards`, `adsense.js`, `AdSlot` | `AdsService.web` + `AdPlacement.web`; native no-op | existing ADS rollout, host, consent and Premium/ad-free gates retained; no AdSense native initialization | focused ads tests + formal web build/PWA |
+| Turnstile public bot protection | `publicBotProtection`, Contact/Feedback forms, Functions submissions | `BotProtectionService.web`; native no-op | existing Turnstile behavior reused; Expo `/contact` renders current Contact form; backend contract unchanged | focused component/submission tests + formal export |
+| GA4 analytics | `analytics.js`, `eventCatalog`, consent runtime | `AnalyticsService.web` + `webIntegrationRuntime.web` | explicit idempotent startup; same event catalog and consent gate; no unconditional `+html` provider script | analytics tests + formal export |
+| Web observability/Sentry | `transport.js`, `sentry.js`, runtime config/context | `ObservabilityService.web` + provider-neutral `observabilitySink` | shared transport no longer imports browser Sentry directly; env/version identity remains unified; native provider pending | transport/observability tests + formal type/build |
+| Browser-provider composition | legacy `src/main.jsx` provider bootstrap | `webIntegrationRuntime.web.ts` used by Vite + Expo web bootstrap | one explicit `.web` composition owner; universal/native source guards reject provider/browser leakage | Phase 1J source guard PASS; formal gate pending |
+
+Phase 1J changes provider ownership boundaries rather than billing, ads, consent, analytics, Turnstile or observability product semantics. React/Vite remains production/reference until Phase 1M. Phase 1K is not started in this session.

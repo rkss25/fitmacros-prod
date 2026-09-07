@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function HistoryRoute() {
-  return <RoutePlaceholder path="/history" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/history" />;
 }

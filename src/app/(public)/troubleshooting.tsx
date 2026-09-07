@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function TroubleshootingRoute() {
-  return <RoutePlaceholder path="/troubleshooting" shell="public" />;
+  return <PublicRouteScreen path="/troubleshooting" />;
 }

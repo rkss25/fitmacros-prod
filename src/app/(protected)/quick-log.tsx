@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function QuickLogRoute() {
-  return <RoutePlaceholder path="/quick-log" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/quick-log" />;
 }

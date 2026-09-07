@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function PrivacyRoute() {
-  return <RoutePlaceholder path="/privacy" shell="public" />;
+  return <PublicRouteScreen path="/privacy" />;
 }

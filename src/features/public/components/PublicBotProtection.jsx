@@ -1,10 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
-import {
-  ensureTurnstileScriptLoaded,
-  getTurnstileSiteKey,
-  isTurnstileConfiguredOnClient,
-} from '../lib/publicBotProtection';
+import botProtectionService from '../../../platform/bot-protection/botProtectionService.web';
 
 import styles from './PublicBotProtection.module.css';
 
@@ -29,8 +25,9 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
   const tokenRef = useRef('');
   const mountedRef = useRef(false);
   const [loadError, setLoadError] = useState('');
-  const siteKey = getTurnstileSiteKey();
-  const isConfigured = isTurnstileConfiguredOnClient();
+  const provider = botProtectionService.implementation;
+  const siteKey = provider?.getSiteKey() || '';
+  const isConfigured = Boolean(provider?.isConfigured());
 
   const clearToken = useCallback(() => {
     tokenRef.current = '';
@@ -91,7 +88,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
 
     setLoadError('');
 
-    const loaded = await ensureTurnstileScriptLoaded();
+    const loaded = await provider?.ensureScriptLoaded();
     if (!mountedRef.current) return false;
 
     if (!loaded || typeof window === 'undefined' || !window.turnstile || !containerRef.current) {
@@ -122,7 +119,7 @@ const PublicBotProtection = forwardRef(function PublicBotProtection(
     });
 
     return widgetIdRef.current !== null;
-  }, [action, clearToken, handleToken, isConfigured, siteKey]);
+  }, [action, clearToken, handleToken, isConfigured, provider, siteKey]);
 
   const readToken = useCallback(async () => {
     if (!isConfigured) return '';

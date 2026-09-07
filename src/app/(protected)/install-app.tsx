@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function InstallAppRoute() {
-  return <RoutePlaceholder path="/install-app" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/install-app" />;
 }

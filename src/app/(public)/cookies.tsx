@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function CookiesRoute() {
-  return <RoutePlaceholder path="/cookies" shell="public" />;
+  return <PublicRouteScreen path="/cookies" />;
 }

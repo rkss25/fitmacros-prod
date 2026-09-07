@@ -51,7 +51,7 @@ Protected-feature order under Phase 1I begins with onboarding + Profile fundamen
 
 Phase 1A is closed as of 2026-09-05. Item 2 remains satisfied by the exact-commit validation and explicit failure dispositions in `evidence/phase1a/EXACT-BASELINE-VALIDATION.md`; failed commands and blocked nested checks are not relabeled as passes.
 
-Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B subsequently closed on 2026-09-07; Phase 1C is accepted after its 56-file / 404-test + TypeScript Workflow 1 gate; Phase 1D is now active.
+Item 4 is closed by explicit user waiver, not screenshot completion. `evidence/phase1a/phase1a-item4-waiver.json` records that the user instructed the migration to move on without the authenticated/mobile runtime screenshots and confirmed an older legacy-repository backup is retained. The 20-state matrix stays preserved and incomplete. Phase 1B subsequently closed on 2026-09-07; Phase 1C is accepted after its 56-file / 404-test + TypeScript Workflow 1 gate; Phase 1D is accepted after its source/adapter + 8-file / 30-test + TypeScript Workflow 1 gate. On 2026-09-07 the user accepted Phase 1E for sequencing while deferring its formal validation, then explicitly authorized Phase 1F.
 
 ## Native recovery requirement
 
@@ -149,8 +149,14 @@ If production React/Vite receives a fix after the migration fork:
 
 Before production cutover, run a reconciliation/freeze window so no legacy fix is lost.
 
+## Phase 1I sequencing disposition and Phase 1J checkpoint — 2026-09-07
+
+The user explicitly accepted Phase 1I for migration sequencing while keeping its formal dependency-backed/native evidence deferred, then authorized Phase 1J as the final implementation phase for this session. No deferred Phase 1E–1I command/evidence is represented as a pass.
+
+The Phase 1J implementation candidate covers all six controlling web-integration requirements: Paddle, AdSense, Turnstile, GA4 and Sentry are isolated behind explicit web adapters/composition ownership while native/universal paths stay browser-provider-free. Source validation passes. See `PHASE-1J-WEB-INTEGRATIONS.md`.
+
 ## Current exact next checkpoint
 
-**Phase 1D formal acceptance — Data, Firebase and environment abstraction.**
+**Phase 1J formal validation, then new-session handoff.**
 
-Phase 1C is accepted. The Phase 1D candidate now completes the provider-neutral auth/data contract layer, current Firebase JS web delegation, browser-free native compile shells, shared schema/Functions contracts, safe client environment mapping and web/native import guards. Run `npm run migration:phase1d:validate` in Workflow 1 StackBlitz. If it passes, reconcile Phase 1D acceptance together with the next Phase 1E implementation delivery rather than creating a documentation-only checkpoint.
+Run `npm run migration:phase1j:validate`; it intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA checks. Actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate. Stop before Phase 1K in this session and prepare the requested continuation handoff after validation.

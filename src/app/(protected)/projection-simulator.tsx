@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function ProjectionSimulatorRoute() {
-  return <RoutePlaceholder path="/projection-simulator" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/projection-simulator" />;
 }

@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function CareersRoute() {
-  return <RoutePlaceholder path="/careers" shell="public" />;
+  return <PublicRouteScreen path="/careers" />;
 }

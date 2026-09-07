@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function DeleteAccountRoute() {
-  return <RoutePlaceholder path="/delete-account" shell="public" />;
+  return <PublicRouteScreen path="/delete-account" />;
 }

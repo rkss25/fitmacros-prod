@@ -1,6 +1,10 @@
+## Current universal migration checkpoint — 2026-09-07
+
+Phase 1I is explicitly accepted for migration sequencing while its formal dependency-backed/native evidence remains deferred. Phase 1J web-only integrations is now the active implementation candidate: Paddle, AdSense, Turnstile, GA4 and Sentry stay behind explicit `.web` platform/provider boundaries, the Expo `/contact` route restores the existing provider-backed Contact form, and universal/native paths remain free of browser-provider initialization. Run `npm run migration:phase1j:validate` for the accumulated dependency-backed chain. Stop before Phase 1K in this session.
+
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted and native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception. Phase 1C — Brain/domain contracts — is accepted after the 2026-09-07 Workflow 1 gate passed 56/56 test files, 404/404 tests and TypeScript. Phase 1D — data, Firebase and environment abstraction — is now the active implementation candidate.
+fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted and native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while their formal/dependency-backed evidence remains deferred as recorded. Phase 1J — web-only integrations — is the active implementation candidate; it isolates browser providers behind `.web` adapters without changing provider/product semantics or production ownership. Native provider/polish completion remains Phase 2.
 
 ## Source of truth
 
@@ -50,7 +54,7 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use `docs/migration/react-native/PHASE-1B-FOUNDATION.md` for the accepted real nine-item ledger. Phase 1B and Phase 1C are closed. Phase 1D data/Firebase/environment abstraction is the active candidate; `npm run migration:phase1d:validate` is its formal focused gate. Onboarding + Profile fundamentals remains Phase 1I.
+The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use the dedicated `PHASE-1*.md` ledgers for current truth. Phases 1B–1D are accepted; Phase 1E through Phase 1I are user-authorized for sequencing with their formal/dependency-backed evidence deferred as recorded; Phase 1J web-only integrations is the active candidate. `npm run migration:phase1j:validate` intentionally chains the deferred earlier gates before the Phase 1J focused tests, typecheck, Expo web export and PWA checks. Actual iOS/Android compile/launch proof remains separate native evidence.
 
 ```bash
 npm run migration:phase1a:validate
@@ -60,6 +64,24 @@ npm run migration:phase1c:validate
 npm run migration:phase1d:source:validate
 npm run migration:phase1d:test
 npm run migration:phase1d:validate
+npm run migration:phase1e:source:validate
+npm run migration:phase1e:test
+npm run migration:phase1e:validate
+npm run migration:phase1f:source:validate
+npm run migration:phase1f:test
+npm run migration:phase1f:validate
+npm run migration:phase1g:source:validate
+npm run migration:phase1g:test
+npm run migration:phase1g:validate
+npm run migration:phase1h:source:validate
+npm run migration:phase1h:test
+npm run migration:phase1h:validate
+npm run migration:phase1i:source:validate
+npm run migration:phase1i:test
+npm run migration:phase1i:validate
+npm run migration:phase1j:source:validate
+npm run migration:phase1j:test
+npm run migration:phase1j:validate
 npm run migration:phase1b:source:validate
 npm run migration:phase1b:validate
 npm run migration:phase1b:git:find-baseline

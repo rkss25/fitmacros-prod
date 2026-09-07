@@ -4,6 +4,7 @@ type LegacyAnalyticsModule = typeof import('@/lib/observability/analytics');
 
 export type AnalyticsServiceImplementation = Pick<
   LegacyAnalyticsModule,
+  | 'initAnalyticsRuntime'
   | 'setAnalyticsUserContext'
   | 'clearAnalyticsUserContext'
   | 'trackEvent'

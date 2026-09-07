@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function ProfileRoute() {
-  return <RoutePlaceholder path="/profile" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/profile" />;
 }

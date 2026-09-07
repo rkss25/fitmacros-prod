@@ -11,16 +11,21 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 3. `docs/migration/react-native/PHASE-1B-FOUNDATION.md`
 4. `docs/migration/react-native/PHASE-1C-BRAIN-DOMAIN.md`
 5. `docs/migration/react-native/PHASE-1D-DATA-FIREBASE.md`
-7. `docs/migration/react-native/STATUS.md`
-7. `docs/migration/react-native/MASTER-PLAN.md`
-8. `docs/migration/react-native/BASELINE-INVENTORY.md`
-9. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-10. `docs/migration/react-native/PARITY-MATRIX.md`
-11. `docs/migration/react-native/RISK-REGISTER.md`
-12. `docs/migration/react-native/VALIDATION-MATRIX.md`
-13. `docs/migration/react-native/CHECKPOINTS.md`
-14. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-15. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+6. `docs/migration/react-native/PHASE-1E-DESIGN-SYSTEM.md`
+7. `docs/migration/react-native/PHASE-1F-ROUTING.md`
+8. `docs/migration/react-native/PHASE-1G-PUBLIC-WEB.md`
+9. `docs/migration/react-native/PHASE-1H-AUTH-SESSION.md`
+10. `docs/migration/react-native/PHASE-1I-PROTECTED-FEATURES.md`
+10. `docs/migration/react-native/STATUS.md`
+11. `docs/migration/react-native/MASTER-PLAN.md`
+12. `docs/migration/react-native/BASELINE-INVENTORY.md`
+13. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+14. `docs/migration/react-native/PARITY-MATRIX.md`
+15. `docs/migration/react-native/RISK-REGISTER.md`
+16. `docs/migration/react-native/VALIDATION-MATRIX.md`
+17. `docs/migration/react-native/CHECKPOINTS.md`
+18. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+19. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -30,6 +35,12 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 | `PHASE-1B-FOUNDATION.md` | Accepted real nine-item Phase 1B ledger, app-variant/Node/CNG contracts, explicit backup-recovery ownership-transfer exception, and closure evidence. |
 | `PHASE-1C-BRAIN-DOMAIN.md` | Accepted seven-item Phase 1C Brain/domain typed-contract ledger and Workflow 1 validation evidence. |
 | `PHASE-1D-DATA-FIREBASE.md` | Seven-item Phase 1D data/Firebase/environment abstraction ledger, native-provider interpretation, and focused acceptance gate. |
+| `PHASE-1E-DESIGN-SYSTEM.md` | Seven-item Phase 1E typed design-token/universal-primitive ledger, platform input/composer boundaries, accessibility defaults, user sequencing acceptance and deferred formal gate. |
+| `PHASE-1F-ROUTING.md` | Seven-item Phase 1F Expo Router/web route architecture ledger covering path parity, noindex, groups, article static params, web head, platform shells, deep-link intent and deferred formal gate. |
+| `PHASE-1G-PUBLIC-WEB.md` | Eight-item Phase 1G public website/SEO/PWA ledger covering static content migration, metadata, root assets, Vercel headers/auth rewrite, service worker/update safety, crawler-visible HTML validation and user sequencing acceptance with formal validation deferred. |
+| `PHASE-1H-AUTH-SESSION.md` | Six-item Phase 1H auth/session ledger covering current web providers/UIDs, shared web/native session state, startup/onboarding routing, platform-neutral auth UI, fail-closed native provider shell and Phase 2 native-provider deferral. |
+| `PHASE-1I-PROTECTED-FEATURES.md` | Ten-item Phase 1I protected-feature ledger covering onboarding/profile, Today, History, Quick Log, Meals/auto-log, Insights/Projection, Premium, Notifications/More/account lifecycle, assisted entry and Admin/Wiki; records exact web parity ownership plus pending native compile evidence. |
+| `PHASE-1J-WEB-INTEGRATIONS.md` | Six-item Phase 1J ledger covering Paddle, AdSense, Turnstile, GA4, Sentry/observability and browser-provider isolation, with Phase 1I sequencing acceptance and deferred formal Phase 1J gate recorded. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |
 | `BASELINE-INVENTORY.md` | Verified current routes, dependencies, backend/integration contracts, event/consent/ads/billing/PWA owners, and deferred baseline evidence. |

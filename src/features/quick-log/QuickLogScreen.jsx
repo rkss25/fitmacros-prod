@@ -12,7 +12,7 @@ import {
   logSectionFoodEntryCardClassName,
   logSectionFoodEntryListBodyClassName,
 } from '../../components/ui/FoodEntryList.constants';
-import AdSlot from '../../components/ads/AdSlot';
+import AdPlacement from '../../components/ads/AdPlacement.web';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import SearchFilterQuickAddHeader from '../../components/ui/SearchFilterQuickAddHeader';
 import { appIcons } from '../../components/ui/appIcons';
@@ -537,7 +537,7 @@ export default function QuickLogScreen() {
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
-        <AdSlot placementKey="quickLogAfterSticky" />
+        <AdPlacement placementKey="quickLogAfterSticky" />
       </div>
 
       <div className={screenStyles.sections}>

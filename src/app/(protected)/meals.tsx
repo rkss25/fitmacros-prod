@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function MealsRoute() {
-  return <RoutePlaceholder path="/meals" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/meals" />;
 }

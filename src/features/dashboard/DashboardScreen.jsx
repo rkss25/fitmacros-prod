@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import AdSlot from '../../components/ads/AdSlot';
+import AdPlacement from '../../components/ads/AdPlacement.web';
 import MealCategoryLogCard from './components/MealCategoryLogCard';
 import TodayGuidanceCard from './components/TodayGuidanceCard';
 import TodaySummaryHeroCard from './components/TodaySummaryHeroCard';
@@ -205,7 +205,7 @@ export default function DashboardScreen() {
           loading={todayHeroPending}
         />
 
-        <AdSlot placementKey="dashboardMain" />
+        <AdPlacement placementKey="dashboardMain" />
 
         <div className={styles.followUpContent}>
           <TodayGuidanceCard

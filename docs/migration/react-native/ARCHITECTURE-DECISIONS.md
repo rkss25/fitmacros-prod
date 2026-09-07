@@ -411,3 +411,117 @@ Client environment migration is explicit name mapping: client-safe `VITE_*` name
 - RNFirebase app/auth/firestore/functions/storage remain the intended native provider family; live package/provider activation is not claimed by Phase 1D source structure alone.
 - `functions/.env` and server-only secret/config families remain independent from Expo public environment mapping.
 - product features/stores are not migrated to the new data service until their controlling phases.
+
+## ADR-032 — Phase 1E mirrors approved design roles into typed universal tokens and platform presentation shells
+
+**Status:** User-accepted for sequencing 2026-09-07; formal Phase 1E validation deferred (`npm run migration:phase1e:validate`)
+
+**Decision:** During the dual-runtime migration, the existing production CSS token/component system remains the executable visual reference while `src/design/**` provides a typed React Native representation of approved design roles for universal code. Universal UI infrastructure lives under `src/components/primitives/**` and uses React Native primitives/`StyleSheet` by default. Browser/native differences are isolated through platform files where semantics genuinely differ, including semantic web Select and platform ComposerShell implementations. Composer content is shared independently from presentation.
+
+**Why:** Phase 1E needs a stable reusable presentation boundary before route/feature migration, but replacing legacy CSS/UI in-place would create visual drift and prematurely couple feature migration to infrastructure work. Mirroring approved roles allows later universal screens to consume one typed design system while production remains unchanged until parity work is explicitly authorized.
+
+**Constraints:**
+
+- `src/styles/tokens.css`, `src/styles/globals.css` and existing `src/components/ui/**` remain the production/reference implementation until later feature/cutover gates.
+- Phase 1E does not redesign color, spacing, type, radius, motion or macro semantics; token changes require evidence against the approved reference.
+- universal/native primitive source must not import browser-only providers, CSS modules, Firebase JS, Capacitor or DOM globals.
+- web-specific DOM is allowed only where browser semantics require it; native-only dependencies must not leak into web source.
+- shared accessibility defaults belong in primitives, including meaningful control roles/state, minimum touch targets, labels/hints and modal/live-feedback semantics.
+- `BottomComposer` is not ported line-by-line. Shared `ComposerContent` plus web/native `ComposerShell` establishes ownership; Phase 2 remains responsible for full native gesture/keyboard/sheet hardening.
+- no production feature screen or route is migrated merely because a Phase 1E primitive exists.
+
+
+## ADR-033 — Phase 1F owns one typed route contract while legacy SEO metadata remains the transition reference
+
+**Status:** User-accepted for sequencing 2026-09-07 after Phase 1F delivery review; formal Phase 1F gate deferred (`npm run migration:phase1f:validate`)
+
+**Decision:** `src/navigation/routes/routeContract.ts` is the universal migration owner for canonical/runtime pathname classification, route-group shell intent and indexability policy. Expo file routes remain under `(public)`, `(auth)`, `(onboarding)` and `(protected)` and are validated against the current legacy route manifest/runtime context paths. Route-specific SEO copy/canonical generation continues to bridge from the verified legacy SEO metadata during this phase rather than duplicating the entire metadata catalog.
+
+**Why:** Phase 1F needs one reusable path contract for Expo navigation and future native deep-link resolution, but moving public content/SEO ownership before Phase 1G would mix route architecture with public-page migration. A typed path contract plus explicit validator cross-checks gives later universal screens and link adapters a stable route surface while keeping current production behavior authoritative.
+
+**Constraints:**
+
+- route-group names never appear in user-facing paths;
+- `/more` is not invented as a route merely because a historical Vercel noindex header exists;
+- public canonical metadata remains route-scoped on web and native SEO remains a no-op;
+- all non-indexable auth/onboarding/protected/context paths remain noindex in both route metadata and Expo preview HTTP headers;
+- `deepLinkIntent.ts` owns path-level intent only and must not bind `expo-linking`, universal links, App Links, provider callbacks or platform schemes before their controlling native phase;
+- provider-specific AdSense/analytics initialization does not move into `+html.tsx` unconditionally; consent-gated web integration remains Phase 1J;
+- route placeholders are architecture scaffolding only and do not claim Phase 1G or Phase 1I feature parity.
+
+## ADR-034 — Phase 1G uses semantic web public rendering inside Expo while preserving shared content and platform boundaries
+
+**Status:** Phase 1G implementation candidate 2026-09-07; formal gate pending `npm run migration:phase1g:validate`
+
+**Decision:** The Expo `(public)` web route group now renders real static marketing/article/legal/help content through `src/features/public/universal/PublicRouteScreen.web.tsx` and `PublicSiteChrome.web.tsx`. The web implementation deliberately uses semantic DOM and the existing approved public CSS/class/navigation/content owners because static crawlability, responsive browser behavior and the current visual reference are web requirements. A separate browser-free native fallback preserves canonical fitmacros public-link intent instead of forcing the DOM marketing site through React Native native rendering.
+
+**Why:** Phase 1G is a web/PWA parity phase, not a visual redesign and not an authorization to move later provider/session behavior. Reusing the canonical article/growth/info/methodology/legal data and current public class system reduces content and visual drift while keeping the Expo repository universal. Platform specialization at the presentation boundary follows the master plan's explicit allowance for semantic web components where React Native Web would reduce public-site quality.
+
+**Constraints:**
+
+- public route files stay thin and delegate to the shared Phase 1G public surface; business/provider logic does not move into route files;
+- existing public content registries and legacy legal/content owners remain the transition reference until later consolidation is separately justified;
+- route title/description/canonical/robots metadata stays behind `RouteSeo.web.tsx` and the verified SEO contract rather than being duplicated into the public renderer;
+- Contact Turnstile/submission wiring, auth-aware header/session state, cookie preference controls, Paddle, AdSense and analytics runtime remain Phase 1H/1J work and must not be pulled into Phase 1G to create false integration parity;
+- `public/**` remains the root owner of manifest/icons/robots/sitemap/ads/offline/service-worker assets during the dual-runtime window;
+- `vercel.json` remains the live Vite production configuration; `vercel.expo-preview.json` is migration-preview evidence only until the Phase 1M cutover gate;
+- public CSS reuse is a parity strategy during migration, not a permanent requirement that native screens consume DOM/CSS;
+- native public marketing presentation may be specialized later, but it must not duplicate product/domain/provider logic;
+- Phase 1G does not authorize Phase 1H auth/session migration, Phase 1I protected feature migration, Phase 1J provider integration, production cutover or generated native project work.
+
+
+
+## ADR — Phase 1H shared auth/session boundary — 2026-09-07
+
+**Decision:** Keep provider SDK mechanics in `src/platform/auth/**`, preserve the tested web `authStore` as Phase 1 orchestration, and expose one provider-neutral app session/onboarding model from `src/runtime/auth/**` to Expo routing and UI.
+
+**Why:** Reimplementing Firebase Auth/session/bootstrap logic inside Expo screens would create a competing authority and risk UID/provider/startup drift. The web adapter can delegate to the current Firebase JS owner while the native adapter safely exposes the same app-level shape without activating RNFirebase before Phase 2.
+
+**Consequences:**
+
+- `authStore` consumes `AuthService.web` rather than importing Firebase Auth directly;
+- Expo route groups consume `AuthSessionContext`/`AuthRouteBoundary`, not provider SDKs or the legacy store;
+- web `/login` reuses the current verified login surface; native `/login` uses universal primitives but provider actions remain unavailable/fail-closed until Phase 2;
+- current onboarding bootstrap/degraded-read behavior and text-free loader semantics are centralized rather than duplicated;
+- actual onboarding/protected feature migration remains Phase 1I; native Google/Apple/link provider completion remains Phase 2.
+
+
+## ADR — Phase 1I web parity uses a transitional `.web` legacy-feature bridge
+
+**Date:** 2026-09-07  
+**Status:** User-accepted for sequencing 2026-09-07; formal Phase 1I dependency-backed/native evidence deferred
+
+### Decision
+
+For Phase 1I, Expo web protected routes reuse the exact current `AuthenticatedShell`/`AppShell` and existing tested feature screens behind `AuthenticatedFeatureRuntime.web.tsx` instead of translating all protected JSX/CSS into new React Native Web presentation in one broad rewrite. `(protected)/_layout.web.tsx` and `(onboarding)/_layout.web.tsx` own the persistent runtime so sibling route changes do not repeatedly remount bootstrap/warmup. Native routes do **not** import this bridge; they use browser-free React Native compile surfaces.
+
+### Why
+
+Phase 1I is web-parity-first and contains ten large feature groups. Reusing the executable current web owners is the lowest-regression path to preserve exact logging, auto-log, Brain, billing, scanner and account behavior while the legacy site remains production/reference. A simultaneous screen rewrite would duplicate business integration risk and make regression attribution harder.
+
+### Constraints
+
+- The bridge is `.web`-only and may not become a native dependency.
+- Business/domain/Firebase contracts remain in their existing shared/data owners; the bridge is presentation/runtime composition only.
+- Route files may enter feature UI only through the approved Phase 1I boundary.
+- The bridge does not retire React/Vite or satisfy Phase 1M cutover by itself.
+- Actual native compile/launch evidence is still required before Phase 1I formal acceptance; Phase 2 completes native-quality feature UI/mechanics.
+- Later retirement/consolidation of this transitional bridge requires explicit migration evidence and may not be performed opportunistically.
+
+## ADR-035 — Phase 1J composes browser providers only through explicit `.web` platform boundaries
+
+**Status:** Phase 1J implementation candidate 2026-09-07; formal gate pending `npm run migration:phase1j:validate`
+
+**Decision:** Paddle, AdSense, Cloudflare Turnstile, GA4 and browser Sentry remain the current web providers, but migration-side ownership is explicit: provider mechanics live behind `src/platform/**.web.ts` adapters and `src/platform/web-integrations/webIntegrationRuntime.web.ts` composes their startup. Universal/native modules consume contracts/no-op or pending native adapters and never import browser providers at top level. Shared observability transport reaches Sentry only through a provider-neutral configured sink.
+
+**Why:** Phase 1J must restore browser integrations in the Expo web runtime without allowing them to leak into iOS/Android bundles or duplicating product semantics. Reusing the current provider owners behind narrow web adapters preserves tested billing/ads/consent/submission/analytics behavior while giving the universal repository a stable platform boundary.
+
+**Constraints:**
+
+- Paddle price/environment behavior and backend entitlement synchronization remain in their existing owners; no client grants durable entitlement.
+- AdSense stays subject to existing ADS rollout, host, consent and Premium/ad-free gates; native AdPlacement is a no-op until Phase 2 AdMob work is authorized.
+- Turnstile remains web-only and current public Functions submission/security contracts are unchanged.
+- GA4 initialization must be explicit and consent-aware; `+html.tsx` must not inject unconditional GA/AdSense runtime scripts.
+- Sentry environment/release identity stays aligned with shared `runtimeConfig.app.env` and `runtimeConfig.app.version`.
+- `webIntegrationRuntime.web.ts` may import web adapters; universal/native files must not import Paddle/AdSense/gtag/Turnstile/Sentry browser runtime or browser globals.
+- React/Vite remains production/reference until Phase 1M; Phase 1J does not authorize Phase 1K build/release ownership changes.

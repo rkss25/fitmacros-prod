@@ -8,7 +8,7 @@ import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './HistoryScreen.module.css';
 import EmptyState from '../../components/ui/EmptyState';
 import LogSectionCard from '../../components/ui/LogSectionCard';
-import AdSlot from '../../components/ads/AdSlot';
+import AdPlacement from '../../components/ads/AdPlacement.web';
 import { SectionLoadingState } from '../../components/ui/SectionState';
 import { featureKeys } from '../../domain/features';
 import { VERTICAL_SCROLL_REVEAL_CLASS } from '../../lib/ui/scrollBehavior';
@@ -182,7 +182,7 @@ export default function HistoryScreen() {
           activeTarget={controller.activeTarget}
         />
 
-        <AdSlot placementKey="historyMain" />
+        <AdPlacement placementKey="historyMain" />
 
         <HistoryOverviewCard historyInsights={controller.historyInsights} />
 

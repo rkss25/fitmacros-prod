@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function PricingRoute() {
-  return <RoutePlaceholder path="/pricing" shell="public" />;
+  return <PublicRouteScreen path="/pricing" />;
 }

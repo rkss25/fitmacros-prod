@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import AdSlot from '../../components/ads/AdSlot';
+import AdPlacement from '../../components/ads/AdPlacement.web';
 import BottomComposer from '../../components/ui/BottomComposer';
 import ComposerActionBar from '../../components/ui/ComposerActionBar';
 import MealComposerForm from '../../components/ui/MealComposerForm';
@@ -885,7 +885,7 @@ export default function FoodLibraryScreen() {
           onToggle={() => setOverviewExpanded((current) => !current)}
         />
 
-        <AdSlot placementKey="templatesMain" />
+        <AdPlacement placementKey="templatesMain" />
 
         <TemplateLibrarySection
           templates={deleteAction.visibleItems}

@@ -54,6 +54,23 @@ afterAll(() => {
 });
 
 describe('observability transport', () => {
+  it('publishes through the configured platform-neutral observability sink without importing a provider', async () => {
+    const captureConfiguredObservabilityRecord = vi.fn(() => true);
+    vi.doMock('../../platform/observability/observabilitySink', () => ({
+      captureConfiguredObservabilityRecord,
+    }));
+
+    const transport = await import('./transport');
+    const record = transport.publishObservabilityRecord(
+      'error',
+      { message: 'captured error' },
+      { area: 'phase1j-test' }
+    );
+
+    expect(captureConfiguredObservabilityRecord).toHaveBeenCalledTimes(1);
+    expect(captureConfiguredObservabilityRecord).toHaveBeenCalledWith(record);
+  });
+
   it('publishes and stores a local observability record', async () => {
     const transport = await import('./transport');
 

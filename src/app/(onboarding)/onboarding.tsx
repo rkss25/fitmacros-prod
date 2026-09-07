@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function OnboardingRoute() {
-  return <RoutePlaceholder path="/onboarding" shell="onboarding" />;
+  return <AuthenticatedFeatureRouteScreen path="/onboarding" />;
 }

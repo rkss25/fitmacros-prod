@@ -483,7 +483,7 @@ Acceptance state: **ACCEPTED — 2026-09-07**. Workflow 1 StackBlitz ran `npm ru
 
 ## 13. Phase 1D data/Firebase/environment validation contract — 2026-09-07
 
-Phase 1D is the active candidate. Its focused commands are:
+Phase 1D exposes three focused commands:
 
 ```bash
 npm run migration:phase1d:source:validate
@@ -493,9 +493,9 @@ npm run migration:phase1d:validate
 
 `migration:phase1d:source:validate` proves the seven section 6.4 source contracts:
 
-1. provider-neutral auth/data service interfaces cover the current profile/onboarding/daily log/history/template/target/entitlement/Brain-memory/weight/image/quota/submission/scanner/account/admin owners;
-2. the web data/auth implementation delegates to the existing Firebase JS repositories and preserves emulator ownership in `src/lib/firebase/client.js`;
-3. native data/auth entry points are browser/Capacitor-free, expose non-null compile-safe shells, fail closed, and lock React Native Firebase as the intended provider family without falsely claiming package/provider activation;
+1. provider-neutral auth/data service interfaces cover current profile/onboarding/daily log/history/template/target/entitlement/Brain-memory/weight/image/quota/submission/scanner/account/admin owners;
+2. web data/auth delegates to existing Firebase JS repositories and preserves emulator ownership in `src/lib/firebase/client.js`;
+3. native data/auth entry points are browser/Capacitor-free, expose non-null compile-safe shells, fail closed, and record React Native Firebase as the intended provider family without falsely claiming live provider activation;
 4. shared Functions endpoint contracts remain exported from `functions/index.js`, and no privileged/server implementation moves into client data/UI;
 5. client-safe VITE names have explicit EXPO_PUBLIC mappings;
 6. Functions environment/server-only key families remain separate and are not promoted to EXPO_PUBLIC;
@@ -503,13 +503,209 @@ npm run migration:phase1d:validate
 
 `migration:phase1d:test` runs the new import/environment tests plus existing Firebase schema/security/server-contract and public-submission tests. Firestore emulator/rules deployment tests are not required because Phase 1D changes no rules/indexes/backend behavior.
 
-`migration:phase1d:validate` composes the source contract, focused regression/import suite and `tsc --noEmit`. This is the formal Workflow 1 acceptance command.
+`migration:phase1d:validate` composes source validation, platform service adapter validation, focused regression/import tests and `tsc --noEmit`.
+
+Acceptance state: **ACCEPTED — 2026-09-07**. Workflow 1 StackBlitz ran `npm run migration:phase1d:validate` after the candidate ZIP was produced:
+
+- Phase 1D data/Firebase/environment source validation — PASS;
+- platform service adapter validation — PASS;
+- focused tests — **8/8 files, 30/30 tests passed**;
+- `tsc --noEmit` — PASS.
+
+The focused run included `clientEnvironment`, web/native `firebaseDataService`, native auth, Firebase schema/security/daily-log server-contract, and public-submission API tests. No Firebase deploy was required. Phase 1E is authorized.
+
+
+## 14. Phase 1E universal design-system/UI-primitive validation contract — 2026-09-07
+
+Phase 1E exposes:
+
+```bash
+npm run migration:phase1e:source:validate
+npm run migration:phase1e:test
+npm run migration:phase1e:validate
+```
+
+`migration:phase1e:source:validate` checks the controlling section 6.5 presentation contracts:
+
+1. typed color/typography/spacing/radius/shadow/motion/breakpoint tokens exist and key approved values are cross-checked against the legacy CSS token source;
+2. one public universal primitive barrel exposes Pressable, Text, Button, Card, Input, Select/picker, feedback/loading, icon, badge, row, section, toast and overlay interfaces;
+3. universal/native primitive source uses React Native `StyleSheet` and is guarded against React DOM, Firebase JS, Capacitor, browser globals and CSS-module leakage;
+4. macro color semantics and current light/dark roles remain explicit;
+5. picker/input specialization is platform-correct: semantic browser `<select>` on web, React Native presentation in universal/native source, and `inputMode` remains available to native/mobile inputs;
+6. ComposerContent is shared while web/native ComposerShell presentation is split, and legacy BottomComposer remains present as the production/reference implementation;
+7. accessibility defaults are present for role/state, labels/hints, minimum touch targets, live feedback and modal semantics.
+
+`migration:phase1e:test` is deliberately focused on pure token/theme/primitive contracts so Phase 1E does not require migrating production screens merely to test the foundation.
+
+`migration:phase1e:validate` composes the Phase 1E source validator, focused tests, repository `expo:typecheck` and the existing Expo web source-safety validator. This is the **formal Workflow 1 Phase 1E acceptance command**.
 
 Current AI-environment evidence:
 
-- `node scripts/validate-phase1d-data-firebase.mjs` — PASS;
-- `node scripts/validate-platform-service-adapters.mjs` — PASS after reconciling the historical Phase 1B.4 guard with the new Phase 1D non-null native compile shells;
-- isolated strict TypeScript compilation of the touched data/auth/environment TypeScript — PASS;
-- dependency-backed Vitest/repository Expo typecheck — pending in StackBlitz because the handoff excludes `node_modules`.
+- `node scripts/validate-phase1e-design-system.mjs` — **PASS**;
+- TypeScript syntax transpile of all **29** new Phase 1E `.ts`/`.tsx` files using the available global compiler — **PASS**;
+- `npm ci` did not complete within the execution window; therefore local Vitest, repository `tsc --noEmit` and Expo dependency-backed validation are **not claimed**.
 
-Acceptance state: **candidate / Workflow 1 formal gate pending**. If `npm run migration:phase1d:validate` passes, reconcile Phase 1D acceptance together with the next Phase 1E implementation delivery rather than creating a documentation-only checkpoint.
+Acceptance state: **user-accepted for sequencing / formal Workflow 1 gate deferred**. The user explicitly authorized Phase 1F on 2026-09-07 without claiming that `npm run migration:phase1e:validate` had passed. That command remains required and is chained by the Phase 1F formal gate.
+
+
+## 15. Phase 1F Expo Router/web route architecture validation contract — 2026-09-07
+
+Phase 1F exposes:
+
+```bash
+npm run migration:phase1f:source:validate
+npm run migration:phase1f:test
+npm run migration:phase1f:validate
+```
+
+`migration:phase1f:source:validate` checks the controlling section 6.6 route contracts and then runs the existing Expo route-root guard. It verifies:
+
+1. 32 static runtime route definitions cover the verified public/auth/onboarding/protected/context path surface without exposing Expo route-group names;
+2. indexable public and public/auth/protected noindex sets match the legacy manifest, while verified runtime-only `/feedback` and `/install-app` remain protected/noindex and `/more` is not invented as a route;
+3. every route remains in the correct `(public)`, `(auth)`, `(onboarding)` or `(protected)` group; the authorized Phase 1G public renderer may replace only `(public)` placeholders while auth/onboarding/protected routes remain routing-only placeholders until their controlling phases;
+4. `/articles/[slug]` exports `generateStaticParams` from the existing article registry (16 current slugs);
+5. `+html.tsx` owns global web head/PWA tags but does not emit one global canonical or unconditionally initialize AdSense/GA before Phase 1J consent/provider work;
+6. web/native route shells remain decoupled through platform files, with native safe-area ownership and native PWA bootstrap no-op;
+7. path-level deep-link intent is platform/provider-neutral and resolves through the universal route contract for later Phase 2 link binding.
+
+`migration:phase1f:test` covers the typed route contract and deep-link intent without importing React, browser globals or native providers.
+
+`migration:phase1f:validate` intentionally starts with `migration:phase1e:validate`, then runs Phase 1F source checks/tests, repository TypeScript, and `expo:web:build`. The web build provides real static-export evidence for route HTML, noindex/canonical behavior and article static-param output while reusing the existing Expo SEO/PWA validators.
+
+Current AI-environment evidence:
+
+- `npm run migration:phase1f:source:validate` — **PASS**;
+- Phase 1F route source validation — **PASS: 32 static paths + 16 article slugs**;
+- existing `npm run expo:routing:validate` — **PASS**.
+
+Acceptance state: **user-accepted for sequencing / dependency-backed formal gate deferred**. After reviewing the delivered Phase 1F implementation and confirming all seven items were delivered, the user explicitly authorized Phase 1G on 2026-09-07. The formal command remains `npm run migration:phase1f:validate`; Phase 1G's formal gate chains it. No passing dependency-backed Phase 1F or native compile/device result is fabricated.
+
+## 16. Phase 1G public website / SEO / PWA validation contract — 2026-09-07
+
+Phase 1G exposes:
+
+```bash
+npm run migration:phase1g:source:validate
+npm run migration:phase1g:test
+npm run migration:phase1g:validate
+```
+
+`migration:phase1g:source:validate` verifies the controlling section 6.7 public-web contracts without depending on a generated `dist/` tree:
+
+1. all 17 verified static `(public)` routes render through the migrated public surface instead of `RoutePlaceholder`, while auth/onboarding/protected route groups remain outside Phase 1G;
+2. all 16 known article slugs still come from the canonical article registry and `/articles/[slug]` retains `generateStaticParams`;
+3. public rendering reuses current fitmacros content/navigation/CSS owners rather than redesigning or copying SEO/provider logic into route files;
+4. route SEO continues through the verified metadata bridge with canonical/robots behavior, and no later auth/Turnstile/Firebase/Paddle/AdSense/analytics provider runtime leaks into the public renderer;
+5. `/ads.txt`, `/robots.txt`, `/sitemap.xml`, manifest, icons, offline shell and service worker remain stable root-owned assets;
+6. `vercel.expo-preview.json` preserves the current security/X-Robots header baseline plus the Firebase auth-helper rewrite while `vercel.json` remains production-owned by the live Vite application;
+7. the service worker recognizes Expo `/_expo/static/` and legacy `/assets/`, preserves network-only provider paths, bounded runtime caching, content-type safety, explicit waiting-worker activation and controlled offline fallback, with no forced registration reload loop;
+8. the full-mode validator inspects exported public/article HTML for meaningful crawlable route content before hydration and verifies the required PWA/SEO assets remain at `dist/` root.
+
+`migration:phase1g:test` retains current public content/article/SEO/PWA regression suites. `migration:phase1g:validate` intentionally starts with `migration:phase1f:validate`, then runs the Phase 1G source/test/type gates, a real Expo static web export, post-export Phase 1G HTML/root-asset validation and the existing PWA validator. Because the Phase 1F formal gate itself starts with Phase 1E, this **one Workflow 1 command settles the deferred Phase 1E, Phase 1F and Phase 1G dependency-backed evidence in order**.
+
+Current AI-environment evidence:
+
+- `node scripts/validate-phase1g-public-web.mjs --source-only` — **PASS: 17 static public routes + 16 article slugs**;
+- `npm run migration:phase1f:source:validate` — **PASS: 32 static runtime paths + 16 article slugs**;
+- `npm run expo:routing:validate` — **PASS** with the authorized Phase 1G public boundary;
+- `npm run expo:web:source:validate` — **PASS**, including 110 canonical food icons and root PWA/SEO source assets;
+- `npm run expo:integration:source:validate` — **PASS**;
+- TypeScript syntax transpile of the touched Phase 1G TS/TSX source using the available compiler — **PASS**;
+- dependency-backed Vitest, repository `tsc --noEmit`, real Expo static export and installed-PWA/device evidence are **not claimed** from this AI environment.
+
+Acceptance state: **user-accepted for sequencing / dependency-backed formal gate deferred**. The formal Workflow 1 command remains `npm run migration:phase1g:validate`; later approved phases do not turn that deferred command into a pass. React/Vite remains the production/reference web/PWA implementation.
+
+
+
+## 17. Phase 1H authentication/session validation contract — 2026-09-07
+
+Phase 1H exposes:
+
+- `npm run migration:phase1h:source:validate` — verifies shared session ownership, current web provider delegation, login migration, onboarding/protected route guards, text-free loader semantics, public chrome auth awareness, browser/native import separation, fail-closed native auth and Phase 2 provider deferral;
+- `npm run migration:phase1h:test` — focused session model, login presentation, Firebase Auth/provider, auth store, loader-transition and native-auth compile-shell regressions;
+- `npm run migration:phase1h:validate` — intentionally starts with the deferred Phase 1G formal gate (which chains Phase 1F and Phase 1E), then runs Phase 1H source validation, focused tests and repository TypeScript.
+
+Current AI-environment evidence:
+
+- `npm run migration:phase1h:source:validate` — **PASS**;
+- Phase 1G/1F/source/web/adapters regression validators inside that source gate — **PASS**;
+- dependency-backed Vitest/full `tsc --noEmit`/Expo export are not claimed until the formal Workflow 1 command is actually run;
+- simulator/device/Xcode/Gradle/EAS native auth validation is not claimed.
+
+Acceptance state: **user-accepted for sequencing / formal Workflow 1 gate deferred**. Phase 1G and Phase 1H deferred formal gates still have to be recorded; later approved phases do not rewrite them as passes.
+
+
+## 18. Phase 1I protected-feature migration validation contract — 2026-09-07
+
+Phase 1I exposes:
+
+```bash
+npm run migration:phase1i:source:validate
+npm run migration:phase1i:test
+npm run migration:phase1i:validate
+```
+
+`migration:phase1i:source:validate` verifies the controlling section 6.9 feature sequence without changing product behavior:
+
+1. all 14 onboarding/protected Expo route entries use the approved universal authenticated feature boundary and preserve canonical paths;
+2. all ten controlling feature groups have explicit ownership in the Phase 1I registry;
+3. persistent `(protected)` and `(onboarding)` `.web` layouts own one authenticated runtime bridge so sibling route changes do not repeatedly remount app bootstrap/warmup;
+4. web parity reuses the exact current `AuthenticatedShell`/`AppShell` and existing feature owners rather than creating second feature implementations;
+5. canonical tab/path and authenticated More-context contracts are reused and `/more` is not invented;
+6. onboarding completion feeds the shared Phase 1H session gate from the live profile-store snapshot;
+7. current auto-log reconciliation/Premium gating, Paddle billing UI ownership and barcode/meal scanner web launch points remain present;
+8. native route surfaces remain React Native/Expo-only and reject browser globals, Firebase JS, Capacitor, the legacy web runtime and web PWA imports;
+9. earlier routing/foundation validators are widened only for the explicitly approved Phase 1I boundary, not arbitrary feature imports.
+
+`migration:phase1i:test` focuses on the new registry/route-navigation contracts plus the existing feature tests for onboarding/profile, Today, History, Quick Log, Meals, Insights, Projection, Premium, More/install help, scanners, Admin and Wiki.
+
+`migration:phase1i:validate` intentionally starts with `migration:phase1h:validate`, then runs Phase 1I source checks, focused tests, repository TypeScript, Expo static web export and isolated CNG/prebuild validation. CNG/prebuild success is **not** actual iOS/Android compile or launch evidence.
+
+Current delivery-environment evidence:
+
+- `npm run migration:phase1i:source:validate` — **PASS**;
+- chained Phase 1H/1G/1F source checks — **PASS**;
+- `npm run expo:routing:validate` — **PASS**;
+- `npm run expo:adapters:validate` — **PASS**;
+- `npm run expo:integration:source:validate` — **PASS** after evolving the historical foundation guard only for the approved Phase 1I boundary;
+- `npm run pwa:validate` — **PASS**;
+- changed/new Phase 1I TypeScript syntax transpile — **PASS**;
+- changed JavaScript validator syntax/package JSON parse — **PASS**.
+
+The delivery environment has no repository `node_modules`, so Vitest, repository `tsc --noEmit`, real Expo web export and dependency-backed CNG execution are not claimed here. No Xcode, Gradle, simulator, device or EAS compile/launch evidence was produced.
+
+Acceptance state: **user-accepted for sequencing; formal dependency-backed + actual native compile/launch evidence deferred**. The user explicitly authorized Phase 1J without claiming that the Phase 1I dependency-backed/native evidence had passed.
+
+
+## 19. Phase 1J web-only integrations validation contract — 2026-09-07
+
+Phase 1J exposes:
+
+```bash
+npm run migration:phase1j:source:validate
+npm run migration:phase1j:test
+npm run migration:phase1j:validate
+```
+
+`migration:phase1j:source:validate` verifies all six controlling section 6.10 requirements and chains the earlier Phase 1I source/adapters/integration guards. It verifies:
+
+1. Paddle checkout/portal remains web-only behind `BillingService.web`, while current price/environment/Functions entitlement owners remain unchanged and the native billing adapter contains no Paddle browser provider;
+2. AdSense provider/runtime methods are accessed through `AdsService.web` plus explicit `AdPlacement.web` / native no-op rendering, with existing ADS, consent, host and Premium/ad-free gates retained;
+3. Cloudflare Turnstile is isolated behind a web bot-protection adapter, native is a no-op, and Expo `/contact` renders the existing provider-backed Contact form without changing the Functions submission/security contract;
+4. GA4 startup is explicit/idempotent through `AnalyticsService.web`, event publication remains driven by the shared event catalog and `canTrackAnalytics()`, and `+html.tsx` does not inject unconditional GA/AdSense runtime scripts;
+5. browser Sentry is isolated behind `ObservabilityService.web`; shared observability transport reaches it only through a provider-neutral configured sink and uses the same `runtimeConfig.app.env` / `runtimeConfig.app.version` identity;
+6. `webIntegrationRuntime.web.ts` is the browser-provider composition owner used by Expo web and the still-live Vite bootstrap, while native/universal paths reject Paddle, AdSense, GA, Turnstile, Sentry and browser-global leakage.
+
+`migration:phase1j:test` focuses on current Paddle/billing, ads/runtime guards, analytics/consent initialization, provider-neutral observability transport, Turnstile/public submission and related regressions.
+
+`migration:phase1j:validate` intentionally starts with `migration:phase1i:validate`, which itself chains the deferred Phase 1E → 1F → 1G → 1H gates. It then runs Phase 1J source checks, focused tests, repository TypeScript, Expo web static export and PWA validation. This is the one dependency-backed command requested after this session's final implementation checkpoint; actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate.
+
+Current AI-environment evidence:
+
+- `npm run migration:phase1j:source:validate` — **PASS** after evolving the historical Phase 1G Contact validator to accept the explicitly authorized Phase 1J live form while still rejecting direct provider mechanics;
+- chained Phase 1I/1H/1G/1F source checks — **PASS**;
+- `npm run expo:adapters:validate` — **PASS** including bot-protection/observability web/native boundaries;
+- `npm run expo:integration:source:validate` — **PASS**;
+- dependency-backed Vitest, repository `tsc --noEmit`, real Expo web export and final PWA build validation are not claimed until the formal command runs in the user's dependency-backed environment.
+
+Acceptance state: **implementation candidate complete; formal Phase 1J dependency-backed validation deferred**. Phase 1J is the final implementation phase authorized for this session. Stop before Phase 1K; after validation, prepare the requested continuation handoff.

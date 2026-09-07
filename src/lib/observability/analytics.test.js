@@ -87,6 +87,27 @@ afterAll(() => {
 });
 
 describe('analytics tracking', () => {
+  it('initializes the GA runtime only through consent state and reacts to later consent changes', async () => {
+    const consentRuntime = await import('../consent/consentRuntime');
+    const analytics = await import('./analytics');
+
+    expect(analytics.initAnalyticsRuntime()).toBe(true);
+    expect(globalThis.window['ga-disable-G-54LSJNHQSG']).toBe(true);
+    expect(globalThis.document.head.appendChild).not.toHaveBeenCalled();
+
+    consentRuntime.acceptAllConsent();
+
+    expect(globalThis.window['ga-disable-G-54LSJNHQSG']).toBe(false);
+    expect(globalThis.document.head.appendChild).toHaveBeenCalledTimes(1);
+    expect(globalThis.window.gtag).toHaveBeenCalledWith(
+      'config',
+      'G-54LSJNHQSG',
+      expect.objectContaining({ send_page_view: false, debug_mode: true })
+    );
+
+    analytics.resetAnalyticsRuntimeForTests();
+  });
+
   it('blocks analytics events until consent is granted', async () => {
     const analytics = await import('./analytics');
 

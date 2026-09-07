@@ -1,0 +1,162 @@
+import { useEffect, useMemo, type PropsWithChildren } from 'react';
+
+import authService from '@/platform/auth/authService.web';
+import {
+  useProfileLoadStatus,
+  useProfileRecord,
+} from '@/stores/profileStore.selectors';
+import { useAuthStore } from '@/stores/authStore';
+import {
+  useAuthBootstrapProfile,
+  useAuthBootstrapStatus,
+  useAuthBootstrapWasCreated,
+  useAuthError,
+  useAuthLoading,
+  useAuthLoginHandoffActive,
+  useAuthReady,
+  useAuthUser,
+  useClearAuthErrorAction,
+  useEmailLinkEmail,
+  useEmailLinkRetryAfterSeconds,
+  useEmailLinkStatus,
+  useFacebookLoginInProgress,
+  useInitAuthAction,
+  useLoginWithEmailLinkAction,
+  useLoginWithFacebookAction,
+  useLoginWithGoogleAction,
+  useLogoutAction,
+} from '@/stores/authStore.selectors';
+
+import { AuthSessionContext, type AuthProviderAvailabilityMap } from './AuthSessionContext';
+import {
+  getResolvedOnboardingStatus,
+  isProfileKnown,
+  resolveAuthSessionStatus,
+  resolvePostAuthPath,
+} from './authSessionModel';
+
+export default function AuthSessionProvider({ children }: PropsWithChildren) {
+  const user = useAuthUser();
+  const authLoading = useAuthLoading();
+  const authReady = useAuthReady();
+  const authError = useAuthError();
+  const authLoginHandoffActive = useAuthLoginHandoffActive();
+  const facebookLoginInProgress = useFacebookLoginInProgress();
+  const emailLinkStatus = useEmailLinkStatus();
+  const emailLinkEmail = useEmailLinkEmail();
+  const emailLinkRetryAfterSeconds = useEmailLinkRetryAfterSeconds();
+  const authBootstrapProfile = useAuthBootstrapProfile();
+  const authBootstrapWasCreated = useAuthBootstrapWasCreated();
+  const authBootstrapStatus = useAuthBootstrapStatus();
+  const profileRecord = useProfileRecord();
+  const profileLoadStatus = useProfileLoadStatus();
+  const googleLoginInProgress = useAuthStore((state) => Boolean(state.googleLoginInProgress));
+  const initAuth = useInitAuthAction();
+  const loginWithGoogle = useLoginWithGoogleAction();
+  const loginWithFacebook = useLoginWithFacebookAction();
+  const loginWithEmailLink = useLoginWithEmailLinkAction();
+  const logout = useLogoutAction();
+  const clearAuthError = useClearAuthErrorAction();
+  const userId = user?.uid || '';
+
+  useEffect(() => {
+    const unsubscribe = initAuth();
+
+    return () => {
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
+    };
+  }, [initAuth]);
+
+  const profileForCurrentUser = profileRecord && (!profileRecord.uid || profileRecord.uid === userId)
+    ? profileRecord
+    : null;
+  const bootstrapProfileForCurrentUser = authBootstrapProfile
+    && (!(authBootstrapProfile as Record<string, unknown>).uid || (authBootstrapProfile as Record<string, unknown>).uid === userId)
+    ? authBootstrapProfile
+    : null;
+  const confirmedProfile = profileForCurrentUser || bootstrapProfileForCurrentUser;
+  const resolvedBootstrapStatus = profileLoadStatus === 'failed' || authBootstrapStatus === 'failed'
+    ? 'failed'
+    : authBootstrapStatus;
+  const onboardingStatus = getResolvedOnboardingStatus({
+    profile: confirmedProfile as Record<string, unknown> | null,
+    wasCreated: authBootstrapWasCreated,
+    bootstrapStatus: resolvedBootstrapStatus,
+    userId,
+  });
+  const profileKnown = isProfileKnown({
+    userId,
+    onboardingStatus,
+    bootstrapStatus: resolvedBootstrapStatus,
+  });
+  const status = resolveAuthSessionStatus({
+    authReady,
+    authLoading,
+    authLoginHandoffActive,
+    userId,
+    profileKnown,
+  });
+  const postAuthPath = resolvePostAuthPath({ status, onboardingStatus });
+  const providers = useMemo<AuthProviderAvailabilityMap>(() => {
+    const available = Boolean(authService.status.available);
+    const reason = authService.status.reason || undefined;
+
+    return Object.freeze({
+      google: Object.freeze({ available, reason }),
+      facebook: Object.freeze({ available, reason }),
+      emailLink: Object.freeze({ available, reason }),
+    });
+  }, []);
+
+  const value = useMemo(() => Object.freeze({
+    status,
+    user,
+    authReady,
+    authLoading,
+    authLoginHandoffActive,
+    authError,
+    onboardingStatus,
+    profileKnown,
+    postAuthPath,
+    googleLoginInProgress,
+    facebookLoginInProgress,
+    emailLinkStatus,
+    emailLinkEmail,
+    emailLinkRetryAfterSeconds,
+    providers,
+    loginWithGoogle,
+    loginWithFacebook,
+    loginWithEmailLink,
+    logout,
+    clearAuthError,
+  }), [
+    authError,
+    authLoading,
+    authLoginHandoffActive,
+    authReady,
+    clearAuthError,
+    emailLinkEmail,
+    emailLinkRetryAfterSeconds,
+    emailLinkStatus,
+    facebookLoginInProgress,
+    googleLoginInProgress,
+    loginWithEmailLink,
+    loginWithFacebook,
+    loginWithGoogle,
+    logout,
+    onboardingStatus,
+    postAuthPath,
+    profileKnown,
+    providers,
+    status,
+    user,
+  ]);
+
+  return (
+    <AuthSessionContext.Provider value={value}>
+      {children}
+    </AuthSessionContext.Provider>
+  );
+}

@@ -14,7 +14,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'fitmacros styling is intentionally layered. The lowest level is the token system. Shared components consume those tokens. Feature CSS modules should only describe feature-specific composition. A future UI change should first ask whether the behavior belongs to a token, a shared primitive, a shared layout component, or a private feature module.',
+          text: 'fitmacros styling is intentionally layered. The lowest level is the token system. Shared components consume those tokens. Feature CSS modules should only describe feature-specific composition. A future UI change should first ask whether the behavior belongs to a token, a shared primitive, a shared layout component, or a private feature module. During the Universal React Native migration, the production/reference web UI keeps its existing CSS owners while Phase 1E adds typed universal design/primitives for Expo/React Native consumers; the new layer mirrors approved roles and does not authorize a redesign or screen migration by itself.',
         },
         {
           type: 'table',
@@ -24,6 +24,8 @@ export const cssAndUiSystemArticle = {
             ['Typography registry', 'src/styles/typography.js and src/styles/screenTypography.js', 'Named semantic typography roles and validation targets for repeated text patterns.', 'Do not create one-off font sizes in JSX or inline styles when a role exists.'],
             ['Layout primitives', 'src/components/layout/', 'App shell, content frame, top nav, bottom nav, public page shells, screen scaffolding, and app-level scroll behavior.', 'Do not make a feature screen secretly own top-nav/bottom-nav behavior unless the rule is explicitly route-scoped.'],
             ['UI primitives', 'src/components/ui/', 'Button, IconButton, SearchField, CompactClearButton, shared input styles, tap feedback, chips, menu primitives, chart primitives, and recurring controls.', 'Do not create a new button/icon-button variant inside a screen just because the screen needs a slightly different placement. IconButton non-primary variants share the same background-surface behavior and must not reintroduce accent interaction borders. Expand/collapse section headers toggle from the header itself; do not add separate chevron IconButtons back into LogSectionCard-style headers.'],
+            ['Universal migration design tokens', 'src/design/', 'Phase 1E typed light/dark/accent/macro colors, typography, spacing, radius, control sizing, shadow intent, motion and breakpoint roles for React Native/React Native Web consumers.', 'Do not treat src/design as a competing redesign system. It mirrors approved legacy roles while src/styles/tokens.css remains the production/reference web token owner during the dual-runtime migration.'],
+            ['Universal migration primitives', 'src/components/primitives/', 'Phase 1E React Native StyleSheet primitives for Pressable, Text, Button, Card, Input, Select/picker, feedback/loading, icon, badge, row, section, toast, overlay and shared composer content/shell contracts.', 'Do not put feature/domain/data logic in primitives, do not leak browser-only code into native/universal files, and do not migrate production screens ahead of their controlling phase.'],
             ['Feature CSS modules', 'src/features/**/**.module.css', 'Feature-private layout, spacing, and composition after shared primitives are reused.', 'Do not duplicate global component behavior or theme values in feature CSS.'],
             ['Wiki-specific documentation components', 'src/features/wiki/components/', 'Documentation-only renderers such as the shared Wiki table, which all Wiki table content should use.', 'Do not write raw table markup or separate table CSS per article.'],
           ],
@@ -35,8 +37,8 @@ export const cssAndUiSystemArticle = {
         },
         {
           type: 'note',
-          title: 'Native Keyboard Chrome Contract',
-          text: 'Capacitor native input focus is tracked by useMobileViewportHardening, but focus alone must not hide TopNav or BottomNav. In Capacitor native shells, visualViewport movement alone must also not be treated as keyboard-open; app chrome should move only when the Capacitor Keyboard bridge publishes data-native-keyboard-open or when data-bottom-composer-open is active. Programmatic Keyboard.show() is Android-only; iOS text inputs must use normal first-responder focus while retaining shared iOS resize/style/accessory-bar configuration. Mobile web/PWA can still use visualViewport keyboard detection when a real text input is focused.',
+          title: 'Legacy Native Keyboard Chrome Contract (Reference Only)',
+          text: 'This remains the current React/Vite + Capacitor production/reference behavior only. Capacitor native input focus is tracked by useMobileViewportHardening, but focus alone must not hide TopNav or BottomNav. In Capacitor native shells, visualViewport movement alone must also not be treated as keyboard-open; app chrome should move only when the Capacitor Keyboard bridge publishes data-native-keyboard-open or when data-bottom-composer-open is active. Programmatic Keyboard.show() is Android-only; iOS text inputs must use normal first-responder focus while retaining shared iOS resize/style/accessory-bar configuration. Mobile web/PWA can still use visualViewport keyboard detection when a real text input is focused. The universal React Native composer must preserve the product intent without porting visualViewport/DOM/Capacitor keyboard workarounds; Phase 1E now owns shared ComposerContent plus platform ComposerShells and full native keyboard/gesture hardening remains Phase 2.',
         },
       ],
     },

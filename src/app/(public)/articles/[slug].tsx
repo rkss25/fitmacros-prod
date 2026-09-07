@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export async function generateStaticParams() {
   const { getArticleStaticParams } = await import('@/web/seo/articleStaticParams');
@@ -12,5 +12,5 @@ export default function ArticleRoute() {
   const resolvedSlug = Array.isArray(slug) ? slug[0] : slug;
   const path = resolvedSlug ? `/articles/${resolvedSlug}` : '/articles/[slug]';
 
-  return <RoutePlaceholder path={path} shell="public" />;
+  return <PublicRouteScreen path={path} />;
 }

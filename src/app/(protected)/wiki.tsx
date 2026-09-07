@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function WikiRoute() {
-  return <RoutePlaceholder path="/wiki" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/wiki" />;
 }

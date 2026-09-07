@@ -83,7 +83,28 @@ for (const [shell, routes] of Object.entries(routeFiles)) {
     assert(exists(file), `Missing ${shell} route ${routePath}: ${file}`);
     if (!exists(file)) continue;
     const source = read(file);
-    assert(source.includes('RoutePlaceholder'), `${file} must remain a routing-only placeholder during Phase 1B.2.`);
+
+    if (shell === 'public') {
+      const isPlaceholder = source.includes('RoutePlaceholder');
+      const isMigratedPublicRoute = source.includes('PublicRouteScreen');
+      assert(isPlaceholder || isMigratedPublicRoute, `${file} must remain a public route owned by the verified canonical path contract.`);
+      if (isPlaceholder) assert(source.includes('shell="public"'), `${file} placeholder must declare the public shell contract.`);
+      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+      continue;
+    }
+
+    if (shell === 'auth' && source.includes('AuthLoginScreen')) {
+      assert(source.includes('@/features/auth/universal/AuthLoginScreen'), `${file} must enter migrated auth UI only through the Phase 1H universal auth boundary.`);
+      continue;
+    }
+
+    if ((shell === 'onboarding' || shell === 'protected') && source.includes('AuthenticatedFeatureRouteScreen')) {
+      assert(source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen'), `${file} must enter migrated protected UI only through the Phase 1I universal feature boundary.`);
+      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+      continue;
+    }
+
+    assert(source.includes('RoutePlaceholder'), `${file} must remain a routing-only placeholder until its later feature phase.`);
     assert(source.includes(`shell="${shell}"`), `${file} must declare the ${shell} shell contract.`);
     assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
   }
@@ -91,7 +112,8 @@ for (const [shell, routes] of Object.entries(routeFiles)) {
 
 const articleRoute = read('src/app/(public)/articles/[slug].tsx');
 assert(articleRoute.includes('useLocalSearchParams'), 'Dynamic article routing must preserve a real /articles/:slug path shape.');
-assert(articleRoute.includes('shell="public"'), 'Dynamic article route must remain in the public shell.');
+assert(articleRoute.includes('generateStaticParams'), 'Dynamic article routing must preserve static params for public web export.');
+assert(articleRoute.includes('PublicRouteScreen') || articleRoute.includes('shell="public"'), 'Dynamic article route must remain in the public route group.');
 
 const legacyStaticPublicPaths = [
   ...INDEXABLE_PUBLIC_PATHS.filter((routePath) => !routePath.startsWith('/articles/')),
@@ -121,7 +143,6 @@ const appConfig = read('app.config.ts');
 assert(!appConfig.includes('root:'), 'Expo Router must use the standard src/app route root after Phase 1B.2.');
 
 const forbiddenImports = [
-  '@/features/',
   '@/core/',
   '@/domain/',
   '@/stores/',
@@ -143,7 +164,29 @@ for (const absolute of walk(path.join(root, 'src/app'))) {
   const relative = path.relative(root, absolute).replaceAll(path.sep, '/');
   const source = fs.readFileSync(absolute, 'utf8');
   for (const forbiddenImport of forbiddenImports) {
-    assert(!source.includes(forbiddenImport), `${relative} must not import migrated product/business/runtime code during Phase 1B.2 (${forbiddenImport}).`);
+    assert(!source.includes(forbiddenImport), `${relative} must not import product/business/runtime code directly from Expo route files (${forbiddenImport}).`);
+  }
+  const isPhase1HAuthRoute = relative === 'src/app/(auth)/login.tsx'
+    && source.includes('@/features/auth/universal/AuthLoginScreen');
+  const isPhase1IAuthenticatedFeatureRoute = (
+    relative.startsWith('src/app/(onboarding)/')
+    || relative.startsWith('src/app/(protected)/')
+  ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen');
+  const isPhase1IAuthenticatedWebLayout = (
+    relative === 'src/app/(onboarding)/_layout.web.tsx'
+    || relative === 'src/app/(protected)/_layout.web.tsx'
+  ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRuntime.web');
+  if (
+    source.includes('@/features/')
+    && !relative.startsWith('src/app/(public)/')
+    && !isPhase1HAuthRoute
+    && !isPhase1IAuthenticatedFeatureRoute
+    && !isPhase1IAuthenticatedWebLayout
+  ) {
+    assert(false, `${relative} must not import feature UI before its feature migration phase.`);
+  }
+  if (relative.startsWith('src/app/(public)/') && source.includes('@/features/') && !source.includes('@/features/public/universal/')) {
+    assert(false, `${relative} may only enter migrated public UI through the Phase 1G universal public boundary.`);
   }
 }
 

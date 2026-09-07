@@ -37,7 +37,7 @@ const authService: AuthService = createPlatformServiceAdapter({
     provider: 'react-native-firebase-auth',
     mode: 'pending',
     available: false,
-    reason: 'Phase 1D supplies a browser-free native auth compile contract. React Native Firebase Auth/provider activation is deferred until the native auth milestone; Phase 2 completes provider flows.',
+    reason: 'Phase 1H preserves a browser-free native session/auth contract. Native React Native Firebase provider activation, Google/Apple sign-in, and deep-link completion remain intentionally deferred to Phase 2.',
   }),
   implementation,
 });

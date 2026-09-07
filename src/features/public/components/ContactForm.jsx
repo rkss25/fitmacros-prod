@@ -6,7 +6,7 @@ import { getPublicSubmissionProfileAlias, getSignedInPublicSubmissionName } from
 import PublicPageFormShell from './PublicPageFormShell';
 import PublicSupportSubmissionForm from './PublicSupportSubmissionForm';
 import { submitContactInquiry } from '../lib/publicSubmissionApi';
-import { isTurnstileConfiguredOnClient } from '../lib/publicBotProtection';
+import botProtectionService from '../../../platform/bot-protection/botProtectionService.web';
 import { serializePublicSubmissionAttachments } from '../lib/publicSubmissionAttachments';
 import { validateContactSubmission } from '../lib/publicSubmissionValidation';
 import { contactTopicOptions } from '../lib/publicSubmissionSubjects';
@@ -16,7 +16,7 @@ export default function ContactForm() {
   const savedProfile = useSavedProfile();
   const resolveFeedback = useResolveFeedbackAction();
   const isLoggedIn = Boolean(user);
-  const turnstileConfigured = isTurnstileConfiguredOnClient();
+  const turnstileConfigured = Boolean(botProtectionService.implementation?.isConfigured());
   const signedInEmail = String(user?.email || '').trim();
   const profileAlias = getPublicSubmissionProfileAlias(savedProfile);
   const signedInName = getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail });

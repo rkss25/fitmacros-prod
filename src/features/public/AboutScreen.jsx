@@ -8,43 +8,7 @@ import PublicCard from './components/layout/PublicCard';
 import PublicCtaBand from './components/layout/PublicCtaBand';
 import { publicContentStandards } from './contentTrust';
 import { handlePublicNavigationEvent, navigatePublicPath } from './publicNavigation';
-
-const productPrinciples = [
-  {
-    eyebrow: '01',
-    title: 'Macro-first by default',
-    body: 'Calories matter, but protein, carbs, and fat are the workflow. fitmacros keeps those numbers visible instead of hiding them behind generic scores.',
-  },
-  {
-    eyebrow: '02',
-    title: 'Repeat meals are normal',
-    body: 'Most people rotate through familiar meals. Saved meals, templates, and reuse are treated as the core daily workflow, not a side feature.',
-  },
-  {
-    eyebrow: '03',
-    title: 'Insight without clutter',
-    body: 'History and trends should help you understand your pattern quickly, then get out of the way so the product stays calm and usable.',
-  },
-];
-
-const commitments = [
-  {
-    title: 'No attention traps',
-    body: 'The product should make tracking faster, not turn nutrition into another feed to scroll.',
-  },
-  {
-    title: 'No fake free plan',
-    body: 'Free is meant to be a real core experience. Premium adds depth when the deeper tools are worth it.',
-  },
-  {
-    title: 'No selling your food data',
-    body: 'Your logging data is personal. It should not become an advertising profile or a product sold to someone else.',
-  },
-  {
-    title: 'No bloated coaching language',
-    body: 'fitmacros should show clear numbers and useful patterns without pretending every screen is a lecture.',
-  },
-];
+import { aboutCommitments as commitments, aboutProductPrinciples as productPrinciples } from './publicPageSupplementalContent';
 
 export default function AboutScreen({
   onNavigateToLogin = null,

@@ -5,7 +5,7 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
 | --- | --- | --- | --- | --- | --- |
 | Product behavior drift | High | High | Route/feature parity matrix, current code/tests as reference, small checkpoints | User action produces different data/state/result without approved change | All Phase 1 |
-| Visual drift | High | High | Reuse design tokens/intent, compare key viewports, shared-component-first migration, classify intentional differences | Layout hierarchy/spacing/typography changes unrelated to platform need | Feature migration |
+| Visual drift | High | High | Phase 1E typed tokens mirror approved legacy roles; preserve legacy UI as reference, compare key viewports during feature migration, use shared primitives first, classify intentional differences | Universal primitive/token values drift from legacy roles or migrated layout hierarchy/spacing/typography changes without platform need | Phase 1E through feature migration |
 | Brain logic drift | Medium | Critical | Preserve engine, 31-scenario suite, boundary tests, avoid formula + UI rewrite together | Scenario or calculation output changes for same input | 1B.5 and feature migration |
 | Firebase contract breakage | Medium | Critical | Shared schemas/contracts, backward-compatible dual-client window, emulator tests | Legacy production fails after migration-branch backend change | 1B.4 through cutover |
 | Firestore security regression | Low/Medium | Critical | Rules remain authoritative; no client trusted-write shortcuts; emulator tests before deploy | New native path depends on writes denied/incorrectly allowed by rules | 1B.4 / Phase 2 |
@@ -112,3 +112,71 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | CNG ownership transfer removes the only recoverable Capacitor native baseline | Closed by explicit user-approved backup exception | Critical | checksum-pinned legacy full-repo archive plus additional user-retained full backups preserve recovery; root native projects are now CNG-generated/ignored | recovery archive/checksum is lost or a future session falsely claims no legacy backup exists | Phase 1B item 4 / later rollback |
 | Development/preview identifiers lack later provider registrations | Expected future work | High | Phase 1B establishes install identities only; register Firebase/Auth/billing/native provider identifiers in their controlling phases before provider-enabled builds are accepted | dev/preview build reaches provider flow with unregistered bundle/package ID | Phases 1D/1H/2 |
 | Local/EAS Node drift creates non-reproducible Expo/Firebase tooling | Mitigated; monitor | Medium | `.nvmrc` and all EAS profiles pin `22.23.1`; repo tooling fails closed on another runtime | local validation uses a different Node patch or EAS profile omits the pin | Phase 1B item 7 onward |
+
+## Phase 1E checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Typed universal tokens become a competing redesign system | Medium | High | keep legacy CSS token values/roles as migration reference; Phase 1E validator cross-checks key approved values; screen migration remains separate | token names/values are changed for aesthetic cleanup rather than parity or a universal screen ignores approved roles | Phase 1E through cutover |
+| Universal primitives silently duplicate business/feature logic | Medium | High | primitives own presentation/accessibility only; Brain/domain/data/store decisions remain in their existing layers | Button/Input/Card/Row begins calculating targets, entitlement, mutation payloads or feature-specific state | Phase 1E onward |
+| Web/native control semantics are forced into one weak implementation | Medium | High | use `.web`/`.native` specialization where required; semantic web Select and native/universal picker shell are explicit examples | native source imports DOM/browser APIs or web source imports native-only runtime/provider modules | Phase 1E onward |
+| Composer migration recreates obsolete WebView hacks | Medium | High | shared ComposerContent + separate presentation shells; preserve legacy BottomComposer as reference; defer native gesture/keyboard hardening to Phase 2 | universal/native composer imports visualViewport, DOM scroll transforms or Capacitor keyboard behavior | Phase 1E / Phase 2 |
+| Accessibility defaults are assumed to replace migrated-screen QA | Medium | Medium/High | primitives provide baseline roles/state/touch targets/labels, but each migrated screen still requires focus/dynamic-text/keyboard and later VoiceOver/TalkBack validation | a route is declared accessible solely because it uses a shared primitive | Phase 1E through Phase 2 |
+
+
+## Phase 1F checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo route contract drifts from still-live legacy URLs | Medium | High | typed universal path contract plus source validator cross-check against legacy route manifest/runtime paths; keep production Vite routing authoritative until cutover | path renamed/added in one runtime without parity-ledger reconciliation | Phase 1F through cutover |
+| Protected/auth/onboarding route becomes indexable in Expo static output | Low/Medium | High | route contract marks all non-public-canonical paths noindex; preview Vercel headers checked; formal Phase 1F gate runs real Expo static export validation | protected route emits canonical/index robots or loses X-Robots noindex header | Phase 1F/1G |
+| Historical `/more` header is mistaken for a canonical route | Medium | Medium | validator explicitly rejects `/more` route creation while preserving the existing header; actual legacy route resolution remains authority | new `src/app/**/more.tsx` appears without verified runtime route ownership | Phase 1F |
+| Deep-link work prematurely couples route contract to native providers | Medium | High | Phase 1F deep-link intent is pure pathname mapping; provider schemes/universal links/App Links remain Phase 2 | `expo-linking`, browser globals or provider callbacks appear in shared route-intent source | Phase 1F/Phase 2 |
+| Global Expo head bypasses consent by bootstrapping analytics/ads unconditionally | Low/Medium | High | `+html.tsx` preserves static verification/global tags only; source validator rejects unconditional AdSense/gtag runtime script URLs; provider initialization remains Phase 1J | provider script URL added directly to `+html.tsx` without consent-aware adapter ownership | Phase 1F/1J |
+
+## Phase 1G checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Static Expo public output loses meaningful crawler-visible content | Medium | High | real `(public)` renderer plus post-export sentinel checks for all 17 static public routes and every article title/excerpt | exported HTML contains only placeholder/shell text or requires hydration for primary route copy | Phase 1G through cutover |
+| Public visual parity drifts while moving from legacy screen composition | Medium | High | reuse existing public CSS/classes/navigation/content owners; no token redesign; retain later responsive screenshot comparison before cutover | new public renderer invents parallel colors/spacing/layout or obvious desktop/mobile hierarchy diverges | Phase 1G through cutover |
+| Later provider/session work is pulled into Phase 1G to fake full parity | Medium | High | source validator rejects auth/store/Firebase/Turnstile/Paddle/AdSense/analytics provider imports; Contact/auth-aware chrome/consent controls are explicitly deferred | public renderer imports provider SDKs or claims Contact/session/billing/ads runtime parity before Phase 1H/1J | Phase 1G/1H/1J |
+| PWA update/cache behavior regresses on Expo output paths | Medium | High | source/export validation covers `/_expo/static/`, legacy `/assets/`, network-only provider paths, bounded cache, content-type checks, explicit worker activation and controlled offline fallback | Firebase/provider response becomes cacheable, script request receives HTML, forced reload loop appears, or Expo assets are not recognized | Phase 1G through cutover |
+| Root SEO/PWA assets move or disappear during Expo static export | Low/Medium | High | exact source inventory plus post-export checks for ads.txt/robots/sitemap/manifest/sw/offline; keep `public/**` root ownership | required file missing under `dist/` root or URL changes from existing production contract | Phase 1G through cutover |
+| Preview Vercel headers/rewrites diverge from production reference | Medium | High | Phase 1G validator compares preview header prefix to current `vercel.json` and requires Firebase auth-helper rewrite; production config remains untouched | noindex/security header disappears or `/__/auth/*` no longer maps to Firebase helper | Phase 1G/1H/1M |
+| Phase 1F placeholder guards block legitimate Phase 1G work or become over-broad | Medium | Medium | evolve existing validators to allow only `src/features/public/universal/**` from `(public)` while keeping auth/onboarding/protected feature imports blocked | validator either rejects authorized public migration or accidentally permits later feature imports across all route groups | Phase 1G onward |
+
+
+
+## Phase 1H checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Web and native session models drift into separate product logic | Medium | High | one `AuthSessionContext` + deterministic `authSessionModel`; provider mechanics stay behind AuthService adapters | route/UI starts deriving its own onboarding/auth state or imports provider SDK directly | Phase 1H through Phase 2 |
+| Migrated Expo auth creates a second Firebase identity/session authority | Low/Medium | Critical | preserve existing Firebase JS Auth + authStore on web; no UID remap/account migration; native provider activation remains deferred | new user IDs/session persistence are created outside Firebase Auth or web no longer reads existing users | Phase 1H |
+| Startup routing reintroduces duplicate/fake loaders or sends degraded profile reads back to onboarding | Medium | High | central route gate preserves text-free current loader and authenticated degraded-read fallback; focused tests lock decisions | visible duplicate loader copy appears, refresh flashes login/onboarding, or bootstrap failure forces onboarding | Phase 1H/1I |
+| Native auth packages are activated before configuration/provider work is ready | Medium | High | native AuthService remains pending/fail-closed and RNFirebase auth packages stay uninstalled until Phase 2 | native bundle starts initializing RNFirebase/provider config or claims Google/Apple/deep-link sign-in complete | Phase 1H/Phase 2 |
+| Public chrome bypasses shared session owner | Low/Medium | Medium | Expo public chrome consumes `useAuthSession`; validator rejects direct `useAuthStore` coupling | public header imports legacy store/provider SDK or guest/auth CTA behavior diverges | Phase 1H onward |
+
+
+## Phase 1I checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Transitional web parity bridge becomes an undocumented permanent second architecture | Medium | High | ADR documents bridge purpose/retirement boundary; keep it `.web`-only; production cutover/retirement remains Phase 1M | native imports legacy runtime, new business logic is added to bridge, or future session treats it as final cross-platform UI | Phase 1I–1M |
+| Protected sibling navigation repeatedly reruns bootstrap/warmup | Medium | High | persistent `(protected)`/`(onboarding)` `.web` layouts own one `AuthenticatedFeatureRuntime`; validator rejects Slot-owned remount model for web | tab URL changes recreate bootstrap loaders/data loads or session warmup every navigation | Phase 1I |
+| Native compile surface is mistaken for native feature parity or native build evidence | High | High | native copy and docs explicitly label compile surface; actual Xcode/Gradle/simulator/device/EAS evidence required separately | phase marked complete from source/prebuild only or native route lacks real feature behavior but is described as parity | Phase 1I/1L/2 |
+| Route-store synchronization drifts from legacy canonical path/More context | Medium | High | reuse `appRouteByTab`, `getAppTabForPath`, `AUTHENTICATED_MORE_PATH_BY_SCREEN`; focused tests + source validator; never invent `/more` | browser Back/Forward changes wrong tab/context or More navigation lands in public chrome for authenticated users | Phase 1I through cutover |
+| Onboarding completion leaves shared session gate on stale bootstrap profile | Medium | High | Phase 1I session provider prefers current-user live profile-store snapshot while preserving degraded-read semantics | successful onboarding save remains on `/onboarding`, redirects loop, or completed profile is ignored until re-login | Phase 1I |
+| Web bridge accidentally initializes native providers or changes backend/billing contracts | Low/Medium | Critical | `.web` source guard rejects RNFirebase/Capacitor/native provider imports; exact existing Firebase/Functions/Paddle owners retained | web bundle imports native SDK or migration feature UI writes new Firestore/entitlement shapes | Phase 1I |
+
+## Phase 1J checkpoint additions — 2026-09-07
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Browser provider leaks into native/universal bundle | Medium | Critical | explicit `.web` adapters/composition owner, native no-op/pending adapters, source guards for provider tokens/browser globals | native/universal source imports Paddle, AdSense, gtag, Turnstile, Sentry or `window`/`document` | Phase 1J through Phase 2 |
+| GA4/AdSense initialize before consent | Low/Medium | High | explicit consent-aware analytics initializer; AdSense retains current consent/runtime gates; `+html.tsx` rejects unconditional runtime scripts | provider request/script occurs before relevant consent gate | Phase 1J through cutover |
+| Adapter migration changes billing/ads product semantics | Low/Medium | Critical | delegate to existing Paddle/ADS owners, preserve entitlement/placement/runtime policy contracts, focused regression tests | price ID, entitlement write, provider environment, Premium suppression or ADS rollout behavior changes | Phase 1J |
+| Turnstile migration changes public submission security contract | Low/Medium | High | reuse current Contact/Feedback/PublicBotProtection and Functions submission API; web adapter wraps current Turnstile owner | submission bypasses token, Functions request shape changes, or native starts browser challenge code | Phase 1J |
+| Observability transport becomes coupled to browser Sentry | Medium | High | provider-neutral configured sink; Sentry only in `ObservabilityService.web`; shared env/version identity remains centralized | shared transport imports Sentry or native bundle references browser Sentry CDN/global | Phase 1J/Phase 2 |
+| Transitional web integration owner becomes production cutover by accident | Low/Medium | High | keep `vercel.json`/Vite production ownership unchanged; Phase 1K/1M remain separate gates | Expo build config replaces production deployment or Vite/provider bootstrap is removed during Phase 1J | Phase 1J–1M |

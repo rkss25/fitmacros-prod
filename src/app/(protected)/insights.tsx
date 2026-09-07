@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function InsightsRoute() {
-  return <RoutePlaceholder path="/insights" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/insights" />;
 }

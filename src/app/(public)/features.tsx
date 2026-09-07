@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function FeaturesRoute() {
-  return <RoutePlaceholder path="/features" shell="public" />;
+  return <PublicRouteScreen path="/features" />;
 }

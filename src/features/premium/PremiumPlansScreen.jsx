@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import * as paddleBillingApi from '../../lib/firebase/paddleBilling';
+import billingService from '../../platform/billing/billingService.web';
 import {
   NATIVE_BILLING_COPY,
   getBillingRuntimePolicy,
@@ -29,6 +29,8 @@ import { analyticsEvents } from '../../lib/observability/eventCatalog';
 
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
+
+const paddleBillingApi = billingService.implementation?.provider || {};
 
 const MONTHLY_PRICE = '$4.99';
 const ANNUAL_PRICE = '$39.99';

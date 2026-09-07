@@ -21,6 +21,8 @@ const adapterPairs = [
   ['notifications', 'src/platform/notifications/notificationsService'],
   ['storage', 'src/platform/storage/storageService'],
   ['links', 'src/platform/links/linksService'],
+  ['bot-protection', 'src/platform/bot-protection/botProtectionService'],
+  ['observability', 'src/platform/observability/observabilityService'],
   ['firebase-data', 'src/data/firebase/firebaseDataService'],
 ];
 
@@ -44,6 +46,9 @@ for (const contract of [
   'src/platform/notifications/notificationsService.contract.ts',
   'src/platform/storage/storageService.contract.ts',
   'src/platform/links/linksService.contract.ts',
+  'src/platform/bot-protection/botProtectionService.contract.ts',
+  'src/platform/observability/observabilityService.contract.ts',
+  'src/platform/observability/observabilitySink.ts',
   'src/data/contracts/firebaseDataService.ts',
 ]) {
   assert(exists(contract), `Missing shared service contract: ${contract}`);
@@ -62,6 +67,9 @@ const sharedContractFiles = [
   'src/platform/notifications/notificationsService.contract.ts',
   'src/platform/storage/storageService.contract.ts',
   'src/platform/links/linksService.contract.ts',
+  'src/platform/bot-protection/botProtectionService.contract.ts',
+  'src/platform/observability/observabilityService.contract.ts',
+  'src/platform/observability/observabilitySink.ts',
   'src/data/contracts/firebaseDataService.ts',
 ];
 
@@ -99,6 +107,8 @@ const forbiddenNativeTokens = [
   '@/lib/firebase/paddleBilling',
   '@/lib/ads/adsense',
   '@/lib/observability/analytics',
+  '@/lib/observability/sentry',
+  '@/features/public/lib/publicBotProtection',
   '@/features/assisted-entry/scannerCameraAccess',
   "from 'firebase/",
   'from "firebase/',
@@ -171,6 +181,18 @@ const adsWeb = read('src/platform/ads/adsService.web.ts');
 assert(adsWeb.includes("from '@/lib/ads/adsense'"), 'Web ads adapter must preserve AdSense ownership.');
 const adsNative = read('src/platform/ads/adsService.native.ts');
 assert(adsNative.includes("provider: 'admob'"), 'Native ads adapter must reserve AdMob as the future provider.');
+
+const botProtectionWeb = read('src/platform/bot-protection/botProtectionService.web.ts');
+assert(botProtectionWeb.includes("provider: 'cloudflare-turnstile'"), 'Web bot-protection adapter must preserve Cloudflare Turnstile ownership.');
+const botProtectionNative = read('src/platform/bot-protection/botProtectionService.native.ts');
+assert(botProtectionNative.includes("provider: 'turnstile-web-only'"), 'Native bot-protection adapter must explicitly exclude Turnstile browser runtime.');
+
+const observabilityWeb = read('src/platform/observability/observabilityService.web.ts');
+assert(observabilityWeb.includes("from '@/lib/observability/sentry'"), 'Web observability adapter must preserve the current Sentry owner.');
+const observabilityNative = read('src/platform/observability/observabilityService.native.ts');
+assert(observabilityNative.includes("provider: 'native-observability-pending'"), 'Native observability adapter must remain provider-pending until the native observability phase.');
+const observabilitySink = read('src/platform/observability/observabilitySink.ts');
+assert(!observabilitySink.includes('window.') && !observabilitySink.includes('document.'), 'Shared observability sink must remain browser-neutral.');
 
 const cameraWeb = read('src/platform/camera/cameraService.web.ts');
 assert(cameraWeb.includes('scannerCameraAccess'), 'Web camera adapter must delegate to the current browser camera owner.');

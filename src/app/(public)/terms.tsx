@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function TermsRoute() {
-  return <RoutePlaceholder path="/terms" shell="public" />;
+  return <PublicRouteScreen path="/terms" />;
 }

@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
 
 export default function AdminRoute() {
-  return <RoutePlaceholder path="/admin" shell="protected" />;
+  return <AuthenticatedFeatureRouteScreen path="/admin" />;
 }

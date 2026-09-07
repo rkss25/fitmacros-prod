@@ -36,7 +36,6 @@ if (exists('src/main.jsx')) {
 }
 
 const forbiddenRouteImports = [
-  '@/features/',
   '@/stores/',
   '@/lib/firebase/',
   '@/platform/',
@@ -59,10 +58,52 @@ if (fs.existsSync(routeRoot)) {
       const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
       const source = fs.readFileSync(absolutePath, 'utf8');
       for (const forbiddenImport of forbiddenRouteImports) {
-        if (source.includes(forbiddenImport)) fail(`${relativePath} prematurely imports ${forbiddenImport} during the foundation-only gate.`);
+        const approvedPhase1HRuntimeRoot = forbiddenImport === '@/runtime/'
+          && relativePath === 'src/app/_layout.tsx'
+          && source.includes('@/runtime/auth/AuthSessionProvider');
+        if (source.includes(forbiddenImport) && !approvedPhase1HRuntimeRoot) {
+          fail(`${relativePath} directly imports ${forbiddenImport} across the foundation boundary.`);
+        }
       }
-      if (!relativePath.endsWith('/_layout.tsx') && !relativePath.endsWith('/+html.tsx') && !relativePath.endsWith('/+not-found.tsx')) {
-        if (!source.includes('RoutePlaceholder')) fail(`${relativePath} is no longer a routing placeholder; feature migration must not begin in Phase 1B.6.`);
+      const isLayoutOrSpecial = relativePath.endsWith('/_layout.tsx') || relativePath.endsWith('/_layout.web.tsx') || relativePath.endsWith('/_layout.native.tsx') || relativePath.endsWith('/+html.tsx') || relativePath.endsWith('/+not-found.tsx');
+      if (!isLayoutOrSpecial) {
+        const isPublicRoute = relativePath.startsWith('src/app/(public)/');
+        if (isPublicRoute) {
+          const validPublicOwner = source.includes('RoutePlaceholder') || source.includes('@/features/public/universal/PublicRouteScreen');
+          if (!validPublicOwner) fail(`${relativePath} must remain routed through the foundation placeholder or the approved Phase 1G public boundary.`);
+        } else {
+          const validPhase1HAuthOwner = relativePath === 'src/app/(auth)/login.tsx'
+            && source.includes('@/features/auth/universal/AuthLoginScreen');
+          const validPhase1IAuthenticatedFeatureOwner = (
+            relativePath.startsWith('src/app/(onboarding)/')
+            || relativePath.startsWith('src/app/(protected)/')
+          ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen');
+          if (!source.includes('RoutePlaceholder') && !validPhase1HAuthOwner && !validPhase1IAuthenticatedFeatureOwner) {
+            fail(`${relativePath} is no longer a routing placeholder before its approved feature migration phase.`);
+          }
+        }
+      }
+      const validPhase1HAuthOwner = relativePath === 'src/app/(auth)/login.tsx'
+        && source.includes('@/features/auth/universal/AuthLoginScreen');
+      const validPhase1IAuthenticatedFeatureOwner = (
+        relativePath.startsWith('src/app/(onboarding)/')
+        || relativePath.startsWith('src/app/(protected)/')
+      ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen');
+      const validPhase1IAuthenticatedWebLayout = (
+        relativePath === 'src/app/(onboarding)/_layout.web.tsx'
+        || relativePath === 'src/app/(protected)/_layout.web.tsx'
+      ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRuntime.web');
+      if (
+        source.includes('@/features/')
+        && !relativePath.startsWith('src/app/(public)/')
+        && !validPhase1HAuthOwner
+        && !validPhase1IAuthenticatedFeatureOwner
+        && !validPhase1IAuthenticatedWebLayout
+      ) {
+        fail(`${relativePath} imports feature UI before its approved feature migration phase.`);
+      }
+      if (relativePath.startsWith('src/app/(public)/') && source.includes('@/features/') && !source.includes('@/features/public/universal/')) {
+        fail(`${relativePath} bypasses the approved Phase 1G universal public feature boundary.`);
       }
     }
   };
@@ -110,4 +151,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Expo cross-foundation integration source validation passed. No unauthorized product feature migration was detected.');
+console.log('Expo cross-foundation integration source validation passed. Approved public/auth/protected migration boundaries remain isolated and no unauthorized route-layer provider leakage was detected.');

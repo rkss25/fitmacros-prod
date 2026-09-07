@@ -1,5 +1,6 @@
 import {
   clearAnalyticsUserContext,
+  initAnalyticsRuntime,
   getAnalyticsUserContext,
   getTrackedEvents,
   setAnalyticsUserContext,
@@ -10,6 +11,7 @@ import { createPlatformServiceAdapter, createPlatformServiceStatus } from '../se
 import type { AnalyticsService, AnalyticsServiceImplementation } from './analyticsService.contract';
 
 const implementation: AnalyticsServiceImplementation = Object.freeze({
+  initAnalyticsRuntime,
   setAnalyticsUserContext,
   clearAnalyticsUserContext,
   trackEvent,

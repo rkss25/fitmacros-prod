@@ -23,6 +23,9 @@ const GA_MEASUREMENT_ID = 'G-54LSJNHQSG';
 const GA_SCRIPT_ID = 'fitmacros-ga4-script';
 const GA_RUNTIME_CONFIGURED_KEY = '__fitmacrosGaRuntimeConfigured';
 
+let analyticsRuntimeInitialized = false;
+let unsubscribeAnalyticsConsent = null;
+
 function ensureGtagRuntime() {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;
@@ -67,11 +70,30 @@ function syncGaRuntimeWithConsent() {
   }
 }
 
-if (typeof window !== 'undefined') {
+export function initAnalyticsRuntime() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  if (analyticsRuntimeInitialized) {
+    syncGaRuntimeWithConsent();
+    return true;
+  }
+
   syncGaRuntimeWithConsent();
-  subscribeConsent(() => {
+  unsubscribeAnalyticsConsent = subscribeConsent(() => {
     syncGaRuntimeWithConsent();
   });
+  analyticsRuntimeInitialized = true;
+  return true;
+}
+
+export function resetAnalyticsRuntimeForTests() {
+  if (typeof unsubscribeAnalyticsConsent === 'function') {
+    unsubscribeAnalyticsConsent();
+  }
+  unsubscribeAnalyticsConsent = null;
+  analyticsRuntimeInitialized = false;
 }
 const strictModeDedupableEventNames = new Set([
   'page_view',

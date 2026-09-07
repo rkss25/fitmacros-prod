@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function ContactRoute() {
-  return <RoutePlaceholder path="/contact" shell="public" />;
+  return <PublicRouteScreen path="/contact" />;
 }

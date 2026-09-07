@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { appIcons } from '../ui/appIcons';
 import { adsConfig, getAdPlacementConfig, getResolvedWebAdProvider, shouldRenderAdPlacementForViewer } from '../../lib/config/adsConfig';
-import { ensureAdSenseScriptLoaded, getAdSenseSlotStatus } from '../../lib/ads/adsense';
-import { getAdSenseRuntimeDecision } from '../../lib/ads/adRuntimeGuards';
+import adsService from '../../platform/ads/adsService.web';
 import useConsentPreferences from '../../lib/hooks/useConsentPreferences';
 import { canUseAdsQaControls, shouldUseDefaultAdsPlaceholderPreview, useAdsQaState } from '../../lib/ads/adsQaRuntime';
 import { featureKeys } from '../../domain/features';
 import { usePremiumGateState } from '../../stores/billingStore.selectors';
 import styles from './AdSlot.module.css';
+
+const adsPolicy = adsService.implementation?.policy || {};
+const adsProvider = adsService.implementation?.provider || {};
+const getAdSenseRuntimeDecision = adsPolicy.getAdSenseRuntimeDecision || (() => ({ allowed: false, reason: 'provider-unavailable' }));
+const ensureAdSenseScriptLoaded = adsProvider.ensureAdSenseScriptLoaded || (() => Promise.resolve(false));
+const getAdSenseSlotStatus = adsProvider.getAdSenseSlotStatus || (() => 'unknown');
+
 export default function AdSlot({ placementKey = '' }) {
   const adFreeGate = usePremiumGateState(featureKeys.adFree);
   const { consent, hasDecision } = useConsentPreferences();

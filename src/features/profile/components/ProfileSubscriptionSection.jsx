@@ -3,7 +3,7 @@ import { useState } from 'react';
 import LogSectionCard from '../../../components/ui/LogSectionCard';
 import { SummaryFieldCard } from '../../../components/ui/SummaryFieldSection';
 import { appIcons } from '../../../components/ui/appIcons';
-import * as paddleBillingApi from '../../../lib/firebase/paddleBilling';
+import billingService from '../../../platform/billing/billingService.web';
 import {
   NATIVE_BILLING_COPY,
   getBillingRuntimePolicy,
@@ -24,6 +24,8 @@ import { analyticsEvents } from '../../../lib/observability/eventCatalog';
 
 import Button from '../../../components/ui/Button';
 import styles from './ProfileSubscriptionSection.module.css';
+
+const paddleBillingApi = billingService.implementation?.provider || {};
 
 function toDate(value) {
   if (!value) return null;

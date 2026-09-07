@@ -1,6 +1,6 @@
 import { runtimeConfig } from '../config/runtimeConfig';
 import { buildObservabilityContext } from './context';
-import { captureObservabilityRecord } from './sentry';
+import { captureConfiguredObservabilityRecord } from '../../platform/observability/observabilitySink';
 
 const OBSERVABILITY_RECORDS_KEY = '__fitmacrosObservabilityRecords';
 const MAX_OBSERVABILITY_RECORDS = 1000;
@@ -170,7 +170,7 @@ export function publishObservabilityRecord(type, payload = {}, context = {}) {
 
   if (!shouldThrottleRemoteRecord(record)) {
     sendToRemoteSink(record);
-    captureObservabilityRecord(record);
+    captureConfiguredObservabilityRecord(record);
   }
 
   return record;

@@ -1,16 +1,5 @@
 import { create } from 'zustand';
-import {
-  completeEmailLinkSignIn,
-  completePendingEmailLinkSignIn,
-  getPreferredGoogleSignInMethod,
-  isCurrentEmailSignInLink,
-  observeAuthState,
-  resolveGoogleRedirectSignInResult,
-  sendEmailSignInLink,
-  signInWithFacebook,
-  signInWithGoogle,
-  signOutUser,
-} from '../lib/firebase/auth';
+import authService from '../platform/auth/authService.web';
 import {
   AUTH_PROVIDER_IDS,
   normalizeAuthProviderId,
@@ -35,6 +24,20 @@ import { analyticsEvents } from '../lib/observability/eventCatalog';
 import { reportError } from '../lib/observability/errorReporter';
 import { safeSetStoreState } from '../lib/stores/storeSafety';
 import { emitStoreEvent, storeEvents } from '../lib/stores/storeEvents';
+
+const {
+  completeEmailLinkSignIn,
+  completePendingEmailLinkSignIn,
+  getPreferredGoogleSignInMethod,
+  isCurrentEmailSignInLink,
+  observeAuthState,
+  resolveGoogleRedirectSignInResult,
+  sendEmailSignInLink,
+  signInWithFacebook,
+  signInWithGoogle,
+  signOutUser,
+} = authService.implementation;
+
 
 
 function getGoogleAuthErrorMessage(error) {

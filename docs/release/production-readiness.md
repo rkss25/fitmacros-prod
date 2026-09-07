@@ -89,3 +89,28 @@ A fresh root `npm audit` reported six development/build-tool findings in transit
 - undici 7.x → 7.29.0
 
 These packages are development/build dependencies in the current tree rather than shipped browser/native runtime dependencies. A registry-connected environment must still run `npm ci`, `npm audit`, and `npm audit --omit=dev` against the delivered lockfile before release. Do not use `npm audit fix --force`.
+
+## 2026-09-07 universal migration Phase 1F readiness note
+
+The Expo/React Native migration remains isolated from current production ownership. Master-plan Phases 1B–1D are accepted under their migration evidence. Phase 1E through Phase 1I are explicitly user-accepted for sequencing while their formal/dependency-backed evidence remains deferred as recorded. Phase 1J web-only integrations is now the active implementation candidate. `npm run migration:phase1j:validate` is designed to settle the deferred earlier gates first and then run the Phase 1J provider-boundary tests, TypeScript, Expo web export and PWA checks; actual native compile/launch evidence remains separate.
+
+This does not change production readiness or cutover claims: React/Vite remains the live web/PWA reference and `vercel.json` remains production-owned. Phase 1H migrated the Expo/shared auth-session boundary and `/login`; Phase 1I restores onboarding/protected web presentation through the exact current feature owners while keeping native routes compile-only; Phase 1J now isolates Paddle, AdSense, Turnstile, GA4 and Sentry behind explicit web-provider boundaries and restores the current Contact provider form in Expo web. Native provider completion remains Phase 2. No Firebase/Firestore/Functions contract changed, no generated CNG native root became repository source, and no native device/EAS evidence is claimed.
+
+
+## Universal migration Phase 1H readiness note — 2026-09-07
+
+Phase 1G is accepted for sequencing with formal validation deferred. Phase 1H is an implementation candidate only, not a production-cutover approval. The candidate preserves current Firebase Auth users/UIDs and web provider mechanics, adds a shared Expo session/route-gate model, migrates `/login`, and keeps native provider activation fail-closed. `npm run migration:phase1h:validate` is still required before formal Phase 1H acceptance. No Firebase deployment, production Vercel switch, EAS/native release, or generated native root is required by this candidate. Phase 1I feature migration and Phase 2 native-provider completion remain separate gates.
+
+
+## Universal migration Phase 1I readiness note — 2026-09-07
+
+Phase 1H is explicitly accepted for migration sequencing with formal dependency-backed validation deferred. Phase 1I is now an implementation candidate only, not a production-cutover or native-release approval. The candidate restores Expo web protected-feature behavior by reusing the exact current authenticated runtime/feature owners behind a `.web` boundary, preserves current Firebase/Brain/auto-log/Paddle/scanner/account behavior, and supplies browser-free native route compile surfaces without activating native providers.
+
+`npm run migration:phase1i:validate` remains deferred evidence for Phase 1I and intentionally settles deferred Phase 1E/1F/1G/1H gates first. Actual iOS and Android compile/launch evidence remains additionally required where the broader native gate demands it; CNG/prebuild or source validation must not be treated as native build proof. The user subsequently accepted Phase 1I for sequencing and authorized the Phase 1J candidate described below. No Firebase deployment, production Vercel switch, EAS release, generated native-root commit or React/Vite retirement is implied by that sequencing decision.
+
+
+## Universal migration Phase 1J readiness note — 2026-09-07
+
+Phase 1I is explicitly accepted for migration sequencing while its formal dependency-backed/native evidence remains deferred. Phase 1J is an implementation candidate only. Browser providers now compose through `.web` adapters/runtime ownership: Paddle remains behind `BillingService.web`, AdSense behind `AdsService.web`/`AdPlacement.web`, Turnstile behind the web bot-protection adapter, GA4 starts through the consent-aware `AnalyticsService.web` initializer, and Sentry is reached through a web observability adapter plus provider-neutral sink. Expo `/contact` reuses the current Contact form/Functions submission contract. Native/universal paths remain provider-free.
+
+`npm run migration:phase1j:validate` remains the dependency-backed formal gate. No production Vercel ownership change, Firebase deployment, native provider activation, EAS release or React/Vite retirement is authorized by this candidate. Stop before Phase 1K for this session.

@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function SupportRoute() {
-  return <RoutePlaceholder path="/support" shell="public" />;
+  return <PublicRouteScreen path="/support" />;
 }

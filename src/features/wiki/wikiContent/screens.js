@@ -11,13 +11,13 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'During the universal migration, routing has two intentionally separate owners. The new Expo Router route tree under src/app owns future universal URL/shell structure only. The live React/Vite application remains under src/legacy-app, where routes.config maps authenticated app tabs to paths, routeManifest defines current SEO/noindex behavior, and AppShell still renders the production/reference authenticated screens.',
+          text: 'During the universal migration, routing has two intentionally separate owners. The new Expo Router route tree under src/app owns the universal URL/shell structure; Phase 1G public routes, Phase 1H login/session routing, and the Phase 1I protected-feature route boundary are now present. On web, Phase 1I deliberately reuses the current AuthenticatedShell/AppShell and existing feature screens behind a .web bridge so product behavior is not rewritten during parity work. Phase 1J additionally isolates Paddle, AdSense, Turnstile, GA4 and Sentry through explicit web adapters/composition ownership, including the live Contact form on Expo web. Native Phase 1I routes remain browser-free compile surfaces pending actual native build evidence. The live React/Vite application remains under src/legacy-app and is still the production/reference implementation until cutover.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
-            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1B.4 still contains product placeholders; the routes participate in static-web/SEO/PWA foundation validation while platform service adapters remain unconsumed by product screens.'],
+            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1G public routes render migrated static-web content, Phase 1H /login renders the universal auth surface, Phase 1I onboarding/protected routes enter one universal feature boundary, and Phase 1J restores web-provider integrations through explicit .web adapters/bootstrap ownership. Native uses browser-free compile surfaces pending build evidence.'],
             ['src/legacy-app/routes.config.js', 'Current Vite app mapping from logical app-tab keys to browser paths.'],
             ['src/legacy-app/seo/routeManifest.js', 'Current production/reference public, utility, protected, indexability, sitemap, and metadata contract.'],
             ['src/components/layout/AppShell.jsx', 'Current Vite/Capacitor authenticated shell and lazy-loaded screen composition.'],
@@ -34,6 +34,7 @@ export const screensArticle = {
           type: 'table',
           columns: ['Route', 'App tab key', 'Purpose'],
           rows: [
+            ['/login', 'auth', 'Phase 1H noindex sign-in surface. Web reuses current Firebase provider behavior; native provider activation is deferred to Phase 2.'],
             ['/today', 'dashboard', 'Daily dashboard and primary tracking surface.'],
             ['/history', 'history', 'Past days, review, and adjustments.'],
             ['/quick-log', 'quickLog', 'Fast food-entry workflows and reusable logging shortcuts.'],

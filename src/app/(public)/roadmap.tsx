@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function RoadmapRoute() {
-  return <RoutePlaceholder path="/roadmap" shell="public" />;
+  return <PublicRouteScreen path="/roadmap" />;
 }

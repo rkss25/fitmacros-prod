@@ -1,11 +1,14 @@
 import { Slot } from 'expo-router';
 
-import RouteGroupShell from '@/navigation/shells/RouteGroupShell';
+import AuthRouteBoundary from '@/navigation/auth/AuthRouteBoundary';
+import AuthRouteShell from '@/navigation/shells/AuthRouteShell';
 
 export default function AuthLayout() {
   return (
-    <RouteGroupShell kind="auth">
-      <Slot />
-    </RouteGroupShell>
+    <AuthRouteShell>
+      <AuthRouteBoundary kind="auth">
+        <Slot />
+      </AuthRouteBoundary>
+    </AuthRouteShell>
   );
 }

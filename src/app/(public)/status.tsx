@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import PublicRouteScreen from '@/features/public/universal/PublicRouteScreen';
 
 export default function StatusRoute() {
-  return <RoutePlaceholder path="/status" shell="public" />;
+  return <PublicRouteScreen path="/status" />;
 }

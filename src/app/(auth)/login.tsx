@@ -1,5 +1,5 @@
-import RoutePlaceholder from '@/navigation/RoutePlaceholder';
+import AuthLoginScreen from '@/features/auth/universal/AuthLoginScreen';
 
 export default function LoginRoute() {
-  return <RoutePlaceholder path="/login" shell="auth" />;
+  return <AuthLoginScreen />;
 }

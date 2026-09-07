@@ -3,6 +3,8 @@ export type { AuthService, AuthServiceImplementation } from './auth/authService.
 export type { BillingService, BillingServiceImplementation } from './billing/billingService.contract';
 export type { AnalyticsService, AnalyticsServiceImplementation } from './analytics/analyticsService.contract';
 export type { AdsService, AdsServiceImplementation } from './ads/adsService.contract';
+export type { BotProtectionService, BotProtectionServiceImplementation } from './bot-protection/botProtectionService.contract';
+export type { ObservabilityService, ObservabilityServiceImplementation, ObservabilityRecord } from './observability/observabilityService.contract';
 export type { CameraService, CameraServiceImplementation } from './camera/cameraService.contract';
 export type { ConsentService, ConsentServiceImplementation } from './consent/consentService.contract';
 export type { HapticsService, HapticsServiceImplementation, HapticIntent } from './haptics/hapticsService.contract';
