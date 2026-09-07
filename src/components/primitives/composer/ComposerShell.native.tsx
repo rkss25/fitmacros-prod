@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   panel: {
     borderWidth: 1,

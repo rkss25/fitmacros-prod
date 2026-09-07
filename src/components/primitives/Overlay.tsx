@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   panel: {
     borderRadius: radiusTokens.xl,

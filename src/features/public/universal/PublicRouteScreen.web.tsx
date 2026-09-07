@@ -40,6 +40,13 @@ type PublicRouteScreenProps = {
   path: string;
 };
 
+type PublicArticleSection = {
+  heading: string;
+  paragraphs?: readonly string[];
+  body?: string;
+  bullets?: readonly string[];
+};
+
 const landingIcons = {
   log: appIcons.actions.quickAdd,
   learn: appIcons.navigation.insights,
@@ -341,7 +348,7 @@ function ArticlePage({ slug }: { slug: string }) {
         <div className="fm-public-article__intro"><p className="fm-public-article__lead">{article.excerpt}</p>{(article.introduction || []).map((paragraph) => <p key={paragraph} className="fm-public-article__body">{paragraph}</p>)}</div>
         <PublicContentMeta publisher="fitmacros" publishedAt={article.publishedAt} updatedAt={article.updatedAt} disclaimer={methodology.disclaimer} methodologyHref={methodology.href} methodologyLabel={methodology.label} />
         <section className="fm-public-article__coverage"><div className="fm-public-article__coverage-eyebrow">In this article</div><ul className="fm-public-article__coverage-list">{article.sections.map((section) => <li key={section.heading} className="fm-public-article__coverage-item">{section.heading}</li>)}</ul></section>
-        <div className="fm-public-article__content">{article.sections.map((section) => <section key={section.heading} className="fm-public-article__section"><h2 className="fm-public-article__heading">{section.heading}</h2><div className="fm-public-article__paragraphs">{(section.paragraphs || (section.body ? [section.body] : [])).map((paragraph) => <p key={paragraph} className="fm-public-article__body">{paragraph}</p>)}</div>{Array.isArray(section.bullets) && section.bullets.length ? <ul className="fm-public-article__list">{section.bullets.map((bullet) => <li key={bullet} className="fm-public-article__list-item">{bullet}</li>)}</ul> : null}</section>)}</div>
+        <div className="fm-public-article__content">{(article.sections as PublicArticleSection[]).map((section) => <section key={section.heading} className="fm-public-article__section"><h2 className="fm-public-article__heading">{section.heading}</h2><div className="fm-public-article__paragraphs">{(section.paragraphs || (section.body ? [section.body] : [])).map((paragraph) => <p key={paragraph} className="fm-public-article__body">{paragraph}</p>)}</div>{Array.isArray(section.bullets) && section.bullets.length ? <ul className="fm-public-article__list">{section.bullets.map((bullet) => <li key={bullet} className="fm-public-article__list-item">{bullet}</li>)}</ul> : null}</section>)}</div>
         {(article.conclusion || []).length ? <div className="fm-public-article__conclusion">{article.conclusion.map((paragraph) => <p key={paragraph} className="fm-public-article__body">{paragraph}</p>)}</div> : null}
         <PublicSourceReferences references={article.sourceReferences} note={methodology.sourceNote} headingId={`sources-${article.slug}`} />
         {relatedArticles.length ? <section className="fm-public-related-reading" aria-labelledby={`related-${article.slug}`}><h2 id={`related-${article.slug}`} className="fm-public-article__heading">Related reading</h2><ul className="fm-public-related-reading__list">{relatedArticles.map((related) => <li key={related!.slug}><a className="fm-public-related-reading__link" href={getArticlePath(related!.slug)}>{related!.title}</a></li>)}</ul></section> : null}

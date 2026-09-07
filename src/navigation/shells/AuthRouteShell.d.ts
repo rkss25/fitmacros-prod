@@ -1,5 +1,9 @@
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
-declare const AuthRouteShell: ComponentType<PropsWithChildren<Record<string, never>>>;
+export type AuthRouteShellProps = {
+  children?: ReactNode;
+};
+
+declare const AuthRouteShell: ComponentType<AuthRouteShellProps>;
 
 export default AuthRouteShell;

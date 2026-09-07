@@ -6,6 +6,10 @@ import {
   getAppTabForPath,
 } from '@/legacy-app/routes.config';
 
+
+const authenticatedMorePathByScreen = AUTHENTICATED_MORE_PATH_BY_SCREEN as Readonly<Record<string, string>>;
+const appPathByTab = appRouteByTab as Readonly<Record<string, string>>;
+
 const authenticatedMoreScreenByPath = Object.freeze(
   Object.fromEntries(
     Object.entries(AUTHENTICATED_MORE_PATH_BY_SCREEN).map(([screen, path]) => [path, screen]),
@@ -39,10 +43,10 @@ export function resolveLegacyProtectedPath({
   moreContextScreen?: string | null;
 }): string | null {
   if (activeTab === 'more' && moreContextScreen) {
-    return AUTHENTICATED_MORE_PATH_BY_SCREEN[moreContextScreen] || null;
+    return authenticatedMorePathByScreen[moreContextScreen] || null;
   }
 
-  return appRouteByTab[activeTab] || null;
+  return appPathByTab[activeTab] || null;
 }
 
 export function getAuthenticatedMoreScreenForPath(pathname: string): string | null {

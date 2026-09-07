@@ -22,7 +22,7 @@ export default function AuthRouteBoundary({ children, kind }: AuthRouteBoundaryP
 
   if (decision.action === 'loading') {
     return (
-      <View style={[styles.loading, { backgroundColor: theme.colors.background }]}> 
+      <View style={[styles.loading, { backgroundColor: theme.colors.systemBackground }]}> 
         <LoadingIndicator label="" accessibilityLabel="Loading fitmacros" size="large" />
       </View>
     );

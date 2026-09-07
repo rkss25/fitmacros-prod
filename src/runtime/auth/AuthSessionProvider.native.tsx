@@ -13,6 +13,18 @@ import {
 const NATIVE_AUTH_PENDING_MESSAGE =
   'Native sign-in providers are not active in this Phase 1 development build yet.';
 
+function getNativeAuthImplementation() {
+  const implementation = authService.implementation;
+
+  if (!implementation) {
+    const error = new Error(NATIVE_AUTH_PENDING_MESSAGE) as Error & { code?: string };
+    error.code = 'native_auth_provider_pending';
+    throw error;
+  }
+
+  return implementation;
+}
+
 function getNativeAuthErrorMessage(error: unknown): string {
   const code = String((error as { code?: string } | null)?.code || '');
 
@@ -33,7 +45,7 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const [emailLinkStatus, setEmailLinkStatus] = useState('idle');
 
   useEffect(() => {
-    const unsubscribe = authService.implementation.observeAuthState((nextUser) => {
+    const unsubscribe = getNativeAuthImplementation().observeAuthState((nextUser) => {
       setUser(nextUser);
       setAuthLoading(false);
       setAuthReady(true);
@@ -65,14 +77,14 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
 
   const loginWithGoogle = useCallback(
     () => runPendingOperation(
-      () => authService.implementation.signInWithGoogle(),
+      () => getNativeAuthImplementation().signInWithGoogle(),
       setGoogleLoginInProgress,
     ),
     [runPendingOperation],
   );
   const loginWithFacebook = useCallback(
     () => runPendingOperation(
-      () => authService.implementation.signInWithFacebook(),
+      () => getNativeAuthImplementation().signInWithFacebook(),
       setFacebookLoginInProgress,
     ),
     [runPendingOperation],
@@ -82,14 +94,14 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
 
     try {
       return await runPendingOperation(
-        () => authService.implementation.sendEmailSignInLink(email),
+        () => getNativeAuthImplementation().sendEmailSignInLink(email),
       );
     } finally {
       setEmailLinkStatus('idle');
     }
   }, [runPendingOperation]);
   const logout = useCallback(
-    () => runPendingOperation(() => authService.implementation.signOutUser()),
+    () => runPendingOperation(() => getNativeAuthImplementation().signOutUser()),
     [runPendingOperation],
   );
   const clearAuthError = useCallback(() => setAuthError(''), []);

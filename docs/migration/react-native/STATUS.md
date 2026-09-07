@@ -12,6 +12,21 @@ Initial implementation source for Phase 1J: `fitmacros-p1i.zip` full-repository 
 
 The root legacy Capacitor `ios/` and `android/` directories remain absent from migration source. Expo Continuous Native Generation owns generated native roots through `app.config.ts` and config/plugins. This does not authorize native production cutover or claim Xcode/Gradle/device/EAS validation.
 
+## Deferred validation corrective hardening — 2026-09-07
+
+The first dependency-backed home validation attempt reached the Phase 1E gate and produced real evidence:
+
+- `npm ci` — **PASS** (942 packages installed); peer/audit warnings were non-fatal and are not being changed without a demonstrated blocker;
+- `migration:phase1e:source:validate` — **PASS**;
+- `migration:phase1e:test` — **PASS: 2/2 files, 8/8 tests**;
+- `expo:typecheck` — **FAIL: 60 TypeScript errors across 15 files**.
+
+The later Phase 1F/1G/1H/1I/1J commands were also attempted, but each intentionally chains Phase 1E first and therefore stopped at the same `expo:typecheck` failure. They do **not** provide separate later-phase failures or passes.
+
+A focused corrective candidate now addresses the reported type errors without changing product behavior: platform-wrapper declarations accept children correctly; React Native 0.86 StyleSheet/accessibility types are respected; intended native design tokens use the canonical background/page roles; legacy JavaScript UI/public/auth components have explicit migration declaration shims instead of unsafe inferred `null`/`never` props; protected route maps are typed at the legacy boundary; the obsolete empty `CenteredLoader` message prop is removed; native auth safely narrows the nullable service implementation; and the public article compatibility fallback is explicitly typed.
+
+After this corrective candidate is deployed, rerun `npm run migration:phase1e:validate` first. Only after that passes should the full chained `npm run migration:phase1j:validate` be run. Formal Phase 1E–1J acceptance remains pending until those dependency-backed gates succeed and required native evidence is recorded.
+
 ## Phase 1A closure state
 
 See `PHASE-1A-CLOSURE.md` for the seven-item ledger and evidence provenance.

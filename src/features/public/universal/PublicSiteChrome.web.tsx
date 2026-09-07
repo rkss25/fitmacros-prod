@@ -36,7 +36,7 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
   const [headerVisible, setHeaderVisible] = useState(true);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const lastScrollTopRef = useRef(0);
-  const scrollIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollIdleTimerRef = useRef<number | null>(null);
   const scrollAnimationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {

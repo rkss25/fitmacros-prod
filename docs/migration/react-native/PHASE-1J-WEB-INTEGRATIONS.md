@@ -48,6 +48,12 @@ That command intentionally begins with `migration:phase1i:validate`, which in tu
 
 Actual native iOS/Android compile/launch evidence required by the broader Phase 1 feature/native gate is still separate; a source-only native boundary or CNG generation must not be represented as device/native runtime proof.
 
+### Deferred-chain validation attempt
+
+The first home run of the chained formal validation reached the upstream Phase 1E TypeScript gate. Phase 1E source validation and its 8 focused tests passed, then repository `tsc --noEmit` reported 60 strict typing errors across 15 migration files. Because every later formal phase command chains Phase 1E, the subsequent Phase 1F–1J attempts stopped at that same upstream failure and are not separate phase-specific failures.
+
+A focused behavior-preserving typing correction is now pending dependency-backed rerun. Phase 1J remains an implementation candidate; no formal Phase 1E–1J pass is recorded yet.
+
 ## Stop boundary
 
 Stop at Phase 1J for this session. Phase 1K Vercel/build/release-pipeline migration is not authorized in this implementation. After this candidate is reviewed, run the deferred validation chain and prepare the requested continuation handoff for a new session.

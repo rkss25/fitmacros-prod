@@ -217,7 +217,7 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
     return (
       <>
         <RouteSeo path={pathname} />
-        <CenteredLoader fullScreen message="" />
+        <CenteredLoader fullScreen />
       </>
     );
   }

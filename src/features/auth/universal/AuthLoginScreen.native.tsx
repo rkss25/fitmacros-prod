@@ -26,7 +26,7 @@ export default function AuthLoginScreen() {
     <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.colors.background }}
+        style={{ backgroundColor: theme.colors.systemBackground }}
       >
         <Card style={styles.card}>
           <View style={styles.copy}>

@@ -1,5 +1,9 @@
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
-declare const AuthSessionProvider: ComponentType<PropsWithChildren<Record<string, never>>>;
+export type AuthSessionProviderProps = {
+  children?: ReactNode;
+};
+
+declare const AuthSessionProvider: ComponentType<AuthSessionProviderProps>;
 
 export default AuthSessionProvider;

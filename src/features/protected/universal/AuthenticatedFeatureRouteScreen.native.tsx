@@ -33,7 +33,7 @@ export default function AuthenticatedFeatureRouteScreen({ path }: AuthenticatedF
       <RouteSeo path={path} />
       <ScrollView
         contentContainerStyle={styles.content}
-        style={[styles.root, { backgroundColor: theme.colors.background }]}
+        style={[styles.root, { backgroundColor: theme.colors.systemBackground }]}
       >
         <Card style={styles.card}>
           <View style={styles.header}>

@@ -28,15 +28,16 @@ export function Pressable({
   visualHeight = controlTokens.minimumTouchTarget,
   ...props
 }: PressableProps) {
+  const isDisabled = Boolean(disabled);
   const resolvedHitSlop = hitSlop ?? getMinimumHitSlop(visualHeight);
-  const baseAccessibilityState = getPressableAccessibilityState({ disabled, busy });
+  const baseAccessibilityState = getPressableAccessibilityState({ disabled: isDisabled, busy });
 
   return (
     <ReactNativePressable
       {...props}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...baseAccessibilityState, ...accessibilityState }}
-      disabled={disabled || busy}
+      disabled={isDisabled || busy}
       hitSlop={resolvedHitSlop}
       style={(state) => [
         styles.base,

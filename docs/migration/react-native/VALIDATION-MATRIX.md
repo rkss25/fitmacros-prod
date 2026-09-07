@@ -709,3 +709,41 @@ Current AI-environment evidence:
 - dependency-backed Vitest, repository `tsc --noEmit`, real Expo web export and final PWA build validation are not claimed until the formal command runs in the user's dependency-backed environment.
 
 Acceptance state: **implementation candidate complete; formal Phase 1J dependency-backed validation deferred**. Phase 1J is the final implementation phase authorized for this session. Stop before Phase 1K; after validation, prepare the requested continuation handoff.
+
+## 20. Deferred Phase 1E–1J validation attempt and corrective hardening — 2026-09-07
+
+Home/dependency-backed validation was attempted from the Phase 1J candidate. The first real blocker is the shared repository TypeScript gate inside Phase 1E, not six independent phase failures.
+
+Observed run evidence:
+
+- `npm ci` — **PASS**; 942 packages installed. The React Native Worklets peer-resolution warning and npm audit findings were warnings only and are not changed in this corrective scope.
+- `npm run migration:phase1e:source:validate` — **PASS**.
+- `npm run migration:phase1e:test` — **PASS: 2/2 files, 8/8 tests**.
+- `npm run expo:typecheck` — **FAIL: 60 errors / 15 files**.
+- Phase 1F, 1G, 1H, 1I and 1J formal commands were invoked afterward but each stopped at the same chained Phase 1E `expo:typecheck`; no later phase-specific dependency-backed result is inferred from those repetitions.
+
+The corrective candidate is intentionally type-contract-only and behavior-preserving. It fixes:
+
+1. impossible `PropsWithChildren<Record<string, never>>` declaration shims for platform-resolved auth wrappers;
+2. React Native 0.86 `StyleSheet.absoluteFill` typing and nullable `Pressable.disabled`;
+3. missing semantic `spacingTokens.page` using the already-approved 24px spacing value and canonical `systemBackground` consumers;
+4. explicit `.d.ts` migration shims for stable legacy JavaScript public/auth/UI components consumed by strict TSX, preventing default-`null`/empty-array inference from collapsing props to `null`, `undefined`, or `never`;
+5. typed legacy protected-route map indexing;
+6. removal of the no-longer-supported empty `CenteredLoader.message` prop;
+7. safe narrowing of the native auth service implementation while preserving fail-closed Phase 2 provider deferral;
+8. explicit public article section compatibility typing.
+
+Corrective source evidence available in the AI environment:
+
+- `npm run migration:phase1j:source:validate` — **PASS**, including Phase 1I → 1H → 1G → 1F source regressions, Expo route/adapters and foundation-integration source checks.
+- A full repository `tsc --noEmit` cannot be claimed in the AI environment because its dependency install did not complete; the home dependency-backed rerun is authoritative.
+
+Rerun order after deploying the corrective repository:
+
+```bash
+npm run migration:phase1e:validate
+npm run migration:phase1j:validate
+```
+
+The second command intentionally chains the remaining Phase 1F → 1J gates. Stop and report the first new failure rather than repeatedly invoking every later command after an earlier chained gate fails.
+

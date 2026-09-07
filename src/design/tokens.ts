@@ -103,6 +103,7 @@ export const spacingTokens = {
   lg: 16,
   xl: 20,
   xxl: 24,
+  page: 24,
   card: 18,
   section: 18,
 } as const;
