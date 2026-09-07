@@ -260,6 +260,15 @@ The current repository implements all six controlling Phase 1J web-only integrat
 
 AI source validation passes; dependency-backed Vitest/TypeScript/Expo export/PWA validation remains deferred to the formal command.
 
+## Deferred validation harness correction — 2026-09-07
+
+The home validation rerun now establishes two facts in order:
+
+- `npm run migration:phase1e:validate` passes completely, including strict `tsc --noEmit`; the earlier 60 TypeScript errors were corrected without behavior changes.
+- the chained `npm run migration:phase1j:validate` then reaches `migration:phase1f:test` and stops because the repository Vitest include patterns only recognized `.test.js/.jsx`, while Phase 1F introduced focused `.test.ts` files. This is a test-discovery configuration defect, not a route-contract test failure.
+
+The corrective repository expands canonical Vitest discovery to `.test.{js,jsx,ts,tsx}` under both `src/` and `tests/` and adds a Phase 1F source-validator guard for that contract. Phase 1F–1J formal validation still requires a fresh dependency-backed rerun; no later gate is rewritten as passed from this harness failure.
+
 ## Next authorized work
 
 Do **not** begin Phase 1K in this session. The user requested Phase 1J as the final implementation phase here. Next run:

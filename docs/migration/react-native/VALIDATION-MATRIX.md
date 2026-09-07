@@ -63,6 +63,17 @@ Accepted carry-forward dependency-backed evidence from 2026-09-04 remains applic
 
 The formal `migration:phase1b:validate` script now maps to the comprehensive deterministic integration gate when dependencies are present. Expo Doctor remains separate because network/service-only failures are not deterministic source evidence.
 
+## Deferred Phase 1E–1J home validation rerun — TypeScript fixed, Vitest discovery blocker found
+
+Home evidence after the TypeScript corrective repository:
+
+- `npm run migration:phase1e:validate` — **PASS** end to end: source validator, 2/2 focused files / 8/8 tests, `tsc --noEmit`, Expo public assets and Expo web source validation.
+- `npm run migration:phase1j:validate` — **BLOCKED at Phase 1F focused-test discovery**, after the chained Phase 1E gate passed again and Phase 1F source/routing validation passed. Vitest returned `No test files found` for `routeContract.test.ts` and `deepLinkIntent.test.ts` because `vite.config.js` only included `.test.{js,jsx}`.
+- This is not recorded as a Phase 1F route/test assertion failure and does not provide evidence for Phase 1G–1J acceptance, because those gates were not reached.
+- Corrective action: canonical Vitest discovery now includes `.test.{js,jsx,ts,tsx}` under `src/` and `tests/`; the Phase 1F source validator also guards that requirement.
+
+Formal Phase 1F–1J dependency-backed validation remains pending rerun.
+
 ## 1. Validation possible in ordinary AI / office / web-oriented environments
 
 | Validation | Current owner/tool | When required | Evidence expected |

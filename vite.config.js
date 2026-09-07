@@ -76,7 +76,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './vitest.setup.js',
     css: true,
-    include: ['src/**/*.test.{js,jsx}', 'tests/**/*.test.{js,jsx}'],
+    include: ['src/**/*.test.{js,jsx,ts,tsx}', 'tests/**/*.test.{js,jsx,ts,tsx}'],
     coverage: {
       reporter: ['text', 'html'],
     },

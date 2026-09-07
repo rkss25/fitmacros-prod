@@ -22,6 +22,10 @@ const assert = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+const vitestConfig = read('vite.config.js');
+assert(vitestConfig.includes("src/**/*.test.{js,jsx,ts,tsx}"), 'Vitest must discover TypeScript/TSX tests under src so Phase 1F+ focused migration tests can execute.');
+assert(vitestConfig.includes("tests/**/*.test.{js,jsx,ts,tsx}"), 'Vitest must discover TypeScript/TSX tests under tests so migration test coverage is not silently skipped.');
+
 const routeFiles = {
   public: {
     '/': 'src/app/(public)/index.tsx',
