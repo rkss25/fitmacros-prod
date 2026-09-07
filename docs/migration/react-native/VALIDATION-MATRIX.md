@@ -758,3 +758,32 @@ npm run migration:phase1j:validate
 
 The second command intentionally chains the remaining Phase 1F → 1J gates. Stop and report the first new failure rather than repeatedly invoking every later command after an earlier chained gate fails.
 
+## 21. Home validation progress — Phase 1E passed; Phase 1F Expo export blocker corrected — 2026-09-07
+
+The next home rerun established materially stronger dependency-backed evidence:
+
+- dependency restoration with `npm install --prefer-offline --no-audit --no-fund` — **PASS** after an earlier `npm ci` network fetch failure had left `node_modules` incomplete;
+- `npm run expo:typecheck` — **PASS**;
+- chained `npm run migration:phase1e:validate` — **PASS end to end**, including source validation, 2/2 files / 8/8 focused tests, strict TypeScript and Expo web source validation;
+- Phase 1F source/routing validation — **PASS**;
+- Phase 1F focused tests — **PASS: 2/2 files, 8/8 tests**; this confirms the `.test.ts/.tsx` discovery correction works;
+- Phase 1F repository TypeScript — **PASS**;
+- Phase 1F Expo static web export — **FAIL** at module resolution because Expo/Metro cannot resolve the Vite-specific import `../../assets/profile-avatars/fitmacros-runner-001.svg?url` reachable through `AuthenticatedFeatureRuntime.web`.
+
+Corrective action in the current candidate:
+
+1. remove all 15 profile-avatar `?url` imports and reuse the already-existing, byte-identical `public/avatars/*.svg` URLs;
+2. explicitly pin the Expo SDK 57 companion dependency pair `react-native-reanimated` 4.5.1 + `react-native-worklets` 0.10.1 instead of allowing npm to resolve the incompatible peer-only 4.6.0 + 0.12.1 pair;
+3. scope `xcode`'s transitive deprecated `uuid@7.0.3` to `uuid@11.1.1` through npm `overrides`, retaining CommonJS compatibility for the current `xcode` consumer;
+4. guard the avatar boundary in the Phase 1I source validator and the dependency/lockfile contract in the Phase 1J source validator.
+
+Acceptance state after this evidence: **Phase 1E formal dependency-backed gate passed. Phase 1F formal gate remains pending rerun of its Expo web export and remaining chained checks. Phase 1G–1J formal gates remain pending and must not be inferred as passed.**
+
+Next dependency-backed command after installing the corrected lockfile:
+
+```bash
+npm run migration:phase1j:validate
+```
+
+Run the chained command once and stop on the first remaining real blocker. Do not independently rerun every later phase after an upstream failure.
+

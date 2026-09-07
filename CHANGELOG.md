@@ -1,3 +1,5 @@
+## 2026-09-07 — Deferred migration validation Expo-web/dependency corrective hardening
+Home validation now fully passes Phase 1E and advances Phase 1F through source/routing checks, 2/2 files / 8/8 focused TypeScript tests and `tsc --noEmit`; the next real blocker was Expo static export rejecting Vite-only profile-avatar `*.svg?url` imports. Replaced those imports with the already-existing byte-identical `/avatars/*.svg` public assets, pinned the Expo SDK 57 companion pair `react-native-reanimated` 4.5.1 + `react-native-worklets` 0.10.1 to remove the recurring incompatible peer-resolution drift, and scoped `xcode@3.0.1` to CommonJS-capable `uuid` 11.1.1 through npm overrides. Added Phase 1I/1J source guards for the asset/dependency contracts; no avatar IDs/visuals, product behavior, Brain, Firebase, billing, ads, consent, routing semantics, provider behavior or production ownership changed. Phase 1F–1J formal validation remains pending one corrected chained rerun.
 ## 2026-09-07 — Deferred migration validation test-discovery corrective hardening
 After the TypeScript corrective pass allowed Phase 1E to validate cleanly, the chained Phase 1J gate reached Phase 1F focused tests and exposed a separate validation-harness defect: `vite.config.js` only discovered `.test.js/.jsx`, while Phase 1F and later migration gates intentionally added `.test.ts/.tsx` files. Vitest therefore reported `No test files found` even though the requested Phase 1F test files existed. Expanded the canonical Vitest include patterns to `.js/.jsx/.ts/.tsx` and strengthened the Phase 1F source validator so TypeScript migration-test discovery cannot silently regress. No product/runtime behavior, dependencies, Brain, Firebase, billing, ads, consent, routing semantics, native providers or production ownership changed. Formal Phase 1F–1J validation remains pending rerun from this corrected repository.
 ## 2026-09-07 — Deferred Phase 1E–1J validation TypeScript corrective hardening
@@ -229,7 +231,6 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Added shared `@capacitor/app` URL handling and native Firebase email-link completion through the existing auth store.
 - Changed Android MainActivity launch mode from `singleTask` to RevenueCat-compatible `singleTop`, disabled Android backup, and blocked cleartext traffic.
 - Added `native:release:validate` and release-readiness documentation with explicit external signing, well-known-file, store-console, and physical-device QA requirements.
-
 - Moved daily-log reads, history pages, template/custom food logging, adjustments, and deletes behind Firebase Functions through `src/lib/firebase/dailyLogRepo.js` and new server daily-log handlers.
 - Denied direct client reads/writes to `users/{uid}/daily_logs/**` and denied direct client writes to `users/{uid}/auto_log_slots/**` so free history windows and weekly daily-log edit/delete quotas are backend-enforced.
 - Added the `daily_log_management` weekly quota for free adjustment/delete actions while keeping premium/admin access unlimited through server feature access resolution.
@@ -239,7 +240,6 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Fixed the existing `ConsentBanner` and `usePremiumPrompt` test cleanup issues and added daily-log server contract/helper tests.
 - Updated release validation, README, and Wiki/Data Model/Billing docs. No UI redesign, onboarding flow, scanner/camera UX, simulator math, or broad repo cleanup was included.
 # 2026-07-13 — Phase 1 pre-release blocker hardening
-
 - Added native camera/photo privacy metadata for iOS and Android and hardened native readiness validation so missing camera permissions cannot pass again.
 - Added backend RevenueCat webhook entitlement sync through Firebase Functions with webhook authorization, idempotency records, RevenueCat entitlement normalization, and client-domain support for backend-verified RevenueCat premium access.
 - Moved saved meal template create/update/delete mutations behind Firebase Functions and denied direct client template writes in Firestore rules so free template limits and weekly template-management quotas are server-enforced.

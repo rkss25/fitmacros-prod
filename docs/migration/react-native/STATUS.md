@@ -4,7 +4,7 @@ Last updated: 2026-09-07
 
 ## Current controlling master-plan phase
 
-**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1E through Phase 1I are user-authorized for sequencing while their deferred formal/dependency-backed/native evidence remains outstanding as recorded. Phase 1J still requires its dependency-backed formal gate before formal acceptance. Stop before Phase 1K in this session.**
+**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1E is now formally dependency-backed validated. Phase 1F has passed source validation, focused tests and TypeScript but its formal gate is still incomplete because Expo static web export exposed a Vite-only avatar asset import. A consolidated Expo-web/dependency corrective candidate is now ready; Phase 1G through Phase 1J formal validation remains pending behind the corrected Phase 1F gate. Stop before Phase 1K in this session.**
 
 Phase 1A is closed with runtime screenshot item 4 explicitly waived rather than reported as passed. Phase 1B is accepted under the recorded backup-recovery exception for CNG native ownership. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while retaining their deferred formal/dependency-backed/native evidence as recorded. The user then authorized Phase 1J as the final implementation phase for this session. These sequencing acceptances must never be rewritten as dependency-backed passes.
 
@@ -12,20 +12,17 @@ Initial implementation source for Phase 1J: `fitmacros-p1i.zip` full-repository 
 
 The root legacy Capacitor `ios/` and `android/` directories remain absent from migration source. Expo Continuous Native Generation owns generated native roots through `app.config.ts` and config/plugins. This does not authorize native production cutover or claim Xcode/Gradle/device/EAS validation.
 
-## Deferred validation corrective hardening — 2026-09-07
+## Deferred validation progress and consolidated Expo-web/dependency correction — 2026-09-07
 
-The first dependency-backed home validation attempt reached the Phase 1E gate and produced real evidence:
+The home validation sequence has now advanced beyond both earlier blockers:
 
-- `npm ci` — **PASS** (942 packages installed); peer/audit warnings were non-fatal and are not being changed without a demonstrated blocker;
-- `migration:phase1e:source:validate` — **PASS**;
-- `migration:phase1e:test` — **PASS: 2/2 files, 8/8 tests**;
-- `expo:typecheck` — **FAIL: 60 TypeScript errors across 15 files**.
+- the TypeScript corrective pass is verified: `npm run migration:phase1e:validate` — **PASS end to end**, including 2/2 focused files / 8/8 tests, strict `tsc --noEmit`, public assets and Expo web source validation;
+- the Vitest discovery correction is verified: Phase 1F source/routing validation — **PASS**, Phase 1F focused `.test.ts` files — **PASS: 2/2 files, 8/8 tests**, and the subsequent repository TypeScript gate — **PASS**;
+- Phase 1F then reached the real Expo static export and failed because `src/components/ui/profileAvatarOptions.js` used Vite-only `*.svg?url` imports from the protected runtime. The same 15 avatar SVGs already exist under `public/avatars/**` and are byte-for-byte identical, so this is an asset-resolution boundary defect rather than missing content.
 
-The later Phase 1F/1G/1H/1I/1J commands were also attempted, but each intentionally chains Phase 1E first and therefore stopped at the same `expo:typecheck` failure. They do **not** provide separate later-phase failures or passes.
+The consolidated correction now removes those Vite-only query imports and reuses the existing `/avatars/*.svg` public URLs for both Vite and Expo web. It also resolves two dependency warnings that repeatedly appeared during the same validation work instead of leaving them as permanent noise: Expo SDK 57 companion packages are pinned explicitly to `react-native-reanimated` 4.5.1 and `react-native-worklets` 0.10.1, and the transitive `xcode@3.0.1 -> uuid@^7.0.3` path is scoped through an npm override to CommonJS-capable `uuid` 11.1.1. The lockfile and Phase 1I/1J source validators enforce these choices.
 
-A focused corrective candidate now addresses the reported type errors without changing product behavior: platform-wrapper declarations accept children correctly; React Native 0.86 StyleSheet/accessibility types are respected; intended native design tokens use the canonical background/page roles; legacy JavaScript UI/public/auth components have explicit migration declaration shims instead of unsafe inferred `null`/`never` props; protected route maps are typed at the legacy boundary; the obsolete empty `CenteredLoader` message prop is removed; native auth safely narrows the nullable service implementation; and the public article compatibility fallback is explicitly typed.
-
-After this corrective candidate is deployed, rerun `npm run migration:phase1e:validate` first. Only after that passes should the full chained `npm run migration:phase1j:validate` be run. Formal Phase 1E–1J acceptance remains pending until those dependency-backed gates succeed and required native evidence is recorded.
+Formal Phase 1F through Phase 1J validation remains pending a dependency-backed rerun from this corrected repository. Phase 1G–1J are not inferred as passed because the chained command has not reached their formal gates yet. Required actual native compile/launch evidence remains separate where the master plan requires it.
 
 ## Phase 1A closure state
 
@@ -258,7 +255,7 @@ The current repository implements all six controlling Phase 1J web-only integrat
 - Browser Sentry is isolated behind `ObservabilityService.web`; shared transport publishes through a provider-neutral configured sink and uses the same runtime environment/version identity.
 - `webIntegrationRuntime.web.ts` is the single migration-side browser-provider composition owner used by both Expo web bootstrap and the still-live Vite bootstrap. Universal/native paths are guarded against Paddle/AdSense/GA/Turnstile/Sentry browser leakage.
 
-AI source validation passes; dependency-backed Vitest/TypeScript/Expo export/PWA validation remains deferred to the formal command.
+AI source validation passes after the consolidated avatar/dependency correction; the home dependency-backed chain must still rerun from the corrected Phase 1F Expo export onward before Phase 1J can be formally accepted.
 
 ## Deferred validation harness correction — 2026-09-07
 

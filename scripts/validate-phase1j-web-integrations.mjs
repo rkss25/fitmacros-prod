@@ -181,6 +181,22 @@ assert(main.includes('webIntegrationRuntime.web'), 'Legacy production bootstrap 
 assert(!main.includes("from './lib/observability/sentry'"), 'Legacy production bootstrap must not bypass the Phase 1J observability adapter.');
 
 const pkg = JSON.parse(read('package.json'));
+const lock = JSON.parse(read('package-lock.json'));
+const rootLock = lock.packages?.[''];
+const reanimatedLock = lock.packages?.['node_modules/react-native-reanimated'];
+const workletsLock = lock.packages?.['node_modules/react-native-worklets'];
+const uuidLock = lock.packages?.['node_modules/uuid'];
+assert(pkg.dependencies?.['react-native-reanimated'] === '4.5.1', `Expo SDK 57 must pin react-native-reanimated 4.5.1; found ${pkg.dependencies?.['react-native-reanimated'] || 'missing'}.`);
+assert(pkg.dependencies?.['react-native-worklets'] === '0.10.1', `Expo SDK 57 must pin react-native-worklets 0.10.1; found ${pkg.dependencies?.['react-native-worklets'] || 'missing'}.`);
+assert(rootLock?.dependencies?.['react-native-reanimated'] === '4.5.1', 'package-lock root must preserve the direct react-native-reanimated 4.5.1 pin.');
+assert(rootLock?.dependencies?.['react-native-worklets'] === '0.10.1', 'package-lock root must preserve the direct react-native-worklets 0.10.1 pin.');
+assert(reanimatedLock?.version === '4.5.1', `package-lock.json must resolve react-native-reanimated to 4.5.1; found ${reanimatedLock?.version || 'missing'}.`);
+assert(workletsLock?.version === '0.10.1', `package-lock.json must resolve react-native-worklets to 0.10.1; found ${workletsLock?.version || 'missing'}.`);
+assert(reanimatedLock?.peerDependencies?.['react-native-worklets'] === '0.10.x', 'Pinned Reanimated must retain the Expo-compatible 0.10.x Worklets peer contract.');
+assert(!reanimatedLock?.peer && !workletsLock?.peer, 'Reanimated and Worklets must be explicit root dependencies, not incidental peer-only lock entries.');
+assert(pkg.overrides?.xcode?.uuid === '11.1.1', 'Root package.json must pin xcode -> uuid 11.1.1 so Expo SDK 57 does not install deprecated uuid 7 transitively.');
+assert(uuidLock?.version === '11.1.1', `package-lock.json must resolve the xcode uuid override to 11.1.1; found ${uuidLock?.version || 'missing'}.`);
+assert(!uuidLock?.deprecated, 'Patched uuid lock entry must not retain the old deprecation marker.');
 for (const script of [
   'migration:phase1j:source:validate',
   'migration:phase1j:test',

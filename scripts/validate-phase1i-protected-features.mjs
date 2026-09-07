@@ -159,6 +159,28 @@ const authProvider = read('src/runtime/auth/AuthSessionProvider.web.tsx');
 assert(authProvider.includes('useProfileRecord') && authProvider.includes('useProfileLoadStatus'), 'Phase 1I onboarding completion must feed the shared session gate from the migrated profile store state.');
 assert(authProvider.includes('confirmedProfile'), 'Phase 1I session resolution must prefer the live profile snapshot over stale auth-bootstrap data after onboarding/profile saves.');
 
+const profileAvatarOptions = read('src/components/ui/profileAvatarOptions.js');
+assert(!profileAvatarOptions.includes('?url'), 'Profile avatar options must not use Vite-only ?url asset query imports inside Expo-reachable protected runtime.');
+for (const avatar of [
+  'fitmacros-runner-001.svg',
+  'fitmacros-strength-002.svg',
+  'fitmacros-cyclist-003.svg',
+  'fitmacros-swimmer-004.svg',
+  'fitmacros-yoga-005.svg',
+  'fitmacros-walker-006.svg',
+  'fitmacros-hiker-007.svg',
+  'fitmacros-rower-008.svg',
+  'fitmacros-boxing-009.svg',
+  'fitmacros-jump-rope-010.svg',
+  'fitmacros-mobility-011.svg',
+  'fitmacros-balance-012.svg',
+  'fitmacros-training-013.svg',
+  'fitmacros-stretch-014.svg',
+  'fitmacros-trail-rider-015.svg',
+]) {
+  assert(exists(`public/avatars/${avatar}`), `Expo/Vite shared public avatar asset is missing: public/avatars/${avatar}`);
+}
+
 const quickLog = read('src/features/quick-log/QuickLogScreen.jsx');
 const meals = read('src/features/templates/FoodLibraryScreen.jsx');
 for (const source of [quickLog, meals]) {
