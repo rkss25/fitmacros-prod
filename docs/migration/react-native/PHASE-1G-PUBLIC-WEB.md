@@ -1,6 +1,6 @@
 # Phase 1G — Public website, SEO and PWA migration
 
-Last updated: 2026-09-07
+Last updated: 2026-09-08
 
 
 ## User sequencing disposition — 2026-09-07
@@ -9,13 +9,19 @@ The user explicitly accepted this Phase 1G implementation for migration sequenci
 
 ## Status
 
-**Implementation candidate complete. Formal Workflow 1 validation remains deferred.**
+**Implementation complete; focused source/tests/typecheck/Expo export have passed in StackBlitz. Final Phase 1G closure is folded into the recalibrated linear Phase 1J gate so the remaining PWA/public-static check is executed once rather than through recursive phase chaining.**
 
 The user explicitly authorized Phase 1G after reviewing the delivered Phase 1F implementation. This authorization allows migration sequencing to continue without fabricating a passing Phase 1F formal gate. Phase 1E and Phase 1F dependency-backed formal validation remain outstanding and are intentionally chained into the Phase 1G formal gate.
 
 Current implementation source for this checkpoint: `fitmacros-p1f.zip`, SHA-256 `cf1aae7784e84ff810d0916f3c14baf86785dff70498786ae5ec8c65164f3e46`.
 
 The current React/Vite site remains the production/reference website. Phase 1G changes only the Expo migration runtime and its validation/documentation surfaces; it does not switch `fitmacros.app` to Expo.
+
+## 2026-09-08 validation recalibration
+
+The master plan requires crawler-visible public content before hydration; it does not require one exact marketing sentence to appear as one contiguous HTML substring. The previous export validator therefore produced a false negative on `/contact`: `PublicPageFormShell` visually renders `Let’s connect`, but the accent styling splits the heading across elements. The validator now inspects the exported `<main>` region, strips scripts/styles/markup, normalizes whitespace/entities and requires meaningful non-placeholder visible content. Article pages continue to verify the current registry title and excerpt. This keeps the actual SEO/static-content safety gate while removing copy/layout coupling.
+
+Phase 1G's source gate, 7 focused files / 39 tests, strict TypeScript and Expo static export have already passed in the user's StackBlitz run. The prior exact-copy failure is treated as a harness false negative, not a product-content defect. Full closure is recorded when the final linear Phase 1J gate also reaches the remaining PWA check.
 
 ## Requirement ledger
 

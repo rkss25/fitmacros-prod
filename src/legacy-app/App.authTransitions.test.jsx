@@ -38,6 +38,7 @@ const observeAuthStateMock = vi.fn((callback) => {
 vi.mock('../lib/firebase/auth', () => ({
   completeEmailLinkSignIn: vi.fn(),
   completePendingEmailLinkSignIn: vi.fn(() => Promise.resolve(null)),
+  getPendingEmailLinkEmail: vi.fn(() => ''),
   getPreferredGoogleSignInMethod: vi.fn(() => 'popup'),
   isCurrentEmailSignInLink: vi.fn(() => false),
   observeAuthState: observeAuthStateMock,

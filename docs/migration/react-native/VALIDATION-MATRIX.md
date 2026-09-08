@@ -1,5 +1,11 @@
 # fitmacros React Native migration validation matrix
 
+## 2026-09-08 Phase 1E–1J validation orchestration rule
+
+Formal validation remains strict on behavior and architecture, but it must not recursively rerun completed prerequisite phases or bind acceptance to exact presentation copy. For the Phase 1J migration checkpoint, use one linear `npm run migration:phase1j:validate` run. It covers the Phase 1C–1J source audit, Phase 1E–1J focused suites, one TypeScript check, one isolated native prebuild check, one Expo static export, semantic public static-content verification and PWA validation.
+
+Phase-local `migration:phase1f:validate` through `migration:phase1i:validate` validate only their own phase. Prior accepted-phase evidence is not re-earned by nesting. Exported public HTML must still contain real non-placeholder `<main>` content before hydration, but marketing text may be split across markup or legitimately edited without requiring validator code changes.
+
 ## Non-negotiable validation rule
 
 > Native compilation or device validation that cannot be performed in the current environment must be recorded as deferred. It must never be falsely reported as completed.

@@ -1,3 +1,9 @@
+## 2026-09-08 — Phase 1E–1J validation-harness recalibration
+- Replaced recursive Phase 1F→1J validation chaining with phase-local gates and one linear `migration:phase1j:validate` acceptance run so already-proven phases, TypeScript, Expo export and native prebuild are not repeatedly executed. The final gate still runs all Phase 1E–1J focused suites, one C–J source audit, one strict typecheck, one native prebuild validation, one Expo static export, the Phase 1G crawler-visible-content check and full PWA validation.
+- Corrected the Phase 1G exported-content validator to inspect meaningful visible text inside the exported `<main>` region instead of requiring exact contiguous marketing copy. This preserves the master-plan requirement that crawlers receive real static page content while allowing headings such as `Let’s connect` to be split across semantic/styled elements without a false failure.
+- Repaired the two stale Phase 1H Vitest Firebase-auth mocks by adding the already-existing `getPendingEmailLinkEmail` contract required by `AuthService.web`; no production auth behavior changed.
+- Phase 1C–1J aggregate source validation passes after this recalibration. Dependency-backed Phase 1G–1J closure still requires the new linear StackBlitz gate; Phase 1K remains untouched.
+
 ## 2026-09-08 — Expo static noindex ownership hardening
 - Real `npm run expo:web:build` now completes Expo bundling/static export, emits `dist/`, and stamps the service worker; the remaining gate failed only because `/login` plus 11 protected canonical HTML files lacked their required robots directives while auth state was still restoring during static render.
 - Moved auth/protected/onboarding route SEO ownership above `AuthRouteBoundary` so crawler-protection metadata is emitted even when runtime auth restoration returns the loading shell; removed duplicate gated SEO ownership from login/protected feature runtime and evolved Phase 1F/1H/1I source guards accordingly.

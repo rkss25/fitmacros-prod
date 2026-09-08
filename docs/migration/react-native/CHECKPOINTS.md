@@ -2,6 +2,10 @@
 
 Last reconciled: 2026-09-08
 
+## 2026-09-08 validation checkpoint recalibration
+
+For final Phase 1J closure, do not use recursive prerequisite chaining. The repository's `migration:phase1j:validate` command is now the single linear acceptance run and must be allowed to complete once. A failed exact marketing-copy substring is not a migration blocker when exported `<main>` content is meaningful and crawler-visible; stale test mocks are repaired in the harness rather than by changing production behavior.
+
 ## Core principle
 
 **Small implementation scope, complete repository checkpoint, controlling PDF phase order.**

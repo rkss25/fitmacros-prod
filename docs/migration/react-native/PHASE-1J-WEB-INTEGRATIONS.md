@@ -3,6 +3,12 @@
 Date: 2026-09-08
 Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending rerun after the Expo/Vite client-environment bridge correction
 
+## 2026-09-08 final-gate orchestration recalibration
+
+`npm run migration:phase1j:validate` is now a linear final acceptance gate rather than a recursively nested chain. It runs the Phase 1C–1J source audit once, each Phase 1E–1J focused test suite once, one strict TypeScript check, one isolated native-prebuild validation, one Expo static web build, the semantic Phase 1G exported-public-content check and full PWA validation. Individual Phase 1F–1I `:validate` commands are phase-local and no longer rerun earlier accepted phases.
+
+No master-plan acceptance requirement was deleted: this change removes duplicate execution and false copy-string coupling only. Phase 1K remains outside scope.
+
 ## Sequencing authority
 
 The user explicitly accepted Phase 1I for migration sequencing on 2026-09-07 and authorized Phase 1J as the final implementation phase for this session. The formal Phase 1E through Phase 1I dependency-backed gates remain deferred and must still be run/recorded. This document does not relabel those deferred commands as passing evidence.

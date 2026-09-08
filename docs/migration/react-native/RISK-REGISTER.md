@@ -43,6 +43,14 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | EAS Update misuse | Medium | High | explicit runtimeVersion/channels; release planner distinguishes native binary vs OTA | JS update references unavailable native module/config | Phase 2 release |
 | Validation false positives | Medium | High | record exact command/output/environment; never infer native tests | docs say "passed" without executable evidence | All phases |
 
+## Validation-harness proportionality — 2026-09-08
+
+| Risk | State | Severity | Mitigation | Warning sign | Gate |
+| --- | --- | --- | --- | --- | --- |
+| Recursive validators repeatedly rebuild/retest accepted phases and create apparent hangs | Mitigated | Medium/High | phase-local gates plus one linear Phase 1J final gate; one TypeScript/native/web build execution per final run | Phase 1J output re-enters Phase 1I→1H→1G→1F→1E or exports web multiple times | Phase 1F–1J |
+| Static-content validator blocks on exact marketing-copy adjacency rather than crawler-visible content | Mitigated | Medium | inspect normalized visible text inside exported `<main>` and retain article title/excerpt checks; reject placeholders/empty main instead of style markup | harmless title accent/span split fails a public route while real static content exists | Phase 1G |
+| Stale mocks are mistaken for production auth regressions | Mitigated | Medium | mocks must cover the current AuthService dependency surface; fix fixture contracts without changing production auth behavior | suite fails during module setup with a missing mocked export while executed auth tests otherwise pass | Phase 1H |
+
 ## Phase 1B.1 additions
 
 | Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |

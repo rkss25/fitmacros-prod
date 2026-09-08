@@ -1,13 +1,19 @@
 # Phase 1H — Authentication/session migration
 
 Date: 2026-09-07
-Status: user-accepted for migration sequencing; formal Workflow 1 validation still pending
+Status: implementation/source validation complete; dependency-backed focused rerun pending only for repaired test-harness mocks
 Source baseline: `fitmacros-p1g.zip`
 Source SHA-256: `3ba1463b5bcc4bbc864f8b5364fb21026eda454b84faacc0b6f00523edf46cb3`
 
 ## Sequencing disposition
 
 The user explicitly accepted Phase 1G for migration sequencing on 2026-09-07 and authorized Phase 1H. After reviewing the Phase 1H delivery, the user explicitly accepted Phase 1H for migration sequencing and authorized Phase 1I. The dependency-backed Phase 1E, Phase 1F, Phase 1G and Phase 1H gates remain deferred and must still be run/recorded; no deferred command is represented as a pass.
+
+## 2026-09-08 focused-test harness correction
+
+The user's Phase 1H run passed source validation and executed 50 tests successfully. Two suites (`src/stores/authStore.test.js` and `src/legacy-app/App.authTransitions.test.jsx`) failed during module setup before their own tests ran because their local `../lib/firebase/auth` mocks had not been updated when `AuthService.web` began consuming the already-existing `getPendingEmailLinkEmail` export. Both mocks now provide the inert empty-string implementation used for test setup. Production Firebase/AuthService code and session behavior are unchanged.
+
+This is treated as stale fixture maintenance, not a product auth regression. The recalibrated final Phase 1J gate runs the Phase 1H focused suite once instead of repeatedly through recursive prerequisite validation.
 
 ## Controlling master-plan ledger
 

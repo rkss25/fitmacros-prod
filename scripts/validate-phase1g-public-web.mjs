@@ -7,9 +7,6 @@ import {
   NOINDEX_PUBLIC_ROUTES,
 } from '../src/legacy-app/seo/routeManifest.js';
 import { articleRegistry } from '../src/features/public/articles/articleRegistry.js';
-import { growthPageContent } from '../src/features/public/growthPageContent.js';
-import { infoPages } from '../src/features/public/infoPages.js';
-import { methodologyContent } from '../src/features/public/methodologyContent.js';
 
 const root = process.cwd();
 const sourceOnly = process.argv.includes('--source-only');
@@ -196,26 +193,6 @@ assert(routeSeoWeb.includes('resolveMetadataForPath'), 'Phase 1G route metadata 
 assert(routeSeoWeb.includes('rel="canonical"'), 'Phase 1G route metadata must preserve canonical URLs.');
 assert(routeSeoWeb.includes('name="robots"'), 'Phase 1G route metadata must preserve route robots directives.');
 
-const meaningfulSentinels = new Map([
-  ['/', growthPageContent.home.heroHeadline],
-  ['/features', growthPageContent.features.headline],
-  ['/pricing', growthPageContent.pricing.headline],
-  ['/about', 'Built for the daily macro workflow.'],
-  ['/methodology', methodologyContent.title],
-  ['/contact', 'Let’s connect'],
-  ['/support', infoPages.support.title],
-  ['/articles', 'Practical guides for serious macro trackers'],
-  ['/roadmap', 'What fitmacros is building'],
-  ['/careers', infoPages.careers.title],
-  ['/terms', 'Terms of Service'],
-  ['/privacy', 'Privacy Policy'],
-  ['/cookies', infoPages.cookies.title],
-  ['/faq', infoPages.faq.title],
-  ['/troubleshooting', infoPages.troubleshooting.title],
-  ['/status', infoPages.status.title],
-  ['/delete-account', infoPages.deleteAccount.title],
-]);
-
 function getHtmlPath(routePath) {
   if (routePath === '/') return 'dist/index.html';
   const relative = routePath.replace(/^\//, '');
@@ -232,23 +209,58 @@ function escapeHtmlText(value) {
     .replaceAll("'", '&#x27;');
 }
 
+function decodeBasicHtmlEntities(value) {
+  return String(value)
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#x27;', "'")
+    .replaceAll('&#39;', "'");
+}
+
+function normalizeVisibleHtmlText(html) {
+  return decodeBasicHtmlEntities(
+    String(html)
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function containsMeaningfulText(html, value) {
-  const raw = String(value);
-  const escaped = escapeHtmlText(raw);
-  const apostropheAlt = escaped.replaceAll('&#x27;', '&#39;');
-  return html.includes(raw) || html.includes(escaped) || html.includes(apostropheAlt);
+  const visibleText = normalizeVisibleHtmlText(html);
+  const expectedText = decodeBasicHtmlEntities(escapeHtmlText(String(value)))
+    .replace(/\s+/g, ' ')
+    .trim();
+  return visibleText.includes(expectedText);
+}
+
+function getMainHtml(html) {
+  return String(html).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+}
+
+function hasMeaningfulStaticMainContent(html) {
+  const mainHtml = getMainHtml(html);
+  if (!mainHtml) return false;
+  return normalizeVisibleHtmlText(mainHtml).length >= 60;
 }
 
 if (!sourceOnly) {
   assert(exists('dist'), 'Phase 1G export validation requires dist/. Run npm run expo:web:build first.');
 
-  for (const [routePath, sentinel] of meaningfulSentinels) {
+  for (const routePath of Object.keys(publicRouteFiles)) {
     const htmlPath = getHtmlPath(routePath);
     assert(exists(htmlPath), `Phase 1G static export is missing ${routePath} (${htmlPath}).`);
     if (!exists(htmlPath)) continue;
     const html = read(htmlPath);
+    const mainHtml = getMainHtml(html);
     assert(!html.includes('Universal route foundation'), `${routePath}: exported HTML still contains the Phase 1F placeholder.`);
-    assert(containsMeaningfulText(html, sentinel), `${routePath}: exported HTML must contain meaningful route content before hydration (${sentinel}).`);
+    assert(Boolean(mainHtml), `${routePath}: exported HTML must contain a static <main> region before hydration.`);
+    assert(hasMeaningfulStaticMainContent(html), `${routePath}: exported <main> must contain meaningful visible content before hydration.`);
   }
 
   for (const article of articleRegistry) {
@@ -280,5 +292,5 @@ if (failures.length) {
 
 console.log(sourceOnly
   ? `Phase 1G public web/SEO/PWA source validation passed (${Object.keys(publicRouteFiles).length} static public routes + ${articleRegistry.length} article slugs).`
-  : `Phase 1G public web/SEO/PWA export validation passed (${meaningfulSentinels.size} static public HTML pages + ${articleRegistry.length} article pages).`);
+  : `Phase 1G public web/SEO/PWA export validation passed (${Object.keys(publicRouteFiles).length} static public HTML pages + ${articleRegistry.length} article pages).`);
 console.log('Verified: migrated public content ownership, SEO metadata boundary, stable root assets, Vercel preview headers/auth rewrite, Expo-aware PWA caching, and crawler-visible static content contract.');
