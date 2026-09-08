@@ -41,7 +41,7 @@ Phase 1I is web-parity-first. The existing React/Vite protected feature owners r
 - account-deletion guard/recovery
 - network/runtime fallback
 - shared feedback layer
-- route SEO/noindex behavior
+- protected runtime state/content while route SEO/noindex metadata is owned by the enclosing web route-group layout
 
 The bridge is `.web`-only. It does not make legacy DOM/Capacitor implementation a native dependency and does not move business logic into Expo route files.
 
@@ -87,3 +87,9 @@ That command intentionally settles the deferred Phase 1E → 1F → 1G → 1H va
 ## Stop boundary
 
 Stop before Phase 1J. Phase 1J web-only provider integrations are not authorized by this Phase 1I candidate.
+
+## Static-export protected SEO hardening — 2026-09-08
+
+The real Expo export proved that protected route metadata cannot live inside `AuthenticatedFeatureRuntime.web.tsx`: during static rendering `AuthRouteBoundary` is still restoring the session and returns its loader before the runtime child mounts. The protected web route-group layout now resolves the current canonical pathname and renders `RouteSeo` before the protected auth gate. The onboarding web layout similarly preserves fallback noindex metadata before its onboarding gate. `AuthenticatedFeatureRuntime.web.tsx` continues to own protected application bootstrap/state/content, but no longer duplicates route metadata behind the gate.
+
+This changes metadata placement only. Protected auth redirects, onboarding resolution, existing feature behavior and persistent authenticated runtime ownership are unchanged. Phase 1I source validation now guards the new separation.

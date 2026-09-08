@@ -62,7 +62,6 @@ import {
   useActiveTab,
   useResetUiAction,
 } from '@/stores/uiStore.selectors';
-import RouteSeo from '@/web/seo/RouteSeo';
 
 import useLegacyProtectedRouteSync from './useLegacyProtectedRouteSync.web';
 
@@ -165,7 +164,6 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
   if (accountDeletionPending) {
     return (
       <>
-        <RouteSeo path={pathname} />
         <AccountDeletionRestorePrompt
           expiresAtMs={accountDeletionExpiresAtMs}
           error={accountDeletionError}
@@ -188,7 +186,6 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
 
     return (
       <>
-        <RouteSeo path={pathname} />
         <RuntimeFallbackScreen
           issue={runtimeIssue}
           onRetry={() => {
@@ -216,7 +213,6 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
   if (appBootstrapping || !routeHydrated) {
     return (
       <>
-        <RouteSeo path={pathname} />
         <CenteredLoader fullScreen />
       </>
     );
@@ -224,7 +220,6 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
 
   return (
     <>
-      <RouteSeo path={pathname} />
       <AuthenticatedShell
         activeTab={activeTab}
         isOnboardingComplete={isOnboardingComplete}

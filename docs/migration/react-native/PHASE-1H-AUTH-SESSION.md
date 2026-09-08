@@ -57,3 +57,9 @@ It intentionally runs the deferred Phase 1G gate first; Phase 1G in turn settles
 ## Sequencing handoff
 
 Phase 1H is accepted for sequencing by explicit user instruction, with its formal gate still deferred. Phase 1I is authorized separately and must preserve this auth/session boundary rather than reimplement it.
+
+## Static-export metadata ownership hardening — 2026-09-08
+
+The first successful real Expo static export exposed that `/login` route metadata was mounted inside `AuthLoginScreen.web.tsx`, which is rendered only after `AuthRouteBoundary` permits its child. Static rendering intentionally begins with the session in `restoring`, so the boundary returned the loader and suppressed the login page's `noindex, follow` metadata. `/login` SEO now belongs to the auth route-group layout and renders before the auth gate. The login feature UI still owns the same Google/Facebook/email-link behavior; auth/session decisions were not changed.
+
+The Phase 1H source validator now requires this static-safe ordering and rejects route SEO being moved back behind the auth gate.

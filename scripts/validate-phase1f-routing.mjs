@@ -208,6 +208,20 @@ assert(!htmlRoot.includes('pagead/js/adsbygoogle.js'), 'Phase 1F must not uncond
 assert(!htmlRoot.includes('googletagmanager.com/gtag/js'), 'Phase 1F must not unconditionally initialize analytics before the Phase 1J consent/provider integration checkpoint.');
 assert(!htmlRoot.includes('rel="canonical"'), 'Global +html.tsx must not emit one canonical URL for every route.');
 
+const authLayout = read('src/app/(auth)/_layout.tsx');
+assert(authLayout.includes('RouteSeo path="/login"'), 'Auth route layout must emit /login SEO metadata outside the auth runtime gate so static export preserves noindex.');
+assert(authLayout.indexOf('RouteSeo path="/login"') < authLayout.indexOf('<AuthRouteBoundary kind="auth">'), 'Auth route SEO must render before AuthRouteBoundary so restoring auth state cannot suppress static noindex metadata.');
+
+const protectedWebLayout = read('src/app/(protected)/_layout.web.tsx');
+assert(protectedWebLayout.includes('usePathname'), 'Protected web layout must resolve the canonical route path for route-scoped metadata.');
+assert(protectedWebLayout.includes('<RouteSeo path={pathname} />'), 'Protected web layout must own protected route SEO outside the auth runtime gate.');
+assert(protectedWebLayout.indexOf('<RouteSeo path={pathname} />') < protectedWebLayout.indexOf('<AuthRouteBoundary kind="protected">'), 'Protected route SEO must render before AuthRouteBoundary so static export always emits noindex/nofollow/noarchive.');
+
+const authLoginScreen = read('src/features/auth/universal/AuthLoginScreen.web.tsx');
+assert(!authLoginScreen.includes('RouteSeo'), 'Auth login feature UI must not own route metadata behind AuthRouteBoundary; the route layout owns static-safe SEO.');
+const authenticatedFeatureRuntime = read('src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx');
+assert(!authenticatedFeatureRuntime.includes('RouteSeo'), 'Authenticated protected runtime must not own route metadata behind AuthRouteBoundary; the protected web layout owns static-safe SEO.');
+
 const routeSeoWeb = read('src/web/seo/RouteSeo.web.tsx');
 const routeSeoNative = read('src/web/seo/RouteSeo.native.tsx');
 assert(routeSeoWeb.includes("from 'expo-router/head'"), 'Route-scoped web metadata must remain under Expo Router Head.');

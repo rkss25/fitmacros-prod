@@ -94,6 +94,11 @@ for (const [label, source, kind] of [
   assert(!source.includes('<Slot'), `Phase 1I ${label} web layout must keep the web authenticated runtime mounted across sibling route changes instead of remounting it through Slot.`);
 }
 
+assert(protectedWebLayout.includes('<RouteSeo path={pathname} />'), 'Phase 1I protected web layout must own route metadata outside the protected auth gate.');
+assert(protectedWebLayout.indexOf('<RouteSeo path={pathname} />') < protectedWebLayout.indexOf('<AuthRouteBoundary kind="protected">'), 'Protected route SEO must render before auth restoration can suppress protected static HTML metadata.');
+assert(onboardingWebLayout.includes('<RouteSeo path="/onboarding" />'), 'Phase 1I onboarding web layout must preserve fallback noindex metadata outside the onboarding auth gate.');
+assert(onboardingWebLayout.indexOf('<RouteSeo path="/onboarding" />') < onboardingWebLayout.indexOf('<AuthRouteBoundary kind="onboarding">'), 'Onboarding route SEO must render before auth restoration can suppress fallback noindex metadata.');
+
 const webRouteScreen = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.web.tsx');
 assert(webRouteScreen.includes('@/styles/globals.css'), 'Phase 1I web feature routes must preserve the approved authenticated global CSS/tokens.');
 assert(webRouteScreen.includes('AuthenticatedFeatureRuntime.web'), 'Phase 1I web routes must enter the transitional authenticated runtime bridge.');
@@ -107,11 +112,12 @@ for (const required of [
   'GlobalFeedbackLayer',
   'NetworkStatusBanner',
   'RuntimeFallbackScreen',
-  'RouteSeo',
   'useLegacyProtectedRouteSync',
 ]) {
   assert(runtime.includes(required), `Phase 1I web runtime bridge must preserve protected app behavior through ${required}.`);
 }
+assert(!runtime.includes('RouteSeo'), 'Phase 1I authenticated runtime must not own SEO behind AuthRouteBoundary; route-group layouts own static-safe metadata.');
+
 for (const forbidden of [
   '@react-native-firebase',
   '@capacitor/',

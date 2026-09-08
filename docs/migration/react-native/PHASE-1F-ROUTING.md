@@ -1,6 +1,6 @@
 # Phase 1F — Expo Router and web route architecture
 
-Last updated: 2026-09-07
+Last updated: 2026-09-08
 
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.6.
 
@@ -23,7 +23,7 @@ The Phase 1F formal gate intentionally chains Phase 1E first so the deferred pre
 | # | Master-plan requirement | Current Phase 1F implementation | State |
 | ---: | --- | --- | --- |
 | 1 | Map every existing canonical route into Expo Router groups without changing public URLs | Existing `src/app/(public)`, `(auth)`, `(onboarding)` and `(protected)` route files are retained and audited against the verified legacy route manifest/runtime paths. `src/navigation/routes/routeContract.ts` records 32 static runtime paths plus the `/articles/[slug]` dynamic shape without exposing route-group names. | **candidate — implemented** |
-| 2 | Preserve protected/noindex behavior; protected routes must not become indexable user content | The universal route contract marks public utilities/auth/onboarding/protected/context routes `noindex`; `RouteSeo.web.tsx` preserves route-scoped robots/canonical behavior; runtime-only fallback metadata stays noindex; `vercel.expo-preview.json` carries HTTP `X-Robots-Tag` coverage for every noindex static route. | **candidate — implemented** |
+| 2 | Preserve protected/noindex behavior; protected routes must not become indexable user content | The universal route contract marks public utilities/auth/onboarding/protected/context routes `noindex`; `RouteSeo.web.tsx` preserves route-scoped robots/canonical behavior; auth/protected/onboarding route-group layouts now render that metadata **before** `AuthRouteBoundary` so static export cannot lose crawler protection while auth is restoring; runtime-only fallback metadata stays noindex; `vercel.expo-preview.json` also carries HTTP `X-Robots-Tag` coverage. | **candidate — implemented; real export rerun pending** |
 | 3 | Use route groups for public, auth, onboarding and protected shells without exposing group names in URLs | Expo Router groups remain under `src/app/(public)`, `(auth)`, `(onboarding)` and `(protected)`. The route contract and validator reject group tokens in path contracts. `/more` remains intentionally absent because it is not a verified canonical runtime route. | **candidate — implemented** |
 | 4 | Use `generateStaticParams` for known article slugs | `src/app/(public)/articles/[slug].tsx` exports `generateStaticParams`; `src/web/seo/articleStaticParams.ts` derives the exact static slug set from the existing article registry. Current registry count is 16. | **candidate — implemented** |
 | 5 | Create `src/app/+html.tsx` for web-only global head requirements and validated provider bootstrap placement | The existing `+html.tsx` is retained as the global web-head owner for viewport, PWA manifest/icons, theme/mobile metadata, font preconnects and static AdSense account verification. Route-specific canonical/robots/title remain outside the global head. AdSense/GA runtime scripts are deliberately not initialized unconditionally here; consent-gated provider activation remains Phase 1J. | **candidate — implemented/verified groundwork** |
@@ -87,13 +87,17 @@ The formal command chains the deferred Phase 1E gate, Phase 1F source validation
 
 ## Current validation evidence
 
-AI environment on 2026-09-07:
+Current evidence through 2026-09-08:
 
-- `npm run migration:phase1f:source:validate` — **PASS**;
-- Phase 1F source validator — **PASS: 32 static paths + 16 static article slugs**;
-- existing `npm run expo:routing:validate` chained by the source gate — **PASS**.
+- `npm run migration:phase1e:validate` — **PASS end to end**;
+- Phase 1F source/routing validation — **PASS**;
+- Phase 1F focused tests — **PASS: 2/2 files, 8/8 tests**;
+- repository `tsc --noEmit` at the Phase 1F gate — **PASS**;
+- real Expo static bundling/export — **PASS through bundle + 100 static routes + `dist/` + service-worker stamp**;
+- post-export SEO validation — **FAIL on 12 missing auth/protected robots directives**, traced to `RouteSeo` being behind the restoring auth boundary;
+- current corrective source guards — **PASS**, with auth/protected/onboarding SEO now layout-owned above `AuthRouteBoundary`.
 
-Dependency-backed Vitest, repository TypeScript and Expo static export are not yet claimed in this environment. They remain covered by the one formal Workflow 1 command above.
+A real `npm run expo:web:build` rerun is still required to prove the exported HTML correction. Formal Phase 1F acceptance is not claimed until that command passes in the dependency-capable environment.
 
 ## Stop boundary
 

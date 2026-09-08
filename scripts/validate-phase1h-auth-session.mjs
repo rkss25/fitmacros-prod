@@ -128,7 +128,9 @@ for (const forbidden of ['window.', 'document.', 'navigator.', 'localStorage.', 
 const webLogin = read('src/features/auth/universal/AuthLoginScreen.web.tsx');
 assert(webLogin.includes("from '@/features/auth/LoginScreen'"), 'Web /login must reuse the current verified login UI/behavior owner.');
 assert(webLogin.includes('loginWithGoogle') && webLogin.includes('loginWithFacebook') && webLogin.includes('loginWithEmailLink'), 'Web /login must preserve Google, Facebook, and email-link actions.');
-assert(webLogin.includes('<RouteSeo path="/login"'), 'Web /login must preserve route-scoped noindex/metadata behavior.');
+assert(authLayout.includes('<RouteSeo path="/login" />'), 'Web /login route layout must preserve route-scoped noindex/metadata behavior outside the auth gate.');
+assert(authLayout.indexOf('<RouteSeo path="/login" />') < authLayout.indexOf('<AuthRouteBoundary kind="auth">'), 'Web /login SEO must render before auth restoration can return the loading boundary.');
+assert(!webLogin.includes('RouteSeo'), 'Web login feature UI must not own route metadata behind AuthRouteBoundary.');
 for (const forbidden of ['firebase/', '@react-native-firebase', '@capacitor/']) {
   assert(!webLogin.includes(forbidden), `Universal web auth UI must not import provider SDK mechanics directly (${forbidden}).`);
 }

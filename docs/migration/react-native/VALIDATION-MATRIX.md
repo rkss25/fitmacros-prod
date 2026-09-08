@@ -849,3 +849,18 @@ npm run migration:phase1j:validate
 
 Stop on the first new failure. Phase 1K remains out of scope.
 
+
+
+## 23. Home validation progress — Expo export succeeds; static noindex placement corrected — 2026-09-08
+
+Real StackBlitz evidence from the current source-of-truth candidate:
+
+- `npm run expo:web:build` passed public content validation, SEO generation, Expo web/source/public-asset validation and the 110-icon recursive copyability probe;
+- Expo Node/static bundle completed, Expo web bundle completed, **100 static routes** were generated, `dist/` was written, and the service worker was stamped;
+- the post-export validator then failed exactly 12 metadata assertions: `/login` lacked its utility `noindex` directive and the 11 canonical protected routes lacked `noindex, nofollow, noarchive`;
+- a subsequent `npm run migration:phase1j:validate` was not hung: it passed Phase 1E formally, passed Phase 1F source/routing validation, passed **8/8** Phase 1F focused tests and TypeScript, reran Expo export quickly, and stopped at the same 12 post-export assertions.
+
+Root cause: route metadata was correctly defined but mounted behind `AuthRouteBoundary`. Static auth state is `restoring`, so the boundary's loader prevented gated `RouteSeo` instances from rendering. The corrective candidate moves `/login` metadata into the auth route layout, protected path-aware metadata into the protected web layout, and onboarding fallback noindex into its web layout, all before the respective auth gates. The gated login/protected feature runtimes no longer own duplicate route metadata. Phase 1F/1H/1I source validators enforce the ordering and the aggregate Phase 1C–1J source audit passes.
+
+Current acceptance state: **Phase 1E formally passed; Phase 1F–1J still pending dependency-backed completion.** Next narrow command: `npm run expo:web:build`. If it passes, run `npm run migration:phase1j:validate`. Do not start Phase 1K.
+
