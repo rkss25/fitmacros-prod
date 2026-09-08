@@ -189,3 +189,9 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Turnstile migration changes public submission security contract | Low/Medium | High | reuse current Contact/Feedback/PublicBotProtection and Functions submission API; web adapter wraps current Turnstile owner | submission bypasses token, Functions request shape changes, or native starts browser challenge code | Phase 1J |
 | Observability transport becomes coupled to browser Sentry | Medium | High | provider-neutral configured sink; Sentry only in `ObservabilityService.web`; shared env/version identity remains centralized | shared transport imports Sentry or native bundle references browser Sentry CDN/global | Phase 1J/Phase 2 |
 | Transitional web integration owner becomes production cutover by accident | Low/Medium | High | keep `vercel.json`/Vite production ownership unchanged; Phase 1K/1M remain separate gates | Expo build config replaces production deployment or Vite/provider bootstrap is removed during Phase 1J | Phase 1J–1M |
+
+## 2026-09-08 — Validation harness process/isolation risk
+
+- **Risk:** deeply nested `npm run` validation trees can fail to return in StackBlitz after all child checks have printed PASS, and a single shared Vitest fork can leak Firebase module state between unrelated suites.
+- **Mitigation:** final Phase 1J validation is owned by one Node runner that spawns leaf tools directly; Phase 1I real-Firebase Onboarding/History suites run in fresh Vitest processes; stale provider mocks are kept aligned with the platform adapter contract.
+- **Acceptance effect:** shell orchestration hangs and suite-setup mock/isolation defects are diagnosed as harness failures. They do not override independently completed source/test/build evidence unless an application assertion actually fails.

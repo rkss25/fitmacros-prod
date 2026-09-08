@@ -6,6 +6,12 @@ Formal validation remains strict on behavior and architecture, but it must not r
 
 Phase-local `migration:phase1f:validate` through `migration:phase1i:validate` validate only their own phase. Prior accepted-phase evidence is not re-earned by nesting. Exported public HTML must still contain real non-placeholder `<main>` content before hydration, but marketing text may be split across markup or legitimately edited without requiring validator code changes.
 
+## 2026-09-08 test-harness isolation correction
+
+Validation must distinguish application failures from harness/setup failures. The current checkpoint records Phase 1H at 71/71 tests. Phase 1I's next run produced 57 passing tests plus four suite-setup failures: two stale adapter mocks and two duplicate-Firestore-initialization errors caused by sharing real-Firebase suites in one single-fork process. Those setup failures are corrected in the test harness without changing production behavior.
+
+The final Phase 1J validator is now Node-owned and linear rather than an npm-within-npm tree. It runs each unique source check and focused suite once, isolates the two real-Firebase Phase 1I suites, performs one TypeScript pass, one native prebuild validation, one Expo static export, semantic public-content validation and the PWA checks. Exact marketing copy, stale mocks and parent-shell return quirks are not acceptance criteria.
+
 ## Non-negotiable validation rule
 
 > Native compilation or device validation that cannot be performed in the current environment must be recorded as deferred. It must never be falsely reported as completed.

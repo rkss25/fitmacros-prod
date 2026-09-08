@@ -28,6 +28,8 @@ vi.mock('../../stores/uiStore.selectors', () => ({
 }));
 
 vi.mock('../../lib/firebase/paddleBilling', () => ({
+  ensurePaddleCustomerProfile: vi.fn(async () => ({ customerId: '' })),
+  createPremiumCheckoutIntent: vi.fn(async () => ({ opened: false, error: 'not ready' })),
   openPremiumCheckout: (...args) => mockOpenPremiumCheckout(...args),
   createPremiumPortalSession: (...args) => mockCreatePremiumPortalSession(...args),
   syncPaddleBillingState: (...args) => mockSyncPaddleBillingState(...args),

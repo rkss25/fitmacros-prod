@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../lib/firebase/auth', () => ({
   completeEmailLinkSignIn: vi.fn(),
   completePendingEmailLinkSignIn: vi.fn(async () => null),
+  getPendingEmailLinkEmail: vi.fn(() => ''),
   getPreferredGoogleSignInMethod: vi.fn(() => 'popup'),
   isCurrentEmailSignInLink: vi.fn(() => false),
   observeAuthState: vi.fn(() => vi.fn()),

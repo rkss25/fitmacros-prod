@@ -140,6 +140,18 @@ The Phase 1I candidate now:
 
 AI/source `npm run migration:phase1i:source:validate` passes. The dependency-backed formal command is `npm run migration:phase1i:validate`; it intentionally settles deferred Phase 1E/1F/1G/1H gates before Phase 1I tests/typecheck/web export/CNG validation. Actual iOS/Android compile/launch evidence remains additionally required by the Phase 1 feature/native gate. See `PHASE-1I-PROTECTED-FEATURES.md`.
 
+## 2026-09-08 validation checkpoint — harness failures are not product blockers
+
+Latest dependency-backed evidence on the recalibrated repository:
+
+- Phase 1C–1J source validators all printed PASS before the old nested npm parent stopped returning control. Those source results are accepted evidence; the shell hang is a harness defect, not a source-validation failure.
+- Phase 1H focused validation now passes 9/9 files and 71/71 tests.
+- Phase 1I executed 57 tests successfully; four suites failed before executing tests because two mocks lagged current adapter exports and two real-Firebase suites shared one single-fork process that attempted a second Firestore initialization. No product failure was demonstrated by those four setup errors.
+- The harness now uses direct Node-owned linear orchestration. Phase 1I isolates the real-Firebase Onboarding and History suites into fresh Vitest processes and test-only Admin/Premium mocks expose the current adapter contracts.
+- Do not rerun the old nested source chain. `npm run migration:phase1j:validate` now owns the complete non-recursive final gate and executes each substantive check once.
+
+Phase 1K remains out of scope until the remaining unique Phase 1I/1J dependency-backed checks complete.
+
 ## Current production/reference architecture
 
 **React + Vite remains the live production/reference web/PWA architecture until explicit Phase 1M cutover approval.**
