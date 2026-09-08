@@ -116,7 +116,18 @@ const runtimeForbiddenTokens = [
   'Platform.OS',
 ];
 
-for (const absolute of walkSourceFiles('src/runtime')) {
+// Phase 1B.5/1C compatibility ownership is limited to the Brain/domain/state
+// runtime. Later approved migration phases add other runtime namespaces such as
+// auth/session that may orchestrate platform adapters or stores. Those later
+// namespaces are validated by their own phase guards and must not be mistaken
+// for Brain/domain leakage here.
+const brainDomainRuntimeFiles = [
+  ...walkSourceFiles('src/runtime/brain'),
+  ...walkSourceFiles('src/runtime/domain'),
+  ...walkSourceFiles('src/runtime/state'),
+];
+
+for (const absolute of brainDomainRuntimeFiles) {
   const relative = path.relative(root, absolute).replaceAll(path.sep, '/');
   const source = fs.readFileSync(absolute, 'utf8');
   for (const token of runtimeForbiddenTokens) {

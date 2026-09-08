@@ -1,7 +1,7 @@
 # Phase 1J — Web-only integrations inside the universal repo
 
-Date: 2026-09-07
-Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending corrected Expo export rerun
+Date: 2026-09-08
+Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending current Expo public-folder copy blocker
 
 ## Sequencing authority
 
@@ -52,11 +52,13 @@ Actual native iOS/Android compile/launch evidence required by the broader Phase 
 
 The home validation work has now resolved the earlier TypeScript and Vitest-discovery blockers. Phase 1E passes its full formal dependency-backed gate. The next chained run also passes Phase 1F source/routing validation, 2/2 focused files / 8/8 TypeScript tests and repository `tsc --noEmit`, then reaches Expo static web export.
 
-The current first real blocker is an Expo/Metro-incompatible Vite asset-query import in `src/components/ui/profileAvatarOptions.js` (`*.svg?url`) reached through the authenticated web runtime. The repository already carries the same 15 profile-avatar SVGs under `public/avatars/**`, so the corrective candidate reuses those public URLs and removes the Vite-only query imports without changing avatar visuals or stored avatar identifiers.
+The Vite avatar-query blocker is already corrected: profile avatars use the existing `/avatars/*.svg` public assets and no `?url` imports remain. The Expo companion pins (`react-native-reanimated` 4.5.1 and `react-native-worklets` 0.10.1) and the scoped `xcode -> uuid` 11.1.1 override also remain intact.
 
-The same corrective pass also hardens repeated dependency warnings observed during validation: Expo SDK 57 companion packages are explicit root pins at `react-native-reanimated` 4.5.1 and `react-native-worklets` 0.10.1, while the current `xcode@3.0.1` transitive `uuid@^7.0.3` path is scoped to `uuid@11.1.1` through npm `overrides`. The lockfile and Phase 1I/1J source validators protect these contracts.
+The current first real blocker is now Expo CLI's recursive copy of `public/**` into `dist/**`: it reported `ENOENT` for `public/food-icons/granola-bar.webp` even though repository validation confirms that source file exists, is non-empty, is registered canonically, and all 110 food icons are present. No fitmacros build script owns or deletes that copy path during `expo:web:build`; Expo owns it before static rendering.
 
-Phase 1J remains an implementation candidate. Phase 1F through Phase 1J formal acceptance still requires the corrected dependency-backed chained rerun; Phase 1G–1J are not inferred as passed from the partial Phase 1F progress.
+The public-asset validator now performs a temporary recursive `fs.promises.cp()` probe of the complete `public/` tree, matching the Node copy primitive Expo uses. This is validation-only and does not change exported assets or start Phase 1K. The next narrow dependency-backed check remains `npm run expo:web:build`; only after it passes should `npm run migration:phase1j:validate` be rerun.
+
+A Phase 1C–1J source audit also passes after correcting the Phase 1C validator's stale ownership scope. The new `migration:phase1c-j:source:validate` command verifies accepted Phase 1C/1D/1E source contracts plus the Phase 1J source chain that covers Phase 1F–1J. Phase 1J remains an implementation candidate; Phase 1G–1J are not inferred as formally passed from source evidence.
 
 ## Stop boundary
 

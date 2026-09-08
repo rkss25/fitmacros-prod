@@ -187,7 +187,18 @@ const runtimeForbiddenTokens = [
   'navigator.',
   'Platform.OS',
 ];
-for (const absolute of walkFiles('src/runtime').filter((file) => /\.(js|jsx|ts|tsx)$/.test(file) && !/\.(test|spec)\./.test(file))) {
+// Phase 1C owns only the Brain/domain/state compatibility runtime. Later migration
+// phases legitimately add other runtime namespaces (for example auth/session) that
+// may orchestrate platform adapters or stores. Keep this guard scoped to the
+// Phase 1C-owned runtime so later approved architecture cannot create false
+// Brain/domain regressions.
+const phase1cRuntimeFiles = [
+  ...walkFiles('src/runtime/brain'),
+  ...walkFiles('src/runtime/domain'),
+  ...walkFiles('src/runtime/state'),
+].filter((file) => /\.(js|jsx|ts|tsx)$/.test(file) && !/\.(test|spec)\./.test(file));
+
+for (const absolute of phase1cRuntimeFiles) {
   const relative = path.relative(root, absolute).replaceAll(path.sep, '/');
   const source = fs.readFileSync(absolute, 'utf8');
   for (const token of runtimeForbiddenTokens) {

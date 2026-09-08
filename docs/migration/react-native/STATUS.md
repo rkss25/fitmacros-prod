@@ -1,10 +1,10 @@
 # fitmacros React Native migration status
 
-Last updated: 2026-09-07
+Last updated: 2026-09-08
 
 ## Current controlling master-plan phase
 
-**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1E is now formally dependency-backed validated. Phase 1F has passed source validation, focused tests and TypeScript but its formal gate is still incomplete because Expo static web export exposed a Vite-only avatar asset import. A consolidated Expo-web/dependency corrective candidate is now ready; Phase 1G through Phase 1J formal validation remains pending behind the corrected Phase 1F gate. Stop before Phase 1K in this session.**
+**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1C through Phase 1J source ownership has been re-audited against the controlling master plan; Phase 1C–1J source gates pass, and the Phase 1C source guard has been corrected so later approved auth/runtime namespaces cannot be misclassified as Brain/domain leakage. Phase 1E remains formally dependency-backed validated. Phase 1F has passed source validation, focused tests and TypeScript but its formal gate is still incomplete at Expo static web export, where Expo's recursive `public/` → `dist/` copy reported `ENOENT` for `public/food-icons/granola-bar.webp` even though that file exists and the canonical 110-icon inventory validates. Phase 1G through Phase 1J formal validation remains pending behind that Phase 1F export gate. Stop before Phase 1K.**
 
 Phase 1A is closed with runtime screenshot item 4 explicitly waived rather than reported as passed. Phase 1B is accepted under the recorded backup-recovery exception for CNG native ownership. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while retaining their deferred formal/dependency-backed/native evidence as recorded. The user then authorized Phase 1J as the final implementation phase for this session. These sequencing acceptances must never be rewritten as dependency-backed passes.
 
@@ -12,17 +12,24 @@ Initial implementation source for Phase 1J: `fitmacros-p1i.zip` full-repository 
 
 The root legacy Capacitor `ios/` and `android/` directories remain absent from migration source. Expo Continuous Native Generation owns generated native roots through `app.config.ts` and config/plugins. This does not authorize native production cutover or claim Xcode/Gradle/device/EAS validation.
 
-## Deferred validation progress and consolidated Expo-web/dependency correction — 2026-09-07
+## Deferred validation progress and current Expo public-copy blocker — 2026-09-08
 
-The home validation sequence has now advanced beyond both earlier blockers:
+The home validation sequence has advanced beyond the earlier TypeScript, Vitest-discovery and Vite avatar-query blockers:
 
-- the TypeScript corrective pass is verified: `npm run migration:phase1e:validate` — **PASS end to end**, including 2/2 focused files / 8/8 tests, strict `tsc --noEmit`, public assets and Expo web source validation;
-- the Vitest discovery correction is verified: Phase 1F source/routing validation — **PASS**, Phase 1F focused `.test.ts` files — **PASS: 2/2 files, 8/8 tests**, and the subsequent repository TypeScript gate — **PASS**;
-- Phase 1F then reached the real Expo static export and failed because `src/components/ui/profileAvatarOptions.js` used Vite-only `*.svg?url` imports from the protected runtime. The same 15 avatar SVGs already exist under `public/avatars/**` and are byte-for-byte identical, so this is an asset-resolution boundary defect rather than missing content.
+- `npm run migration:phase1e:validate` — **PASS end to end**, including 2/2 focused files / 8/8 tests, strict `tsc --noEmit`, public assets and Expo web source validation;
+- Phase 1F source/routing validation — **PASS**;
+- Phase 1F focused `.test.ts` files — **PASS: 2/2 files, 8/8 tests**;
+- the subsequent repository `tsc --noEmit` gate — **PASS**;
+- the corrected profile-avatar implementation uses the existing `/avatars/*.svg` public assets and no longer contains Vite-only `?url` imports;
+- `react-native-reanimated` 4.5.1, `react-native-worklets` 0.10.1 and the scoped `xcode -> uuid` 11.1.1 override remain intact.
 
-The consolidated correction now removes those Vite-only query imports and reuses the existing `/avatars/*.svg` public URLs for both Vite and Expo web. It also resolves two dependency warnings that repeatedly appeared during the same validation work instead of leaving them as permanent noise: Expo SDK 57 companion packages are pinned explicitly to `react-native-reanimated` 4.5.1 and `react-native-worklets` 0.10.1, and the transitive `xcode@3.0.1 -> uuid@^7.0.3` path is scoped through an npm override to CommonJS-capable `uuid` 11.1.1. The lockfile and Phase 1I/1J source validators enforce these choices.
+The current first real blocker occurs inside Expo CLI's public-folder export step. Expo reports `ENOENT` while copying `public/food-icons/granola-bar.webp` to `dist/food-icons/granola-bar.webp`. Repository inspection confirms the source is a normal non-empty WebP file, the canonical registry contains it, all 110 canonical icons exist, and no repository script deletes or competes for that path during `expo:web:build`.
 
-Formal Phase 1F through Phase 1J validation remains pending a dependency-backed rerun from this corrected repository. Phase 1G–1J are not inferred as passed because the chained command has not reached their formal gates yet. Required actual native compile/launch evidence remains separate where the master plan requires it.
+The public-asset validator now includes a recursive Node `fs.promises.cp()` copyability probe over the complete `public/` tree. Expo CLI uses the same Node recursive-copy primitive for this step. This does not replace Expo export or change production output; it narrows the blocker cleanly: if the probe fails, the execution filesystem/runtime is the immediate owner; if the probe passes but Expo export still fails, investigation stays inside Expo's export lifecycle rather than application asset ownership.
+
+A forward-compatibility audit also found that the accepted Phase 1C validator was scanning every later `src/runtime/**` namespace and therefore incorrectly rejected the Phase 1H auth/session runtime's legitimate platform/store orchestration. The validator is now scoped only to Phase 1C-owned Brain/domain/state runtime files. No Brain/domain source or behavior changed.
+
+Formal Phase 1F through Phase 1J validation remains pending a dependency-backed rerun. Phase 1G–1J are not inferred as passed because the chained command has not reached their formal gates yet. Actual iOS/Android compile/launch evidence remains separate where the master plan requires it.
 
 ## Phase 1A closure state
 
@@ -54,6 +61,8 @@ Phase 1C is accepted. Workflow 1 `npm run migration:phase1c:validate` passed:
 - `tsc --noEmit` — PASS.
 
 Canonical Brain/domain ownership remains `src/core/engine/**` and `src/domain/**`. No Brain formula drift was approved or detected. See `PHASE-1C-BRAIN-DOMAIN.md`.
+
+2026-09-08 forward audit: the Phase 1C source validator and the earlier Brain/runtime compatibility guard now scope their provider/UI-neutrality scans to `src/runtime/brain/**`, `src/runtime/domain/**` and `src/runtime/state/**`. Later approved runtime namespaces such as Phase 1H auth/session remain validated by their own phase guards instead of creating false Phase 1C failures.
 
 ## Phase 1D acceptance — 2026-09-07
 

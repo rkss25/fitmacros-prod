@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -6,6 +7,38 @@ const failures = [];
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const fail = (message) => failures.push(message);
+
+async function validatePublicFolderCopyability() {
+  const source = path.join(root, 'public');
+  const tempParent = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'fitmacros-expo-public-copy-'));
+  const destination = path.join(tempParent, 'public');
+
+  try {
+    // Expo CLI copies public/ with Node's recursive fs.cp implementation before
+    // static rendering. Probe that exact filesystem primitive here so a runtime
+    // or WebContainer copy failure is reported before Metro/SSG obscures it.
+    await fs.promises.cp(source, destination, { recursive: true, force: true });
+
+    for (const required of [
+      'food-icons/granola-bar.webp',
+      'manifest.webmanifest',
+      'sw.js',
+      'offline.html',
+    ]) {
+      const copied = path.join(destination, required);
+      const stat = await fs.promises.stat(copied).catch(() => null);
+      if (!stat?.isFile() || stat.size <= 0) {
+        fail(`Public folder copyability probe did not produce a valid copied file: ${required}`);
+      }
+    }
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'unknown';
+    const message = error instanceof Error ? error.message : String(error);
+    fail(`Public folder copyability probe failed (${code}): ${message}`);
+  } finally {
+    await fs.promises.rm(tempParent, { recursive: true, force: true }).catch(() => {});
+  }
+}
 
 const requiredRootAssets = [
   'public/manifest.webmanifest',
@@ -67,6 +100,10 @@ if (!exists('src/domain/foodIcons.js')) {
   }
 }
 
+if (!failures.length) {
+  await validatePublicFolderCopyability();
+}
+
 if (failures.length) {
   console.error(`Expo public asset integrity validation failed (${failures.length}):`);
   failures.forEach((message) => console.error(`- ${message}`));
@@ -76,4 +113,4 @@ if (failures.length) {
 const foodIconCount = exists('src/domain/foodIcons.js')
   ? [...read('src/domain/foodIcons.js').matchAll(/asset:\s*['"](\/food-icons\/[^'"]+\.webp)['"]/g)].length
   : 0;
-console.log(`Expo public asset integrity validation passed (${foodIconCount} canonical food icons plus required root PWA/SEO assets).`);
+console.log(`Expo public asset integrity validation passed (${foodIconCount} canonical food icons plus required root PWA/SEO assets; recursive public-folder copyability probe passed).`);

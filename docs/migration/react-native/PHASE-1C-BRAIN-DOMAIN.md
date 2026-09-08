@@ -1,6 +1,6 @@
 # Phase 1C — Brain/domain contracts
 
-Last updated: 2026-09-07
+Last updated: 2026-09-08
 
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.3.
 
@@ -18,6 +18,12 @@ The formal Workflow 1 StackBlitz gate `npm run migration:phase1c:validate` passe
 - `tsc --noEmit` — PASS with no TypeScript errors.
 
 No Brain/domain behavior change was approved or detected.
+
+### 2026-09-08 forward-compatibility validation hardening
+
+A current Phase 1C source rerun initially produced false failures after Phase 1H added `src/runtime/auth/**`. The old validator treated every future `src/runtime/**` namespace as if Phase 1C owned it, even though the controlling Phase 1C scope is the Brain/domain compatibility runtime. Both guards are now correctly limited to `src/runtime/brain/**`, `src/runtime/domain/**` and `src/runtime/state/**`. Phase 1H auth/session platform/store orchestration remains governed by the Phase 1H validator.
+
+This is a validator-ownership correction only. Canonical `src/core/engine/**`, `src/domain/**`, typed Brain/domain contracts, scenario fixtures and behavior are unchanged.
 
 ## Phase 1C requirement ledger
 

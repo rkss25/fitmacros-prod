@@ -270,6 +270,8 @@ The public rows above represent the current Expo migration state; they do not me
 
 ## Phase 1C Brain/domain contracts — accepted 2026-09-07
 
+2026-09-08 forward audit: canonical Brain/domain/runtime behavior remains unchanged; the Phase 1C and Brain/runtime compatibility guards were narrowed to their own Brain/domain/state runtime ownership so later approved auth/session runtime files cannot create false parity failures.
+
 | Contract area | Canonical owner | Universal public owner | Accepted Phase 1C result | Evidence |
 | --- | --- | --- | --- | --- |
 | Brain formulas/orchestration | `src/core/engine/**` | `src/runtime/brain/**` delegates to `publicRuntime` | unchanged canonical source; stable top-level typed output added | Workflow 1 `migration:phase1c:validate` PASS |

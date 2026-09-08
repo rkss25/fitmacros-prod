@@ -63,6 +63,26 @@ Accepted carry-forward dependency-backed evidence from 2026-09-04 remains applic
 
 The formal `migration:phase1b:validate` script now maps to the comprehensive deterministic integration gate when dependencies are present. Expo Doctor remains separate because network/service-only failures are not deterministic source evidence.
 
+## Phase 1C–1J current-source audit and Expo public-copy blocker — 2026-09-08
+
+Current repository audit against master-plan Phase 1C through Phase 1J:
+
+- Phase 1C canonical Brain/domain implementation remains unchanged. Its Phase 1C and earlier Brain/runtime compatibility guards were corrected to inspect only the Phase 1C-owned `src/runtime/brain/**`, `src/runtime/domain/**` and `src/runtime/state/**` layers instead of falsely treating later `src/runtime/auth/**` work as Brain/domain leakage.
+- Phase 1D source/data/Firebase/environment validation — PASS.
+- Phase 1E design-system source validation — PASS; its complete dependency-backed formal gate was already PASS in the home validation evidence below.
+- Phase 1F route/source validation — PASS.
+- Phase 1G public web/SEO/PWA source validation — PASS: 17 static public routes + 16 article slugs.
+- Phase 1H auth/session source validation — PASS.
+- Phase 1I protected-feature source validation — PASS: all 10 controlling groups / 14 authenticated feature routes represented with persistent web-runtime ownership and browser-free native compile shells.
+- Phase 1J web-integration source validation — PASS: Paddle, AdSense, Turnstile, GA4, observability and browser-provider isolation.
+- `npm run migration:phase1c-j:source:validate` is the current aggregate source audit for these accepted/candidate phases.
+
+The current formal chain still stops at Phase 1F `npm run expo:web:build`. Expo CLI's `public/` copy reports `ENOENT` for `public/food-icons/granola-bar.webp -> dist/food-icons/granola-bar.webp`, while repository inspection confirms the source exists and the 110-icon registry/disk inventory matches.
+
+`scripts/validate-expo-public-assets.mjs` now includes a temporary recursive Node `fs.promises.cp()` probe over `public/`, which matches the filesystem primitive Expo uses for public-folder export. This validation-only probe is intended to distinguish runtime/filesystem copy failure from Expo export-lifecycle failure without adding a custom production copy pipeline or starting Phase 1K.
+
+Dependency-backed validation performed in this AI environment is limited because package installation could not complete reliably; no new Phase 1F–1J formal pass is claimed here. The next narrow command remains `npm run expo:web:build` in the dependency-capable source-of-truth environment.
+
 ## Deferred Phase 1E–1J home validation rerun — TypeScript fixed, Vitest discovery blocker found
 
 Home evidence after the TypeScript corrective repository:

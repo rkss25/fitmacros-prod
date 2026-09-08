@@ -1,6 +1,6 @@
 # fitmacros React Native migration checkpoints
 
-Last reconciled: 2026-09-07
+Last reconciled: 2026-09-08
 
 ## Core principle
 
@@ -157,6 +157,6 @@ The Phase 1J implementation candidate covers all six controlling web-integration
 
 ## Current exact next checkpoint
 
-**Phase 1J formal validation, then new-session handoff.**
+**Resolve the Phase 1F Expo public-folder export blocker, then resume the Phase 1J formal chain.**
 
-Run `npm run migration:phase1j:validate`; it intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA checks. Actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate. Stop before Phase 1K in this session and prepare the requested continuation handoff after validation.
+First run the narrow `npm run expo:web:build`. The public-asset source guard now includes a recursive Node copyability probe, so any repeat failure can be attributed more precisely before changing source. Only after `expo:web:build` passes should `npm run migration:phase1j:validate` be rerun. That formal command intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA checks. Actual iOS/Android compile/launch evidence remains separate where required. Stop before Phase 1K.
