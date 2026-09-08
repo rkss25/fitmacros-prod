@@ -16,6 +16,7 @@ import {
   setLogLevel,
 } from 'firebase/firestore/lite';
 import { assertRuntimeConfig } from '../config/runtimeConfig';
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 
 const config = assertRuntimeConfig();
@@ -25,13 +26,11 @@ const app = initializeApp(firebaseConfig);
 setLogLevel(config.firebase.logLevel === 'debug' ? 'debug' : 'silent');
 
 function isFirebaseAuthTestRuntime() {
-  const viteMode = String(import.meta.env?.MODE || '').toLowerCase();
-  const vitestFlag =
-    typeof process !== 'undefined'
-      ? String(process.env?.VITEST || '').toLowerCase()
-      : '';
+  const environment = readClientEnvironment();
+  const mode = String(environment.MODE || '').toLowerCase();
+  const vitestFlag = String(environment.VITEST || '').toLowerCase();
 
-  return viteMode === 'test' || vitestFlag === 'true';
+  return mode === 'test' || vitestFlag === 'true';
 }
 
 export function createAuthClient(

@@ -4,7 +4,7 @@ Last updated: 2026-09-08
 
 ## Current controlling master-plan phase
 
-**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1C through Phase 1J source ownership has been re-audited against the controlling master plan; Phase 1C–1J source gates pass, and the Phase 1C source guard has been corrected so later approved auth/runtime namespaces cannot be misclassified as Brain/domain leakage. Phase 1E remains formally dependency-backed validated. Phase 1F has passed source validation, focused tests and TypeScript but its formal gate is still incomplete at Expo static web export, where Expo's recursive `public/` → `dist/` copy reported `ENOENT` for `public/food-icons/granola-bar.webp` even though that file exists and the canonical 110-icon inventory validates. Phase 1G through Phase 1J formal validation remains pending behind that Phase 1F export gate. Stop before Phase 1K.**
+**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1C through Phase 1J source ownership has been re-audited against the controlling master plan and the current aggregate source gate passes. Phase 1E remains formally dependency-backed validated. Phase 1F has passed source validation, focused tests and TypeScript but its formal gate is still incomplete at Expo static web export. The prior `granola-bar.webp` public-copy failure is no longer the active blocker: the user's next real build passed the recursive public-copy probe and reached Expo static rendering, where the legacy runtime dereferenced missing Vite `import.meta.env.VITE_APP_ENV`. The Phase 1D client-environment boundary has now been corrected and wired into migrated runtime/provider consumers; the narrow next gate is another `npm run expo:web:build`. Phase 1G through Phase 1J formal validation remains pending until that Phase 1F export gate passes. Stop before Phase 1K.**
 
 Phase 1A is closed with runtime screenshot item 4 explicitly waived rather than reported as passed. Phase 1B is accepted under the recorded backup-recovery exception for CNG native ownership. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while retaining their deferred formal/dependency-backed/native evidence as recorded. The user then authorized Phase 1J as the final implementation phase for this session. These sequencing acceptances must never be rewritten as dependency-backed passes.
 
@@ -12,24 +12,27 @@ Initial implementation source for Phase 1J: `fitmacros-p1i.zip` full-repository 
 
 The root legacy Capacitor `ios/` and `android/` directories remain absent from migration source. Expo Continuous Native Generation owns generated native roots through `app.config.ts` and config/plugins. This does not authorize native production cutover or claim Xcode/Gradle/device/EAS validation.
 
-## Deferred validation progress and current Expo public-copy blocker — 2026-09-08
+## Deferred validation progress and current Expo environment blocker — 2026-09-08
 
-The home validation sequence has advanced beyond the earlier TypeScript, Vitest-discovery and Vite avatar-query blockers:
+The home validation sequence has advanced beyond the earlier TypeScript, Vitest-discovery, Vite avatar-query and public-folder copy blockers:
 
 - `npm run migration:phase1e:validate` — **PASS end to end**, including 2/2 focused files / 8/8 tests, strict `tsc --noEmit`, public assets and Expo web source validation;
 - Phase 1F source/routing validation — **PASS**;
 - Phase 1F focused `.test.ts` files — **PASS: 2/2 files, 8/8 tests**;
 - the subsequent repository `tsc --noEmit` gate — **PASS**;
 - the corrected profile-avatar implementation uses the existing `/avatars/*.svg` public assets and no longer contains Vite-only `?url` imports;
-- `react-native-reanimated` 4.5.1, `react-native-worklets` 0.10.1 and the scoped `xcode -> uuid` 11.1.1 override remain intact.
+- `react-native-reanimated` 4.5.1, `react-native-worklets` 0.10.1 and the scoped `xcode -> uuid` 11.1.1 override remain intact;
+- the user's latest `npm run expo:web:build` passed content/SEO/web-source validation, passed the 110-icon recursive public-folder copyability probe, started Expo Router static rendering and bundled 2,345 modules.
 
-The current first real blocker occurs inside Expo CLI's public-folder export step. Expo reports `ENOENT` while copying `public/food-icons/granola-bar.webp` to `dist/food-icons/granola-bar.webp`. Repository inspection confirms the source is a normal non-empty WebP file, the canonical registry contains it, all 110 canonical icons exist, and no repository script deletes or competes for that path during `expo:web:build`.
+The prior `public/food-icons/granola-bar.webp -> dist/food-icons/granola-bar.webp` ENOENT is therefore no longer the current blocker. The latest real build progressed beyond public copying and failed during Expo's Node/static-render pass with `Cannot read properties of undefined (reading 'VITE_APP_ENV')`.
 
-The public-asset validator now includes a recursive Node `fs.promises.cp()` copyability probe over the complete `public/` tree. Expo CLI uses the same Node recursive-copy primitive for this step. This does not replace Expo export or change production output; it narrows the blocker cleanly: if the probe fails, the execution filesystem/runtime is the immediate owner; if the probe passes but Expo export still fails, investigation stays inside Expo's export lifecycle rather than application asset ownership.
+Repository tracing confirmed the root cause: `src/runtime/config/clientEnvironment.ts` already declared the Phase 1D VITE→EXPO_PUBLIC mapping, but migrated runtime/provider consumers still read Vite `import.meta.env` directly. Expo static rendering does not provide that Vite object, so `runtimeConfig.js` received `undefined` and dereferenced `VITE_APP_ENV`. The same root-cause family also covered Paddle, Turnstile, AdSense/QA, resilient-read development logging, Firebase test-mode detection, PWA production detection, RevenueCat config and the admin Paddle-health check.
 
-A forward-compatibility audit also found that the accepted Phase 1C validator was scanning every later `src/runtime/**` namespace and therefore incorrectly rejected the Phase 1H auth/session runtime's legitimate platform/store orchestration. The validator is now scoped only to Phase 1C-owned Brain/domain/state runtime files. No Brain/domain source or behavior changed.
+The current candidate activates one shared dual-runtime environment boundary. Existing Vite keys remain for the live legacy application; matching client-safe `EXPO_PUBLIC_*` aliases are present for Expo; server-only Functions values remain excluded. Source validation now rejects direct `import.meta` environment access outside the shared boundary and verifies Vite/Expo alias parity without exposing values. An isolated Node smoke simulating an Expo environment with no Vite `import.meta.env` successfully resolves the mapped app/Firebase/Paddle/Turnstile values and production metadata.
 
-Formal Phase 1F through Phase 1J validation remains pending a dependency-backed rerun. Phase 1G–1J are not inferred as passed because the chained command has not reached their formal gates yet. Actual iOS/Android compile/launch evidence remains separate where the master plan requires it.
+A forward-compatibility audit also previously corrected the Phase 1C validator so it scans only Phase 1C-owned Brain/domain/state runtime files rather than rejecting legitimate later auth/session runtime orchestration. No Brain/domain source or behavior changed.
+
+Formal Phase 1F through Phase 1J validation remains pending a dependency-backed rerun. The next command is the narrow blocker check `npm run expo:web:build`. Only after that passes should the full `npm run migration:phase1j:validate` chain run. Phase 1G–1J are not inferred as passed before those gates complete. Actual iOS/Android compile/launch evidence remains separate where the master plan requires it.
 
 ## Phase 1A closure state
 
@@ -80,6 +83,8 @@ Accepted Phase 1D architecture remains:
 - browser-free fail-closed native compile shells until native provider activation is intentionally implemented;
 - stable Functions/server-owned mutation contracts;
 - explicit client-safe `VITE_*` → `EXPO_PUBLIC_*` mapping with Functions/server-only environment separation.
+
+2026-09-08 corrective hardening: the real Expo static-render gate proved that this mapping had not yet been consumed by every migrated runtime/provider owner. `readClientEnvironment()` is now the active dual-runtime boundary, existing client-safe values are mirrored under their Expo aliases, and source validation prevents direct Vite environment access from leaking back into migrated code. The Phase 1D source gate and isolated no-Vite fallback smoke pass; dependency-backed Expo export is pending the next Workflow 1 rerun.
 
 No Firestore schema/rules/index, Firebase Functions behavior, Brain, billing or product feature behavior changed in Phase 1D. See `PHASE-1D-DATA-FIREBASE.md`.
 
@@ -264,7 +269,7 @@ The current repository implements all six controlling Phase 1J web-only integrat
 - Browser Sentry is isolated behind `ObservabilityService.web`; shared transport publishes through a provider-neutral configured sink and uses the same runtime environment/version identity.
 - `webIntegrationRuntime.web.ts` is the single migration-side browser-provider composition owner used by both Expo web bootstrap and the still-live Vite bootstrap. Universal/native paths are guarded against Paddle/AdSense/GA/Turnstile/Sentry browser leakage.
 
-AI source validation passes after the consolidated avatar/dependency correction; the home dependency-backed chain must still rerun from the corrected Phase 1F Expo export onward before Phase 1J can be formally accepted.
+AI source validation passes after the avatar/dependency and client-environment corrections; the home dependency-backed chain must still rerun from the corrected Phase 1F Expo export onward before Phase 1J can be formally accepted.
 
 ## Deferred validation harness correction — 2026-09-07
 
@@ -277,10 +282,16 @@ The corrective repository expands canonical Vitest discovery to `.test.{js,jsx,t
 
 ## Next authorized work
 
-Do **not** begin Phase 1K in this session. The user requested Phase 1J as the final implementation phase here. Next run:
+Do **not** begin Phase 1K in this session. The user requested Phase 1J as the final implementation phase here. First rerun only the corrected blocker:
+
+```text
+npm run expo:web:build
+```
+
+Only after that passes, run:
 
 ```text
 npm run migration:phase1j:validate
 ```
 
-That command intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA validation. Actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate. After validation, prepare the requested continuation handoff for a new session. No Firebase deploy, generated-native-root commit, EAS release or production Vercel ownership change is required for the Phase 1J candidate.
+The full command intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA validation. Actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate. After validation, prepare the requested continuation handoff for a new session. No Firebase deploy, generated-native-root commit, EAS release or production Vercel ownership change is required for the Phase 1J candidate.

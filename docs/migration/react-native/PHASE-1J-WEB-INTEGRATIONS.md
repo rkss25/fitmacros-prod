@@ -1,7 +1,7 @@
 # Phase 1J — Web-only integrations inside the universal repo
 
 Date: 2026-09-08
-Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending current Expo public-folder copy blocker
+Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending rerun after the Expo/Vite client-environment bridge correction
 
 ## Sequencing authority
 
@@ -54,11 +54,11 @@ The home validation work has now resolved the earlier TypeScript and Vitest-disc
 
 The Vite avatar-query blocker is already corrected: profile avatars use the existing `/avatars/*.svg` public assets and no `?url` imports remain. The Expo companion pins (`react-native-reanimated` 4.5.1 and `react-native-worklets` 0.10.1) and the scoped `xcode -> uuid` 11.1.1 override also remain intact.
 
-The current first real blocker is now Expo CLI's recursive copy of `public/**` into `dist/**`: it reported `ENOENT` for `public/food-icons/granola-bar.webp` even though repository validation confirms that source file exists, is non-empty, is registered canonically, and all 110 food icons are present. No fitmacros build script owns or deletes that copy path during `expo:web:build`; Expo owns it before static rendering.
+The user's next real `npm run expo:web:build` proved that the prior public-copy blocker is cleared: the recursive public-folder probe passed, Expo Router entered static rendering and 2,345 modules bundled. The next failure occurred in the Node/static-render bundle because `runtimeConfig.js` dereferenced `VITE_APP_ENV` from an undefined Vite `import.meta.env` object.
 
-The public-asset validator now performs a temporary recursive `fs.promises.cp()` probe of the complete `public/` tree, matching the Node copy primitive Expo uses. This is validation-only and does not change exported assets or start Phase 1K. The next narrow dependency-backed check remains `npm run expo:web:build`; only after it passes should `npm run migration:phase1j:validate` be rerun.
+That failure exposed one shared Phase 1D/1J integration root cause rather than a Paddle/AdSense/Turnstile behavior defect. The VITE→EXPO_PUBLIC mapping contract existed, but several existing provider/runtime owners still bypassed it. They now consume `readClientEnvironment()`; Vite keeps its current environment during the dual-client window, Expo receives the mirrored `EXPO_PUBLIC_*` values, and server-only environment remains separate. No provider ID, entitlement, ADS/consent gate, event schema or submission contract changed.
 
-A Phase 1C–1J source audit also passes after correcting the Phase 1C validator's stale ownership scope. The new `migration:phase1c-j:source:validate` command verifies accepted Phase 1C/1D/1E source contracts plus the Phase 1J source chain that covers Phase 1F–1J. Phase 1J remains an implementation candidate; Phase 1G–1J are not inferred as formally passed from source evidence.
+The Phase 1D source validator now verifies actual environment-boundary consumption, synchronized Vite/Expo aliases and absence of direct `import.meta` environment reads outside the shared boundary. `npm run migration:phase1c-j:source:validate` passes, and an isolated Node no-Vite fallback smoke passes. The next narrow dependency-backed check remains `npm run expo:web:build`; only after it passes should `npm run migration:phase1j:validate` be rerun. Phase 1J remains an implementation candidate; Phase 1G–1J are not inferred as formally passed from source evidence.
 
 ## Stop boundary
 

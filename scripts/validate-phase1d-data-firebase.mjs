@@ -28,6 +28,8 @@ const requiredFiles = [
   'src/platform/auth/authService.native.test.js',
   'functions/index.js',
   'functions/.env',
+  '.env',
+  '.env.development',
 ];
 
 for (const file of requiredFiles) {
@@ -158,6 +160,9 @@ for (const emulatorCall of ['connectAuthEmulator', 'connectFirestoreEmulator', '
 assert(firebaseClient.includes("from 'firebase/firestore/lite'"), 'Web Firebase client must preserve current Firebase JS SDK ownership.');
 
 const environmentSource = read('src/runtime/config/clientEnvironment.ts');
+assert(environmentSource.includes('export function readClientEnvironment()'), 'Client environment boundary must expose the runtime reader used by Vite and Expo consumers.');
+assert(environmentSource.includes('import.meta as ImportMeta'), 'Vite import.meta access must remain isolated to the shared client environment boundary.');
+assert(environmentSource.includes('process.env.EXPO_PUBLIC_APP_ENV'), 'Expo public environment reads must use statically analyzable process.env.EXPO_PUBLIC_* access.');
 const requiredLegacyClientKeys = [
   'VITE_APP_ENV',
   'VITE_APP_VERSION',
@@ -214,6 +219,70 @@ for (const serverKey of [
   assert(!environmentSource.includes(mappingPattern), `Server-only environment key must not be promoted to EXPO_PUBLIC: ${serverKey}`);
 }
 
+function parseEnvironmentFile(relativePath) {
+  const values = new Map();
+  for (const rawLine of read(relativePath).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || !line.includes('=')) continue;
+    const separatorIndex = rawLine.indexOf('=');
+    const key = rawLine.slice(0, separatorIndex).trim();
+    const value = rawLine.slice(separatorIndex + 1);
+    values.set(key, value);
+  }
+  return values;
+}
+
+const environmentMapMatches = [...environmentSource.matchAll(/\s+(VITE_[A-Z0-9_]+): '(EXPO_PUBLIC_[A-Z0-9_]+)'/g)];
+const clientEnvironmentMap = new Map(environmentMapMatches.map((match) => [match[1], match[2]]));
+for (const envFile of ['.env', '.env.development']) {
+  const envValues = parseEnvironmentFile(envFile);
+  for (const [legacyKey, expoKey] of clientEnvironmentMap) {
+    if (!envValues.has(legacyKey)) continue;
+    assert(envValues.has(expoKey), `${envFile} must define ${expoKey} alongside client-safe ${legacyKey} for Expo.`);
+    if (envValues.has(expoKey)) {
+      assert(envValues.get(expoKey) === envValues.get(legacyKey), `${envFile} must keep ${expoKey} synchronized with ${legacyKey}.`);
+    }
+  }
+}
+
+const directImportMetaEnvViolations = [];
+function collectSourceFiles(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const absolutePath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      collectSourceFiles(absolutePath);
+      continue;
+    }
+    if (!/\.(?:js|jsx|ts|tsx)$/.test(entry.name)) continue;
+    if (/\.(?:test|spec)\.(?:js|jsx|ts|tsx)$/.test(entry.name)) continue;
+    const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
+    if (relativePath === 'src/runtime/config/clientEnvironment.ts') continue;
+    const source = fs.readFileSync(absolutePath, 'utf8');
+    if (source.includes('import.meta')) directImportMetaEnvViolations.push(relativePath);
+  }
+}
+collectSourceFiles(path.join(root, 'src'));
+assert(
+  directImportMetaEnvViolations.length === 0,
+  `Direct Vite import.meta access must stay behind src/runtime/config/clientEnvironment.ts: ${directImportMetaEnvViolations.join(', ')}`
+);
+
+for (const clientEnvironmentConsumer of [
+  'src/lib/config/runtimeConfig.js',
+  'src/lib/firebase/client.js',
+  'src/lib/firebase/paddleBilling.js',
+  'src/features/public/lib/publicBotProtection.js',
+  'src/lib/config/adsConfig.js',
+  'src/lib/ads/adsQaRuntime.js',
+  'src/lib/network/resilientReads.js',
+  'src/lib/pwa/registerServiceWorker.js',
+  'src/lib/billing/revenueCatConfig.js',
+  'src/lib/billing/revenueCatNativeBilling.js',
+  'src/features/admin/AdminScreen.jsx',
+]) {
+  assert(read(clientEnvironmentConsumer).includes('readClientEnvironment'), `${clientEnvironmentConsumer} must consume the shared Vite/Expo client environment boundary.`);
+}
+
 const functionsEnv = read('functions/.env');
 assert(!functionsEnv.includes('EXPO_PUBLIC_'), 'Functions environment must remain server-owned and contain no EXPO_PUBLIC keys.');
 
@@ -260,4 +329,4 @@ if (failures.length) {
 }
 
 console.log('Phase 1D data/Firebase/environment source validation passed.');
-console.log('Verified: provider-neutral contracts, Firebase JS web delegation/emulators, browser-free native compile shells, stable Functions endpoints, safe client env mapping, and server env separation.');
+console.log('Verified: provider-neutral contracts, Firebase JS web delegation/emulators, browser-free native compile shells, stable Functions endpoints, active Vite/Expo client env bridging, Expo alias parity, and server env separation.');

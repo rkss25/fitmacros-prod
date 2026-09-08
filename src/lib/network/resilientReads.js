@@ -1,3 +1,4 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import { logInfo, logWarn } from '../observability/logger';
 import { buildNetworkFailure } from './networkErrors';
 import { resolveReadFallbackValue } from './readPolicy';
@@ -100,7 +101,7 @@ export async function runResilientRead({
   const requestKey = buildRequestKey(operationName, dedupeKeyParts);
 
   if (inFlightReads.has(requestKey)) {
-    if (import.meta.env.DEV) {
+    if (readClientEnvironment().DEV) {
       logInfo('Reusing in-flight resilient read request.', {
         area: 'network',
         action: 'dedupe_read_request',

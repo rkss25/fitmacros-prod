@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import { getConsentState, saveConsentPreferences } from '../consent/consentRuntime';
 import { adsConfig, getEnabledAdPlacementKeys, getAdPlacementConfig, isAdSenseConfiguredForPlacement } from '../config/adsConfig';
 import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
@@ -9,7 +10,7 @@ function canUseDom() { return typeof window !== 'undefined' && typeof window.loc
 export function canUseAdsQaControls(environment = globalThis, options = {}) {
   const runtimeWindow = getRuntimeWindow(environment); if (!runtimeWindow) return false;
   if (getIsCapacitorNativeContext(environment)) return false;
-  const isDevBuild = options.isDevBuild ?? import.meta.env.DEV; if (isDevBuild) return true;
+  const isDevBuild = options.isDevBuild ?? readClientEnvironment().DEV; if (isDevBuild) return true;
   const hostname = String(runtimeWindow.location?.hostname || environment?.location?.hostname || '').trim().toLowerCase();
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.local-credentialless.webcontainer.io') || hostname.endsWith('.webcontainer.io') || hostname.endsWith('.webcontainer-api.io') || hostname.endsWith('.stackblitz.io') || hostname === 'stackblitz.io';
 }

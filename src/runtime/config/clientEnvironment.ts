@@ -1,6 +1,7 @@
 declare const process: { env: Record<string, string | undefined> };
 
-export type ClientEnvironment = Readonly<Record<string, string | undefined>>;
+export type ClientEnvironmentValue = string | boolean | undefined;
+export type ClientEnvironment = Readonly<Record<string, ClientEnvironmentValue>>;
 
 export const CLIENT_ENVIRONMENT_MAP = Object.freeze({
   VITE_APP_ENV: 'EXPO_PUBLIC_APP_ENV',
@@ -65,8 +66,18 @@ export const SERVER_ONLY_ENVIRONMENT_KEYS = Object.freeze([
   'TURNSTILE_ALLOWED_HOSTNAMES',
 ] as const);
 
+function hasLegacyClientEnvironment(source: ClientEnvironment | null | undefined): source is ClientEnvironment {
+  if (!source) return false;
+  return Object.keys(CLIENT_ENVIRONMENT_MAP).some((key) => source[key] !== undefined);
+}
+
+function readNodeEnvironment(): string {
+  if (typeof process === 'undefined') return '';
+  return String(process.env.NODE_ENV || '').trim().toLowerCase();
+}
+
 export function mapExpoPublicEnvironment(source: ClientEnvironment): ClientEnvironment {
-  const mapped: Record<string, string | undefined> = {};
+  const mapped: Record<string, ClientEnvironmentValue> = {};
 
   for (const [legacyKey, expoKey] of Object.entries(CLIENT_ENVIRONMENT_MAP)) {
     mapped[legacyKey] = source[expoKey];
@@ -119,6 +130,35 @@ export function readExpoPublicEnvironment(): ClientEnvironment {
   });
 }
 
-export function getExpoLegacyEnvironment(): ClientEnvironment {
-  return mapExpoPublicEnvironment(readExpoPublicEnvironment());
+export function getExpoLegacyEnvironment(
+  source: ClientEnvironment = readExpoPublicEnvironment()
+): ClientEnvironment {
+  const mapped = mapExpoPublicEnvironment(source);
+  const appEnv = String(mapped.VITE_APP_ENV || '').trim().toLowerCase();
+  const nodeEnv = readNodeEnvironment();
+  const mode = nodeEnv || appEnv;
+
+  return Object.freeze({
+    ...mapped,
+    MODE: mode,
+    DEV: mode === 'development',
+    PROD: mode === 'production',
+    VITEST: undefined,
+  });
+}
+
+export function resolveClientEnvironment(
+  legacyEnvironment: ClientEnvironment | null | undefined,
+  expoPublicEnvironment?: ClientEnvironment
+): ClientEnvironment {
+  if (hasLegacyClientEnvironment(legacyEnvironment)) {
+    return legacyEnvironment;
+  }
+
+  return getExpoLegacyEnvironment(expoPublicEnvironment || readExpoPublicEnvironment());
+}
+
+export function readClientEnvironment(): ClientEnvironment {
+  const viteEnvironment = (import.meta as ImportMeta & { env?: ClientEnvironment }).env;
+  return resolveClientEnvironment(viteEnvironment);
 }

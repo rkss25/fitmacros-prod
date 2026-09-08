@@ -90,7 +90,7 @@ const pwaWeb = read('src/web/pwa/WebPlatformBootstrap.web.tsx');
 assert(pwaWeb.includes('registerFitmacrosServiceWorker'), 'Web platform bootstrap must register the existing fitmacros service-worker contract.');
 const registerSw = read('src/lib/pwa/registerServiceWorker.js');
 assert(registerSw.includes("document.readyState === 'complete'"), 'Service-worker registration must work when Expo hydration finishes after the window load event.');
-assert(registerSw.includes('import.meta.env?.PROD') && registerSw.includes("process.env?.NODE_ENV === 'production'"), 'Service-worker registration must remain compatible with both Vite and Expo production detection.');
+assert(registerSw.includes('readClientEnvironment') && registerSw.includes('readClientEnvironment().PROD === true'), 'Service-worker registration must use the shared Vite/Expo production-detection boundary.');
 const pwaNative = read('src/web/pwa/WebPlatformBootstrap.native.tsx');
 assert(pwaNative.includes('return null'), 'Native platform bootstrap must not register a browser service worker.');
 

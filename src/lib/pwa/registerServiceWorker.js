@@ -1,3 +1,4 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import { notifyPwaUpdateAvailable } from './pwaUpdateEvents';
 
 const SERVICE_WORKER_URL = '/sw.js';
@@ -8,11 +9,7 @@ const PERIODIC_UPDATE_CHECK_MS = 4 * 60 * 60 * 1000;
 let lastUpdateCheckAt = 0;
 
 function isProductionBuild() {
-  if (import.meta.env?.PROD === true) {
-    return true;
-  }
-
-  return typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
+  return readClientEnvironment().PROD === true;
 }
 
 function hasControlledPage() {

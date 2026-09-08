@@ -1,3 +1,5 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
+
 export const REVENUECAT_PUBLIC_ENV_KEYS = Object.freeze({
   testStoreApiKey: 'VITE_REVENUECAT_TEST_STORE_API_KEY',
   iosApiKey: 'VITE_REVENUECAT_IOS_PUBLIC_API_KEY',
@@ -31,7 +33,7 @@ function normalizePlatform(platform) {
   return '';
 }
 
-export function readRevenueCatPublicConfig(env = import.meta.env) {
+export function readRevenueCatPublicConfig(env = readClientEnvironment()) {
   return Object.freeze({
     provider: 'revenuecat',
     testStoreApiKey: readEnvValue(env, REVENUECAT_PUBLIC_ENV_KEYS.testStoreApiKey),

@@ -63,7 +63,7 @@ Accepted carry-forward dependency-backed evidence from 2026-09-04 remains applic
 
 The formal `migration:phase1b:validate` script now maps to the comprehensive deterministic integration gate when dependencies are present. Expo Doctor remains separate because network/service-only failures are not deterministic source evidence.
 
-## Phase 1C–1J current-source audit and Expo public-copy blocker — 2026-09-08
+## Phase 1C–1J current-source audit and Expo environment blocker — 2026-09-08
 
 Current repository audit against master-plan Phase 1C through Phase 1J:
 
@@ -77,11 +77,11 @@ Current repository audit against master-plan Phase 1C through Phase 1J:
 - Phase 1J web-integration source validation — PASS: Paddle, AdSense, Turnstile, GA4, observability and browser-provider isolation.
 - `npm run migration:phase1c-j:source:validate` is the current aggregate source audit for these accepted/candidate phases.
 
-The current formal chain still stops at Phase 1F `npm run expo:web:build`. Expo CLI's `public/` copy reports `ENOENT` for `public/food-icons/granola-bar.webp -> dist/food-icons/granola-bar.webp`, while repository inspection confirms the source exists and the 110-icon registry/disk inventory matches.
+The user's next real Phase 1F `npm run expo:web:build` advanced beyond the previous `granola-bar.webp` ENOENT: the recursive public-folder probe passed, Expo Router entered static rendering and 2,345 modules bundled. The current failure is `Cannot read properties of undefined (reading 'VITE_APP_ENV')` from the static-render bundle.
 
-`scripts/validate-expo-public-assets.mjs` now includes a temporary recursive Node `fs.promises.cp()` probe over `public/`, which matches the filesystem primitive Expo uses for public-folder export. This validation-only probe is intended to distinguish runtime/filesystem copy failure from Expo export-lifecycle failure without adding a custom production copy pipeline or starting Phase 1K.
+Tracing confirmed that the Phase 1D VITE→EXPO_PUBLIC map existed but was not the active owner for several migrated runtime/provider consumers. The current candidate routes those reads through `src/runtime/config/clientEnvironment.ts`, mirrors each present client-safe Vite value under its Expo alias in `.env`/`.env.development`, preserves server-only environment separation, and rejects direct `import.meta` environment access outside the boundary.
 
-Dependency-backed validation performed in this AI environment is limited because package installation could not complete reliably; no new Phase 1F–1J formal pass is claimed here. The next narrow command remains `npm run expo:web:build` in the dependency-capable source-of-truth environment.
+Current corrective evidence: `npm run migration:phase1d:source:validate` PASS; `npm run migration:phase1c-j:source:validate` PASS; isolated no-Vite Node fallback smoke PASS. Dependency-backed Expo export could not be rerun in the AI environment because dependency installation did not complete reliably. No new Phase 1F–1J formal pass is claimed here. The next narrow command remains `npm run expo:web:build` in the dependency-capable source-of-truth environment.
 
 ## Deferred Phase 1E–1J home validation rerun — TypeScript fixed, Vitest discovery blocker found
 
@@ -806,4 +806,46 @@ npm run migration:phase1j:validate
 ```
 
 Run the chained command once and stop on the first remaining real blocker. Do not independently rerun every later phase after an upstream failure.
+
+## 22. Home validation progress — public copy passed; Expo client-environment blocker corrected — 2026-09-08
+
+The user's latest installed Workflow 1 run produced the following real evidence:
+
+- `npm install --prefer-offline --no-audit --no-fund` — **PASS / up to date**;
+- `npm run expo:web:build` prerequisites (`content:validate`, `seo:generate`, `expo:web:source:validate`) — **PASS**;
+- public-asset integrity + recursive public-folder copyability — **PASS**, including all 110 canonical food icons;
+- Expo Router static-render startup — reached successfully;
+- server bundle — **2,345 modules bundled**;
+- static render — **FAIL** on `Cannot read properties of undefined (reading 'VITE_APP_ENV')`.
+
+Root cause: the Phase 1D client environment contract was declarative but not yet the active runtime owner. `runtimeConfig.js` and other migrated web/runtime providers still read Vite `import.meta.env` directly. Expo's static renderer does not provide that Vite environment object.
+
+Corrective candidate:
+
+1. make `readClientEnvironment()` the shared Vite/Expo client environment owner;
+2. keep existing Vite keys for the live legacy runtime and mirror present client-safe values to mapped `EXPO_PUBLIC_*` aliases;
+3. route Firebase runtime config/test-mode detection, Paddle, Turnstile, AdSense/QA, resilient-read dev logging, PWA production detection, RevenueCat config and admin billing health through the shared boundary;
+4. reject direct `import.meta` environment access elsewhere in `src/**` and verify Vite/Expo alias parity without printing values;
+5. preserve Functions/server-only environment separation.
+
+AI/source evidence after the correction:
+
+- `npm run migration:phase1d:source:validate` — **PASS**;
+- `npm run migration:phase1c-j:source:validate` — **PASS**;
+- standalone TypeScript compile of `clientEnvironment.ts` with the available global compiler — **PASS**;
+- isolated Node static-render-style fallback smoke with no Vite `import.meta.env` — **PASS**.
+
+The next command remains:
+
+```bash
+npm run expo:web:build
+```
+
+Only after that passes should the full chain run:
+
+```bash
+npm run migration:phase1j:validate
+```
+
+Stop on the first new failure. Phase 1K remains out of scope.
 

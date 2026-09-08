@@ -10,6 +10,7 @@ import { SelectEntryControl, SharedFieldBlock } from '../../components/ui/Shared
 import CustomRangeModal from '../../components/ui/CustomRangeModal';
 import OnboardingFlowScreen from '../profile/OnboardingFlowScreen';
 import { ADMIN_ONBOARDING_SIMULATION_MODES } from '../profile/onboarding/adminOnboardingSimulation';
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import ChartCardFrame, {
   ChartTooltip,
   ChartTooltipLabel,
@@ -522,7 +523,7 @@ function resolveOverviewHealthStatus({ overview, adminError, enabled }) {
 }
 
 function getClientPaddleConfigured() {
-  const env = import.meta.env || {};
+  const env = readClientEnvironment();
   return Boolean(
     String(env.VITE_PADDLE_CLIENT_TOKEN || '').trim() &&
     String(env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '').trim() &&

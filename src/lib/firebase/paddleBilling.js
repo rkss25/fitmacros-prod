@@ -1,3 +1,4 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import { auth, appRuntimeConfig } from './client';
 
 const PADDLE_SCRIPT_URL = 'https://cdn.paddle.com/paddle/v2/paddle.js';
@@ -11,20 +12,20 @@ let paddleLoadPromise = null;
 let paddleInitialized = false;
 const paddleEventListeners = new Set();
 
-function getPaddleEnv() {
-  const rawEnv = String(import.meta.env.VITE_PADDLE_ENV || 'sandbox')
+function getPaddleEnv(env = readClientEnvironment()) {
+  const rawEnv = String(env.VITE_PADDLE_ENV || 'sandbox')
     .trim()
     .toLowerCase();
 
   return PADDLE_ENVIRONMENTS.has(rawEnv) ? rawEnv : 'sandbox';
 }
 
-function getPaddleConfig() {
+function getPaddleConfig(env = readClientEnvironment()) {
   return {
-    environment: getPaddleEnv(),
-    clientToken: String(import.meta.env.VITE_PADDLE_CLIENT_TOKEN || '').trim(),
-    monthlyPriceId: String(import.meta.env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '').trim(),
-    annualPriceId: String(import.meta.env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID || '').trim(),
+    environment: getPaddleEnv(env),
+    clientToken: String(env.VITE_PADDLE_CLIENT_TOKEN || '').trim(),
+    monthlyPriceId: String(env.VITE_PADDLE_PREMIUM_MONTHLY_PRICE_ID || '').trim(),
+    annualPriceId: String(env.VITE_PADDLE_PREMIUM_ANNUAL_PRICE_ID || '').trim(),
   };
 }
 

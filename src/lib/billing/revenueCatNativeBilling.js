@@ -1,4 +1,5 @@
 import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 import {
   getRevenueCatApiKeyForPlatform,
   getRevenueCatConfigStatus,
@@ -18,7 +19,8 @@ let configuredState = null;
 let packageCache = Object.freeze({});
 
 function isTestEnvironment() {
-  return Boolean(import.meta.env?.MODE === 'test' || import.meta.env?.VITEST);
+  const environment = readClientEnvironment();
+  return Boolean(environment.MODE === 'test' || environment.VITEST);
 }
 
 function sanitizeErrorMessage(error, fallback) {
@@ -151,7 +153,7 @@ function mapNativePackage(revenueCatPackage, interval) {
   });
 }
 
-function buildNativeBillingContext({ environment = globalThis, env = import.meta.env } = {}) {
+function buildNativeBillingContext({ environment = globalThis, env = readClientEnvironment() } = {}) {
   const isNative = getIsCapacitorNativeContext(environment);
   const platform = isNative ? getNativeBillingPlatform(environment) : '';
   const config = readRevenueCatPublicConfig(env);
@@ -190,7 +192,7 @@ async function getPurchasesSdk() {
   return sdkLoader();
 }
 
-export async function initializeRevenueCatNative({ appUserId, environment = globalThis, env = import.meta.env } = {}) {
+export async function initializeRevenueCatNative({ appUserId, environment = globalThis, env = readClientEnvironment() } = {}) {
   const context = buildNativeBillingContext({ environment, env });
   const normalizedAppUserId = String(appUserId || '').trim();
 
@@ -250,7 +252,7 @@ export async function initializeRevenueCatNative({ appUserId, environment = glob
   });
 }
 
-export async function fetchRevenueCatNativeOfferings({ appUserId, environment = globalThis, env = import.meta.env } = {}) {
+export async function fetchRevenueCatNativeOfferings({ appUserId, environment = globalThis, env = readClientEnvironment() } = {}) {
   try {
     const initialized = await initializeRevenueCatNative({ appUserId, environment, env });
 
@@ -334,7 +336,7 @@ async function getNativePackageForPurchase({ interval, appUserId, environment, e
   return Object.freeze({ ok: true, nativePackage: packageCache[normalizedInterval] });
 }
 
-export async function purchaseRevenueCatNativePackage({ interval, appUserId, environment = globalThis, env = import.meta.env } = {}) {
+export async function purchaseRevenueCatNativePackage({ interval, appUserId, environment = globalThis, env = readClientEnvironment() } = {}) {
   try {
     const initialized = await initializeRevenueCatNative({ appUserId, environment, env });
 
@@ -383,7 +385,7 @@ export async function purchaseRevenueCatNativePackage({ interval, appUserId, env
   }
 }
 
-export async function restoreRevenueCatNativePurchases({ appUserId, environment = globalThis, env = import.meta.env } = {}) {
+export async function restoreRevenueCatNativePurchases({ appUserId, environment = globalThis, env = readClientEnvironment() } = {}) {
   try {
     const initialized = await initializeRevenueCatNative({ appUserId, environment, env });
 

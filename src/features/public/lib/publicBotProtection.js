@@ -1,10 +1,12 @@
+import { readClientEnvironment } from '../../../runtime/config/clientEnvironment';
+
 const TURNSTILE_SCRIPT_ID = 'fm-turnstile-script';
 const TURNSTILE_SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let turnstileScriptPromise = null;
 
-export function getTurnstileSiteKey() {
-  return String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
+export function getTurnstileSiteKey(env = readClientEnvironment()) {
+  return String(env.VITE_TURNSTILE_SITE_KEY || '').trim();
 }
 
 export function isTurnstileConfiguredOnClient() {

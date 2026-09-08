@@ -1,3 +1,5 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
+
 const AD_SLOT_HEIGHTS = { compact: 84 };
 const ADSENSE_PUBLISHER_ID_ENV_KEY = 'VITE_ADSENSE_PUBLISHER_ID';
 const ADSENSE_LIVE_ENABLED_ENV_KEY = 'VITE_ADSENSE_LIVE_ENABLED';
@@ -9,12 +11,9 @@ const ADSENSE_SLOT_ENV_KEYS = {
   templatesMain: 'VITE_ADSENSE_SLOT_TEMPLATES_MAIN',
 };
 function readEnvValue(key, fallback = '') {
-  const viteValue = import.meta.env?.[key];
-  if (viteValue !== undefined && viteValue !== null && String(viteValue).trim() !== '') return String(viteValue).trim();
-  if (typeof process !== 'undefined') {
-    const processValue = process.env?.[key];
-    if (processValue !== undefined && processValue !== null && String(processValue).trim() !== '') return String(processValue).trim();
-  }
+  const environment = readClientEnvironment();
+  const value = environment[key];
+  if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
   return fallback;
 }
 function readBooleanEnvValue(key, fallback = false) {

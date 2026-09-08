@@ -1,3 +1,5 @@
+import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
+
 const REQUIRED_FIREBASE_ENV_KEYS = [
   'VITE_FIREBASE_API_KEY',
   'VITE_FIREBASE_AUTH_DOMAIN',
@@ -187,7 +189,7 @@ function buildFirebasePublicConfig(env, environment = globalThis) {
   };
 }
 
-export function buildRuntimeConfig(env = import.meta.env, environment = globalThis) {
+export function buildRuntimeConfig(env = readClientEnvironment(), environment = globalThis) {
   const appEnv = normalizeAppEnv(env.VITE_APP_ENV);
   const missingFirebaseConfigKeys = getMissingFirebaseConfigKeys(env);
   const placeholderFirebaseConfigKeys = getPlaceholderFirebaseConfigKeys(env);
@@ -242,7 +244,7 @@ export function buildRuntimeConfig(env = import.meta.env, environment = globalTh
   };
 }
 
-export const runtimeConfig = buildRuntimeConfig(import.meta.env);
+export const runtimeConfig = buildRuntimeConfig();
 
 export function getRuntimeConfigIssues(config = runtimeConfig) {
   const issues = [];
