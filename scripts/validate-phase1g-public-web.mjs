@@ -124,6 +124,7 @@ assert(!webChrome.includes('useAuthStore'), 'Expo public chrome must consume the
 assert(webChrome.includes('useAuthSession'), 'After Phase 1H, Expo public chrome must consume the shared auth/session model.');
 assert(webChrome.includes('Sign In') && webChrome.includes('Open app'), 'Expo public chrome must preserve the current guest/authenticated CTA labels.');
 assert(webChrome.includes("currentPath !== '/login'"), 'Expo public chrome must preserve the current /login header/footer visibility behavior.');
+assert(webChrome.includes('data-theme=\"dark\"') && webChrome.includes('data-public-theme=\"dark\"'), 'Expo public web chrome must own a fixed dark theme boundary that is independent from authenticated theme preference.');
 
 const nativeRenderer = read('src/features/public/universal/PublicRouteScreen.native.tsx');
 assert(nativeRenderer.includes("from 'react-native'"), 'Native public fallback must use native React Native primitives.');

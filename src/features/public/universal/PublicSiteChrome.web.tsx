@@ -174,7 +174,7 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
   }
 
   return (
-    <div className="fm-public-chrome">
+    <div className="fm-public-chrome" data-theme="dark" data-public-theme="dark">
       {menuOpen ? (
         <div className="fm-public-overlay fm-public-overlay--open">
           <nav className="fm-public-overlay__inner" aria-label="Mobile navigation">

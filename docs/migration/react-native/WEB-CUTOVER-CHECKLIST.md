@@ -85,7 +85,8 @@ The user explicitly approved direct production cutover on 2026-09-09 after the f
 
 ## Security/accessibility/runtime quality
 
-- [ ] **2026-09-09 blocker:** after deploying the root-shell correction, `fitmacros.app` visibly renders in both a normal browser profile and a fresh Incognito window; static HTML alone is not sufficient evidence.
+- [ ] Root-shell correction is verified in both a normal browser profile and a fresh Incognito window; normal-browser rendering is now visibly restored, while a post-fix Incognito rerun remains outstanding.
+- [ ] Public marketing/auth web surfaces remain dark regardless of the authenticated light/dark/system preference.
 - [ ] CSP/security headers are correct on the production-like preview.
 - [ ] no unintended provider origin is introduced.
 - [ ] no new console/accessibility noise exists in the touched/cutover scope.

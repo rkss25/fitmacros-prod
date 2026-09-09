@@ -98,6 +98,10 @@ Migration status values:
 - `not started` — target Expo/RN implementation does not exist yet.
 - future statuses must be evidence-based: `in progress`, `web parity verified`, `native compile verified`, `native device verified`, `complete`, or `approved exception`.
 
+## Public web theme invariant — 2026-09-09
+
+All public marketing/auth web surfaces rendered through `PublicSiteChrome.web.tsx` use a fixed dark theme boundary. This boundary reuses the governed dark token set locally and is intentionally independent from the authenticated app theme preference (`light` / `dark` / `system`). Changing authenticated theme settings must not restyle public web pages. Native public fallback behavior is unchanged by this web-only decision.
+
 Reuse classification:
 
 - `direct likely` — logic/data code is already platform-neutral enough to reuse with limited structural changes.

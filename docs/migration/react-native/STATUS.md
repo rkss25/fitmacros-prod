@@ -2,6 +2,12 @@
 
 Last updated: 2026-09-09
 
+## 2026-09-09 public web theme isolation
+
+Live `fitmacros.app` rendering is visibly restored after the Expo root-layout correction. The public marketing/auth web chrome is now intentionally **dark-only** and independent from the theme preference selected inside authenticated fitmacros. `PublicSiteChrome.web.tsx` owns this boundary locally with `data-theme="dark"`; it does not read, write, or synchronize the authenticated theme preference. The existing dark token set is reused rather than duplicated, and authenticated light/dark/system behavior remains unchanged.
+
+This is a web presentation-boundary correction only. It does not advance protected-feature migration, Vite/Capacitor retirement, Firebase/provider work, or Phase 2 native scope.
+
 ## 2026-09-09 corrective production runtime blocker
 
 The restored forward Expo baseline successfully completed `npm run web:build` in StackBlitz with 100 static routes, but `fitmacros.app` still rendered a blank browser viewport in both the normal profile and a fresh Incognito window while crawler-visible server/static HTML remained complete and DevTools showed no runtime error. This rules out a user-profile-only cache/session explanation and keeps live Phase 1 cutover verification **blocked**.

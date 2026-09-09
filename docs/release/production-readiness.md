@@ -114,3 +114,7 @@ Phase 1H is explicitly accepted for migration sequencing with formal dependency-
 Phase 1I is explicitly accepted for migration sequencing while its formal dependency-backed/native evidence remains deferred. Phase 1J is an implementation candidate only. Browser providers now compose through `.web` adapters/runtime ownership: Paddle remains behind `BillingService.web`, AdSense behind `AdsService.web`/`AdPlacement.web`, Turnstile behind the web bot-protection adapter, GA4 starts through the consent-aware `AnalyticsService.web` initializer, and Sentry is reached through a web observability adapter plus provider-neutral sink. Expo `/contact` reuses the current Contact form/Functions submission contract. Native/universal paths remain provider-free.
 
 `npm run migration:phase1j:validate` remains the dependency-backed formal gate. No production Vercel ownership change, Firebase deployment, native provider activation, EAS release or React/Vite retirement is authorized by this candidate. Stop before Phase 1K for this session.
+## 2026-09-09 public web theme isolation readiness note
+
+Public marketing/auth web presentation is now intentionally fixed to the existing dark token set at the `PublicSiteChrome.web.tsx` boundary. This is independent from the authenticated app's persisted light/dark/system preference; authenticated theme changes must not alter public web styling. The Phase 1G source validator guards the fixed boundary. This change does not alter provider configuration, data contracts, security headers, dependencies, or native behavior.
+

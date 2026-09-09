@@ -624,3 +624,25 @@ The production Expo static export contained meaningful HTML and loaded its asset
 - Do not move global application CSS into `+html.tsx`; Expo Router's layout dependency graph remains the CSS owner.
 - Do not alter Brain, Firebase, billing, ads, consent, route semantics, or native provider deferrals as part of this fix.
 - Live production rendering must be reverified after deployment before Phase 1 cutover evidence advances.
+## ADR-040 — Public web theme is fixed dark and isolated from authenticated theme preference
+
+**Date:** 2026-09-09  
+**Status:** Active product/theme-boundary decision
+
+### Decision
+
+Public marketing and unauthenticated web surfaces rendered through `PublicSiteChrome.web.tsx` own a local fixed dark theme boundary. The boundary applies the existing governed dark CSS token set with `data-theme="dark"` on the public chrome root and does not consume or mutate the authenticated application's theme preference.
+
+### Why
+
+The public website is a branded marketing surface with one approved dark visual treatment, while authenticated fitmacros intentionally supports user-selectable light/dark/system themes. Sharing one root theme state allowed authenticated preference to leak into public presentation. The correct ownership is a local public presentation boundary, not a second theme store and not duplicated dark color literals.
+
+### Consequences
+
+- public marketing/auth web pages remain dark regardless of authenticated theme preference;
+- authenticated light/dark/system selection remains unchanged;
+- the existing dark token definitions remain the single color-role source;
+- public web does not read/write the authenticated theme preference;
+- native public fallback behavior and Phase 2 native theming are unchanged;
+- no business, Firebase, billing, ads, consent, or routing behavior changes.
+
