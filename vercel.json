@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run web:build",
+  "outputDirectory": "dist",
+  "installCommand": "npm ci",
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/ads.txt",
@@ -221,132 +225,39 @@
           "value": "camera=(self), microphone=(), geolocation=(), payment=(self \"https://cdn.paddle.com\")"
         }
       ]
+    },
+    {
+      "source": "/onboarding",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/feedback",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/install-app",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/__/auth/(.*)",
       "destination": "https://fitmacros-219b1.firebaseapp.com/__/auth/$1"
-    },
-    {
-      "source": "/",
-      "destination": "/home.html"
-    },
-    {
-      "source": "/features",
-      "destination": "/features.html"
-    },
-    {
-      "source": "/pricing",
-      "destination": "/pricing.html"
-    },
-    {
-      "source": "/about",
-      "destination": "/about.html"
-    },
-    {
-      "source": "/methodology",
-      "destination": "/methodology.html"
-    },
-    {
-      "source": "/contact",
-      "destination": "/contact.html"
-    },
-    {
-      "source": "/support",
-      "destination": "/support.html"
-    },
-    {
-      "source": "/articles",
-      "destination": "/articles.html"
-    },
-    {
-      "source": "/articles/how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong",
-      "destination": "/articles/how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong.html"
-    },
-    {
-      "source": "/articles/how-much-protein-do-you-actually-need-per-day",
-      "destination": "/articles/how-much-protein-do-you-actually-need-per-day.html"
-    },
-    {
-      "source": "/articles/cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay",
-      "destination": "/articles/cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay.html"
-    },
-    {
-      "source": "/articles/why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them",
-      "destination": "/articles/why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them.html"
-    },
-    {
-      "source": "/articles/meal-prep-for-macro-tracking-the-approach-that-actually-saves-time",
-      "destination": "/articles/meal-prep-for-macro-tracking-the-approach-that-actually-saves-time.html"
-    },
-    {
-      "source": "/articles/when-to-adjust-your-targets-and-when-to-stay-the-course",
-      "destination": "/articles/when-to-adjust-your-targets-and-when-to-stay-the-course.html"
-    },
-    {
-      "source": "/articles/how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent",
-      "destination": "/articles/how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent.html"
-    },
-    {
-      "source": "/articles/why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence",
-      "destination": "/articles/why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence.html"
-    },
-    {
-      "source": "/articles/how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes",
-      "destination": "/articles/how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes.html"
-    },
-    {
-      "source": "/articles/manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense",
-      "destination": "/articles/manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense.html"
-    },
-    {
-      "source": "/articles/what-observed-tdee-means-and-when-you-should-not-trust-it-yet",
-      "destination": "/articles/what-observed-tdee-means-and-when-you-should-not-trust-it-yet.html"
-    },
-    {
-      "source": "/articles/why-historical-targets-matter-when-reviewing-old-food-logs",
-      "destination": "/articles/why-historical-targets-matter-when-reviewing-old-food-logs.html"
-    },
-    {
-      "source": "/roadmap",
-      "destination": "/roadmap.html"
-    },
-    {
-      "source": "/careers",
-      "destination": "/careers.html"
-    },
-    {
-      "source": "/terms",
-      "destination": "/terms.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/privacy.html"
-    },
-    {
-      "source": "/cookies",
-      "destination": "/cookies.html"
-    },
-    {
-      "source": "/articles/plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories",
-      "destination": "/articles/plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories.html"
-    },
-    {
-      "source": "/articles/protein-is-on-target-but-calories-are-not-how-macro-crowding-happens",
-      "destination": "/articles/protein-is-on-target-but-calories-are-not-how-macro-crowding-happens.html"
-    },
-    {
-      "source": "/articles/how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day",
-      "destination": "/articles/how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day.html"
-    },
-    {
-      "source": "/articles/a-30-day-macro-review-what-to-look-at-before-changing-your-plan",
-      "destination": "/articles/a-30-day-macro-review-what-to-look-at-before-changing-your-plan.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ]
 }
