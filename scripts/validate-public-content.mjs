@@ -123,15 +123,17 @@ export function collectArticleContractFailures(article, articles = articleRegist
   return failures;
 }
 
-export function collectPublicContentValidationFailures({ root = repoRoot } = {}) {
+export function collectPublicContentValidationFailures({ root = repoRoot, deploymentChecks = true } = {}) {
   const failures = [];
   const fail = (message) => failures.push(message);
   const sitemapPath = path.join(root, 'public', 'sitemap.xml');
-  const vercelPath = path.join(root, 'vercel.json');
-  const prerenderPath = path.join(root, 'scripts', 'prerender-public-pages.mjs');
   const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
-  const vercelConfig = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
-  const prerenderSource = fs.readFileSync(prerenderPath, 'utf8');
+  const vercelConfig = deploymentChecks
+    ? JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'))
+    : null;
+  const prerenderSource = deploymentChecks
+    ? fs.readFileSync(path.join(root, 'scripts', 'prerender-public-pages.mjs'), 'utf8')
+    : '';
 
   const slugs = articleRegistry.map((article) => article.slug);
   const titles = articleRegistry.map((article) => article.title);
@@ -141,33 +143,39 @@ export function collectPublicContentValidationFailures({ root = repoRoot } = {})
   for (const title of duplicates(titles)) fail(`Duplicate article title: ${title}`);
   for (const canonical of duplicates(canonicalUrls)) fail(`Duplicate canonical URL: ${canonical}`);
 
-  if (!prerenderSource.includes('for (const route of INDEXABLE_PUBLIC_ROUTES)')) {
-    fail('Public prerender pipeline must iterate INDEXABLE_PUBLIC_ROUTES so canonical article routes cannot be omitted from static generation.');
-  }
+  let rewrites = [];
+  let expoProduction = false;
+  let fallbackIndex = -1;
 
-  const rewrites = Array.isArray(vercelConfig.rewrites) ? vercelConfig.rewrites : [];
-  const expoProduction = vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputDirectory === 'dist';
-  const fallbackIndex = rewrites.findIndex(
-    (rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html'
-  );
-
-  if (expoProduction) {
-    if (vercelConfig.cleanUrls !== true) fail('Expo production vercel.json must keep cleanUrls enabled for exported static routes.');
-    if (fallbackIndex >= 0) fail('Expo production vercel.json must not retain the legacy SPA fallback rewrite.');
-    if (rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
-      fail('Expo production vercel.json must not retain legacy explicit .html route rewrites.');
+  if (deploymentChecks) {
+    if (!prerenderSource.includes('for (const route of INDEXABLE_PUBLIC_ROUTES)')) {
+      fail('Public prerender pipeline must iterate INDEXABLE_PUBLIC_ROUTES so canonical article routes cannot be omitted from static generation.');
     }
-  } else {
-    if (fallbackIndex < 0) fail('Legacy vercel.json must preserve the SPA fallback after static public rewrites.');
 
-    const homeRewriteIndex = rewrites.findIndex(
-      (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
+    rewrites = Array.isArray(vercelConfig?.rewrites) ? vercelConfig.rewrites : [];
+    expoProduction = vercelConfig?.buildCommand === 'npm run web:build' && vercelConfig?.outputDirectory === 'dist';
+    fallbackIndex = rewrites.findIndex(
+      (rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html'
     );
-    if (homeRewriteIndex < 0) fail('Legacy vercel.json must serve the prerendered homepage from /home.html.');
-    else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
 
-    if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
-      fail('Legacy public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
+    if (expoProduction) {
+      if (vercelConfig.cleanUrls !== true) fail('Expo production vercel.json must keep cleanUrls enabled for exported static routes.');
+      if (fallbackIndex >= 0) fail('Expo production vercel.json must not retain the legacy SPA fallback rewrite.');
+      if (rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
+        fail('Expo production vercel.json must not retain legacy explicit .html route rewrites.');
+      }
+    } else {
+      if (fallbackIndex < 0) fail('Legacy vercel.json must preserve the SPA fallback after static public rewrites.');
+
+      const homeRewriteIndex = rewrites.findIndex(
+        (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
+      );
+      if (homeRewriteIndex < 0) fail('Legacy vercel.json must serve the prerendered homepage from /home.html.');
+      else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
+
+      if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
+        fail('Legacy public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
+      }
     }
   }
 
@@ -192,7 +200,7 @@ export function collectPublicContentValidationFailures({ root = repoRoot } = {})
     if (countOccurrences(sitemapXml, canonicalEntry) !== 1) fail(`${prefix} must appear exactly once in public/sitemap.xml.`);
     if (!sitemapXml.includes(`${canonicalEntry}\n    <lastmod>${article.updatedAt}</lastmod>`)) fail(`${prefix} sitemap lastmod must match updatedAt.`);
 
-    if (!expoProduction) {
+    if (deploymentChecks && !expoProduction) {
       const staticRewriteIndex = rewrites.findIndex(
         (rewrite) => rewrite.source === articlePath && rewrite.destination === `${articlePath}.html`
       );
@@ -217,8 +225,9 @@ export function validatePublicContent(options = {}) {
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === __filename;
 if (isDirectRun) {
   try {
-    const result = validatePublicContent();
-    console.log(`Public content validation passed for ${result.articleCount} articles across ${result.indexableRouteCount} indexable public routes.`);
+    const contentOnly = process.argv.includes('--content-only');
+    const result = validatePublicContent({ deploymentChecks: !contentOnly });
+    console.log(`Public content validation passed for ${result.articleCount} articles across ${result.indexableRouteCount} indexable public routes${contentOnly ? ' (deployment-neutral build mode)' : ''}.`);
     console.log('Editorial usefulness remains a human review gate; no word-count threshold is enforced.');
   } catch (error) {
     console.error(error.message);

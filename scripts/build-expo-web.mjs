@@ -39,7 +39,7 @@ const environmentBridge = applyExpoPublicEnvironmentAliases(process.env);
 console.log(`[web:build] client environment bridge: ${environmentBridge.applied.length} EXPO_PUBLIC_* aliases populated from existing client-safe VITE_* values.`);
 
 // Keep the production-candidate web pipeline linear. Each substantive check runs once.
-runNode('public content', ['./scripts/validate-public-content.mjs']);
+runNode('public content', ['./scripts/validate-public-content.mjs', '--content-only']);
 runNode('SEO assets', ['./scripts/generate-seo-assets.mjs']);
 runNode('public assets', ['./scripts/validate-expo-public-assets.mjs']);
 runNode('Expo web source', ['./scripts/validate-expo-web-foundation.mjs', '--source-only']);

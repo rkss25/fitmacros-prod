@@ -9,6 +9,9 @@ const repoRoot = path.resolve(
 const vercelConfig = JSON.parse(
   fs.readFileSync(path.join(repoRoot, 'vercel.json'), 'utf8')
 );
+const legacyVercelConfig = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, 'vercel.legacy.json'), 'utf8')
+);
 
 function findHeaderRule(source) {
   return vercelConfig.headers.find((rule) => rule.source === source);
@@ -61,13 +64,26 @@ describe('Google auth redirect domain hosting config', () => {
     expect(appCsp).toContain('https://sandbox-checkout.paddle.com');
   });
 
-  it('reverse-proxies Firebase auth helper requests transparently before the SPA fallback', () => {
+  it('reverse-proxies Firebase auth helper requests in the active Expo deployment config without a legacy SPA fallback', () => {
     expect(vercelConfig.rewrites[0]).toEqual({
       source: '/__/auth/(.*)',
       destination: 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1',
     });
 
-    expect(vercelConfig.rewrites.at(-1)).toEqual({
+    expect(vercelConfig.buildCommand).toBe('npm run web:build');
+    expect(vercelConfig.outputDirectory).toBe('dist');
+    expect(vercelConfig.rewrites).not.toContainEqual({
+      source: '/(.*)',
+      destination: '/index.html',
+    });
+  });
+
+  it('preserves the Firebase auth-helper ordering in the legacy rollback config', () => {
+    expect(legacyVercelConfig.rewrites[0]).toEqual({
+      source: '/__/auth/(.*)',
+      destination: 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1',
+    });
+    expect(legacyVercelConfig.rewrites.at(-1)).toEqual({
       source: '/(.*)',
       destination: '/index.html',
     });

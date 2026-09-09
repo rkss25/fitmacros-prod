@@ -47,10 +47,11 @@ contains('docs/dev-rule/development-session-rules.md', 'AdSense and ads safety g
 const packageJson = JSON.parse(read('package.json'));
 assert(existsSync(join(root, 'scripts/validate-public-content.mjs')), 'LVC-5 public content validator must exist.');
 assert(existsSync(join(root, 'scripts/validate-public-content-production.mjs')), 'LVC-5 production crawler content validator must exist.');
-assert(packageJson.scripts?.['content:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose the LVC-5 content:validate command.');
+assert(packageJson.scripts?.['content:validate'] === 'node ./scripts/validate-public-content.mjs --content-only', 'package.json must expose deployment-neutral public content validation for the Expo build.');
+assert(packageJson.scripts?.['content:deployment:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose an explicit deployment-aware public content check.');
 assert(packageJson.scripts?.['content:production:validate'] === 'node ./scripts/validate-public-content-production.mjs', 'package.json must expose the LVC-5 production content check.');
 assert(packageJson.scripts?.['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must own the production Expo web pipeline.');
-contains('scripts/build-expo-web.mjs', "runNode('public content', ['./scripts/validate-public-content.mjs']);", 'production Expo web build must run public content validation before export.');
+contains('scripts/build-expo-web.mjs', "runNode('public content', ['./scripts/validate-public-content.mjs', '--content-only']);", 'production Expo web build must run deployment-neutral public content validation before export.');
 const vercelConfig = JSON.parse(read('vercel.json'));
 const vercelHeaders = vercelConfig.headers || [];
 const adsTxtHeaderRule = vercelHeaders.find((entry) => entry.source === '/ads.txt');

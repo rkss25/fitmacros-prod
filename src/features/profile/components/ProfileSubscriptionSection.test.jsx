@@ -29,6 +29,10 @@ vi.mock('../../../stores/uiStore.selectors', () => ({
 }));
 
 vi.mock('../../../lib/firebase/paddleBilling', () => ({
+  ensurePaddleCustomerProfile: vi.fn(() => Promise.resolve(null)),
+  createPremiumCheckoutIntent: vi.fn(() => Promise.resolve(null)),
+  openPremiumCheckout: vi.fn(() => Promise.resolve(null)),
+  syncPaddleBillingState: vi.fn(() => Promise.resolve(null)),
   createPremiumPortalSession: (...args) => mockCreatePremiumPortalSession(...args),
 }));
 

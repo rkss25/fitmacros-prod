@@ -25,6 +25,10 @@ The user explicitly approved switching `fitmacros.app` to the Expo/React Native 
 | 7. Retire Vite/Capacitor only after stable production | `LEGACY-RETIREMENT-MANIFEST.md` identifies retirement scope and prerequisites; no legacy dependency/bootstrap/config has been removed. | blocked pending stable production |
 | 8. Remove obsolete docs/validators after retirement | current docs distinguish legacy recovery from active Expo target; final removal/cleanup is deliberately post-cutover. | blocked until retirement |
 
+## Full-suite reconciliation before production retry
+
+A broad pre-cutover `npm run test` run executed 1,381 test cases and exposed five failures after 1,379 assertions had already passed. Review confirmed the failures were migration-harness drift rather than product defects: three provider mocks lacked exports now imported by the web platform adapters; the universal Brain/domain boundary test accidentally scanned the platform-resolving auth runtime; and the Google auth hosting test still required the retired Vite SPA fallback. Those tests now validate the current Expo architecture while retaining the legacy rollback contract separately. No product behavior or dependency versions were changed to make the suite pass.
+
 ## Validation policy
 
 Routine Phase 1M validation remains small:
@@ -114,3 +118,7 @@ Those remain Phase 2 work. Phase 1 only requires that the universal architecture
 No Phase 1M pre-cutover implementation changes Brain formulas, Firebase schema/rules/Functions contracts, billing entitlement semantics, ads/consent policy, analytics event catalog, auth UIDs/session semantics, product routes or product UI.
 
 `vercel.json`, Vite, React DOM bootstrap and Capacitor remain active/recoverable until production promotion plus stable verification explicitly permit retirement.
+
+### Production build validation ownership
+
+The production Expo build deliberately uses deployment-neutral public-content validation. Vercel rewrite/configuration semantics are validated separately by the Phase 1M/release configuration checks. This keeps content correctness and deployment policy as separate gates and prevents legacy Vite `.html`/SPA rewrite assumptions from blocking Expo static export.
