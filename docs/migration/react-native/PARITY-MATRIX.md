@@ -1,5 +1,3 @@
-> **Legacy rollback artifact notice — 2026-09-09:** this copy is frozen recovery material, not the active forward migration repository. The parity information below is retained as historical evidence from the source checkpoint and must not be interpreted as authorizing future migration work from this legacy artifact. No route/feature parity state was changed when the rollback copy was frozen.
-
 # fitmacros React Native migration parity matrix
 
 Status: **Phase 1M pre-cutover candidate.** Phase 1K and Phase 1L are accepted for sequencing by explicit user instruction. The controlling Phase 1M ledger below supersedes older candidate/pending wording in the historical sections of this file; those sections remain provenance only. Production promotion and Vite/Capacitor retirement are not yet approved.

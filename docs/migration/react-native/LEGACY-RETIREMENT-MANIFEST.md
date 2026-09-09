@@ -2,8 +2,6 @@
 
 Status: **blocked — do not execute before stable Expo production verification**
 
-Legacy recovery note (2026-09-09): a standalone frozen React/Vite rollback repository is now the required recovery safety mechanism before legacy ownership is removed from the forward Expo repository. This artifact must remain independent and deployable; do not use it as the source for forward migration work.
-
 This file defines what Phase 1M may retire only after `fitmacros.app` has been explicitly promoted to the Expo web build and stable production verification has completed.
 
 ## Preconditions
