@@ -1,6 +1,14 @@
 # fitmacros React Native migration status
 
-Last updated: 2026-09-08
+Last updated: 2026-09-09
+
+## 2026-09-09 corrective production runtime blocker
+
+The restored forward Expo baseline successfully completed `npm run web:build` in StackBlitz with 100 static routes, but `fitmacros.app` still rendered a blank browser viewport in both the normal profile and a fresh Incognito window while crawler-visible server/static HTML remained complete and DevTools showed no runtime error. This rules out a user-profile-only cache/session explanation and keeps live Phase 1 cutover verification **blocked**.
+
+Source audit found that the custom Expo static root document omitted Expo Router's `ScrollViewStyleReset`. Expo/React Native Web requires the full-height root contract for full-screen React Navigation layouts; without it, the stack can collapse even though static HTML exists. The corrective change adds only that official root reset plus a source guard. Production must be rebuilt/redeployed and visually verified before any further cutover or legacy retirement claim.
+
+The broader Phase 1 corrective-completion finding remains unchanged: protected web UI ownership is still mixed through the legacy compatibility bridge, native protected screens are not yet full feature-parity RN screens, and Vite/Capacitor retirement is not authorized.
 
 ## Current controlling master-plan phase
 

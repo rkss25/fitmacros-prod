@@ -61,6 +61,7 @@ for (const file of [
 }
 
 const htmlRoot = read('src/app/+html.tsx');
+assert(htmlRoot.includes("from 'expo-router/html'") && htmlRoot.includes('ScrollViewStyleReset'), '+html.tsx must include the Expo Router/React Native Web full-height root reset so Stack navigation cannot collapse to a blank viewport.');
 assert(htmlRoot.includes('href="/manifest.webmanifest"'), '+html.tsx must link the existing PWA manifest.');
 assert(htmlRoot.includes('href="/icons/apple-touch-icon.png"'), '+html.tsx must preserve the Apple touch icon.');
 assert(htmlRoot.includes('href="/brand/fitmacros-favicon.svg"'), '+html.tsx must preserve the fitmacros favicon.');

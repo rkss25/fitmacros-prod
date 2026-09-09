@@ -2,6 +2,9 @@
 
 Status: **Phase 1M pre-cutover candidate.** Phase 1K and Phase 1L are accepted for sequencing by explicit user instruction. The controlling Phase 1M ledger below supersedes older candidate/pending wording in the historical sections of this file; those sections remain provenance only. Production promotion and Vite/Capacitor retirement are not yet approved.
 
+
+**2026-09-09 runtime correction:** the restored Expo production build exported successfully, but live browser rendering remained blank in both normal and Incognito sessions despite meaningful static HTML. Public/static implementation parity therefore remains source/build-verified but live-runtime evidence is **not verified**. `src/app/+html.tsx` now restores Expo Router `ScrollViewStyleReset`; redeploy/browser verification is required before any live route row can advance.
+
 ## Phase 1M controlling parity ledger — 2026-09-08
 
 The machine-readable source is `evidence/phase1m/parity-ledger.json`. Every current static/article route and every production integration contract is explicitly classified. `verified` means migration implementation parity is accepted from prior phase code review/evidence; it does **not** mean the production-like preview/live cutover checks have already run. `out_of_phase1_approved` means the controlling master plan explicitly leaves that native product capability to Phase 2.

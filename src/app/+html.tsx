@@ -1,3 +1,4 @@
+import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
 export default function RootHtml({ children }: PropsWithChildren) {
@@ -10,6 +11,7 @@ export default function RootHtml({ children }: PropsWithChildren) {
           content="width=device-width, initial-scale=1.0, viewport-fit=cover"
         />
         <meta name="google-adsense-account" content="ca-pub-1133564146278621" />
+        <ScrollViewStyleReset />
         <meta name="theme-color" content="#151515" />
         <meta
           name="theme-color"

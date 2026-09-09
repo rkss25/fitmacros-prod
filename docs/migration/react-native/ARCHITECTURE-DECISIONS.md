@@ -605,3 +605,22 @@ The Vercel web build may temporarily reuse existing **client-safe** `VITE_*` env
 - Vite/Capacitor code and dependencies remain rollback/reference material until stable Expo production verification, then may be retired under the Phase 1M manifest;
 - this decision does not alter product UI, Brain, Firebase contracts, billing/ads/consent semantics, or native provider scope.
 
+## ADR-039 — Expo static web uses the Expo Router full-height root reset
+
+**Date:** 2026-09-09  
+**Status:** Corrective Phase 1 production-runtime decision
+
+### Decision
+
+`src/app/+html.tsx` must render `ScrollViewStyleReset` from `expo-router/html`. The custom fitmacros metadata/PWA head remains owned by the same root document, while route/global CSS continues to be imported through the Expo root/layout graph rather than from `+html.tsx`.
+
+### Why
+
+The production Expo static export contained meaningful HTML and loaded its assets, but the browser displayed only the application background with no runtime error in both normal and Incognito sessions. The custom root document had only `min-height` rules and omitted the React Native Web full-screen root contract used by Expo Router/React Navigation. Expo's documented reset supplies the required full-height/flex root behavior without changing feature presentation or business logic.
+
+### Constraints
+
+- This is a web document-shell correction, not a redesign or protected-feature migration.
+- Do not move global application CSS into `+html.tsx`; Expo Router's layout dependency graph remains the CSS owner.
+- Do not alter Brain, Firebase, billing, ads, consent, route semantics, or native provider deferrals as part of this fix.
+- Live production rendering must be reverified after deployment before Phase 1 cutover evidence advances.

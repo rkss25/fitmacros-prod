@@ -237,3 +237,8 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Direct production cutover lacks separate preview evidence | Accepted by user | High | focused 92-test/typecheck/export evidence already passed; exact rollback config preserved; short live smoke immediately after Ready | production deployment reaches Ready but public/auth/protected/PWA smoke fails | 1M cutover |
 | Legacy rollback path is lost before stability | Low | Critical | preserve `vercel.legacy.json`, Vite bootstrap, Capacitor config/dependencies and Git history until stable production verification | rollback files/dependencies removed before observation window is complete | 1M |
 
+## 2026-09-09 Expo web root-layout runtime risk
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo static HTML exists but React Navigation/RNW root collapses to a blank browser viewport | Confirmed | Critical | keep `ScrollViewStyleReset` in `src/app/+html.tsx`; source validator requires the reset; redeploy and verify normal + Incognito rendering before cutover evidence advances | crawler/page source contains full content and assets load, but browser shows only background with no actionable console error | Phase 1G/1M |
