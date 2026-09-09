@@ -1,6 +1,93 @@
 # fitmacros React Native migration parity matrix
 
-Status: Phase 1G public website/article presentation is user-accepted for sequencing with formal validation deferred. Phase 1H authentication/session architecture and Expo `/login` are migrated as a candidate; onboarding and protected feature screens remain legacy-reference/not-started behind the new shared session gates. Historical internal checkpoints 1B.1–1B.6 are traceability labels only.
+Status: **Phase 1M pre-cutover candidate.** Phase 1K and Phase 1L are accepted for sequencing by explicit user instruction. The controlling Phase 1M ledger below supersedes older candidate/pending wording in the historical sections of this file; those sections remain provenance only. Production promotion and Vite/Capacitor retirement are not yet approved.
+
+## Phase 1M controlling parity ledger — 2026-09-08
+
+The machine-readable source is `evidence/phase1m/parity-ledger.json`. Every current static/article route and every production integration contract is explicitly classified. `verified` means migration implementation parity is accepted from prior phase code review/evidence; it does **not** mean the production-like preview/live cutover checks have already run. `out_of_phase1_approved` means the controlling master plan explicitly leaves that native product capability to Phase 2.
+
+### Routes
+
+| Route | Role | Web implementation | Cutover evidence | Native Phase 1 disposition |
+| --- | --- | --- | --- | --- |
+| `/` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/features` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/pricing` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/about` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/methodology` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/contact` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/support` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/roadmap` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/careers` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/terms` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/privacy` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/cookies` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/faq` | public-utility | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/troubleshooting` | public-utility | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/status` | public-utility | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/delete-account` | public-utility | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/login` | auth | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/onboarding` | onboarding | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/today` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/history` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/quick-log` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/insights` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/profile` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/premium` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/notifications` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/projection-simulator` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/meals` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/admin` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/wiki` | protected-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/feedback` | protected-context | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/install-app` | protected-context | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/how-to-calculate-your-tdee-and-why-most-calculators-get-it-wrong` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/how-much-protein-do-you-actually-need-per-day` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/cutting-vs-bulking-vs-maintenance-how-to-choose-and-how-long-to-stay` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/why-most-macro-trackers-quit-in-week-three-and-how-to-not-be-one-of-them` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/meal-prep-for-macro-tracking-the-approach-that-actually-saves-time` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/when-to-adjust-your-targets-and-when-to-stay-the-course` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/how-to-tell-whether-your-calorie-target-is-wrong-or-your-execution-is-inconsistent` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/why-incomplete-food-logging-should-lower-confidence-not-count-as-failed-adherence` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/how-to-read-a-weight-trend-without-overreacting-to-daily-scale-changes` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/manual-macro-targets-vs-calculator-recommendations-when-each-makes-sense` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/what-observed-tdee-means-and-when-you-should-not-trust-it-yet` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/why-historical-targets-matter-when-reviewing-old-food-logs` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/plateau-water-weight-or-logging-noise-what-to-check-before-changing-calories` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/protein-is-on-target-but-calories-are-not-how-macro-crowding-happens` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/how-to-build-repeat-meals-without-eating-the-exact-same-thing-every-day` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+| `/articles/a-30-day-macro-review-what-to-look-at-before-changing-your-plan` | public-canonical | verified | pending_production_like_preview | out_of_phase1_approved |
+
+### Production integrations/contracts
+
+| Integration | Current migration owner | Implementation disposition | Cutover evidence | Platform note |
+| --- | --- | --- | --- | --- |
+| `brain-domain` | `src/core/engine/** + src/domain/**` | verified | not_applicable | shared canonical business logic |
+| `firebase-auth-web` | `src/platform/auth/authService.web.ts + src/lib/firebase/auth.js` | verified | pending_production_like_preview | native provider completion remains Phase 2 |
+| `firebase-data-firestore` | `src/data/firebase/firebaseDataService.web.ts + src/lib/firebase/**` | verified | pending_safe_account_regression | native provider completion remains Phase 2 |
+| `firebase-functions` | `functions/**` | verified | pending_safe_account_regression | shared backend |
+| `firebase-auth-helper-rewrite` | `vercel.expo-preview.json` | verified | pending_production_like_preview | web only |
+| `environment-client-bridge` | `src/runtime/config/clientEnvironment.ts` | verified | pending_preview_env_class_check | web/native public config boundary |
+| `paddle-web` | `src/platform/billing/billingService.web.ts` | verified | pending_production_like_preview | web only; native billing Phase 2 |
+| `revenuecat-native` | `src/platform/billing/billingService.native.ts` | out_of_phase1_approved | not_applicable | Phase 2 |
+| `adsense-web` | `src/platform/ads/adsService.web.ts + src/components/ads/AdSlot.jsx` | verified | pending_production_like_preview | web only |
+| `native-ads` | `src/platform/ads/adsService.native.ts` | out_of_phase1_approved | not_applicable | Phase 2 |
+| `consent` | `src/stores/consentStore.js + web integration owners` | verified | pending_production_like_preview | native presentation/provider consent work remains Phase 2 |
+| `ga4-web` | `src/platform/analytics/analyticsService.web.ts` | verified | pending_production_like_preview | native analytics Phase 2 |
+| `observability-web` | `src/platform/observability/observabilityService.web.ts` | verified | pending_production_like_preview | native crash provider Phase 2 |
+| `turnstile-public-submissions` | `src/platform/bot-protection/botProtectionService.web.ts + public submission API` | verified | pending_production_like_preview | web only |
+| `seo-static-html` | `src/web/seo/** + src/legacy-app/seo/routeManifest.js` | verified | pending_production_like_preview | web only |
+| `pwa` | `public/manifest.webmanifest + public/sw.js + web bootstrap` | verified | pending_installed_pwa_regression | web only |
+| `vercel-web` | `vercel.expo-preview.json + scripts/build-expo-web.mjs` | verified | pending_production_like_preview | web only |
+| `scanner-web` | `src/features/assisted-entry/**` | verified | pending_safe_account_regression | native camera/scanner Phase 2 |
+
+### Phase 1M parity conclusion
+
+- **Implementation parity:** all current production/static routes and required web/shared integration owners are classified; no unclassified route/integration remains.
+- **Approved Phase 2 scope:** finished native feature presentation/providers for auth, billing, ads, analytics/crash reporting, scanner/camera, charts, gestures/keyboard/sheets and store polish remain Phase 2 rather than Phase 1 defects.
+- **Still required before Phase 1 production exit:** one focused web/PWA regression/build checkpoint, production-like Vercel preview/runtime evidence, installed-PWA checks, safe authenticated/account/integration checks, actual iOS/Android development compile/launch viability, cutover rehearsal, and separate production approval.
+- **Retirement:** Vite/React DOM bootstrap/Capacitor stay intact until Expo production is stable. See `PHASE-1M-CUTOVER.md` and `LEGACY-RETIREMENT-MANIFEST.md`.
 
 Migration status values:
 
@@ -265,7 +352,7 @@ Phase 1B is architecture foundation, not product-feature parity. Phase 1B is acc
 | Runtime toolchain | Node 22 major | `.nvmrc` + EAS Node `22.23.1`; npm lockfile preserved | accepted foundation |
 | Provider isolation | legacy SDK imports by current owners | `src/platform/**` + `src/data/**` boundaries | accepted foundation; provider completion belongs to later phases |
 
-The public rows above represent the current Expo migration state; they do not mean production has cut over. Phase 1B–1D are accepted under recorded gates, Phase 1E through Phase 1I are accepted for sequencing with deferred evidence as recorded, and Phase 1J web-only integrations is the active candidate.
+The public rows above remain historical provenance for the Expo migration state; they do not mean production has cut over. Phases 1B–1L are accepted at the current checkpoint. The controlling Phase 1M ledger at the top of this file owns current pre-cutover evidence, while Phase 2 owns native product/provider polish.
 
 
 ## Phase 1C Brain/domain contracts — accepted 2026-09-07
@@ -376,6 +463,19 @@ Protected route-state parity is bridged through the verified `appRouteByTab`, `g
 | Turnstile public bot protection | `publicBotProtection`, Contact/Feedback forms, Functions submissions | `BotProtectionService.web`; native no-op | existing Turnstile behavior reused; Expo `/contact` renders current Contact form; backend contract unchanged | focused component/submission tests + formal export |
 | GA4 analytics | `analytics.js`, `eventCatalog`, consent runtime | `AnalyticsService.web` + `webIntegrationRuntime.web` | explicit idempotent startup; same event catalog and consent gate; no unconditional `+html` provider script | analytics tests + formal export |
 | Web observability/Sentry | `transport.js`, `sentry.js`, runtime config/context | `ObservabilityService.web` + provider-neutral `observabilitySink` | shared transport no longer imports browser Sentry directly; env/version identity remains unified; native provider pending | transport/observability tests + formal type/build |
-| Browser-provider composition | legacy `src/main.jsx` provider bootstrap | `webIntegrationRuntime.web.ts` used by Vite + Expo web bootstrap | one explicit `.web` composition owner; universal/native source guards reject provider/browser leakage | Phase 1J source guard PASS; formal gate pending |
+| Browser-provider composition | legacy `src/main.jsx` provider bootstrap | `webIntegrationRuntime.web.ts` used by Vite + Expo web bootstrap | one explicit `.web` composition owner; universal/native source guards reject provider/browser leakage | Phase 1J source guard PASS; accepted checkpoint evidence recorded |
 
-Phase 1J changes provider ownership boundaries rather than billing, ads, consent, analytics, Turnstile or observability product semantics. React/Vite remains production/reference until Phase 1M. Phase 1K is not started in this session.
+Phase 1J changes provider ownership boundaries rather than billing, ads, consent, analytics, Turnstile or observability product semantics. The checkpoint is accepted after direct code audit and accumulated evidence. React/Vite remains production/reference until Phase 1M.
+
+
+## F. Phase 1K release-pipeline parity checkpoint
+
+| Capability | Legacy/reference owner | Expo migration owner | Phase 1K result | Cutover status |
+| --- | --- | --- | --- | --- |
+| Web production-style build | root Vite `build` pipeline | `scripts/build-expo-web.mjs`, `web:build` | Expo static export + fitmacros validation/post-processing owned by one linear runner | migration-ready; active production remains Vite until Phase 1M |
+| Vercel static hosting | `vercel.json` | `vercel.expo-preview.json` | `dist`, clean URLs, auth rewrite and security/PWA/crawler headers prepared for Expo preview | production promotion deferred to Phase 1M |
+| Release classification | legacy Vercel/Firebase/Capacitor-oriented planner | `scripts/plan-release.mjs` | Vercel, Firebase, native validation/build, EAS Update candidate, dependency and no-deploy classifications | active for migration handoffs |
+| Full-repo packaging | legacy packaging assumptions | `scripts/package-local-repo-zip.sh` | CNG-safe exclusions for generated `ios`/`android`, `.expo`, build/dependency output while preserving source/config/docs/env | active |
+| StackBlitz validation | Vite dev + legacy release scripts | Vite dev remains first-class; Expo `web:build`/`web:preview` are explicit | native providers remain isolated from browser entry points; routine gate stays lightweight | active; full production parity deferred to Phase 1M |
+
+Phase 1K changes deployment/build ownership only. It does not change product behavior or claim Vite/Capacitor retirement.

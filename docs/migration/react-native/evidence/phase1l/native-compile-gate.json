@@ -1,0 +1,46 @@
+{
+  "phase": "1L",
+  "updated": "2026-09-08",
+  "status": "accepted_for_sequencing",
+  "evidence": {
+    "sourceAudit": {
+      "status": "passed",
+      "recordedCommand": "node ./scripts/validate-phase1l-native-compile-gate.mjs",
+      "date": "2026-09-08",
+      "note": "AI environment source/evidence guard passed after direct review of current native route, platform adapter, CNG and development-variant ownership. This is not native compile/launch evidence."
+    },
+    "expoDoctor": {
+      "status": "pending",
+      "recordedCommand": "npm run native:doctor",
+      "note": "Required at foundation/infrastructure and meaningful native dependency/config milestones. Upstream/tooling blockers may be recorded instead of misclassified as product defects."
+    },
+    "cngPrebuild": {
+      "status": "passed",
+      "recordedCommand": "npm run expo:native:prebuild:validate",
+      "date": "2026-09-08",
+      "note": "User-provided Workflow 1 evidence: isolated CNG generation produced clean iOS and Android projects with no committed native roots. This is generation evidence, not native compilation or launch evidence."
+    },
+    "iosDevelopmentCompile": {
+      "status": "pending",
+      "recordedCommand": "npm run native:compile:ios",
+      "requiredEnvironment": "Workflow 2 - Local Mac with Xcode and CocoaPods"
+    },
+    "androidDevelopmentCompile": {
+      "status": "pending",
+      "recordedCommand": "npm run native:compile:android",
+      "requiredEnvironment": "Local Android SDK/JDK environment"
+    },
+    "iosProtectedRouteLaunch": {
+      "status": "pending",
+      "recordedCommand": "npm run native:smoke:ios -- /today",
+      "requiredEnvironment": "Booted iOS Simulator with fitmacros development build installed"
+    },
+    "androidProtectedRouteLaunch": {
+      "status": "pending",
+      "recordedCommand": "npm run native:smoke:android -- /today",
+      "requiredEnvironment": "Running Android emulator/device with fitmacros development build installed"
+    }
+  },
+  "acceptedByUser": "2026-09-08",
+  "acceptanceNote": "User explicitly accepted Phase 1L and authorized Phase 1M. Pending Xcode/Gradle and simulator/emulator evidence is carried into the Phase 1 hard exit gate; it is not falsely marked passed."
+}

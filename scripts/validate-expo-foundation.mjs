@@ -77,7 +77,10 @@ assert(scripts['expo:typecheck'] === 'tsc --noEmit', 'package.json must expose e
 assert(scripts['expo:routing:validate'] === 'node ./scripts/validate-expo-routing.mjs', 'package.json must expose expo:routing:validate.');
 assert(scripts['expo:web:source:validate']?.includes('npm run expo:assets:validate') && scripts['expo:web:source:validate']?.includes('validate-expo-web-foundation.mjs --source-only'), 'package.json must expose expo:web:source:validate with public asset integrity before the Phase 1B.3 source guard.');
 assert(scripts['expo:web:validate'] === 'node ./scripts/validate-expo-web-foundation.mjs', 'package.json must expose expo:web:validate.');
-assert(scripts['expo:web:build']?.includes('expo export --platform web'), 'package.json must expose the Expo static web export build.');
+assert(scripts['web:build'] === 'node ./scripts/build-expo-web.mjs', 'package.json must expose the Phase 1K linear Expo static web build owner.');
+assert(scripts['expo:web:build'] === scripts['web:build'], 'expo:web:build must remain an alias of the Phase 1K linear web build owner.');
+const expoWebBuildRunner = read('scripts/build-expo-web.mjs');
+assert(expoWebBuildRunner.includes("'export', '--platform', 'web'"), 'The Phase 1K linear web build runner must perform Expo static web export.');
 assert(scripts['expo:assets:validate'] === 'node ./scripts/validate-expo-public-assets.mjs', 'package.json must expose expo:assets:validate.');
 assert(scripts['expo:native:prebuild:validate'] === 'node ./scripts/validate-expo-native-prebuild.mjs', 'package.json must expose the isolated Expo native prebuild validator.');
 assert(scripts['expo:integration:source:validate']?.includes('validate-foundation-integration.mjs'), 'package.json must expose expo:integration:source:validate.');

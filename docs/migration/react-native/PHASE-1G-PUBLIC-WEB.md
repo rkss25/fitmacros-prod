@@ -3,6 +3,8 @@
 Last updated: 2026-09-08
 
 
+> **Current checkpoint disposition — 2026-09-08:** Phase 1E–1J are accepted at the user-approved audited checkpoint. Any older text below describing recursive/chained validation, deferred acceptance, or a requirement to rerun already-proven prerequisite phases is retained only as historical evidence. Current validation is phase-local and proportional; `docs/migration/react-native/VALIDATION-MATRIX.md` and `PHASE-1E-J-CODE-AUDIT.md` record the controlling policy/evidence.
+
 ## User sequencing disposition — 2026-09-07
 
 The user explicitly accepted this Phase 1G implementation for migration sequencing and authorized Phase 1H. `npm run migration:phase1g:validate` remains deferred and must still be run/recorded; user sequencing acceptance is not a claim that the dependency-backed formal gate passed.
@@ -34,7 +36,7 @@ Phase 1G's source gate, 7 focused files / 39 tests, strict TypeScript and Expo s
 | 5 | Recreate manifest/install/service-worker behavior and preserve the custom worker contract. | Existing Expo groundwork mounts `WebPlatformBootstrap.web.tsx`, which registers the existing worker. Phase 1G explicitly validates manifest/root assets, build-stamp placeholder, network-only provider paths, bounded runtime cache, content-type safety, update signaling and controlled offline fallback. | Implemented |
 | 6 | Adapt service-worker asset matching to Expo output paths such as `/_expo/static`. | `public/sw.js` recognizes both `/_expo/static/` and the still-needed legacy `/assets/` path during the dual-runtime window. | Implemented |
 | 7 | Keep deployment-update recovery honest; no forced reload loops or stale-script HTML fallback. | Worker asset responses reject HTML for script-like assets, registration contains no direct reload, update application waits for controller change, and navigation fallback is limited to cached navigation/offline HTML. | Implemented |
-| 8 | Validate public HTML before production switch; crawler-visible content must not depend on hydration. | `scripts/validate-phase1g-public-web.mjs` has source and exported-HTML modes. The export mode verifies meaningful route/article text in real static HTML plus stable root assets after `expo:web:build`. | Implemented; dependency-backed export gate pending |
+| 8 | Validate public HTML before production switch; crawler-visible content must not depend on hydration. | `scripts/validate-phase1g-public-web.mjs` has source and exported-HTML modes. The export mode verifies meaningful route/article text in real static HTML plus stable root assets after `web:build`. | Implemented; dependency-backed export gate pending |
 
 ## Public rendering architecture
 

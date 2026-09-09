@@ -86,6 +86,10 @@ afterAll(() => {
   });
 });
 
+function getGtagEventCalls() {
+  return globalThis.window.gtag.mock.calls.filter(([command]) => command === 'event');
+}
+
 describe('analytics tracking', () => {
   it('initializes the GA runtime only through consent state and reacts to later consent changes', async () => {
     const consentRuntime = await import('../consent/consentRuntime');
@@ -155,7 +159,7 @@ describe('analytics tracking', () => {
 
     expect(firstResult?.name).toBe('landing_view');
     expect(duplicateResult).toBeNull();
-    expect(globalThis.window.gtag).toHaveBeenCalledTimes(1);
+    expect(getGtagEventCalls()).toHaveLength(1);
     expect(analytics.getTrackedEvents()).toHaveLength(1);
   });
 
@@ -175,7 +179,7 @@ describe('analytics tracking', () => {
       destination: 'paddle_checkout',
     });
 
-    expect(globalThis.window.gtag).toHaveBeenCalledTimes(2);
+    expect(getGtagEventCalls()).toHaveLength(2);
     expect(analytics.getTrackedEvents()).toHaveLength(2);
   });
 });

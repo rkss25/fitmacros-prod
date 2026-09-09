@@ -2,6 +2,8 @@
 
 Last updated: 2026-09-08
 
+> **Current checkpoint disposition — 2026-09-08:** Phase 1E–1J are accepted at the user-approved audited checkpoint. Any older text below describing recursive/chained validation, deferred acceptance, or a requirement to rerun already-proven prerequisite phases is retained only as historical evidence. Current validation is phase-local and proportional; `docs/migration/react-native/VALIDATION-MATRIX.md` and `PHASE-1E-J-CODE-AUDIT.md` record the controlling policy/evidence.
+
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.6.
 
 Phase 1F finalized the universal route architecture without itself migrating public-page presentation, authentication/session behavior, or protected product screens. Phase 1G has since been explicitly authorized and now consumes the Phase 1F public route boundary; this document preserves the Phase 1F checkpoint as historical architecture evidence. The current React/Vite application remains the production/reference implementation until the later parity/cutover gates.

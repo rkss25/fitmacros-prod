@@ -195,3 +195,35 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 - **Risk:** deeply nested `npm run` validation trees can fail to return in StackBlitz after all child checks have printed PASS, and a single shared Vitest fork can leak Firebase module state between unrelated suites.
 - **Mitigation:** final Phase 1J validation is owned by one Node runner that spawns leaf tools directly; Phase 1I real-Firebase Onboarding/History suites run in fresh Vitest processes; stale provider mocks are kept aligned with the platform adapter contract.
 - **Acceptance effect:** shell orchestration hangs and suite-setup mock/isolation defects are diagnosed as harness failures. They do not override independently completed source/test/build evidence unless an application assertion actually fails.
+
+## Phase 1K checkpoint additions — 2026-09-08
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo release-pipeline work accidentally cuts production from Vite before parity approval | Low/Medium | Critical | keep active `vercel.json` and generic legacy `build` production-owned; use `vercel.expo-preview.json` + `web:build` for migration output; Phase 1M owns promotion | production Vercel config gains Expo `dist` ownership before cutover rehearsal/approval | Phase 1K–1M |
+| Release planner applies obsolete Capacitor assumptions or misses Expo/EAS/native scope | Medium | High | planner classifies Vercel, Firebase, native validation/build, EAS Update candidate, dependency install and no-deploy work; smoke scenarios lock the categories | planner recommends Capacitor sync, auto-publishes OTA, or treats app-config/native-dependency work as JS-only | Phase 1K onward |
+| CNG handoff ZIP includes generated native/build artifacts or drops repo-owned config/env | Low/Medium | High | `repo:zip-local` excludes generated/transient roots and preserves source/config/docs/env/.git when present; repo-hygiene checks root `ios`/`android` absence | handoff contains generated native roots/node_modules/dist or is missing app config/env/lockfile | Phase 1K onward |
+| Validation harness becomes a parallel project and blocks migration on non-product artifacts | Medium | High | normal `validate` is a small deterministic Phase 1K+TypeScript gate; focused phase tests are small; broad suites/export/native checks are explicit diagnostics | accepted phases are recursively replayed, exact copy/env literals fail gates, or runner contamination is treated as product breakage | Phase 1K onward |
+| Nested npm release/build scripts hang after substantive child checks complete | Medium in StackBlitz | Medium/High | repo-owned `build-expo-web.mjs` and Phase 1K validator invoke leaf tools directly; avoid npm-within-npm orchestration for primary gates | command prints final child PASS but parent does not return or repeats the same export/checks | Phase 1K onward |
+
+## Phase 1L checkpoint additions — 2026-09-08
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Web-first work silently breaks native compilation | Medium | High | Phase 1L doctor/CNG/Xcode/Gradle evidence at milestone triggers; release planner calls out native validation/build scope | a shared/native dependency or config change lands without native-capable evidence | Phase 1L onward |
+| Source/prebuild success is mistaken for real native compile/launch proof | High | High | structured Phase 1L evidence ledger separates source, Doctor, CNG, iOS compile, Android compile and route-launch states | phase is called complete while Xcode/Gradle or simulator/emulator rows are still pending | Phase 1L |
+| Native validation becomes another oversized blocker | Medium | High | normal Phase 1L validation is dependency-free and non-recursive; expensive checks run only at the master-plan trigger that makes them relevant | docs/test/web-only work causes Doctor/Xcode/Gradle reruns or unavailable SDK/network is treated as a product defect | Phase 1L onward |
+| Native compile helper pollutes repository-owned CNG state | Low | High | compile helpers use temporary workspaces and delete them by default; root `ios/`/`android/` remain ignored | generated native roots appear in handoff or persistent fixes are made directly inside generated projects | Phase 1L onward |
+| Protected-route smoke is overinterpreted as native feature parity | Medium | High | smoke requirement is limited to route/auth-boundary/import/runtime viability; native provider/UI parity remains Phase 2 | `/today` launch evidence is used to claim finished native Today/auth/provider UX | Phase 1L/2 |
+
+## Phase 1M pre-cutover and retirement risks — 2026-09-08
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Implementation parity is mistaken for production cutover evidence | Medium | Critical | parity ledger separates `webDisposition` from `cutoverEvidence`; cutover evidence ledger keeps runtime gates independent | handoff says route/integration parity means preview/live production has already been verified | 1M |
+| Expo candidate is promoted before explicit approval | Low | Critical | active `vercel.json` remains legacy-owned; Phase 1M source guard requires that state while approval is pending; cutover gate requires explicit approval evidence | `vercel.json` changes to Expo candidate or live Vite ownership disappears during pre-cutover work | 1M |
+| Production headers/auth helper drift between legacy and Expo Vercel configs | Low/Medium | High | source guard compares every active production header surface semantically and requires `/__/auth/(.*)` rewrite | CSP/security/noindex/auth-helper behavior differs on candidate | 1M |
+| Giant release validator recreates harness delays/false blockers | Medium | High | routine source gate + deterministic focused regression only; web/provider/account/PWA/native evidence runs by concern at cutover time | normal validation starts rebuilding prior phases, invoking native toolchains or requiring external providers | 1M |
+| Rollback is assumed rather than rehearsed | Low/Medium | Critical | local exact-byte config rehearsal plus production-like preview rollback rehearsal before promotion | candidate can be promoted but exact legacy config/checkpoint recovery has not been demonstrated | 1M |
+| Vite/Capacitor is retired before Expo production stability | Low | Critical | `LEGACY-RETIREMENT-MANIFEST.md` stays blocked until post-cutover monitoring is stable | dependencies/bootstrap/config/scripts removed during pre-cutover or immediately at promotion | 1M |
+| Phase 1 exits without real native development-build viability | Medium | High | carry pending Phase 1L iOS/Android compile + representative route launch evidence into Phase 1M hard exit | source/prebuild evidence is relabeled as Xcode/Gradle/device proof | 1M hard exit |

@@ -11,6 +11,10 @@ The current codebase is always the implementation source of truth. Documentation
 | `architecture/repository-structure.md` | Repository ownership boundaries and cleanup rules. |
 | `migration/react-native/PHASE-1A-CLOSURE.md` | Phase 1A seven-item closure ledger, immutable baseline evidence, and external safety gates. |
 | `migration/react-native/PHASE-1B-FOUNDATION.md` | Real nine-item Phase 1B Expo foundation ledger, Git/CNG ownership-transfer gate, app variants, Node pin, and acceptance commands. |
+| `migration/react-native/PHASE-1E-J-CODE-AUDIT.md` | Direct code-review record supporting the accepted Phase 1E–1J checkpoint and separating product findings from harness artifacts. |
+| `migration/react-native/PHASE-1K-RELEASE-PIPELINE.md` | Phase 1K Expo web/Vercel/release-planner/CNG packaging implementation and validation policy. |
+| `migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md` | Accepted Phase 1L continuous native doctor/CNG/compile/launch gate; pending real native evidence carries into the Phase 1 hard exit. |
+| `migration/react-native/PHASE-1M-CUTOVER.md` | Active Phase 1M parity, production-like preview, rollback rehearsal, explicit production approval and legacy-retirement gate. |
 | `migration/react-native/MASTER-PLAN.md` | Machine-readable controlling architecture for the approved Expo + React Native universal migration. |
 | `migration/react-native/CHECKPOINTS.md` | Migration checkpoint/source-of-truth protocol and handoff gates. |
 | `release/prelaunch-checklist.md` | Web, Firebase, native, and store-release checklist. |

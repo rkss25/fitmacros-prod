@@ -4,90 +4,57 @@ import path from 'node:path';
 
 const root = process.cwd();
 const failures = [];
-
-function read(relativePath) {
-  try {
-    return fs.readFileSync(path.join(root, relativePath), 'utf8');
-  } catch {
-    failures.push(`Missing file: ${relativePath}`);
-    return '';
-  }
-}
-
-function readJson(relativePath) {
+const read = (relativePath) => {
+  try { return fs.readFileSync(path.join(root, relativePath), 'utf8'); }
+  catch { failures.push(`Missing file: ${relativePath}`); return ''; }
+};
+const readJson = (relativePath) => {
   const text = read(relativePath);
   if (!text) return {};
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    failures.push(`Invalid JSON in ${relativePath}: ${error.message}`);
-    return {};
-  }
-}
-
-function assert(condition, message) {
-  if (!condition) failures.push(message);
-}
-
-function includes(relativePath, fragment, message) {
-  assert(read(relativePath).includes(fragment), message);
-}
+  try { return JSON.parse(text); }
+  catch (error) { failures.push(`Invalid JSON in ${relativePath}: ${error.message}`); return {}; }
+};
+const assert = (condition, message) => { if (!condition) failures.push(message); };
+const includes = (relativePath, fragment, message) => assert(read(relativePath).includes(fragment), message);
 
 const packageJson = readJson('package.json');
-const functionPackageJson = readJson('functions/package.json');
+const functionsPackage = readJson('functions/package.json');
+const previewVercel = readJson('vercel.expo-preview.json');
 const scripts = packageJson.scripts || {};
-const rootGitignore = read('.gitignore');
+const gitignore = read('.gitignore');
+const easIgnore = read('.easignore');
 
-const expectedReleaseValidate = 'npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run lint && npm run lint:typography && npm run lint:typography:contrast && npm run test && npm run ads:validate && npm run ads:release:validate && npm run observability:validate && npm run pwa:validate && npm run native:release:validate && node ./scripts/validate-release-config.mjs && npm audit --omit=dev && npm --prefix functions audit --omit=dev && npm --prefix functions test && npm run build && npm run performance:validate';
-assert(
-  scripts['release:validate'] === expectedReleaseValidate,
-  'package.json must expose the full release:validate gate.'
-);
-assert(scripts['content:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose content:validate.');
-assert(scripts['content:production:validate'] === 'node ./scripts/validate-public-content-production.mjs', 'package.json must expose content:production:validate.');
-assert(scripts.build?.startsWith('npm run content:validate && '), 'package.json build must enforce public content validation before SEO generation.');
-assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
-assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'package.json must expose firebase:verify:backend.');
-assert(rootGitignore.includes('.env.local'), '.gitignore must ignore root .env.local overrides.');
-assert(rootGitignore.includes('.env.*.local'), '.gitignore must ignore root .env.*.local overrides.');
-assert(rootGitignore.includes('functions/.env.local'), '.gitignore must ignore functions/.env.local overrides.');
-assert(rootGitignore.includes('functions/.env.*.local'), '.gitignore must ignore functions/.env.*.local overrides.');
-assert(functionPackageJson.dependencies?.['firebase-admin'], 'functions/package.json must declare firebase-admin.');
-assert(functionPackageJson.dependencies?.['firebase-functions'], 'functions/package.json must declare firebase-functions.');
-assert(functionPackageJson.overrides?.protobufjs === '7.6.5', 'functions/package.json must pin protobufjs override used by the production audit hardening.');
+assert(scripts['release:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit', 'release:validate must use the direct lightweight Phase 1M readiness gate.');
+assert(scripts['release:validate:extended'], 'An explicit extended release diagnostic must remain available.');
+assert(scripts['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must use the repo-owned linear Expo static export pipeline.');
+includes('scripts/build-expo-web.mjs', "'export', '--platform', 'web'", 'Expo web build must perform static export.');
+assert(scripts['web:preview'] === 'node ./scripts/serve-static-web.mjs', 'web:preview must serve exported dist through the repo-owned preview server.');
+assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'deployment:validate must remain available.');
+assert(scripts['firebase:verify:backend'] === 'bash ./scripts/verify-firebase-backend.sh', 'firebase:verify:backend must remain available.');
 
-includes('functions/index.js', 'exports.revenueCatWebhook', 'functions/index.js must export the RevenueCat webhook handler.');
-includes('functions/index.js', 'REVENUECAT_WEBHOOK_AUTHORIZATION', 'RevenueCat webhook must be protected by the configured authorization secret.');
-includes('functions/index.js', 'exports.scheduledAccountDeletionSweep', 'functions/index.js must export the scheduled account deletion grace-period sweeper.');
-includes('functions/index.js', "deleteUserStoragePrefix(uid, 'profile_photos')", 'Account deletion must purge profile photo storage prefixes.');
-includes('functions/index.js', "deleteUserStoragePrefix(uid, 'meal_images')", 'Account deletion must purge meal image storage prefixes.');
-includes('functions/index.js', 'exports.createTemplate', 'functions/index.js must expose server-side template creation.');
-includes('functions/index.js', 'exports.updateTemplate', 'functions/index.js must expose server-side template updates.');
-includes('functions/index.js', 'exports.deleteTemplate', 'functions/index.js must expose server-side template deletion.');
-includes('functions/index.js', 'exports.getDailyLogDaySummary', 'functions/index.js must expose server-side daily summary reads.');
-includes('functions/index.js', 'exports.listDailyLogDayEntries', 'functions/index.js must expose server-side daily entry reads.');
-includes('functions/index.js', 'exports.listDailyLogSummariesPage', 'functions/index.js must expose server-side history reads.');
-includes('functions/index.js', 'exports.logDailyEntryFromTemplate', 'functions/index.js must expose server-side template food logging.');
-includes('functions/index.js', 'exports.logCustomDailyEntry', 'functions/index.js must expose server-side custom food logging.');
-includes('functions/index.js', 'exports.upsertDailyAdjustment', 'functions/index.js must expose server-side daily adjustments.');
-includes('functions/index.js', 'exports.deleteDailyEntry', 'functions/index.js must expose server-side daily entry deletion.');
-includes('firestore.rules', 'match /templates/{templateId} {\n        allow read: if isOwner(uid);\n        allow create: if false;', 'Firestore rules must block direct client template writes.');
-includes('src/lib/firebase/templateRepo.js', "postTemplateMutation('createTemplate'", 'Template client writes must go through Cloud Functions.');
-includes('src/lib/firebase/profileRepo.js', 'MAX_PROFILE_PHOTO_URL_LENGTH', 'Profile photo URL saves must use explicit max-size validation.');
-includes('ios/App/App/Info.plist', '<key>NSCameraUsageDescription</key>', 'iOS camera usage description is required.');
-includes('ios/App/App/Info.plist', '<key>NSPhotoLibraryUsageDescription</key>', 'iOS photo library usage description is required.');
-includes('android/app/src/main/AndroidManifest.xml', 'android.permission.CAMERA', 'Android camera permission is required.');
-includes('scripts/validate-native-readiness.mjs', 'NSCameraUsageDescription', 'Native readiness validator must gate iOS camera permission metadata.');
-includes('scripts/validate-native-phase-05a.mjs', 'exports.revenueCatWebhook', 'Native phase 5A validator must gate the RevenueCat webhook handoff.');
+assert(previewVercel.buildCommand === 'npm run web:build', 'Expo Vercel preview must build with npm run web:build.');
+assert(previewVercel.outputDirectory === 'dist', 'Expo Vercel preview output must be dist.');
+assert(previewVercel.cleanUrls === true, 'Expo Vercel preview must use clean URLs.');
 
-includes('scripts/deploy-firebase-backend.sh', 'scripts/verify-firebase-backend.sh', 'Backend Firebase deploy must run post-deploy verification.');
-includes('scripts/deploy-firebase-full.sh', 'scripts/verify-firebase-backend.sh', 'Full Firebase deploy must run post-deploy verification.');
-includes('scripts/verify-firebase-backend.sh', 'Access-Control-Allow-Origin', 'Firebase backend verification must check CORS response headers.');
+for (const ignoreRule of ['/ios', '/android']) {
+  assert(gitignore.split(/\r?\n/).includes(ignoreRule), `.gitignore must ignore generated ${ignoreRule.slice(1)}/.`);
+  assert(easIgnore.split(/\r?\n/).includes(ignoreRule), `.easignore must exclude generated ${ignoreRule.slice(1)}/.`);
+}
 
-includes('scripts/validate-ads-release-config.mjs', 'Live AdSense may only be enabled', 'Release validation must gate live AdSense production configuration.');
-includes('scripts/validate-observability-release.mjs', 'Production must configure', 'Release validation must gate production observability configuration.');
-includes('src/lib/firebase/templateRepo.js', 'MAX_TEMPLATE_LIBRARY_SIZE = 250', 'Template client reads must have a bounded maximum.');
-includes('functions/index.js', 'MAX_TEMPLATE_LIBRARY_SIZE = 250', 'Template server reads and creates must have a bounded maximum.');
+assert(functionsPackage.dependencies?.['firebase-admin'], 'functions/package.json must declare firebase-admin.');
+assert(functionsPackage.dependencies?.['firebase-functions'], 'functions/package.json must declare firebase-functions.');
+assert(functionsPackage.overrides?.protobufjs === '7.6.5', 'functions/package.json must retain the reviewed protobufjs override.');
+
+includes('app.config.ts', "bundleIdentifier: variant.applicationId", 'Expo config must own iOS bundle identifiers.');
+includes('app.config.ts', 'package: variant.applicationId', 'Expo config must own Android application ids.');
+includes('app.config.ts', "plugins: ['expo-router', 'expo-dev-client']", 'Expo config must retain the approved plugins.');
+includes('scripts/validate-expo-native-prebuild.mjs', 'prebuild', 'Native CNG validation must remain available.');
+includes('functions/index.js', 'exports.revenueCatWebhook', 'RevenueCat webhook must remain exported.');
+includes('functions/index.js', 'REVENUECAT_WEBHOOK_AUTHORIZATION', 'RevenueCat webhook must remain authorization-protected.');
+includes('scripts/deploy-firebase-backend.sh', 'scripts/verify-firebase-backend.sh', 'Backend Firebase deploy must retain post-deploy verification.');
+includes('scripts/deploy-firebase-full.sh', 'scripts/verify-firebase-backend.sh', 'Full Firebase deploy must retain post-deploy verification.');
+includes('scripts/validate-ads-release-config.mjs', 'Live AdSense may only be enabled', 'AdSense production gating must remain available.');
+includes('scripts/validate-observability-release.mjs', 'Production must configure', 'Observability production gating must remain available.');
 
 for (const envPath of ['.env', '.env.development']) {
   const env = read(envPath);

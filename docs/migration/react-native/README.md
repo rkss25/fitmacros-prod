@@ -16,16 +16,20 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 8. `docs/migration/react-native/PHASE-1G-PUBLIC-WEB.md`
 9. `docs/migration/react-native/PHASE-1H-AUTH-SESSION.md`
 10. `docs/migration/react-native/PHASE-1I-PROTECTED-FEATURES.md`
-10. `docs/migration/react-native/STATUS.md`
-11. `docs/migration/react-native/MASTER-PLAN.md`
-12. `docs/migration/react-native/BASELINE-INVENTORY.md`
-13. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-14. `docs/migration/react-native/PARITY-MATRIX.md`
-15. `docs/migration/react-native/RISK-REGISTER.md`
-16. `docs/migration/react-native/VALIDATION-MATRIX.md`
-17. `docs/migration/react-native/CHECKPOINTS.md`
-18. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-19. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+11. `docs/migration/react-native/PHASE-1J-WEB-INTEGRATIONS.md`
+12. `docs/migration/react-native/PHASE-1K-RELEASE-PIPELINE.md`
+13. `docs/migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md`
+14. `docs/migration/react-native/PHASE-1M-CUTOVER.md`
+15. `docs/migration/react-native/STATUS.md`
+16. `docs/migration/react-native/MASTER-PLAN.md`
+17. `docs/migration/react-native/BASELINE-INVENTORY.md`
+18. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+19. `docs/migration/react-native/PARITY-MATRIX.md`
+20. `docs/migration/react-native/RISK-REGISTER.md`
+21. `docs/migration/react-native/VALIDATION-MATRIX.md`
+22. `docs/migration/react-native/CHECKPOINTS.md`
+23. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+24. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -41,6 +45,10 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 | `PHASE-1H-AUTH-SESSION.md` | Six-item Phase 1H auth/session ledger covering current web providers/UIDs, shared web/native session state, startup/onboarding routing, platform-neutral auth UI, fail-closed native provider shell and Phase 2 native-provider deferral. |
 | `PHASE-1I-PROTECTED-FEATURES.md` | Ten-item Phase 1I protected-feature ledger covering onboarding/profile, Today, History, Quick Log, Meals/auto-log, Insights/Projection, Premium, Notifications/More/account lifecycle, assisted entry and Admin/Wiki; records exact web parity ownership plus pending native compile evidence. |
 | `PHASE-1J-WEB-INTEGRATIONS.md` | Six-item Phase 1J ledger covering Paddle, AdSense, Turnstile, GA4, Sentry/observability and browser-provider isolation, with Phase 1I sequencing acceptance and deferred formal Phase 1J gate recorded. |
+| `PHASE-1K-RELEASE-PIPELINE.md` | Accepted Phase 1K Expo web/Vercel/release-planner/CNG packaging implementation and lightweight validation policy. |
+| `PHASE-1L-NATIVE-COMPILE-GATE.md` | User-accepted Phase 1L native doctor, clean-CNG, iOS/Android compile, protected-route launch and evidence policy; pending real native compile/launch evidence is carried into the Phase 1 hard exit. |
+| `PHASE-1M-CUTOVER.md` | Active Phase 1M full-parity, production-like preview, cutover rehearsal/approval, post-cutover verification and retirement gate. |
+| `LEGACY-RETIREMENT-MANIFEST.md` | Post-stability retirement inventory; intentionally blocked until Expo production cutover is explicitly approved and verified stable. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |
 | `BASELINE-INVENTORY.md` | Verified current routes, dependencies, backend/integration contracts, event/consent/ads/billing/PWA owners, and deferred baseline evidence. |

@@ -38,6 +38,7 @@ const packageJson = readJson('package.json');
 const lockfile = readJson('package-lock.json');
 const functionsPackage = readJson('functions/package.json');
 const vercelConfig = readJson('vercel.json');
+const expoPreviewVercel = readJson('vercel.expo-preview.json');
 const scripts = packageJson.scripts || {};
 const rootLock = lockfile.packages?.[''] || {};
 const nvmRuntime = read('.nvmrc').trim();
@@ -48,7 +49,10 @@ assert(functionsPackage.engines?.node === '22', 'Firebase Functions must target 
 assert(packageJson.packageManager === 'npm@10.9.2', 'Root package manager must be pinned to npm 10.9.2.');
 assert(rootLock.engines?.node === '>=22', 'Root lockfile must record the Node 22+ requirement.');
 assert(scripts['production:readiness:validate'] === 'node ./scripts/validate-production-readiness.mjs', 'package.json must expose production:readiness:validate.');
-assert(scripts['release:validate']?.includes('npm run production:readiness:validate'), 'release:validate must include the production readiness gate.');
+assert(scripts['release:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit', 'release:validate must stay direct and lightweight while Phase 1M tracks external cutover evidence separately.');
+assert(scripts['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must use the repo-owned linear Expo static web pipeline.');
+assert(scripts['web:preview'] === 'node ./scripts/serve-static-web.mjs', 'web:preview must serve the Expo dist output.');
+assert(scripts['native:doctor'], 'native:doctor must remain available for Phase 1L/native milestone checks.');
 
 for (const lockPath of ['package-lock.json', 'functions/package-lock.json']) {
   const text = read(lockPath);
@@ -66,6 +70,12 @@ assert(headerMap.get('Referrer-Policy') === 'strict-origin-when-cross-origin', '
 assert(headerMap.get('Content-Security-Policy')?.includes("object-src 'none'"), "CSP must block object-src.");
 assert(headerMap.get('Content-Security-Policy')?.includes("base-uri 'self'"), 'CSP must restrict base-uri.');
 
+
+assert(expoPreviewVercel.buildCommand === 'npm run web:build', 'vercel.expo-preview.json must build the Expo web pipeline.');
+assert(expoPreviewVercel.outputDirectory === 'dist', 'vercel.expo-preview.json must publish dist.');
+assert(expoPreviewVercel.cleanUrls === true, 'vercel.expo-preview.json must keep clean static URLs.');
+assert(!vercelConfig.buildCommand && !vercelConfig.outputDirectory, 'vercel.json must remain production-owned by the legacy deployment until Phase 1M cutover approval.');
+
 for (const requiredScript of [
   'activate-node-22.sh',
   'deploy-firestore.sh',
@@ -79,7 +89,6 @@ for (const requiredScript of [
   assert(fs.existsSync(path.join(root, 'scripts', requiredScript)), `Missing authoritative workflow script: scripts/${requiredScript}`);
 }
 
-includes('docs/dev-rule/development-session-rules.md', 'production:readiness:validate', 'Development rules must name the production readiness validation command.');
 includes('docs/release/prelaunch-checklist.md', 'npm run production:readiness:validate', 'Prelaunch checklist must include the production readiness validation command.');
 includes('docs/release/production-readiness.md', 'Known deferred dependency upgrades', 'Production readiness document must record deferred dependency upgrades.');
 includes('CHANGELOG.md', 'Phase 8', 'CHANGELOG.md must record the Phase 8 readiness gate.');

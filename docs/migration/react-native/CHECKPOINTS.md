@@ -2,9 +2,9 @@
 
 Last reconciled: 2026-09-08
 
-## 2026-09-08 validation checkpoint recalibration
+## 2026-09-08 validation checkpoint policy
 
-For final Phase 1J closure, do not use recursive prerequisite chaining. The repository's `migration:phase1j:validate` command is now the single linear acceptance run and must be allowed to complete once. A failed exact marketing-copy substring is not a migration blocker when exported `<main>` content is meaningful and crawler-visible; stale test mocks are repaired in the harness rather than by changing production behavior.
+Phase 1E–1J are accepted at the current repository checkpoint after direct code audit and accumulated implementation evidence. Routine validators must remain small, deterministic and proportional to touched scope. Do not recursively replay accepted phases or treat stale mocks, shared-process Firebase state, exact-copy checks or shell orchestration hangs as product blockers unless they expose an actual implementation requirement failure.
 
 ## Core principle
 
@@ -161,6 +161,11 @@ The Phase 1J implementation candidate covers all six controlling web-integration
 
 ## Current exact next checkpoint
 
-**Resolve the Phase 1F Expo public-folder export blocker, then resume the Phase 1J formal chain.**
+**Phase 1L is accepted by explicit user instruction on 2026-09-08. Phase 1M — Full parity, cutover and retirement — is the active controlling master-plan phase.**
 
-First run the narrow `npm run expo:web:build`. The public-asset source guard now includes a recursive Node copyability probe, so any repeat failure can be attributed more precisely before changing source. Only after `expo:web:build` passes should `npm run migration:phase1j:validate` be rerun. That formal command intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA checks. Actual iOS/Android compile/launch evidence remains separate where required. Stop before Phase 1K.
+The current checkpoint is **pre-cutover readiness**, not production promotion. Phase 1M must collect focused web/PWA regression, one Expo web build, production-like Vercel preview/runtime evidence, authenticated/provider/PWA checklist evidence, real iOS/Android compile/launch viability and a production-like rollback rehearsal before production can be considered.
+
+Do not reopen accepted Phase 1E–1L implementation merely to make historical harnesses green. The Phase 1M source gate is deliberately small and evidence-driven. External/runtime evidence may remain pending without failing source readiness. A genuine product, architecture, security, build, provider, data-compatibility or native compile/runtime defect is still a blocker when its corresponding Phase 1M gate is due.
+
+Production `fitmacros.app` remains on the legacy Vite/Vercel contract until the user gives **separate explicit cutover approval after the pre-cutover evidence is complete**. Vite/Capacitor retirement is a later Phase 1M action and remains prohibited until the Expo production deployment has been verified stable.
+

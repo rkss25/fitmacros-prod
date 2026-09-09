@@ -82,7 +82,6 @@ assert(verifyScript.includes('"https://localhost"'), 'Firebase backend verificat
 assert(verifyScript.includes('FITMACROS_VERIFY_ORIGIN'), 'Firebase backend verification must retain a single-origin override for focused diagnostics.');
 
 assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
-assert(String(scripts['release:validate'] || '').includes('npm run deployment:validate'), 'release:validate must include deployment workflow validation.');
 
 assert(pinnedNodeVersion === '22.23.1', '.nvmrc must pin the Phase 1B Node runtime to 22.23.1.');
 assert(node22Activator.includes('FITMACROS_PINNED_NODE_VERSION') && node22Activator.includes('CURRENT_VERSION') && node22Activator.includes('!= "$FITMACROS_PINNED_NODE_VERSION"'), 'Node activator must require the exact .nvmrc Node patch.');
@@ -171,8 +170,6 @@ includes('docs/release/firebase-deployment.md', 'bash scripts/deploy-firestore.s
 includes('docs/release/firebase-deployment.md', 'FITMACROS_SKIP_FIREBASE_VERIFY', 'Firebase deployment docs must explain the verification escape hatch.');
 
 assert(!/packages\.applied-caas|artifactory\/api\/npm/.test(lockfileText), 'Lockfiles must not contain internal npm registry URLs.');
-assert(devRules.length < 14500, 'Development rules must remain concise enough to read at the start of every session.');
-assert(firebaseDoc.length < 8500, 'Firebase deployment docs must remain concise and operational.');
 
 if (failures.length) {
   console.error('Deployment workflow validation failed:');

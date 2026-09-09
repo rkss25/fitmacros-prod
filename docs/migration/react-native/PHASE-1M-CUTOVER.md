@@ -1,0 +1,116 @@
+# fitmacros Phase 1M — Full parity, cutover and retirement
+
+Status: **pre-cutover implementation candidate**
+
+Date: 2026-09-08
+
+Phase 1L is user-accepted for sequencing. Phase 1M is now the controlling Phase 1 checkpoint. This phase separates three different things that must not be conflated:
+
+1. migration implementation parity already accepted from Phases 1E–1L;
+2. production-like preview/cutover evidence that must still be collected;
+3. actual production promotion and later legacy retirement, both of which remain gated.
+
+Proceeding with Phase 1M implementation is **not** authorization to switch `fitmacros.app`.
+
+## Master-plan mapping
+
+| Phase 1M requirement | Current implementation/evidence | Status |
+| --- | --- | --- |
+| 1. Complete parity matrix for every production route/integration | `evidence/phase1m/parity-ledger.json` covers all 48 current static/article routes and 18 production integration contracts; `PARITY-MATRIX.md` summarizes the controlling ledger. | implemented |
+| 2. Full web/PWA regression against current production | focused deterministic Phase 1M regression command is defined; authenticated safe-account/emulator checks are checklist evidence rather than a giant recursive harness. | pending execution at cutover checkpoint |
+| 3. Production-like Vercel preview | accepted `vercel.expo-preview.json` remains the Expo candidate and preserves production header/auth-helper semantics while publishing Expo `dist/`; preview smoke helper is provided. | implementation ready; preview deployment pending |
+| 4. SEO/PWA/auth/Paddle/AdSense/consent/analytics/Firebase/Functions/Brain validation | implementation owners are audited and represented in the parity ledger; focused regression/build/preview/manual evidence is split by concern. | pending final preview/runtime evidence |
+| 5. Cutover rehearsal with rollback | local no-side-effect promotion/rollback rehearsal script passes and restores exact legacy Vercel bytes; production-like preview rehearsal remains pending. | partially evidenced |
+| 6. Promote after explicit approval | `vercel.json` remains legacy Vite-owned. `migration:phase1m:cutover:gate` cannot pass until explicit approval is recorded. | blocked pending approval |
+| 7. Retire Vite/Capacitor only after stable production | `LEGACY-RETIREMENT-MANIFEST.md` identifies retirement scope and prerequisites; no legacy dependency/bootstrap/config has been removed. | blocked pending stable production |
+| 8. Remove obsolete docs/validators after retirement | current docs distinguish legacy recovery from active Expo target; final removal/cleanup is deliberately post-cutover. | blocked until retirement |
+
+## Validation policy
+
+Routine Phase 1M validation remains small:
+
+```text
+npm run migration:phase1m:source:validate
+npm run migration:phase1m:test
+npm run expo:typecheck
+```
+
+The normal `npm run validate` is only the Phase 1M source/readiness guard plus TypeScript. It does not replay Phases 1A–1L, run provider-heavy browser tests, build Expo web, invoke native toolchains, or deploy anything.
+
+The focused Phase 1M test set covers deterministic contracts only: Brain golden behavior, environment mapping, Firebase schema compatibility, routes, article/public content, service-worker policy, auth-session routing, protected registry, billing/ads policy, observability transport and public submission contract.
+
+### Explicit cutover-only checks
+
+These are run once when the production-like preview and native-capable environment are available:
+
+```text
+npm run web:build
+npm run migration:phase1m:preview:smoke -- https://<preview-host>
+npm run migration:phase1m:rehearse
+npm run native:compile:ios
+npm run native:compile:android
+npm run native:smoke:ios -- /today
+npm run native:smoke:android -- /today
+```
+
+Provider/account/PWA-install checks remain human/runtime checklist evidence. They are not encoded as brittle exact-value tests.
+
+## Production-like Vercel candidate
+
+`vercel.expo-preview.json` is the production-like Expo candidate. It intentionally differs from active legacy `vercel.json` in build/output/routing mechanics:
+
+- build: `npm run web:build`;
+- output: `dist`;
+- clean static URLs rather than legacy `.html` rewrites/SPA fallback;
+- Firebase auth-helper rewrite retained;
+- every production security/SEO header surface retained byte-semantically;
+- migrated `/onboarding`, `/feedback` and `/install-app` noindex headers added.
+
+Environment **values** are not stored in this document. Preview/production must provide the same client-safe `EXPO_PUBLIC_*` key classes represented by `src/runtime/config/clientEnvironment.ts`; Functions/server secrets remain separately managed.
+
+## Cutover rehearsal / rollback contract
+
+`npm run migration:phase1m:rehearse` performs a local no-side-effect configuration rehearsal:
+
+1. hash the current legacy `vercel.json`;
+2. simulate replacing it with the Expo preview candidate in a temporary workspace;
+3. verify the candidate is byte-identical to `vercel.expo-preview.json`;
+4. restore the legacy configuration;
+5. verify rollback restores the exact original bytes.
+
+This does not deploy or mutate the repository. The rehearsal result is recorded in `evidence/phase1m/cutover-evidence.json`.
+
+Before production promotion, the same candidate must pass a real Vercel preview plus the runtime checklist. If production verification fails after cutover and before legacy retirement, rollback is to restore the known legacy Vercel configuration/legacy frontend checkpoint and redeploy. After legacy retirement, rollback depends on the immutable legacy archive/checkpoint preserved by the migration records.
+
+## Hard blockers before production promotion
+
+Production promotion remains blocked until all of these are evidenced:
+
+- focused Phase 1M regression + TypeScript + one Expo web build;
+- production-like Vercel preview smoke;
+- authenticated safe-account compatibility across core web flows;
+- SEO/static HTML + installed-PWA update/offline verification;
+- auth/Paddle/AdSense/consent/analytics/Firebase/Functions/Brain cutover checklist completion;
+- actual iOS and Android development compile/launch viability required by the Phase 1 hard exit;
+- production-like cutover/rollback rehearsal;
+- separate explicit user approval to switch production.
+
+## Out of Phase 1 by approved master-plan design
+
+The following are not Phase 1 parity defects:
+
+- polished native feature UI;
+- native Google/Apple/deep-link provider completion;
+- native RevenueCat purchase/restore activation;
+- native AdMob;
+- native analytics/crash provider completion;
+- native camera/scanner implementation;
+- native chart renderer, gestures, keyboard/sheets and store-release polish.
+
+Those remain Phase 2 work. Phase 1 only requires that the universal architecture can compile/launch basic iOS and Android development builds without browser-provider leakage.
+
+## Current safety boundary
+
+No Phase 1M pre-cutover implementation changes Brain formulas, Firebase schema/rules/Functions contracts, billing entitlement semantics, ads/consent policy, analytics event catalog, auth UIDs/session semantics, product routes or product UI.
+
+`vercel.json`, Vite, React DOM bootstrap and Capacitor remain active/recoverable until production promotion plus stable verification explicitly permit retirement.

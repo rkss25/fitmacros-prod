@@ -1,16 +1,42 @@
 # fitmacros React Native migration validation matrix
 
-## 2026-09-08 Phase 1E–1J validation orchestration rule
+## 2026-09-08 Phase 1M pre-cutover validation policy
 
-Formal validation remains strict on behavior and architecture, but it must not recursively rerun completed prerequisite phases or bind acceptance to exact presentation copy. For the Phase 1J migration checkpoint, use one linear `npm run migration:phase1j:validate` run. It covers the Phase 1C–1J source audit, Phase 1E–1J focused suites, one TypeScript check, one isolated native prebuild check, one Expo static export, semantic public static-content verification and PWA validation.
+Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M is active, but production promotion is not authorized.
 
-Phase-local `migration:phase1f:validate` through `migration:phase1i:validate` validate only their own phase. Prior accepted-phase evidence is not re-earned by nesting. Exported public HTML must still contain real non-placeholder `<main>` content before hydration, but marketing text may be split across markup or legitimately edited without requiring validator code changes.
+Normal validation remains intentionally small:
 
-## 2026-09-08 test-harness isolation correction
+```text
+npm run migration:phase1m:source:validate
+npm run migration:phase1m:test
+npm run expo:typecheck
+```
 
-Validation must distinguish application failures from harness/setup failures. The current checkpoint records Phase 1H at 71/71 tests. Phase 1I's next run produced 57 passing tests plus four suite-setup failures: two stale adapter mocks and two duplicate-Firestore-initialization errors caused by sharing real-Firebase suites in one single-fork process. Those setup failures are corrected in the test harness without changing production behavior.
+`npm run validate`, `npm run ci:validate` and `npm run release:validate` use only the lightweight Phase 1M source/readiness guard plus TypeScript. They do not recursively replay earlier phases, invoke provider-heavy browser suites, build Expo web, run native toolchains or deploy anything.
 
-The final Phase 1J validator is now Node-owned and linear rather than an npm-within-npm tree. It runs each unique source check and focused suite once, isolates the two real-Firebase Phase 1I suites, performs one TypeScript pass, one native prebuild validation, one Expo static export, semantic public-content validation and the PWA checks. Exact marketing copy, stale mocks and parent-shell return quirks are not acceptance criteria.
+The focused Phase 1M regression intentionally covers deterministic contracts only: Brain golden scenarios, environment mapping, Firebase schema compatibility, route/article/public content, service-worker policy, auth-session routing, protected-feature registry, billing/ads policy, observability transport and public submission behavior.
+
+Cutover-only evidence remains separate because it depends on the real target environment: one Expo web build, production-like Vercel preview smoke, authenticated safe-account/provider/PWA checks, actual iOS/Android compile/launch viability, rollback rehearsal and explicit production approval. Pending external evidence is reported as pending by the source guard; it is not converted into a false product failure.
+
+The current Phase 1M machine-readable evidence is under `evidence/phase1m/`. `parity-ledger.json` covers 48 static/article routes and 18 integration contracts. `cutover-evidence.json` keeps implementation parity, preview/runtime verification, native hard-exit evidence, explicit approval, production promotion, stable-production verification and legacy retirement as distinct gates.
+
+## 2026-09-08 accepted Phase 1E–1J audit and Phase 1K validation policy
+
+The user accepted the current Phase 1J repository checkpoint after direct Phase 1E–1J code audit plus accumulated implementation evidence. See `PHASE-1E-J-CODE-AUDIT.md`.
+
+Routine validation is now intentionally small and deterministic. `npm run validate` / `npm run migration:phase1k:validate` checks the Phase 1K release-pipeline invariants, release-planner smoke scenarios and strict TypeScript. It does **not** recursively rerun accepted phases, provider-heavy UI suites, Expo export and native prebuild on every change.
+
+Focused normal suites remain phase-local. Broader behavior suites are preserved under explicit `:extended` commands for touched-scope diagnostics and later release/cutover work. Real web export is `npm run web:build`; native diagnostics are `npm run native:doctor` and `npm run native:prebuild:clean`.
+
+Known closure-time harness artifacts — exact marketing-copy matching, stale provider mocks, raw GA bootstrap call-count assumptions, environment-value literals, shared-process Firebase initialization and npm parent-process hangs — are not product failures by themselves. They block only when they demonstrate a real product, architecture, security, compile/build or explicit master-plan requirement failure.
+
+### Phase 1K implementation evidence in the AI environment
+
+- `node scripts/validate-phase1k-release-pipeline.mjs --source-only` — PASS.
+- `node scripts/validate-phase1k-release-pipeline.mjs --smoke-only` — PASS.
+- `node scripts/validate-phase1k-release-pipeline.mjs` — PASS.
+- direct syntax checks for the new/changed Node release/build validators — PASS.
+- dependency-backed Vitest/TypeScript/Expo execution is not claimed from this AI environment because the attempted dependency install did not complete. Existing user evidence for TypeScript, Expo static export and isolated native prebuild is carried forward; no production application/dependency code changed in Phase 1K.
 
 ## Non-negotiable validation rule
 
@@ -132,20 +158,20 @@ Formal Phase 1F–1J dependency-backed validation remains pending rerun.
 | Domain migration guard | `npm run domain:validate` | domain/web host changes | pass |
 | Legacy Capacitor validators | `npm run capacitor:validate`, native phase/readiness validators | until Capacitor retirement | pass for reference implementation |
 | Release planner | `npm run release:plan -- <files>` | every handoff with known file list | correct deploy/build classification |
-| Future Expo doctor | `npx expo-doctor` after Expo exists | every foundation/native dependency milestone | clean or documented upstream blocker |
-| Future Expo web export | future repo command based on `npx expo export --platform web` | 1B.3 onward | static output + validators |
-| Future architecture/platform-boundary tests | added during 1B.* | every platform adapter change | web bundle avoids native init; native entry avoids browser globals |
+| Phase 1L Expo doctor | `npm run native:doctor` | every foundation/infrastructure milestone and meaningful native dependency/config change | pass or documented upstream/tooling blocker |
+| Expo web export | `npm run web:build` | web release-output changes and Phase 1M cutover regression | static output + validators |
+| Phase 1L native architecture source gate | `npm run migration:phase1l:validate` | every universal/native architecture milestone | direct source/evidence ownership pass; no recursive historical replay |
 
 ## 2. Validation requiring the home Mac / native environment
 
 | Validation | Environment | Phase / trigger |
 | --- | --- | --- |
-| Clean CNG generation/prebuild | Mac + Expo/native toolchain | 1B.1 and meaningful native config changes |
-| Xcode compile | macOS/Xcode | foundation and native dependency/config changes |
-| iOS Simulator launch | Mac/Xcode | foundation and feature milestones |
+| Clean CNG generation/prebuild | Expo/native-capable environment | Phase 1L meaningful native config/dependency changes |
+| iOS development compile | macOS/Xcode/CocoaPods | `npm run native:compile:ios` at Phase 1L foundation and native dependency/config changes |
+| iOS protected-route launch | Mac/Xcode + booted Simulator | `npm run native:smoke:ios -- /today` at Phase 1L feature milestones |
 | Physical iPhone QA | real device | Phase 2 critical flows/release |
-| Android Gradle compile | Android SDK/Studio | foundation and native dependency/config changes |
-| Android Emulator launch | Android SDK/Studio | foundation and feature milestones |
+| Android development compile | Android SDK/JDK | `npm run native:compile:android` at Phase 1L foundation and native dependency/config changes |
+| Android protected-route launch | Android SDK/adb + running emulator/device | `npm run native:smoke:android -- /today` at Phase 1L feature milestones |
 | Physical Android QA | real device | Phase 2 critical flows/release |
 | Native keyboard/focus | simulator + physical device | composers/forms Phase 2 |
 | Native gestures/sheets | simulator + physical device | composer/navigation Phase 2 |
@@ -159,6 +185,21 @@ Formal Phase 1F–1J dependency-backed validation remains pending rerun.
 | Performance/frame profiling | representative iPhone/Android hardware | Phase 2 |
 | EAS Build | EAS | foundation/release checkpoints when authorized |
 | TestFlight / Play internal | store distribution | Phase 2 release |
+
+## Phase 1L current native compile-gate evidence — 2026-09-08
+
+Phase 1L deliberately separates lightweight architecture validation from native-capable evidence. The normal gate does not recursively replay historical tests or attempt Xcode/Gradle inside StackBlitz.
+
+Current evidence state:
+
+- Phase 1L source/evidence guard: run from the delivered repository and record in `evidence/phase1l/native-compile-gate.json`;
+- isolated clean CNG generation: **PASS** from user-provided 2026-09-08 `npm run expo:native:prebuild:validate` evidence;
+- Expo Doctor: pending current milestone run; an upstream/network/tooling blocker may be recorded without being mislabeled as a product defect;
+- iOS development compile: pending Workflow 2/native-capable Mac evidence;
+- Android development compile: pending Android SDK/JDK evidence;
+- iOS/Android `/today` launch smoke: pending installed development-build simulator/emulator evidence.
+
+Passing source or CNG generation never substitutes for Xcode/Gradle compilation or route-launch proof. Native visual polish remains outside the Phase 1L gate.
 
 ## 2A. Phase 1A closure reconciliation — 2026-09-04
 

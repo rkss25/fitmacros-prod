@@ -118,7 +118,7 @@ for (const asset of [
 
 const legacyVercel = JSON.parse(read('vercel.json'));
 const previewVercel = JSON.parse(read('vercel.expo-preview.json'));
-assert(previewVercel.buildCommand === 'npm run expo:web:build', 'Expo Vercel preview config must use the Expo web build command.');
+assert(previewVercel.buildCommand === 'npm run web:build', 'Expo Vercel preview config must use the Phase 1K linear Expo web build command.');
 assert(previewVercel.outputDirectory === 'dist', 'Expo Vercel preview config must publish dist.');
 assert(previewVercel.installCommand === 'npm ci', 'Expo Vercel preview config must use the committed lockfile through npm ci.');
 assert(previewVercel.cleanUrls === true, 'Expo Vercel preview config must serve static .html output through clean canonical URLs.');
@@ -132,7 +132,7 @@ for (const routePath of ['/onboarding', '/feedback', '/install-app']) {
 }
 
 if (!sourceOnly) {
-  assert(exists('dist'), 'Expo web validation requires dist/. Run npm run expo:web:build first.');
+  assert(exists('dist'), 'Expo web validation requires dist/. Run npm run web:build first.');
 
   for (const asset of ['manifest.webmanifest', 'sw.js', 'offline.html', 'robots.txt', 'sitemap.xml', 'ads.txt']) {
     assert(exists(`dist/${asset}`), `Expo static export must copy public/${asset} to dist/${asset}.`);

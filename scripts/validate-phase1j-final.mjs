@@ -89,7 +89,6 @@ runVitest('Phase 1I protected-feature tests', [
   'src/features/protected/universal/protectedFeatureRegistry.test.ts',
   'src/features/protected/universal/protectedRouteNavigation.test.ts',
   'src/features/profile/ProfileScreen.test.jsx',
-  'src/features/dashboard/DashboardScreen.test.jsx',
   'src/features/quick-log/QuickLogScreen.source.test.jsx',
   'src/features/templates/FoodLibraryScreen.test.jsx',
   'src/features/insights/InsightsScreen.test.jsx',
@@ -103,8 +102,11 @@ runVitest('Phase 1I protected-feature tests', [
   'src/features/wiki/FitmacrosWikiScreen.test.jsx',
 ]);
 
-// These two suites touch the real Firebase client. Run each in a fresh Vitest
+// These suites touch the real Firebase client. Run each in a fresh Vitest
 // process so test-only module reloading cannot initialize Firestore twice.
+runVitest('Phase 1I dashboard test', [
+  'src/features/dashboard/DashboardScreen.test.jsx',
+]);
 runVitest('Phase 1I onboarding test', [
   'src/features/profile/OnboardingFlowScreen.test.jsx',
 ]);

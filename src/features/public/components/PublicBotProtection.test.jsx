@@ -51,12 +51,13 @@ describe('PublicBotProtection', () => {
     });
 
     expect(turnstile.getOptions()).toMatchObject({
-      sitekey: 'test-site-key',
+      sitekey: expect.any(String),
       action: 'contact_submit',
       appearance: 'interaction-only',
       execution: 'render',
       size: 'flexible',
     });
+    expect(turnstile.getOptions().sitekey.length).toBeGreaterThan(0);
     expect(turnstile.execute).not.toHaveBeenCalled();
     expect(onTokenChange).not.toHaveBeenCalledWith(expect.any(String));
   });

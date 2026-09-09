@@ -1,123 +1,109 @@
-# fitmacros Phase 1 web/PWA cutover checklist
+# fitmacros Phase 1M web/PWA cutover checklist
 
-This checklist is intentionally dormant during Phase 1A. It becomes the production gate only after all required Phase 1 migration work reaches parity.
+Status: **active pre-cutover gate**
 
-Production cutover is prohibited until every required item is checked with evidence and the user explicitly approves cutover.
+Production cutover is prohibited until every required item below has evidence and the user explicitly approves the production switch. Do not turn this checklist into one giant recursive validation command; evidence is collected by concern.
 
-## Source and rollback
+## Source, parity and rollback
 
-- [ ] Latest migration repository checkpoint is approved.
-- [ ] Immutable legacy React/Vite recovery tag/branch is confirmed.
-- [ ] Current production Vercel deployment identifier/hash is recorded.
-- [ ] `LEGACY-PORT-LEDGER.md` has no unresolved production fixes.
-- [ ] Rollback procedure has been rehearsed against a production-equivalent environment.
+- [x] Latest migration repository checkpoint is user-approved through Phase 1L sequencing.
+- [x] Phase 1M parity ledger covers every current production/static route and production integration contract.
+- [x] Immutable legacy recovery archive/checkpoint is retained by migration records.
+- [ ] `LEGACY-PORT-LEDGER.md` is reconciled immediately before cutover/freeze.
+- [x] Local Vercel config promotion/rollback rehearsal restores exact legacy bytes.
+- [ ] Rollback is rehearsed against the production-like Vercel preview/deployment workflow.
 
-## Build and dependency reproducibility
+## Build and focused regression
 
-- [ ] Clean `npm ci` succeeds from committed lockfile.
-- [ ] Expo dependency/doctor/config checks pass or have an explicitly accepted upstream blocker.
-- [ ] Expo web static export is reproducible from clean state.
-- [ ] Repository validators pass against the new architecture.
+- [ ] Clean dependency install succeeds from committed lockfile in the cutover environment.
+- [ ] `npm run migration:phase1m:test` passes.
+- [ ] `npm run expo:typecheck` passes.
+- [ ] `npm run web:build` produces the Expo static `dist/` output once from the cutover checkpoint.
+- [ ] No unexplained application assertion/build failure remains.
 
-## Route parity
+## Production-like Vercel preview
 
-- [ ] Every indexable public route is present at the same canonical path.
-- [ ] `/login` and utility routes preserve noindex/resolver behavior.
-- [ ] Every protected route is present and remains noindex/nofollow/noarchive.
-- [ ] More/settings contextual routes behave as intended.
-- [ ] old URLs do not break; redirects/rewrites are verified.
+- [x] `vercel.expo-preview.json` preserves production security/SEO header semantics.
+- [x] Firebase `/__/auth/(.*)` helper rewrite is present.
+- [x] Expo static clean-URL routing replaces legacy `.html`/SPA fallback rewrites.
+- [ ] Preview is deployed with the intended production client-safe environment key classes.
+- [ ] `npm run migration:phase1m:preview:smoke -- https://<preview-host>` passes.
 
-## SEO/static HTML
+## Route parity and SEO/static HTML
 
-- [ ] Indexable public routes contain meaningful static HTML before client hydration.
-- [ ] Titles/descriptions/canonicals/social metadata are correct.
-- [ ] Article slugs and structured data are preserved.
-- [ ] Sitemap route set matches intended indexable routes.
-- [ ] `robots.txt` is correct.
-- [ ] protected/user data cannot be indexed.
+- [ ] Every indexable public route is reachable at the same canonical path.
+- [ ] All 16 article slugs are reachable and statically meaningful before hydration.
+- [ ] `/login` and utility routes preserve noindex behavior.
+- [ ] onboarding/protected/context routes remain noindex/nofollow/noarchive as applicable.
+- [ ] titles/descriptions/canonicals/social metadata are correct.
+- [ ] sitemap/robots route set is correct and protected/user content is excluded.
 
-## PWA
+## PWA and root assets
 
-- [ ] Manifest is reachable and installability passes.
-- [ ] Service worker registration/update behavior passes.
-- [ ] offline shell behavior passes.
-- [ ] network-only provider paths remain network-only where required.
-- [ ] stale-build recovery does not create reload loops.
-- [ ] update activation/recovery has been tested on an actually installed PWA.
+- [ ] Manifest and icons are reachable and installability passes.
+- [ ] Installed-PWA service-worker registration/update activation passes.
+- [ ] Offline shell/recovery works without reload loops.
+- [ ] Firebase/Auth/Paddle/ads/analytics/observability provider paths remain network-only where required.
+- [ ] `/ads.txt`, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/sw.js` and required root assets return correctly.
 
-## Root/public files
+## Firebase/auth/data/Functions
 
-- [ ] `/ads.txt` returns the required plain-text content/headers.
-- [ ] `/robots.txt` is correct.
-- [ ] `/sitemap.xml` is correct.
-- [ ] manifest/icons are reachable.
-- [ ] required `.well-known`/association assets are correct where applicable.
-
-## Firebase/auth/data
-
-- [ ] Existing Firebase users can sign in.
-- [ ] Existing UIDs remain unchanged.
+- [ ] Existing Firebase test account signs in through the Vercel preview.
+- [ ] Existing UID/session/onboarding routing remains unchanged.
 - [ ] Existing profile/log/target/template/Brain-memory/entitlement data is readable.
-- [ ] writes remain schema-compatible with legacy data.
-- [ ] server-owned Function mutation paths remain authoritative.
-- [ ] Firebase auth helper rewrite/callback behavior is verified on Vercel.
+- [ ] Representative writes remain schema-compatible.
+- [ ] server-owned Function mutations remain authoritative.
+- [ ] Firebase auth callback/helper flow works through the Vercel rewrite.
 
-## Brain/domain
+## Brain/domain and core product
 
-- [ ] Brain scenario regression suite passes.
-- [ ] architecture boundary tests pass.
-- [ ] date/day-key behavior is verified.
-- [ ] onboarding/targets/adherence/consistency/guidance/projection outputs match approved behavior.
-
-## Core product flows
-
+- [ ] Brain golden/focused regression passes.
 - [ ] onboarding
-- [ ] Today/daily logging/adjustments/deletion
+- [ ] Today logging/adjustments/deletion
 - [ ] History/ranges/historical targets
 - [ ] Quick Log
 - [ ] Meals/templates/auto-log
 - [ ] Insights
 - [ ] Projection
-- [ ] Profile/photo/targets
+- [ ] Profile/targets/account lifecycle
 - [ ] Premium entitlement display
-- [ ] Notifications
-- [ ] More/settings/account lifecycle
+- [ ] Notifications/More/settings
 - [ ] scanner/assisted entry web behavior
-- [ ] Admin/Wiki/remaining protected utilities
+- [ ] Admin/Wiki/remaining protected web utilities
 
-## Billing
+## Billing, ads, consent, analytics and observability
 
-- [ ] Paddle web checkout works in intended environment.
-- [ ] customer portal behavior works.
-- [ ] entitlement refresh/sync works.
-- [ ] RevenueCat/native module is not initialized in web output.
+- [ ] Paddle checkout works in the intended preview/test environment.
+- [ ] Paddle customer portal and entitlement refresh/sync work.
+- [ ] RevenueCat/other native provider code is not initialized by web.
+- [ ] current AdSense rollout/config loads only when allowed.
+- [ ] Premium/ad-free suppression remains correct.
+- [ ] consent gating remains correct before analytics/ads initialization.
+- [ ] representative analytics events are consent-gated and not duplicated.
+- [ ] Turnstile-backed public submission succeeds/fails safely.
+- [ ] observability release/environment identity is correct.
 
-## Ads/consent/analytics
+## Security/accessibility/runtime quality
 
-- [ ] current AdSense rollout state is preserved.
-- [ ] premium/ad-free users remain suppressed.
-- [ ] consent gates work.
-- [ ] analytics events remain consent-gated and not duplicated.
-- [ ] public pages remain consistent with current ad policy.
+- [ ] CSP/security headers are correct on the production-like preview.
+- [ ] no unintended provider origin is introduced.
+- [ ] no new console/accessibility noise exists in the touched/cutover scope.
+- [ ] keyboard/focus/contrast/semantic checks are acceptable on representative public/auth/protected pages.
 
-## Security/accessibility/observability
+## Native viability required by the Phase 1 hard exit
 
-- [ ] CSP/security headers are revalidated for new output/provider paths.
-- [ ] no unintended provider origins were added.
-- [ ] no new web console warnings in touched scope.
-- [ ] semantic web/keyboard/focus/contrast checks pass.
-- [ ] error/observability release identifiers are correct.
+- [ ] clean iOS development build compiles.
+- [ ] clean Android development build compiles.
+- [ ] representative protected route launches in iOS development build without platform import/runtime crash.
+- [ ] representative protected route launches in Android development build without platform import/runtime crash.
 
-## Native viability required before Phase 1 retirement
+Native product polish remains Phase 2; basic architecture viability is a Phase 1 blocker.
 
-- [ ] clean iOS development build compiles/launches from the universal repo.
-- [ ] clean Android development build compiles/launches from the universal repo.
-- [ ] representative protected route launches without platform import/runtime crash.
+## Cutover authorization and post-cutover monitoring
 
-Native polish is not required for Phase 1 cutover, but architecture breakage is a blocker.
+- [ ] User explicitly approves production web/PWA cutover **after** the preceding evidence is complete.
+- [ ] Expo candidate is promoted to production Vercel ownership.
+- [ ] live public/auth/protected/PWA/integration smoke passes on `fitmacros.app`.
+- [ ] production monitoring remains stable for the agreed observation window.
 
-## Explicit approval
-
-- [ ] User explicitly approves production web/PWA cutover.
-
-Only after successful production verification may Vite/Capacitor be retired from the active frontend branch. Legacy recovery history remains preserved.
+Only after stable production verification may the legacy items in `LEGACY-RETIREMENT-MANIFEST.md` be removed from the active branch.

@@ -29,7 +29,7 @@ All non-conflicting rules in this file remain binding throughout the migration, 
 
 Phase 1B native ownership transfer is complete under the explicit 2026-09-07 backup-recovery exception. Root `ios/` / `android/` are no longer repository source and remain ignored/generated CNG outputs. The checksum-pinned full legacy baseline archive plus user-confirmed additional legacy backups are the accepted recovery protection for that completed checkpoint; do not reopen Git tag/branch recovery work without new contradictory evidence.
 
-The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. Phase 1A is closed with a 2026-09-05 explicit user waiver of item 4 runtime screenshots. The real nine-item **Phase 1B — Create the Expo universal foundation** is accepted as of 2026-09-07; item 4 used the explicit user-approved backup-recovery exception and CNG now owns generated native roots. **Phase 1C — Migrate Brain/domain contracts first** is accepted after the 2026-09-07 Workflow 1 gate passed 56/56 test files, 404/404 tests and `tsc --noEmit`. **Phase 1D — Data, Firebase and environment abstraction** is accepted after its Workflow 1 gate passed source/adapter validation, 8/8 focused files / 30/30 tests and TypeScript. On 2026-09-07 the user explicitly accepted **Phase 1E — Universal design system and UI primitives** for sequencing while deferring its formal Workflow 1 gate (`npm run migration:phase1e:validate`) until later. After reviewing the delivered Phase 1F implementation, the user explicitly authorized Phase 1G; therefore **Phase 1F — Expo Router and web route architecture** is accepted for sequencing while its formal dependency-backed gate remains deferred. The user subsequently accepted **Phase 1G — Public website, SEO and PWA migration** and **Phase 1H — Authentication/session migration** for sequencing while their formal gates remain deferred. The user then explicitly accepted **Phase 1I — Protected feature migration sequence** for sequencing while its dependency-backed/native evidence remains deferred and authorized **Phase 1J — Web-only integrations** as the final implementation phase for this session. Phase 1J is now the active implementation candidate. Stop before **Phase 1K — Vercel/build/release pipeline migration**; next run the deferred validation chain and prepare the requested new-session handoff.
+The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. Phase 1A is closed with the recorded runtime-screenshot waiver; Phases 1B–1D are accepted under their recorded evidence and exceptions. On 2026-09-08 the user accepted the Phase 1E–1J checkpoint, Phase 1K and then **Phase 1L — Continuous native compile gate**. **Phase 1M — Full parity, cutover and retirement is now active in pre-cutover readiness.** Validation must stay simple and evidence-driven: do not recursively rerun already-proven phases, and do not turn stale mocks, runner contamination, orchestration hangs, exact-copy checks, unavailable online services, or missing local native toolchains into product blockers. Genuine production-like preview, build, compatibility, provider, security or native compile/runtime failures remain blockers when the corresponding Phase 1M gate is due. Proceeding with Phase 1M implementation is not production-cutover approval.
 
 Preserve approved early groundwork without treating later phases as automatically accepted: `src/runtime/**`, `src/platform/**` and `src/data/**` contain accepted Phase 1C/1D contracts; `src/design/**` and `src/components/primitives/**` contain the user-accepted Phase 1E implementation whose formal gate is deferred; `src/app/**` plus `src/navigation/routes/**` preserve the Phase 1F route architecture; the `(public)` group consumes the Phase 1G universal public renderer, `(auth)` consumes the Phase 1H universal login/session boundary, and Phase 1I routes onboarding/protected entries through the approved universal protected-feature boundary with a `.web` legacy/reference runtime bridge and browser-free native compile surfaces; and `src/web/**` contains the Expo SEO/PWA boundaries used by Phase 1G. `src/legacy-app/` remains the Vite reference until Phase 1M cutover.
 
@@ -37,7 +37,7 @@ The active `vercel.json` and Vite deployment remain production-authoritative; `v
 
 `src/core/engine/**` remains the canonical Brain owner and `src/domain/**` the canonical product-rule owner. Universal consumers use `src/runtime/**` and `src/domain/indexPublic.js`; do not duplicate formulas/decisions or add React, Zustand, provider SDK, browser, or native-runtime ownership to `src/runtime/**`.
 
-Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as regression guards. Generated Expo native roots stay ignored/untracked under CNG; do not reintroduce the removed legacy Capacitor `ios/` / `android/` trees into the active migration repository.
+Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as available regression guards, but do not run broad gates when a focused check answers the task. Phase 1M routine validation is `npm run migration:phase1m:source:validate` plus the focused `migration:phase1m:test`/TypeScript checks when relevant. Web build, production-like preview smoke, provider/account/PWA checks, rollback rehearsal and native compile/launch commands are explicit cutover evidence actions only. Generated Expo native roots stay ignored/untracked under CNG; do not reintroduce the removed legacy Capacitor `ios/` / `android/` trees into the active migration repository.
 
 ## Investigation and implementation
 
@@ -93,7 +93,7 @@ In a git checkout:
 npm run release:plan -- --git
 ```
 
-The planner does not deploy. It identifies whether the change needs a backend Firebase deploy, full Firebase deploy, Vercel frontend deploy, native Capacitor sync, or dependency install.
+The planner does not deploy. It distinguishes Vercel web deploy, Firestore-only/Firebase backend/full deploy, native binary/build requirement, native validation, EAS Update candidacy, dependency install, and no-runtime-deploy docs/test-only changes. EAS Update classification never auto-publishes an OTA update.
 
 ### Firebase CLI and Node setup
 
@@ -160,7 +160,7 @@ Use `npm ci` for clean installs. Local `node_modules`, `functions/node_modules`,
 
 ## Current universal migration checkpoint
 
-As of 2026-09-07, master-plan Phases 1A-1D are closed/accepted under their recorded evidence and exceptions. Phase 1D passed `npm run migration:phase1d:validate` in Workflow 1 StackBlitz with 8/8 focused files, 30/30 tests and TypeScript. The user explicitly accepted Phase 1E for sequencing while deferring `npm run migration:phase1e:validate`; that command still must be run and its result recorded. The user then authorized Phase 1G after reviewing the Phase 1F delivery, so Phase 1F is accepted for sequencing while `npm run migration:phase1f:validate` remains deferred. Phase 1G, Phase 1H and Phase 1I are user-accepted for sequencing with their formal/dependency-backed evidence deferred as recorded. Phase 1J web-only integrations is the active implementation candidate. The legacy React/Vite UI remains the production/reference implementation; the Phase 1I `.web` bridge reuses that reference rather than retiring it, browser-free native compile surfaces do not constitute actual native compile/launch evidence, and the Phase 1J `.web` provider boundaries do not authorize Phase 1K build/deployment ownership changes.
+As of 2026-09-08, Phases 1A–1L are accepted at the current migration checkpoint and Phase 1M is active in pre-cutover readiness. The legacy React/Vite deployment remains the live production/reference implementation and active `vercel.json` owner until the Phase 1M evidence gate passes and the user separately approves production promotion. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Vite/Capacitor retirement is prohibited until post-cutover Expo production verification is stable.
 
 ## Deployment rules
 
@@ -171,7 +171,7 @@ A ZIP is delivery, not deployment.
 - Firestore rules/indexes only: use `scripts/deploy-firestore.sh` when no Function or Firebase-config change is present
 - coupled Functions + Firestore: use `scripts/deploy-firebase-backend.sh`
 - Storage rules: deploy `storage.rules`
-- native: local build/Capacitor sync and native rebuild
+- native: Expo native validation/build according to release-planner classification; legacy Capacitor sync is reference-only until retirement
 
 Never release a frontend that depends on new Firebase endpoints/rules before the matching Firebase deployment succeeds. Deploy Firebase first for coupled releases.
 
@@ -181,25 +181,25 @@ Every Firebase-affecting handoff must include the full repo ZIP, exact script, r
 
 Run relevant tests and the strongest available release checks. Never claim a command passed unless it ran.
 
-Standard checks:
+Normal migration validation must stay small and relevant:
 
 ```bash
-npm run production:readiness:validate
-npm run deployment:validate
-npm run release:workflow:validate
-npm run lint
-npm run lint:typography
-npm run lint:typography:contrast
-npm run test
-npm --prefix functions test
-npm run build
-npm run performance:validate
-npm run pwa:validate
-npm run native:release:validate
-npm run release:validate
+npm run migration:phase1k:validate
 ```
 
-Run Firestore emulator tests when rules change and Capacitor/native checks when native files or bundled assets change. State exact limitations when a check cannot run.
+Run heavier checks only when the touched scope requires them:
+
+```bash
+npm run web:build
+npm run native:doctor
+npm run native:prebuild:clean
+npm run deployment:validate
+npm run release:workflow:validate
+npm --prefix functions test
+npm run test:rules
+```
+
+Do not rerun a giant all-phase chain merely to make the harness green. Treat only real product, architecture, security, build/compile, data-contract or explicit master-plan failures as blockers. Phase 1M owns the comprehensive production cutover regression.
 
 ## Firebase, native, and ads safeguards
 

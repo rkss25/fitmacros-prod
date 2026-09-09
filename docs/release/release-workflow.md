@@ -1,132 +1,163 @@
 # fitmacros release workflow
 
-Use this guide to decide what must be deployed after a repo change. A ZIP handoff is not a deployment, and frontend/backend releases must not be uncoupled when the frontend depends on new Firebase behavior.
+Use this guide to decide what a repository change actually needs. The release planner classifies change scope; it does not deploy anything.
 
 ## Release planner
 
-Run the release planner before answering deployment-scope questions or preparing a handoff from a known change list:
+Analyze known changed files:
 
 ```bash
 npm run release:plan -- <changed-file-1> <changed-file-2>
 ```
 
-From a git checkout:
+From a Git checkout:
 
 ```bash
 npm run release:plan -- --git
 ```
 
-From a pasted or generated file list:
+From a generated path list:
 
 ```bash
 git diff --name-only HEAD | npm run release:plan -- --stdin
 ```
 
-The planner classifies changed paths into Firebase, frontend/PWA, native, dependency, scripts, docs, and env buckets. It prints the required deployment family and the follow-up validation commands.
+The planner distinguishes:
 
-## Deployment decisions
+- Vercel web deploy
+- Firestore-only deploy
+- Firebase backend/full deploy
+- native binary/build requirement
+- native validation requirement
+- EAS Update candidate
+- dependency install
+- no runtime deploy for docs/test-only changes
 
-### Firebase CLI setup
+`EAS Update candidate` is classification only. Never publish an OTA update automatically; runtimeVersion/channel policy and release approval must exist first.
 
-Before local or Cloud Shell Firebase deployment, install or update the repo-validated standalone CLI:
+## Phase 1K web pipeline
+
+The migration branch now has a first-class Expo web release path:
 
 ```bash
-bash scripts/setup-firebase-cli.sh
+npm run web:build
+npm run web:preview
 ```
 
-The repo pins Node `22.23.1` in `.nvmrc`, and deployment scripts activate that exact patch through `scripts/activate-node-22.sh`. Firestore rules validation uses `npm run test:rules`; the repo-owned runner explicitly keeps Vitest on that pinned Node binary even when the standalone Firebase CLI embeds another runtime.
+`npm run web:build` performs the Expo static export and the existing SEO/PWA post-processing checks. `npm run web:preview` serves `dist/` with clean static-route resolution.
 
-### Firestore-only deploy
+`vercel.expo-preview.json` is the Expo migration configuration. It uses:
 
-Required when only `firestore.rules` and/or `firebase.indexes.json` changed, with no Function, Firebase config, or Storage-rule change.
+- build command: `npm run web:build`
+- output directory: `dist`
+- `npm ci`
+- clean URLs
+- the existing Firebase auth-helper rewrite
+- the existing security/CSP, PWA and X-Robots header contract
+
+The active `vercel.json` remains production-authoritative for the legacy React/Vite site until **Phase 1M** production cutover approval. Phase 1K prepares the replacement pipeline; it does not switch `fitmacros.app` by itself.
+
+## Lightweight migration validation
+
+Normal migration validation is deliberately small and deterministic:
+
+```bash
+npm run validate
+```
+
+For Phase 1M source/readiness by itself:
+
+```bash
+npm run migration:phase1m:source:validate
+```
+
+For the deterministic focused Phase 1M regression:
+
+```bash
+npm run migration:phase1m:test
+npm run expo:typecheck
+```
+
+The routine gate does not rerun every historical phase, provider-heavy browser suites, Expo export or native toolchains. Pending production-like preview/account/provider/native evidence is tracked by the Phase 1M ledgers rather than turned into a source-validation failure.
+
+### Phase 1M pre-cutover evidence
+
+When a production-like Vercel preview is actually available, use the explicit cutover-only actions:
+
+```bash
+npm run web:build
+npm run migration:phase1m:preview:smoke -- https://<preview-host>
+npm run migration:phase1m:rehearse
+```
+
+The rehearsal is local and no-side-effect; it proves the Expo candidate can replace and then restore the exact legacy Vercel configuration in a temporary workspace. It does not deploy anything.
+
+The Phase 1 hard exit also carries forward real native viability evidence from the accepted Phase 1L gate:
+
+```bash
+npm run native:doctor
+npm run native:prebuild:clean
+npm run native:compile:ios
+npm run native:compile:android
+npm run native:smoke:ios -- /today
+npm run native:smoke:android -- /today
+```
+
+Production promotion requires the complete Phase 1M pre-cutover evidence **and separate explicit user approval**. Until then, active `vercel.json` and the legacy Vite production path remain authoritative. Vite/Capacitor retirement is prohibited until the promoted Expo production deployment has subsequently been verified stable.
+
+## Firebase deployment decisions
+
+### Firestore-only
 
 ```bash
 bash scripts/deploy-firestore.sh fitmacros-219b1
 ```
 
-This script runs emulator tests first and never touches Firebase Functions.
+Use only when Firestore rules/indexes changed without Functions, Firebase config or Storage-rule changes.
 
-### Firebase backend deploy
-
-Required when any of these change:
-
-- `functions/**`
-- `firebase.json`
-- `.firebaserc`
-- `functions/.env` or Functions allowlist/runtime config used by deployed Functions
-
-Command:
+### Firebase backend
 
 ```bash
 bash scripts/deploy-firebase-backend.sh fitmacros-219b1
 ```
 
-### Full Firebase deploy
+Use when Functions or Firebase backend configuration changed.
 
-Required when Storage rules changed, or when the user explicitly asks for a full Firebase deployment.
-
-Command:
+### Full Firebase
 
 ```bash
 bash scripts/deploy-firebase-full.sh fitmacros-219b1
 ```
 
-### Frontend deploy
+Use when Storage rules changed or a full Firebase deployment is explicitly required.
 
-Required when `src/**`, `public/**`, `index.html`, app dependencies, Vite/build configuration, public metadata, ads runtime, PWA assets, or user-visible docs in the deployed app changed.
+Firebase deployment scripts retain rules tests, Functions tests where applicable, pinned CLI/runtime checks and post-deploy backend verification.
 
-Development mechanics are defined canonically in `docs/dev-rule/development-workflows.md`. Under `Workflow 1 — Online Repo`, frontend delivery remains AI full-repo ZIP → StackBlitz review/commit/push → GitHub → Vercel. Do not duplicate or expand the workflow here.
+## Native release classification
 
-Deploy Firebase first when the frontend depends on new Functions, rules, indexes, Storage rules, or backend allowlist behavior.
+Shared JS/TS or native JS/TS may be an EAS Update candidate when it does not change native dependencies/configuration. Native dependency/config/plugin/permission changes require a new native build rather than OTA-only delivery.
 
-### Native sync
+The planner reports the distinction. Phase 1K does not auto-run EAS Update or create store binaries.
 
-Required before iOS/Android testing when frontend bundle code, shared CSS, Capacitor config, native helper code, native platform files, dependencies, or native assets changed.
+## Full-repository handoff
 
-Under `Workflow 2 — Local Mac`, use the AI-delivered full repository on the Mac and run only the native sync/build/test operations required by the change. Local helper scripts remain optional implementation tools, not mandatory workflow steps. See `docs/dev-rule/development-workflows.md`.
-
-## Release validation
-
-Before handoff, run the strongest relevant gate:
+Create a CNG-safe full repository ZIP with:
 
 ```bash
-npm run release:validate
+npm run repo:zip-local
 ```
 
-For deployment workflow-only changes, also run:
-
-```bash
-npm run deployment:validate
-npm run release:workflow:validate
-```
-
-Every deploy containing Firestore rules must pass `npm run test:rules` first. Backend/full deployments also run Functions tests and backend verification automatically. Manual backend verification remains:
-
-```bash
-bash scripts/verify-firebase-backend.sh fitmacros-219b1
-
-The verifier checks production web plus iOS/Android Capacitor origins (`https://fitmacros.app`, `capacitor://localhost`, and `https://localhost`) unless `FITMACROS_VERIFY_ORIGIN` explicitly narrows the check.
-```
+The package preserves source/config/docs and repo-owned environment files. It excludes generated/dependency/build artifacts including `node_modules`, `functions/node_modules`, `dist`, `.expo`, generated root `ios/` and `android/`, coverage and caches. `.git` is preserved when it exists.
 
 ## Handoff rule
 
-Every implementation handoff must explicitly state:
+Every implementation handoff should state:
 
+- Vercel deploy: Yes/No; preview or production
 - Firebase deploy: Yes/No
-- Vercel frontend deploy: Yes/No
-- Native Capacitor sync: Yes/No
-- exact script/command when deployment is required
-- what validation ran and what could not run
+- native build/validation: Yes/No
+- EAS Update: candidate/not applicable; never auto-publish
+- dependency install: Yes/No
+- exact validation that actually ran
 
-
-## Universal migration web preview — Phase 1B.3
-
-During the mixed-runtime migration, the normal frontend-deploy section above continues to describe the live React/Vite production application. Phase 1B.3 does **not** authorize replacing it.
-
-- active production configuration remains `vercel.json` and the Vite build.
-- `vercel.expo-preview.json` is a migration-only candidate for validating Expo static output with `npm run expo:web:build` and `dist/`.
-- the candidate preserves the current security/CSP header contract and Firebase auth-helper rewrite but deliberately omits Vite-specific static-file rewrites and SPA fallback behavior.
-- do not point `fitmacros.app` at the Expo output until the later parity/cutover gate is explicitly approved.
-- production fixes to headers/rewrites made during the migration must be reconciled into the Expo candidate before cutover.
-
-A Phase 1B.3 source-only checkpoint therefore requires **no Vercel production deployment**. A non-production preview may be used later for evidence, but it does not change the production architecture.
+Do not convert a test-harness or orchestration problem into a product blocker. Block only on failures that demonstrate a real product, architecture, security, compile/build or explicit master-plan requirement problem.

@@ -35,7 +35,7 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 
 ## Current dual-runtime migration groundwork
 
-The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again after the Phase 1A waiver. Phase 1A is closed; Phases 1B, 1C and 1D are accepted under their recorded Workflow 1 evidence/exception. On 2026-09-07 the user accepted Phase 1E through Phase 1I for sequencing while their formal/dependency-backed evidence remains deferred as recorded. Phase 1J web-only integrations is now the active candidate. Phase 1B native ownership transferred to Expo CNG under the explicit user-approved backup-recovery exception. The ownership map below preserves approved groundwork without treating later-phase work as automatically accepted.
+The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again after the Phase 1A waiver. Phases 1A–1K are accepted at the current 2026-09-08 migration checkpoint; Phase 1L continuous native compile-gate work is active and Phase 1M still owns production cutover. Phase 1B native ownership transferred to Expo CNG under the explicit user-approved backup-recovery exception. The ownership map below preserves approved groundwork without treating later Phase 1M/Phase 2 work as automatically accepted.
 
 The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
 
@@ -67,6 +67,8 @@ The repository contains both the live/reference Vite + Capacitor application and
 - `scripts/validate-foundation-integration.mjs`: historical Phase 1B.6 ownership guard evolved for sequencing: it allows the approved Phase 1G public, Phase 1H auth and Phase 1I protected-feature boundaries only where explicitly expected, while continuing to reject arbitrary route-layer feature/provider leakage and production/native ownership drift.
 - `scripts/validate-expo-public-assets.mjs`: exact public asset inventory guard, including the 110 canonical food-icon WebP files.
 - `scripts/validate-expo-native-prebuild.mjs`: isolated temporary-workspace CNG generation check; it verifies clean native projects from configuration without making generated roots repository source.
+- `scripts/compile-expo-native-development.mjs` and `scripts/open-native-smoke-route.mjs`: Phase 1L native-capable milestone helpers. Compilation uses isolated CNG workspaces; route smoke opens the development app scheme without making generated native roots repository source.
+- `scripts/validate-phase1l-native-compile-gate.mjs`: lightweight dependency-free Phase 1L architecture/evidence guard. It never substitutes source checks for actual Xcode/Gradle compile or simulator/emulator launch evidence.
 - `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md`: historical internal composed foundation gate/evidence owner; preserve it as regression infrastructure while master-plan phases are audited in order.
 
 Phase 1B removed the legacy committed `ios/` and `android/` roots under the explicit user-approved backup-recovery exception. Expo CNG is now authoritative for generated native projects; generated roots stay ignored/untracked and persistent native configuration belongs in `app.config.ts`, Expo config/plugins and other durable native owners. The checksum-pinned legacy archive and user-retained full backups preserve the former Capacitor native baseline.

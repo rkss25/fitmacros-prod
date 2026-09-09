@@ -1,10 +1,10 @@
-## Current universal migration checkpoint — 2026-09-07
+## Current universal migration checkpoint — 2026-09-08
 
-Phase 1I is explicitly accepted for migration sequencing while its formal dependency-backed/native evidence remains deferred. Phase 1J web-only integrations is now the active implementation candidate: Paddle, AdSense, Turnstile, GA4 and Sentry stay behind explicit `.web` platform/provider boundaries, the Expo `/contact` route restores the existing provider-backed Contact form, and universal/native paths remain free of browser-provider initialization. Run `npm run migration:phase1j:validate` for the accumulated dependency-backed chain. Stop before Phase 1K in this session.
+The user has explicitly accepted Phase 1L. Phase 1M — Full parity, cutover and retirement — is now the active controlling Phase 1 checkpoint. The repository is in **pre-cutover readiness**: parity/evidence ledgers, production-like preview checks and rollback rehearsal tooling are implemented, but production promotion has not been authorized.
 
 # fitmacros
 
-fitmacros is currently a React + Vite + Firebase production/reference web/PWA application while an approved Expo + React Native + React Native Web migration is developed in the same repository. Phase 1A is closed with item 4 runtime screenshots explicitly waived rather than falsely marked complete. Phase 1B is accepted and native-project ownership has transferred to Expo CNG under the explicit backup-recovery exception. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while their formal/dependency-backed evidence remains deferred as recorded. Phase 1J — web-only integrations — is the active implementation candidate; it isolates browser providers behind `.web` adapters without changing provider/product semantics or production ownership. Native provider/polish completion remains Phase 2.
+fitmacros keeps the existing React + Vite deployment as the live production/reference web/PWA while the approved Expo + React Native + React Native Web migration is completed in the same repository. Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M now owns final web/PWA parity evidence, production-like preview, explicit cutover approval, post-cutover verification and only then legacy Vite/Capacitor retirement. Native provider/polish completion remains Phase 2.
 
 ## Source of truth
 
@@ -54,7 +54,7 @@ Historical one-off audit and phase documents were removed during the 2026-06-28 
 
 ## Universal migration foundation commands
 
-The historical internal `Phase 1B.6` deterministic gate remains useful regression evidence, but it is not a controlling master-plan phase. Use the dedicated `PHASE-1*.md` ledgers for current truth. Phases 1B–1D are accepted; Phase 1E through Phase 1I are user-authorized for sequencing with their formal/dependency-backed evidence deferred as recorded; Phase 1J web-only integrations is the active candidate. `npm run migration:phase1j:validate` intentionally chains the deferred earlier gates before the Phase 1J focused tests, typecheck, Expo web export and PWA checks. Actual iOS/Android compile/launch proof remains separate native evidence.
+Use the dedicated `PHASE-1*.md` ledgers for current truth. Phases 1A–1L are accepted at the recorded checkpoint and Phase 1M is the active pre-cutover phase. Phase-local validation remains intentionally small and evidence-driven: routine checks cover source ownership and deterministic contracts, while production-like preview, web export, provider/account checks and native compile/launch evidence run only at their real Phase 1M cutover gates.
 
 ```bash
 npm run migration:phase1a:validate
@@ -82,6 +82,18 @@ npm run migration:phase1i:validate
 npm run migration:phase1j:source:validate
 npm run migration:phase1j:test
 npm run migration:phase1j:validate
+npm run migration:phase1k:source:validate
+npm run migration:phase1k:test
+npm run migration:phase1k:validate
+npm run migration:phase1k:build:validate
+npm run migration:phase1l:source:validate
+npm run migration:phase1l:validate
+npm run migration:phase1m:source:validate
+npm run migration:phase1m:test
+npm run migration:phase1m:validate
+npm run migration:phase1m:rehearse
+npm run migration:phase1m:preview:smoke -- https://<preview-host>
+npm run migration:phase1m:cutover:gate
 npm run migration:phase1b:source:validate
 npm run migration:phase1b:validate
 npm run migration:phase1b:git:find-baseline
@@ -113,19 +125,21 @@ Root `ios/` and `android/` are now CNG-generated/ignored outputs rather than rep
 ```bash
 npm ci
 npm run dev
-npm run lint
-npm run lint:typography
-npm run lint:typography:contrast
-npm run test
-npm run build
+npm run validate
+npm run web:build
+npm run web:preview
+npm run native:doctor
+npm run native:prebuild:clean
+npm run native:compile:ios
+npm run native:compile:android
+npm run native:smoke:ios -- /today
+npm run native:smoke:android -- /today
 npm run repo:zip-local
-npm run stackblitz:sync-status
-npm run stackblitz:hard-sync   # destructive: reset StackBlitz to origin/main
 npm run release:plan -- --git
 npm run release:validate
 ```
 
-`npm run repo:zip-local` packages the current local repo into a timestamped full repo ZIP while excluding `node_modules`, `functions/node_modules`, and `dist`; it intentionally keeps `.env`, `.env.*`, `functions/.env`, and `functions/.env.*` for source-of-truth handoffs.
+`npm run repo:zip-local` packages the current repo as an Expo/CNG source-of-truth ZIP. It excludes `node_modules`, `functions/node_modules`, `dist`, `.expo`, generated root `ios/` and `android/`, coverage and caches; it intentionally preserves repo-owned `.env`, `.env.*`, `functions/.env`, `functions/.env.*`, Expo config/docs and `.git` when present.
 
 The canonical development workflow definitions are in `docs/dev-rule/development-workflows.md`. Workflow 1 (Online Repo) is the normal/default workflow: the AI returns the complete full-repo ZIP, the user replaces/reviews it in StackBlitz, and StackBlitz commit/push updates GitHub directly. Do not add synchronization steps when StackBlitz and GitHub are already in sync. `stackblitz:sync-status` is read-only apart from refreshing `origin`; `stackblitz:hard-sync` is intentionally destructive and makes local StackBlitz `main` match `origin/main`.
 
@@ -172,11 +186,13 @@ Do not add placeholder slot IDs. After AdSense marks the site **Ready**, create 
 
 ## Deployment notes
 
-Most frontend-only changes require only a frontend deploy through the existing Vercel/GitHub workflow. Before answering whether Firebase, Vercel, or native sync is required, use the repo-owned release planner when changed files are known:
+Before answering whether a change needs Vercel, Firebase, native build/validation, EAS Update consideration, dependency install or no runtime deploy, use the repo-owned release planner when changed files are known:
 
 ```bash
 npm run release:plan -- --git
 ```
+
+Expo web release output is built with `npm run web:build` and served locally with `npm run web:preview`. `vercel.expo-preview.json` is the Phase 1M production-like candidate and publishes `dist/`. The active `vercel.json` and generic `npm run build` remain legacy-production-owned until the Phase 1M evidence gate passes **and the user separately approves production cutover**. Implementing or committing Phase 1M pre-cutover work must not silently switch `fitmacros.app`.
 
 Firebase-affecting changes must use the repo-owned scripts; do not reconstruct deploy commands manually. Install or update the repo-validated standalone Firebase CLI first:
 
@@ -214,9 +230,9 @@ The Firestore-only script runs emulator tests and never touches Functions. Backe
 
 ## Current mobile status
 
-PWA screen-finalization and the repo-side Capacitor baseline shell are implemented. The repo now includes Capacitor dependencies, `capacitor.config.json`, `ios/`, and `android/`.
+Expo CNG now owns generated native projects. Root `ios/` and `android/` are intentionally absent from the repository and excluded from handoff ZIPs/EAS source uploads; `app.config.ts` and `eas.json` are the native configuration source of truth. Legacy Capacitor dependencies/config remain only as migration-reference/rollback material until the Phase 1M retirement gate.
 
-Native release is not complete yet. iOS builds require local macOS/Xcode validation. Android builds require local Android Studio/SDK validation. Native Google/Firebase auth is functionally verified on iOS simulator and Android emulator, but real-device QA and store-release work remain pending. Native Firebase/backend compatibility is guarded by `npm run native:phase4:validate`. Native billing separation, RevenueCat Test Store integration, and backend RevenueCat entitlement webhook hardening are guarded by `npm run native:phase5:validate` plus `npm run release:validate`; RevenueCat remains native Test Store only until real App Store / Google Play products, sandbox QA, and production webhook dashboard configuration are completed. Mobile spacing Phase 0–2, including the borderless ad-slot surface, shared bottom-nav lift, scroll-content fade geometry, and top-nav scroll-intent peek behavior, is documented in `docs/updates/mobile/mobile-spacing-refinement.md`; run `npm run cap:sync` before native testing so the native bundles include latest shared shell/ad spacing CSS. Firebase Functions must be redeployed when backend Function code or `functions/.env` allowlists change.
+Native release is not complete yet. The accepted Phase 1L gate provides explicit native architecture evidence commands: `npm run native:doctor`, `npm run native:prebuild:clean`, `npm run native:compile:ios`, `npm run native:compile:android`, and representative `/today` launch helpers for iOS/Android development builds. Actual iOS/Android compile and launch evidence is still required by the Phase 1M hard exit and must come from native-capable environments. Native provider/polish/store work remains Phase 2; the release planner still never publishes an OTA update automatically.
 
 ## Cleanup rule
 

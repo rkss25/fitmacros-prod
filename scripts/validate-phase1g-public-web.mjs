@@ -183,7 +183,7 @@ for (const asset of [
 
 const legacyVercel = JSON.parse(read('vercel.json'));
 const previewVercel = JSON.parse(read('vercel.expo-preview.json'));
-assert(previewVercel.buildCommand === 'npm run expo:web:build', 'Expo preview must build the static Expo web output.');
+assert(previewVercel.buildCommand === 'npm run web:build', 'Expo preview must build through the Phase 1K linear Expo web build owner.');
 assert(previewVercel.outputDirectory === 'dist', 'Expo preview must publish dist.');
 assert(JSON.stringify(previewVercel.headers?.slice(0, legacyVercel.headers?.length)) === JSON.stringify(legacyVercel.headers), 'Expo preview must preserve the current Vercel X-Robots/security-header baseline.');
 assert(previewVercel.rewrites?.some((rewrite) => rewrite.source === '/__/auth/(.*)' && rewrite.destination.includes('firebaseapp.com/__/auth/$1')), 'Expo preview must preserve the Firebase auth-helper rewrite for Phase 1H validation.');
@@ -250,7 +250,7 @@ function hasMeaningfulStaticMainContent(html) {
 }
 
 if (!sourceOnly) {
-  assert(exists('dist'), 'Phase 1G export validation requires dist/. Run npm run expo:web:build first.');
+  assert(exists('dist'), 'Phase 1G export validation requires dist/. Run npm run web:build first.');
 
   for (const routePath of Object.keys(publicRouteFiles)) {
     const htmlPath = getHtmlPath(routePath);

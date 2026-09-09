@@ -2,6 +2,8 @@
 
 Last updated: 2026-09-07
 
+> **Current checkpoint disposition — 2026-09-08:** Phase 1E–1J are accepted at the user-approved audited checkpoint. Any older text below describing recursive/chained validation, deferred acceptance, or a requirement to rerun already-proven prerequisite phases is retained only as historical evidence. Current validation is phase-local and proportional; `docs/migration/react-native/VALIDATION-MATRIX.md` and `PHASE-1E-J-CODE-AUDIT.md` record the controlling policy/evidence.
+
 Controlling source: `fitmacros_react_native_universal_migration_master_plan_2026-09-03.pdf`, section 6.5.
 
 Phase 1E creates the universal presentation foundation needed by later route/feature migration. It deliberately does **not** redesign fitmacros or switch production screens away from the existing React/Vite UI. On 2026-09-07 the user explicitly accepted the Phase 1E implementation for sequencing and authorized Phase 1F while deferring the formal Workflow 1 validation command; that deferred command must still be run and recorded.

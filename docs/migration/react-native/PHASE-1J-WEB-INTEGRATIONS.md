@@ -3,6 +3,8 @@
 Date: 2026-09-08
 Status: implementation candidate; Phase 1E formally validated; Phase 1F–1J formal chain pending rerun after the Expo/Vite client-environment bridge correction
 
+> **Current checkpoint disposition — 2026-09-08:** Phase 1E–1J are accepted at the user-approved audited checkpoint. Any older text below describing recursive/chained validation, deferred acceptance, or a requirement to rerun already-proven prerequisite phases is retained only as historical evidence. Current validation is phase-local and proportional; `docs/migration/react-native/VALIDATION-MATRIX.md` and `PHASE-1E-J-CODE-AUDIT.md` record the controlling policy/evidence.
+
 ## 2026-09-08 final-gate orchestration recalibration
 
 `npm run migration:phase1j:validate` is now a linear final acceptance gate rather than a recursively nested chain. It runs the Phase 1C–1J source audit once, each Phase 1E–1J focused test suite once, one strict TypeScript check, one isolated native-prebuild validation, one Expo static web build, the semantic Phase 1G exported-public-content check and full PWA validation. Individual Phase 1F–1I `:validate` commands are phase-local and no longer rerun earlier accepted phases.

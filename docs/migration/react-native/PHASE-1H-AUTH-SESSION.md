@@ -5,6 +5,8 @@ Status: implementation/source validation complete; dependency-backed focused rer
 Source baseline: `fitmacros-p1g.zip`
 Source SHA-256: `3ba1463b5bcc4bbc864f8b5364fb21026eda454b84faacc0b6f00523edf46cb3`
 
+> **Current checkpoint disposition — 2026-09-08:** Phase 1E–1J are accepted at the user-approved audited checkpoint. Any older text below describing recursive/chained validation, deferred acceptance, or a requirement to rerun already-proven prerequisite phases is retained only as historical evidence. Current validation is phase-local and proportional; `docs/migration/react-native/VALIDATION-MATRIX.md` and `PHASE-1E-J-CODE-AUDIT.md` record the controlling policy/evidence.
+
 ## Sequencing disposition
 
 The user explicitly accepted Phase 1G for migration sequencing on 2026-09-07 and authorized Phase 1H. After reviewing the Phase 1H delivery, the user explicitly accepted Phase 1H for migration sequencing and authorized Phase 1I. The dependency-backed Phase 1E, Phase 1F, Phase 1G and Phase 1H gates remain deferred and must still be run/recorded; no deferred command is represented as a pass.

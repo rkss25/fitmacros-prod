@@ -1,0 +1,51 @@
+{
+  "phase": "1M",
+  "updated": "2026-09-08",
+  "status": "pre_cutover_candidate",
+  "gates": {
+    "parityMatrix": {
+      "status": "passed",
+      "note": "The Phase 1M parity ledger covers all 48 current static/article production routes and 18 production integration contracts. Migration implementation parity is separated from production-like preview/live evidence."
+    },
+    "fullWebPwaRegression": {
+      "status": "pending",
+      "note": "Run the focused Phase 1M regression plus one Expo web build at the cutover checkpoint. Safe authenticated account/emulator checks remain human/runtime evidence rather than a giant recursive test harness."
+    },
+    "productionLikeVercelPreview": {
+      "status": "pending",
+      "note": "Deploy vercel.expo-preview.json to a Vercel preview using production-equivalent environment key classes, then run the preview smoke and authenticated/integration checklist."
+    },
+    "seoPwaIntegrationValidation": {
+      "status": "pending",
+      "note": "Static SEO/PWA implementation has accepted migration evidence; installed-PWA update/offline behavior and live provider integrations must be reconfirmed on the production-like preview before cutover."
+    },
+    "cutoverRehearsal": {
+      "status": "pending",
+      "localConfigRehearsal": "passed",
+      "legacyVercelSha256": "bd228afd35060b0e3c9edd00b258cad50807ac62f76f89a6bb02f20e82f5824b",
+      "expoCandidateSha256": "1fe534b3291281aab282a5657558665afa244ed98e7bf04e89c348ea0fa54d98",
+      "rollbackRestoredExactLegacyBytes": true,
+      "note": "Local no-side-effect promotion/rollback rehearsal passed. The full cutover rehearsal remains pending until the production-like Vercel preview has passed runtime checks."
+    },
+    "nativeExitViability": {
+      "status": "pending",
+      "note": "Phase 1L implementation is user-accepted for sequencing, but Phase 1 hard exit still requires actual iOS and Android development compile/launch evidence from native-capable environments."
+    },
+    "explicitCutoverApproval": {
+      "status": "pending",
+      "note": "Proceeding with Phase 1M implementation is not authorization to switch fitmacros.app. Production promotion requires a separate explicit user approval after the pre-cutover evidence is complete."
+    },
+    "productionPromotion": {
+      "status": "blocked_pending_approval",
+      "note": "Active vercel.json remains legacy Vite-owned."
+    },
+    "stableProductionVerification": {
+      "status": "pending",
+      "note": "Only applicable after Expo production promotion."
+    },
+    "legacyRetirement": {
+      "status": "blocked_pending_stable_production",
+      "note": "Vite/Capacitor dependencies, bootstrap/config/scripts and recovery assets must remain until stable Expo production verification is complete."
+    }
+  }
+}

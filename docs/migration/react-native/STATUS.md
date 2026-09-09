@@ -4,23 +4,33 @@ Last updated: 2026-09-08
 
 ## Current controlling master-plan phase
 
-**Phase 1J — Web-only integrations inside the universal repo: implementation candidate complete. Phase 1C–1J source ownership currently passes the aggregate source gate. Phase 1E is formally dependency-backed validated and Phase 1F now has complete real evidence: source/routing checks, 8/8 focused tests, strict TypeScript, Expo static export, 100-route output, service-worker stamping and exported SEO/noindex validation all pass. Phase 1G then passed source checks, 39/39 focused tests, TypeScript and the Expo web export, but its final crawler-content assertion produced a false negative because it searched for the exact contiguous string `Let’s connect` even though the rendered heading is split across styled elements. Phase 1H source validation passed and 50 tests executed successfully, while two suites failed to load only because their local Firebase-auth mocks omitted the already-existing `getPendingEmailLinkEmail` export. The validation harness is now recalibrated: phase validators no longer recursively rerun prerequisite phases; the final Phase 1J gate is linear and runs each focused suite once, one typecheck, one native-prebuild check and one Expo web build. Phase 1G exported-content validation now checks meaningful visible `<main>` content rather than exact marketing-copy adjacency, and the stale Phase 1H mocks are repaired. The next gate is one clean `npm run migration:phase1j:validate`. Phase 1K is not started.**
+**Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M — Full parity, cutover and retirement — is active in pre-cutover readiness.**
 
-Phase 1A is closed with runtime screenshot item 4 explicitly waived rather than reported as passed. Phase 1B is accepted under the recorded backup-recovery exception for CNG native ownership. Phase 1C and Phase 1D are accepted under their recorded Workflow 1 gates. On 2026-09-07 the user explicitly accepted Phase 1E, Phase 1F, Phase 1G, Phase 1H and Phase 1I for migration sequencing while retaining their deferred formal/dependency-backed/native evidence as recorded. The user then authorized Phase 1J as the final implementation phase for this session. These sequencing acceptances must never be rewritten as dependency-backed passes.
+On 2026-09-08 the user explicitly accepted Phase 1L and authorized Phase 1M. The current Phase 1M repository implements the parity/evidence control plane, production-like preview smoke contract, no-side-effect cutover/rollback rehearsal and blocked legacy-retirement manifest without changing production ownership.
 
-Initial implementation source for Phase 1J: `fitmacros-p1i.zip` full-repository handoff, SHA-256 `7ff8eeb8837a5fbfc722e83e6320316d86ef0f851bbdc0c9071c68c26080be89`.
+The active `vercel.json`, generic legacy `npm run build`, Vite bootstrap and Capacitor dependencies/config remain intentionally present. Proceeding with Phase 1M implementation is **not** approval to switch `fitmacros.app`; production promotion requires the Phase 1M pre-cutover evidence plus a separate explicit user approval. Vite/Capacitor retirement remains blocked until stable production verification after that promotion.
 
-The root legacy Capacitor `ios/` and `android/` directories remain absent from migration source. Expo Continuous Native Generation owns generated native roots through `app.config.ts` and config/plugins. This does not authorize native production cutover or claim Xcode/Gradle/device/EAS validation.
+Routine validation remains small and deterministic. `migration:phase1m:source:validate` checks route/integration parity coverage, Vercel candidate/header/auth-helper semantics, Phase 1L acceptance carry-forward, cutover evidence ownership and the no-premature-retirement safeguards. Focused deterministic regression, one web export, production-like preview/runtime checks and actual native compile/launch evidence remain explicit cutover gates rather than recursively replayed validation.
 
-## Validation recalibration and current closure gate — 2026-09-08
+Phase 1M currently tracks **48 static/article production routes and 18 integration contracts** in `evidence/phase1m/parity-ledger.json`. Implementation parity is recorded separately from production-like/live evidence so an accepted migration implementation cannot be mistaken for completed cutover verification.
 
-The real StackBlitz evidence now confirms the earlier Expo blockers are cleared: public asset copying, Vite/Expo client-environment bridging, static rendering, protected/login noindex metadata and the full `expo:web:build` pipeline all pass. Phase 1F is therefore treated as formally validated from the completed component evidence.
+Phase 1L is accepted for sequencing, but its actual Xcode/Gradle compile and simulator/emulator route-launch evidence remains pending a native-capable environment. The Phase 1M hard exit carries that evidence forward rather than fabricating it. Native provider/polish/store completion remains Phase 2.
 
-The remaining delay was caused by validation-harness shape rather than a demonstrated product regression. The old Phase 1J command recursively invoked Phase 1I→1H→1G→1F→1E, causing repeated focused suites, repeated TypeScript checks and repeated Expo exports. Phase 1G also coupled static-content acceptance to exact contiguous marketing copy, and Phase 1H had two stale test mocks missing the current auth-service export.
+See `PHASE-1M-CUTOVER.md`, `WEB-CUTOVER-CHECKLIST.md`, `LEGACY-RETIREMENT-MANIFEST.md` and `evidence/phase1m/cutover-evidence.json` for the controlling pre-cutover state.
 
-The current candidate preserves the master-plan hard gates while removing those false/duplicated blockers. `migration:phase1j:validate` now performs one Phase 1C–1J source audit, each Phase 1E–1J focused test suite once, one strict typecheck, one isolated native prebuild validation, one Expo static export, one semantic public-static-content check and one PWA validation. Public static HTML is still required to contain a non-placeholder `<main>` with meaningful visible content before hydration; article pages still verify current registry title/excerpt content. The two Phase 1H mocks now implement `getPendingEmailLinkEmail` with an inert test value.
+## Phase 1M pre-cutover implementation — 2026-09-08
 
-`npm run migration:phase1c-j:source:validate` passes in the AI environment after these changes. Dependency-backed Phase 1G–1J closure is intentionally not claimed until the user runs the new single linear `npm run migration:phase1j:validate` in StackBlitz.
+Implemented without production promotion:
+
+- complete machine-readable parity coverage for every current static/article route and required production integration contract;
+- a lightweight Phase 1M source/readiness guard that reports external/runtime evidence as pending rather than treating it as a source failure;
+- a deterministic focused Phase 1M regression command instead of a giant recursive historical suite;
+- a production-like Vercel preview smoke helper for representative public/auth/protected/static-root behavior and security/SEO headers;
+- a no-side-effect local Vercel promotion/rollback rehearsal that restores exact legacy configuration bytes;
+- a cutover evidence ledger that separately tracks regression, preview, SEO/PWA/integration, native hard-exit, explicit approval, production verification and retirement;
+- a blocked legacy-retirement manifest so Vite/Capacitor removal cannot occur before explicit cutover approval plus stable production verification.
+
+No Brain formulas, Firebase schema/rules/Functions behavior, product UI/routes, billing/ads/consent semantics, dependency versions, `package-lock.json`, `app.config.ts`, `eas.json` or active production `vercel.json` are changed by this Phase 1M pre-cutover implementation.
 
 ## Phase 1A closure state
 
@@ -282,16 +292,6 @@ The corrective repository expands canonical Vitest discovery to `.test.{js,jsx,t
 
 ## Next authorized work
 
-Do **not** begin Phase 1K in this session. The user requested Phase 1J as the final implementation phase here. First rerun only the corrected blocker:
+Complete only the Phase 1L evidence that requires a native-capable milestone environment. Do not replay accepted Phase 1E–1K validation. The repository-side Phase 1L implementation owns a small source/evidence guard; native Doctor, Xcode/Gradle development compilation and representative `/today` launch are explicit evidence actions.
 
-```text
-npm run expo:web:build
-```
-
-Only after that passes, run:
-
-```text
-npm run migration:phase1j:validate
-```
-
-The full command intentionally settles the deferred Phase 1E → 1F → 1G → 1H → 1I dependency-backed chain before Phase 1J focused tests/typecheck/Expo web export/PWA validation. Actual iOS/Android compile/launch evidence remains separate where required by the broader Phase 1 native gate. After validation, prepare the requested continuation handoff for a new session. No Firebase deploy, generated-native-root commit, EAS release or production Vercel ownership change is required for the Phase 1J candidate.
+Do **not** begin Phase 1M automatically. Phase 1M starts only after Phase 1L is accepted or the user explicitly authorizes another sequencing exception. No Firebase deploy, production Vercel cutover, generated-native-root commit, EAS release, or native provider activation is part of the Phase 1L repository implementation.

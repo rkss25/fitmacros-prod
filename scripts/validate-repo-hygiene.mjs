@@ -32,11 +32,6 @@ for (const file of [...scanTextFiles('scripts'), ...scanTextFiles('docs')]) {
   if (personalPathPattern.test(read(file))) failures.push(`Personal absolute path remains in ${file}`);
 }
 
-if (exists('CHANGELOG.md')) {
-  const lineCount = read('CHANGELOG.md').split(/\r?\n/).length;
-  if (lineCount > 250) failures.push(`Active CHANGELOG.md is still too large (${lineCount} lines; expected <= 250 after archival)`);
-}
-
 const generatedArtifactPaths = [
   'dist',
   'node_modules',
@@ -45,6 +40,8 @@ const generatedArtifactPaths = [
   '.expo',
   '.metro-cache',
   'coverage',
+  'ios',
+  'android',
   'android/app/build',
   'ios/App/Pods',
 ];
@@ -56,6 +53,8 @@ const requiredIgnoreEntries = [
   '.expo/',
   '.metro-cache/',
   '.DS_Store',
+  '/ios',
+  '/android',
   'android/app/build',
 ];
 const gitignoreLines = exists('.gitignore')

@@ -525,3 +525,63 @@ Phase 1I is web-parity-first and contains ten large feature groups. Reusing the 
 - Sentry environment/release identity stays aligned with shared `runtimeConfig.app.env` and `runtimeConfig.app.version`.
 - `webIntegrationRuntime.web.ts` may import web adapters; universal/native files must not import Paddle/AdSense/gtag/Turnstile/Sentry browser runtime or browser globals.
 - React/Vite remains production/reference until Phase 1M; Phase 1J does not authorize Phase 1K build/release ownership changes.
+
+## ADR-036 — Phase 1K prepares the Expo release pipeline without performing the Phase 1M production cutover
+
+**Date:** 2026-09-08  
+**Status:** Phase 1K implemented; Phase 1M production promotion deferred
+
+### Decision
+
+Phase 1K introduces the Expo static release path through `scripts/build-expo-web.mjs`, `npm run web:build`, `npm run web:preview` and `vercel.expo-preview.json`, while keeping the active `vercel.json` and generic legacy `npm run build` under the current React/Vite production contract until Phase 1M.
+
+Primary migration validation is intentionally direct and lightweight: Phase 1K release/build invariants plus strict TypeScript. Broader behavior suites are explicit `:extended` diagnostics, and web export/native prebuild are touched-scope or milestone checks rather than recursively nested prerequisites.
+
+### Why
+
+The master plan requires the Expo/Vercel release pipeline in Phase 1K but separately assigns production-like preview, cutover rehearsal, explicit promotion and Vite/Capacitor retirement to Phase 1M. Switching the active production config during Phase 1K would collapse those safety gates. The earlier validation-harness experience also demonstrated that deeply nested npm/test trees add orchestration risk without increasing confidence when the underlying code has already been reviewed and independently validated.
+
+### Consequences
+
+- `web:build` owns one linear Expo export/post-processing flow and does not recursively call npm scripts.
+- `vercel.expo-preview.json` targets `dist/`, clean URLs and the preserved security/auth/PWA header contract.
+- `release:plan` distinguishes Vercel, Firebase/Firestore, native validation/build, EAS Update candidacy, dependency installation and no-deploy scopes; it never deploys or publishes.
+- CNG handoff packaging excludes generated native roots and transient build/dependency output while preserving repository source/config/docs/env.
+- StackBlitz keeps its existing Vite development startup during the migration window.
+- Production `fitmacros.app` stays on the legacy Vite contract until Phase 1M explicit approval.
+- Vite/Capacitor retirement is not authorized by this ADR.
+
+## ADR-037 — Phase 1L uses explicit milestone-native evidence, not recursive validation
+
+**Status:** Active Phase 1L implementation decision — 2026-09-08
+
+**Decision:** The continuous native compile gate is split into a lightweight dependency-free source/evidence guard plus explicit native-capable milestone actions: Expo Doctor, clean CNG generation, isolated iOS/Android development compilation, and representative protected-route launch. The normal `validate` command does not run Xcode, Gradle, Expo Doctor, web export, or historical phase suites automatically.
+
+**Why:** Phase 1L exists to prevent native architecture drift, not to turn native toolchain availability or test-runner orchestration into a permanent development blocker. Native compile and launch evidence is meaningful only in an environment that actually has the required SDK/simulator/emulator; source/prebuild checks must never be mislabeled as equivalent proof.
+
+**Consequences:**
+
+- `migration:phase1l:validate` is a small source/evidence ownership guard.
+- `native:doctor` is run at foundation/infrastructure and meaningful native dependency/config milestones.
+- `native:prebuild:clean`, `native:compile:ios`, and `native:compile:android` are run when native dependency/config changes make binary viability relevant.
+- feature milestones use the development-build `/today` launch helpers on iOS and Android to catch platform import/runtime crashes.
+- compile helpers operate in isolated temporary CNG workspaces; root `ios/` and `android/` remain generated/ignored.
+- Phase 1L does not add an auth bypass, claim native visual parity, activate deferred providers, or start Phase 1M cutover.
+
+## ADR-038 — Phase 1M separates pre-cutover evidence, production approval and legacy retirement
+
+**Status:** Active Phase 1M decision — 2026-09-08
+
+**Decision:** Phase 1M uses explicit evidence ledgers and concern-specific checks rather than one recursive release harness. Migration implementation parity is recorded separately from production-like preview/live evidence. The active legacy `vercel.json` remains production-authoritative until every required pre-cutover gate is evidenced and the user gives separate explicit production-cutover approval. Vite/Capacitor retirement remains a later, separately blocked action until the Expo production deployment has been verified stable.
+
+**Why:** A source/test pass cannot prove Vercel runtime behavior, authenticated data compatibility, installed-PWA update/offline behavior, provider integrations or native development-build viability. Conversely, missing access to those external environments must not make ordinary source validation fail. Separating the evidence classes preserves real safety without recreating the oversized validation-harness problem.
+
+**Consequences:**
+
+- `evidence/phase1m/parity-ledger.json` is the machine-readable route/integration coverage owner; implementation disposition and cutover evidence are distinct fields.
+- `evidence/phase1m/cutover-evidence.json` tracks focused regression, production-like preview, SEO/PWA/integration, rollback, native hard-exit, explicit approval, production verification and retirement independently.
+- `migration:phase1m:source:validate` is dependency-free and reports external/runtime gates as pending rather than failing source readiness.
+- `migration:phase1m:test` contains deterministic contract tests only; browser/provider/account/install/native checks stay explicit and environment-appropriate.
+- `migration:phase1m:rehearse` is no-side-effect and proves exact local Vercel config rollback without modifying the repository or deploying.
+- `vercel.expo-preview.json` is the production-like Expo candidate; active `vercel.json` may not be replaced until the explicit production-cutover approval gate.
+- retirement of Vite/Capacitor/bootstrap/config/scripts is prohibited until stable Expo production verification and must follow `LEGACY-RETIREMENT-MANIFEST.md`.
