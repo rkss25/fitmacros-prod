@@ -917,3 +917,26 @@ Root cause: route metadata was correctly defined but mounted behind `AuthRouteBo
 
 Current acceptance state: **Phase 1E formally passed; Phase 1F–1J still pending dependency-backed completion.** Next narrow command: `npm run expo:web:build`. If it passes, run `npm run migration:phase1j:validate`. Do not start Phase 1K.
 
+## 24. Phase 1M production cutover correction — 2026-09-09
+
+User-provided final pre-cutover evidence:
+
+- `npm run migration:phase1m:source:validate` — **PASS**;
+- focused Phase 1M regression — **13/13 files, 92/92 tests PASS**;
+- `npm run expo:typecheck` — **PASS**;
+- `npm run web:build` — **PASS**, including Expo static export of 100 routes and post-export SEO/PWA validation;
+- `npm run migration:phase1m:rehearse` — **PASS**, exact legacy Vercel bytes restored.
+
+The user then explicitly approved direct production cutover. The first GitHub→Vercel deployment failed before Expo export because `validate-public-content.mjs` still required the legacy Vite `/home.html`, explicit article `.html` rewrites and SPA fallback. This was a validator/deployment-ownership defect, not an Expo application failure; Vercel retained the previous Ready production deployment.
+
+Corrective repository behavior:
+
+1. active `vercel.json` is the reviewed Expo `web:build`/`dist` configuration;
+2. exact pre-cutover config is preserved as `vercel.legacy.json` for rollback;
+3. public-content, Phase 1K/1M/foundation/release validators are deployment-aware and no longer require Vite rewrites after cutover approval;
+4. production public-content and web smoke validators check semantic static HTML/noindex/security behavior rather than Vite-specific shell markers;
+5. the Expo build bridges only allowlisted client-safe `VITE_*` values to missing `EXPO_PUBLIC_*` aliases so existing Vercel client configuration can survive the transition without exposing server secrets;
+6. separate preview deployment was explicitly waived by the user; live production smoke and stability remain pending.
+
+Do not rerun historical recursive phase chains. After Vercel reports the corrected deployment Ready, run only the short live production smoke and representative authenticated browser checks. Legacy retirement remains blocked until production is stable.
+

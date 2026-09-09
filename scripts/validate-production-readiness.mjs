@@ -39,6 +39,8 @@ const lockfile = readJson('package-lock.json');
 const functionsPackage = readJson('functions/package.json');
 const vercelConfig = readJson('vercel.json');
 const expoPreviewVercel = readJson('vercel.expo-preview.json');
+const cutoverEvidence = readJson('docs/migration/react-native/evidence/phase1m/cutover-evidence.json');
+const cutoverApproved = cutoverEvidence?.gates?.explicitCutoverApproval?.status === 'passed';
 const scripts = packageJson.scripts || {};
 const rootLock = lockfile.packages?.[''] || {};
 const nvmRuntime = read('.nvmrc').trim();
@@ -74,7 +76,12 @@ assert(headerMap.get('Content-Security-Policy')?.includes("base-uri 'self'"), 'C
 assert(expoPreviewVercel.buildCommand === 'npm run web:build', 'vercel.expo-preview.json must build the Expo web pipeline.');
 assert(expoPreviewVercel.outputDirectory === 'dist', 'vercel.expo-preview.json must publish dist.');
 assert(expoPreviewVercel.cleanUrls === true, 'vercel.expo-preview.json must keep clean static URLs.');
-assert(!vercelConfig.buildCommand && !vercelConfig.outputDirectory, 'vercel.json must remain production-owned by the legacy deployment until Phase 1M cutover approval.');
+if (cutoverApproved) {
+  assert(vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputDirectory === 'dist', 'Approved production vercel.json must use the Expo/React Native Web dist pipeline.');
+  assert(fs.existsSync(path.join(root, 'vercel.legacy.json')), 'Approved cutover must preserve vercel.legacy.json until stable production verification.');
+} else {
+  assert(!vercelConfig.buildCommand && !vercelConfig.outputDirectory, 'vercel.json must remain production-owned by the legacy deployment until Phase 1M cutover approval.');
+}
 
 for (const requiredScript of [
   'activate-node-22.sh',

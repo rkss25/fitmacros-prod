@@ -78,7 +78,7 @@ const ledgerRoutes = Array.isArray(parity.routes) ? parity.routes : [];
 const ledgerPaths = ledgerRoutes.map((route) => route.path);
 
 assert(parity.phase === '1M', 'Phase 1M parity ledger must identify phase 1M.');
-assert(parity.status === 'pre_cutover_candidate', 'Phase 1M parity ledger must remain pre-cutover until production approval.');
+assert(['pre_cutover_candidate', 'cutover_approved'].includes(parity.status), 'Phase 1M parity ledger must record either pre-cutover candidacy or explicit cutover approval.');
 assert(ledgerRoutes.length === expectedPaths.length, `Phase 1M parity ledger must cover all ${expectedPaths.length} production/static routes.`);
 assert(unique(ledgerPaths).length === ledgerPaths.length, 'Phase 1M parity ledger contains duplicate route paths.');
 for (const routePath of expectedPaths) {
@@ -142,17 +142,31 @@ for (const source of ['/onboarding', '/feedback', '/install-app']) {
 }
 
 const cutoverApproved = evidence?.gates?.explicitCutoverApproval?.status === 'passed';
-if (!cutoverApproved) {
+if (cutoverApproved) {
+  assert(productionVercel.buildCommand === 'npm run web:build', 'Approved production vercel.json must build the Expo/React Native Web pipeline.');
+  assert(productionVercel.outputDirectory === 'dist', 'Approved production vercel.json must publish Expo dist.');
+  assert(productionVercel.installCommand === 'npm ci', 'Approved production vercel.json must install from the committed lockfile.');
+  assert(productionVercel.cleanUrls === true, 'Approved production vercel.json must use clean static URLs.');
+  const productionRewrites = Array.isArray(productionVercel.rewrites) ? productionVercel.rewrites : [];
+  assert(productionRewrites.some((entry) => entry.source === '/__/auth/(.*)' && String(entry.destination || '').includes('firebaseapp.com/__/auth/$1')), 'Approved production vercel.json must preserve the Firebase auth-helper rewrite.');
+  assert(!productionRewrites.some((entry) => String(entry.destination || '').endsWith('.html') || entry.source === '/(.*)'), 'Approved production vercel.json must not retain Vite HTML rewrites or SPA fallbacks.');
+  assert(JSON.stringify(productionVercel) === JSON.stringify(previewVercel), 'Approved production vercel.json must match the reviewed Expo candidate exactly.');
+  assert(fs.existsSync(path.join(root, 'vercel.legacy.json')), 'Approved cutover must preserve vercel.legacy.json until stable production verification.');
+} else {
   assert(!productionVercel.buildCommand && !productionVercel.outputDirectory, 'Active vercel.json must remain legacy-owned until explicit Phase 1M cutover approval.');
-  assert(fs.existsSync(path.join(root, 'vite.config.js')), 'Vite must remain present before stable production verification.');
-  assert(fs.existsSync(path.join(root, 'src/main.jsx')), 'Legacy Vite bootstrap must remain present before stable production verification.');
-  assert(fs.existsSync(path.join(root, 'capacitor.config.json')), 'Capacitor config must remain present before stable production verification.');
-  assert(Boolean(packageJson.dependencies?.['@capacitor/core']), 'Capacitor dependencies must remain present before stable production verification.');
 }
+assert(fs.existsSync(path.join(root, 'vite.config.js')), 'Vite must remain available as rollback/reference material until stable production verification.');
+assert(fs.existsSync(path.join(root, 'src/main.jsx')), 'Legacy Vite bootstrap must remain available until stable production verification.');
+assert(fs.existsSync(path.join(root, 'capacitor.config.json')), 'Capacitor config must remain available until stable production verification.');
+assert(Boolean(packageJson.dependencies?.['@capacitor/core']), 'Capacitor dependencies must remain available until stable production verification.');
 
 assert(scripts['migration:phase1m:source:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs', 'Phase 1M source validation must be one direct Node guard.');
 assert(scripts['migration:phase1m:rehearse'] === 'node ./scripts/rehearse-phase1m-cutover.mjs', 'Phase 1M cutover rehearsal must be a direct no-deploy script.');
 assert(scripts['migration:phase1m:preview:smoke'] === 'node ./scripts/verify-phase1m-vercel-preview.mjs', 'Phase 1M preview smoke must use the direct preview verifier.');
+assert(scripts['migration:phase1m:production:smoke'] === 'node ./scripts/verify-phase1m-vercel-preview.mjs https://fitmacros.app', 'Phase 1M production smoke must reuse the same semantic web verifier against fitmacros.app.');
+const expoBuildSource = read('scripts/build-expo-web.mjs');
+assert(expoBuildSource.includes('applyExpoPublicEnvironmentAliases'), 'Expo production build must apply the allowlisted client environment bridge before export.');
+assert(fs.existsSync(path.join(root, 'scripts/expo-public-env-bridge.mjs')), 'Expo production build environment bridge is missing.');
 assert(String(scripts['migration:phase1m:test'] || '').startsWith('vitest run '), 'Phase 1M focused tests must be one direct Vitest command.');
 assert(!String(scripts['migration:phase1m:test'] || '').includes('PublicMarketingPages.test.jsx'), 'Phase 1M focused tests must not include slow marketing rendering suites.');
 assert(!String(scripts['migration:phase1m:test'] || '').includes('paddleBilling.test.js'), 'Phase 1M focused tests must not include provider/environment-heavy Paddle tests.');
@@ -181,7 +195,11 @@ if (requireCutover) {
     'explicitCutoverApproval',
   ];
   for (const key of requiredGates) {
-    assert(evidence?.gates?.[key]?.status === 'passed', `Phase 1M cutover gate ${key} is not passed.`);
+    const status = evidence?.gates?.[key]?.status;
+    const accepted = key === 'productionLikeVercelPreview'
+      ? ['passed', 'waived_by_user'].includes(status)
+      : status === 'passed';
+    assert(accepted, `Phase 1M cutover gate ${key} is not passed.`);
   }
 }
 
@@ -194,7 +212,7 @@ if (failures.length) {
 console.log(`Phase 1M cutover-readiness source validation passed (${expectedPaths.length} routes, ${integrationEntries.length} integrations).`);
 if (!requireCutover) {
   const pending = Object.entries(evidence.gates || {})
-    .filter(([, gate]) => gate?.status !== 'passed')
+    .filter(([, gate]) => !['passed', 'waived_by_user'].includes(gate?.status))
     .map(([key]) => key);
   if (pending.length) console.log(`Cutover evidence still pending: ${pending.join(', ')}.`);
 }

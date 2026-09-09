@@ -55,7 +55,7 @@ npm run web:preview
 - the existing Firebase auth-helper rewrite
 - the existing security/CSP, PWA and X-Robots header contract
 
-The active `vercel.json` remains production-authoritative for the legacy React/Vite site until **Phase 1M** production cutover approval. Phase 1K prepares the replacement pipeline; it does not switch `fitmacros.app` by itself.
+After explicit Phase 1M approval on 2026-09-09, the active `vercel.json` is the Expo/React Native Web production configuration (`npm run web:build` → `dist`). `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration until stable production verification.
 
 ## Lightweight migration validation
 
@@ -103,7 +103,7 @@ npm run native:smoke:ios -- /today
 npm run native:smoke:android -- /today
 ```
 
-Production promotion requires the complete Phase 1M pre-cutover evidence **and separate explicit user approval**. Until then, active `vercel.json` and the legacy Vite production path remain authoritative. Vite/Capacitor retirement is prohibited until the promoted Expo production deployment has subsequently been verified stable.
+Production cutover approval is now recorded. The corrected Expo deployment should be verified with the short live smoke (`npm run migration:phase1m:production:smoke`) plus the agreed authenticated browser checks. If a genuine production regression occurs before stability is confirmed, restore `vercel.legacy.json` (or revert the isolated cutover commit) and redeploy. Vite/Capacitor retirement remains prohibited until Expo production has been verified stable.
 
 ## Firebase deployment decisions
 

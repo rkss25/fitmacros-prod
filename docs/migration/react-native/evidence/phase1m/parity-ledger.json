@@ -1,7 +1,7 @@
 {
   "phase": "1M",
-  "updated": "2026-09-08",
-  "status": "pre_cutover_candidate",
+  "updated": "2026-09-09",
+  "status": "cutover_approved",
   "policy": {
     "verified": "Migration implementation parity is accepted from prior phase evidence/code audit; production-like preview/live cutover evidence is tracked separately.",
     "out_of_phase1_approved": "Explicitly deferred by the controlling master plan to Phase 2; not a Phase 1 parity defect."
@@ -15,7 +15,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -27,7 +27,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -39,7 +39,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -51,7 +51,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -63,7 +63,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -75,7 +75,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -87,7 +87,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -99,7 +99,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -111,7 +111,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -123,7 +123,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -135,7 +135,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -147,7 +147,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -159,7 +159,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -171,7 +171,7 @@
       "role": "public-utility",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -183,7 +183,7 @@
       "role": "public-utility",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -195,7 +195,7 @@
       "role": "public-utility",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -207,7 +207,7 @@
       "role": "public-utility",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -219,7 +219,7 @@
       "role": "auth",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -231,7 +231,7 @@
       "role": "onboarding",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -243,7 +243,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -255,7 +255,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -267,7 +267,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -279,7 +279,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -291,7 +291,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -303,7 +303,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -315,7 +315,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -327,7 +327,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -339,7 +339,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -351,7 +351,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -363,7 +363,7 @@
       "role": "protected-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -375,7 +375,7 @@
       "role": "protected-context",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -387,7 +387,7 @@
       "role": "protected-context",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1F/1G/1H/1I implementation plus direct Phase 1E-J code audit and successful Expo static-export evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Phase 1 requires universal/native build viability, not finished native screen parity; native product completion remains Phase 2."
     },
@@ -399,7 +399,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -411,7 +411,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -423,7 +423,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -435,7 +435,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -447,7 +447,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -459,7 +459,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -471,7 +471,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -483,7 +483,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -495,7 +495,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -507,7 +507,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -519,7 +519,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -531,7 +531,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -543,7 +543,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -555,7 +555,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -567,7 +567,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     },
@@ -579,7 +579,7 @@
       "role": "public-canonical",
       "webDisposition": "verified",
       "webEvidence": "Accepted Phase 1G article/static-route implementation; canonical registry slug and static-param ownership preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "nativeDisposition": "out_of_phase1_approved",
       "nativeNote": "Native public presentation parity is Phase 2 product work; Phase 1 exit requires basic native build/route viability only."
     }
@@ -598,7 +598,7 @@
       "owner": "src/platform/auth/authService.web.ts + src/lib/firebase/auth.js",
       "disposition": "verified",
       "evidence": "Accepted Phase 1H web Firebase JS auth/session ownership; same Firebase UID/account model preserved.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "native provider completion remains Phase 2"
     },
     {
@@ -622,7 +622,7 @@
       "owner": "vercel.expo-preview.json",
       "disposition": "verified",
       "evidence": "Expo preview preserves /__/auth rewrite to the existing Firebase auth helper host.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only"
     },
     {
@@ -638,7 +638,7 @@
       "owner": "src/platform/billing/billingService.web.ts",
       "disposition": "verified",
       "evidence": "Accepted Phase 1J adapter preserves current Paddle checkout/customer/portal ownership and entitlement contract.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only; native billing Phase 2"
     },
     {
@@ -654,7 +654,7 @@
       "owner": "src/platform/ads/adsService.web.ts + src/components/ads/AdSlot.jsx",
       "disposition": "verified",
       "evidence": "Accepted Phase 1J web-only AdSense ownership preserves consent/Premium/runtime gates.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only"
     },
     {
@@ -670,7 +670,7 @@
       "owner": "src/stores/consentStore.js + web integration owners",
       "disposition": "verified",
       "evidence": "Current consent semantics and web provider gating preserved; no Phase 1M behavior change.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "native presentation/provider consent work remains Phase 2"
     },
     {
@@ -678,7 +678,7 @@
       "owner": "src/platform/analytics/analyticsService.web.ts",
       "disposition": "verified",
       "evidence": "Accepted Phase 1J consent-aware analytics composition and shared event catalog.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "native analytics Phase 2"
     },
     {
@@ -686,7 +686,7 @@
       "owner": "src/platform/observability/observabilityService.web.ts",
       "disposition": "verified",
       "evidence": "Accepted Phase 1J provider-neutral sink + web Sentry ownership.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "native crash provider Phase 2"
     },
     {
@@ -694,7 +694,7 @@
       "owner": "src/platform/bot-protection/botProtectionService.web.ts + public submission API",
       "disposition": "verified",
       "evidence": "Accepted Phase 1J Turnstile/web submission contract; Functions request ownership unchanged.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only"
     },
     {
@@ -702,7 +702,7 @@
       "owner": "src/web/seo/** + src/legacy-app/seo/routeManifest.js",
       "disposition": "verified",
       "evidence": "Accepted Phase 1F/1G route SEO and successful 100-route Expo static-export/noindex evidence.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only"
     },
     {
@@ -715,10 +715,10 @@
     },
     {
       "key": "vercel-web",
-      "owner": "vercel.expo-preview.json + scripts/build-expo-web.mjs",
+      "owner": "vercel.json + vercel.expo-preview.json + scripts/build-expo-web.mjs",
       "disposition": "verified",
-      "evidence": "Accepted Phase 1K Expo dist pipeline and production-like preview candidate; active production remains legacy until approval.",
-      "cutoverEvidence": "pending_production_like_preview",
+      "evidence": "Phase 1K Expo dist pipeline accepted; Phase 1M explicit production cutover approval recorded. Active vercel.json now owns Expo/React Native Web production while vercel.legacy.json preserves the rollback configuration.",
+      "cutoverEvidence": "live_production_smoke_pending",
       "platformNote": "web only"
     },
     {

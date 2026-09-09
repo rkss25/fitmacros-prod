@@ -146,19 +146,29 @@ export function collectPublicContentValidationFailures({ root = repoRoot } = {})
   }
 
   const rewrites = Array.isArray(vercelConfig.rewrites) ? vercelConfig.rewrites : [];
+  const expoProduction = vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputDirectory === 'dist';
   const fallbackIndex = rewrites.findIndex(
     (rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html'
   );
-  if (fallbackIndex < 0) fail('vercel.json must preserve the SPA fallback after static public rewrites.');
 
-  const homeRewriteIndex = rewrites.findIndex(
-    (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
-  );
-  if (homeRewriteIndex < 0) fail('vercel.json must serve the prerendered homepage from /home.html.');
-  else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
+  if (expoProduction) {
+    if (vercelConfig.cleanUrls !== true) fail('Expo production vercel.json must keep cleanUrls enabled for exported static routes.');
+    if (fallbackIndex >= 0) fail('Expo production vercel.json must not retain the legacy SPA fallback rewrite.');
+    if (rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
+      fail('Expo production vercel.json must not retain legacy explicit .html route rewrites.');
+    }
+  } else {
+    if (fallbackIndex < 0) fail('Legacy vercel.json must preserve the SPA fallback after static public rewrites.');
 
-  if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
-    fail('Public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
+    const homeRewriteIndex = rewrites.findIndex(
+      (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
+    );
+    if (homeRewriteIndex < 0) fail('Legacy vercel.json must serve the prerendered homepage from /home.html.');
+    else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
+
+    if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
+      fail('Legacy public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
+    }
   }
 
   for (const article of articleRegistry) {
@@ -182,11 +192,13 @@ export function collectPublicContentValidationFailures({ root = repoRoot } = {})
     if (countOccurrences(sitemapXml, canonicalEntry) !== 1) fail(`${prefix} must appear exactly once in public/sitemap.xml.`);
     if (!sitemapXml.includes(`${canonicalEntry}\n    <lastmod>${article.updatedAt}</lastmod>`)) fail(`${prefix} sitemap lastmod must match updatedAt.`);
 
-    const staticRewriteIndex = rewrites.findIndex(
-      (rewrite) => rewrite.source === articlePath && rewrite.destination === `${articlePath}.html`
-    );
-    if (staticRewriteIndex < 0) fail(`${prefix} is missing its explicit Vercel static rewrite.`);
-    else if (fallbackIndex >= 0 && staticRewriteIndex >= fallbackIndex) fail(`${prefix} static rewrite must run before the SPA fallback.`);
+    if (!expoProduction) {
+      const staticRewriteIndex = rewrites.findIndex(
+        (rewrite) => rewrite.source === articlePath && rewrite.destination === `${articlePath}.html`
+      );
+      if (staticRewriteIndex < 0) fail(`${prefix} is missing its explicit legacy Vercel static rewrite.`);
+      else if (fallbackIndex >= 0 && staticRewriteIndex >= fallbackIndex) fail(`${prefix} static rewrite must run before the SPA fallback.`);
+    }
   }
 
   return failures;

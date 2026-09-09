@@ -23,7 +23,7 @@ Never overwrite newer work, assume functionality without checking, reimplement e
 
 The Expo + React Native + React Native Web universal migration is explicitly approved and is governed by `docs/migration/react-native/MASTER-PLAN.md` and the current checkpoint in `docs/migration/react-native/STATUS.md`. That approval supersedes only legacy instructions that would otherwise require React/Vite/Capacitor to remain the permanent application architecture.
 
-Until the migration reaches an explicitly approved production cutover, the existing React/Vite/Capacitor application remains the live production implementation and the behavioral/visual reference. Do not remove or bypass it merely because migration work has started.
+The Phase 1M production web cutover was explicitly approved on 2026-09-09. Expo + React Native Web is now the intended production web owner. Preserve the legacy React/Vite/Capacitor implementation strictly as rollback/reference material until stable production verification; do not retire it early.
 
 All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
 
@@ -160,7 +160,7 @@ Use `npm ci` for clean installs. Local `node_modules`, `functions/node_modules`,
 
 ## Current universal migration checkpoint
 
-As of 2026-09-08, Phases 1A–1L are accepted at the current migration checkpoint and Phase 1M is active in pre-cutover readiness. The legacy React/Vite deployment remains the live production/reference implementation and active `vercel.json` owner until the Phase 1M evidence gate passes and the user separately approves production promotion. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Vite/Capacitor retirement is prohibited until post-cutover Expo production verification is stable.
+As of 2026-09-09, Phases 1A–1L are accepted and the Phase 1M production web cutover is explicitly approved. Active `vercel.json` is the Expo/React Native Web production configuration; `vercel.legacy.json`, Vite bootstrap and Capacitor remain rollback/reference material until post-cutover stability is proven. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Legacy retirement is still prohibited.
 
 ## Deployment rules
 

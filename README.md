@@ -1,10 +1,10 @@
 ## Current universal migration checkpoint — 2026-09-08
 
-The user has explicitly accepted Phase 1L. Phase 1M — Full parity, cutover and retirement — is now the active controlling Phase 1 checkpoint. The repository is in **pre-cutover readiness**: parity/evidence ledgers, production-like preview checks and rollback rehearsal tooling are implemented, but production promotion has not been authorized.
+The user has explicitly accepted Phase 1L and has now **approved the Phase 1M production web cutover to Expo/React Native Web**. The active `vercel.json` is the reviewed Expo static-web configuration; `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration until stable production verification. The first production attempt failed before Expo export because one public-content validator still enforced legacy Vite rewrites; this repository corrects that stale validation assumption without changing product behavior.
 
 # fitmacros
 
-fitmacros keeps the existing React + Vite deployment as the live production/reference web/PWA while the approved Expo + React Native + React Native Web migration is completed in the same repository. Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M now owns final web/PWA parity evidence, production-like preview, explicit cutover approval, post-cutover verification and only then legacy Vite/Capacitor retirement. Native provider/polish completion remains Phase 2.
+fitmacros is now switching production web/PWA ownership to Expo + React Native + React Native Web under the explicitly approved Phase 1M cutover. Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M now owns the production retry, short live verification, stability observation and only then legacy Vite/Capacitor retirement. Native provider/polish completion remains Phase 2.
 
 ## Source of truth
 
@@ -182,6 +182,8 @@ VITE_ADSENSE_LIVE_ENABLED=false
 VITE_ADSENSE_PUBLISHER_ID=ca-pub-1133564146278621
 ```
 
+For the Expo web cutover, existing **client-safe** Vercel `VITE_*` values do not need to be duplicated immediately: `scripts/build-expo-web.mjs` applies the explicit allowlist in `src/runtime/config/clientEnvironment.ts` and fills only missing `EXPO_PUBLIC_*` aliases in the build process. Explicit `EXPO_PUBLIC_*` values take precedence. Server-only/Functions keys are never bridged. For native/EAS releases, configure the `EXPO_PUBLIC_*` names directly rather than relying on Vercel's compatibility bridge.
+
 Do not add placeholder slot IDs. After AdSense marks the site **Ready**, create real manual Display ad units and add only the real numeric slot IDs for the placements being enabled. Keep Auto Ads off and use the manual `AdSlot` system only. The durable checklist lives in `docs/ads/adsense-phased-implementation.md`; the current external setup status lives in `docs/updates/adsense-site-review-status.md`.
 
 ## Deployment notes
@@ -192,7 +194,7 @@ Before answering whether a change needs Vercel, Firebase, native build/validatio
 npm run release:plan -- --git
 ```
 
-Expo web release output is built with `npm run web:build` and served locally with `npm run web:preview`. `vercel.expo-preview.json` is the Phase 1M production-like candidate and publishes `dist/`. The active `vercel.json` and generic `npm run build` remain legacy-production-owned until the Phase 1M evidence gate passes **and the user separately approves production cutover**. Implementing or committing Phase 1M pre-cutover work must not silently switch `fitmacros.app`.
+Expo web release output is built with `npm run web:build` and served locally with `npm run web:preview`. `vercel.json` is now the approved Expo production configuration and publishes `dist/`; `vercel.expo-preview.json` remains the matching reviewed candidate, while `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration. `scripts/build-expo-web.mjs` also bridges existing client-safe Vercel `VITE_*` values to their `EXPO_PUBLIC_*` aliases at build time, so the production cutover does not require duplicating every client-safe variable before the retry. Server-only values are never promoted by that bridge.
 
 Firebase-affecting changes must use the repo-owned scripts; do not reconstruct deploy commands manually. Install or update the repo-validated standalone Firebase CLI first:
 

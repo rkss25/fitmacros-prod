@@ -585,3 +585,23 @@ The master plan requires the Expo/Vercel release pipeline in Phase 1K but separa
 - `migration:phase1m:rehearse` is no-side-effect and proves exact local Vercel config rollback without modifying the repository or deploying.
 - `vercel.expo-preview.json` is the production-like Expo candidate; active `vercel.json` may not be replaced until the explicit production-cutover approval gate.
 - retirement of Vite/Capacitor/bootstrap/config/scripts is prohibited until stable Expo production verification and must follow `LEGACY-RETIREMENT-MANIFEST.md`.
+
+## ADR-039 — Approved production web ownership moves to Expo/React Native Web while legacy Vite remains rollback-only
+
+**Date:** 2026-09-09  
+**Status:** Active Phase 1M cutover decision
+
+**Decision:** After explicit user approval, `vercel.json` now owns the Expo/React Native Web static production pipeline (`npm run web:build` → `dist`). `vercel.expo-preview.json` remains the reviewed matching candidate and `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration until stable production verification. Legacy `.html` rewrites and the SPA fallback are no longer valid requirements for the active Expo deployment.
+
+The Vercel web build may temporarily reuse existing **client-safe** `VITE_*` environment variables by applying only the explicit allowlist in `src/runtime/config/clientEnvironment.ts` to missing `EXPO_PUBLIC_*` aliases before Expo export. Existing `EXPO_PUBLIC_*` values win; server-only/Functions keys are never promoted. Native/EAS environments continue to own their `EXPO_PUBLIC_*` configuration directly.
+
+**Why:** The first approved production attempt failed before Expo export because a public-content validator still encoded the retired Vite routing contract. Restoring those rewrites would have regressed the intended Expo static-routing architecture. Correcting the validator and preserving an exact rollback config is safer than carrying Vite deployment mechanics into the new production owner.
+
+**Consequences:**
+
+- active production routing/build validation must understand Expo clean static routes;
+- Vite-specific SEO/prerender validators validate `vercel.legacy.json` when the active config is Expo;
+- short live production smoke replaces a separate preview requirement because the user explicitly waived the preview step for this cutover;
+- Vite/Capacitor code and dependencies remain rollback/reference material until stable Expo production verification, then may be retired under the Phase 1M manifest;
+- this decision does not alter product UI, Brain, Firebase contracts, billing/ads/consent semantics, or native provider scope.
+

@@ -19,52 +19,50 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function fetchInitialHtml(pathname) {
+async function fetchHtml(pathname) {
   const url = `${baseUrl}${pathname === '/' ? '/' : pathname}`;
   const response = await fetch(url, {
     redirect: 'follow',
-    headers: { 'user-agent': 'fitmacros-public-content-validator/1.0' },
+    headers: { 'user-agent': 'fitmacros-public-content-validator/2.0' },
   });
   const html = await response.text();
   assert(response.ok, `${url} returned HTTP ${response.status}.`);
-  assert(html.includes('data-prerender-shell="true"'), `${url} did not return the crawler-readable prerender shell in initial HTML.`);
-  assert(!html.includes('<div id="root"></div>'), `${url} returned an empty application root in initial HTML.`);
-  return { url, html };
+  assert(/<html\b/i.test(html), `${url} did not return HTML.`);
+  return { url, response, html };
 }
 
-async function fetchProtectedSpaShell(pathname) {
-  const url = `${baseUrl}${pathname}`;
-  const response = await fetch(url, {
-    redirect: 'follow',
-    headers: { 'user-agent': 'fitmacros-public-content-validator/1.0' },
-  });
-  const html = await response.text();
-  assert(response.ok, `${url} returned HTTP ${response.status}.`);
-  assert(!html.includes('data-prerender-shell="true"'), `${url} must not receive public prerender content.`);
-  assert(html.includes('<div id="root"></div>'), `${url} must receive the clean React SPA shell in initial HTML.`);
-  return { url, html };
+async function fetchPublicStaticHtml(pathname) {
+  const result = await fetchHtml(pathname);
+  const text = stripHtmlToText(result.html);
+  assert(/<main\b/i.test(result.html), `${result.url} initial HTML is missing a main content region.`);
+  assert(text.length >= 80, `${result.url} initial HTML does not contain enough crawler-readable content.`);
+  return { ...result, text };
+}
+
+async function validateProtectedNoindex(pathname) {
+  const { url, response, html } = await fetchHtml(pathname);
+  const xRobots = String(response.headers.get('x-robots-tag') || '').toLowerCase();
+  const hasMetaNoindex = /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)
+    || /<meta[^>]+content=["'][^"']*noindex[^"']*["'][^>]+name=["']robots["']/i.test(html);
+  assert(xRobots.includes('noindex') || hasMetaNoindex, `${url} must remain noindex.`);
 }
 
 async function validateProductionContent() {
   const homeRoute = INDEXABLE_PUBLIC_ROUTES.find((route) => route.path === '/');
-  const home = await fetchInitialHtml('/');
-  const homeText = stripHtmlToText(home.html);
+  const home = await fetchPublicStaticHtml('/');
   assert(homeRoute, 'Homepage route metadata is missing.');
-  assert(home.html.includes('data-route="/"'), `${home.url} returned the wrong prerender route marker.`);
-  assert(homeText.includes(homeRoute.title.replace(/ - fitmacros$/i, '')), `${home.url} initial HTML is missing the homepage heading.`);
-  await fetchProtectedSpaShell('/today');
+  assert(home.text.includes(homeRoute.title.replace(/ - fitmacros$/i, '')), `${home.url} initial HTML is missing the homepage heading.`);
+  await validateProtectedNoindex('/today');
 
-  const hub = await fetchInitialHtml('/articles');
-  const hubText = stripHtmlToText(hub.html);
-  assert(hubText.includes('Articles'), `${hub.url} initial HTML is missing the Articles heading.`);
+  const hub = await fetchPublicStaticHtml('/articles');
+  assert(hub.text.includes('Articles'), `${hub.url} initial HTML is missing the Articles heading.`);
   for (const article of articleRegistry) {
     assert(hub.html.includes(`href="${getArticlePath(article.slug)}"`), `${hub.url} does not expose ${article.slug} as a normal article link.`);
   }
 
   for (const article of articleRegistry) {
     const pathname = getArticlePath(article.slug);
-    const { url, html } = await fetchInitialHtml(pathname);
-    const text = stripHtmlToText(html);
+    const { url, html, text } = await fetchPublicStaticHtml(pathname);
     const canonicalHrefs = extractCanonicalHrefs(html);
     const jsonLdDocuments = extractJsonLdDocuments(html);
     const articleSchemas = jsonLdDocuments

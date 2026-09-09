@@ -141,8 +141,16 @@ if (exists('package.json')) {
 if (exists('vercel.json') && exists('vercel.expo-preview.json')) {
   const productionVercel = JSON.parse(read('vercel.json'));
   const previewVercel = JSON.parse(read('vercel.expo-preview.json'));
+  const cutoverEvidence = exists('docs/migration/react-native/evidence/phase1m/cutover-evidence.json')
+    ? JSON.parse(read('docs/migration/react-native/evidence/phase1m/cutover-evidence.json'))
+    : {};
+  const cutoverApproved = cutoverEvidence?.gates?.explicitCutoverApproval?.status === 'passed';
   if (previewVercel.buildCommand !== 'npm run web:build') fail('Expo preview Vercel configuration must use the Phase 1K linear npm run web:build owner.');
-  if (productionVercel.buildCommand === 'npm run web:build' || productionVercel.buildCommand === 'npm run expo:web:build') fail('Production vercel.json must remain on the legacy Vite path until explicit cutover.');
+  if (cutoverApproved) {
+    if (productionVercel.buildCommand !== 'npm run web:build' || productionVercel.outputDirectory !== 'dist') fail('Approved production vercel.json must use the Expo/React Native Web dist pipeline.');
+  } else if (productionVercel.buildCommand === 'npm run web:build' || productionVercel.buildCommand === 'npm run expo:web:build') {
+    fail('Production vercel.json must remain on the legacy Vite path until explicit cutover.');
+  }
 }
 
 if (failures.length) {

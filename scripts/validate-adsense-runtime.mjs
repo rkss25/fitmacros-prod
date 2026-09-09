@@ -49,8 +49,8 @@ assert(existsSync(join(root, 'scripts/validate-public-content.mjs')), 'LVC-5 pub
 assert(existsSync(join(root, 'scripts/validate-public-content-production.mjs')), 'LVC-5 production crawler content validator must exist.');
 assert(packageJson.scripts?.['content:validate'] === 'node ./scripts/validate-public-content.mjs', 'package.json must expose the LVC-5 content:validate command.');
 assert(packageJson.scripts?.['content:production:validate'] === 'node ./scripts/validate-public-content-production.mjs', 'package.json must expose the LVC-5 production content check.');
-assert(packageJson.scripts?.build?.startsWith('npm run content:validate && '), 'build must run content:validate before SEO generation and Vite build.');
-assert(packageJson.scripts?.['release:validate']?.includes('npm run content:validate'), 'release:validate must enforce public content validation.');
+assert(packageJson.scripts?.['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must own the production Expo web pipeline.');
+contains('scripts/build-expo-web.mjs', "runNode('public content', ['./scripts/validate-public-content.mjs']);", 'production Expo web build must run public content validation before export.');
 const vercelConfig = JSON.parse(read('vercel.json'));
 const vercelHeaders = vercelConfig.headers || [];
 const adsTxtHeaderRule = vercelHeaders.find((entry) => entry.source === '/ads.txt');
@@ -63,16 +63,22 @@ const robotsText = read('public/robots.txt');
 assert(/User-agent:\s*\*/i.test(robotsText) && /Allow:\s*\//i.test(robotsText), 'public/robots.txt must allow general crawlers.');
 assert(!/Disallow:\s*\/ads\.txt/i.test(robotsText), 'public/robots.txt must never block /ads.txt.');
 const rewrites = vercelConfig.rewrites || [];
-const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');
-assert(fallbackIndex >= 0, 'vercel.json must preserve the SPA fallback after static public rewrites.');
-const homeRewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html');
-assert(homeRewriteIndex >= 0, 'vercel.json must route / to the prerendered /home.html document.');
-assert(homeRewriteIndex < fallbackIndex, 'Homepage prerender rewrite must run before the SPA fallback.');
-contains('scripts/prerender-public-pages.mjs', "return path.join(distDir, 'home.html');", 'must keep homepage prerender content out of the SPA fallback index.html.');
-for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
-  const rewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === route.path && rewrite.destination === `${route.path}.html`);
-  assert(rewriteIndex >= 0, `vercel.json must route ${route.path} to its prerendered HTML file.`);
-  assert(rewriteIndex < fallbackIndex, `vercel.json must route ${route.path} before the SPA fallback.`);
+const expoProduction = vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputDirectory === 'dist';
+if (expoProduction) {
+  assert(vercelConfig.cleanUrls === true, 'Expo production vercel.json must use clean URLs.');
+  assert(!rewrites.some((rewrite) => rewrite.source === '/(.*)' || String(rewrite.destination || '').endsWith('.html')), 'Expo production vercel.json must not retain legacy HTML rewrites or SPA fallback.');
+} else {
+  const fallbackIndex = rewrites.findIndex((rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html');
+  assert(fallbackIndex >= 0, 'Legacy vercel.json must preserve the SPA fallback after static public rewrites.');
+  const homeRewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html');
+  assert(homeRewriteIndex >= 0, 'Legacy vercel.json must route / to the prerendered /home.html document.');
+  assert(homeRewriteIndex < fallbackIndex, 'Homepage prerender rewrite must run before the SPA fallback.');
+  contains('scripts/prerender-public-pages.mjs', "return path.join(distDir, 'home.html');", 'must keep homepage prerender content out of the SPA fallback index.html.');
+  for (const route of INDEXABLE_PUBLIC_ROUTES.filter((candidate) => candidate.path !== '/')) {
+    const rewriteIndex = rewrites.findIndex((rewrite) => rewrite.source === route.path && rewrite.destination === `${route.path}.html`);
+    assert(rewriteIndex >= 0, `Legacy vercel.json must route ${route.path} to its prerendered HTML file.`);
+    assert(rewriteIndex < fallbackIndex, `Legacy vercel.json must route ${route.path} before the SPA fallback.`);
+  }
 }
 for (const article of articleRegistry) {
   const articlePath = getArticlePath(article.slug);

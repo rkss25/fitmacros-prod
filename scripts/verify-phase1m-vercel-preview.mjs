@@ -52,14 +52,16 @@ async function fetchPath(pathname) {
   }
 }
 
-async function checkHtml(pathname, { noindex = false, protectedRoute = false } = {}) {
+async function checkHtml(pathname, { noindex = false, protectedRoute = false, requirePublicContent = true } = {}) {
   const result = await fetchPath(pathname);
   if (!result) return;
   const { response, body } = result;
   assert(response.ok, `${pathname}: expected HTTP 2xx, received ${response.status}.`);
   assert(/<html\b/i.test(body), `${pathname}: response is not HTML.`);
-  assert(/<main\b/i.test(body), `${pathname}: exported HTML must contain a main content region.`);
-  assert(stripHtml(body).length >= 80, `${pathname}: exported HTML does not contain enough meaningful pre-hydration text.`);
+  if (requirePublicContent) {
+    assert(/<main\b/i.test(body), `${pathname}: public exported HTML must contain a main content region.`);
+    assert(stripHtml(body).length >= 80, `${pathname}: public exported HTML does not contain enough meaningful pre-hydration text.`);
+  }
   assert(/<title>[^<]+<\/title>/i.test(body), `${pathname}: missing document title.`);
   if (!noindex) {
     assert(/rel=["']canonical["']/i.test(body), `${pathname}: indexable route is missing a canonical link.`);
@@ -81,8 +83,8 @@ const firstArticle = articleRegistry[0]?.slug;
 await checkHtml('/');
 await checkHtml('/contact');
 if (firstArticle) await checkHtml(`/articles/${firstArticle}`);
-await checkHtml('/login', { noindex: true });
-await checkHtml('/today', { noindex: true, protectedRoute: true });
+await checkHtml('/login', { noindex: true, requirePublicContent: false });
+await checkHtml('/today', { noindex: true, protectedRoute: true, requirePublicContent: false });
 
 for (const [pathname, contentHint] of [
   ['/robots.txt', 'user-agent'],
@@ -112,4 +114,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Phase 1M Vercel preview smoke passed for representative public, auth, protected, SEO/PWA and security-header surfaces.');
+console.log('Phase 1M Vercel web smoke passed for representative public, auth, protected, SEO/PWA and security-header surfaces.');

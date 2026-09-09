@@ -1,8 +1,8 @@
 # fitmacros Phase 1M web/PWA cutover checklist
 
-Status: **active pre-cutover gate**
+Status: **production cutover approved; corrected Expo deployment retry pending**
 
-Production cutover is prohibited until every required item below has evidence and the user explicitly approves the production switch. Do not turn this checklist into one giant recursive validation command; evidence is collected by concern.
+The user explicitly approved direct production cutover on 2026-09-09 after the final audit and focused evidence. Do not turn this checklist into one giant recursive validation command; remaining items are live verification/stability evidence, not permission gates for another validation loop.
 
 ## Source, parity and rollback
 
@@ -16,9 +16,9 @@ Production cutover is prohibited until every required item below has evidence an
 ## Build and focused regression
 
 - [ ] Clean dependency install succeeds from committed lockfile in the cutover environment.
-- [ ] `npm run migration:phase1m:test` passes.
-- [ ] `npm run expo:typecheck` passes.
-- [ ] `npm run web:build` produces the Expo static `dist/` output once from the cutover checkpoint.
+- [x] `npm run migration:phase1m:test` passes — 92/92 on the cutover checkpoint.
+- [x] `npm run expo:typecheck` passes.
+- [x] `npm run web:build` produced the Expo static `dist/` output with 100 routes before the config switch; corrected cutover validator now supports the active Expo Vercel config.
 - [ ] No unexplained application assertion/build failure remains.
 
 ## Production-like Vercel preview
@@ -101,7 +101,7 @@ Native product polish remains Phase 2; basic architecture viability is a Phase 1
 
 ## Cutover authorization and post-cutover monitoring
 
-- [ ] User explicitly approves production web/PWA cutover **after** the preceding evidence is complete.
+- [x] User explicitly approved production web/PWA cutover on 2026-09-09 and waived a separate preview deployment in favor of direct production verification.
 - [ ] Expo candidate is promoted to production Vercel ownership.
 - [ ] live public/auth/protected/PWA/integration smoke passes on `fitmacros.app`.
 - [ ] production monitoring remains stable for the agreed observation window.

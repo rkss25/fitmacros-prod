@@ -56,6 +56,8 @@ if (!smokeOnly) {
   const scripts = packageJson.scripts || {};
   const previewVercel = readJson('vercel.expo-preview.json');
   const productionVercel = readJson('vercel.json');
+  const cutoverEvidence = readJson('docs/migration/react-native/evidence/phase1m/cutover-evidence.json');
+  const cutoverApproved = cutoverEvidence?.gates?.explicitCutoverApproval?.status === 'passed';
   const zipScript = read('scripts/package-local-repo-zip.sh');
   const previewServer = read('scripts/serve-static-web.mjs');
   const releasePlanner = read('scripts/plan-release.mjs');
@@ -104,8 +106,12 @@ if (!smokeOnly) {
   assert(previewHeaders.some((entry) => entry.source === '/((?!__/auth).*)'), 'Expo Vercel preview must preserve the main CSP/security header surface.');
   assert(previewHeaders.some((entry) => entry.source === '/today'), 'Expo Vercel preview must preserve protected-route X-Robots coverage.');
 
-  // Phase 1M owns production cutover. Phase 1K prepares the Expo pipeline without silently switching fitmacros.app.
-  assert(!productionVercel.buildCommand && !productionVercel.outputDirectory, 'Active production vercel.json must remain legacy-owned until the Phase 1M cutover approval.');
+  // Phase 1M owns production cutover. Phase 1K must accept the reviewed Expo owner only after that approval is recorded.
+  if (cutoverApproved) {
+    assert(productionVercel.buildCommand === 'npm run web:build' && productionVercel.outputDirectory === 'dist', 'Approved production vercel.json must use the Phase 1K Expo web pipeline.');
+  } else {
+    assert(!productionVercel.buildCommand && !productionVercel.outputDirectory, 'Active production vercel.json must remain legacy-owned until the Phase 1M cutover approval.');
+  }
 
   for (const excluded of ["-x './node_modules'", "-x './functions/node_modules'", "-x './dist'", "-x './.expo'", "-x './ios'", "-x './android'"]) {
     assert(zipScript.includes(excluded), `CNG packaging must exclude ${excluded.replace("-x ", '')}.`);

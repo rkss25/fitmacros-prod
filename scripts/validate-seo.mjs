@@ -198,7 +198,11 @@ assert(
 
 const robotsTxt = await fs.readFile(path.join(publicDir, 'robots.txt'), 'utf8');
 const sitemapXml = await fs.readFile(path.join(publicDir, 'sitemap.xml'), 'utf8');
-const vercelJson = JSON.parse(await fs.readFile(path.join(repoRoot, 'vercel.json'), 'utf8'));
+const activeVercelJson = JSON.parse(await fs.readFile(path.join(repoRoot, 'vercel.json'), 'utf8'));
+const activeIsExpo = activeVercelJson.buildCommand === 'npm run web:build' && activeVercelJson.outputDirectory === 'dist';
+const vercelJson = activeIsExpo
+  ? JSON.parse(await fs.readFile(path.join(repoRoot, 'vercel.legacy.json'), 'utf8'))
+  : activeVercelJson;
 
 for (const route of PROTECTED_ROUTES) {
   assert(

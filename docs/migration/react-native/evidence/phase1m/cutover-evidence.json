@@ -1,47 +1,48 @@
 {
   "phase": "1M",
-  "updated": "2026-09-08",
-  "status": "pre_cutover_candidate",
+  "updated": "2026-09-09",
+  "status": "cutover_approved_retry_pending",
   "gates": {
     "parityMatrix": {
       "status": "passed",
       "note": "The Phase 1M parity ledger covers all 48 current static/article production routes and 18 production integration contracts. Migration implementation parity is separated from production-like preview/live evidence."
     },
     "fullWebPwaRegression": {
-      "status": "pending",
-      "note": "Run the focused Phase 1M regression plus one Expo web build at the cutover checkpoint. Safe authenticated account/emulator checks remain human/runtime evidence rather than a giant recursive test harness."
+      "status": "passed",
+      "note": "User-provided cutover checkpoint evidence passed: focused Phase 1M regression 92/92, TypeScript, one complete Expo static web build with 100 routes, and local cutover rehearsal."
     },
     "productionLikeVercelPreview": {
-      "status": "pending",
-      "note": "Deploy vercel.expo-preview.json to a Vercel preview using production-equivalent environment key classes, then run the preview smoke and authenticated/integration checklist."
+      "status": "waived_by_user",
+      "note": "User explicitly chose direct production cutover after the completed code audit and focused build/test evidence. Separate Vercel preview is no longer a required blocker for this approved cutover attempt."
     },
     "seoPwaIntegrationValidation": {
-      "status": "pending",
-      "note": "Static SEO/PWA implementation has accepted migration evidence; installed-PWA update/offline behavior and live provider integrations must be reconfirmed on the production-like preview before cutover."
+      "status": "pending_live_production_smoke",
+      "note": "Static Expo SEO/PWA export validation passed. Final live fitmacros.app smoke remains required after a successful production deployment."
     },
     "cutoverRehearsal": {
-      "status": "pending",
+      "status": "passed",
       "localConfigRehearsal": "passed",
       "legacyVercelSha256": "bd228afd35060b0e3c9edd00b258cad50807ac62f76f89a6bb02f20e82f5824b",
       "expoCandidateSha256": "1fe534b3291281aab282a5657558665afa244ed98e7bf04e89c348ea0fa54d98",
       "rollbackRestoredExactLegacyBytes": true,
-      "note": "Local no-side-effect promotion/rollback rehearsal passed. The full cutover rehearsal remains pending until the production-like Vercel preview has passed runtime checks."
+      "note": "Local exact-byte promotion/rollback rehearsal passed. The user subsequently approved direct production cutover; the preserved vercel.legacy.json is the explicit rollback configuration until stable Expo production verification."
     },
     "nativeExitViability": {
       "status": "pending",
       "note": "Phase 1L implementation is user-accepted for sequencing, but Phase 1 hard exit still requires actual iOS and Android development compile/launch evidence from native-capable environments."
     },
     "explicitCutoverApproval": {
-      "status": "pending",
-      "note": "Proceeding with Phase 1M implementation is not authorization to switch fitmacros.app. Production promotion requires a separate explicit user approval after the pre-cutover evidence is complete."
+      "status": "passed",
+      "approvedAt": "2026-09-09",
+      "note": "User explicitly approved switching fitmacros.app to the Expo/React Native Web production pipeline after reviewing the final audit and due-diligence evidence."
     },
     "productionPromotion": {
-      "status": "blocked_pending_approval",
-      "note": "Active vercel.json remains legacy Vite-owned."
+      "status": "retry_pending_build",
+      "note": "The first approved production attempt reached Vercel but failed before Expo export because a legacy public-content validator still required Vite .html rewrites. The live production deployment was not replaced. This repository corrects that stale validator and makes vercel.json the Expo production configuration."
     },
     "stableProductionVerification": {
       "status": "pending",
-      "note": "Only applicable after Expo production promotion."
+      "note": "Run the short live production smoke after the corrected Expo deployment reaches Ready."
     },
     "legacyRetirement": {
       "status": "blocked_pending_stable_production",

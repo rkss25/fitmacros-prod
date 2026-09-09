@@ -1,8 +1,8 @@
 # fitmacros Phase 1M — Full parity, cutover and retirement
 
-Status: **pre-cutover implementation candidate**
+Status: **production cutover approved — corrected deployment retry pending**
 
-Date: 2026-09-08
+Date: 2026-09-09
 
 Phase 1L is user-accepted for sequencing. Phase 1M is now the controlling Phase 1 checkpoint. This phase separates three different things that must not be conflated:
 
@@ -10,7 +10,7 @@ Phase 1L is user-accepted for sequencing. Phase 1M is now the controlling Phase 
 2. production-like preview/cutover evidence that must still be collected;
 3. actual production promotion and later legacy retirement, both of which remain gated.
 
-Proceeding with Phase 1M implementation is **not** authorization to switch `fitmacros.app`.
+The user explicitly approved switching `fitmacros.app` to the Expo/React Native Web production pipeline on 2026-09-09. The first production attempt failed before Expo export because a legacy content validator still required Vite `.html` rewrites; production remained on the prior Ready deployment. This repository is the corrected cutover retry candidate.
 
 ## Master-plan mapping
 
@@ -21,7 +21,7 @@ Proceeding with Phase 1M implementation is **not** authorization to switch `fitm
 | 3. Production-like Vercel preview | accepted `vercel.expo-preview.json` remains the Expo candidate and preserves production header/auth-helper semantics while publishing Expo `dist/`; preview smoke helper is provided. | implementation ready; preview deployment pending |
 | 4. SEO/PWA/auth/Paddle/AdSense/consent/analytics/Firebase/Functions/Brain validation | implementation owners are audited and represented in the parity ledger; focused regression/build/preview/manual evidence is split by concern. | pending final preview/runtime evidence |
 | 5. Cutover rehearsal with rollback | local no-side-effect promotion/rollback rehearsal script passes and restores exact legacy Vercel bytes; production-like preview rehearsal remains pending. | partially evidenced |
-| 6. Promote after explicit approval | `vercel.json` remains legacy Vite-owned. `migration:phase1m:cutover:gate` cannot pass until explicit approval is recorded. | blocked pending approval |
+| 6. Promote after explicit approval | Explicit approval is recorded. `vercel.json` now matches the reviewed Expo candidate; `vercel.legacy.json` preserves the exact rollback configuration. | approved; corrected production retry pending |
 | 7. Retire Vite/Capacitor only after stable production | `LEGACY-RETIREMENT-MANIFEST.md` identifies retirement scope and prerequisites; no legacy dependency/bootstrap/config has been removed. | blocked pending stable production |
 | 8. Remove obsolete docs/validators after retirement | current docs distinguish legacy recovery from active Expo target; final removal/cleanup is deliberately post-cutover. | blocked until retirement |
 
@@ -57,7 +57,7 @@ Provider/account/PWA-install checks remain human/runtime checklist evidence. The
 
 ## Production-like Vercel candidate
 
-`vercel.expo-preview.json` is the production-like Expo candidate. It intentionally differs from active legacy `vercel.json` in build/output/routing mechanics:
+`vercel.json` is now the approved Expo production configuration and is intentionally byte-equivalent to `vercel.expo-preview.json`. `vercel.legacy.json` preserves the pre-cutover rollback configuration. The active Expo configuration uses:
 
 - build: `npm run web:build`;
 - output: `dist`;
@@ -66,7 +66,7 @@ Provider/account/PWA-install checks remain human/runtime checklist evidence. The
 - every production security/SEO header surface retained byte-semantically;
 - migrated `/onboarding`, `/feedback` and `/install-app` noindex headers added.
 
-Environment **values** are not stored in this document. Preview/production must provide the same client-safe `EXPO_PUBLIC_*` key classes represented by `src/runtime/config/clientEnvironment.ts`; Functions/server secrets remain separately managed.
+Environment **values** are not stored in this document. `src/runtime/config/clientEnvironment.ts` remains the client-safe VITE→EXPO_PUBLIC allowlist. During Vercel web builds, `scripts/expo-public-env-bridge.mjs` populates only missing `EXPO_PUBLIC_*` aliases from existing allowlisted client-safe `VITE_*` values before Expo export. Existing explicit `EXPO_PUBLIC_*` values win. Server-only/Functions values are never bridged. Native/EAS environments should continue to configure the `EXPO_PUBLIC_*` names directly.
 
 ## Cutover rehearsal / rollback contract
 

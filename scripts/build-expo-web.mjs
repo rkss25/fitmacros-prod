@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyExpoPublicEnvironmentAliases } from './expo-public-env-bridge.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expoCli = resolve(repoRoot, 'node_modules/expo/bin/cli');
@@ -33,6 +34,9 @@ if (!existsSync(expoCli)) {
   console.error('Expo CLI is not installed. Run the normal repository install first.');
   process.exit(1);
 }
+
+const environmentBridge = applyExpoPublicEnvironmentAliases(process.env);
+console.log(`[web:build] client environment bridge: ${environmentBridge.applied.length} EXPO_PUBLIC_* aliases populated from existing client-safe VITE_* values.`);
 
 // Keep the production-candidate web pipeline linear. Each substantive check runs once.
 runNode('public content', ['./scripts/validate-public-content.mjs']);

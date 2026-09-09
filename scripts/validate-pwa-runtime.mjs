@@ -110,7 +110,7 @@ assert(authHelperCsp.includes('https://accounts.google.com'), 'Firebase auth hel
 assert(authHelperCsp.includes('https://*.gstatic.com') && authHelperCsp.includes('https://www.gstatic.com'), 'Firebase auth helper CSP must allow Google static helper scripts.');
 assert(authHelperCsp.includes('https://*.firebaseapp.com'), 'Firebase auth helper CSP must allow Firebase helper origin scripts.');
 assert(broadAppCspHeader?.source === '/((?!__/auth).*)', 'Broad app CSP must exclude /__/auth helper pages so redirect auth does not blank-screen.');
-assert(authHelperRewrite?.source === '/__/auth/(.*)' && authHelperRewrite?.destination === 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1', 'Vercel must transparently reverse-proxy Firebase auth helpers before the SPA fallback.');
+assert(authHelperRewrite?.source === '/__/auth/(.*)' && authHelperRewrite?.destination === 'https://fitmacros-219b1.firebaseapp.com/__/auth/$1', 'Vercel must transparently reverse-proxy Firebase auth helpers on the active web deployment.');
 assert(
   packageSource.scripts?.build?.includes('node ./scripts/stamp-service-worker-build.mjs'),
   'Build script must stamp dist/sw.js with a deployment-specific service-worker cache version.'

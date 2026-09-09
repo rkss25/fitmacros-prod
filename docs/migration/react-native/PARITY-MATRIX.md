@@ -479,3 +479,15 @@ Phase 1J changes provider ownership boundaries rather than billing, ads, consent
 | StackBlitz validation | Vite dev + legacy release scripts | Vite dev remains first-class; Expo `web:build`/`web:preview` are explicit | native providers remain isolated from browser entry points; routine gate stays lightweight | active; full production parity deferred to Phase 1M |
 
 Phase 1K changes deployment/build ownership only. It does not change product behavior or claim Vite/Capacitor retirement.
+
+## G. Phase 1M approved web cutover checkpoint — 2026-09-09
+
+| Capability | Approved production owner | Rollback owner | Current evidence |
+| --- | --- | --- | --- |
+| Web build/routing | `vercel.json` → `npm run web:build` → Expo static `dist/`, clean URLs | `vercel.legacy.json` + Git history | explicit cutover approval; focused 92/92 tests, TypeScript, 100-route Expo export and local rollback rehearsal passed; corrected Vercel retry pending |
+| Client web environment | `src/runtime/config/clientEnvironment.ts` plus build-time allowlisted alias bridge | existing VITE client-safe values remain readable during transition | missing EXPO_PUBLIC aliases can be populated from matching VITE values during Vercel web build; server-only keys never bridge |
+| Live parity verification | short production smoke + representative authenticated browser checks | immediate Vercel/Git rollback if a genuine regression appears | pending successful corrected production deployment |
+| Legacy retirement | none yet | Vite/Capacitor retained | blocked until stable Expo production verification |
+
+This checkpoint changes deployment ownership, not feature/business behavior. Native feature/provider completion remains Phase 2, and actual iOS/Android development compile/launch evidence remains required before the Phase 1 hard exit is formally closed.
+

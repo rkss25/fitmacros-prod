@@ -4,11 +4,11 @@ Last updated: 2026-09-08
 
 ## Current controlling master-plan phase
 
-**Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M — Full parity, cutover and retirement — is active in pre-cutover readiness.**
+**Phases 1A–1L are accepted. Phase 1M production web cutover is explicitly approved and the corrected Expo/React Native Web deployment retry is the active checkpoint.**
 
-On 2026-09-08 the user explicitly accepted Phase 1L and authorized Phase 1M. The current Phase 1M repository implements the parity/evidence control plane, production-like preview smoke contract, no-side-effect cutover/rollback rehearsal and blocked legacy-retirement manifest without changing production ownership.
+On 2026-09-09 the user explicitly approved switching `fitmacros.app` to the Expo/React Native Web production pipeline after the final audit and focused cutover evidence. The first Vercel production attempt failed before Expo export because `validate-public-content.mjs` still enforced legacy Vite `.html` rewrites. The live production deployment was therefore not replaced. The current repository corrects that stale validator, activates the reviewed Expo `vercel.json`, preserves the exact legacy rollback config as `vercel.legacy.json`, and keeps post-cutover retirement blocked until live verification is stable.
 
-The active `vercel.json`, generic legacy `npm run build`, Vite bootstrap and Capacitor dependencies/config remain intentionally present. Proceeding with Phase 1M implementation is **not** approval to switch `fitmacros.app`; production promotion requires the Phase 1M pre-cutover evidence plus a separate explicit user approval. Vite/Capacitor retirement remains blocked until stable production verification after that promotion.
+The active `vercel.json` now owns the Expo static-web production pipeline (`npm run web:build` → `dist`). Vite bootstrap and Capacitor dependencies/config remain intentionally present only as rollback/reference material; `vercel.legacy.json` preserves the exact pre-cutover Vercel contract. Vite/Capacitor retirement remains blocked until stable production verification after a successful Expo deployment.
 
 Routine validation remains small and deterministic. `migration:phase1m:source:validate` checks route/integration parity coverage, Vercel candidate/header/auth-helper semantics, Phase 1L acceptance carry-forward, cutover evidence ownership and the no-premature-retirement safeguards. Focused deterministic regression, one web export, production-like preview/runtime checks and actual native compile/launch evidence remain explicit cutover gates rather than recursively replayed validation.
 

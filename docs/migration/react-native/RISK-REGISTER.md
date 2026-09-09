@@ -227,3 +227,13 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Rollback is assumed rather than rehearsed | Low/Medium | Critical | local exact-byte config rehearsal plus production-like preview rollback rehearsal before promotion | candidate can be promoted but exact legacy config/checkpoint recovery has not been demonstrated | 1M |
 | Vite/Capacitor is retired before Expo production stability | Low | Critical | `LEGACY-RETIREMENT-MANIFEST.md` stays blocked until post-cutover monitoring is stable | dependencies/bootstrap/config/scripts removed during pre-cutover or immediately at promotion | 1M |
 | Phase 1 exits without real native development-build viability | Medium | High | carry pending Phase 1L iOS/Android compile + representative route launch evidence into Phase 1M hard exit | source/prebuild evidence is relabeled as Xcode/Gradle/device proof | 1M hard exit |
+
+## Phase 1M approved-cutover risks — 2026-09-09
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Legacy validator blocks Expo production build after approval | Low after correction | High | deployment-aware public-content/release validators; active Expo config no longer required to retain `.html` rewrites or SPA fallback | Vercel build fails on `/home.html`, explicit article rewrite, or SPA fallback assertions | 1M cutover |
+| Existing Vercel client env names are unavailable to Expo export | Low/Medium | High | build-time allowlisted VITE→EXPO_PUBLIC bridge sourced from `CLIENT_ENVIRONMENT_MAP`; explicit EXPO_PUBLIC values win; server-only keys excluded | Expo web starts with missing Firebase/Paddle/Turnstile/observability client config | 1M cutover |
+| Direct production cutover lacks separate preview evidence | Accepted by user | High | focused 92-test/typecheck/export evidence already passed; exact rollback config preserved; short live smoke immediately after Ready | production deployment reaches Ready but public/auth/protected/PWA smoke fails | 1M cutover |
+| Legacy rollback path is lost before stability | Low | Critical | preserve `vercel.legacy.json`, Vite bootstrap, Capacitor config/dependencies and Git history until stable production verification | rollback files/dependencies removed before observation window is complete | 1M |
+

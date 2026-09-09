@@ -148,7 +148,8 @@
     "migration:phase1m:validate": "node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit",
     "migration:phase1m:rehearse": "node ./scripts/rehearse-phase1m-cutover.mjs",
     "migration:phase1m:preview:smoke": "node ./scripts/verify-phase1m-vercel-preview.mjs",
-    "migration:phase1m:cutover:gate": "node ./scripts/validate-phase1m-cutover-readiness.mjs --require-cutover"
+    "migration:phase1m:cutover:gate": "node ./scripts/validate-phase1m-cutover-readiness.mjs --require-cutover",
+    "migration:phase1m:production:smoke": "node ./scripts/verify-phase1m-vercel-preview.mjs https://fitmacros.app"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.3.0",

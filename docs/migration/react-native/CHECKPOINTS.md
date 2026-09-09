@@ -161,11 +161,9 @@ The Phase 1J implementation candidate covers all six controlling web-integration
 
 ## Current exact next checkpoint
 
-**Phase 1L is accepted by explicit user instruction on 2026-09-08. Phase 1M — Full parity, cutover and retirement — is the active controlling master-plan phase.**
+**Phases 1A–1L are accepted. On 2026-09-09 the user explicitly approved the Phase 1M production web cutover to Expo/React Native Web.**
 
-The current checkpoint is **pre-cutover readiness**, not production promotion. Phase 1M must collect focused web/PWA regression, one Expo web build, production-like Vercel preview/runtime evidence, authenticated/provider/PWA checklist evidence, real iOS/Android compile/launch viability and a production-like rollback rehearsal before production can be considered.
+The first production attempt failed before Expo export because a legacy public-content validator still required Vite `.html` rewrites. Production remained on the prior Ready deployment. The corrected checkpoint makes `vercel.json` the reviewed Expo production config, preserves `vercel.legacy.json` for exact rollback, and removes stale Vite routing assumptions from the active cutover validators.
 
-Do not reopen accepted Phase 1E–1L implementation merely to make historical harnesses green. The Phase 1M source gate is deliberately small and evidence-driven. External/runtime evidence may remain pending without failing source readiness. A genuine product, architecture, security, build, provider, data-compatibility or native compile/runtime defect is still a blocker when its corresponding Phase 1M gate is due.
-
-Production `fitmacros.app` remains on the legacy Vite/Vercel contract until the user gives **separate explicit cutover approval after the pre-cutover evidence is complete**. Vite/Capacitor retirement is a later Phase 1M action and remains prohibited until the Expo production deployment has been verified stable.
+Do not reopen accepted Phase 1E–1L implementation or rerun historical recursive chains. The next evidence is operational: successful Vercel deployment, short live public/auth/protected/SEO/PWA smoke, representative authenticated checks, and stability observation. Real native iOS/Android compile/launch evidence is still required before Phase 1 as a whole can be formally closed. Vite/Capacitor retirement remains prohibited until Expo production is verified stable.
 
