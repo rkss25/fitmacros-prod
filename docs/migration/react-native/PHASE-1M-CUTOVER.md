@@ -59,6 +59,10 @@ npm run native:smoke:android -- /today
 
 Provider/account/PWA-install checks remain human/runtime checklist evidence. They are not encoded as brittle exact-value tests.
 
+## Expo static hydration CSP compatibility
+
+Production Chrome identified the remaining blank-screen blocker as an inline Expo Router script element (`script-src-elem`) during static hydration. A hash-only allowance in the general `script-src` directive remained blocked in the deployed static response, so the Expo production/preview CSP now declares the element policy explicitly: `script-src-elem` permits the inline Expo bootstrap plus the existing trusted script origins, while `script-src-attr 'none'` continues to prohibit inline event-handler JavaScript. This is a cutover compatibility boundary for Expo static web, not permission for feature code to introduce inline event handlers. The stricter hash remains in `script-src` as a fallback and the legacy Vite rollback CSP is unchanged.
+
 ## Production-like Vercel candidate
 
 `vercel.json` is now the approved Expo production configuration and is intentionally byte-equivalent to `vercel.expo-preview.json`. `vercel.legacy.json` preserves the pre-cutover rollback configuration. The active Expo configuration uses:

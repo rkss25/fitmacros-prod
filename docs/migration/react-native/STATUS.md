@@ -1,3 +1,24 @@
+# LEGACY ROLLBACK ARTIFACT NOTICE — 2026-09-09
+
+This repository copy is the **frozen fitmacros legacy React/Vite rollback artifact** created from `fitmacros-phase1-corrective-baseline-2026-09-09.zip` before corrective removal of legacy ownership from the forward Expo repository.
+
+It is **not** the forward migration source of truth and must not be used for new Phase 1 corrective implementation. Its purpose is recovery only.
+
+Rollback runtime contract:
+
+- `npm run dev` remains Vite;
+- `npm run build` remains the known legacy Vite production build path;
+- `npm run preview` remains Vite preview;
+- `src/main.jsx`, `src/legacy-app/**`, legacy DOM/CSS feature presentation and Capacitor compatibility remain intentionally preserved;
+- active `vercel.json` is a byte-for-byte copy of the previously preserved `vercel.legacy.json` rollback configuration;
+- no Brain, Firebase schema/rules/Functions, billing, ads, consent, product UI or route behavior was intentionally changed while freezing this artifact.
+
+The active forward Expo repository must continue from the corrective baseline/newer approved forward work, not from this rollback copy.
+
+Freeze validation: structural rollback ownership and public-content checks pass. Dependency-backed `npm run build` remains pending because this AI environment could not resolve `registry.npmjs.org` during `npm ci` (`EAI_AGAIN`). Do not begin destructive forward legacy retirement until the frozen artifact passes `npm ci && npm run build` in StackBlitz or another networked Node 22 environment.
+
+---
+
 # fitmacros React Native migration status
 
 Last updated: 2026-09-08
