@@ -71,6 +71,7 @@ assert(headerMap.get('X-Content-Type-Options') === 'nosniff', 'X-Content-Type-Op
 assert(headerMap.get('Referrer-Policy') === 'strict-origin-when-cross-origin', 'Referrer-Policy must remain strict-origin-when-cross-origin.');
 assert(headerMap.get('Content-Security-Policy')?.includes("object-src 'none'"), "CSP must block object-src.");
 assert(headerMap.get('Content-Security-Policy')?.includes("base-uri 'self'"), 'CSP must restrict base-uri.');
+assert(headerMap.get('Content-Security-Policy')?.includes("'sha256-67fhrP0+BkBqmgGGXTtgiV0/9EQs3QruYNU/7fnRkI8='"), 'Expo production CSP must allow the static-router inline hydration bootstrap by its exact SHA-256 hash.');
 
 
 assert(expoPreviewVercel.buildCommand === 'npm run web:build', 'vercel.expo-preview.json must build the Expo web pipeline.');

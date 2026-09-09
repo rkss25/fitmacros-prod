@@ -1,3 +1,7 @@
+## 2026-09-09 — Expo production CSP hydration bootstrap fix
+
+Fixed the production Expo/RNW blank-screen cutover issue without weakening the app-wide script policy to `unsafe-inline`. Chrome showed the Expo static-router inline hydration bootstrap being blocked by the active Vercel Content Security Policy. The active Expo Vercel configs now allow only that exact inline bootstrap via its browser-reported SHA-256 CSP hash. The legacy Vite rollback config remains byte-identical. Production-readiness validation now guards this required Expo CSP allowance. No product logic, Brain, Firebase, billing, ads, consent, routing, dependency, or native-provider behavior changed.
+
 ## 2026-09-09 — Expo cutover full-suite test reconciliation
 
 Reviewed the pre-cutover full Vitest run (257/262 files and 1379/1381 tests already passing) and corrected only five stale test-harness assumptions exposed by the web platform-adapter migration: three mocks now expose the current auth/AdSense/Paddle adapter module shapes, the universal Brain/domain boundary test now scopes itself to the actual Brain/domain/state compatibility layers instead of intentionally platform-resolving auth providers, and the Google auth hosting test now validates the active Expo clean-route config while separately preserving the legacy SPA rollback contract. No production product logic, Brain behavior, Firebase behavior, billing/ads semantics, dependencies, or environment values changed.
