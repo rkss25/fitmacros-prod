@@ -136,7 +136,14 @@ export function resolveAuthRouteGate({
   onboardingStatus: OnboardingStatus;
 }): AuthRouteGateDecision {
   if (status === 'restoring') {
-    return Object.freeze({ action: 'loading' });
+    // Auth routes are safe to present while Firebase restores the session.
+    // Known authenticated browsers are already hidden pre-hydration by the
+    // non-sensitive session hint, so showing the login surface here avoids an
+    // unnecessary full-screen loader for normal guest entry without exposing
+    // protected content. Onboarding/protected routes remain blocked.
+    return kind === 'auth'
+      ? Object.freeze({ action: 'render' })
+      : Object.freeze({ action: 'loading' });
   }
 
   if (kind === 'auth') {

@@ -21,14 +21,6 @@ export default function AuthRouteBoundary({ children, kind }: AuthRouteBoundaryP
   });
 
   if (decision.action === 'loading') {
-    // During an explicit provider handoff, keep the existing login surface
-    // mounted until the session resolves. The protected runtime owns the one
-    // real startup/bootstrap loader after navigation, so this avoids a second
-    // full-screen spinner between the popup and the app.
-    if (kind === 'auth' && session.authLoginHandoffActive) {
-      return children;
-    }
-
     return (
       <View style={[styles.loading, { backgroundColor: theme.colors.systemBackground }]}> 
         <LoadingIndicator label="" accessibilityLabel="Loading fitmacros" size="large" />

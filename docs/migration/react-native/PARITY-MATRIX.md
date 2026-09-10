@@ -463,6 +463,10 @@ AI source evidence: `npm run migration:phase1f:source:validate` passed, includin
 Phase 1G source evidence currently passes for 17 static public routes + 16 article slugs and the evolved Phase 1F/foundation route guards. Formal `npm run migration:phase1g:validate` remains outstanding and intentionally chains the deferred Phase 1E and Phase 1F gates. React/Vite remains production/reference until Phase 1M cutover.
 
 
+### 2026-09-10 auth entry restoration behavior
+
+Initial `/login` rendering no longer uses a full-screen restoration loader. The public login surface renders immediately while Firebase restores authoritative session state; protected and onboarding routes remain blocked during restoration. Returning browsers with the existing non-sensitive authenticated session hint continue to suppress the public/auth surface pre-hydration until Firebase confirms and redirects, so this change does not make the login page the returning-user startup surface.
+
 ### Phase 1H auth/session parity note — 2026-09-07
 
 The Expo route tree now shares one app-level session model for web/native. Web still uses the same Firebase users/UIDs and exact Google/Facebook/email-link implementation through `AuthService.web` and the current `authStore`; `/login` reuses the current `LoginScreen`. Authenticated-vs-guest public CTA behavior and onboarding/protected routing semantics are restored. Actual onboarding/Today/etc. screen presentation is still Phase 1I work, so guarded placeholders are not feature parity. Native provider SDK activation and native Google/Apple/deep-link completion remain Phase 2 and are not claimed.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-10 — Login entry restoration loader removal
+
+- Removed the unnecessary full-screen auth-route loader shown on initial `/login` entry while Firebase restores session state. The login surface is safe public UI and now renders immediately during restoration; protected and onboarding routes remain guarded behind their existing restoration boundary.
+- Preserved the non-sensitive `fitmacros.auth.sessionHint` pre-hydration behavior, so a browser already known to be authenticated still hides the public/auth surface while Firebase confirms the authoritative session and redirects to the protected app.
+- Provider handoff behavior remains unchanged: Google/Facebook/email progress continues to be owned by the login controls and authenticated startup flow rather than a separate auth-route spinner.
+- Added deterministic session-model coverage and Phase 1H source guards for the no-initial-login-loader contract. No Brain/Firebase schema/billing/ads/consent/navigation/layout/theme or Phase 2 native-provider behavior changed.
+
 ## 2026-09-10 — Expo protected-route Metro resolution build fix
 
 - Fixed the forward Expo production build failure where non-web protected/onboarding route files imported `AuthenticatedFeatureRouteScreen` but only a `.native.tsx` runtime implementation remained after the Expo-only cleanup. Metro web therefore could not resolve the extensionless import while constructing the Expo Router route context.

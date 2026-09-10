@@ -1,5 +1,11 @@
 # fitmacros React Native migration status
 
+## 2026-09-10 corrective auth entry — no restoration loader on `/login`
+
+Live Expo verification showed that initial navigation to `/login` still displayed a full-screen spinner while Firebase restored session state. The spinner came from the shared `AuthRouteBoundary`: the session model classified initial Firebase restoration as `restoring`, and the auth route was treated the same as protected/onboarding routes. That is unnecessary because the login surface is public and safe to render before session restoration completes. The session model now renders the auth route during restoration while keeping onboarding/protected routes blocked. The existing non-sensitive pre-hydration session hint still hides `/` and `/login` for a browser already known to be authenticated until Firebase confirms the session and redirects, preventing a public/login flash for the normal returning-user path.
+
+This is a presentation/readiness correction only. Provider progress, authenticated bootstrap, Firebase authority, route URLs, themes, feature logic and Phase 2 native-provider scope are unchanged.
+
 ## 2026-09-10 corrective build fix — protected route module resolution
 
 The first Expo-only forward-runtime deployment exposed one cleanup regression before static export: the base onboarding/protected route files import `@/features/protected/universal/AuthenticatedFeatureRouteScreen`, but the cleanup had retained only `AuthenticatedFeatureRouteScreen.native.tsx` plus a declaration file. Expo Router's web route-context build still parses the base route modules, and Metro web does not resolve an extensionless runtime import to a native-only implementation. The React Native compile surface is now the universal `AuthenticatedFeatureRouteScreen.tsx` runtime module, so both Metro web route-context construction and native routing have a real resolvable implementation while `.web.tsx` feature routes continue to own actual web presentation. Source validators now require that universal runtime module and reject a declaration-only substitute. No Phase 1 scope or product behavior changed.

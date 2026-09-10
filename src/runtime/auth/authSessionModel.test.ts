@@ -82,7 +82,7 @@ describe('authSessionModel', () => {
       kind: 'auth',
       status: 'restoring',
       onboardingStatus: ONBOARDING_STATUS.unknown,
-    })).toEqual({ action: 'loading' });
+    })).toEqual({ action: 'render' });
     expect(resolveAuthRouteGate({
       kind: 'auth',
       status: 'guest',
