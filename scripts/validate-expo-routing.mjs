@@ -68,6 +68,7 @@ for (const file of [
   'src/app/(onboarding)/_layout.tsx',
   'src/app/(protected)/_layout.tsx',
   'src/app/(public)/articles/[slug].tsx',
+  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
   'src/navigation/RoutePlaceholder.tsx',
   'src/navigation/shells/RouteGroupShell.tsx',
   'src/navigation/shells/routeShellTypes.ts',
@@ -176,6 +177,10 @@ for (const absolute of walk(path.join(root, 'src/app'))) {
     assert(false, `${relative} must not reference retired legacy application ownership.`);
   }
 }
+
+const universalProtectedRouteScreen = 'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx';
+assert(exists(universalProtectedRouteScreen), 'Protected/onboarding base route imports must resolve to a universal React Native feature boundary on every Metro platform.');
+assert(!exists('src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts'), 'A declaration-only fallback must not mask a missing runtime module for the universal protected feature boundary.');
 
 const nativeShell = read('src/navigation/shells/PlatformRouteShell.native.tsx');
 assert(nativeShell.includes('SafeAreaView'), 'Native route shell must establish the native safe-area boundary.');

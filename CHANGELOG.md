@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-10 — Expo protected-route Metro resolution build fix
+
+- Fixed the forward Expo production build failure where non-web protected/onboarding route files imported `AuthenticatedFeatureRouteScreen` but only a `.native.tsx` runtime implementation remained after the Expo-only cleanup. Metro web therefore could not resolve the extensionless import while constructing the Expo Router route context.
+- Promoted the browser-free React Native protected compile surface to the universal runtime module `AuthenticatedFeatureRouteScreen.tsx`; native routes still use the same React Native implementation, while `.web.tsx` route files continue to own the real web feature presentation.
+- Removed the now-obsolete declaration-only `AuthenticatedFeatureRouteScreen.d.ts` and updated routing/Phase 1I/1J/1L validators plus durable architecture docs to guard against another declaration-without-runtime-module regression.
+- No product behavior, Brain/Firebase/billing/ads/consent logic, public theme, authenticated UI styling, route URL, or provider semantics changed.
+
 ## 2026-09-10 — Expo-only forward application ownership completion
 
 - Made Expo Router the sole forward application router and Expo the normal `dev` / `build` / `preview` / Vercel web owner.

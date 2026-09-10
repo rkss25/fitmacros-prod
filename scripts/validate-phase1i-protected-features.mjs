@@ -40,7 +40,7 @@ for (const file of [
   'src/app/(onboarding)/_layout.web.tsx',
   'src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx',
   'src/features/protected/universal/AuthenticatedWebShell.web.tsx',
-  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx',
+  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
   'src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx',
   'src/navigation/protected/ProtectedNavigationContext.jsx',
   'src/navigation/protected/protectedNavigationConfig.js',
@@ -124,7 +124,7 @@ assert(rangeModal.includes('getAuthenticatedContentBounds'), 'CustomRangeModal m
 const valuePopover = read('src/components/ui/ValueInfoPopover.jsx');
 assert(valuePopover.includes('getAuthenticatedBottomBoundary'), 'ValueInfoPopover must use the actual authenticated bottom boundary.');
 
-const nativeScreen = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx');
+const nativeScreen = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx');
 for (const required of ["from 'react-native'", "from 'expo-router'", 'Button', 'Card', 'Text']) {
   assert(nativeScreen.includes(required), `Native protected compile surface is missing ${required}.`);
 }

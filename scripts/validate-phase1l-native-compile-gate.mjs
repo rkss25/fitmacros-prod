@@ -19,7 +19,7 @@ for (const required of [
   'scripts/validate-expo-native-prebuild.mjs',
   'scripts/compile-expo-native-development.mjs',
   'scripts/open-native-smoke-route.mjs',
-  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx',
+  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
   'src/app/(protected)/today.tsx',
   'docs/migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md',
   'docs/migration/react-native/evidence/phase1l/native-compile-gate.json',
@@ -34,7 +34,7 @@ if (!failures.length) {
   const appConfig = read('app.config.ts');
   const easIgnore = read('.easignore');
   const gitIgnore = read('.gitignore');
-  const nativeSurface = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx');
+  const nativeSurface = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx');
   const todayRoute = read('src/app/(protected)/today.tsx');
   const evidence = readJson('docs/migration/react-native/evidence/phase1l/native-compile-gate.json');
 

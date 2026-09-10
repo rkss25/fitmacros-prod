@@ -60,7 +60,7 @@ The bridge is `.web`-only. It does not make legacy DOM/Capacitor implementation 
 
 ### Native Phase 1 boundary
 
-`AuthenticatedFeatureRouteScreen.native.tsx` is a native-rendered, browser-free compile surface for each Phase 1I route. It deliberately does not import the legacy web runtime, Firebase JS SDK, Capacitor, browser globals or web PWA code. This is **not** a native feature-parity claim. Actual iOS/Android build/launch evidence is required before formal Phase 1I acceptance, and Phase 2 completes native-quality feature presentation/interactions.
+`AuthenticatedFeatureRouteScreen.tsx` is the browser-free universal React Native compile surface used by the non-web Phase 1I route entries. It deliberately does not import the legacy web runtime, Firebase JS SDK, Capacitor, browser globals or web PWA code. This is **not** a native feature-parity claim. Actual iOS/Android build/launch evidence is required before formal Phase 1I acceptance, and Phase 2 completes native-quality feature presentation/interactions.
 
 ## Deliberate non-changes / deferrals
 

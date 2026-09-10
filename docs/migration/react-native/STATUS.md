@@ -1,5 +1,10 @@
 # fitmacros React Native migration status
 
+## 2026-09-10 corrective build fix — protected route module resolution
+
+The first Expo-only forward-runtime deployment exposed one cleanup regression before static export: the base onboarding/protected route files import `@/features/protected/universal/AuthenticatedFeatureRouteScreen`, but the cleanup had retained only `AuthenticatedFeatureRouteScreen.native.tsx` plus a declaration file. Expo Router's web route-context build still parses the base route modules, and Metro web does not resolve an extensionless runtime import to a native-only implementation. The React Native compile surface is now the universal `AuthenticatedFeatureRouteScreen.tsx` runtime module, so both Metro web route-context construction and native routing have a real resolvable implementation while `.web.tsx` feature routes continue to own actual web presentation. Source validators now require that universal runtime module and reject a declaration-only substitute. No Phase 1 scope or product behavior changed.
+
+
 ## 2026-09-10 Expo-only forward runtime ownership completion
 
 By explicit corrective user instruction, the forward repository now uses Expo Router as the sole application router and Expo as the normal web development/build/preview/Vercel owner. `src/legacy-app`, the Vite app bootstrap/config, Capacitor app/runtime dependencies, `AuthenticatedShell`/`AppShell`, and the transitional bidirectional protected bridge are retired from the forward tree. Rollback safety is held in the separately frozen and StackBlitz-build-proven legacy repository artifact.

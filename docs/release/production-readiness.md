@@ -1,5 +1,9 @@
 # fitmacros production readiness baseline
 
+## 2026-09-10 Expo protected-route build-resolution correction
+
+The first Vercel/StackBlitz build of the Expo-only forward runtime failed before export because the base protected/onboarding route modules imported an extensionless `AuthenticatedFeatureRouteScreen` while cleanup had left only a `.native.tsx` implementation and `.d.ts` declaration. The runtime boundary is now a real universal `AuthenticatedFeatureRouteScreen.tsx` React Native module, and routing/forward validators require that runtime file so a declaration-only module cannot pass source validation again. A fresh `npm run web:build` remains required in StackBlitz/Vercel for deployment evidence; no Firebase or native-provider deployment is implied by this source correction.
+
 ## 2026-09-10 Expo-only forward ownership readiness
 
 The forward repository is now Expo-owned and no longer carries Vite/Capacitor/`src/legacy-app` application runtime ownership. The separately frozen legacy rollback repository is the recovery path. This improves architectural readiness but does **not** close production readiness: authenticated web parity/performance is still under corrective verification, protected feature presentation still needs shared RN/RNW completion, and actual iOS/Android compile/launch evidence remains pending.

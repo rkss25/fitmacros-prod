@@ -43,7 +43,7 @@ Both helpers use the `development` app variant (`app.fitmacros.app.dev`, `fitmac
 
 ### 3. Representative protected-route launch at feature milestones
 
-The representative Phase 1 protected route is `/today`. The existing native route resolves through `AuthenticatedFeatureRouteScreen.native.tsx`, which is React-Native/Expo-Router based and browser-provider-free.
+The representative Phase 1 protected route is `/today`. The existing native route resolves through `AuthenticatedFeatureRouteScreen.tsx`, which is React-Native/Expo-Router based and browser-provider-free.
 
 With a development build installed on the target simulator/emulator and the development Metro server available when needed, open the route with:
 
@@ -85,7 +85,7 @@ This policy is intentionally evidence-driven. Test-runner quirks, unavailable cl
 The current native boundary was reviewed before adding the gate:
 
 - `src/app/(protected)/today.tsx` resolves through the universal protected route owner;
-- `AuthenticatedFeatureRouteScreen.native.tsx` uses React Native primitives, Expo Router and shared design primitives;
+- `AuthenticatedFeatureRouteScreen.tsx` uses React Native primitives, Expo Router and shared design primitives;
 - the native protected surface does not import the legacy web runtime, Firebase JS repositories, Paddle, AdSense, Capacitor, browser storage, `window` or `document`;
 - native auth remains fail-closed through `authService.native.ts` and does not fake provider availability;
 - app identity/variant ownership remains in `app.config.ts` and `eas.json`;

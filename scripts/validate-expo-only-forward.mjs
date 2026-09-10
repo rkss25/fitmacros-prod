@@ -26,6 +26,7 @@ for (const required of [
   'src/app/(onboarding)/_layout.web.tsx',
   'src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx',
   'src/features/protected/universal/AuthenticatedWebShell.web.tsx',
+  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
   'src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx',
   'src/web/pwa/WebPlatformBootstrap.web.tsx',
   'src/web/seo/routeManifest.js',
@@ -36,6 +37,8 @@ for (const required of [
 ]) {
   assert(exists(required), `Missing forward Expo owner/recovery evidence: ${required}`);
 }
+
+assert(!exists('src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts'), 'Forward Expo runtime must not rely on a declaration-only protected route module.');
 
 for (const retired of [
   'index.html',

@@ -302,3 +302,8 @@ Preserved after reference verification:
 - `VoiceLogPlaceholderComposer` and other planned-feature placeholders with active inbound references.
 - Native phase documents consumed by current validation scripts.
 - Local native sync/restore helpers, now parameterized rather than removed because they remain part of the approved home workflow.
+## 2026-09-10 — Protected route boundary filename cleanup
+
+- Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx` as a platform-only filename and promoted the same React Native implementation to `src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx`. This is a move, not feature removal: native routes still use the same React Native compile surface, and Metro web can now resolve the base Expo route import while web-specific route files keep their direct feature owners.
+- Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts`; the universal `.tsx` runtime now supplies its own implementation and types, so the declaration-only shim is obsolete.
+

@@ -157,7 +157,7 @@ const nativeAndUniversalFiles = [
   'src/platform/observability/observabilityService.native.ts',
   'src/platform/observability/observabilitySink.ts',
   'src/components/ads/AdPlacement.native.tsx',
-  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx',
+  'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
 ];
 for (const file of nativeAndUniversalFiles) {
   const source = read(file);
