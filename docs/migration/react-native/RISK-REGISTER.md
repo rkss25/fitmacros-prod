@@ -157,6 +157,15 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 
 
 
+## 2026-09-09 public/auth presentation regression additions
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Public theme scope accidentally inherits authenticated/root theme semantics | Low after correction | High | own public palette/button/form/type aliases in `publicTheme.web.css`; keep authenticated theme/accent at document ownership | secondary auth controls become near-invisible when root/authenticated theme differs | Phase 1G/1H through cutover |
+| Shared SVG gradient id collides or fails across Expo static/hydrated brand instances | Low after correction | Medium | generate a stable per-instance React `useId()` gradient id and validate the shared brand source | public header keeps wordmark spacing but the gradient mark disappears | Phase 1G through cutover |
+| Expo Google popup handoff remains active after successful auth/profile bootstrap | Low after correction | High | clear `authLoginHandoffActive` in `AuthSessionProvider.web.tsx` once user/auth/profile readiness is known, matching the former legacy lifecycle | Google popup closes but `/login` spinner never resolves until refresh | Phase 1H through cutover |
+| Protected Expo web loses authenticated document theme/accent side effects when bypassing legacy `App.jsx` | Low after correction | High | `WebPlatformBootstrap.web.tsx` owns authenticated root `data-theme`, preference and accent synchronization while public chrome remains independently themed | protected nav/cards/controls use wrong contrast/accent or appear visually broken after Expo routing | Phase 1I corrective completion |
+
 ## Phase 1H checkpoint additions — 2026-09-07
 
 | Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |

@@ -89,6 +89,8 @@ const rootLayout = read('src/app/_layout.tsx');
 assert(rootLayout.includes('WebPlatformBootstrap'), 'Expo root layout must mount the platform web bootstrap boundary.');
 const pwaWeb = read('src/web/pwa/WebPlatformBootstrap.web.tsx');
 assert(pwaWeb.includes('registerFitmacrosServiceWorker'), 'Web platform bootstrap must register the existing fitmacros service-worker contract.');
+assert(pwaWeb.includes('useTheme') && pwaWeb.includes('useAccent'), 'Expo web bootstrap must restore authenticated document theme/accent ownership outside the retired legacy App root.');
+assert(pwaWeb.includes("root.setAttribute('data-theme'") && pwaWeb.includes("'data-accent'"), 'Expo web bootstrap must apply authenticated theme/accent attributes at the document boundary.');
 const registerSw = read('src/lib/pwa/registerServiceWorker.js');
 assert(registerSw.includes("document.readyState === 'complete'"), 'Service-worker registration must work when Expo hydration finishes after the window load event.');
 assert(registerSw.includes('readClientEnvironment') && registerSw.includes('readClientEnvironment().PROD === true'), 'Service-worker registration must use the shared Vite/Expo production-detection boundary.');

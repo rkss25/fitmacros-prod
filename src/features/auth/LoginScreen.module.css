@@ -58,6 +58,7 @@
   --button-height-large: 56px;
   --button-padding-x-large: 18px;
   --public-button-min-width: 0;
+  --type-color-button: var(--text-primary);
 }
 
 .orDivider {

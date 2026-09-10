@@ -61,6 +61,7 @@ for (const file of [
   'src/features/public/universal/PublicRouteScreen.tsx',
   'src/features/public/universal/PublicSiteChrome.web.tsx',
   'src/features/public/universal/publicWeb.css',
+  'src/features/public/universal/publicTheme.web.css',
   'src/features/public/publicPageSupplementalContent.js',
   'src/app/(public)/_layout.web.tsx',
   'src/app/(public)/_layout.native.tsx',
@@ -124,7 +125,18 @@ assert(!webChrome.includes('useAuthStore'), 'Expo public chrome must consume the
 assert(webChrome.includes('useAuthSession'), 'After Phase 1H, Expo public chrome must consume the shared auth/session model.');
 assert(webChrome.includes('Sign In') && webChrome.includes('Open app'), 'Expo public chrome must preserve the current guest/authenticated CTA labels.');
 assert(webChrome.includes("currentPath !== '/login'"), 'Expo public chrome must preserve the current /login header/footer visibility behavior.');
-assert(webChrome.includes('data-theme=\"dark\"') && webChrome.includes('data-public-theme=\"dark\"'), 'Expo public web chrome must own a fixed dark theme boundary that is independent from authenticated theme preference.');
+assert(webChrome.includes('data-public-theme=\"default\"'), 'Expo public web chrome must own the independent public theme boundary.');
+assert(!webChrome.includes('data-theme=\"dark\"'), 'Public web theme ownership must not reuse the authenticated data-theme contract.');
+assert(webChrome.includes("import './publicTheme.web.css';"), 'Public web chrome must load its own public theme definition.');
+const publicTheme = read('src/features/public/universal/publicTheme.web.css');
+assert(publicTheme.includes(".fm-public-chrome[data-public-theme='default']"), 'Public theme CSS must be scoped to the public theme boundary.');
+assert(publicTheme.includes('--system-background: #151515;') && publicTheme.includes('--main-background: #1d1d1f;'), 'The initial public theme must preserve the currently approved dark visual baseline without consuming authenticated theme state.');
+assert(publicTheme.includes('--color-brand-accent: #00e676;') && publicTheme.includes('--type-color-button: var(--text-primary);') && publicTheme.includes('--form-type-control-color: var(--text-primary);'), 'Public theme must own its current accent and semantic button/form colors independently from authenticated document theme/accent values.');
+assert(!publicTheme.includes("[data-theme='dark']") && !publicTheme.includes("[data-theme='light']"), 'Public theme CSS must not depend on authenticated light/dark selectors.');
+const globalStyles = read('src/styles/globals.css');
+assert(globalStyles.includes('.fm-public-chrome'), 'Shared global styles must retain the public chrome layout shell.');
+const brandSource = read('src/components/brand/FitmacrosBrand.jsx');
+assert(brandSource.includes('useId') && brandSource.includes('gradientId'), 'Shared fitmacros brand mark must use an SSR-safe unique SVG gradient id so the mark remains visible across Expo static/hydrated routes.');
 
 const nativeRenderer = read('src/features/public/universal/PublicRouteScreen.native.tsx');
 assert(nativeRenderer.includes("from 'react-native'"), 'Native public fallback must use native React Native primitives.');

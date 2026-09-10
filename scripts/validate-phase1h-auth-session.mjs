@@ -108,6 +108,7 @@ const webProvider = read('src/runtime/auth/AuthSessionProvider.web.tsx');
 assert(webProvider.includes("from '@/platform/auth/authService.web'"), 'Web session provider must consume AuthService.web.');
 assert(webProvider.includes("from '@/stores/authStore'"), 'Web session provider must bridge the existing tested web auth store rather than replacing its behavior.');
 assert(webProvider.includes('useAuthBootstrapProfile') && webProvider.includes('useAuthBootstrapWasCreated'), 'Web session provider must preserve onboarding/bootstrap resolution from current auth state.');
+assert(webProvider.includes('useClearAuthLoginHandoffAction') && webProvider.includes('clearAuthLoginHandoff();'), 'Web session provider must clear the completed popup handoff after auth/profile bootstrap so /login cannot remain stuck behind the startup loader.');
 for (const forbidden of ["from '@/lib/firebase/", 'firebase/', '@react-native-firebase', '@capacitor/']) {
   assert(!webProvider.includes(forbidden), `Web session provider must not bypass the auth adapter/store boundary (${forbidden}).`);
 }

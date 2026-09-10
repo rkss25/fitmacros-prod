@@ -1,10 +1,18 @@
 # fitmacros React Native migration status
 
-Last updated: 2026-09-09
+Last updated: 2026-09-10
 
-## 2026-09-09 public web theme isolation
+## 2026-09-09 post-theme-isolation web regression correction
 
-Live `fitmacros.app` rendering is visibly restored after the Expo root-layout correction. The public marketing/auth web chrome is now intentionally **dark-only** and independent from the theme preference selected inside authenticated fitmacros. `PublicSiteChrome.web.tsx` owns this boundary locally with `data-theme="dark"`; it does not read, write, or synchronize the authenticated theme preference. The existing dark token set is reused rather than duplicated, and authenticated light/dark/system behavior remains unchanged.
+Live verification after the first public theme isolation exposed four regressions that are now corrected in source but still require one fresh Expo web build/deployment verification: the shared fitmacros SVG mark could disappear, secondary Facebook/email login controls inherited incorrect root-theme semantic aliases inside the first public scope, Google popup login could remain stuck in the Expo startup handoff until refresh, and protected DOM/CSS screens no longer received the authenticated document theme/accent attributes formerly applied by legacy `App.jsx`.
+
+The correction stays at shared ownership boundaries: `PublicSiteChrome.web.tsx` remains independent from authenticated preference; the public theme re-resolves its semantic aliases locally; `FitmacrosBrand.jsx` uses an SSR-safe unique gradient id; `AuthSessionProvider.web.tsx` restores the completed popup-handoff clear lifecycle; and `WebPlatformBootstrap.web.tsx` restores authenticated `data-theme` / `data-theme-preference` / `data-accent` document ownership for Expo web. The active Vercel COOP policy already remains `same-origin-allow-popups`, so no security-header weakening was made in response to browser popup warnings.
+
+This is an ad hoc regression correction before continuing Phase 1 corrective completion. It does not claim protected RN/RNW feature migration is complete, does not retire Vite/Capacitor, and does not enter Phase 2.
+
+## 2026-09-10 public web theme ownership clarification
+
+Live `fitmacros.app` rendering is visibly restored after the Expo root-layout correction. Public marketing/auth web surfaces now own an **independent public theme** through `data-public-theme="default"` and `publicTheme.web.css`. The initial public palette intentionally matches the currently approved authenticated dark appearance, but it no longer reuses the authenticated `data-theme` selector or authenticated accent state. This lets the marketing site diverge later during redesign while authenticated light/dark/system and accent behavior remain unchanged.
 
 This is a web presentation-boundary correction only. It does not advance protected-feature migration, Vite/Capacitor retirement, Firebase/provider work, or Phase 2 native scope.
 

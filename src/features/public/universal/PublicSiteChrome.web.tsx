@@ -13,6 +13,7 @@ import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
 import AuthenticatedFeatureRuntime from '@/features/protected/universal/AuthenticatedFeatureRuntime.web';
 import { getAuthenticatedMoreScreenForPath } from '@/features/protected/universal/protectedRouteNavigation';
 
+import './publicTheme.web.css';
 import './publicWeb.css';
 
 type PublicSiteChromeProps = PropsWithChildren;
@@ -174,7 +175,7 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
   }
 
   return (
-    <div className="fm-public-chrome" data-theme="dark" data-public-theme="dark">
+    <div className="fm-public-chrome" data-public-theme="default">
       {menuOpen ? (
         <div className="fm-public-overlay fm-public-overlay--open">
           <nav className="fm-public-overlay__inner" aria-label="Mobile navigation">

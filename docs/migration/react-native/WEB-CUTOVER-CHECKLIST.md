@@ -86,8 +86,12 @@ The user explicitly approved direct production cutover on 2026-09-09 after the f
 ## Security/accessibility/runtime quality
 
 - [ ] Root-shell correction is verified in both a normal browser profile and a fresh Incognito window; normal-browser rendering is now visibly restored, while a post-fix Incognito rerun remains outstanding.
-- [ ] Public marketing/auth web surfaces remain dark regardless of the authenticated light/dark/system preference.
-- [ ] CSP/security headers are correct on the production-like preview.
+- [ ] Public marketing/auth web surfaces retain the independent public theme regardless of authenticated light/dark/system or accent preference; the current public palette should visually match the approved dark baseline until redesign.
+- [ ] Public header fitmacros gradient mark remains visible after static render + hydration.
+- [ ] `/login` Google/Facebook/email controls remain readable in the independent public theme scope.
+- [ ] Google popup login completes without an indefinite handoff loader or manual refresh.
+- [ ] Representative protected pages receive the authenticated light/dark/system theme and accent without restyling public pages.
+- [ ] CSP/COOP/security headers remain correct; do not weaken the existing `same-origin-allow-popups` policy merely to suppress browser popup diagnostics.
 - [ ] no unintended provider origin is introduced.
 - [ ] no new console/accessibility noise exists in the touched/cutover scope.
 - [ ] keyboard/focus/contrast/semantic checks are acceptable on representative public/auth/protected pages.

@@ -16,6 +16,7 @@ import {
   useAuthReady,
   useAuthUser,
   useClearAuthErrorAction,
+  useClearAuthLoginHandoffAction,
   useEmailLinkEmail,
   useEmailLinkRetryAfterSeconds,
   useEmailLinkStatus,
@@ -57,6 +58,7 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const loginWithEmailLink = useLoginWithEmailLinkAction();
   const logout = useLogoutAction();
   const clearAuthError = useClearAuthErrorAction();
+  const clearAuthLoginHandoff = useClearAuthLoginHandoffAction();
   const userId = user?.uid || '';
 
   useEffect(() => {
@@ -99,6 +101,27 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
     profileKnown,
   });
   const postAuthPath = resolvePostAuthPath({ status, onboardingStatus });
+
+  useEffect(() => {
+    if (
+      !authLoginHandoffActive
+      || !user
+      || !authReady
+      || authLoading
+      || !profileKnown
+    ) {
+      return;
+    }
+
+    clearAuthLoginHandoff();
+  }, [
+    authLoading,
+    authLoginHandoffActive,
+    authReady,
+    clearAuthLoginHandoff,
+    profileKnown,
+    user,
+  ]);
   const providers = useMemo<AuthProviderAvailabilityMap>(() => {
     const available = Boolean(authService.status.available);
     const reason = authService.status.reason || undefined;

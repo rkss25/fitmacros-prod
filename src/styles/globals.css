@@ -1369,7 +1369,6 @@ input[type='number']::-webkit-inner-spin-button {
   height: var(--app-height);
   background: var(--system-background);
   color: var(--text);
-  color-scheme: dark;
   display: flex;
   flex-direction: column;
   overflow: hidden;

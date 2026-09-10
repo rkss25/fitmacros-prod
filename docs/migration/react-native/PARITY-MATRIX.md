@@ -98,9 +98,13 @@ Migration status values:
 - `not started` — target Expo/RN implementation does not exist yet.
 - future statuses must be evidence-based: `in progress`, `web parity verified`, `native compile verified`, `native device verified`, `complete`, or `approved exception`.
 
+## Expo web presentation/auth regression note — 2026-09-09
+
+Post-deployment verification found that the initial public theme boundary exposed derived-token contrast problems on `/login`, the shared SVG brand mark could lose its gradient paint, Expo auth did not carry forward the legacy completed-popup handoff clear, and protected web presentation no longer received the document-level authenticated theme/accent attributes formerly owned by legacy `App.jsx`. Source corrections now live at the shared public chrome, brand primitive, auth session boundary and Expo web bootstrap respectively. These rows remain **pending live verification** until the corrected forward Expo build is deployed and checked on `/`, `/login`, Google sign-in completion and representative protected navigation/theme states.
+
 ## Public web theme invariant — 2026-09-09
 
-All public marketing/auth web surfaces rendered through `PublicSiteChrome.web.tsx` use a fixed dark theme boundary. This boundary reuses the governed dark token set locally and is intentionally independent from the authenticated app theme preference (`light` / `dark` / `system`). Changing authenticated theme settings must not restyle public web pages. Native public fallback behavior is unchanged by this web-only decision.
+All public marketing/auth web surfaces rendered through `PublicSiteChrome.web.tsx` use an independent public theme boundary. The current public palette is intentionally seeded from the approved authenticated dark appearance, but it is owned by `data-public-theme="default"` / `publicTheme.web.css` rather than the authenticated `data-theme` or accent configuration. Changing authenticated theme/accent settings must not restyle public web pages. Native public fallback behavior is unchanged by this web-only decision.
 
 Reuse classification:
 
