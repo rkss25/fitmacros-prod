@@ -16,16 +16,6 @@
   box-sizing: border-box;
 }
 
-.shell::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--bottom-nav-mask-height);
-  background: var(--bottom-nav-mask-background);
-  pointer-events: none;
-}
 
 :global(html[data-virtual-keyboard-open='true']) .shell,
 :global(html[data-native-keyboard-open='true']) .shell,

@@ -12,10 +12,7 @@ import { useTargetStore } from '../../stores/targetStore';
 import { buildSelectedEngineTargetState } from '../../stores/targetStore.selectors';
 import { getTodayKey } from '../../lib/utils/date';
 
-import {
-  INITIAL_SCREEN_READINESS_SCREENS,
-  INITIAL_SCREEN_SETTLE_MS,
-} from './initialScreenReadinessConfig';
+import { INITIAL_SCREEN_READINESS_SCREENS } from './initialScreenReadinessConfig';
 
 import styles from './InitialScreenReadinessBoundary.module.css';
 
@@ -152,29 +149,11 @@ export default function InitialScreenReadinessBoundary({
   const initialLoading = useInitialScreenLoading(screen, externalLoading);
   const boundaryKey = getBoundaryKey(screen, routeKey);
   const [releasedKeys, setReleasedKeys] = useState(() => new Set(releasedInitialScreenKeys));
-  const [minimumSettled, setMinimumSettled] = useState(false);
   const shouldUseBoundary = READINESS_SCREENS.has(screen);
   const released = Boolean(!shouldUseBoundary || releasedKeys.has(boundaryKey));
 
   useEffect(() => {
-    if (!shouldUseBoundary) {
-      setMinimumSettled(true);
-      return undefined;
-    }
-
-    setMinimumSettled(false);
-
-    const timer = globalThis.setTimeout(() => {
-      setMinimumSettled(true);
-    }, INITIAL_SCREEN_SETTLE_MS);
-
-    return () => {
-      globalThis.clearTimeout(timer);
-    };
-  }, [boundaryKey, shouldUseBoundary]);
-
-  useEffect(() => {
-    if (!shouldUseBoundary || released || !minimumSettled || initialLoading) {
+    if (!shouldUseBoundary || released || initialLoading) {
       return;
     }
 
@@ -188,9 +167,9 @@ export default function InitialScreenReadinessBoundary({
       releasedInitialScreenKeys.add(boundaryKey);
       return nextKeys;
     });
-  }, [boundaryKey, initialLoading, minimumSettled, released, shouldUseBoundary]);
+  }, [boundaryKey, initialLoading, released, shouldUseBoundary]);
 
-  const showSkeleton = Boolean(shouldUseBoundary && !released);
+  const showSkeleton = Boolean(shouldUseBoundary && !released && initialLoading);
 
   if (!showSkeleton) {
     return children;

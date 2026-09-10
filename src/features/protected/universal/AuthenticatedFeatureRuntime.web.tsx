@@ -71,8 +71,15 @@ type AuthenticatedFeatureRuntimeProps = {
   children?: ReactNode;
 };
 
+const completedProtectedBootstrapUsers = new WeakSet<object>();
+
+function getSessionUserObject(user: unknown): object | null {
+  return user && typeof user === 'object' ? user as object : null;
+}
+
 export default function AuthenticatedFeatureRuntime({ path = '' }: AuthenticatedFeatureRuntimeProps) {
   const session = useAuthSession();
+  const sessionUserObject = getSessionUserObject(session.user);
   const userId = session.user?.uid || '';
   const isOnboardingComplete = session.onboardingStatus === ONBOARDING_STATUS.complete;
   const activeTab = useActiveTab();
@@ -166,6 +173,17 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
     }
   }, [accountDeleted, session]);
 
+  useEffect(() => {
+    if (!appBootstrapping && sessionUserObject) {
+      completedProtectedBootstrapUsers.add(sessionUserObject);
+    }
+  }, [appBootstrapping, sessionUserObject]);
+
+  const showInitialBootstrapLoader = Boolean(
+    appBootstrapping
+      && (!sessionUserObject || !completedProtectedBootstrapUsers.has(sessionUserObject))
+  );
+
   if (accountDeletionPending) {
     return (
       <>
@@ -215,12 +233,8 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
     );
   }
 
-  if (appBootstrapping) {
-    return (
-      <>
-        <CenteredLoader fullScreen />
-      </>
-    );
+  if (showInitialBootstrapLoader) {
+    return <CenteredLoader fullScreen />;
   }
 
   return (

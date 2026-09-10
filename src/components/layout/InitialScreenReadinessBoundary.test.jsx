@@ -138,22 +138,14 @@ function renderMealsBoundary(routeKey = '/meals') {
   );
 }
 
-async function settleMinimumDelay() {
-  await act(async () => {
-    vi.advanceTimersByTime(initialScreenReadinessConfig.initialScreenSettleMs + 1);
-  });
-}
-
 describe('InitialScreenReadinessBoundary', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
     mockedStores.reset();
   });
 
   afterEach(() => {
     cleanup();
     mockedStores.reset();
-    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -163,9 +155,6 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
     expect(screen.getByTestId('meals-screen')).toBeInTheDocument();
 
-    await settleMinimumDelay();
-
-    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
 
     await act(async () => {
       mockedStores.templates.setState({ templatesLastFetchedAt: Date.now() });
@@ -175,6 +164,15 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
   });
 
+  it('renders immediately when first-screen data is already settled', () => {
+    mockedStores.templates.setState({ templatesLastFetchedAt: Date.now() });
+
+    render(renderMealsBoundary('/meals-ready'));
+
+    expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('meals-screen')).toBeInTheDocument();
+  });
+
   it('does not bring the initial skeleton back for later section-level reloads', async () => {
     const { rerender } = render(renderMealsBoundary('/meals-reload'));
 
@@ -182,8 +180,6 @@ describe('InitialScreenReadinessBoundary', () => {
       mockedStores.templates.setState({ templatesLastFetchedAt: Date.now() });
       rerender(renderMealsBoundary('/meals-reload'));
     });
-    await settleMinimumDelay();
-
     expect(screen.queryByRole('status', { name: 'Loading screen' })).not.toBeInTheDocument();
 
     await act(async () => {
@@ -198,8 +194,6 @@ describe('InitialScreenReadinessBoundary', () => {
 
   it('remembers a released screen key across remounts during the same app session', async () => {
     const { rerender, unmount } = render(renderMealsBoundary('/meals-session-release'));
-
-    await settleMinimumDelay();
 
     await act(async () => {
       mockedStores.templates.setState({ templatesLastFetchedAt: Date.now() });
@@ -227,9 +221,6 @@ describe('InitialScreenReadinessBoundary', () => {
     expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
     expect(screen.getByTestId('today-screen')).toBeInTheDocument();
 
-    await settleMinimumDelay();
-
-    expect(screen.getByRole('status', { name: 'Loading screen' })).toBeInTheDocument();
 
     await act(async () => {
       mockedStores.daily.setState({
@@ -259,8 +250,6 @@ describe('InitialScreenReadinessBoundary', () => {
         <div data-testid="today-screen">Today screen</div>
       </InitialScreenReadinessBoundary>
     );
-
-    await settleMinimumDelay();
 
     await act(async () => {
       mockedStores.daily.setState({

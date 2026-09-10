@@ -118,6 +118,24 @@ for (const required of [
   assert(runtime.includes(required), `Phase 1I web runtime bridge must preserve protected app behavior through ${required}.`);
 }
 assert(!runtime.includes('RouteSeo'), 'Phase 1I authenticated runtime must not own SEO behind AuthRouteBoundary; route-group layouts own static-safe metadata.');
+assert(runtime.includes('completedProtectedBootstrapUsers = new WeakSet<object>()'), 'Phase 1 corrective runtime must remember a completed authenticated bootstrap for the current user object so sibling route changes do not re-show the full-screen startup loader.');
+assert(runtime.includes('showInitialBootstrapLoader'), 'Phase 1 corrective runtime must distinguish the one real initial protected bootstrap loader from later navigation.');
+assert(!runtime.includes('if (appBootstrapping) {'), 'Phase 1 corrective runtime must not gate every bootstrap refresh/remount behind a full-screen loader.');
+
+const readinessBoundary = read('src/components/layout/InitialScreenReadinessBoundary.jsx');
+assert(!readinessBoundary.includes('INITIAL_SCREEN_SETTLE_MS'), 'Authenticated screen readiness must not impose an artificial minimum skeleton delay after content is ready.');
+assert(readinessBoundary.includes('shouldUseBoundary && !released && initialLoading'), 'Authenticated screen skeletons must render only while a first screen is genuinely unresolved.');
+
+const readinessConfig = read('src/components/layout/initialScreenReadinessConfig.js');
+assert(!readinessConfig.includes('INITIAL_SCREEN_SETTLE_MS'), 'Initial-screen readiness config must not retain the removed forced settle delay.');
+
+const bottomNavCss = read('src/components/layout/BottomNav.module.css');
+const contentFrameCss = read('src/components/layout/ContentFrame.module.css');
+const tokenCss = read('src/styles/tokens.css');
+assert(!bottomNavCss.includes('.shell::before'), 'Bottom navigation must not restore the removed fade/scrim pseudo-element.');
+assert(!contentFrameCss.includes('bottom-nav-content-mask-image'), 'Authenticated content must not restore the removed bottom-nav fade mask.');
+assert(!tokenCss.includes('--bottom-nav-fade-start-offset') && !tokenCss.includes('--bottom-nav-mask-background') && !tokenCss.includes('--bottom-nav-content-mask-image'), 'Shared tokens must not retain the removed bottom-nav fade system.');
+assert(contentFrameCss.includes('bottom-nav-content-clearance'), 'Bottom-nav fade removal must preserve physical content clearance below authenticated screens.');
 
 for (const forbidden of [
   '@react-native-firebase',

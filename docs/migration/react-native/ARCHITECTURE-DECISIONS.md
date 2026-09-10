@@ -658,3 +658,14 @@ The public website is a branded marketing surface that needs presentation owners
 
 **Non-goals:** This ADR does not finish protected RN/RNW screen migration, remove `AuthenticatedShell`, retire Vite/Capacitor, or implement Phase 2 native navigation/provider polish.
 
+## ADR-042 — Protected route changes keep app chrome mounted and bottom navigation has no fade layer
+
+**Status:** Accepted 2026-09-10.
+
+**Decision:** The Expo web protected runtime may show one full-screen bootstrap loader for a newly authenticated user session before the first protected application bootstrap completes. Once that user object has completed bootstrap, subsequent protected route changes or background/bootstrap retries must keep the authenticated shell mounted rather than replacing it with `CenteredLoader`. Existing per-screen readiness skeletons are allowed only for genuinely unresolved first-load module/data state and must release immediately when ready; no artificial minimum skeleton duration is permitted.
+
+The bottom navigation retains its fixed pill, safe-area inset, keyboard/composer hide behavior and physical content clearance, but the historical scrolling-content fade system is removed. `ContentFrame` does not mask content and `BottomNav` does not add a scrim/fade pseudo-element.
+
+**Why:** A full-screen loader on every tab made normal navigation appear slow even when the stores already held usable data. The app already has route-shaped readiness skeletons for truly cold content, so a second global loader was redundant. The user also explicitly rejected the bottom-nav fade visual treatment.
+
+**Consequences:** Normal protected navigation should feel immediate when data/chunks are warm; a cold screen may still show its content skeleton. This decision does not change Expo Router authority, authenticated theme configuration, public theme ownership, overlay/menu geometry, business logic, Firebase/provider boundaries, or Phase 2 native polish scope.

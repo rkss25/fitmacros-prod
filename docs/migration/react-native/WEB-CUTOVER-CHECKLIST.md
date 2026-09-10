@@ -93,6 +93,9 @@ The user explicitly approved direct production cutover on 2026-09-09 after the f
 - [ ] `/login` Google/Facebook/email controls remain readable in the independent public theme scope.
 - [ ] Google popup login completes without an indefinite handoff loader or manual refresh.
 - [ ] Representative protected pages receive the authenticated light/dark/system theme and accent without restyling public pages.
+- [ ] After the initial authenticated bootstrap completes, Today/History/Quick Log/Insights/Meals navigation never replaces the mounted app with a full-screen loader.
+- [ ] A genuinely cold protected screen may show its existing content skeleton, but an already-ready screen renders immediately with no forced minimum skeleton duration.
+- [ ] Bottom navigation retains safe content clearance without any scrolling-content fade/mask or nav scrim.
 - [ ] CSP/COOP/security headers remain correct; do not weaken the existing `same-origin-allow-popups` policy merely to suppress browser popup diagnostics.
 - [ ] no unintended provider origin is introduced.
 - [ ] no new console/accessibility noise exists in the touched/cutover scope.

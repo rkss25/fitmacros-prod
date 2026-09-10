@@ -2,6 +2,16 @@
 
 Last updated: 2026-09-10
 
+## 2026-09-10 Phase 1 corrective navigation perceived-speed checkpoint
+
+The authenticated web navigation authority correction is retained, and this follow-up removes the remaining perceived-speed regression without changing route semantics. The protected runtime still owns one real full-screen bootstrap on initial authenticated startup, but once that exact user object has completed bootstrap, later protected route changes do not replace the mounted app chrome with `CenteredLoader`. Existing AppShell screen readiness remains the fallback for genuinely cold route/module/data states only.
+
+The readiness boundary no longer enforces the historical 140 ms minimum skeleton display. Already-ready screens render immediately; unresolved first-load screens may show their existing content-local skeleton until ready, and released screens do not bring the initial skeleton back for later section refreshes.
+
+The user also explicitly removed the bottom-navigation fade treatment. `BottomNav` no longer renders the scrim pseudo-element, `ContentFrame` no longer masks scrolling content, and the obsolete fade/mask tokens were removed. Physical bottom-nav clearance, safe-area spacing, keyboard/composer hide behavior, and the navigation pill itself are preserved.
+
+This package intentionally does **not** address the separate authenticated overlay/menu geometry audit findings (date-range modal edge placement, Quick Add menu clipping, Meals action-menu placement, More-overlay desktop alignment, chart popover bounds). Those remain the next Phase 1 corrective package.
+
 ## 2026-09-10 Phase 1 corrective auth/navigation checkpoint
 
 Live testing showed two remaining Phase 1 regressions: provider sign-in inserted an extra auth-route full-screen spinner before the real protected bootstrap loader, and the transitional bidirectional protected-route bridge allowed legacy tab state and Expo Router to compete for navigation authority. Bottom/top/More navigation could therefore enter a loader and return to `/today` instead of committing the requested canonical route.

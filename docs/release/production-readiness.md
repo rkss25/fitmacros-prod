@@ -126,3 +126,8 @@ The first live public theme isolation exposed regressions at four shared Expo/we
 
 Before Phase 1 web cutover can be considered stable, live web QA must confirm that Google/Facebook/email provider handoff does not add an extra auth-boundary full-screen loader and that primary/secondary authenticated navigation is Expo Router-owned. BottomNav, TopNav and More/settings must land on their canonical paths without returning to `/today`; the legacy UI store is presentation compatibility state only during the remaining protected-screen migration. This checkpoint does not defer broken authenticated web navigation to Phase 2.
 
+## 2026-09-10 — Authenticated navigation perceived-speed hardening
+
+The forward Expo web runtime now distinguishes initial authenticated startup from normal protected navigation. One real protected bootstrap loader is retained only until the current authenticated user object completes its first bootstrap. Later sibling route changes keep the app chrome mounted; warm routes render immediately, while only genuinely unresolved first-load screen/module/data states may use the existing screen-shaped skeleton. The former fixed 140 ms skeleton minimum is removed.
+
+The bottom-navigation fade is also intentionally retired. The fixed navigation pill, bottom safe-area geometry and physical content clearance remain, but the `ContentFrame` mask and `BottomNav` scrim/fade layer are removed. Production QA must confirm no route-level full-screen loader after initial startup, no forced skeleton flash for warm routes, and no bottom-nav fade while scrolling representative Today/History/Quick Log/Insights/Meals content.

@@ -111,3 +111,11 @@ Run `npm run cap:sync` before native app testing so the web bundle copied into i
 - The bottom safe-area / edge gap below the pill remains transparent after the fade completes, so rows, text, and cards should not remain readable behind or below the bottom nav.
 - Kept the existing `BottomNav.module.css` scrim as a visual background fallback, but it is no longer the only mechanism responsible for hiding scrolling content.
 - Mobile browser bottom-nav lift uses a normal narrow-screen edge gap, while installed PWA/native contexts keep the stronger app-like lift through root runtime attributes.
+
+## 2026-09-10 follow-up — bottom nav fade removed
+
+- Supersedes the 2026-07-03 bottom-nav fade geometry decision by explicit user request.
+- Removed the `ContentFrame` scrolling-content mask and the `BottomNav` scrim/fade pseudo-element.
+- Removed the now-unused shared bottom-nav fade/mask tokens.
+- Preserved the fixed navigation pill, safe-area lift, keyboard/composer hide behavior, and physical bottom content clearance so content still ends above the navigation without being visually faded.
+- Do not restore a bottom-nav fade during Phase 1 parity work unless the user explicitly requests it.

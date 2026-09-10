@@ -1,5 +1,13 @@
 # fitmacros React Native migration parity matrix
 
+## 2026-09-10 protected navigation responsiveness parity checkpoint
+
+- Initial authenticated startup: one real protected bootstrap loader remains allowed before the current user session has completed its first app bootstrap.
+- Normal protected navigation: after that first bootstrap, sibling route changes must keep the authenticated shell/chrome mounted and must not replace the app with a full-screen loader.
+- Cold screen readiness: an existing screen skeleton is permitted only while that route's first lazy module/data state is genuinely unresolved; there is no artificial minimum display time.
+- Bottom navigation: the fixed pill and safe content clearance remain; the former scroll-content fade/mask and nav scrim are intentionally removed by user request.
+- Remaining parity debt: shared authenticated overlay/menu geometry is not corrected in this package and remains the next Phase 1 corrective checkpoint.
+
 ## 2026-09-10 corrective auth/navigation parity checkpoint
 
 - `/login`: explicit provider handoff preserves the existing login surface; no extra auth-boundary full-screen spinner is inserted before protected startup/bootstrap.

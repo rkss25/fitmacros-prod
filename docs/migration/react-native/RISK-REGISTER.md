@@ -260,3 +260,10 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Provider login displays duplicate startup loaders | Confirmed before correction | Medium/High | keep `/login` mounted while `authLoginHandoffActive`; protected runtime owns the one real post-auth bootstrap loader | popup closes, a generic centered spinner appears on public login chrome, then a second startup loader appears | Phase 1H corrective |
 | Legacy-store fallback accidentally becomes forward navigation authority again | Low/Medium | High | source validator requires Expo-aware protected navigation bridge on shared nav owners and forbids the old bidirectional hydration loop | new forward Expo component calls only `setActiveTab` for canonical route changes without the protected navigation bridge | Phase 1 corrective |
 
+## 2026-09-10 protected navigation perceived-speed corrective risks
+
+| Risk | State | Severity | Mitigation | Regression signal | Gate |
+| --- | --- | --- | --- | --- | --- |
+| Full-screen startup loader returns during normal sibling navigation | Corrected in source | High | remember the completed bootstrap against the authenticated user object and gate `CenteredLoader` to the first protected startup only | tapping a bottom/top/More route replaces the whole app with a spinner after the app is already open | Phase 1I corrective |
+| Screen skeleton becomes a mandatory animation even when content is already ready | Corrected in source | Medium/High | remove the 140 ms settle timer; show first-screen skeleton only while actual readiness/module state is unresolved | warm route still pauses on a skeleton for a fixed minimum time | Phase 1I corrective |
+| Bottom-nav fade is silently restored by historical PWA spacing assumptions | Corrected in source | Medium | remove fade/mask tokens and assert their absence while retaining content clearance | scrolling rows fade/disappear as they enter the fixed bottom-nav zone | Phase 1 web parity |

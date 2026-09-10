@@ -267,7 +267,7 @@ Do not start full-screen redesign work from historical docs. For UI changes, ver
 - History, Quick Log, Insights, and Meals sticky-window spacing should remain governed by `ScreenScaffold.module.css` tokens instead of per-screen padding hacks.
 - Bottom navigation lift/size should remain token-driven so mobile tuning does not drift from web/PWA/native shell safe-area behavior.
 - Ad-slot visual surface should use shared `AdSlot` tokens and the app card base surface before any screen-specific ad spacing is considered; ad slots should remain borderless unless a future approved ad product requirement needs a boundary.
-- Bottom navigation/content fade should remain shared: `ContentFrame.module.css` masks the scrolling content across the bottom-nav vertical zone, while `BottomNav.module.css` owns the visible nav/scrim treatment; do not add per-screen fade overlays.
+- Bottom navigation should keep shared physical content clearance and safe-area spacing, but the scrolling-content fade/mask and nav scrim were explicitly removed on 2026-09-10. Do not restore a shared or per-screen bottom-nav fade unless the user explicitly asks for it later.
 - Top navigation visibility should remain shared in `ContentFrame.jsx`: no idle reveal, meaningful upward scroll opens only a temporary peek, and unused peeks hide again so sticky controls are not blocked by persistent chrome.
 
 ## Historical docs removed
@@ -338,7 +338,7 @@ Initial authenticated skeletons now have two shared responsibilities: lazy-route
 
 
 
-The mobile spacing Phase 0-2 pass keeps bottom navigation comfort, sticky rail rhythm, and borderless ad-slot surface in the existing shared shell/scaffold/ad owners. The bottom-nav fade is geometry-aligned to the nav zone: content starts fading when it overlaps the nav vertical space and is fully faded by the bottom edge. Mobile web keeps a normal edge gap, while installed PWA/native keeps the stronger lifted gap through root runtime attributes.
+The mobile spacing Phase 0-2 pass keeps bottom navigation comfort, sticky rail rhythm, and borderless ad-slot surface in the existing shared shell/scaffold/ad owners. As of 2026-09-10, bottom-nav presentation uses physical content clearance only: the scrolling-content fade/mask and nav scrim are intentionally removed. Mobile web keeps a normal edge gap, while installed PWA/native keeps the stronger lifted gap through root runtime attributes.
 
 ### 2026-07-04 — Shared motion foundation and tab transition pass
 
