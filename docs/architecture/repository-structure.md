@@ -1,5 +1,9 @@
 # fitmacros repository structure
 
+> **Current architecture supersession — 2026-09-10**
+> The forward repository is Expo-owned: Expo Router owns routing; Expo owns normal web dev/build/preview/Vercel output; direct Expo route files own protected web feature entry points; `AuthenticatedSessionRuntime.web.tsx` and `AuthenticatedWebShell.web.tsx` own the authenticated web shell. `src/legacy-app`, Vite application bootstrap/config, Capacitor runtime/config, `AuthenticatedShell`, and `AppShell` are retired from the forward tree. Any older dual-runtime descriptions below are historical migration context only. Rollback is the separately frozen legacy artifact. Protected feature bodies still need completion toward shared RN/RNW ownership before Phase 1 hard exit.
+
+
 This document defines the durable repository ownership boundaries after the Phase 5 cleanup pass. The current code remains the implementation source of truth.
 
 ## Root
@@ -33,45 +37,30 @@ Repository validators, build helpers, packaging helpers, and local-native workfl
 - `docs/updates/`: active status documents that are still operationally useful.
 - `docs/archive/`: historical phase notes and changelog history retained for traceability but not treated as current instructions.
 
-## Current dual-runtime migration groundwork
+## Current Expo forward architecture
 
-The controlling master-plan numbering was reconciled on 2026-09-04 and corrected again after the Phase 1A waiver. Phases 1A–1K are accepted at the current 2026-09-08 migration checkpoint; Phase 1L continuous native compile-gate work is active and Phase 1M still owns production cutover. Phase 1B native ownership transferred to Expo CNG under the explicit user-approved backup-recovery exception. The ownership map below preserves approved groundwork without treating later Phase 1M/Phase 2 work as automatically accepted.
+The forward repository is no longer dual-runtime. Expo Router and Expo build/runtime ownership are authoritative. The separate frozen legacy repository is rollback material only.
 
-The repository contains both the live/reference Vite + Capacitor application and the in-progress Expo universal application inside one migration source of truth. This is a controlled dual-runtime migration state, not a permanent two-product architecture.
+- `src/app/`: Expo Router route root. Public, auth, onboarding and protected route groups preserve canonical URLs without exposing group names. Protected `.web` route files directly render their current feature owners.
+- `src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx`: authenticated web bootstrap/warmup/session/recovery owner. One genuine startup boundary is allowed; ordinary route changes must not become app-level loading transitions.
+- `src/features/protected/universal/AuthenticatedWebShell.web.tsx`: authenticated web shell around direct route content. It owns shared TopNav, ContentFrame, More overlay, BottomNav, Premium prompt context and route crash boundaries.
+- `src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx`: canonical protected web navigation owner. No `activeTab` router or legacy fallback is permitted in the forward runtime.
+- `src/lib/ui/authenticatedWebGeometry.js`: shared authenticated web geometry contract for anchored overlays/menus/modals/popovers.
+- `src/web/seo/`: current web route metadata/static-parameter ownership. Native route SEO resolves to a no-op.
+- `src/web/pwa/`: Expo web PWA bootstrap; native resolves to a no-op.
+- `src/platform/`: `.web` / `.native` service/provider boundaries for auth, billing, analytics, ads, consent, camera, storage, links, haptics, notifications, bot protection and observability.
+- `src/data/contracts/` and `src/data/firebase/`: platform-neutral repository contracts plus web/native Firebase adapters.
+- `src/runtime/`: platform-neutral Brain/domain/state/environment compatibility boundaries.
+- `src/design/` and `src/components/primitives/`: shared RN/RNW design tokens and primitives. Protected feature bodies still need to migrate onto this shared presentation layer before the Phase 1 hard exit.
+- `src/features/public/universal/`: public web/static presentation plus independent public-page theme ownership; native uses a browser-free public fallback/link intent where appropriate.
+- `src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx`: current browser-free native protected compile surface. This is not full native feature parity and remains Phase 1 work.
+- `src/core/engine/**` and `src/domain/**`: canonical shared Brain/product-rule owners; never duplicate per platform.
+- `app.config.ts`, `metro.config.cjs`, `.easignore`, `eas.json`: Expo/CNG configuration. Generated root `ios/` / `android/` remain ignored outputs rather than source of truth.
+- `vercel.json`: active Expo static-web production configuration. `vercel.expo-preview.json` is the matching preview/reference configuration.
+- `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`: recovery ownership for the separately frozen Vite/Capacitor repository.
 
-- `src/app/`: standard Expo Router route root for the universal application. Phase 1G gives `(public)` real static-web presentation; Phase 1H gives `(auth)` the migrated `/login` surface and shared session gates; Phase 1I routes `(onboarding)` and `(protected)` through the universal protected-feature boundary. `.web` group layouts own the persistent current authenticated runtime, while native route files remain browser-free React Native compile surfaces. Route-group names remain URL-invisible.
-- `src/legacy-app/`: preserved React/Vite application orchestration that previously occupied `src/app/`. `src/main.jsx` continues to bootstrap this directory, so current production behavior remains unchanged.
-- `src/navigation/`: universal routing-shell primitives and placeholder presentation. `PlatformRouteShell.web.tsx` and `PlatformRouteShell.native.tsx` establish deliberate web/native shell resolution without importing product features.
-- `src/web/seo/`: migration-side web-only route metadata bridge and article static-parameter owner. Native resolves the SEO surface to a no-op.
-- `src/web/pwa/`: web-only Expo PWA bootstrap; native resolves to a no-op.
-- `src/platform/`: typed platform-service contracts plus `.web.ts` / `.native.ts` provider adapters for auth, billing, analytics, ads, consent, camera, local storage, links, haptics, notifications, bot protection and observability. Phase 1D keeps web auth delegated to current Firebase JS behavior while native auth exposes a browser-free, fail-closed RNFirebase-target compile shell; Phase 1J adds explicit web Turnstile/Sentry boundaries plus a web-only integration composition owner without activating those browser providers in native bundles.
-- `src/data/contracts/`: Phase 1D provider-neutral Firebase repository/service contracts plus shared Firestore path and Functions endpoint contract catalogs. Business rules and backend implementation remain with existing domain/repository/Functions owners.
-- `src/data/firebase/`: Phase 1D web adapter delegates to current Firebase JS repositories/API helpers; the native adapter exposes the same non-null method shape without browser/Capacitor imports, fails closed, and records React Native Firebase as the intended native provider family without falsely claiming live package/provider activation.
-- `src/runtime/`: platform-neutral compatibility surface for accepted Phase 1C Brain/domain/state contracts plus the Phase 1D client-environment name bridge. `src/runtime/brain/**` delegates to the canonical Brain public runtime, `src/runtime/domain/**` re-exports the canonical domain public boundary, `src/runtime/state/**` defines plain input snapshots, and `src/runtime/config/clientEnvironment.ts` maps client-safe `VITE_*` names to `EXPO_PUBLIC_*` names without owning values or server secrets.
-- `src/design/`: Phase 1E typed universal design tokens/theme model. It mirrors approved legacy color/macro/type/spacing/radius/control/shadow/motion/breakpoint roles for React Native consumers while `src/styles/tokens.css` remains the production/reference web source during the dual-runtime window.
-- `src/components/primitives/`: Phase 1E universal presentation boundary for Pressable/Text/Button/Card/Input/Select/feedback/loading/icon/badge/row/section/toast/overlay plus shared ComposerContent and platform ComposerShells. It owns presentation/accessibility defaults only; feature/business logic remains outside this layer.
-- `src/navigation/routes/`: Phase 1F typed universal path/indexing/deep-link-intent contract. It records verified route semantics without owning feature UI, auth/session decisions, SEO copy, or provider-specific link mechanics.
-- `src/features/public/universal/`: Phase 1G public presentation boundary. Web uses semantic DOM plus the approved current public CSS/navigation/content owners for static crawlability and visual continuity; native uses a browser-free fallback/canonical web-link intent. Provider/auth/billing/ads runtime remains outside this layer.
-- `src/features/protected/universal/`: Phase 1I protected-feature migration boundary. Web owns the transitional persistent `AuthenticatedFeatureRuntime.web` bridge into the exact current `AuthenticatedShell`/`AppShell` feature owners plus canonical tab/More-path synchronization. Native owns browser-free React Native route compile surfaces only; it does not import the legacy web runtime or claim native feature parity.
-- `src/domain/indexPublic.js`: tree-shakeable public domain barrel for universal consumers; it re-exports existing domain owners instead of duplicating product rules.
-- `src/app/+html.tsx`: global Expo web document/PWA head. Route-specific canonical/title/description metadata does not belong here.
-- `app.config.ts`: Expo configuration source of truth with the standard `src/app` Router convention, Metro/static web output, canonical production identity `app.fitmacros.app`, and explicit development/preview/production variant identities selected by `FITMACROS_APP_VARIANT`.
-- `metro.config.cjs`: Expo Metro baseline in CommonJS form so the root package can remain ESM without breaking Expo Doctor's Metro-config loader.
-- `.easignore`: excludes generated root `ios/` and `android/` from EAS upload so CNG creates clean native projects from authoritative configuration.
-- `eas.json`: development/preview/production EAS profiles select distinct application variants and pin Node `22.23.1`; no EAS release or production cutover is authorized by Phase 1B.
-- `tsconfig.json` and `expo-env.d.ts`: strict TypeScript baseline for new migration code while allowing existing JavaScript to remain unchanged.
-- `scripts/validate-expo-foundation.mjs`, `scripts/validate-expo-routing.mjs`, `scripts/validate-expo-web-foundation.mjs`, `scripts/validate-platform-service-adapters.mjs`, `scripts/validate-brain-runtime-compatibility.mjs`, `scripts/validate-phase1d-data-firebase.mjs`, and `scripts/validate-phase1e-design-system.mjs`, `scripts/validate-phase1f-routing.mjs`, `scripts/validate-phase1g-public-web.mjs`, `scripts/validate-phase1h-auth-session.mjs`, `scripts/validate-phase1i-protected-features.mjs`, and `scripts/validate-phase1j-web-integrations.mjs`: checkpoint guards for dependency/config ownership, canonical route coverage, dual-runtime preservation, static web/PWA/SEO configuration, provider leakage, canonical Brain/domain compatibility, Phase 1D data/environment contracts, Phase 1E approved-token/primitive/platform/accessibility ownership, Phase 1F route/indexing/deep-link boundaries, Phase 1G public/static-HTML/SEO/PWA migration boundaries, Phase 1H auth/session ownership, Phase 1I protected-feature web/native boundary ownership, and Phase 1J Paddle/AdSense/Turnstile/GA4/Sentry web-provider isolation.
-- `public/`: remains the shared root-asset source for ads.txt, robots, sitemap, manifest, icons, offline shell, and service worker during the dual-runtime window.
-- `vercel.json`: remains the active Vite production configuration until explicit cutover. `vercel.expo-preview.json` is a migration-only static Expo preview candidate and must not silently replace production.
+The retired forward paths `src/legacy-app`, `src/main.jsx`, root `index.html`, `vite.config.js`, `capacitor.config.json`, `AppShell`, and the old protected compatibility runtime must stay absent. Historical documents may name them only as migration provenance.
 
-- `scripts/validate-foundation-integration.mjs`: historical Phase 1B.6 ownership guard evolved for sequencing: it allows the approved Phase 1G public, Phase 1H auth and Phase 1I protected-feature boundaries only where explicitly expected, while continuing to reject arbitrary route-layer feature/provider leakage and production/native ownership drift.
-- `scripts/validate-expo-public-assets.mjs`: exact public asset inventory guard, including the 110 canonical food-icon WebP files.
-- `scripts/validate-expo-native-prebuild.mjs`: isolated temporary-workspace CNG generation check; it verifies clean native projects from configuration without making generated roots repository source.
-- `scripts/compile-expo-native-development.mjs` and `scripts/open-native-smoke-route.mjs`: Phase 1L native-capable milestone helpers. Compilation uses isolated CNG workspaces; route smoke opens the development app scheme without making generated native roots repository source.
-- `scripts/validate-phase1l-native-compile-gate.mjs`: lightweight dependency-free Phase 1L architecture/evidence guard. It never substitutes source checks for actual Xcode/Gradle compile or simulator/emulator launch evidence.
-- `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md`: historical internal composed foundation gate/evidence owner; preserve it as regression infrastructure while master-plan phases are audited in order.
-
-Phase 1B removed the legacy committed `ios/` and `android/` roots under the explicit user-approved backup-recovery exception. Expo CNG is now authoritative for generated native projects; generated roots stay ignored/untracked and persistent native configuration belongs in `app.config.ts`, Expo config/plugins and other durable native owners. The checksum-pinned legacy archive and user-retained full backups preserve the former Capacitor native baseline.
 
 ## Cleanup rules
 

@@ -1,5 +1,12 @@
 # Phase 1I — Protected feature migration sequence
 
+## Corrective supersession — 2026-09-10
+
+The earlier Phase 1I `.web` compatibility bridge through `AuthenticatedFeatureRuntime.web.tsx` → `AuthenticatedShell` → `AppShell` is **retired** from the forward repository. Expo Router protected route files now directly own web feature entry points through `AuthenticatedSessionRuntime.web.tsx` and `AuthenticatedWebShell.web.tsx`; canonical navigation is Expo Router-owned. Any bridge description below is historical evidence, not current architecture.
+
+Phase 1I is still not fully complete: the existing protected web feature bodies are mostly DOM/CSS `.web` implementations and native protected routes still use generic compile surfaces. The remaining corrective Phase 1I work is to migrate those presentations to shared RN/RNW ownership in the original master-plan feature order without redesigning behavior.
+
+
 Date: 2026-09-07
 Status: implementation candidate complete; dependency-backed web validation and actual native compile/launch evidence pending
 Source baseline: `fitmacros-p1h.zip`

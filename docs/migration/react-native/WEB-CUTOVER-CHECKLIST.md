@@ -1,6 +1,6 @@
 # fitmacros Phase 1M web/PWA cutover checklist
 
-Status: **production cutover approved; corrected Expo deployment retry pending**
+Status: **Expo production active; forward legacy runtime retired; stability/native hard-exit pending**
 
 The user explicitly approved direct production cutover on 2026-09-09 after the final audit and focused evidence. Do not turn this checklist into one giant recursive validation command; remaining items are live verification/stability evidence, not permission gates for another validation loop.
 
@@ -10,8 +10,14 @@ The user explicitly approved direct production cutover on 2026-09-09 after the f
 - [x] Phase 1M parity ledger covers every current production/static route and production integration contract.
 - [x] Immutable legacy recovery archive/checkpoint is retained by migration records.
 - [ ] `LEGACY-PORT-LEDGER.md` is reconciled immediately before cutover/freeze.
-- [x] Local Vercel config promotion/rollback rehearsal restores exact legacy bytes.
-- [ ] Rollback is rehearsed against the production-like Vercel preview/deployment workflow.
+- [x] Separate frozen legacy rollback repository exists and was successfully built in StackBlitz (`npm ci` + Vite build + 29 public prerenders + SEO validation).
+- [ ] If a rollback rehearsal is repeated, use the frozen legacy repository artifact; do not reconstruct Vite/Capacitor in the forward repo.
+
+- [x] Forward `npm run dev` / `build` / `preview` are Expo-owned.
+- [x] Forward `src/legacy-app`, Vite application bootstrap/config and Capacitor runtime ownership are retired.
+- [x] Expo Router directly owns protected web route entries and authenticated shell/navigation ownership.
+- [ ] Protected feature presentation is fully migrated to shared RN/RNW ownership.
+- [ ] Native protected routes are full feature-parity RN screens.
 
 ## Build and focused regression
 

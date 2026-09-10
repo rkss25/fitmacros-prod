@@ -7,7 +7,7 @@ const billingService: BillingService = createPlatformServiceAdapter({
     provider: 'revenuecat-react-native',
     mode: 'pending',
     available: false,
-    reason: 'RevenueCat React Native SDK integration is intentionally deferred; the current Capacitor RevenueCat provider must not enter the Expo native bundle.',
+    reason: 'RevenueCat React Native SDK integration is intentionally deferred to the approved native-provider phase; no legacy mobile billing runtime enters the Expo native bundle.',
   }),
   implementation: null,
 });

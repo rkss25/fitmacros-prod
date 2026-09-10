@@ -55,7 +55,7 @@ npm run web:preview
 - the existing Firebase auth-helper rewrite
 - the existing security/CSP, PWA and X-Robots header contract
 
-After explicit Phase 1M approval on 2026-09-09, the active `vercel.json` is the Expo/React Native Web production configuration (`npm run web:build` → `dist`). `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration until stable production verification.
+The active `vercel.json` is the Expo/React Native Web production configuration (`npm run web:build` → `dist`). Forward Vite/Capacitor ownership is retired. Rollback is the separately frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip` artifact documented in `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`; the forward repository does not retain `vercel.legacy.json`.
 
 ## Lightweight migration validation
 
@@ -103,7 +103,7 @@ npm run native:smoke:ios -- /today
 npm run native:smoke:android -- /today
 ```
 
-Production cutover approval is now recorded. The corrected Expo deployment should be verified with the short live smoke (`npm run migration:phase1m:production:smoke`) plus the agreed authenticated browser checks. If a genuine production regression occurs before stability is confirmed, restore `vercel.legacy.json` (or revert the isolated cutover commit) and redeploy. Vite/Capacitor retirement remains prohibited until Expo production has been verified stable.
+Expo production promotion and forward runtime retirement are recorded. Continue the short live smoke (`npm run migration:phase1m:production:smoke`) plus authenticated browser checks until stability is confirmed. If rollback is required, deploy the separately frozen legacy rollback repository rather than reconstructing Vite/Capacitor inside the forward Expo repository.
 
 ## Firebase deployment decisions
 

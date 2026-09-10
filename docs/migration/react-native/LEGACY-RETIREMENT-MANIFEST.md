@@ -1,66 +1,54 @@
-# fitmacros legacy Vite/Capacitor retirement manifest
+# fitmacros forward legacy-runtime retirement manifest
 
-Status: **blocked — do not execute before stable Expo production verification**
+Status: **executed in the forward repository by explicit corrective user instruction on 2026-09-10**
 
-This file defines what Phase 1M may retire only after `fitmacros.app` has been explicitly promoted to the Expo web build and stable production verification has completed.
+This manifest records the forward-runtime retirement. It does **not** declare Phase 1 complete. Rollback safety is now external to the forward repository through the frozen artifact documented in `LEGACY-ROLLBACK-REPOSITORY.md`.
 
-## Preconditions
+## Why retirement was executed now
 
-Every precondition must be true before deleting anything listed below:
+The user explicitly directed development to stop stabilizing the transitional Vite/legacy compatibility runtime and make the forward repository genuinely Expo-owned, then fix Expo/RN issues in that architecture. Before this retirement, a standalone legacy rollback repository had already been created and the user successfully ran `npm ci` and `npm run build` against it in StackBlitz; Vite build, 29 public-page prerenders, and SEO validation passed.
 
-- Phase 1M cutover evidence gate is complete;
-- user explicitly approved production cutover;
-- Expo web is live on `fitmacros.app` through Vercel;
-- production web/PWA/auth/data/integration monitoring is stable;
-- rollback proof is retained;
-- basic iOS/Android development compile/launch viability is evidenced;
-- immutable legacy recovery archive/checkpoint remains available.
+## Retired forward ownership
 
-## Planned dependency retirement
+The forward repository no longer owns the application through:
 
-After stable production verification only:
-
-- `vite`
-- `@vitejs/plugin-react`
-- `@capacitor/cli`
-- `@capacitor/core`
-- `@capacitor/android`
-- `@capacitor/ios`
-- `@capacitor/app`
-- `@capacitor/keyboard`
-- `@capacitor-firebase/authentication`
-- `@revenuecat/purchases-capacitor`
-
-Do not remove a package merely because its name appears here. Re-audit current imports at retirement time; any still-legitimate historical/test/reference usage must be resolved deliberately.
-
-## Planned bootstrap/config/script retirement
-
-Candidates after stable production verification:
-
-- `vite.config.js`
-- root legacy `index.html`
+- `src/legacy-app/**`
 - `src/main.jsx`
+- root `index.html`
+- `vite.config.js`
 - `capacitor.config.json`
-- legacy `cap:*` scripts in `package.json`
-- legacy Capacitor/native readiness validators that no longer describe the active architecture
-- legacy Vite prerender/build-only scripts that are unused by Expo and no longer retained for rollback/reference
+- `src/components/layout/AppShell.jsx` / `AppShell.module.css`
+- `src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx`
+- `src/features/protected/universal/useLegacyProtectedRouteSync.web.ts`
+- the old Vite public prerender script
+- `vercel.legacy.json`
+- direct Vite application / Capacitor / RevenueCat-Capacitor dependencies and scripts
 
-Generated Capacitor native folders are not active migration source and must not be reintroduced.
+The forward commands are Expo-owned: `npm run dev` starts Expo web, `npm run build` produces the Expo static export, and `npm run preview` serves that export. `vercel.json` deploys Expo `dist`.
 
-## Must remain
+## Current replacement owners
 
-Retirement must not delete or rewrite shared product/backend assets simply because they were also used by Vite/Capacitor:
+- Expo Router routes: `src/app/**`
+- authenticated web session: `src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx`
+- authenticated web shell: `src/features/protected/universal/AuthenticatedWebShell.web.tsx`
+- canonical protected navigation: `src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx`
+- public/SEO route contract: `src/web/seo/routeManifest.js` plus Expo route/head ownership
+- web/PWA bootstrap: `src/web/pwa/WebPlatformBootstrap.web.tsx`
+- build/export: `scripts/build-expo-web.mjs`
+- rollback: external frozen legacy repository artifact
 
-- `src/core/engine/**`
-- `src/domain/**`
-- shared feature/business/data owners still consumed by Expo web
-- Firebase Functions and Firestore/storage rules/indexes
-- public SEO/PWA root assets
-- current tests/fixtures that still protect shared behavior
-- immutable migration/legacy recovery evidence
+## Shared product/backend owners that remain
 
-## Final retirement validation
+Retirement did not remove or redesign the canonical Brain/domain/state/data/backend product implementation. In particular, `src/core/engine/**`, `src/domain/**`, shared stores/repositories, Firebase Functions, Firestore/storage rules/indexes, billing/ads/consent contracts, public assets and applicable tests remain.
 
-After retirement, durable docs and validators must be updated so the active architecture no longer instructs future sessions to use Vite or Capacitor for production work. Historical migration evidence may still mention them for provenance.
+## Phase 1 work still pending
 
-Retirement is a separate post-production-verification implementation. This manifest is preparation only and does not authorize deletion in the current checkpoint.
+Forward application ownership being Expo-only is necessary but insufficient for the Phase 1 hard exit. Remaining work includes:
+
+- migrate protected feature presentation from existing DOM/CSS `.web` bodies to shared RN/RNW ownership in the master-plan Phase 1I order;
+- replace generic native protected compile surfaces with real RN feature screens;
+- complete stable production web/PWA parity evidence;
+- complete final live SEO/PWA/provider smoke;
+- obtain real iOS and Android development compile/launch evidence.
+
+Do not reintroduce the retired runtime to solve forward issues. Fix those issues in Expo/RN ownership.

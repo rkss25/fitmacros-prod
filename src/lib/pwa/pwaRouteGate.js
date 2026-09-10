@@ -10,6 +10,7 @@ export const PWA_ALLOWED_PUBLIC_SCREENS = new Set([
   'faq',
   'troubleshooting',
   'feedback',
+  'install-app',
 ]);
 
 export function isBlockedPwaScreen(screenKey) {

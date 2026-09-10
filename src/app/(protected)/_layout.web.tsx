@@ -1,6 +1,7 @@
-import { usePathname } from 'expo-router';
+import { Slot, usePathname } from 'expo-router';
 
-import AuthenticatedFeatureRuntime from '@/features/protected/universal/AuthenticatedFeatureRuntime.web';
+import AuthenticatedSessionRuntime from '@/features/protected/universal/AuthenticatedSessionRuntime.web';
+import AuthenticatedWebShell from '@/features/protected/universal/AuthenticatedWebShell.web';
 import AuthRouteBoundary from '@/navigation/auth/AuthRouteBoundary';
 import RouteGroupShell from '@/navigation/shells/RouteGroupShell';
 import RouteSeo from '@/web/seo/RouteSeo';
@@ -13,7 +14,11 @@ export default function ProtectedWebLayout() {
     <RouteGroupShell kind="protected">
       <RouteSeo path={pathname} />
       <AuthRouteBoundary kind="protected">
-        <AuthenticatedFeatureRuntime />
+        <AuthenticatedSessionRuntime>
+          <AuthenticatedWebShell>
+            <Slot />
+          </AuthenticatedWebShell>
+        </AuthenticatedSessionRuntime>
       </AuthRouteBoundary>
     </RouteGroupShell>
   );

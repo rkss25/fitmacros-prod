@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { articleRegistry, getArticlePath } from '../src/features/public/articles/articleRegistry.js';
-import { INDEXABLE_PUBLIC_ROUTES, SITE_ORIGIN } from '../src/legacy-app/seo/routeManifest.js';
+import { INDEXABLE_PUBLIC_ROUTES, SITE_ORIGIN } from '../src/web/seo/routeManifest.js';
 import {
   extractCanonicalHrefs,
   extractJsonLdDocuments,

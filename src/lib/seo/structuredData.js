@@ -1,4 +1,4 @@
-import { getSeoRoute, SITE_NAME, SITE_ORIGIN } from '../../legacy-app/seo/routeManifest.js';
+import { getSeoRoute, SITE_NAME, SITE_ORIGIN } from '../../web/seo/routeManifest.js';
 
 const JSONLD_SCRIPT_ID = 'fitmacros-jsonld';
 const SITE_URL = SITE_ORIGIN;

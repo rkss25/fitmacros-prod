@@ -6,7 +6,7 @@ import {
   INDEXABLE_PUBLIC_ROUTES,
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTES,
-} from '../src/legacy-app/seo/routeManifest.js';
+} from '../src/web/seo/routeManifest.js';
 import { articleRegistry } from '../src/features/public/articles/articleRegistry.js';
 
 const root = process.cwd();
@@ -71,7 +71,7 @@ assert(!htmlRoot.includes('rel="canonical"'), '+html.tsx must not hardcode a glo
 
 const routeSeoWeb = read('src/web/seo/RouteSeo.web.tsx');
 assert(routeSeoWeb.includes("from 'expo-router/head'"), 'Web route SEO must use Expo Router Head for static metadata.');
-assert(routeSeoWeb.includes('resolveMetadataForPath'), 'Web route SEO must bridge to the verified legacy SEO contract instead of duplicating metadata.');
+assert(routeSeoWeb.includes('resolveMetadataForPath'), 'Web route SEO must resolve the neutral verified route metadata contract instead of duplicating metadata.');
 assert(routeSeoWeb.includes('name="robots"'), 'Web route SEO must render robots metadata.');
 assert(routeSeoWeb.includes('rel="canonical"'), 'Web route SEO must render canonicals only when the route contract provides one.');
 
@@ -93,13 +93,12 @@ assert(pwaWeb.includes('useTheme') && pwaWeb.includes('useAccent'), 'Expo web bo
 assert(pwaWeb.includes("root.setAttribute('data-theme'") && pwaWeb.includes("'data-accent'"), 'Expo web bootstrap must apply authenticated theme/accent attributes at the document boundary.');
 const registerSw = read('src/lib/pwa/registerServiceWorker.js');
 assert(registerSw.includes("document.readyState === 'complete'"), 'Service-worker registration must work when Expo hydration finishes after the window load event.');
-assert(registerSw.includes('readClientEnvironment') && registerSw.includes('readClientEnvironment().PROD === true'), 'Service-worker registration must use the shared Vite/Expo production-detection boundary.');
+assert(registerSw.includes('readClientEnvironment') && registerSw.includes('readClientEnvironment().PROD === true'), 'Service-worker registration must use the shared client-environment production-detection boundary.');
 const pwaNative = read('src/web/pwa/WebPlatformBootstrap.native.tsx');
 assert(pwaNative.includes('return null'), 'Native platform bootstrap must not register a browser service worker.');
 
 const swSource = read('public/sw.js');
 assert(swSource.includes("url.pathname.startsWith('/_expo/static/')"), 'Service worker must recognize Expo/Metro static build assets.');
-assert(swSource.includes("url.pathname.startsWith('/assets/')"), 'Service worker must preserve legacy Vite asset handling until cutover.');
 assert(swSource.includes('/__/auth'), 'Service worker must preserve Firebase auth helper network-only handling.');
 assert(swSource.includes('firestore.googleapis.com'), 'Service worker must preserve Firebase network-only handling.');
 

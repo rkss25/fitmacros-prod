@@ -63,7 +63,6 @@ describe('ProfileSubscriptionSection native billing guardrails', () => {
       lastSyncedAt: new Date(),
     };
     mockCreatePremiumPortalSession.mockResolvedValue({ url: 'https://example.com/portal', error: '' });
-    delete window.Capacitor;
   });
 
   it('keeps the Paddle portal action available for browser/PWA premium users', async () => {
@@ -91,26 +90,4 @@ describe('ProfileSubscriptionSection native billing guardrails', () => {
     openSpy.mockRestore();
   });
 
-  it('blocks the Paddle portal action inside Capacitor native runtime', async () => {
-    window.Capacitor = { isNativePlatform: () => true };
-    const openSpy = vi.spyOn(window, 'open');
-
-    renderExpandedSection();
-
-    expect(screen.getByText('Synced account access')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /restore purchases/i }));
-
-    await waitFor(() => {
-      expect(mockResolveFeedback).toHaveBeenCalledWith({
-        variant: 'info',
-        message: 'Native checkout is not ready yet. Use web checkout while native billing is being configured.',
-      });
-    });
-
-    expect(openSpy).not.toHaveBeenCalled();
-    expect(mockCreatePremiumPortalSession).not.toHaveBeenCalled();
-    expect(mockTrackEvent).not.toHaveBeenCalled();
-
-    openSpy.mockRestore();
-  });
 });

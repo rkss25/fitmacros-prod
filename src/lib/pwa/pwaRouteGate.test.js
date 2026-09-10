@@ -19,6 +19,7 @@ describe('PWA public route gate', () => {
     'faq',
     'troubleshooting',
     'feedback',
+    'install-app',
   ])('allows utility screen %s', (screenKey) => {
     expect(isBlockedPwaScreen(screenKey)).toBe(false);
   });

@@ -103,6 +103,31 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const postAuthPath = resolvePostAuthPath({ status, onboardingStatus });
 
   useEffect(() => {
+    if (!authReady || typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    const root = document.documentElement;
+    const sessionHintKey = 'fitmacros.auth.sessionHint';
+
+    try {
+      if (user) {
+        window.localStorage.setItem(sessionHintKey, 'authenticated');
+        root.setAttribute('data-auth-session-hint', 'authenticated');
+      } else {
+        window.localStorage.removeItem(sessionHintKey);
+        root.removeAttribute('data-auth-session-hint');
+        root.removeAttribute('data-auth-entry-surface');
+      }
+    } catch {
+      if (!user) {
+        root.removeAttribute('data-auth-session-hint');
+        root.removeAttribute('data-auth-entry-surface');
+      }
+    }
+  }, [authReady, user]);
+
+  useEffect(() => {
     if (
       !authLoginHandoffActive
       || !user

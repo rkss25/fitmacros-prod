@@ -54,16 +54,16 @@ const functionsEnv = read('functions/.env');
 
 includes('functions/.env', 'FITMACROS_APP_URL=https://fitmacros.app', 'Functions app URL must point to fitmacros.app.');
 includes('functions/.env', 'PADDLE_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app', 'Paddle allowed origins must use fitmacros.app and www.fitmacros.app only.');
-includes('functions/.env', 'PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Public submissions must allow fitmacros.app, canonical www redirect companion, iOS Capacitor, Android HTTPS localhost, and compatible no-port HTTP localhost.');
-includes('functions/.env', 'OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Observability origins must allow fitmacros.app, canonical www redirect companion, iOS Capacitor, Android HTTPS localhost, and compatible no-port HTTP localhost.');
+includes('functions/.env', 'PUBLIC_SUBMISSION_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Public submissions must preserve the production web origins plus currently supported backend rollback/local compatibility origins.');
+includes('functions/.env', 'OBSERVABILITY_ALLOWED_ORIGINS=https://fitmacros.app,https://www.fitmacros.app,capacitor://localhost,https://localhost,http://localhost', 'Observability must preserve the production web origins plus currently supported backend rollback/local compatibility origins.');
 includes('functions/.env', 'TURNSTILE_ALLOWED_HOSTNAMES=fitmacros.app,www.fitmacros.app,localhost,127.0.0.1', 'Turnstile hostnames must align with the fitmacros.app Cloudflare widget and local development.');
 includes('functions/.env', 'TURNSTILE_ALLOWED_HOSTNAME_SUFFIXES=', 'Turnstile hostname suffixes must stay empty after removing stale preview suffixes.');
 notIncludes('functions/.env', 'webcontainer.io', 'Functions env must not keep stale webcontainer origin or hostname suffixes.');
 notIncludes('functions/.env', 'capacitor://localhost,https://fitmacros.app', 'Native origins must not be ordered before canonical production origins in Functions env.');
 assert(!/^PADDLE_ALLOWED_ORIGINS=.*capacitor:\/\/localhost/m.test(functionsEnv), 'Paddle allowed origins must stay web-only and must not include capacitor://localhost.');
 
-includes('src/legacy-app/seo/routeManifest.js', "export const SITE_ORIGIN = 'https://fitmacros.app';", 'SEO canonical origin must be fitmacros.app.');
-includes('index.html', '<link rel="canonical" href="https://fitmacros.app/" />', 'Root canonical URL must be fitmacros.app.');
+includes('src/web/seo/routeManifest.js', "export const SITE_ORIGIN = 'https://fitmacros.app';", 'SEO canonical origin must be fitmacros.app.');
+includes('src/web/seo/RouteSeo.web.tsx', '<link rel="canonical" href={metadata.canonicalUrl}', 'Expo web SEO owner must render canonical links from route metadata.');
 includes('public/robots.txt', 'Sitemap: https://fitmacros.app/sitemap.xml', 'robots.txt sitemap URL must use fitmacros.app.');
 includes('public/sitemap.xml', '<loc>https://fitmacros.app/</loc>', 'sitemap.xml must use fitmacros.app URLs.');
 notIncludes('src/components/ui/GlobalFeedbackLayer.jsx', "hostname === 'staging.fitmacros.app'", 'Feedback QA helpers must not activate on retired staging domain.');

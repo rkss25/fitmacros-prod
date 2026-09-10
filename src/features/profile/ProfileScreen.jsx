@@ -28,7 +28,6 @@ import {
   BRAIN_STRATEGY_REVIEW_TYPES,
 } from '../../stores/brainStrategyProgressStore';
 import { useRecordBrainStrategyReviewAction } from '../../stores/brainStrategyProgressStore.selectors';
-import { useUiStore } from '../../stores/uiStore';
 
 import ProfileInformationSection from './components/ProfileInformationSection';
 import ProfileMacrosSection from './components/ProfileMacrosSection';
@@ -92,7 +91,6 @@ export default function ProfileScreen({ mode = 'update' }) {
   const showFeedbackToast = useShowFeedbackToastAction();
   const resolveFeedback = useResolveFeedbackAction();
   const recordBrainStrategyReview = useRecordBrainStrategyReviewAction();
-  const appActiveTab = useUiStore((state) => state.activeTab);
 
   const [editing, setEditing] = useState(isOnboarding);
   const [infoForm, setInfoForm] = useState(() => buildInfoForm(savedProfile));
@@ -121,19 +119,6 @@ export default function ProfileScreen({ mode = 'update' }) {
 
     setEditing(false);
   }, [isOnboarding]);
-
-  useEffect(() => {
-    if (isOnboarding) {
-      return;
-    }
-
-    if (appActiveTab !== 'profile') {
-      setInfoForm(buildInfoForm(savedProfile));
-      setMacroForm(buildMacroForm(activeTarget || profileRecord?.activeTarget));
-      setEditing(false);
-      clearFeedback();
-    }
-  }, [appActiveTab, isOnboarding, savedProfile, activeTarget, profileRecord?.activeTarget, clearFeedback]);
 
   useEffect(() => {
     if (isOnboarding || editing || activeComposer) {

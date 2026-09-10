@@ -21,9 +21,18 @@ const requiredFiles = [
   'docs/updates/firebase/firebase-operation-inventory.md',
   'docs/updates/firebase/google-auth-redirect-domain.md',
   'public/og-image.svg',
+  'src/app/+html.tsx',
+  'src/web/seo/routeManifest.js',
+  'vitest.config.js',
 ];
 
 const forbiddenPaths = [
+  'index.html',
+  'vite.config.js',
+  'src/main.jsx',
+  'src/legacy-app',
+  'capacitor.config.json',
+  'src/components/layout/AppShell.jsx',
   'DELETE_MANIFEST.md',
   'docs/brain',
   'docs/firebase',
@@ -47,11 +56,6 @@ const forbiddenPaths = [
 ];
 
 const staleTextPatterns = [
-  {
-    file: 'index.html',
-    pattern: 'og-image.png',
-    reason: 'Open Graph/Twitter metadata must point to the committed SVG asset unless a real PNG is added in the same change.',
-  },
   {
     file: 'scripts/generate-og-image.mjs',
     pattern: 'og-image.png',

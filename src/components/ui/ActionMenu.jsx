@@ -16,6 +16,11 @@ import {
 import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import { compactActionMenuConfig } from './sharedButtonStyles';
 import useMenuPresence from './useMenuPresence';
+import {
+  clampToRange,
+  getAuthenticatedBottomBoundary,
+  getAuthenticatedContentBounds,
+} from '../../lib/ui/authenticatedWebGeometry';
 import styles from './ActionMenu.module.css';
 
 const VIEWPORT_PADDING = 8;
@@ -156,9 +161,11 @@ export default function ActionMenu({
         return;
       }
 
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
+      const contentBounds = getAuthenticatedContentBounds({ padding: VIEWPORT_PADDING });
+      const lowerViewportBoundary = getAuthenticatedBottomBoundary({
+        padding: VIEWPORT_PADDING,
+        fallbackClearance: FALLBACK_BOTTOM_CLEARANCE,
+      });
       const panelHeight = getPanelNaturalHeight(panelRef.current, items);
       const spaceBelow = Math.max(0, lowerViewportBoundary - rect.bottom);
       const spaceAbove = Math.max(0, rect.top - VIEWPORT_PADDING);
@@ -175,7 +182,7 @@ export default function ActionMenu({
       const unclampedTop = placement === 'top'
         ? rect.top - visiblePanelHeight - ACTION_MENU_TRIGGER_GAP
         : rect.bottom + ACTION_MENU_TRIGGER_GAP;
-      const top = Math.round(clamp(
+      const top = Math.round(clampToRange(
         unclampedTop,
         VIEWPORT_PADDING,
         Math.max(VIEWPORT_PADDING, lowerViewportBoundary - visiblePanelHeight)
@@ -187,15 +194,12 @@ export default function ActionMenu({
           : align === 'left'
             ? rect.left
             : rect.right - ACTION_MENU_PANEL_WIDTH;
-      const clampedLeft = Math.round(clamp(
+      const clampedLeft = Math.round(clampToRange(
         preferredLeft,
-        VIEWPORT_PADDING,
-        Math.max(
-          VIEWPORT_PADDING,
-          viewportWidth - ACTION_MENU_PANEL_WIDTH - VIEWPORT_PADDING
-        )
+        contentBounds.left,
+        Math.max(contentBounds.left, contentBounds.right - ACTION_MENU_PANEL_WIDTH)
       ));
-      const originX = clamp(
+      const originX = clampToRange(
         rect.left + rect.width / 2 - clampedLeft,
         16,
         ACTION_MENU_PANEL_WIDTH - 16
@@ -495,24 +499,6 @@ function estimatePanelHeight(items) {
   }, 0);
 
   return panelPadding + itemGap + itemHeights;
-}
-
-function getLowerViewportBoundary(viewportHeight) {
-  const bottomNav = document.querySelector('nav[aria-label="Main navigation"]');
-  const bottomNavTop = bottomNav?.getBoundingClientRect?.().top;
-
-  if (Number.isFinite(bottomNavTop)) {
-    return Math.max(VIEWPORT_PADDING, bottomNavTop - VIEWPORT_PADDING);
-  }
-
-  return Math.max(
-    VIEWPORT_PADDING,
-    viewportHeight - FALLBACK_BOTTOM_CLEARANCE
-  );
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
 }
 
 const triggerButtonVars = {

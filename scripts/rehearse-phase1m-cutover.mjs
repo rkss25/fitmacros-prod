@@ -1,95 +1,42 @@
 #!/usr/bin/env node
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const root = process.cwd();
 const jsonOutput = process.argv.includes('--json');
-
-function read(relativePath) {
-  return fs.readFileSync(path.join(root, relativePath));
-}
-
-function hash(buffer) {
-  return crypto.createHash('sha256').update(buffer).digest('hex');
-}
-
-function parse(buffer, label) {
-  try {
-    return JSON.parse(buffer.toString('utf8'));
-  } catch (error) {
-    throw new Error(`${label} is not valid JSON: ${error.message}`);
-  }
-}
-
-function headerMap(config) {
-  return new Map((Array.isArray(config.headers) ? config.headers : []).map((entry) => [entry.source, JSON.stringify(entry.headers || [])]));
-}
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath));
+const hash = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 
 const activeBytes = read('vercel.json');
 const previewBytes = read('vercel.expo-preview.json');
-const active = parse(activeBytes, 'vercel.json');
-const preview = parse(previewBytes, 'vercel.expo-preview.json');
-const activeIsExpo = active.buildCommand === 'npm run web:build' && active.outputDirectory === 'dist';
-const legacyBytes = activeIsExpo ? read('vercel.legacy.json') : activeBytes;
-const candidateBytes = activeIsExpo ? activeBytes : previewBytes;
-const legacy = parse(legacyBytes, activeIsExpo ? 'vercel.legacy.json' : 'vercel.json');
-const candidate = parse(candidateBytes, activeIsExpo ? 'vercel.json' : 'vercel.expo-preview.json');
+const rollbackDoc = read('docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md').toString('utf8');
+const active = JSON.parse(activeBytes.toString('utf8'));
+const preview = JSON.parse(previewBytes.toString('utf8'));
 
-if (candidate.buildCommand !== 'npm run web:build' || candidate.outputDirectory !== 'dist' || candidate.cleanUrls !== true) {
-  throw new Error('Expo Vercel candidate is not configured for the accepted Phase 1K static web pipeline.');
+if (active.buildCommand !== 'npm run web:build' || active.outputDirectory !== 'dist' || active.cleanUrls !== true) {
+  throw new Error('Active Vercel configuration is not the Expo static production pipeline.');
 }
-if (legacy.buildCommand || legacy.outputDirectory) {
-  throw new Error('Legacy rollback Vercel configuration must remain on the pre-Expo deployment contract.');
+if (JSON.stringify(active) !== JSON.stringify(preview)) {
+  throw new Error('Active Expo production Vercel config must match the reviewed Expo preview candidate.');
 }
-
-const legacyHeaders = headerMap(legacy);
-const candidateHeaders = headerMap(candidate);
-for (const [source, headers] of legacyHeaders) {
-  if (!candidateHeaders.has(source) || candidateHeaders.get(source) !== headers) {
-    throw new Error(`Expo Vercel candidate does not preserve rollback header semantics for ${source}.`);
-  }
+if (!rollbackDoc.includes('fitmacros-phase1-legacy-rollback-2026-09-09.zip') || !rollbackDoc.includes('verified recovery artifact')) {
+  throw new Error('Separate legacy rollback artifact evidence is missing or incomplete.');
 }
 
-const authRewrite = (candidate.rewrites || []).find((entry) => entry.source === '/__/auth/(.*)');
-if (!authRewrite || !String(authRewrite.destination || '').includes('firebaseapp.com/__/auth/$1')) {
-  throw new Error('Expo Vercel candidate does not preserve the Firebase auth-helper rewrite.');
-}
+const result = {
+  status: 'passed',
+  sideEffects: 'none',
+  mode: 'expo_production_with_external_legacy_rollback',
+  expoProductionSha256: hash(activeBytes),
+  externalRollbackEvidence: true,
+  note: 'Validates Expo production configuration and separately frozen rollback evidence. No repository file or deployment is changed.',
+};
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'fitmacros-phase1m-rehearsal-'));
-const tempVercel = path.join(tempRoot, 'vercel.json');
-try {
-  fs.writeFileSync(tempVercel, candidateBytes);
-  const production = hash(fs.readFileSync(tempVercel));
-  fs.writeFileSync(tempVercel, legacyBytes);
-  const rolledBack = hash(fs.readFileSync(tempVercel));
-  fs.writeFileSync(tempVercel, candidateBytes);
-  const restored = hash(fs.readFileSync(tempVercel));
-
-  if (rolledBack !== hash(legacyBytes)) throw new Error('Rollback rehearsal did not reproduce the exact legacy Vercel configuration bytes.');
-  if (restored !== hash(candidateBytes)) throw new Error('Restore rehearsal did not reproduce the exact Expo Vercel production configuration bytes.');
-
-  const result = {
-    status: 'passed',
-    sideEffects: 'none',
-    mode: activeIsExpo ? 'post_approval_rollback_restore' : 'pre_cutover_promotion_rollback',
-    legacyVercelSha256: rolledBack,
-    expoCandidateSha256: production,
-    rollbackRestoredExactLegacyBytes: true,
-    expoRestoreExactBytes: true,
-    note: 'Local exact-byte Vercel configuration rehearsal only. No repository file and no external deployment is changed.',
-  };
-
-  if (jsonOutput) {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    console.log('Phase 1M local cutover/rollback configuration rehearsal passed.');
-    console.log(`Legacy rollback SHA-256: ${rolledBack}`);
-    console.log(`Expo production SHA-256: ${production}`);
-    console.log('Rollback and Expo restore both reproduced exact configuration bytes.');
-    console.log('No repository file and no external deployment was changed.');
-  }
-} finally {
-  fs.rmSync(tempRoot, { recursive: true, force: true });
+if (jsonOutput) console.log(JSON.stringify(result, null, 2));
+else {
+  console.log('Phase 1M Expo production / external rollback rehearsal passed.');
+  console.log(`Expo production SHA-256: ${result.expoProductionSha256}`);
+  console.log('Separate frozen legacy rollback evidence is present.');
+  console.log('No repository file and no external deployment was changed.');
 }

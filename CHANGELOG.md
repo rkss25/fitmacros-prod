@@ -1,3 +1,17 @@
+# Changelog
+
+## 2026-09-10 — Expo-only forward application ownership completion
+
+- Made Expo Router the sole forward application router and Expo the normal `dev` / `build` / `preview` / Vercel web owner.
+- Replaced the transitional protected web `AuthenticatedFeatureRuntime` → `AuthenticatedShell` → `AppShell` ownership with direct Expo protected route entries under `AuthenticatedSessionRuntime.web.tsx` and `AuthenticatedWebShell.web.tsx`.
+- Centralized canonical protected navigation in `ExpoProtectedNavigationProvider.web.tsx`; removed the legacy bidirectional route synchronization and active-tab fallback from forward navigation.
+- Added shared authenticated web geometry ownership used by More, ActionMenu, CustomRangeModal and ValueInfoPopover so overlays no longer independently guess app bounds.
+- Added a non-sensitive web auth-session presentation hint so a known authenticated browser does not visibly present the public landing/login surface while Firebase restores the authoritative session.
+- Retired forward Vite/Capacitor application ownership, including `src/legacy-app`, `src/main.jsx`, root `index.html`, `vite.config.js`, `capacitor.config.json`, old AppShell/runtime bridge files, local legacy Vercel rollback config, old Vite public prerender script and direct retired runtime dependencies.
+- Preserved rollback through the separately frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip`, which the user successfully built in StackBlitz.
+- Modernized Expo/PWA/SEO/ads/release validators so current checks validate the forward architecture rather than requiring retired Vite/Capacitor owners; service-worker build-asset handling is now Expo-only (`/_expo/static/`).
+- Phase 1 remains open: protected feature bodies still require shared RN/RNW presentation migration, native protected routes need real feature parity, and stable-production plus actual iOS/Android compile/launch evidence remain pending.
+
 ## 2026-09-10 — Phase 1 protected navigation perceived-speed and bottom-nav cleanup
 - Kept the full-screen protected bootstrap loader as a one-time startup surface for a newly authenticated user object, but stopped normal sibling protected navigation from re-displaying that loader after the session has already completed its first bootstrap. Route changes now keep app chrome mounted and let existing screen readiness/skeleton behavior cover only genuinely unresolved first-load content.
 - Removed the artificial 140 ms minimum initial-screen skeleton hold. If a route's lazy module/data is already ready, the screen renders immediately; if it is genuinely unresolved, the existing content-local skeleton remains until readiness is satisfied and does not return for later section refreshes.

@@ -264,7 +264,7 @@ function collectSourceFiles(directory) {
 collectSourceFiles(path.join(root, 'src'));
 assert(
   directImportMetaEnvViolations.length === 0,
-  `Direct Vite import.meta access must stay behind src/runtime/config/clientEnvironment.ts: ${directImportMetaEnvViolations.join(', ')}`
+  `Direct legacy import.meta access must stay behind src/runtime/config/clientEnvironment.ts: ${directImportMetaEnvViolations.join(', ')}`
 );
 
 for (const clientEnvironmentConsumer of [
@@ -277,10 +277,9 @@ for (const clientEnvironmentConsumer of [
   'src/lib/network/resilientReads.js',
   'src/lib/pwa/registerServiceWorker.js',
   'src/lib/billing/revenueCatConfig.js',
-  'src/lib/billing/revenueCatNativeBilling.js',
   'src/features/admin/AdminScreen.jsx',
 ]) {
-  assert(read(clientEnvironmentConsumer).includes('readClientEnvironment'), `${clientEnvironmentConsumer} must consume the shared Vite/Expo client environment boundary.`);
+  assert(read(clientEnvironmentConsumer).includes('readClientEnvironment'), `${clientEnvironmentConsumer} must consume the shared Expo client environment boundary.`);
 }
 
 const functionsEnv = read('functions/.env');
@@ -329,4 +328,4 @@ if (failures.length) {
 }
 
 console.log('Phase 1D data/Firebase/environment source validation passed.');
-console.log('Verified: provider-neutral contracts, Firebase JS web delegation/emulators, browser-free native compile shells, stable Functions endpoints, active Vite/Expo client env bridging, Expo alias parity, and server env separation.');
+console.log('Verified: provider-neutral contracts, Firebase JS web delegation/emulators, browser-free native compile shells, stable Functions endpoints, Expo client env bridging with temporary VITE alias compatibility, Expo alias parity, and server env separation.');

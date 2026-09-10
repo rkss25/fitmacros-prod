@@ -18,7 +18,7 @@ export const billingArticle = {
           columns: ['Runtime', 'Checkout provider', 'Entitlement source', 'Current boundary'],
           rows: [
             ['Browser / PWA', 'Paddle', 'users/{uid}/entitlements/premium', 'Paddle checkout and portal are allowed outside native runtime.'],
-            ['Capacitor iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore remains client-side, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
+            ['Expo iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore remains client-side, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
           ],
         },
       ],
@@ -114,7 +114,7 @@ export const billingArticle = {
         { type: 'paragraph', text: 'The web display-ad layer is intentionally separate from billing and native purchase logic. Manual AdSlot placements are allowed only in approved authenticated content screens for eligible free web users after marketing consent and after the ad-free entitlement has resolved.' },
         { type: 'table', columns: ['Owner', 'Responsibility', 'Boundary'], rows: [
           ['src/lib/config/adsConfig.js', 'Central publisher ID, live kill switch, runtime host rules, placement records, and per-placement slot environment keys.', 'Feature screens must not hardcode publisher IDs or slot IDs.'],
-          ['src/lib/ads/adRuntimeGuards.js', 'Blocks live AdSense on localhost, WebContainer/StackBlitz, Vercel previews, staging, and Capacitor native shells; allows only fitmacros.app and www.fitmacros.app.', 'Do not duplicate host/native checks inside screens.'],
+          ['src/lib/ads/adRuntimeGuards.js', 'Blocks live AdSense on localhost, WebContainer/StackBlitz, Vercel previews, staging, and non-production web hosts; native bundles use the native ads adapter and never initialize AdSense. Live web AdSense is limited to fitmacros.app and www.fitmacros.app.', 'Do not duplicate host/native checks inside screens.'],
           ['src/components/ads/AdSlot.jsx', 'Keeps consent and premium/ad-free gates ahead of script loading.', 'No consent, pending entitlement, or ad-free access means no script or ad request.'],
           ['src/lib/ads/adsQaRuntime.js', 'Allows placeholder preview only in dev/local/WebContainer-style environments.', 'QA bypass must not work on production hosts.'],
         ] },

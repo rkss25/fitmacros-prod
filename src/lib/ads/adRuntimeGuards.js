@@ -1,5 +1,4 @@
 import { adsConfig } from '../config/adsConfig';
-import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 export const ADSENSE_RUNTIME_REASONS = {
   ALLOWED: 'allowed', ADS_DISABLED: 'ads-disabled', LIVE_DISABLED: 'live-disabled', SCRIPT_DISABLED: 'script-disabled', PLACEMENT_DISABLED: 'placement-disabled', NATIVE_SHELL: 'native-shell', MISSING_HOSTNAME: 'missing-hostname', LOCALHOST: 'localhost', WEB_CONTAINER: 'web-container', STAGING_HOST: 'staging-host', PREVIEW_DEPLOYMENT: 'preview-deployment', HOST_NOT_ALLOWED: 'host-not-allowed', ADSENSE_UNCONFIGURED: 'adsense-unconfigured',
 };
@@ -16,7 +15,6 @@ export function getAdSenseRuntimeDecision({ placementKey = '', environment = glo
   if (config.adsense?.scriptEnabled === false) return { allowed: false, reason: ADSENSE_RUNTIME_REASONS.SCRIPT_DISABLED };
   const placement = config.placements?.[placementKey];
   if (!placementKey || !placement?.enabled) return { allowed: false, reason: ADSENSE_RUNTIME_REASONS.PLACEMENT_DISABLED };
-  if (config.runtime?.blockNativeShell !== false && getIsCapacitorNativeContext(environment)) return { allowed: false, reason: ADSENSE_RUNTIME_REASONS.NATIVE_SHELL };
   const hostname = getAdRuntimeHostname(environment);
   if (!hostname) return { allowed: false, reason: ADSENSE_RUNTIME_REASONS.MISSING_HOSTNAME };
   if (config.runtime?.blockLocalhost !== false && isLocalhostAdsRuntime(hostname)) return { allowed: false, reason: ADSENSE_RUNTIME_REASONS.LOCALHOST, hostname };

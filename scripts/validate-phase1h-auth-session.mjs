@@ -80,9 +80,10 @@ for (const forbidden of ['window.', 'document.', 'navigator.', 'localStorage.', 
   assert(!sharedModel.includes(forbidden), `Shared auth/session model must remain provider/platform neutral (${forbidden}).`);
 }
 
-const legacyLoader = read('src/legacy-app/authLoaderMessages.js');
-assert(legacyLoader.includes("from '../runtime/auth/authSessionModel'"), 'Legacy loader/onboarding semantics must reuse the shared Phase 1H model rather than duplicate it.');
-assert(!legacyLoader.includes("preparing: ''"), 'Legacy auth loader module must not retain a second loader-message implementation.');
+const authSessionModelSource = read('src/runtime/auth/authSessionModel.ts');
+assert(authSessionModelSource.includes('AUTH_LOADER_MESSAGES'), 'Shared auth session model must own loader copy/state semantics.');
+assert(authSessionModelSource.includes('getAuthLoadingMessage'), 'Shared auth session model must own loader-message resolution.');
+assert(!fs.existsSync(path.join(root, 'src/legacy-app')), 'Retired src/legacy-app auth ownership must stay absent from the forward repository.');
 
 const authStore = read('src/stores/authStore.js');
 assert(authStore.includes("from '../platform/auth/authService.web'"), 'Current web auth/session orchestration must consume the Phase 1H AuthService adapter boundary.');
@@ -137,9 +138,9 @@ for (const forbidden of ['firebase/', '@react-native-firebase', '@capacitor/']) 
 }
 
 const loginPresentation = read('src/features/auth/authLoginPresentation.ts');
-const legacyLogin = read('src/features/auth/LoginScreen.jsx');
-assert(legacyLogin.includes("from './authLoginPresentation'"), 'Legacy/current LoginScreen must share Phase 1H email-link presentation semantics.');
-assert(!legacyLogin.includes('function getEmailButtonLabel('), 'LoginScreen must not retain a duplicate email-link button-label implementation.');
+const webLoginOwner = read('src/features/auth/LoginScreen.jsx');
+assert(webLoginOwner.includes("from './authLoginPresentation'"), 'Web LoginScreen must share Phase 1H email-link presentation semantics.');
+assert(!webLoginOwner.includes('function getEmailButtonLabel('), 'LoginScreen must not retain a duplicate email-link button-label implementation.');
 assert(loginPresentation.includes('EMAIL_LINK_RESEND_COOLDOWN_SECONDS = 120'), 'Email-link resend cooldown must preserve the current 120-second behavior.');
 
 const nativeLogin = read('src/features/auth/universal/AuthLoginScreen.native.tsx');

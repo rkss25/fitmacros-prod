@@ -176,9 +176,9 @@ for (const file of nativeAndUniversalFiles) {
   }
 }
 
-const main = read('src/main.jsx');
-assert(main.includes('webIntegrationRuntime.web'), 'Legacy production bootstrap must use the same Phase 1J web integration owner during the dual-runtime window.');
-assert(!main.includes("from './lib/observability/sentry'"), 'Legacy production bootstrap must not bypass the Phase 1J observability adapter.');
+const expoWebBootstrap = read('src/web/pwa/WebPlatformBootstrap.web.tsx');
+assert(expoWebBootstrap.includes('webIntegrationRuntime.web'), 'Expo web bootstrap must use the Phase 1J web integration owner.');
+assert(!expoWebBootstrap.includes('@/lib/observability/sentry'), 'Expo web bootstrap must not bypass the Phase 1J observability adapter.');
 
 const pkg = JSON.parse(read('package.json'));
 const lock = JSON.parse(read('package-lock.json'));

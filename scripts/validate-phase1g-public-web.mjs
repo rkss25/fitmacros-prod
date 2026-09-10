@@ -5,7 +5,7 @@ import path from 'node:path';
 import {
   INDEXABLE_PUBLIC_ROUTES,
   NOINDEX_PUBLIC_ROUTES,
-} from '../src/legacy-app/seo/routeManifest.js';
+} from '../src/web/seo/routeManifest.js';
 import { articleRegistry } from '../src/features/public/articles/articleRegistry.js';
 
 const root = process.cwd();
@@ -153,7 +153,6 @@ assert(new Set(articleRegistry.map((article) => article.slug)).size === articleR
 const swSource = read('public/sw.js');
 for (const expected of [
   "url.pathname.startsWith('/_expo/static/')",
-  "url.pathname.startsWith('/assets/')",
   'MAX_RUNTIME_CACHE_ENTRIES',
   'trimRuntimeCache',
   'hasExpectedAssetContentType',

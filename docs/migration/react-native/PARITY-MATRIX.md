@@ -1,5 +1,12 @@
 # fitmacros React Native migration parity matrix
 
+## Current corrective supersession — 2026-09-10
+
+Forward routing/runtime/build ownership is now Expo-only. Protected web route entries are direct Expo Router owners under the Expo authenticated shell; the former `AuthenticatedShell`/`AppShell` bridge is retired. Public SEO metadata is owned by `src/web/seo/routeManifest.js` and Expo static output; rollback is the external frozen legacy repository, not files retained in the forward tree.
+
+Parity remains **open** for protected presentation: existing web feature bodies are still largely DOM/CSS and native routes are not yet full RN feature-parity screens. Rows below that describe the old bridge are historical checkpoint evidence and must not be read as current forward ownership.
+
+
 ## 2026-09-10 protected navigation responsiveness parity checkpoint
 
 - Initial authenticated startup: one real protected bootstrap loader remains allowed before the current user session has completed its first app bootstrap.
@@ -11,12 +18,12 @@
 ## 2026-09-10 corrective auth/navigation parity checkpoint
 
 - `/login`: explicit provider handoff preserves the existing login surface; no extra auth-boundary full-screen spinner is inserted before protected startup/bootstrap.
-- Primary protected navigation: BottomNav and TopNav now request canonical Expo Router navigation through the shared protected-navigation bridge.
-- More/settings and secondary protected actions: Profile/Premium/Admin/Wiki/Notifications and authenticated More-context destinations use the same bridge in Expo while keeping legacy-store fallback outside Expo.
-- Transitional AppShell state: Expo pathname mirrors one-way into `activeTab` / More context for current DOM/CSS presentation. Legacy UI state no longer pushes a second competing route from the synchronization effect.
-- Remaining parity debt: protected feature rendering is still legacy DOM/CSS-owned; full RN/RNW feature ownership remains Phase 1 corrective work and is not deferred to Phase 2.
+- Primary protected navigation: BottomNav and TopNav navigate through `ExpoProtectedNavigationProvider.web.tsx`; Expo Router is the sole canonical route authority.
+- More/settings and secondary protected actions: Profile/Premium/Admin/Wiki/Notifications and authenticated More-context destinations use the same Expo navigation provider; no legacy route fallback remains in the forward runtime.
+- Authenticated shell: `AuthenticatedSessionRuntime.web.tsx` + `AuthenticatedWebShell.web.tsx` remain mounted around direct Expo route content; there is no `AppShell`/`activeTab` routing layer.
+- Remaining parity debt: protected web feature bodies are still largely existing DOM/CSS `.web` implementations; full shared RN/RNW feature ownership remains Phase 1 corrective work and is not deferred to Phase 2.
 
-Status: **Phase 1M pre-cutover candidate.** Phase 1K and Phase 1L are accepted for sequencing by explicit user instruction. The controlling Phase 1M ledger below supersedes older candidate/pending wording in the historical sections of this file; those sections remain provenance only. Production promotion and Vite/Capacitor retirement are not yet approved.
+Status: **Expo production active; forward runtime retirement complete; Phase 1 parity/native hard-exit still open.** Historical rows below retain checkpoint provenance but do not redefine current ownership.
 
 
 **2026-09-09 runtime correction:** the restored Expo production build exported successfully, but live browser rendering remained blank in both normal and Incognito sessions despite meaningful static HTML. Public/static implementation parity therefore remains source/build-verified but live-runtime evidence is **not verified**. `src/app/+html.tsx` now restores Expo Router `ScrollViewStyleReset`; redeploy/browser verification is required before any live route row can advance.
@@ -96,7 +103,7 @@ The machine-readable source is `evidence/phase1m/parity-ledger.json`. Every curr
 | `ga4-web` | `src/platform/analytics/analyticsService.web.ts` | verified | pending_production_like_preview | native analytics Phase 2 |
 | `observability-web` | `src/platform/observability/observabilityService.web.ts` | verified | pending_production_like_preview | native crash provider Phase 2 |
 | `turnstile-public-submissions` | `src/platform/bot-protection/botProtectionService.web.ts + public submission API` | verified | pending_production_like_preview | web only |
-| `seo-static-html` | `src/web/seo/** + src/legacy-app/seo/routeManifest.js` | verified | pending_production_like_preview | web only |
+| `seo-static-html` | `src/web/seo/** + src/web/seo/routeManifest.js` | verified | pending_production_like_preview | web only |
 | `pwa` | `public/manifest.webmanifest + public/sw.js + web bootstrap` | verified | pending_installed_pwa_regression | web only |
 | `vercel-web` | `vercel.expo-preview.json + scripts/build-expo-web.mjs` | verified | pending_production_like_preview | web only |
 | `scanner-web` | `src/features/assisted-entry/**` | verified | pending_safe_account_regression | native camera/scanner Phase 2 |
@@ -511,7 +518,7 @@ Phase 1K changes deployment/build ownership only. It does not change product beh
 
 | Capability | Approved production owner | Rollback owner | Current evidence |
 | --- | --- | --- | --- |
-| Web build/routing | `vercel.json` → `npm run web:build` → Expo static `dist/`, clean URLs | `vercel.legacy.json` + Git history | explicit cutover approval; focused 92/92 tests, TypeScript, 100-route Expo export and local rollback rehearsal passed; corrected Vercel retry pending |
+| Web build/routing | `vercel.json` → `npm run web:build` → Expo static `dist/`, clean URLs | external frozen legacy rollback repository | Expo production is active and forward legacy runtime retirement is complete; stable production parity remains pending |
 | Client web environment | `src/runtime/config/clientEnvironment.ts` plus build-time allowlisted alias bridge | existing VITE client-safe values remain readable during transition | missing EXPO_PUBLIC aliases can be populated from matching VITE values during Vercel web build; server-only keys never bridge |
 | Live parity verification | short production smoke + representative authenticated browser checks | immediate Vercel/Git rollback if a genuine regression appears | pending successful corrected production deployment |
 | Legacy retirement | none yet | Vite/Capacitor retained | blocked until stable Expo production verification |

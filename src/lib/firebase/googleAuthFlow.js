@@ -1,5 +1,3 @@
-import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
-
 const GOOGLE_REDIRECT_PENDING_STORAGE_KEY =
   'fitmacros.googleAuthRedirectPending';
 
@@ -171,10 +169,6 @@ export function shouldBlockGoogleAuthInCurrentBrowser(environment = globalThis) 
     return false;
   }
 
-  if (getIsCapacitorNativeContext(environment)) {
-    return false;
-  }
-
   return isLikelyEmbeddedWebView(environment);
 }
 
@@ -200,9 +194,8 @@ export function shouldPreferRedirectForGoogleAuth() {
   // Keep Google sign-in popup-first for web and installed PWA sessions.
   // The previous redirect-first handling for Safari/standalone PWA could
   // return to /login without a Firebase user and surface the confusing
-  // "Google sign-in did not complete" warning. Capacitor native sessions
-  // are routed to the dedicated native Google bridge before this web method is
-  // used; other embedded/in-app WebViews remain blocked by browser guidance.
+  // "Google sign-in did not complete" warning. Embedded/in-app browsers
+  // remain blocked by the browser-guidance path instead of using a second runtime.
   return false;
 }
 

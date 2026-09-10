@@ -1,9 +1,9 @@
-import { appTabs } from '../legacy-app/navigation';
+import { primaryProtectedTabs } from '../navigation/protected/protectedNavigationConfig';
 import { blurActiveElementSafely } from '../lib/ui/mobileInteractionGuard';
 import { resolveMoreContextForTab } from './uiStore.helpers';
 
 
-const TAB_TRANSITION_ORDER = appTabs.map((tab) => tab.key);
+const TAB_TRANSITION_ORDER = primaryProtectedTabs.map((tab) => tab.key);
 
 function resolveActiveTabTransitionDirection(previousTab, nextTab) {
   if (!previousTab || !nextTab || previousTab === nextTab) {

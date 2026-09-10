@@ -6,6 +6,8 @@ import ContentFrame from './ContentFrame';
 import TopNav from './TopNav';
 import GlobalFeedbackLayer from '../ui/GlobalFeedbackLayer';
 import { resetUiStoreToSafeState, useUiStore } from '../../stores/uiStore';
+import { ProtectedNavigationProvider } from '../../navigation/protected/ProtectedNavigationContext';
+import { getProtectedTabForPath } from '../../navigation/protected/protectedNavigationConfig';
 
 const MOBILE_BROWSER_SMOKE_VIEWPORTS = Object.freeze([
   { label: '390x844', width: 390, height: 844, route: '/today' },
@@ -59,25 +61,37 @@ function installViewport({ width, height, coarsePointer = true, saveData = false
   };
 }
 
-function renderMobileShell(route = '/today') {
-  return render(
-    <>
-      <a href="#main-content" className="fitmacros-skip-nav">
-        Skip to main content
-      </a>
-      <ContentFrame routeKey={route}>
-        <TopNav />
-        <section aria-label={`Smoke route ${route}`}>
-          <h1>Mobile browser smoke</h1>
-          <p>{MOBILE_BROWSER_SMOKE_ROUTES.join(' ')}</p>
-          <button type="button">Focusable action</button>
-          <div data-testid="scroll-spacer" aria-hidden="true" />
-        </section>
-      </ContentFrame>
-      <GlobalFeedbackLayer />
-      <BottomNav />
-    </>
-  );
+function renderMobileShell(route = '/today', navigationOverrides = {}) {
+  const navigation = {
+    activeTab: getProtectedTabForPath(route) || 'dashboard',
+    navigateToTab: vi.fn(),
+    navigateToMoreScreen: vi.fn(),
+    ...navigationOverrides,
+  };
+
+  return {
+    navigation,
+    ...render(
+      <ProtectedNavigationProvider value={navigation}>
+        <>
+          <a href="#main-content" className="fitmacros-skip-nav">
+            Skip to main content
+          </a>
+          <ContentFrame routeKey={route}>
+            <TopNav />
+            <section aria-label={`Smoke route ${route}`}>
+              <h1>Mobile browser smoke</h1>
+              <p>{MOBILE_BROWSER_SMOKE_ROUTES.join(' ')}</p>
+              <button type="button">Focusable action</button>
+              <div data-testid="scroll-spacer" aria-hidden="true" />
+            </section>
+          </ContentFrame>
+          <GlobalFeedbackLayer />
+          <BottomNav />
+        </>
+      </ProtectedNavigationProvider>
+    ),
+  };
 }
 
 describe('mobile/browser shell smoke automation', () => {
@@ -147,17 +161,16 @@ describe('mobile/browser shell smoke automation', () => {
   });
 
 
-  it('commits bottom-nav tab changes on touch pointerdown so mobile taps are not held behind chart animation click timing', () => {
+  it('commits bottom-nav tab changes through the Expo navigation boundary on touch pointerdown', () => {
     installViewport({ width: 390, height: 844 });
-    renderMobileShell('/today');
-
-    expect(useUiStore.getState().activeTab).toBe('dashboard');
+    const { navigation } = renderMobileShell('/today');
 
     fireEvent.pointerDown(screen.getByRole('tab', { name: /insights/i }), {
       pointerType: 'touch',
     });
 
-    expect(useUiStore.getState().activeTab).toBe('insights');
+    expect(navigation.navigateToTab).toHaveBeenCalledWith('insights');
+    expect(useUiStore.getState().activeTab).toBe('dashboard');
   });
 
   it('renders shared toast notices above authenticated chrome only from the global feedback layer', () => {

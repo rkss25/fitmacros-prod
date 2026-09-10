@@ -1,5 +1,32 @@
 # fitmacros deletion ledger
 
+## 2026-09-10 — Expo-only forward runtime retirement
+
+By explicit corrective user instruction, the forward repository retired transitional React/Vite/Capacitor application ownership after a separate frozen legacy rollback repository had been created and successfully build-verified in StackBlitz.
+
+Removed forward runtime/config owners include:
+
+- `src/legacy-app/**`
+- `src/main.jsx`
+- root `index.html`
+- `vite.config.js`
+- `capacitor.config.json`
+- `src/components/layout/AppShell.jsx` and its AppShell styling/tests where obsolete
+- `src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx`
+- `src/features/protected/universal/useLegacyProtectedRouteSync.web.ts`
+- obsolete protected-route compatibility navigation modules replaced by Expo Router ownership
+- obsolete Capacitor bridge/runtime helpers whose forward callers were removed or replaced
+- `scripts/prerender-public-pages.mjs`
+- `vercel.legacy.json` (rollback now lives in the frozen legacy repository artifact, not the forward tree)
+- obsolete legacy-app onboarding integration coverage, replaced by Expo auth route-boundary integration coverage
+
+Removed direct forward runtime dependencies include the Vite application plugin/runtime ownership and Capacitor/RevenueCat-Capacitor packages that no longer have forward callers. Vitest remains test tooling and is configured through `vitest.config.js`; its transitive toolchain must not be mistaken for Vite application ownership.
+
+Replacement owners are Expo Router (`src/app/**`), `AuthenticatedSessionRuntime.web.tsx`, `AuthenticatedWebShell.web.tsx`, `ExpoProtectedNavigationProvider.web.tsx`, neutral web SEO contracts, Expo static build scripts, and platform-specific adapters.
+
+This retirement does not delete the canonical Brain/domain/data/business implementation and does not declare Phase 1 complete. Protected RN/RNW presentation parity and native hard-exit evidence remain pending.
+
+
 ## 2026-09-07 — Phase 1B CNG native-root ownership transfer
 
 Removed the legacy committed native project roots from the active migration repository after the user explicitly approved full legacy repository backups as sufficient recovery protection for Phase 1B item 4:

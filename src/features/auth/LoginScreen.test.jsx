@@ -17,11 +17,6 @@ vi.mock('../../lib/firebase/googleAuthFlow', () => ({
   shouldBlockGoogleAuthInCurrentBrowser: vi.fn(() => false),
 }));
 
-vi.mock('../../lib/pwa/isPwaContext', () => ({
-  getIsCapacitorNativeContext: vi.fn(() => false),
-}));
-
-const { getIsCapacitorNativeContext } = await import('../../lib/pwa/isPwaContext');
 const { default: LoginScreen } = await import('./LoginScreen');
 
 describe('LoginScreen', () => {
@@ -36,7 +31,6 @@ describe('LoginScreen', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    getIsCapacitorNativeContext.mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -70,25 +64,6 @@ describe('LoginScreen', () => {
   });
 
 
-
-  it('keeps Facebook and email sign-in available inside the native app for testing', () => {
-    getIsCapacitorNativeContext.mockReturnValue(true);
-    render(React.createElement(LoginScreen, defaultProps));
-
-    expect(screen.getByText('Continue with Google')).toBeInTheDocument();
-    expect(screen.getByText('Continue with Facebook').closest('button')).not.toBeDisabled();
-    expect(screen.getByText('Continue with email').closest('button')).not.toBeDisabled();
-    expect(screen.getByLabelText('Email')).not.toBeDisabled();
-
-    fireEvent.click(screen.getByText('Continue with Facebook'));
-    fireEvent.change(screen.getByLabelText('Email'), {
-      target: { value: ' native@example.com ' },
-    });
-    fireEvent.click(screen.getByText('Continue with email'));
-
-    expect(defaultProps.onFacebookLogin).toHaveBeenCalledTimes(1);
-    expect(defaultProps.onEmailLogin).toHaveBeenCalledWith('native@example.com');
-  });
 
   it('calls onEmailLogin with the entered email when email continue is clicked', () => {
     render(React.createElement(LoginScreen, defaultProps));

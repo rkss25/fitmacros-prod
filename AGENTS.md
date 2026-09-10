@@ -6,7 +6,7 @@ This repository is fitmacros.
 
 Always style the product name as `fitmacros`.
 
-The project is undergoing a controlled migration from React + Vite + Capacitor to one universal Expo + React Native + React Native Web repository targeting Web/PWA, iOS, and Android.
+The forward project is now an Expo + React Native + React Native Web repository targeting Web/PWA, iOS, and Android. The former React + Vite + Capacitor application is retained only in the separately frozen rollback artifact documented at `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`; it is not forward runtime ownership.
 
 This migration is not permission to redesign product behavior unless the user explicitly approves a redesign.
 
@@ -99,17 +99,17 @@ Do not force push, rewrite Git history, reset destructively, or perform destruct
 
 ## Production ownership
 
-The existing React/Vite web/PWA application remains the production/reference implementation until explicit migration cutover. The former committed Capacitor native baseline is preserved in the checksum-pinned legacy backup set; generated Expo native projects are now CNG-owned outputs in the migration repository.
+The forward repository is Expo production source. Expo Router owns application routing, Expo owns normal development/build/preview, and `vercel.json` publishes the Expo static `dist/` output. The retired Vite/Capacitor application must not be restored to the forward tree.
 
 Preserve:
 
-- `src/main.jsx`
-- `src/legacy-app/**`
-- existing production web/PWA behavior
-- current Firebase production behavior
-- current Vercel production ownership
+- `src/app/**` Expo Router ownership
+- `src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx` and `AuthenticatedWebShell.web.tsx`
+- current Firebase/Brain/domain/data/billing/ads/consent behavior
+- the independent public-page theme boundary
+- the separately frozen legacy rollback artifact for emergency recovery
 
-Do not switch production ownership to Expo prematurely.
+Do not reintroduce `src/main.jsx`, `src/legacy-app/**`, Vite application bootstrap/config, Capacitor runtime ownership, or a second application router.
 
 ## Native ownership
 

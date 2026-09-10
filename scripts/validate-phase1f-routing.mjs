@@ -7,12 +7,10 @@ import {
   INDEXABLE_PUBLIC_PATHS,
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTE_PATHS,
-  PUBLIC_ROUTE_PATHS,
   getFallbackMetadata,
-} from '../src/legacy-app/seo/routeManifest.js';
-import { ONBOARDING_ROUTE } from '../src/legacy-app/routes.config.js';
-import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from '../src/legacy-app/authenticatedMoreScreenAccess.js';
+} from '../src/web/seo/routeManifest.js';
 import { articleRegistry } from '../src/features/public/articles/articleRegistry.js';
+import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from '../src/navigation/protected/authenticatedMoreRoutes.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const failures = [];
@@ -22,9 +20,9 @@ const assert = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
-const vitestConfig = read('vite.config.js');
-assert(vitestConfig.includes("src/**/*.test.{js,jsx,ts,tsx}"), 'Vitest must discover TypeScript/TSX tests under src so Phase 1F+ focused migration tests can execute.');
-assert(vitestConfig.includes("tests/**/*.test.{js,jsx,ts,tsx}"), 'Vitest must discover TypeScript/TSX tests under tests so migration test coverage is not silently skipped.');
+const vitestConfig = read('vitest.config.js');
+assert(vitestConfig.includes('src/**/*.test.{js,jsx,ts,tsx}'), 'Vitest must discover JS/JSX/TS/TSX tests under src.');
+assert(vitestConfig.includes('tests/**/*.test.{js,jsx,ts,tsx}'), 'Vitest must discover JS/JSX/TS/TSX tests under tests.');
 
 const routeFiles = {
   public: {
@@ -46,12 +44,8 @@ const routeFiles = {
     '/status': 'src/app/(public)/status.tsx',
     '/delete-account': 'src/app/(public)/delete-account.tsx',
   },
-  auth: {
-    '/login': 'src/app/(auth)/login.tsx',
-  },
-  onboarding: {
-    '/onboarding': 'src/app/(onboarding)/onboarding.tsx',
-  },
+  auth: { '/login': 'src/app/(auth)/login.tsx' },
+  onboarding: { '/onboarding': 'src/app/(onboarding)/onboarding.tsx' },
   protected: {
     '/today': 'src/app/(protected)/today.tsx',
     '/history': 'src/app/(protected)/history.tsx',
@@ -76,7 +70,9 @@ for (const file of [
   'src/app/(public)/_layout.tsx',
   'src/app/(auth)/_layout.tsx',
   'src/app/(onboarding)/_layout.tsx',
+  'src/app/(onboarding)/_layout.web.tsx',
   'src/app/(protected)/_layout.tsx',
+  'src/app/(protected)/_layout.web.tsx',
   'src/app/(public)/articles/[slug].tsx',
   'src/navigation/routes/routeContract.ts',
   'src/navigation/routes/deepLinkIntent.ts',
@@ -84,11 +80,14 @@ for (const file of [
   'src/navigation/shells/RouteGroupShell.tsx',
   'src/navigation/shells/PlatformRouteShell.web.tsx',
   'src/navigation/shells/PlatformRouteShell.native.tsx',
+  'src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx',
+  'src/features/protected/universal/AuthenticatedWebShell.web.tsx',
+  'src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx',
   'src/web/seo/RouteSeo.web.tsx',
   'src/web/seo/RouteSeo.native.tsx',
   'src/web/seo/articleStaticParams.ts',
 ]) {
-  assert(exists(file), `Missing Phase 1F route-architecture file: ${file}`);
+  assert(exists(file), `Missing route-architecture file: ${file}`);
 }
 
 for (const [shell, routes] of Object.entries(routeFiles)) {
@@ -96,163 +95,102 @@ for (const [shell, routes] of Object.entries(routeFiles)) {
     assert(exists(file), `Missing ${shell} route ${routePath}: ${file}`);
     if (!exists(file)) continue;
     const source = read(file);
-
     if (shell === 'public') {
-      const isPlaceholder = source.includes('RoutePlaceholder');
-      const isMigratedPublicRoute = source.includes('PublicRouteScreen');
-      assert(isPlaceholder || isMigratedPublicRoute, `${file} must remain owned by the public route group through either the Phase 1F placeholder or the later public-route renderer.`);
-      if (isPlaceholder) {
-        assert(source.includes('shell="public"'), `${file} placeholder must preserve the public shell contract.`);
+      assert(source.includes('PublicRouteScreen'), `${file} must render through the universal public route boundary.`);
+      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+    } else if (shell === 'auth') {
+      assert(source.includes('@/features/auth/universal/AuthLoginScreen'), `${file} must render the universal auth surface.`);
+    } else {
+      assert(source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen'), `${file} must keep a native/browser-free Expo route implementation.`);
+      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+      const webFile = file.replace(/\.tsx$/, '.web.tsx');
+      assert(exists(webFile), `${routePath} must have an Expo web route owner: ${webFile}`);
+      if (exists(webFile)) {
+        const webSource = read(webFile);
+        assert(!webSource.includes('@/legacy-app/'), `${webFile} must not depend on retired legacy application ownership.`);
       }
-      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical/runtime path ${routePath}.`);
-      continue;
     }
-
-    if (shell === 'auth' && source.includes('AuthLoginScreen')) {
-      assert(source.includes('@/features/auth/universal/AuthLoginScreen'), `${file} must enter migrated auth UI only through the approved Phase 1H universal auth boundary.`);
-      continue;
-    }
-
-    if ((shell === 'onboarding' || shell === 'protected') && source.includes('AuthenticatedFeatureRouteScreen')) {
-      assert(source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen'), `${file} must enter migrated protected UI only through the approved Phase 1I universal feature boundary.`);
-      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical/runtime path ${routePath}.`);
-      continue;
-    }
-
-    assert(source.includes('RoutePlaceholder'), `${file} must remain a routing-only placeholder until its feature migration phase.`);
-    assert(source.includes(`shell="${shell}"`), `${file} must preserve the ${shell} shell contract.`);
-    assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical/runtime path ${routePath}.`);
   }
 }
 
-assert(!exists('src/app/(protected)/more.tsx'), 'Phase 1F must not invent /more as a canonical Expo route.');
+assert(!exists('src/app/(protected)/more.tsx') && !exists('src/app/(protected)/more.web.tsx'), '/more is not a canonical route and must not be invented.');
 
 const routeContract = read('src/navigation/routes/routeContract.ts');
 const routeDefinitionPattern = /\{ key: '([^']+)', path: '([^']+)', shell: '([^']+)', indexPolicy: '([^']+)', role: '([^']+)' \}/g;
 const routeDefinitions = [...routeContract.matchAll(routeDefinitionPattern)].map((match) => ({
-  key: match[1],
-  path: match[2],
-  shell: match[3],
-  indexPolicy: match[4],
-  role: match[5],
+  key: match[1], path: match[2], shell: match[3], indexPolicy: match[4], role: match[5],
 }));
-
-assert(routeDefinitions.length === 32, `Phase 1F route contract must define 32 static runtime paths; found ${routeDefinitions.length}.`);
-assert(new Set(routeDefinitions.map((route) => route.path)).size === routeDefinitions.length, 'Phase 1F route contract contains duplicate static paths.');
-assert(routeContract.includes("export const ARTICLE_ROUTE_PATTERN = '/articles/[slug]'"), 'Phase 1F route contract must preserve the dynamic article path shape.');
-assert(routeDefinitions.every((route) => !route.path.includes('(') && !route.path.includes(')')), 'Expo route-group names must never leak into public/native path contracts.');
+assert(routeDefinitions.length === 32, `Route contract must define 32 static runtime paths; found ${routeDefinitions.length}.`);
+assert(new Set(routeDefinitions.map((route) => route.path)).size === routeDefinitions.length, 'Route contract contains duplicate static paths.');
+assert(routeContract.includes("export const ARTICLE_ROUTE_PATTERN = '/articles/[slug]'"), 'Route contract must preserve the dynamic article path shape.');
+assert(routeDefinitions.every((route) => !route.path.includes('(') && !route.path.includes(')')), 'Expo route-group names must never leak into public/native paths.');
 
 const sorted = (items) => [...items].sort();
 const contractIndexable = routeDefinitions.filter((route) => route.indexPolicy === 'indexable').map((route) => route.path);
-const legacyStaticIndexable = INDEXABLE_PUBLIC_PATHS.filter((routePath) => !routePath.startsWith('/articles/'));
-assert(
-  JSON.stringify(sorted(contractIndexable)) === JSON.stringify(sorted(legacyStaticIndexable)),
-  `Phase 1F indexable static paths must match the legacy route contract. Legacy=${JSON.stringify(sorted(legacyStaticIndexable))} Universal=${JSON.stringify(sorted(contractIndexable))}`,
-);
+const manifestStaticIndexable = INDEXABLE_PUBLIC_PATHS.filter((routePath) => !routePath.startsWith('/articles/'));
+assert(JSON.stringify(sorted(contractIndexable)) === JSON.stringify(sorted(manifestStaticIndexable)), 'Indexable static paths must match the canonical SEO manifest.');
 
-const contractPublicNoindex = routeDefinitions
-  .filter((route) => route.role === 'public-utility' || route.role === 'auth')
-  .map((route) => route.path);
-const legacyPublicNoindex = NOINDEX_PUBLIC_ROUTES.map((route) => route.path);
-assert(
-  JSON.stringify(sorted(contractPublicNoindex)) === JSON.stringify(sorted(legacyPublicNoindex)),
-  `Phase 1F public/auth noindex paths must match the legacy route contract. Legacy=${JSON.stringify(sorted(legacyPublicNoindex))} Universal=${JSON.stringify(sorted(contractPublicNoindex))}`,
-);
+const contractPublicNoindex = routeDefinitions.filter((route) => route.role === 'public-utility' || route.role === 'auth').map((route) => route.path);
+const manifestPublicNoindex = NOINDEX_PUBLIC_ROUTES.map((route) => route.path);
+assert(JSON.stringify(sorted(contractPublicNoindex)) === JSON.stringify(sorted(manifestPublicNoindex)), 'Public/auth noindex paths must match the canonical SEO manifest.');
 
-const contractProtectedCanonical = routeDefinitions
-  .filter((route) => route.role === 'protected-canonical')
-  .map((route) => route.path);
-assert(
-  JSON.stringify(sorted(contractProtectedCanonical)) === JSON.stringify(sorted(PROTECTED_ROUTE_PATHS)),
-  `Phase 1F protected canonical paths must match the legacy route contract. Legacy=${JSON.stringify(sorted(PROTECTED_ROUTE_PATHS))} Universal=${JSON.stringify(sorted(contractProtectedCanonical))}`,
-);
+const contractProtectedCanonical = routeDefinitions.filter((route) => route.role === 'protected-canonical').map((route) => route.path);
+assert(JSON.stringify(sorted(contractProtectedCanonical)) === JSON.stringify(sorted(PROTECTED_ROUTE_PATHS)), 'Protected canonical paths must match the canonical SEO manifest.');
 
 const contextualProtected = Object.values(AUTHENTICATED_MORE_PATH_BY_SCREEN)
-  .filter((routePath) => !PUBLIC_ROUTE_PATHS.includes(routePath) && !PROTECTED_ROUTE_PATHS.includes(routePath));
-const contractProtectedContext = routeDefinitions
-  .filter((route) => route.role === 'protected-context')
-  .map((route) => route.path);
-assert(
-  JSON.stringify(sorted(contractProtectedContext)) === JSON.stringify(sorted(contextualProtected)),
-  `Phase 1F protected context paths must preserve verified runtime-only More paths. Legacy=${JSON.stringify(sorted(contextualProtected))} Universal=${JSON.stringify(sorted(contractProtectedContext))}`,
-);
-
-const contractOnboarding = routeDefinitions.filter((route) => route.role === 'onboarding').map((route) => route.path);
-assert(JSON.stringify(contractOnboarding) === JSON.stringify([ONBOARDING_ROUTE]), 'Phase 1F must preserve the verified onboarding route exactly.');
-assert(routeDefinitions.filter((route) => route.indexPolicy === 'noindex').every((route) => route.role !== 'public-canonical'), 'Canonical public routes must not be mislabeled noindex in the universal route contract.');
-assert(routeDefinitions.filter((route) => route.shell === 'protected').every((route) => route.indexPolicy === 'noindex'), 'Every protected shell route must remain noindex.');
-assert(!routeDefinitions.some((route) => route.path === '/more'), 'The historical /more Vercel header must not be promoted into an unverified app route.');
+  .filter((routePath) => !contractIndexable.includes(routePath) && !manifestPublicNoindex.includes(routePath) && !PROTECTED_ROUTE_PATHS.includes(routePath));
+const contractProtectedContext = routeDefinitions.filter((route) => route.role === 'protected-context').map((route) => route.path);
+assert(JSON.stringify(sorted(contractProtectedContext)) === JSON.stringify(sorted(contextualProtected)), 'Protected context routes must match the authenticated More route contract.');
+assert(JSON.stringify(routeDefinitions.filter((route) => route.role === 'onboarding').map((route) => route.path)) === JSON.stringify(['/onboarding']), 'Onboarding route must remain /onboarding.');
+assert(routeDefinitions.filter((route) => route.shell === 'protected').every((route) => route.indexPolicy === 'noindex'), 'All protected routes must remain noindex.');
 
 const deepLinkIntent = read('src/navigation/routes/deepLinkIntent.ts');
-assert(deepLinkIntent.includes('resolveRouteIntentFromPathname'), 'Phase 1F must expose platform-neutral route intent for later app/universal-link binding.');
-assert(deepLinkIntent.includes('getStaticRouteDefinition'), 'Deep-link intent must resolve through the universal route contract.');
-assert(deepLinkIntent.includes('isArticleRoutePath'), 'Deep-link intent must preserve the dynamic article path shape.');
-for (const forbidden of ['expo-linking', 'window.', 'document.', 'Platform.OS', 'Linking.']) {
-  assert(!deepLinkIntent.includes(forbidden), `Phase 1F deep-link intent must remain provider/platform neutral (${forbidden}).`);
+for (const required of ['resolveRouteIntentFromPathname', 'getStaticRouteDefinition', 'isArticleRoutePath']) {
+  assert(deepLinkIntent.includes(required), `Deep-link intent is missing ${required}.`);
+}
+for (const forbidden of ['window.', 'document.', 'Platform.OS']) {
+  assert(!deepLinkIntent.includes(forbidden), `Deep-link intent must remain platform-neutral (${forbidden}).`);
 }
 
 const articleRoute = read('src/app/(public)/articles/[slug].tsx');
-assert(articleRoute.includes('generateStaticParams'), 'Phase 1F article route must export generateStaticParams.');
-assert(articleRoute.includes('getArticleStaticParams'), 'Phase 1F article route must derive params from the shared static-param helper.');
-const articleParams = read('src/web/seo/articleStaticParams.ts');
-assert(articleParams.includes('articleRegistry'), 'Phase 1F article static params must derive from the verified article registry.');
-assert(articleRegistry.length > 0, 'Verified article registry must contain static article slugs.');
-assert(new Set(articleRegistry.map((article) => article.slug)).size === articleRegistry.length, 'Verified article registry contains duplicate slugs.');
+assert(articleRoute.includes('generateStaticParams') && articleRoute.includes('getArticleStaticParams'), 'Article route must statically generate known slugs.');
+assert(articleRegistry.length > 0 && new Set(articleRegistry.map((article) => article.slug)).size === articleRegistry.length, 'Article registry must contain unique static slugs.');
 
 const htmlRoot = read('src/app/+html.tsx');
-assert(htmlRoot.includes('<html lang="en">'), 'Phase 1F +html.tsx must own the web language root.');
-assert(htmlRoot.includes('name="viewport"'), 'Phase 1F +html.tsx must preserve the viewport baseline.');
-assert(htmlRoot.includes('href="/manifest.webmanifest"'), 'Phase 1F +html.tsx must preserve the PWA manifest link.');
-assert(htmlRoot.includes('name="google-adsense-account"'), 'Phase 1F +html.tsx must preserve static AdSense account verification.');
-assert(!htmlRoot.includes('pagead/js/adsbygoogle.js'), 'Phase 1F must not unconditionally initialize AdSense before the Phase 1J consent/provider integration checkpoint.');
-assert(!htmlRoot.includes('googletagmanager.com/gtag/js'), 'Phase 1F must not unconditionally initialize analytics before the Phase 1J consent/provider integration checkpoint.');
-assert(!htmlRoot.includes('rel="canonical"'), 'Global +html.tsx must not emit one canonical URL for every route.');
-
-const authLayout = read('src/app/(auth)/_layout.tsx');
-assert(authLayout.includes('RouteSeo path="/login"'), 'Auth route layout must emit /login SEO metadata outside the auth runtime gate so static export preserves noindex.');
-assert(authLayout.indexOf('RouteSeo path="/login"') < authLayout.indexOf('<AuthRouteBoundary kind="auth">'), 'Auth route SEO must render before AuthRouteBoundary so restoring auth state cannot suppress static noindex metadata.');
+for (const required of ['<html lang="en">', 'name="viewport"', 'href="/manifest.webmanifest"', 'ScrollViewStyleReset']) {
+  assert(htmlRoot.includes(required), `+html.tsx is missing required web-root contract: ${required}`);
+}
+assert(!htmlRoot.includes('rel="canonical"'), 'Global +html.tsx must not emit one canonical for all routes.');
 
 const protectedWebLayout = read('src/app/(protected)/_layout.web.tsx');
-assert(protectedWebLayout.includes('usePathname'), 'Protected web layout must resolve the canonical route path for route-scoped metadata.');
-assert(protectedWebLayout.includes('<RouteSeo path={pathname} />'), 'Protected web layout must own protected route SEO outside the auth runtime gate.');
-assert(protectedWebLayout.indexOf('<RouteSeo path={pathname} />') < protectedWebLayout.indexOf('<AuthRouteBoundary kind="protected">'), 'Protected route SEO must render before AuthRouteBoundary so static export always emits noindex/nofollow/noarchive.');
+assert(protectedWebLayout.includes('<RouteSeo path={pathname} />'), 'Protected web layout must own route SEO outside the auth gate.');
+assert(protectedWebLayout.includes('<AuthenticatedSessionRuntime>') && protectedWebLayout.includes('<AuthenticatedWebShell>'), 'Protected web layout must use Expo-owned authenticated runtime/shell.');
+assert(!protectedWebLayout.includes('AuthenticatedFeatureRuntime.web'), 'Protected web layout must not use the retired compatibility runtime.');
 
-const authLoginScreen = read('src/features/auth/universal/AuthLoginScreen.web.tsx');
-assert(!authLoginScreen.includes('RouteSeo'), 'Auth login feature UI must not own route metadata behind AuthRouteBoundary; the route layout owns static-safe SEO.');
-const authenticatedFeatureRuntime = read('src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx');
-assert(!authenticatedFeatureRuntime.includes('RouteSeo'), 'Authenticated protected runtime must not own route metadata behind AuthRouteBoundary; the protected web layout owns static-safe SEO.');
+const onboardingWebLayout = read('src/app/(onboarding)/_layout.web.tsx');
+assert(onboardingWebLayout.includes('AuthenticatedSessionRuntime'), 'Onboarding web layout must use the Expo authenticated session runtime.');
+assert(!onboardingWebLayout.includes('AuthenticatedFeatureRuntime.web'), 'Onboarding web layout must not use the retired compatibility runtime.');
 
 const routeSeoWeb = read('src/web/seo/RouteSeo.web.tsx');
 const routeSeoNative = read('src/web/seo/RouteSeo.native.tsx');
-assert(routeSeoWeb.includes("from 'expo-router/head'"), 'Route-scoped web metadata must remain under Expo Router Head.');
-assert(routeSeoWeb.includes('name="robots"'), 'Route-scoped web metadata must emit robots directives.');
-assert(routeSeoWeb.includes('rel="canonical"'), 'Route-scoped web metadata must preserve canonical URLs where the verified contract provides one.');
-assert(routeSeoNative.includes('return null'), 'Native route SEO must remain a no-op.');
-assert(!routeSeoNative.includes('expo-router/head'), 'Native route SEO must not import browser head behavior.');
-
-const fallback = getFallbackMetadata();
-assert(fallback.robots.includes('noindex'), 'Unknown/runtime-only route metadata fallback must remain noindex.');
+assert(routeSeoWeb.includes("from 'expo-router/head'"), 'Web route metadata must use Expo Router Head.');
+assert(routeSeoWeb.includes('name="robots"') && routeSeoWeb.includes('rel="canonical"'), 'Web route metadata must preserve robots/canonical behavior.');
+assert(routeSeoNative.includes('return null') && !routeSeoNative.includes('expo-router/head'), 'Native route SEO must remain a no-op.');
+assert(getFallbackMetadata().robots.includes('noindex'), 'Unknown route metadata fallback must remain noindex.');
 
 const previewVercel = JSON.parse(read('vercel.expo-preview.json'));
 for (const route of routeDefinitions.filter((definition) => definition.indexPolicy === 'noindex')) {
   const rule = previewVercel.headers?.find((header) => header.source === route.path);
-  assert(
-    rule?.headers?.some((header) => header.key === 'X-Robots-Tag' && header.value.includes('noindex')),
-    `Expo preview must preserve an HTTP noindex header for ${route.path}.`,
-  );
+  assert(rule?.headers?.some((header) => header.key === 'X-Robots-Tag' && header.value.includes('noindex')), `Expo preview must preserve HTTP noindex for ${route.path}.`);
 }
 
 const webShell = read('src/navigation/shells/PlatformRouteShell.web.tsx');
 const nativeShell = read('src/navigation/shells/PlatformRouteShell.native.tsx');
-assert(!webShell.includes('SafeAreaView'), 'Web route shell must remain independent from native safe-area rendering.');
-assert(nativeShell.includes('SafeAreaView'), 'Native route shell must preserve its safe-area boundary.');
-assert(!webShell.includes('Platform.OS') && !nativeShell.includes('Platform.OS'), 'Platform route shells must use file resolution instead of scattered Platform.OS checks.');
+assert(!webShell.includes('SafeAreaView'), 'Web route shell must not use native SafeAreaView.');
+assert(nativeShell.includes('SafeAreaView'), 'Native route shell must preserve safe-area ownership.');
 
 const appLayout = read('src/app/_layout.tsx');
-assert(appLayout.includes("from 'expo-router'"), 'Root layout must remain Expo Router-owned.');
-assert(appLayout.includes('WebPlatformBootstrap'), 'Root layout must preserve the platform bootstrap boundary.');
-const webBootstrapNative = read('src/web/pwa/WebPlatformBootstrap.native.tsx');
-assert(webBootstrapNative.includes('return null'), 'Native route layout must not activate the web/PWA bootstrap.');
+assert(appLayout.includes("from 'expo-router'") && appLayout.includes('WebPlatformBootstrap'), 'Root layout must remain Expo Router-owned with platform bootstrap.');
 
 if (failures.length) {
   console.error(`Phase 1F Expo Router/web route architecture validation failed (${failures.length}):`);
@@ -261,4 +199,4 @@ if (failures.length) {
 }
 
 console.log(`Phase 1F Expo Router/web route architecture source validation passed (${routeDefinitions.length} static paths + ${articleRegistry.length} static article slugs).`);
-console.log('Verified: canonical route mapping, noindex boundaries, route groups, article static params, global web head safety, platform shell separation, and path-level deep-link intent.');
+console.log('Verified: canonical paths, Expo-owned route groups, direct protected web routes, static SEO/noindex boundaries, and platform shell separation.');

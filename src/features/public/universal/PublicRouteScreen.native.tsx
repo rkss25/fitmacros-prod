@@ -4,7 +4,7 @@ import { Button, Text } from '@/components/primitives';
 import { spacingTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
 import { getArticleBySlug } from '@/features/public/articles/articleRegistry';
-import { getSeoRoute } from '@/legacy-app/seo/routeManifest';
+import { getSeoRoute } from '@/web/seo/routeManifest';
 import RouteSeo from '@/web/seo/RouteSeo';
 
 type PublicRouteScreenProps = {

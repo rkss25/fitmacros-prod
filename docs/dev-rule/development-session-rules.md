@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-09-04
+Updated: 2026-09-10
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -21,23 +21,21 @@ Never overwrite newer work, assume functionality without checking, reimplement e
 
 ### Approved universal React Native migration precedence
 
-The Expo + React Native + React Native Web universal migration is explicitly approved and is governed by `docs/migration/react-native/MASTER-PLAN.md` and the current checkpoint in `docs/migration/react-native/STATUS.md`. That approval supersedes only legacy instructions that would otherwise require React/Vite/Capacitor to remain the permanent application architecture.
+The Expo + React Native + React Native Web universal migration is approved and governed by `docs/migration/react-native/MASTER-PLAN.md` plus the latest explicit user instruction. On 2026-09-10 the user explicitly directed the forward repository to become fully Expo-owned now, with rollback safety moved to the separately frozen legacy artifact.
 
-The Phase 1M production web cutover was explicitly approved on 2026-09-09. Expo + React Native Web is now the intended production web owner. Preserve the legacy React/Vite/Capacitor implementation strictly as rollback/reference material until stable production verification; do not retire it early.
+Current forward ownership is non-negotiable:
 
-All non-conflicting rules in this file remain binding throughout the migration, including source-of-truth discipline, Firebase production safety, tests, accessibility, security, documentation, release planning, full-repository ZIP delivery, environment-file preservation, and truthful validation claims. The latest user-approved complete migration checkpoint becomes the ongoing repository source of truth; future migration work must never restart from an older baseline.
+- Expo Router is the sole application router.
+- `npm run dev`, `npm run build`, and `npm run preview` are Expo-owned.
+- `vercel.json` is the Expo/React Native Web production configuration.
+- `src/legacy-app`, Vite application bootstrap/config, Capacitor configuration/runtime dependencies, and the transitional `AuthenticatedShell`/`AppShell` bridge are retired from the forward repository and must not be recreated.
+- The frozen rollback artifact is documented in `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md` and remains recovery material only.
 
-Phase 1B native ownership transfer is complete under the explicit 2026-09-07 backup-recovery exception. Root `ios/` / `android/` are no longer repository source and remain ignored/generated CNG outputs. The checksum-pinned full legacy baseline archive plus user-confirmed additional legacy backups are the accepted recovery protection for that completed checkpoint; do not reopen Git tag/branch recovery work without new contradictory evidence.
+This does **not** declare Phase 1 complete. Protected web feature bodies remain partly DOM/CSS `.web` implementations and native protected routes still need real RN feature parity. Continue the master-plan Phase 1I presentation migration, then satisfy stable web/PWA parity and the actual native compile/launch hard-exit evidence. Phase 2 remains the explicitly deferred native provider/UX/store work.
 
-The approved migration PDF controls phase numbering. Historical `Phase 1B.1`–`1B.6` labels are traceability-only. Phase 1A is closed with the recorded runtime-screenshot waiver; Phases 1B–1D are accepted under their recorded evidence and exceptions. On 2026-09-08 the user accepted the Phase 1E–1J checkpoint, Phase 1K and then **Phase 1L — Continuous native compile gate**. **Phase 1M — Full parity, cutover and retirement is now active in pre-cutover readiness.** Validation must stay simple and evidence-driven: do not recursively rerun already-proven phases, and do not turn stale mocks, runner contamination, orchestration hangs, exact-copy checks, unavailable online services, or missing local native toolchains into product blockers. Genuine production-like preview, build, compatibility, provider, security or native compile/runtime failures remain blockers when the corresponding Phase 1M gate is due. Proceeding with Phase 1M implementation is not production-cutover approval.
+Provider differences stay behind `src/platform/**` / `src/data/**`; shared Brain/domain/state/data contracts remain canonical. Generated Expo native roots stay ignored/untracked under CNG. Validation must be proportional and evidence-driven, with stateful cross-route/runtime checks added where source-only validators cannot prove behavior.
 
-Preserve approved early groundwork without treating later phases as automatically accepted: `src/runtime/**`, `src/platform/**` and `src/data/**` contain accepted Phase 1C/1D contracts; `src/design/**` and `src/components/primitives/**` contain the user-accepted Phase 1E implementation whose formal gate is deferred; `src/app/**` plus `src/navigation/routes/**` preserve the Phase 1F route architecture; the `(public)` group consumes the Phase 1G universal public renderer, `(auth)` consumes the Phase 1H universal login/session boundary, and Phase 1I routes onboarding/protected entries through the approved universal protected-feature boundary with a `.web` legacy/reference runtime bridge and browser-free native compile surfaces; and `src/web/**` contains the Expo SEO/PWA boundaries used by Phase 1G. `src/legacy-app/` remains the Vite reference until Phase 1M cutover.
-
-The active `vercel.json` and Vite deployment remain production-authoritative; `vercel.expo-preview.json` is preview-only. Provider differences stay behind `src/platform/**` / `src/data/**`; universal code must not import Firebase, Paddle, AdSense, browser camera, Capacitor, or deferred native SDKs directly.
-
-`src/core/engine/**` remains the canonical Brain owner and `src/domain/**` the canonical product-rule owner. Universal consumers use `src/runtime/**` and `src/domain/indexPublic.js`; do not duplicate formulas/decisions or add React, Zustand, provider SDK, browser, or native-runtime ownership to `src/runtime/**`.
-
-Keep `npm run expo:integration:gate`, `npm run expo:native:prebuild:validate`, and `npm run expo:assets:validate` as available regression guards, but do not run broad gates when a focused check answers the task. Phase 1M routine validation is `npm run migration:phase1m:source:validate` plus the focused `migration:phase1m:test`/TypeScript checks when relevant. Web build, production-like preview smoke, provider/account/PWA checks, rollback rehearsal and native compile/launch commands are explicit cutover evidence actions only. Generated Expo native roots stay ignored/untracked under CNG; do not reintroduce the removed legacy Capacitor `ios/` / `android/` trees into the active migration repository.
+Do not force push, rewrite Git history, reset destructively, or perform destructive Git cleanup unless explicitly authorized and genuinely necessary.
 
 ## Investigation and implementation
 

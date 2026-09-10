@@ -669,3 +669,21 @@ The bottom navigation retains its fixed pill, safe-area inset, keyboard/composer
 **Why:** A full-screen loader on every tab made normal navigation appear slow even when the stores already held usable data. The app already has route-shaped readiness skeletons for truly cold content, so a second global loader was redundant. The user also explicitly rejected the bottom-nav fade visual treatment.
 
 **Consequences:** Normal protected navigation should feel immediate when data/chunks are warm; a cold screen may still show its content skeleton. This decision does not change Expo Router authority, authenticated theme configuration, public theme ownership, overlay/menu geometry, business logic, Firebase/provider boundaries, or Phase 2 native polish scope.
+
+## ADR-041 — The forward repository is Expo-only; legacy rollback is external
+
+**Date:** 2026-09-10  
+**Status:** Accepted by explicit user instruction; supersedes earlier transitional dual-runtime ownership decisions for the forward repository.
+
+**Decision:** Expo Router is the sole application router and Expo owns normal development, web build/preview and Vercel production output. The forward repository retires `src/legacy-app`, Vite application bootstrap/config, Capacitor application/runtime ownership, the transitional `AuthenticatedFeatureRuntime.web` / `AuthenticatedShell` / `AppShell` bridge, and local legacy Vercel rollback configuration. The verified legacy recovery implementation exists only as the separately frozen rollback repository documented in `LEGACY-ROLLBACK-REPOSITORY.md`.
+
+**Rationale:** The compatibility bridge had become a second routing/layout authority and was generating regressions that would be thrown away by the intended architecture. With a proven standalone rollback repo, continuing to harden the bridge created more risk than completing the target architecture. Forward issues must now be fixed in Expo/RN ownership.
+
+**Consequences:**
+
+- `npm run dev`, `npm run build`, `npm run preview` and Vercel production are Expo-owned.
+- protected web route entries render directly under the Expo authenticated session/shell and Expo navigation provider;
+- shared neutral contracts live outside any legacy namespace;
+- web-only integrations may remain `.web`/DOM where the master plan explicitly permits them;
+- historical ADRs describing active Vite/Capacitor/AuthenticatedShell ownership remain provenance only and are superseded for current-state interpretation;
+- Phase 1 remains open until protected presentation reaches shared RN/RNW ownership, native protected routes reach real feature parity, and stable-production/native hard-exit evidence passes.

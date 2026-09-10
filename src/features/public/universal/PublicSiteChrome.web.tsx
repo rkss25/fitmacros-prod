@@ -8,10 +8,8 @@ import TapFeedbackButton from '@/components/ui/TapFeedbackButton';
 import { appIcons } from '@/components/ui/appIcons';
 import PublicSocialLinks from '@/features/public/components/PublicSocialLinks';
 import { footerColumns, mobileNavLinks, topNavLinks } from '@/features/public/publicNavConfig';
-import { PUBLIC_ROUTE_PATHS } from '@/legacy-app/seo/routeManifest';
+import { PUBLIC_ROUTE_PATHS } from '@/web/seo/routeManifest';
 import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
-import AuthenticatedFeatureRuntime from '@/features/protected/universal/AuthenticatedFeatureRuntime.web';
-import { getAuthenticatedMoreScreenForPath } from '@/features/protected/universal/protectedRouteNavigation';
 
 import './publicTheme.web.css';
 import './publicWeb.css';
@@ -29,9 +27,6 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
   const currentPath = usePathname() || '/';
   const session = useAuthSession();
   const isAuthenticated = session.status === 'authenticated';
-  const authenticatedMoreScreen = isAuthenticated
-    ? getAuthenticatedMoreScreenForPath(currentPath)
-    : null;
   const currentYear = useMemo(() => new Date().getFullYear(), []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -39,6 +34,12 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
   const lastScrollTopRef = useRef(0);
   const scrollIdleTimerRef = useRef<number | null>(null);
   const scrollAnimationFrameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && currentPath !== '/' && currentPath !== '/login') {
+      document.documentElement.removeAttribute('data-auth-entry-surface');
+    }
+  }, [currentPath]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -166,11 +167,7 @@ export default function PublicSiteChrome({ children }: PublicSiteChromeProps) {
     return <Redirect href="/onboarding" />;
   }
 
-  if (isAuthenticated && authenticatedMoreScreen) {
-    return <AuthenticatedFeatureRuntime path={currentPath} />;
-  }
-
-  if (isAuthenticated) {
+  if (isAuthenticated && (currentPath === '/' || currentPath === '/login')) {
     return <Redirect href="/today" />;
   }
 

@@ -34,7 +34,7 @@ import { saveInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { ensureUserProfile } from '../../lib/firebase/profileRepo';
 import { requestWelcomeEmailAfterOnboarding } from '../../lib/firebase/welcomeEmail';
 import CenteredLoader from '../../components/ui/CenteredLoader';
-import { AUTH_LOADER_MESSAGES } from '../../legacy-app/authLoaderMessages';
+import { AUTH_LOADER_MESSAGES } from '../../runtime/auth/authSessionModel';
 import OnboardingLayout from './onboarding/components/OnboardingLayout';
 import renderStepContent from './onboarding/renderStepContent';
 import {

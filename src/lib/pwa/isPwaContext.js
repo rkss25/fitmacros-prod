@@ -12,17 +12,6 @@ function getRuntimeNavigator(environment = globalThis) {
   return null;
 }
 
-export function getIsCapacitorNativeContext(environment = globalThis) {
-  const runtimeWindow = getRuntimeWindow(environment);
-  const capacitor = runtimeWindow?.Capacitor || environment?.Capacitor || null;
-
-  try {
-    return capacitor?.isNativePlatform?.() === true;
-  } catch {
-    return false;
-  }
-}
-
 export function getIsPwaContext(environment = globalThis) {
   const runtimeWindow = getRuntimeWindow(environment);
 
@@ -31,7 +20,6 @@ export function getIsPwaContext(environment = globalThis) {
   const isStandaloneDisplay =
     runtimeWindow.matchMedia?.('(display-mode: standalone)')?.matches === true;
   const isIosStandalone = getRuntimeNavigator(environment)?.standalone === true;
-  const isCapacitorNative = getIsCapacitorNativeContext(environment);
 
-  return isStandaloneDisplay || isIosStandalone || isCapacitorNative;
+  return isStandaloneDisplay || isIosStandalone;
 }

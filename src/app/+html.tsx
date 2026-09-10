@@ -25,6 +25,7 @@ export default function RootHtml({ children }: PropsWithChildren) {
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
         <link rel="icon" type="image/svg+xml" href="/brand/fitmacros-favicon.svg" />
+        <script src="/auth-session-hint.js" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -41,6 +42,10 @@ export default function RootHtml({ children }: PropsWithChildren) {
             font-family: Inter, system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+          }
+
+          html[data-auth-entry-surface='protected'] .fm-public-chrome {
+            visibility: hidden !important;
           }
         `}</style>
       </head>

@@ -1,5 +1,14 @@
 # fitmacros React Native migration status
 
+## 2026-09-10 Expo-only forward runtime ownership completion
+
+By explicit corrective user instruction, the forward repository now uses Expo Router as the sole application router and Expo as the normal web development/build/preview/Vercel owner. `src/legacy-app`, the Vite app bootstrap/config, Capacitor app/runtime dependencies, `AuthenticatedShell`/`AppShell`, and the transitional bidirectional protected bridge are retired from the forward tree. Rollback safety is held in the separately frozen and StackBlitz-build-proven legacy repository artifact.
+
+Protected web routes now render their feature owners directly through the Expo protected layout, `AuthenticatedSessionRuntime.web.tsx`, `AuthenticatedWebShell.web.tsx`, and `ExpoProtectedNavigationProvider.web.tsx`. Shared authenticated overlay geometry is centralized for More, ActionMenu, CustomRangeModal, and ValueInfoPopover. A non-sensitive auth-session presentation hint prevents a known authenticated browser from visibly presenting the public landing surface while Firebase restores the authoritative session.
+
+**Phase 1 remains open.** This ownership cutover does not make the current DOM/CSS protected feature bodies shared RN/RNW implementations, and native protected routes remain generic compile surfaces rather than full feature-parity screens. Stable production parity plus real iOS/Android development compile/launch evidence remain required before the Phase 1 hard exit. The older transitional status entries below are retained as history and are superseded where they describe active Vite/Capacitor/AuthenticatedShell ownership.
+
+
 Last updated: 2026-09-10
 
 ## 2026-09-10 Phase 1 corrective navigation perceived-speed checkpoint
@@ -44,19 +53,20 @@ The broader Phase 1 corrective-completion finding remains unchanged: protected w
 
 ## Current controlling master-plan phase
 
-**Phases 1A–1L are accepted. Phase 1M production web cutover is explicitly approved and the corrected Expo/React Native Web deployment retry is the active checkpoint.**
+**Phase 1 corrective completion remains active. Expo application/runtime ownership and forward Vite/Capacitor retirement are complete; Phase 1 itself is not complete.**
 
-On 2026-09-09 the user explicitly approved switching `fitmacros.app` to the Expo/React Native Web production pipeline after the final audit and focused cutover evidence. The first Vercel production attempt failed before Expo export because `validate-public-content.mjs` still enforced legacy Vite `.html` rewrites. The live production deployment was therefore not replaced. The current repository corrects that stale validator, activates the reviewed Expo `vercel.json`, preserves the exact legacy rollback config as `vercel.legacy.json`, and keeps post-cutover retirement blocked until live verification is stable.
+Current verified ownership:
 
-The active `vercel.json` now owns the Expo static-web production pipeline (`npm run web:build` → `dist`). Vite bootstrap and Capacitor dependencies/config remain intentionally present only as rollback/reference material; `vercel.legacy.json` preserves the exact pre-cutover Vercel contract. Vite/Capacitor retirement remains blocked until stable production verification after a successful Expo deployment.
+- Expo Router is the sole application router.
+- `npm run dev`, `npm run build`, `npm run preview`, and `vercel.json` are Expo-owned.
+- protected web routes render directly under `AuthenticatedSessionRuntime.web.tsx` and `AuthenticatedWebShell.web.tsx`; `ExpoProtectedNavigationProvider.web.tsx` owns canonical navigation.
+- the forward tree no longer contains `src/legacy-app`, Vite application bootstrap/config, Capacitor runtime/config, `AuthenticatedShell`/`AppShell`, or the old protected compatibility sync.
+- rollback is the separately frozen legacy repository proven buildable by the user in StackBlitz.
 
-Routine validation remains small and deterministic. `migration:phase1m:source:validate` checks route/integration parity coverage, Vercel candidate/header/auth-helper semantics, Phase 1L acceptance carry-forward, cutover evidence ownership and the no-premature-retirement safeguards. Focused deterministic regression, one web export, production-like preview/runtime checks and actual native compile/launch evidence remain explicit cutover gates rather than recursively replayed validation.
+Remaining Phase 1 hard-exit work is explicit: migrate protected feature presentation to shared RN/RNW ownership in the Phase 1I feature order; replace generic native protected compile surfaces with real feature screens; stabilize authenticated web parity/performance; complete live SEO/PWA/provider smoke; and collect actual iOS/Android development compile/launch evidence. Phase 2 remains native provider/interaction/store polish explicitly deferred by the master plan.
 
-Phase 1M currently tracks **48 static/article production routes and 18 integration contracts** in `evidence/phase1m/parity-ledger.json`. Implementation parity is recorded separately from production-like/live evidence so an accepted migration implementation cannot be mistaken for completed cutover verification.
+Phase 1M evidence currently records production promotion and forward legacy retirement as passed, while stable production verification, final live SEO/PWA integration smoke, and native exit viability remain pending. See `PHASE-1M-CUTOVER.md`, `WEB-CUTOVER-CHECKLIST.md`, `LEGACY-RETIREMENT-MANIFEST.md`, `LEGACY-ROLLBACK-REPOSITORY.md`, and `evidence/phase1m/cutover-evidence.json`.
 
-Phase 1L is accepted for sequencing, but its actual Xcode/Gradle compile and simulator/emulator route-launch evidence remains pending a native-capable environment. The Phase 1M hard exit carries that evidence forward rather than fabricating it. Native provider/polish/store completion remains Phase 2.
-
-See `PHASE-1M-CUTOVER.md`, `WEB-CUTOVER-CHECKLIST.md`, `LEGACY-RETIREMENT-MANIFEST.md` and `evidence/phase1m/cutover-evidence.json` for the controlling pre-cutover state.
 
 ## Phase 1M pre-cutover implementation — 2026-09-08
 
@@ -204,18 +214,10 @@ Phase 1K remains out of scope until the remaining unique Phase 1I/1J dependency-
 
 ## Current production/reference architecture
 
-**React + Vite remains the live production/reference web/PWA architecture until explicit Phase 1M cutover approval.**
+Production web/PWA is Expo static output on Vercel. The current forward repository is the implementation source of truth for Expo/RN work. The separately frozen Vite/Capacitor rollback artifact is recovery/reference material only and must not be merged back into forward runtime ownership.
 
-- `src/main.jsx` continues booting `src/legacy-app/App.jsx`.
-- current feature behavior remains under existing legacy/reference owners.
-- `src/styles/tokens.css`, `src/styles/globals.css` and `src/components/ui/**` remain the executable visual/component reference during the dual-runtime migration.
-- `vite.config.js`, `index.html`, `vercel.json`, current prerender/SEO scripts and `npm run build` remain the production web/PWA path.
-- `capacitor.config.json` and Capacitor dependencies remain preserved until later retirement/cutover; absence of committed native roots does not mean Capacitor is globally retired.
-- `src/app/**` remains the Expo Router universal tree. The `(public)` group renders the Phase 1G migrated public website/article surfaces; `(auth)` renders the Phase 1H login surface; `(onboarding)` and `(protected)` now enter the Phase 1I universal feature boundary. Web layouts keep one persistent current authenticated runtime; native route entries remain browser-free React Native compile surfaces pending actual native build evidence.
-- `src/platform/**`, `src/data/**`, `src/runtime/**`, `src/design/**` and `src/components/primitives/**` are migration-side shared architecture and must be preserved.
-- generated Expo native `ios/` and `android/` are CNG outputs, not repository source of truth.
+The current web feature visuals/behavior remain the parity reference during the remaining RN/RNW presentation migration, but their DOM/CSS implementation is not itself an architecture requirement. Preserve product behavior and visual intent while moving implementation to shared RN/RNW components.
 
-No Vercel production cutover, Firebase deployment, EAS release or native application cutover was performed by Phase 1E through Phase 1J. Phase 1I reuses the current web feature/runtime owners behind an Expo web-only bridge; Phase 1J moves browser-provider composition behind explicit `.web` boundaries. Neither retires the React/Vite production/reference application.
 
 ## Existing groundwork mapped to the controlling PDF
 

@@ -51,7 +51,7 @@ assert(functionsPackage.engines?.node === '22', 'Firebase Functions must target 
 assert(packageJson.packageManager === 'npm@10.9.2', 'Root package manager must be pinned to npm 10.9.2.');
 assert(rootLock.engines?.node === '>=22', 'Root lockfile must record the Node 22+ requirement.');
 assert(scripts['production:readiness:validate'] === 'node ./scripts/validate-production-readiness.mjs', 'package.json must expose production:readiness:validate.');
-assert(scripts['release:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit', 'release:validate must stay direct and lightweight while Phase 1M tracks external cutover evidence separately.');
+assert(String(scripts['release:validate'] || '').includes('expo:forward:validate') && String(scripts['release:validate'] || '').includes('validate-phase1m-cutover-readiness.mjs') && String(scripts['release:validate'] || '').includes('tsc --noEmit'), 'release:validate must guard Expo-only ownership, cutover readiness, and TypeScript.');
 assert(scripts['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must use the repo-owned linear Expo static web pipeline.');
 assert(scripts['web:preview'] === 'node ./scripts/serve-static-web.mjs', 'web:preview must serve the Expo dist output.');
 assert(scripts['native:doctor'], 'native:doctor must remain available for Phase 1L/native milestone checks.');
@@ -81,7 +81,7 @@ assert(expoPreviewVercel.outputDirectory === 'dist', 'vercel.expo-preview.json m
 assert(expoPreviewVercel.cleanUrls === true, 'vercel.expo-preview.json must keep clean static URLs.');
 if (cutoverApproved) {
   assert(vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputDirectory === 'dist', 'Approved production vercel.json must use the Expo/React Native Web dist pipeline.');
-  assert(fs.existsSync(path.join(root, 'vercel.legacy.json')), 'Approved cutover must preserve vercel.legacy.json until stable production verification.');
+  assert(fs.existsSync(path.join(root, 'docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md')), 'Approved cutover must document the separately frozen legacy rollback repository.');
 } else {
   assert(!vercelConfig.buildCommand && !vercelConfig.outputDirectory, 'vercel.json must remain production-owned by the legacy deployment until Phase 1M cutover approval.');
 }
@@ -92,8 +92,10 @@ for (const requiredScript of [
   'deploy-firebase-backend.sh',
   'deploy-firebase-full.sh',
   'verify-firebase-backend.sh',
-  'sync-local-native-repo-from-zip.sh',
+  'validate-expo-native-prebuild.mjs',
+  'compile-expo-native-development.mjs',
   'package-local-repo-zip.sh',
+  'validate-expo-only-forward.mjs',
   'plan-release.mjs',
 ]) {
   assert(fs.existsSync(path.join(root, 'scripts', requiredScript)), `Missing authoritative workflow script: scripts/${requiredScript}`);

@@ -1,4 +1,6 @@
-import AuthenticatedFeatureRuntime from '@/features/protected/universal/AuthenticatedFeatureRuntime.web';
+import { Slot } from 'expo-router';
+
+import AuthenticatedSessionRuntime from '@/features/protected/universal/AuthenticatedSessionRuntime.web';
 import AuthRouteBoundary from '@/navigation/auth/AuthRouteBoundary';
 import RouteGroupShell from '@/navigation/shells/RouteGroupShell';
 import RouteSeo from '@/web/seo/RouteSeo';
@@ -9,7 +11,9 @@ export default function OnboardingWebLayout() {
     <RouteGroupShell kind="onboarding">
       <RouteSeo path="/onboarding" />
       <AuthRouteBoundary kind="onboarding">
-        <AuthenticatedFeatureRuntime />
+        <AuthenticatedSessionRuntime showNetworkBanner={false}>
+          <Slot />
+        </AuthenticatedSessionRuntime>
       </AuthRouteBoundary>
     </RouteGroupShell>
   );

@@ -17,7 +17,6 @@ import {
 } from 'firebase/firestore/lite';
 import { assertRuntimeConfig } from '../config/runtimeConfig';
 import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
-import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
 
 const config = assertRuntimeConfig();
 const firebaseConfig = config.firebase.config;
@@ -42,12 +41,6 @@ export function createAuthClient(
   }
 
   try {
-    if (getIsCapacitorNativeContext()) {
-      return initializeAuth(firebaseApp, {
-        persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-      });
-    }
-
     return initializeAuth(firebaseApp, {
       persistence: [
         indexedDBLocalPersistence,

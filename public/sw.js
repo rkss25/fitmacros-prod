@@ -55,7 +55,6 @@ function isNetworkOnlyRequest(url) {
 
 function isBuildAsset(url) {
   return (
-    url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/_expo/static/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/brand/') ||

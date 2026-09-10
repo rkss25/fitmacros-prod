@@ -1,6 +1,13 @@
 # fitmacros Phase 1M — Full parity, cutover and retirement
 
-Status: **production cutover approved — corrected deployment retry pending**
+## Current corrective status — 2026-09-10
+
+Expo production promotion has occurred and the user has supplied live authenticated-route evidence. By explicit user instruction, forward Vite/Capacitor/`src/legacy-app` runtime ownership has also been retired after the separate frozen legacy rollback repository was proven buildable in StackBlitz. The forward repo no longer carries `vercel.legacy.json`; rollback instructions point to the frozen artifact documented in `LEGACY-ROLLBACK-REPOSITORY.md`.
+
+Phase 1M is **not closed**: stable production verification is still pending because authenticated parity/performance issues were observed during corrective migration, final live SEO/PWA smoke remains pending, and the Phase 1 hard exit still needs actual iOS/Android development compile/launch evidence. Protected RN/RNW feature-presentation completion also remains Phase 1 work. Older pre-cutover text below is historical evidence and is superseded where it describes active Vite/Capacitor ownership.
+
+
+Status: **Expo production active — forward legacy runtime retired; stability/native hard-exit pending**
 
 Date: 2026-09-09
 
@@ -21,9 +28,9 @@ The user explicitly approved switching `fitmacros.app` to the Expo/React Native 
 | 3. Production-like Vercel preview | accepted `vercel.expo-preview.json` remains the Expo candidate and preserves production header/auth-helper semantics while publishing Expo `dist/`; preview smoke helper is provided. | implementation ready; preview deployment pending |
 | 4. SEO/PWA/auth/Paddle/AdSense/consent/analytics/Firebase/Functions/Brain validation | implementation owners are audited and represented in the parity ledger; focused regression/build/preview/manual evidence is split by concern. | pending final preview/runtime evidence |
 | 5. Cutover rehearsal with rollback | local no-side-effect promotion/rollback rehearsal script passes and restores exact legacy Vercel bytes; production-like preview rehearsal remains pending. | partially evidenced |
-| 6. Promote after explicit approval | Explicit approval is recorded. `vercel.json` now matches the reviewed Expo candidate; `vercel.legacy.json` preserves the exact rollback configuration. | approved; corrected production retry pending |
-| 7. Retire Vite/Capacitor only after stable production | `LEGACY-RETIREMENT-MANIFEST.md` identifies retirement scope and prerequisites; no legacy dependency/bootstrap/config has been removed. | blocked pending stable production |
-| 8. Remove obsolete docs/validators after retirement | current docs distinguish legacy recovery from active Expo target; final removal/cleanup is deliberately post-cutover. | blocked until retirement |
+| 6. Promote after explicit approval | Explicit approval is recorded. `vercel.json` is the active Expo production configuration; rollback is preserved in the separately frozen legacy repository artifact. | approved; corrected production retry pending |
+| 7. Retire Vite/Capacitor only after stable production | `LEGACY-RETIREMENT-MANIFEST.md` records the completed forward runtime retirement and replacement owners. | executed for forward runtime; Phase 1 still open |
+| 8. Remove obsolete docs/validators after retirement | current docs/validators are being reconciled to Expo-only forward ownership; historical evidence remains provenance only. | implemented; ongoing doc reconciliation |
 
 ## Full-suite reconciliation before production retry
 
@@ -65,7 +72,7 @@ Production Chrome identified the remaining blank-screen blocker as an inline Exp
 
 ## Production-like Vercel candidate
 
-`vercel.json` is now the approved Expo production configuration and is intentionally byte-equivalent to `vercel.expo-preview.json`. `vercel.legacy.json` preserves the pre-cutover rollback configuration. The active Expo configuration uses:
+`vercel.json` is now the approved Expo production configuration and is intentionally byte-equivalent to `vercel.expo-preview.json`. the separately frozen legacy repository preserves rollback. The active Expo configuration uses:
 
 - build: `npm run web:build`;
 - output: `dist`;
@@ -88,7 +95,7 @@ Environment **values** are not stored in this document. `src/runtime/config/clie
 
 This does not deploy or mutate the repository. The rehearsal result is recorded in `evidence/phase1m/cutover-evidence.json`.
 
-Before production promotion, the same candidate must pass a real Vercel preview plus the runtime checklist. If production verification fails after cutover and before legacy retirement, rollback is to restore the known legacy Vercel configuration/legacy frontend checkpoint and redeploy. After legacy retirement, rollback depends on the immutable legacy archive/checkpoint preserved by the migration records.
+Before production promotion, the same candidate must pass a real Vercel preview plus the runtime checklist. If production verification requires rollback, deploy the separately frozen legacy rollback repository; do not reconstruct Vite/Capacitor inside the forward Expo repository.
 
 ## Hard blockers before production promotion
 

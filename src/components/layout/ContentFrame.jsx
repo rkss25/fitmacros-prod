@@ -150,7 +150,7 @@ export default function ContentFrame({ children, routeKey = '', keepTopNavVisibl
       onPointerDownCapture={handleTopNavInteraction}
       data-keep-top-nav-visible={keepTopNavVisible ? 'true' : 'false'}
     >
-      <div className={styles.inner}>{children}</div>
+      <div className={styles.inner} data-authenticated-content-frame="true">{children}</div>
     </main>
   );
 }

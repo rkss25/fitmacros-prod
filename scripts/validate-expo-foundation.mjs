@@ -65,8 +65,10 @@ assert(packageJson.devDependencies?.typescript === '~6.0.3', 'TypeScript must re
 assert(lockRoot.devDependencies?.typescript === '~6.0.3', 'package-lock.json root TypeScript dependency must match package.json.');
 assert(Boolean(packageLock.packages?.['node_modules/typescript']), 'package-lock.json must contain a resolved TypeScript entry.');
 
-assert(scripts.dev === 'vite', 'Legacy npm run dev must remain Vite until production cutover.');
-assert(scripts.build?.includes('vite build'), 'Legacy npm run build must remain the Vite production build until cutover.');
+assert(scripts.dev === 'expo start --web', 'npm run dev must use Expo web in the forward repository.');
+assert(scripts.build === 'node ./scripts/build-expo-web.mjs', 'npm run build must use the Expo web build owner.');
+assert(scripts.preview === 'node ./scripts/serve-static-web.mjs', 'npm run preview must serve the Expo static export.');
+assert(scripts['expo:forward:validate'] === 'node ./scripts/validate-expo-only-forward.mjs', 'package.json must expose expo:forward:validate.');
 assert(scripts['expo:start'] === 'expo start --dev-client', 'package.json must expose expo:start.');
 assert(scripts['expo:web'] === 'expo start --web', 'package.json must expose expo:web.');
 assert(scripts['expo:config'] === 'expo config --type public', 'package.json must expose expo:config.');
@@ -124,25 +126,37 @@ assert(tsconfig.compilerOptions?.strict === true, 'New Expo TypeScript code must
 assert(tsconfig.compilerOptions?.allowJs === true, 'TypeScript baseline must allow existing JavaScript during controlled migration.');
 assert(tsconfig.compilerOptions?.checkJs === false, 'Migration must not mass-typecheck the legacy JavaScript application.');
 
-for (const legacyPath of [
+for (const requiredWebPath of [
+  'public/sw.js',
+  'public/manifest.webmanifest',
+  'src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx',
+  'src/features/protected/universal/AuthenticatedWebShell.web.tsx',
+  'src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx',
+  'src/web/seo/routeManifest.js',
+]) {
+  assert(exists(requiredWebPath), `Missing active Expo/web owner: ${requiredWebPath}`);
+}
+
+for (const retiredPath of [
   'vite.config.js',
   'index.html',
   'src/main.jsx',
-  'src/legacy-app/App.jsx',
-  'src/legacy-app/routes.config.js',
-  'src/legacy-app/seo/routeManifest.js',
+  'src/legacy-app',
   'capacitor.config.json',
-  'public/sw.js',
-  'public/manifest.webmanifest',
+  'src/components/layout/AppShell.jsx',
+  'src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx',
+  'src/features/protected/universal/useLegacyProtectedRouteSync.web.ts',
 ]) {
-  assert(exists(legacyPath), `The migration must preserve the current production/reference implementation: ${legacyPath}`);
+  assert(!exists(retiredPath), `Retired forward runtime path must stay absent: ${retiredPath}`);
 }
 
-assert(read('src/main.jsx').includes("import('./legacy-app/App.jsx')"), 'Vite bootstrap must continue loading the preserved legacy application until production cutover.');
+assert(!packageJson.devDependencies?.vite, 'The forward repository must not keep Vite as a direct development dependency.');
+for (const dependencyName of Object.keys({ ...(packageJson.dependencies || {}), ...(packageJson.devDependencies || {}) })) {
+  assert(!dependencyName.startsWith('@capacitor/'), `The forward repository must not keep Capacitor dependency ${dependencyName}.`);
+}
+assert(!packageJson.dependencies?.['@revenuecat/purchases-capacitor'], 'The forward repository must not keep the Capacitor RevenueCat SDK.');
 
-const legacyIosPresent = exists('ios');
-const legacyAndroidPresent = exists('android');
-assert(legacyIosPresent === legacyAndroidPresent, 'Legacy native reference directories must either both remain before CNG ownership transfer or both be absent after transfer.');
+assert(!exists('ios') && !exists('android'), 'Generated Expo ios/android roots must remain absent from the source-of-truth repository under CNG.');
 const gitignore = read('.gitignore');
 assert(/^\/ios$/m.test(gitignore), '.gitignore must ignore generated Expo ios/ under CNG.');
 assert(/^\/android$/m.test(gitignore), '.gitignore must ignore generated Expo android/ under CNG.');

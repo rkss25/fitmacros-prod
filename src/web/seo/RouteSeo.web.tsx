@@ -1,6 +1,6 @@
 import Head from 'expo-router/head';
 
-import { resolveMetadataForPath } from '@/legacy-app/seo/routeMetadata';
+import { resolveMetadataForPath } from '@/web/seo/routeMetadata';
 
 type RouteSeoProps = {
   path: string;

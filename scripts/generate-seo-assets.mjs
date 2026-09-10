@@ -7,7 +7,7 @@ import {
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTES,
   SITE_ORIGIN,
-} from '../src/legacy-app/seo/routeManifest.js';
+} from '../src/web/seo/routeManifest.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

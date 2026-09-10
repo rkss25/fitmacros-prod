@@ -151,16 +151,17 @@ if (cutoverApproved) {
   assert(productionRewrites.some((entry) => entry.source === '/__/auth/(.*)' && String(entry.destination || '').includes('firebaseapp.com/__/auth/$1')), 'Approved production vercel.json must preserve the Firebase auth-helper rewrite.');
   assert(!productionRewrites.some((entry) => String(entry.destination || '').endsWith('.html') || entry.source === '/(.*)'), 'Approved production vercel.json must not retain Vite HTML rewrites or SPA fallbacks.');
   assert(JSON.stringify(productionVercel) === JSON.stringify(previewVercel), 'Approved production vercel.json must match the reviewed Expo candidate exactly.');
-  assert(fs.existsSync(path.join(root, 'vercel.legacy.json')), 'Approved cutover must preserve vercel.legacy.json until stable production verification.');
+  assert(fs.existsSync(path.join(root, 'docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md')), 'Approved cutover must preserve durable documentation of the separately frozen legacy rollback artifact.');
 } else {
   assert(!productionVercel.buildCommand && !productionVercel.outputDirectory, 'Active vercel.json must remain legacy-owned until explicit Phase 1M cutover approval.');
 }
-assert(fs.existsSync(path.join(root, 'vite.config.js')), 'Vite must remain available as rollback/reference material until stable production verification.');
-assert(fs.existsSync(path.join(root, 'src/main.jsx')), 'Legacy Vite bootstrap must remain available until stable production verification.');
-assert(fs.existsSync(path.join(root, 'capacitor.config.json')), 'Capacitor config must remain available until stable production verification.');
-assert(Boolean(packageJson.dependencies?.['@capacitor/core']), 'Capacitor dependencies must remain available until stable production verification.');
+for (const retiredPath of ['vite.config.js', 'src/main.jsx', 'src/legacy-app', 'capacitor.config.json']) {
+  assert(!fs.existsSync(path.join(root, retiredPath)), `Forward Expo repository must not retain retired application ownership: ${retiredPath}.`);
+}
+assert(!Object.keys(packageJson.dependencies || {}).some((name) => name.startsWith('@capacitor/')), 'Forward Expo repository must not retain Capacitor runtime dependencies.');
+assert(fs.existsSync(path.join(root, 'docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md')), 'Forward Expo repository must document the separately frozen legacy rollback artifact.');
 
-assert(scripts['migration:phase1m:source:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs', 'Phase 1M source validation must be one direct Node guard.');
+assert(String(scripts['migration:phase1m:source:validate'] || '').includes('expo:forward:validate') && String(scripts['migration:phase1m:source:validate'] || '').includes('validate-phase1m-cutover-readiness.mjs'), 'Phase 1M source validation must include the Expo-only forward guard and cutover-readiness guard.');
 assert(scripts['migration:phase1m:rehearse'] === 'node ./scripts/rehearse-phase1m-cutover.mjs', 'Phase 1M cutover rehearsal must be a direct no-deploy script.');
 assert(scripts['migration:phase1m:preview:smoke'] === 'node ./scripts/verify-phase1m-vercel-preview.mjs', 'Phase 1M preview smoke must use the direct preview verifier.');
 assert(scripts['migration:phase1m:production:smoke'] === 'node ./scripts/verify-phase1m-vercel-preview.mjs https://fitmacros.app', 'Phase 1M production smoke must reuse the same semantic web verifier against fitmacros.app.');

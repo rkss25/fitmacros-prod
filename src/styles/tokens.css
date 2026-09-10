@@ -743,8 +743,7 @@ html[data-ios-standalone-pwa='true'] {
     --sticky-region-bottom-padding: var(--space-2);
   }
 
-  html[data-standalone-pwa='true'],
-  html[data-capacitor-native='true'] {
+  html[data-standalone-pwa='true'] {
     --bottom-nav-edge-gap: 28px;
   }
 }

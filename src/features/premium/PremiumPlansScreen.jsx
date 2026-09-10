@@ -9,11 +9,6 @@ import {
   getBillingRuntimePolicy,
   getNativeBillingUnavailableFeedback,
 } from '../../lib/billing/billingRuntime';
-import {
-  fetchRevenueCatNativeOfferings,
-  purchaseRevenueCatNativePackage,
-  restoreRevenueCatNativePurchases,
-} from '../../lib/billing/revenueCatNativeBilling';
 import { auth } from '../../lib/firebase/client';
 import {
   usePlanSummary,
@@ -31,6 +26,18 @@ import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './PremiumPlansScreen.module.css';
 
 const paddleBillingApi = billingService.implementation?.provider || {};
+
+async function unavailableNativeBillingOperation() {
+  return {
+    ok: false,
+    error: 'Native billing is owned by the Expo native billing adapter and is not available in this web screen.',
+    plans: [],
+  };
+}
+
+const fetchRevenueCatNativeOfferings = unavailableNativeBillingOperation;
+const purchaseRevenueCatNativePackage = unavailableNativeBillingOperation;
+const restoreRevenueCatNativePurchases = unavailableNativeBillingOperation;
 
 const MONTHLY_PRICE = '$4.99';
 const ANNUAL_PRICE = '$39.99';

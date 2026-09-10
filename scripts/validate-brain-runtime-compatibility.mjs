@@ -205,10 +205,10 @@ assert(
   'Engine-owned runtime parity tests must compare the universal runtime against canonical scenario engine outputs.'
 );
 
-const viteConfigSource = read('vite.config.js');
+const vitestConfigSource = read('vitest.config.js');
 assert(
-  viteConfigSource.includes("find: '@'") && viteConfigSource.includes("new URL('./src', import.meta.url)"),
-  'Legacy Vite/Vitest must resolve the same @ -> src alias used by the Expo/TypeScript runtime.'
+  vitestConfigSource.includes("find: '@'") && vitestConfigSource.includes("new URL('./src', import.meta.url)"),
+  'Vitest must resolve the same @ -> src alias used by the Expo/TypeScript runtime.'
 );
 
 const packageJson = JSON.parse(read('package.json'));

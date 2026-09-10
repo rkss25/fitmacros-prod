@@ -24,7 +24,7 @@ const devRules = read('docs/dev-rule/development-session-rules.md');
 
 assert(scripts['release:plan'] === 'node ./scripts/plan-release.mjs', 'package.json must expose release:plan.');
 assert(scripts['release:workflow:validate'] === 'node ./scripts/validate-release-workflows.mjs', 'package.json must expose release:workflow:validate.');
-assert(scripts['release:validate'] === 'node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit', 'release:validate must use the direct Phase 1M lightweight readiness gate during migration.');
+assert(scripts['release:validate'] === 'npm run expo:forward:validate && node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit', 'release:validate must combine the Expo-only forward ownership gate, Phase 1M lightweight readiness gate, and TypeScript check.');
 assert(scripts['web:build'] === 'node ./scripts/build-expo-web.mjs', 'web:build must target the repo-owned linear Expo static export runner.');
 assert(scripts['web:preview'] === 'node ./scripts/serve-static-web.mjs', 'web:preview must serve Expo dist.');
 assert(scripts['repo:zip-local'] === 'bash ./scripts/package-local-repo-zip.sh', 'repo:zip-local must use the CNG-aware packager.');
@@ -61,7 +61,7 @@ for (const command of [
 
 assert(releaseDoc.includes('EAS Update candidate'), 'Release workflow docs must explain EAS Update candidate classification.');
 assert(releaseDoc.includes('Phase 1M'), 'Release workflow docs must preserve the Phase 1M production-cutover boundary.');
-assert(devRules.includes('Phase 1L') && devRules.includes('Phase 1M'), 'Development rules must preserve accepted Phase 1L ownership and record active Phase 1M pre-cutover state.');
+assert(devRules.includes('Phase 1M') && devRules.includes('Expo Router is the sole application router') && devRules.includes('does **not** declare Phase 1 complete'), 'Development rules must record Expo-only forward ownership while keeping Phase 1M/hard-exit work open.');
 assert(devRules.includes('npm run release:plan'), 'Development rules must retain release planner usage.');
 assert(read('README.md').includes('npm run web:build'), 'README must expose the Expo web build command.');
 assert(read('docs/README.md').includes('release/release-workflow.md'), 'Docs map must include release workflow docs.');

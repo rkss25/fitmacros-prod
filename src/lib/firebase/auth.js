@@ -10,8 +10,6 @@ import {
   signOut,
 } from 'firebase/auth';
 import { auth, appRuntimeConfig } from './client';
-import { getIsCapacitorNativeContext } from '../pwa/isPwaContext';
-import { signInWithNativeGoogle, signOutNativeGoogle } from './nativeGoogleAuth';
 import {
   clearPendingGoogleRedirect,
   getGoogleSignInInteractionMode,
@@ -38,10 +36,6 @@ function getCurrentHref() {
 }
 
 function getEmailLinkReturnUrl() {
-  if (getIsCapacitorNativeContext()) {
-    return 'https://fitmacros.app/login';
-  }
-
   if (typeof globalThis.location?.origin !== 'string') {
     return 'https://fitmacros.app/login';
   }
@@ -209,19 +203,10 @@ export async function completePendingEmailLinkSignIn(link = getCurrentHref()) {
 }
 
 export function getPreferredGoogleSignInMethod() {
-  if (getIsCapacitorNativeContext()) {
-    return 'native';
-  }
-
   return getGoogleSignInInteractionMode();
 }
 
 export async function signInWithGoogle() {
-  if (getIsCapacitorNativeContext()) {
-    clearPendingGoogleRedirect();
-    return signInWithNativeGoogle();
-  }
-
   const preferredMethod = getGoogleSignInInteractionMode();
 
   if (preferredMethod === 'redirect') {
@@ -272,13 +257,6 @@ export async function signInWithFacebook() {
 }
 
 export async function resolveGoogleRedirectSignInResult() {
-  if (getIsCapacitorNativeContext()) {
-    clearPendingGoogleRedirect();
-    await waitForAuthStateRestoration();
-
-    return null;
-  }
-
   const hadPendingRedirect = hasPendingGoogleRedirect();
 
   await waitForAuthStateRestoration();
@@ -330,7 +308,6 @@ export async function signOutUser() {
 
   try {
     await signOut(auth);
-    await signOutNativeGoogle();
   } finally {
     clearPendingGoogleRedirect();
   }

@@ -11,17 +11,17 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'During the universal migration, routing has two intentionally separate owners. The new Expo Router route tree under src/app owns the universal URL/shell structure; Phase 1G public routes, Phase 1H login/session routing, and the Phase 1I protected-feature route boundary are now present. On web, Phase 1I deliberately reuses the current AuthenticatedShell/AppShell and existing feature screens behind a .web bridge so product behavior is not rewritten during parity work. Phase 1J additionally isolates Paddle, AdSense, Turnstile, GA4 and Sentry through explicit web adapters/composition ownership, including the live Contact form on Expo web. Native Phase 1I routes remain browser-free compile surfaces pending actual native build evidence. The live React/Vite application remains under src/legacy-app and is still the production/reference implementation until cutover.',
+          text: 'Expo Router is now the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app; protected web routes render directly inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical navigation. Existing web feature bodies remain largely DOM/CSS during the remaining Phase 1 RN/RNW presentation migration. Web-only Paddle, AdSense, Turnstile, GA4 and Sentry stay behind explicit .web adapters. Native protected routes are still compile surfaces pending real RN feature parity and native build evidence. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
             ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1G public routes render migrated static-web content, Phase 1H /login renders the universal auth surface, Phase 1I onboarding/protected routes enter one universal feature boundary, and Phase 1J restores web-provider integrations through explicit .web adapters/bootstrap ownership. Native uses browser-free compile surfaces pending build evidence.'],
-            ['src/legacy-app/routes.config.js', 'Current Vite app mapping from logical app-tab keys to browser paths.'],
-            ['src/legacy-app/seo/routeManifest.js', 'Current production/reference public, utility, protected, indexability, sitemap, and metadata contract.'],
-            ['src/components/layout/AppShell.jsx', 'Current Vite/Capacitor authenticated shell and lazy-loaded screen composition.'],
-            ['src/legacy-app/navigation.js', 'Current bottom-navigation item definitions for the live/reference application.'],
+            ['src/navigation/routes/routeContract.ts', 'Canonical route contract shared with Expo Router and route-aware application services.'],
+            ['src/web/seo/routeManifest.js', 'Current public/utility/protected indexability, sitemap, and metadata contract for Expo web.'],
+            ['src/features/protected/universal/AuthenticatedWebShell.web.tsx', 'Expo-owned authenticated web shell for top/bottom navigation, content frame, More overlay and direct route content.'],
+            ['src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx', 'Canonical protected web navigation owner using Expo Router.'],
           ],
         },
       ],
@@ -75,7 +75,7 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The current production public route manifest separates canonical public pages from utility/noindex pages. In the live Vite app, canonical pages are prerendered and delivered through explicit Vercel static rewrites before the SPA fallback. The homepage is generated as home.html and / rewrites to that file, while index.html remains the clean React SPA shell used by protected/fallback routes such as /today. This separation prevents public homepage fallback content from flashing or persisting on authenticated routes. Protected app routes are excluded from public route maps and retain noindex/authenticated behavior. Phase 1B.3 adds a separate Expo static-web candidate that reuses the verified route metadata contract and article registry, but it does not replace this production delivery model yet.',
+          text: 'The current Expo production route manifest separates canonical public pages from utility/noindex and protected routes. Expo static export emits meaningful public HTML at canonical paths, while protected routes remain noindex and hydrate through the authenticated Expo runtime. A non-sensitive local session presentation hint prevents a known authenticated browser from visibly presenting the public landing surface while Firebase restores the authoritative session. Public SEO/PWA ownership is now Expo-only; no Vite SPA fallback is part of the forward runtime.',
         },
         {
           type: 'table',

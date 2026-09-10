@@ -14,7 +14,6 @@ const ALLOWED_PRODUCTION_FILES = new Map([
   ['src/features/account/lib/accountDeletionApi.js', 'Approved Function API boundary; direct token call is documented as an ARCH-09 HTTP exception.'],
   ['src/features/public/lib/publicSubmissionApi.js', 'Approved public submission API boundary.'],
   ['src/lib/firebase/auth.js', 'Approved Firebase Auth boundary wrapper.'],
-  ['src/lib/firebase/nativeGoogleAuth.js', 'Approved native Google Auth bridge boundary; returns native Google credentials into Firebase JS Auth.'],
   ['src/lib/firebase/billingRepo.js', 'Approved migrated entitlement polling boundary; realtime onSnapshot is prohibited.'],
   ['src/lib/firebase/client.js', 'Firebase client initialization/emulator setup; permanent infrastructure exception.'],
   ['src/lib/firebase/dailyLogs/dailyLogAdjustments.js', 'Approved migrated daily adjustment write boundary.'],

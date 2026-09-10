@@ -6,7 +6,6 @@ const browserLocalPersistenceMock = { name: 'browser-local' };
 const browserPopupRedirectResolverMock = { name: 'browser-popup-redirect-resolver' };
 const browserSessionPersistenceMock = { name: 'browser-session' };
 const indexedDBLocalPersistenceMock = { name: 'indexed-db' };
-const getIsCapacitorNativeContextMock = vi.fn(() => false);
 
 async function importClientModule() {
   vi.resetModules();
@@ -60,10 +59,6 @@ async function importClientModule() {
     })),
   }));
 
-  vi.doMock('../pwa/isPwaContext', () => ({
-    getIsCapacitorNativeContext: getIsCapacitorNativeContextMock,
-  }));
-
   return import('./client.js');
 }
 
@@ -71,8 +66,6 @@ describe('firebase client auth initialization', () => {
   beforeEach(() => {
     initializeAuthMock.mockClear();
     getAuthMock.mockClear();
-    getIsCapacitorNativeContextMock.mockReset();
-    getIsCapacitorNativeContextMock.mockReturnValue(false);
   });
 
   it('uses the lightweight Firebase Auth singleton during Vitest setup', async () => {
@@ -104,24 +97,4 @@ describe('firebase client auth initialization', () => {
     );
   });
 
-  it('keeps Capacitor native auth initialization free of browser popup resolver state', async () => {
-    getIsCapacitorNativeContextMock.mockReturnValue(true);
-    initializeAuthMock.mockReturnValueOnce({ name: 'native-auth' });
-
-    const clientModule = await importClientModule();
-    initializeAuthMock.mockClear();
-    getAuthMock.mockClear();
-
-    clientModule.createAuthClient({ name: 'firebase-app' }, { isTestRuntime: false });
-
-    expect(initializeAuthMock).toHaveBeenCalledWith(
-      expect.any(Object),
-      {
-        persistence: [indexedDBLocalPersistenceMock, browserLocalPersistenceMock],
-      }
-    );
-    expect(initializeAuthMock.mock.calls[0][1]).not.toHaveProperty(
-      'popupRedirectResolver'
-    );
-  });
 });

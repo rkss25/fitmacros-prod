@@ -4,6 +4,11 @@ import { createPortal } from 'react-dom';
 import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import TapFeedbackButton from './TapFeedbackButton';
 import useMenuPresence from './useMenuPresence';
+import {
+  clampToRange,
+  getAuthenticatedBottomBoundary,
+  getAuthenticatedContentBounds,
+} from '../../lib/ui/authenticatedWebGeometry';
 import styles from './ValueInfoPopover.module.css';
 
 const POPUP_GAP = 6;
@@ -44,9 +49,11 @@ export default function ValueInfoPopover({
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const lowerViewportBoundary = getLowerViewportBoundary(viewportHeight);
+      const contentBounds = getAuthenticatedContentBounds({ padding: VIEWPORT_PADDING });
+      const lowerViewportBoundary = getAuthenticatedBottomBoundary({
+        padding: VIEWPORT_PADDING,
+        fallbackClearance: FALLBACK_BOTTOM_CLEARANCE,
+      });
       const panelRect = panelRef.current?.getBoundingClientRect();
       const panelHeight = panelRect?.height || panelRef.current?.offsetHeight || 92;
       const panelActualWidth = panelRect?.width || panelRef.current?.offsetWidth || resolvePanelWidth(panelWidth, maxPanelWidth);
@@ -57,10 +64,10 @@ export default function ValueInfoPopover({
         ? Math.max(VIEWPORT_PADDING, nextAboveTop)
         : Math.min(nextBelowTop, Math.max(VIEWPORT_PADDING, lowerViewportBoundary - panelHeight));
       const preferredLeft = rect.left + rect.width / 2 - panelActualWidth / 2;
-      const left = clamp(
+      const left = clampToRange(
         preferredLeft,
-        VIEWPORT_PADDING,
-        Math.max(VIEWPORT_PADDING, viewportWidth - panelActualWidth - VIEWPORT_PADDING)
+        contentBounds.left,
+        Math.max(contentBounds.left, contentBounds.right - panelActualWidth)
       );
 
       setPanelPosition({
@@ -178,17 +185,3 @@ function resolvePanelWidth(panelWidth, maxPanelWidth) {
   return Number(panelWidth) || Number(maxPanelWidth) || 240;
 }
 
-function getLowerViewportBoundary(viewportHeight) {
-  const bottomNav = document.querySelector('nav[aria-label="Bottom navigation"]');
-  const bottomNavTop = bottomNav?.getBoundingClientRect?.().top;
-
-  if (Number.isFinite(bottomNavTop)) {
-    return Math.max(VIEWPORT_PADDING, bottomNavTop - VIEWPORT_PADDING);
-  }
-
-  return Math.max(VIEWPORT_PADDING, viewportHeight - FALLBACK_BOTTOM_CLEARANCE);
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}

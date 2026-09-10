@@ -1,10 +1,12 @@
-## Current universal migration checkpoint — 2026-09-08
-
-The user has explicitly accepted Phase 1L and has now **approved the Phase 1M production web cutover to Expo/React Native Web**. The active `vercel.json` is the reviewed Expo static-web configuration; `vercel.legacy.json` preserves the exact pre-cutover Vite rollback configuration until stable production verification. The first production attempt failed before Expo export because one public-content validator still enforced legacy Vite rewrites; this repository corrects that stale validation assumption without changing product behavior.
-
 # fitmacros
 
-fitmacros is now switching production web/PWA ownership to Expo + React Native + React Native Web under the explicitly approved Phase 1M cutover. Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M now owns the production retry, short live verification, stability observation and only then legacy Vite/Capacitor retirement. Native provider/polish completion remains Phase 2.
+## Current universal migration checkpoint — 2026-09-10
+
+The **forward repository is now Expo-owned**. Expo Router is the sole application router; `npm run dev` starts Expo web, `npm run build` creates the Expo static web export, `npm run preview` serves that export, and `vercel.json` deploys Expo/React Native Web from `dist`. The forward tree no longer contains the Vite application bootstrap, `src/legacy-app`, Capacitor configuration/runtime dependencies, or the transitional `AuthenticatedShell`/`AppShell` protected runtime.
+
+Rollback is preserved separately in the frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip` artifact, which the user successfully built in StackBlitz. See `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`. Do not restore legacy runtime ownership to this forward repository.
+
+**Phase 1 is still in corrective completion.** Expo runtime/build/routing ownership and forward legacy retirement are complete, but protected feature presentation is not yet fully shared RN/RNW and native protected routes are not yet full feature-parity screens. Stable production parity and actual iOS/Android development compile/launch evidence also remain hard-exit requirements. Phase 2 remains native completion/polish, not another application rewrite.
 
 ## Source of truth
 

@@ -68,7 +68,7 @@ runVitest('Phase 1G focused tests', [
   'src/features/public/articles/articleRegistry.test.js',
   'src/features/public/articles/articleContentValidation.test.js',
   'src/features/public/publicContentRuntime.test.js',
-  'src/legacy-app/seo/routeManifest.test.js',
+  'src/web/seo/routeManifest.test.js',
   'src/lib/pwa/registerServiceWorker.test.js',
   'src/lib/pwa/serviceWorkerRuntime.test.js',
 ]);
@@ -80,14 +80,12 @@ runVitest('Phase 1H focused tests', [
   'src/lib/firebase/authProviders.test.js',
   'src/lib/firebase/googleAuthFlow.test.js',
   'src/stores/authStore.test.js',
-  'src/legacy-app/authLoaderMessages.test.js',
-  'src/legacy-app/App.authTransitions.test.jsx',
   'src/platform/auth/authService.native.test.js',
 ]);
 
 runVitest('Phase 1I protected-feature tests', [
   'src/features/protected/universal/protectedFeatureRegistry.test.ts',
-  'src/features/protected/universal/protectedRouteNavigation.test.ts',
+  'src/navigation/protected/protectedNavigationConfig.test.ts',
   'src/features/profile/ProfileScreen.test.jsx',
   'src/features/quick-log/QuickLogScreen.source.test.jsx',
   'src/features/templates/FoodLibraryScreen.test.jsx',

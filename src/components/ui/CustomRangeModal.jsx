@@ -8,6 +8,7 @@ import { appIcons } from './appIcons';
 import { MENU_PANEL_TRIGGER_GAP_PX } from './menuPanelGeometry';
 import { getMenuPanelMotionClassName } from './menuPanelMotion';
 import useMenuPresence from './useMenuPresence';
+import { clampToRange, getAuthenticatedContentBounds } from '../../lib/ui/authenticatedWebGeometry';
 
 import styles from './CustomRangeModal.module.css';
 
@@ -74,7 +75,7 @@ export default function CustomRangeModal({
   const panelStyle = useMemo(() => {
     if (!anchorRect || typeof window === 'undefined') return undefined;
 
-    const bounds = getAppViewportBounds();
+    const bounds = getAuthenticatedContentBounds({ padding: VIEWPORT_PADDING });
     const availableWidth = Math.max(0, bounds.right - bounds.left);
     const resolvedPanelWidth = Math.min(PANEL_WIDTH, Math.max(availableWidth, 0));
     const anchorCenter = anchorRect.left + anchorRect.width / 2;
@@ -82,7 +83,7 @@ export default function CustomRangeModal({
     const preferredLeft = anchorCenter <= boundsCenter
       ? anchorRect.left
       : anchorRect.right - resolvedPanelWidth;
-    const left = clamp(
+    const left = clampToRange(
       preferredLeft,
       bounds.left,
       Math.max(bounds.left, bounds.right - resolvedPanelWidth)
@@ -94,7 +95,7 @@ export default function CustomRangeModal({
     const hasMoreRoomAbove = anchorRect.top - bounds.top > bounds.bottom - anchorRect.bottom;
     const placement = hasRoomBelow || !hasMoreRoomAbove ? 'bottom' : 'top';
     const preferredTop = placement === 'bottom' ? belowTop : aboveTop;
-    const top = clamp(
+    const top = clampToRange(
       preferredTop,
       bounds.top,
       Math.max(bounds.top, bounds.bottom - Math.min(PANEL_ESTIMATED_HEIGHT, bounds.bottom - bounds.top))
@@ -198,25 +199,4 @@ export default function CustomRangeModal({
         </div>
     </DialogOverlay>
   );
-}
-
-function getAppViewportBounds() {
-  const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-  const frame = document.querySelector('.fitmacros-content-frame');
-  const frameRect = frame?.getBoundingClientRect?.();
-  const innerRect = frame?.firstElementChild?.getBoundingClientRect?.();
-  const horizontalRect = innerRect && innerRect.width > 0 ? innerRect : frameRect;
-  const verticalRect = frameRect && frameRect.height > 0 ? frameRect : null;
-
-  return {
-    left: Math.max(VIEWPORT_PADDING, horizontalRect?.left ?? VIEWPORT_PADDING),
-    right: Math.min(viewportWidth - VIEWPORT_PADDING, horizontalRect?.right ?? viewportWidth - VIEWPORT_PADDING),
-    top: Math.max(VIEWPORT_PADDING, verticalRect?.top ?? VIEWPORT_PADDING),
-    bottom: Math.min(viewportHeight - VIEWPORT_PADDING, verticalRect?.bottom ?? viewportHeight - VIEWPORT_PADDING),
-  };
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
 }

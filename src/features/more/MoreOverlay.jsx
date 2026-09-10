@@ -20,6 +20,13 @@ import { featureKeys } from '../../domain/features';
 import { getInitialOnboardingRecord } from '../../lib/firebase/onboardingRepo';
 import { getProfilePhotoDownloadUrl } from '../../lib/firebase/profilePhotoRepo';
 import { reportError } from '../../lib/observability/errorReporter';
+import {
+  AUTHENTICATED_CONTENT_FRAME_SELECTOR,
+  clampToRange,
+  getAuthenticatedBottomBoundary,
+  getAuthenticatedContentBounds,
+  getFiniteRect,
+} from '../../lib/ui/authenticatedWebGeometry';
 import { useAuthStore } from '../../stores/authStore';
 import { useIsAdmin } from '../../stores/authStore.selectors';
 import { useFeatureAllowed } from '../../stores/billingStore.selectors';
@@ -48,23 +55,6 @@ const MORE_OVERLAY_TRIGGER_GAP_PX = 8;
 const MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX = CONNECTED_MENU_MORE_PANEL_WIDTH_PX;
 const MORE_OVERLAY_MOBILE_WIDTH_RATIO = 0.75;
 
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
-function getElementRect(element) {
-  const rect = element?.getBoundingClientRect?.();
-  if (!rect) return null;
-  return {
-    top: Number(rect.top),
-    right: Number(rect.right),
-    bottom: Number(rect.bottom),
-    left: Number(rect.left),
-    width: Number(rect.width),
-    height: Number(rect.height),
-  };
-}
-
 function getMoreOverlayTriggerElement() {
   return document.querySelector(MORE_OVERLAY_TRIGGER_ANCHOR_SELECTOR) ||
     document.querySelector(MORE_OVERLAY_TRIGGER_SELECTOR);
@@ -81,28 +71,11 @@ function getViewportSize() {
   };
 }
 
-function estimatePanelWidth(viewportWidth, triggerLeft = MORE_OVERLAY_VIEWPORT_PADDING_PX) {
-  const availableWidth = Math.max(0, viewportWidth - triggerLeft - MORE_OVERLAY_VIEWPORT_PADDING_PX);
+function estimatePanelWidth(availableWidth, viewportWidth) {
   const mobileWidth = viewportWidth <= 520
     ? viewportWidth * MORE_OVERLAY_MOBILE_WIDTH_RATIO
     : MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX;
   return Math.max(1, Math.min(MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX, mobileWidth, availableWidth || MORE_OVERLAY_FALLBACK_PANEL_WIDTH_PX));
-}
-
-function getBottomBoundary(viewportHeight) {
-  const bottomNav = typeof document !== 'undefined'
-    ? document.querySelector('nav[aria-label="Main navigation"]')
-    : null;
-  const bottomNavTop = getElementRect(bottomNav)?.top;
-
-  if (Number.isFinite(bottomNavTop) && bottomNavTop > MORE_OVERLAY_VIEWPORT_PADDING_PX) {
-    return Math.max(MORE_OVERLAY_VIEWPORT_PADDING_PX, bottomNavTop - MORE_OVERLAY_BOTTOM_MARGIN_PX);
-  }
-
-  return Math.max(
-    MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    viewportHeight - 78 - MORE_OVERLAY_BOTTOM_MARGIN_PX
-  );
 }
 
 function getMoreOverlayLayoutVars() {
@@ -110,33 +83,27 @@ function getMoreOverlayLayoutVars() {
     return null;
   }
 
-  const triggerRect = getElementRect(getMoreOverlayTriggerElement());
+  const triggerRect = getFiniteRect(getMoreOverlayTriggerElement());
   if (!triggerRect) {
     return null;
   }
 
-  const { width: viewportWidth, height: viewportHeight } = getViewportSize();
-  // Use deterministic width estimation instead of measuring a panel that may
-  // still be sitting on fallback CSS coordinates. This prevents real mobile
-  // from animating at the fallback left/top and then snapping after layout
-  // observers report the final panel size.
-  const panelWidth = estimatePanelWidth(viewportWidth, triggerRect.left);
-  const maxLeft = Math.max(
-    MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    viewportWidth - panelWidth - MORE_OVERLAY_VIEWPORT_PADDING_PX
-  );
-  const left = clamp(
-    triggerRect.left,
-    MORE_OVERLAY_VIEWPORT_PADDING_PX,
-    maxLeft
-  );
+  const { width: viewportWidth } = getViewportSize();
+  const contentBounds = getAuthenticatedContentBounds({ padding: MORE_OVERLAY_VIEWPORT_PADDING_PX });
+  const availableWidth = Math.max(1, contentBounds.right - contentBounds.left);
+  const panelWidth = estimatePanelWidth(availableWidth, viewportWidth);
+  const maxLeft = Math.max(contentBounds.left, contentBounds.right - panelWidth);
+  const left = clampToRange(contentBounds.left, contentBounds.left, maxLeft);
   const top = Math.max(
     MORE_OVERLAY_VIEWPORT_PADDING_PX,
     triggerRect.bottom + MORE_OVERLAY_TRIGGER_GAP_PX
   );
-  const bottomBoundary = getBottomBoundary(viewportHeight);
+  const bottomBoundary = getAuthenticatedBottomBoundary({
+    padding: MORE_OVERLAY_VIEWPORT_PADDING_PX + MORE_OVERLAY_BOTTOM_MARGIN_PX,
+    fallbackClearance: 78 + MORE_OVERLAY_BOTTOM_MARGIN_PX,
+  });
   const maxHeight = Math.max(1, bottomBoundary - top);
-  const originX = clamp(
+  const originX = clampToRange(
     triggerRect.left + triggerRect.width / 2 - left,
     18,
     Math.max(18, panelWidth - 18)
@@ -273,6 +240,7 @@ export default function MoreOverlay() {
     queueLayoutVarsUpdate();
 
     const trigger = getMoreOverlayTriggerElement();
+    const contentFrame = document.querySelector(AUTHENTICATED_CONTENT_FRAME_SELECTOR);
     const bottomNav = document.querySelector('nav[aria-label="Main navigation"]');
     const resizeObserver = typeof ResizeObserver === 'function'
       ? new ResizeObserver(queueLayoutVarsUpdate)
@@ -280,6 +248,7 @@ export default function MoreOverlay() {
 
     if (resizeObserver) {
       if (trigger) resizeObserver.observe(trigger);
+      if (contentFrame) resizeObserver.observe(contentFrame);
       if (bottomNav) resizeObserver.observe(bottomNav);
       if (panelRef.current) resizeObserver.observe(panelRef.current);
     }

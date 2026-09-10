@@ -7,7 +7,7 @@ import {
   INDEXABLE_PUBLIC_PATHS,
   NOINDEX_PUBLIC_ROUTES,
   PROTECTED_ROUTE_PATHS,
-} from '../src/legacy-app/seo/routeManifest.js';
+} from '../src/web/seo/routeManifest.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const failures = [];
@@ -115,7 +115,7 @@ assert(articleRoute.includes('useLocalSearchParams'), 'Dynamic article routing m
 assert(articleRoute.includes('generateStaticParams'), 'Dynamic article routing must preserve static params for public web export.');
 assert(articleRoute.includes('PublicRouteScreen') || articleRoute.includes('shell="public"'), 'Dynamic article route must remain in the public route group.');
 
-const legacyStaticPublicPaths = [
+const manifestStaticPublicPaths = [
   ...INDEXABLE_PUBLIC_PATHS.filter((routePath) => !routePath.startsWith('/articles/')),
   ...NOINDEX_PUBLIC_ROUTES.map((route) => route.path),
 ].sort();
@@ -124,17 +124,17 @@ const expoStaticPublicPaths = [
   ...Object.keys(routeFiles.auth),
 ].sort();
 assert(
-  JSON.stringify(legacyStaticPublicPaths) === JSON.stringify(expoStaticPublicPaths),
-  `Expo static public/auth route set must match the legacy public route manifest. Legacy=${JSON.stringify(legacyStaticPublicPaths)} Expo=${JSON.stringify(expoStaticPublicPaths)}`,
+  JSON.stringify(manifestStaticPublicPaths) === JSON.stringify(expoStaticPublicPaths),
+  `Expo static public/auth route set must match the canonical SEO route manifest. Manifest=${JSON.stringify(manifestStaticPublicPaths)} Expo=${JSON.stringify(expoStaticPublicPaths)}`,
 );
 
-const legacyProtected = [...PROTECTED_ROUTE_PATHS].sort();
+const manifestProtected = [...PROTECTED_ROUTE_PATHS].sort();
 const expoProtectedCanonical = Object.keys(routeFiles.protected)
   .filter((routePath) => routePath !== '/feedback' && routePath !== '/install-app')
   .sort();
 assert(
-  JSON.stringify(legacyProtected) === JSON.stringify(expoProtectedCanonical),
-  `Expo protected route set must match the legacy protected manifest. Legacy=${JSON.stringify(legacyProtected)} Expo=${JSON.stringify(expoProtectedCanonical)}`,
+  JSON.stringify(manifestProtected) === JSON.stringify(expoProtectedCanonical),
+  `Expo protected route set must match the canonical protected manifest. Manifest=${JSON.stringify(manifestProtected)} Expo=${JSON.stringify(expoProtectedCanonical)}`,
 );
 
 assert(!Object.values(routeFiles).some((routes) => Object.prototype.hasOwnProperty.call(routes, '/more')), '/more is not a verified canonical runtime route and must not be invented by Phase 1B.2.');
@@ -166,27 +166,14 @@ for (const absolute of walk(path.join(root, 'src/app'))) {
   for (const forbiddenImport of forbiddenImports) {
     assert(!source.includes(forbiddenImport), `${relative} must not import product/business/runtime code directly from Expo route files (${forbiddenImport}).`);
   }
-  const isPhase1HAuthRoute = relative === 'src/app/(auth)/login.tsx'
-    && source.includes('@/features/auth/universal/AuthLoginScreen');
-  const isPhase1IAuthenticatedFeatureRoute = (
-    relative.startsWith('src/app/(onboarding)/')
-    || relative.startsWith('src/app/(protected)/')
-  ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen');
-  const isPhase1IAuthenticatedWebLayout = (
-    relative === 'src/app/(onboarding)/_layout.web.tsx'
-    || relative === 'src/app/(protected)/_layout.web.tsx'
-  ) && source.includes('@/features/protected/universal/AuthenticatedFeatureRuntime.web');
-  if (
-    source.includes('@/features/')
-    && !relative.startsWith('src/app/(public)/')
-    && !isPhase1HAuthRoute
-    && !isPhase1IAuthenticatedFeatureRoute
-    && !isPhase1IAuthenticatedWebLayout
-  ) {
-    assert(false, `${relative} must not import feature UI before its feature migration phase.`);
-  }
   if (relative.startsWith('src/app/(public)/') && source.includes('@/features/') && !source.includes('@/features/public/universal/')) {
-    assert(false, `${relative} may only enter migrated public UI through the Phase 1G universal public boundary.`);
+    assert(false, `${relative} may only enter public UI through the universal public boundary.`);
+  }
+  if (relative === 'src/app/(auth)/login.tsx' && source.includes('@/features/') && !source.includes('@/features/auth/universal/AuthLoginScreen')) {
+    assert(false, `${relative} must enter authentication UI through the universal auth boundary.`);
+  }
+  if ((relative.startsWith('src/app/(protected)/') || relative.startsWith('src/app/(onboarding)/')) && source.includes('@/legacy-app/')) {
+    assert(false, `${relative} must not reference retired legacy application ownership.`);
   }
 }
 

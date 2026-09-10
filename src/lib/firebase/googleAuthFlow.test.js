@@ -21,7 +21,6 @@ describe('googleAuthFlow', () => {
     standalone = false,
     displayModeStandalone = false,
     hostname = '',
-    capacitorNative = false,
   } = {}) {
     const storage = new Map();
 
@@ -44,9 +43,6 @@ describe('googleAuthFlow', () => {
           getItem: (key) => storage.get(`session:${key}`) ?? null,
           setItem: (key, value) => storage.set(`session:${key}`, value),
           removeItem: (key) => storage.delete(`session:${key}`),
-        },
-        Capacitor: {
-          isNativePlatform: () => capacitorNative,
         },
         localStorage: {
           getItem: (key) => storage.get(`local:${key}`) ?? null,
@@ -156,18 +152,6 @@ describe('googleAuthFlow', () => {
     expect(getBlockedGoogleAuthBrowserGuidance(environment)).toContain('Chrome');
   });
 
-
-  it('allows Google sign-in inside Capacitor native because native auth owns that path', () => {
-    const environment = createEnvironment({
-      capacitorNative: true,
-      userAgent:
-        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
-    });
-
-    expect(isLikelyEmbeddedWebView(environment)).toBe(true);
-    expect(shouldBlockGoogleAuthInCurrentBrowser(environment)).toBe(false);
-    expect(getBlockedGoogleAuthBrowserGuidance(environment)).toBe('');
-  });
 
   it('keeps popup for desktop Safari instead of same-tab redirect', () => {
     const environment = createEnvironment({

@@ -1,5 +1,10 @@
 # fitmacros production readiness baseline
 
+## 2026-09-10 Expo-only forward ownership readiness
+
+The forward repository is now Expo-owned and no longer carries Vite/Capacitor/`src/legacy-app` application runtime ownership. The separately frozen legacy rollback repository is the recovery path. This improves architectural readiness but does **not** close production readiness: authenticated web parity/performance is still under corrective verification, protected feature presentation still needs shared RN/RNW completion, and actual iOS/Android compile/launch evidence remains pending.
+
+
 Updated: 2026-07-14
 
 This document records the repository-level production readiness baseline. It complements physical-device testing and platform-console verification; it does not replace them.

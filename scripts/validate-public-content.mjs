@@ -7,7 +7,7 @@ import {
   INDEXABLE_PUBLIC_ROUTES,
   SITE_ORIGIN,
   seoRouteManifest,
-} from '../src/legacy-app/seo/routeManifest.js';
+} from '../src/web/seo/routeManifest.js';
 import {
   articleRegistry,
   getArticlePath,
@@ -131,9 +131,6 @@ export function collectPublicContentValidationFailures({ root = repoRoot, deploy
   const vercelConfig = deploymentChecks
     ? JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'))
     : null;
-  const prerenderSource = deploymentChecks
-    ? fs.readFileSync(path.join(root, 'scripts', 'prerender-public-pages.mjs'), 'utf8')
-    : '';
 
   const slugs = articleRegistry.map((article) => article.slug);
   const titles = articleRegistry.map((article) => article.title);
@@ -145,37 +142,15 @@ export function collectPublicContentValidationFailures({ root = repoRoot, deploy
 
   let rewrites = [];
   let expoProduction = false;
-  let fallbackIndex = -1;
 
   if (deploymentChecks) {
-    if (!prerenderSource.includes('for (const route of INDEXABLE_PUBLIC_ROUTES)')) {
-      fail('Public prerender pipeline must iterate INDEXABLE_PUBLIC_ROUTES so canonical article routes cannot be omitted from static generation.');
-    }
-
     rewrites = Array.isArray(vercelConfig?.rewrites) ? vercelConfig.rewrites : [];
     expoProduction = vercelConfig?.buildCommand === 'npm run web:build' && vercelConfig?.outputDirectory === 'dist';
-    fallbackIndex = rewrites.findIndex(
-      (rewrite) => rewrite.source === '/(.*)' && rewrite.destination === '/index.html'
-    );
 
-    if (expoProduction) {
-      if (vercelConfig.cleanUrls !== true) fail('Expo production vercel.json must keep cleanUrls enabled for exported static routes.');
-      if (fallbackIndex >= 0) fail('Expo production vercel.json must not retain the legacy SPA fallback rewrite.');
-      if (rewrites.some((rewrite) => String(rewrite.destination || '').endsWith('.html'))) {
-        fail('Expo production vercel.json must not retain legacy explicit .html route rewrites.');
-      }
-    } else {
-      if (fallbackIndex < 0) fail('Legacy vercel.json must preserve the SPA fallback after static public rewrites.');
-
-      const homeRewriteIndex = rewrites.findIndex(
-        (rewrite) => rewrite.source === '/' && rewrite.destination === '/home.html'
-      );
-      if (homeRewriteIndex < 0) fail('Legacy vercel.json must serve the prerendered homepage from /home.html.');
-      else if (fallbackIndex >= 0 && homeRewriteIndex >= fallbackIndex) fail('Homepage static rewrite must run before the SPA fallback.');
-
-      if (!prerenderSource.includes("return path.join(distDir, 'home.html');")) {
-        fail('Legacy public prerender pipeline must keep the homepage in home.html so index.html stays the authenticated SPA fallback shell.');
-      }
+    if (!expoProduction) fail('Forward vercel.json must use the Expo web build pipeline.');
+    if (vercelConfig.cleanUrls !== true) fail('Expo production vercel.json must keep cleanUrls enabled for exported static routes.');
+    if (rewrites.some((rewrite) => rewrite.source === '/(.*)' || String(rewrite.destination || '').endsWith('.html'))) {
+      fail('Expo production vercel.json must not retain legacy HTML rewrites or an SPA fallback.');
     }
   }
 
@@ -192,7 +167,7 @@ export function collectPublicContentValidationFailures({ root = repoRoot, deploy
       if (route.canonicalUrl !== expectedCanonical) fail(`${prefix} canonical must be ${expectedCanonical}.`);
       if (route.lastModified !== article.updatedAt) fail(`${prefix} route lastModified must match updatedAt.`);
       if (!INDEXABLE_PUBLIC_ROUTES.some((candidate) => candidate.path === articlePath && candidate.article?.slug === article.slug)) {
-        fail(`${prefix} is absent from INDEXABLE_PUBLIC_ROUTES and therefore from the shared prerender route set.`);
+        fail(`${prefix} is absent from INDEXABLE_PUBLIC_ROUTES and therefore from the Expo static route set.`);
       }
     }
 
@@ -200,13 +175,6 @@ export function collectPublicContentValidationFailures({ root = repoRoot, deploy
     if (countOccurrences(sitemapXml, canonicalEntry) !== 1) fail(`${prefix} must appear exactly once in public/sitemap.xml.`);
     if (!sitemapXml.includes(`${canonicalEntry}\n    <lastmod>${article.updatedAt}</lastmod>`)) fail(`${prefix} sitemap lastmod must match updatedAt.`);
 
-    if (deploymentChecks && !expoProduction) {
-      const staticRewriteIndex = rewrites.findIndex(
-        (rewrite) => rewrite.source === articlePath && rewrite.destination === `${articlePath}.html`
-      );
-      if (staticRewriteIndex < 0) fail(`${prefix} is missing its explicit legacy Vercel static rewrite.`);
-      else if (fallbackIndex >= 0 && staticRewriteIndex >= fallbackIndex) fail(`${prefix} static rewrite must run before the SPA fallback.`);
-    }
   }
 
   return failures;
