@@ -14,6 +14,7 @@ const requiredFiles = [
   'src/features/protected/universal/protectedFeatureRegistry.ts',
   'src/features/protected/universal/protectedRouteNavigation.ts',
   'src/features/protected/universal/useLegacyProtectedRouteSync.web.ts',
+  'src/navigation/protected/ProtectedNavigationContext.jsx',
   'src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx',
   'src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts',
   'src/features/protected/universal/AuthenticatedFeatureRouteScreen.web.tsx',
@@ -150,7 +151,20 @@ const routeNavigation = read('src/features/protected/universal/protectedRouteNav
 assert(routeNavigation.includes('AUTHENTICATED_MORE_PATH_BY_SCREEN'), 'Phase 1I route bridge must reuse the verified authenticated More path contract.');
 assert(routeNavigation.includes('appRouteByTab') && routeNavigation.includes('getAppTabForPath'), 'Phase 1I route bridge must reuse canonical legacy tab/path ownership.');
 const routeSyncHook = read('src/features/protected/universal/useLegacyProtectedRouteSync.web.ts');
-assert(routeSyncHook.includes('lastProcessedRouterPathRef'), 'Phase 1I route bridge must distinguish actual URL changes from store-driven tab changes so bidirectional sync cannot fight itself.');
+assert(routeSyncHook.includes('Expo Router is the web URL/navigation authority'), 'Phase 1 corrective navigation must make Expo Router the explicit web navigation authority.');
+assert(routeSyncHook.includes('navigateToTab') && routeSyncHook.includes('navigateToMoreScreen') && routeSyncHook.includes('router.push'), 'Phase 1 corrective navigation must expose router-owned tab and More-context navigation actions.');
+assert(!routeSyncHook.includes('routeHydrated') && !routeSyncHook.includes('lastProcessedRouterPathRef'), 'Phase 1 corrective navigation must not retain the transitional bidirectional route-hydration loop.');
+const protectedNavigationContext = read('src/navigation/protected/ProtectedNavigationContext.jsx');
+assert(protectedNavigationContext.includes('ProtectedNavigationProvider') && protectedNavigationContext.includes('useProtectedNavigation'), 'Protected navigation must expose one shared bridge that preserves a legacy-store fallback outside Expo.');
+for (const owner of [
+  'src/components/layout/BottomNav.jsx',
+  'src/components/layout/TopNav.jsx',
+  'src/features/more/MoreOverlay.jsx',
+  'src/components/premium/usePremiumPromptController.jsx',
+]) {
+  const source = read(owner);
+  assert(source.includes('useProtectedNavigation'), `${owner} must navigate through the shared Expo-aware protected navigation bridge.`);
+}
 for (const forbidden of ['window.', 'document.', 'navigator.', 'Platform.OS']) {
   assert(!routeNavigation.includes(forbidden), `Shared protected route mapping must remain platform-neutral (${forbidden}).`);
 }
@@ -196,13 +210,13 @@ for (const source of [quickLog, meals]) {
 
 const moreOverlay = read('src/features/more/MoreOverlay.jsx');
 for (const expected of [
-  "navigateToTab('profile')",
-  "navigateToTab('premium')",
-  "navigateToTab('admin')",
-  "navigateToTab('wiki')",
-  "navigateToMoreScreen('feedback')",
-  "navigateToMoreScreen('delete-account')",
-  "navigateToMoreScreen('install-app')",
+  "handleNavigateToTab('profile')",
+  "handleNavigateToTab('premium')",
+  "handleNavigateToTab('admin')",
+  "handleNavigateToTab('wiki')",
+  "handleNavigateToMoreScreen('feedback')",
+  "handleNavigateToMoreScreen('delete-account')",
+  "handleNavigateToMoreScreen('install-app')",
 ]) {
   assert(moreOverlay.includes(expected), `Phase 1I More/settings surface is missing current navigation behavior: ${expected}`);
 }
@@ -257,4 +271,4 @@ if (failures.length) {
 }
 
 console.log('Master-plan Phase 1I protected-feature source validation passed.');
-console.log('Verified: all 10 controlling feature groups, 14 authenticated feature routes, persistent web runtime ownership, exact web legacy/reference owners, authenticated More-context parity, auto-log/Paddle/scanner preservation, profile/session onboarding handoff, and browser-free native compile shells.');
+console.log('Verified: all 10 controlling feature groups, 14 authenticated feature routes, persistent web runtime ownership, Expo Router-owned protected navigation with legacy-store mirroring, authenticated More-context parity, auto-log/Paddle/scanner preservation, profile/session onboarding handoff, and browser-free native compile shells.');

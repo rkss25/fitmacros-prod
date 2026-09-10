@@ -49,6 +49,8 @@ The user explicitly approved direct production cutover on 2026-09-09 after the f
 ## Firebase/auth/data/Functions
 
 - [ ] Existing Firebase test account signs in through the Vercel preview.
+- [ ] Provider login handoff does not insert a second full-screen auth-route loader before the protected bootstrap loader.
+- [ ] BottomNav/TopNav/More protected navigation updates the canonical Expo URL and requested screen without bouncing back to `/today`.
 - [ ] Existing UID/session/onboarding routing remains unchanged.
 - [ ] Existing profile/log/target/template/Brain-memory/entitlement data is readable.
 - [ ] Representative writes remain schema-compatible.

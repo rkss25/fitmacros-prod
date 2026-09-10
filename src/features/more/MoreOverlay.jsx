@@ -28,12 +28,12 @@ import {
   useAccent,
   useCloseMoreOverlayAction,
   useMoreOverlayOpen,
-  useOpenMoreContextScreenAction,
   useSetAccentAction,
-  useSetActiveTabAction,
   useSetThemeAction,
   useTheme,
 } from '../../stores/uiStore.selectors';
+
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 
 import styles from './MoreOverlay.module.css';
 
@@ -211,8 +211,7 @@ export default function MoreOverlay() {
   const open = useMoreOverlayOpen();
   const overlayPresent = open;
   const closeMoreOverlay = useCloseMoreOverlayAction();
-  const setActiveTab = useSetActiveTabAction();
-  const openMoreContextScreen = useOpenMoreContextScreenAction();
+  const { navigateToTab, navigateToMoreScreen } = useProtectedNavigation();
   const theme = useTheme();
   const accent = useAccent();
   const setTheme = useSetThemeAction();
@@ -460,14 +459,14 @@ export default function MoreOverlay() {
   const panelLayoutReady = Boolean(layoutVars);
   const panelMotionClassName = '';
 
-  function navigateToTab(tabKey) {
+  function handleNavigateToTab(tabKey) {
     closeMoreOverlay();
-    setActiveTab(tabKey);
+    navigateToTab(tabKey);
   }
 
-  function navigateToMoreScreen(screenKey) {
+  function handleNavigateToMoreScreen(screenKey) {
     closeMoreOverlay();
-    openMoreContextScreen(screenKey);
+    navigateToMoreScreen(screenKey);
   }
 
   async function handleSignOut() {
@@ -481,16 +480,16 @@ export default function MoreOverlay() {
 
   function handleInstallApp() {
     recordPwaInstallSurfaceShown('more_menu_install_page');
-    navigateToMoreScreen('install-app');
+    handleNavigateToMoreScreen('install-app');
   }
 
   function handleGoPremium() {
-    navigateToTab('premium');
+    handleNavigateToTab('premium');
   }
 
   function handleSimulator() {
     if (hasSimulatorAccess) {
-      navigateToTab('projectionSimulator');
+      handleNavigateToTab('projectionSimulator');
       return;
     }
 
@@ -637,7 +636,7 @@ export default function MoreOverlay() {
           <SpecialMenuItem
             title={greeting}
             subtitle="View Profile"
-            onClick={() => navigateToTab('profile')}
+            onClick={() => handleNavigateToTab('profile')}
             visual={(
               <UserAvatar
                 imageSrc={profilePhotoSrc}
@@ -654,8 +653,8 @@ export default function MoreOverlay() {
             <MenuSection label="APP">
               {isAdmin ? (
                 <>
-                  <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => navigateToTab('admin')} />
-                  <MenuRow icon={<appIcons.more.wiki {...rowIconProps} />} label="Wiki" onClick={() => navigateToTab('wiki')} />
+                  <MenuRow icon={<appIcons.more.admin {...rowIconProps} />} label="Admin" onClick={() => handleNavigateToTab('admin')} />
+                  <MenuRow icon={<appIcons.more.wiki {...rowIconProps} />} label="Wiki" onClick={() => handleNavigateToTab('wiki')} />
                 </>
               ) : null}
               <MenuRow
@@ -676,22 +675,22 @@ export default function MoreOverlay() {
               {installEntryVisible ? (
                 <MenuRow icon={<appIcons.more.install {...rowIconProps} />} label="Install App" onClick={handleInstallApp} />
               ) : null}
-              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => navigateToMoreScreen('support')} />
-              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => navigateToMoreScreen('troubleshooting')} />
-              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => navigateToMoreScreen('faq')} />
-              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => navigateToMoreScreen('status')} />
+              <MenuRow icon={<appIcons.more.support {...rowIconProps} />} label="Support Center" onClick={() => handleNavigateToMoreScreen('support')} />
+              <MenuRow icon={<appIcons.more.troubleshooting {...rowIconProps} />} label="Troubleshooting" onClick={() => handleNavigateToMoreScreen('troubleshooting')} />
+              <MenuRow icon={<appIcons.more.faq {...rowIconProps} />} label="FAQ" onClick={() => handleNavigateToMoreScreen('faq')} />
+              <MenuRow icon={<appIcons.more.status {...rowIconProps} />} label="Status" onClick={() => handleNavigateToMoreScreen('status')} />
             </MenuSection>
 
             <MenuSection label="CONTACT">
-              <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => navigateToMoreScreen('contact')} />
-              <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => navigateToMoreScreen('feedback')} />
+              <MenuRow icon={<appIcons.more.contact {...rowIconProps} />} label="Contact" onClick={() => handleNavigateToMoreScreen('contact')} />
+              <MenuRow icon={<appIcons.more.feedback {...rowIconProps} />} label="Feedback" onClick={() => handleNavigateToMoreScreen('feedback')} />
             </MenuSection>
 
             <MenuSection label="LEGAL & ACCOUNT">
-              <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => navigateToMoreScreen('terms')} />
-              <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => navigateToMoreScreen('privacy')} />
+              <MenuRow icon={<appIcons.more.terms {...rowIconProps} />} label="Terms of Service" onClick={() => handleNavigateToMoreScreen('terms')} />
+              <MenuRow icon={<appIcons.more.privacy {...rowIconProps} />} label="Privacy Policy" onClick={() => handleNavigateToMoreScreen('privacy')} />
               <MenuRow icon={<appIcons.more.cookies {...rowIconProps} />} label="Cookie Preferences" onClick={() => setConsentPreferencesOpen(true)} />
-              <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => navigateToMoreScreen('delete-account')} />
+              <MenuRow icon={<appIcons.more.deleteAccount {...rowIconProps} />} label="Delete Account" onClick={() => handleNavigateToMoreScreen('delete-account')} />
             </MenuSection>
 
 

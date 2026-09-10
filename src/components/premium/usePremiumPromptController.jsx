@@ -5,7 +5,7 @@ import {
   useTrackPremiumGateViewAction,
   useTrackPremiumUpgradeClickAction,
 } from '../../stores/billingStore.selectors';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import GoPremiumModal from './GoPremiumModal';
 
 function buildPromptState(featureKey, overrides = {}, source = 'unknown') {
@@ -23,7 +23,7 @@ function buildPromptState(featureKey, overrides = {}, source = 'unknown') {
 }
 
 export default function usePremiumPromptController(defaultSource = 'unknown') {
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const trackPremiumGateView = useTrackPremiumGateViewAction();
   const trackPremiumUpgradeClick = useTrackPremiumUpgradeClickAction();
   const [promptState, setPromptState] = useState(null);
@@ -47,8 +47,8 @@ export default function usePremiumPromptController(defaultSource = 'unknown') {
     }
 
     setPromptState(null);
-    setActiveTab('premium');
-  }, [defaultSource, promptState, setActiveTab, trackPremiumUpgradeClick]);
+    navigateToTab('premium');
+  }, [defaultSource, navigateToTab, promptState, trackPremiumUpgradeClick]);
 
   const premiumPromptModal = (
     <GoPremiumModal

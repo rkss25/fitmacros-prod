@@ -2,6 +2,14 @@
 
 Last updated: 2026-09-10
 
+## 2026-09-10 Phase 1 corrective auth/navigation checkpoint
+
+Live testing showed two remaining Phase 1 regressions: provider sign-in inserted an extra auth-route full-screen spinner before the real protected bootstrap loader, and the transitional bidirectional protected-route bridge allowed legacy tab state and Expo Router to compete for navigation authority. Bottom/top/More navigation could therefore enter a loader and return to `/today` instead of committing the requested canonical route.
+
+Source is corrected without redesign: an explicit provider handoff now keeps `/login` mounted until the shared session resolves, after which the protected runtime owns the one real startup/bootstrap loader. Expo Router is now the protected web navigation authority; route changes mirror one-way into the legacy UI store only so the existing AppShell can continue rendering during corrective migration. A shared protected-navigation context lets existing UI components request canonical Expo navigation while preserving legacy-store fallback when rendered outside the Expo runtime.
+
+This is still transitional Phase 1 architecture: protected feature presentation remains legacy DOM/CSS-owned and native protected routes remain compile surfaces. The correction removes navigation competition; it does not claim Phase 1 protected UI migration or Phase 2 native polish complete.
+
 ## 2026-09-09 post-theme-isolation web regression correction
 
 Live verification after the first public theme isolation exposed four regressions that are now corrected in source but still require one fresh Expo web build/deployment verification: the shared fitmacros SVG mark could disappear, secondary Facebook/email login controls inherited incorrect root-theme semantic aliases inside the first public scope, Google popup login could remain stuck in the Expo startup handoff until refresh, and protected DOM/CSS screens no longer received the authenticated document theme/accent attributes formerly applied by legacy `App.jsx`.

@@ -12,7 +12,7 @@ import {
   useAdminClaimsStatus,
   useRefreshAdminClaimsAction,
 } from '../../stores/authStore.selectors';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import { wikiArticles } from './wikiContent';
 
 import styles from './FitmacrosWikiScreen.module.css';
@@ -162,7 +162,7 @@ function getFirstVisibleSectionId(visibleArticles = []) {
 }
 
 function WikiAccessMessage({ title, description, status = 'neutral' }) {
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const refreshAdminClaims = useRefreshAdminClaimsAction();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -182,7 +182,7 @@ function WikiAccessMessage({ title, description, status = 'neutral' }) {
         <h1>{title}</h1>
         <p>{description}</p>
         <div className={styles.accessActions}>
-          <Button type="button" variant="secondary" size="small" onClick={() => setActiveTab('dashboard')}>
+          <Button type="button" variant="secondary" size="small" onClick={() => navigateToTab('dashboard')}>
             Back to Today
           </Button>
           <Button type="button" variant="primary" size="small" onClick={handleRefreshClaims} disabled={refreshing}>

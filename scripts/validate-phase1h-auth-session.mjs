@@ -153,6 +153,7 @@ for (const forbidden of ['<div', '<form', 'window.', 'document.', 'navigator.', 
 const routeBoundary = read('src/navigation/auth/AuthRouteBoundary.tsx');
 assert(routeBoundary.includes('resolveAuthRouteGate'), 'Auth route boundary must delegate decisions to the shared deterministic session model.');
 assert(routeBoundary.includes('label=""') && routeBoundary.includes('accessibilityLabel="Loading fitmacros"'), 'Auth route boundary must preserve a single text-free loader with an accessibility label.');
+assert(routeBoundary.includes("kind === 'auth' && session.authLoginHandoffActive") && routeBoundary.includes('return children;'), 'Auth provider handoff must keep the existing login surface mounted instead of inserting a second full-screen loader before the protected bootstrap loader.');
 const loadingIndicator = read('src/components/primitives/LoadingIndicator.tsx');
 assert(loadingIndicator.includes('accessibilityLabel?: string'), 'Shared loading primitive must support non-visible accessibility copy.');
 assert(loadingIndicator.includes("accessibilityLabel || label || 'Loading'"), 'Shared loading primitive must remain accessible when visible loader copy is intentionally empty.');
@@ -186,4 +187,4 @@ if (failures.length) {
 }
 
 console.log('Phase 1H authentication/session source validation passed.');
-console.log('Verified: current web providers and Firebase UID/session semantics, shared app-level session routing, text-free startup loader behavior, platform-neutral auth UI, fail-closed native compile shell, and Phase 2 native-provider deferral.');
+console.log('Verified: current web providers and Firebase UID/session semantics, shared app-level session routing, no duplicate provider-handoff loader, text-free startup loader behavior, platform-neutral auth UI, fail-closed native compile shell, and Phase 2 native-provider deferral.');

@@ -15,12 +15,12 @@ import {
 } from '../../../stores/billingStore.selectors';
 import {
   useResolveFeedbackAction,
-  useSetActiveTabAction,
   useShowFeedbackLoaderAction,
 } from '../../../stores/uiStore.selectors';
 import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
 import { trackEvent } from '../../../lib/observability/analytics';
 import { analyticsEvents } from '../../../lib/observability/eventCatalog';
+import { useProtectedNavigation } from '../../../navigation/protected/ProtectedNavigationContext';
 
 import Button from '../../../components/ui/Button';
 import styles from './ProfileSubscriptionSection.module.css';
@@ -260,7 +260,7 @@ export default function ProfileSubscriptionSection() {
   const [busy, setBusy] = useState(false);
   const planSummary = usePlanSummary();
   const billingLoading = useBillingLoading();
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const showFeedbackLoader = useShowFeedbackLoaderAction();
   const resolveFeedback = useResolveFeedbackAction();
   const billingPolicy = getBillingRuntimePolicy();
@@ -270,7 +270,7 @@ export default function ProfileSubscriptionSection() {
   const hasManagedPremiumPlan = Boolean(isPremium && !isAdminAccess && !isAdminOverride);
 
   function handleGoPremium() {
-    setActiveTab('premium');
+    navigateToTab('premium');
   }
 
   async function handleManageSubscription() {

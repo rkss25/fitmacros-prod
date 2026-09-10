@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 
 import AccountDeletionRestorePrompt from '@/features/account/AccountDeletionRestorePrompt';
 import AuthenticatedShell from '@/legacy-app/AuthenticatedShell';
@@ -8,6 +8,7 @@ import CenteredLoader from '@/components/ui/CenteredLoader';
 import GlobalFeedbackLayer from '@/components/ui/GlobalFeedbackLayer';
 import NetworkStatusBanner from '@/components/system/NetworkStatusBanner';
 import RuntimeFallbackScreen from '@/components/system/RuntimeFallbackScreen';
+import { ProtectedNavigationProvider } from '@/navigation/protected/ProtectedNavigationContext';
 import useAccountDeletionGuard from '@/lib/hooks/useAccountDeletionGuard';
 import useAppBootstrap from '@/lib/hooks/useAppBootstrap';
 import useNetworkStatus from '@/lib/hooks/useNetworkStatus';
@@ -75,7 +76,11 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
   const userId = session.user?.uid || '';
   const isOnboardingComplete = session.onboardingStatus === ONBOARDING_STATUS.complete;
   const activeTab = useActiveTab();
-  const { pathname, routeHydrated } = useLegacyProtectedRouteSync(path);
+  const { pathname, navigateToTab, navigateToMoreScreen } = useLegacyProtectedRouteSync(path);
+  const protectedNavigation = useMemo(() => Object.freeze({
+    navigateToTab,
+    navigateToMoreScreen,
+  }), [navigateToMoreScreen, navigateToTab]);
 
   const loadProfile = useLoadProfileAction();
   const clearProfile = useClearProfileAction();
@@ -210,7 +215,7 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
     );
   }
 
-  if (appBootstrapping || !routeHydrated) {
+  if (appBootstrapping) {
     return (
       <>
         <CenteredLoader fullScreen />
@@ -219,7 +224,8 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
   }
 
   return (
-    <>
+    <ProtectedNavigationProvider value={protectedNavigation}>
+      <>
       <AuthenticatedShell
         activeTab={activeTab}
         isOnboardingComplete={isOnboardingComplete}
@@ -228,6 +234,7 @@ export default function AuthenticatedFeatureRuntime({ path = '' }: Authenticated
       />
       {isOnboardingComplete ? <NetworkStatusBanner /> : null}
       <GlobalFeedbackLayer suppressLoading={!isOnboardingComplete} />
-    </>
+      </>
+    </ProtectedNavigationProvider>
   );
 }

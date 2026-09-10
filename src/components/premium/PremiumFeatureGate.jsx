@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { getUpgradePromptCopy } from '../../domain/features';
 import { usePremiumGateState } from '../../stores/billingStore.selectors';
-import { useSetActiveTabAction } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import usePremiumPrompt from './usePremiumPrompt';
@@ -17,7 +17,7 @@ export default function PremiumFeatureGate({
   description = '',
 }) {
   const gate = usePremiumGateState(featureKey);
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const { openPremiumPrompt } = usePremiumPrompt(source);
 
   const copy = useMemo(() => getUpgradePromptCopy(featureKey), [featureKey]);
@@ -53,7 +53,7 @@ export default function PremiumFeatureGate({
         <div className={styles.actions}>
           <Button
             variant="bordered"
-            onClick={() => setActiveTab(fallbackTab)}
+            onClick={() => navigateToTab(fallbackTab)}
             noPressEffect
           >
             Not now

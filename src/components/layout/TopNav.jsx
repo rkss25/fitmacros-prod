@@ -5,16 +5,16 @@ import { CONNECTED_MENU_ACTIVE_VARIANTS, CONNECTED_MENU_VARIANTS, getConnectedMe
 import IconButton from '../ui/IconButton';
 import {
   useMoreOverlayOpen,
-  useSetActiveTabAction,
   useToggleMoreOverlayAction,
 } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 
 import styles from './TopNav.module.css';
 
 
 export default function TopNav() {
   const moreOverlayOpen = useMoreOverlayOpen();
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const toggleMoreOverlay = useToggleMoreOverlayAction();
   const connectedMoreTriggerProps = getConnectedMenuTriggerProps({
     open: moreOverlayOpen,
@@ -50,14 +50,14 @@ export default function TopNav() {
           type="button"
           className={styles.brandTitle}
           size="sm"
-          onClick={() => setActiveTab('dashboard')}
+          onClick={() => navigateToTab('dashboard')}
           aria-label="Go to Today"
           title="Go to Today"
         />
 
         <IconButton
           icon={appIcons.layout.notifications}
-          onClick={() => setActiveTab('notifications')}
+          onClick={() => navigateToTab('notifications')}
           title="Open notifications"
           aria-label="Open notifications"
           size={22}

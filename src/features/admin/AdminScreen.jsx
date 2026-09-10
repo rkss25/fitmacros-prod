@@ -28,7 +28,8 @@ import {
   useRefreshAdminClaimsAction,
   useSetAdminPlanSimulationModeAction,
 } from '../../stores/authStore.selectors';
-import { useSetActiveTabAction, useShowFeedbackToastAction } from '../../stores/uiStore.selectors';
+import { useShowFeedbackToastAction } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import {
   adminGetDailyUserMovement,
   adminGetServerJobsOverview,
@@ -947,7 +948,7 @@ function mergeAutoBackfillPayload(currentOverview, nextPayload) {
 }
 
 function AdminAccessMessage({ title, description, status = 'neutral' }) {
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const refreshAdminClaims = useRefreshAdminClaimsAction();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -972,7 +973,7 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
           <p>{description}</p>
         </div>
         <div className={styles.accessActions}>
-          <Button type="button" variant="secondary" size="small" onClick={() => setActiveTab('dashboard')}>
+          <Button type="button" variant="secondary" size="small" onClick={() => navigateToTab('dashboard')}>
             Back to Today
           </Button>
           <Button type="button" variant="primary" size="small" onClick={handleRefreshClaims} disabled={refreshing}>

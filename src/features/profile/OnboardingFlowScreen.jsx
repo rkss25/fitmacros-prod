@@ -12,7 +12,7 @@ import {
   useSaveTargetAction,
   useTargetSaving,
 } from '../../stores/targetStore.selectors';
-import { useUiStore } from '../../stores/uiStore';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import {
   useClearFeedbackAction,
   useResolveFeedbackAction,
@@ -85,7 +85,7 @@ export default function OnboardingFlowScreen({
   const clearFeedback = useClearFeedbackAction();
   const showFeedbackToast = useShowFeedbackToastAction();
   const resolveFeedback = useResolveFeedbackAction();
-  const setActiveTab = useUiStore((state) => state.setActiveTab);
+  const { navigateToTab } = useProtectedNavigation();
   const isAdminOnboardingSimulation = isAdminOnboardingSimulationMode(adminSimulationMode);
   const shouldSaveAdminSimulation = adminSimulationMode === ADMIN_ONBOARDING_SIMULATION_MODES.SAVE;
 
@@ -496,7 +496,7 @@ export default function OnboardingFlowScreen({
 
       void requestWelcomeEmailAfterOnboarding();
 
-      setActiveTab('dashboard');
+      navigateToTab('dashboard');
 
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem(buildStorageKey(user?.uid));

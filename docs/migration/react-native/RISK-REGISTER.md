@@ -251,3 +251,12 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
 | --- | --- | --- | --- | --- | --- |
 | Expo static HTML exists but React Navigation/RNW root collapses to a blank browser viewport | Confirmed | Critical | keep `ScrollViewStyleReset` in `src/app/+html.tsx`; source validator requires the reset; redeploy and verify normal + Incognito rendering before cutover evidence advances | crawler/page source contains full content and assets load, but browser shows only background with no actionable console error | Phase 1G/1M |
+
+## 2026-09-10 protected navigation/auth transition corrective risks
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Expo Router and legacy tab state compete for route ownership | Confirmed before correction | High | Expo Router initiates canonical navigation; legacy state mirrors pathname one-way through `useLegacyProtectedRouteSync.web.ts`; shared UI calls `ProtectedNavigationContext` | tapping History/Quick Log/etc. shows loader then returns to `/today`, URL and active screen disagree, or sync effect calls `router.push` from observed store state | Phase 1 corrective |
+| Provider login displays duplicate startup loaders | Confirmed before correction | Medium/High | keep `/login` mounted while `authLoginHandoffActive`; protected runtime owns the one real post-auth bootstrap loader | popup closes, a generic centered spinner appears on public login chrome, then a second startup loader appears | Phase 1H corrective |
+| Legacy-store fallback accidentally becomes forward navigation authority again | Low/Medium | High | source validator requires Expo-aware protected navigation bridge on shared nav owners and forbids the old bidirectional hydration loop | new forward Expo component calls only `setActiveTab` for canonical route changes without the protected navigation bridge | Phase 1 corrective |
+

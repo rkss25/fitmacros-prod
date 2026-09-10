@@ -1,5 +1,13 @@
 # fitmacros React Native migration parity matrix
 
+## 2026-09-10 corrective auth/navigation parity checkpoint
+
+- `/login`: explicit provider handoff preserves the existing login surface; no extra auth-boundary full-screen spinner is inserted before protected startup/bootstrap.
+- Primary protected navigation: BottomNav and TopNav now request canonical Expo Router navigation through the shared protected-navigation bridge.
+- More/settings and secondary protected actions: Profile/Premium/Admin/Wiki/Notifications and authenticated More-context destinations use the same bridge in Expo while keeping legacy-store fallback outside Expo.
+- Transitional AppShell state: Expo pathname mirrors one-way into `activeTab` / More context for current DOM/CSS presentation. Legacy UI state no longer pushes a second competing route from the synchronization effect.
+- Remaining parity debt: protected feature rendering is still legacy DOM/CSS-owned; full RN/RNW feature ownership remains Phase 1 corrective work and is not deferred to Phase 2.
+
 Status: **Phase 1M pre-cutover candidate.** Phase 1K and Phase 1L are accepted for sequencing by explicit user instruction. The controlling Phase 1M ledger below supersedes older candidate/pending wording in the historical sections of this file; those sections remain provenance only. Production promotion and Vite/Capacitor retirement are not yet approved.
 
 

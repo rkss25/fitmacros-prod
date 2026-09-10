@@ -1,3 +1,9 @@
+## 2026-09-10 — Phase 1 auth handoff and protected navigation authority correction
+- Removed the extra Expo auth-route full-screen loader during an explicit provider handoff: `/login` now keeps its existing sign-in surface mounted until the shared session resolves, then the protected runtime owns the single real startup/bootstrap loader.
+- Replaced the transitional bidirectional protected-route sync with one-way Expo Router → legacy-store mirroring. Added a shared protected-navigation bridge so BottomNav, TopNav, More/settings, Premium prompts, onboarding completion, Profile subscription, Admin and Wiki navigation invoke Expo Router directly in the forward Expo runtime while retaining the legacy store fallback outside Expo.
+- Removed `routeHydrated` as a protected-runtime render blocker, preventing route synchronization itself from introducing a full-screen loader on sibling protected navigation.
+- Updated Phase 1H/1I source validators and migration/readiness docs to enforce Expo Router as web navigation authority. No product redesign, Brain/Firebase/billing/ads/consent semantics, dependency versions, or native Phase 2 provider work changed.
+
 ## 2026-09-10 — Public theme ownership clarification
 - Corrected the public theme architecture so it is an independent public-page theme, not a nested authenticated `dark` theme. `PublicSiteChrome.web.tsx` now declares only `data-public-theme="default"` and loads a dedicated `publicTheme.web.css` palette. That palette is intentionally seeded from the currently approved authenticated dark appearance so there is no redesign today, but it no longer consumes authenticated `data-theme` or `data-accent` state and can diverge later during the public-site redesign. Authenticated light/dark/system and accent configuration remains unchanged.
 

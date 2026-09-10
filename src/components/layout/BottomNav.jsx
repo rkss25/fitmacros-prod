@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  useActiveTab,
-  useSetActiveTabAction,
-} from '../../stores/uiStore.selectors';
+import { useActiveTab } from '../../stores/uiStore.selectors';
+import { useProtectedNavigation } from '../../navigation/protected/ProtectedNavigationContext';
 import { appTabs } from '../../legacy-app/navigation';
 import TapFeedbackButton from '../ui/TapFeedbackButton';
 
@@ -12,7 +10,7 @@ const primaryTabKeys = new Set(appTabs.map((tab) => tab.key));
 
 export default function BottomNav() {
   const activeTab = useActiveTab();
-  const setActiveTab = useSetActiveTabAction();
+  const { navigateToTab } = useProtectedNavigation();
   const tabRefs = useRef({});
   const [lastPrimaryTab, setLastPrimaryTab] = useState(
     primaryTabKeys.has(activeTab) ? activeTab : appTabs[0]?.key || 'dashboard'
@@ -35,7 +33,7 @@ export default function BottomNav() {
       return;
     }
 
-    setActiveTab(tabKey);
+    navigateToTab(tabKey);
   }
 
   function handleTabPointerDown(event, tabKey) {
@@ -72,11 +70,11 @@ export default function BottomNav() {
 
       if (nextIndex >= 0) {
         const nextTab = appTabs[nextIndex];
-        setActiveTab(nextTab.key);
+        navigateToTab(nextTab.key);
         tabRefs.current[nextTab.key]?.focus();
       }
     },
-    [setActiveTab, visualActiveTab]
+    [navigateToTab, visualActiveTab]
   );
 
   return (

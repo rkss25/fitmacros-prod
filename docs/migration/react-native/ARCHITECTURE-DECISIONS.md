@@ -646,3 +646,15 @@ The public website is a branded marketing surface that needs presentation owners
 - native public fallback behavior and Phase 2 native theming are unchanged;
 - no business, Firebase, billing, ads, consent, or routing behavior changes.
 
+## ADR-041 — Expo Router is the sole protected web navigation authority during corrective migration
+
+**Status:** Accepted 2026-09-10.
+
+**Decision:** In the forward Expo web runtime, canonical protected navigation is initiated through Expo Router. The legacy UI store remains a temporary presentation mirror only: the current pathname may update `activeTab` / More-context state so `AuthenticatedShell` and `AppShell` can render the existing feature owners, but store changes must not independently push a competing route. Existing DOM components use `ProtectedNavigationContext` so Expo can supply router-owned navigation while the frozen/legacy runtime retains its store-only fallback.
+
+**Reason:** The prior bidirectional `useLegacyProtectedRouteSync.web.ts` let two routing authorities react to each other. Live navigation could show an intermediate loader and collapse back to `/today`. One authority removes the loop without prematurely rewriting protected feature UI.
+
+**Auth companion rule:** An explicit login-provider handoff must not insert an additional full-screen `AuthRouteBoundary` loader. `/login` stays mounted during the handoff, then the protected runtime may show the one real startup/bootstrap loader after routing.
+
+**Non-goals:** This ADR does not finish protected RN/RNW screen migration, remove `AuthenticatedShell`, retire Vite/Capacitor, or implement Phase 2 native navigation/provider polish.
+

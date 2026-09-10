@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { usePathname, useRouter } from 'expo-router';
 
 import {
@@ -22,23 +22,17 @@ export default function useLegacyProtectedRouteSync(requestedPath = '') {
   const setActiveTab = useSetActiveTabAction();
   const openMoreContextScreen = useOpenMoreContextScreenAction();
   const resetMoreContextScreen = useResetMoreContextScreenAction();
-  const [hydratedPath, setHydratedPath] = useState('');
-  const lastProcessedRouterPathRef = useRef('');
 
+  // Expo Router is the web URL/navigation authority. This effect only mirrors
+  // the current canonical pathname into the transitional legacy UI store so
+  // the existing AppShell can render the correct feature while it is migrated.
   useEffect(() => {
-    if (lastProcessedRouterPathRef.current === routerPath) {
-      return;
-    }
-    lastProcessedRouterPathRef.current = routerPath;
-
     if (routerPath === '/onboarding') {
-      setHydratedPath(routerPath);
       return;
     }
 
     const route = resolveLegacyProtectedUiState(routerPath);
     if (!route) {
-      setHydratedPath(routerPath);
       return;
     }
 
@@ -46,15 +40,17 @@ export default function useLegacyProtectedRouteSync(requestedPath = '') {
       if (activeTab !== 'more' || moreContextScreen !== route.moreScreen) {
         openMoreContextScreen(route.moreScreen);
       }
-    } else {
-      if (activeTab !== route.tab) {
-        setActiveTab(route.tab);
-      } else if (moreContextScreen) {
-        resetMoreContextScreen();
-      }
+      return;
     }
 
-    setHydratedPath(routerPath);
+    if (activeTab !== route.tab) {
+      setActiveTab(route.tab);
+      return;
+    }
+
+    if (moreContextScreen) {
+      resetMoreContextScreen();
+    }
   }, [
     activeTab,
     moreContextScreen,
@@ -64,21 +60,47 @@ export default function useLegacyProtectedRouteSync(requestedPath = '') {
     setActiveTab,
   ]);
 
-  useEffect(() => {
-    if (!hydratedPath || hydratedPath !== routerPath || routerPath === '/onboarding') {
+  const navigateToTab = useCallback((tabKey: string) => {
+    const nextPath = resolveLegacyProtectedPath({
+      activeTab: tabKey,
+      moreContextScreen: null,
+    });
+
+    if (!nextPath) {
       return;
     }
 
-    const nextPath = resolveLegacyProtectedPath({ activeTab, moreContextScreen });
-    if (!nextPath || nextPath === routerPath) {
+    if (activeTab !== tabKey) {
+      setActiveTab(tabKey);
+    }
+
+    if (nextPath !== routerPath) {
+      router.push(nextPath as never);
+    }
+  }, [activeTab, router, routerPath, setActiveTab]);
+
+  const navigateToMoreScreen = useCallback((screenKey: string) => {
+    const nextPath = resolveLegacyProtectedPath({
+      activeTab: 'more',
+      moreContextScreen: screenKey,
+    });
+
+    if (!nextPath) {
       return;
     }
 
-    router.push(nextPath as never);
-  }, [activeTab, hydratedPath, moreContextScreen, router, routerPath]);
+    if (activeTab !== 'more' || moreContextScreen !== screenKey) {
+      openMoreContextScreen(screenKey);
+    }
+
+    if (nextPath !== routerPath) {
+      router.push(nextPath as never);
+    }
+  }, [activeTab, moreContextScreen, openMoreContextScreen, router, routerPath]);
 
   return {
     pathname: routerPath,
-    routeHydrated: routerPath === '/onboarding' || hydratedPath === routerPath,
+    navigateToTab,
+    navigateToMoreScreen,
   } as const;
 }
