@@ -1,5 +1,11 @@
 # fitmacros React Native migration status
 
+## 2026-09-11 Phase 2B — isolated CNG Firebase-config transport correction
+
+The first development CNG run after adding the verified Firebase native client files failed inside the isolated validator workspace, not because the repository config files were missing. `app.config.ts` correctly referenced `config/firebase/development/GoogleService-Info.plist` and `google-services.json`, but `scripts/validate-expo-native-prebuild.mjs` did not copy `config/firebase/` into its temporary prebuild directory. The harness now includes that directory. The Android application-id message from the same run is secondary to the aborted iOS prebuild and is not treated as a separate identity regression.
+
+No product/runtime/auth behavior changed. The next evidence step is a focused rerun of `npm run native:prebuild:development`; Phase 2B native provider activation remains pending.
+
 ## 2026-09-11 Phase 2B — development Firebase native registration
 
 Phase 2B is authorized for migration sequencing while formal Phase 2A EAS/native build-and-launch evidence remains explicitly deferred. The first Phase 2B checkpoint now registers the development native Firebase clients for `app.fitmacros.app.dev` inside the existing `fitmacros-219b1` Firebase project and stores their public client configuration under `config/firebase/development/`. `app.config.ts` attaches those files only to the development variant, preserving preview/production isolation.

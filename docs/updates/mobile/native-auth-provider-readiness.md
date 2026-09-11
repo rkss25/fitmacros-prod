@@ -1,5 +1,7 @@
 # fitmacros native auth provider readiness
 
+> Migration supersession — 2026-09-11: the historical Capacitor-native provider notes below are retained as legacy evidence only. The active forward repository is Expo-owned, and current Phase 2B native auth work uses the Expo/RNFirebase architecture described in `docs/migration/react-native/PHASE-2B-NATIVE-AUTH-LINKS.md`. Development Firebase client registration for `app.fitmacros.app.dev` is configured; provider runtime activation and device QA remain pending.
+
 Updated: 2026-07-01
 
 ## Purpose

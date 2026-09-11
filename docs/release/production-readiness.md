@@ -1,5 +1,11 @@
 # fitmacros production readiness baseline
 
+## 2026-09-11 Phase 2B development Firebase CNG checkpoint
+
+Development Firebase client configuration for `app.fitmacros.app.dev` is present for both iOS and Android. The first isolated development prebuild failed because the validation harness copied `app.config.ts` into a temporary CNG workspace without copying the referenced `config/firebase/` directory. That harness-only transport defect is corrected; it does not indicate a Firebase identity, package/bundle-id, or runtime-auth defect.
+
+A focused `npm run native:prebuild:development` rerun is required before this checkpoint advances. RNFirebase/provider runtime, native Google/Apple sign-in, session bootstrap, email-link handling, Universal Links/App Links, and real-device auth QA remain pending. Formal Phase 2A EAS/native build-and-launch evidence also remains deferred.
+
 ## 2026-09-11 Phase 2A deterministic validation correction
 
 The 2026-09-11 StackBlitz evidence confirms Expo runtime ownership, Phase 2A source/variant configuration, development CNG prebuild, and a 100-route Expo web export, but it also proves Phase 2A was not ready for EAS linkage because strict TypeScript failed and Expo Doctor reported SDK patch drift. This repository fixes those deterministic source/type/dependency owners without changing product behavior or native identity.

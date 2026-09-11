@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-11 — Phase 2B isolated CNG Firebase-config transport fix
+
+- Corrected the Phase 2B development prebuild validation harness after the first Firebase-enabled CNG run failed because the isolated temporary workspace copied `app.config.ts` but omitted the repository-owned `config/firebase/` files referenced by that config.
+- Added `config/firebase` to the isolated prebuild copy set so CNG receives the same development `GoogleService-Info.plist` and `google-services.json` files that exist in the source repository. The application config, Firebase identities, package/bundle IDs, and runtime auth behavior are unchanged.
+- The reported Android application-id failure from that run is treated as secondary evidence from the aborted prebuild, not as a separate Android identity defect. A focused StackBlitz rerun of `npm run native:prebuild:development` remains required.
+
+
 ## 2026-09-11 — Phase 2B development Firebase native registration
 
 - Started the first approved Phase 2B source checkpoint without pulling later native-auth behavior forward. Registered repository ownership for the development Firebase native clients using the existing `fitmacros-219b1` backend and the already-approved development identity `app.fitmacros.app.dev`.

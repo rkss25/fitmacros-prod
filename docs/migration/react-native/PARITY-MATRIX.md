@@ -1,5 +1,12 @@
 # fitmacros React Native migration parity matrix
 
+## Phase 2B CNG Firebase-config correction — 2026-09-11
+
+- Development Firebase client registration/config remains present for `app.fitmacros.app.dev` on iOS and Android.
+- The first isolated development prebuild failed because the validator temporary copy omitted `config/firebase/`; the validator copy set is corrected.
+- No separate Android identity defect is inferred from the aborted run. Focused development prebuild evidence is pending rerun.
+- Native provider/session/link behavior remains unimplemented and therefore open.
+
 ## Phase 2B native auth/links parity — 2026-09-11
 
 - Development Firebase Android client `app.fitmacros.app.dev` in `fitmacros-219b1` — **registered/configured in source**.

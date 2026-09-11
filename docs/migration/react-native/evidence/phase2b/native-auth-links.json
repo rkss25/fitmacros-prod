@@ -1,7 +1,7 @@
 {
   "phase": "2B",
   "status": "in_progress",
-  "checkpoint": "development_firebase_native_registration",
+  "checkpoint": "development_firebase_native_registration_prebuild_transport_corrected",
   "date": "2026-09-11",
   "firebaseProjectId": "fitmacros-219b1",
   "developmentIdentity": {
@@ -22,6 +22,16 @@
   "notes": [
     "Development Firebase app registrations use the existing fitmacros-219b1 backend.",
     "Preview and production variants do not borrow development Firebase client configuration.",
-    "Formal Phase 2A EAS/native build-and-launch evidence remains deferred and is not relabeled as passed."
-  ]
+    "Formal Phase 2A EAS/native build-and-launch evidence remains deferred and is not relabeled as passed.",
+    "Isolated CNG validator now copies config/firebase into its temporary workspace; runtime app configuration is unchanged."
+  ],
+  "validationEvidence": {
+    "expoVariants": "passed_in_stackblitz_2026-09-11",
+    "developmentPrebuild": "pending_rerun_after_validator_copy_fix",
+    "firstPrebuildFailure": {
+      "classification": "validator_harness_transport",
+      "detail": "isolated workspace omitted config/firebase while app.config.ts referenced the development Firebase files",
+      "androidIdentityMessage": "secondary_to_aborted_prebuild"
+    }
+  }
 }

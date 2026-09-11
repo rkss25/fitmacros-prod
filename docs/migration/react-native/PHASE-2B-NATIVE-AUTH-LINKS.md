@@ -13,6 +13,8 @@ Repository-owned client configuration is stored under:
 
 `app.config.ts` attaches those files only when `FITMACROS_APP_VARIANT=development`. Preview and production variants intentionally do not borrow the development Firebase client files. Their native client config remains a later variant-specific setup step.
 
+The first Firebase-enabled isolated development prebuild exposed a validation-harness transport defect: `scripts/validate-expo-native-prebuild.mjs` copied `app.config.ts` into its temporary CNG workspace but did not copy `config/firebase/`, so Expo could not open the referenced iOS plist and aborted before Android generation completed. The validator now copies `config/firebase` into the isolated workspace. This does not change runtime configuration; a focused prebuild rerun is pending.
+
 The Firebase client files are public application configuration, not signing credentials or server secrets. Signing secrets, Firebase service credentials and provider secrets remain external.
 
 ## Still pending in Phase 2B
