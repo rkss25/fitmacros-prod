@@ -1,0 +1,108 @@
+{
+  "phase": "2A",
+  "updated": "2026-09-10",
+  "status": "implementation_complete_external_evidence_pending",
+  "repositoryImplementation": {
+    "productionIdentity": {
+      "status": "configured",
+      "iosBundleIdentifier": "app.fitmacros.app",
+      "androidApplicationId": "app.fitmacros.app"
+    },
+    "developmentVariant": {
+      "status": "configured",
+      "applicationId": "app.fitmacros.app.dev",
+      "scheme": "fitmacros-dev",
+      "easProfile": "development",
+      "updateChannel": "development"
+    },
+    "previewVariant": {
+      "status": "configured",
+      "applicationId": "app.fitmacros.app.preview",
+      "scheme": "fitmacros-preview",
+      "easProfile": "preview",
+      "updateChannel": "preview"
+    },
+    "productionVariant": {
+      "status": "configured",
+      "applicationId": "app.fitmacros.app",
+      "scheme": "fitmacros",
+      "easProfile": "production",
+      "updateChannel": "production"
+    },
+    "appVersion": "1.0.0",
+    "runtimeVersionPolicy": "appVersion",
+    "easAppVersionSource": "remote",
+    "productionAutoIncrement": true,
+    "credentialsSource": "remote",
+    "signingSecretsCommitted": false,
+    "cngRepositoryOwnership": true,
+    "easUpdateActivated": false
+  },
+  "evidence": {
+    "sourceValidation": {
+      "status": "passed",
+      "recordedCommand": "npm run migration:phase2a:source:validate",
+      "date": "2026-09-10",
+      "note": "Dependency-free repository/config/signing-boundary validation passed in the implementation workspace."
+    },
+    "resolvedExpoVariantConfig": {
+      "status": "pending",
+      "recordedCommand": "npm run expo:variants:validate",
+      "note": "Requires a complete root npm install. StackBlitz or another dependency-capable environment should record this result."
+    },
+    "expoDoctor": {
+      "status": "pending",
+      "recordedCommand": "npm run native:doctor",
+      "note": "Phase 2A changes native configuration, so Expo Doctor must be rerun in a dependency-capable environment."
+    },
+    "cngPrebuild": {
+      "status": "pending",
+      "recordedCommand": "npm run native:prebuild:development",
+      "note": "Prior Phase 1 CNG evidence predates Phase 2A version/runtime/EAS profile changes and is not reused as fresh Phase 2A evidence."
+    },
+    "easProjectLink": {
+      "status": "pending_external",
+      "recordedCommand": "npx eas-cli@latest project:info (run npx eas-cli@latest init first if not linked)",
+      "note": "Requires the user's Expo/EAS account. Do not invent or hard-code an EAS project ID; if EAS initialization creates a non-secret projectId linkage, commit that linkage only after the account/project is confirmed."
+    },
+    "iosCredentials": {
+      "status": "pending_external",
+      "recordedCommand": "npx eas-cli@latest credentials --platform ios",
+      "note": "Remote EAS credential policy is configured; actual Apple Developer/App Store Connect credential state requires the user's account."
+    },
+    "androidCredentials": {
+      "status": "pending_external",
+      "recordedCommand": "npx eas-cli@latest credentials --platform android",
+      "note": "Remote EAS credential policy is configured; actual Android signing credential state requires the user's EAS account."
+    },
+    "iosLocalDevelopmentCompile": {
+      "status": "pending",
+      "recordedCommand": "npm run native:compile:ios",
+      "requiredEnvironment": "macOS with Xcode and CocoaPods"
+    },
+    "androidLocalDevelopmentCompile": {
+      "status": "pending",
+      "recordedCommand": "npm run native:compile:android",
+      "requiredEnvironment": "Android SDK/JDK environment"
+    },
+    "iosEasDevelopmentBuild": {
+      "status": "pending_external",
+      "recordedCommand": "npx eas-cli@latest build --platform ios --profile development",
+      "requiredEnvironment": "Authenticated EAS account plus Apple development signing/provisioning"
+    },
+    "androidEasDevelopmentBuild": {
+      "status": "pending_external",
+      "recordedCommand": "npx eas-cli@latest build --platform android --profile development",
+      "requiredEnvironment": "Authenticated EAS account"
+    },
+    "iosDevelopmentLaunch": {
+      "status": "pending",
+      "note": "Launch the Phase 2A development build on a simulator or device and record the result before treating native viability as proven."
+    },
+    "androidDevelopmentLaunch": {
+      "status": "pending",
+      "note": "Launch the Phase 2A development build on an emulator or device and record the result before treating native viability as proven."
+    }
+  },
+  "phase1HardExitRelationship": "The first successful iOS and Android Phase 2A development compile/build + launch evidence also closes the native-viability portion of the deferred Phase 1 hard-exit gate."
+}

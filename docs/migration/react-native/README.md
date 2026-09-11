@@ -1,8 +1,8 @@
 # fitmacros React Native universal migration
 
-This directory is the durable, repository-contained control plane for the approved migration from the current React + Vite + Capacitor implementation to one universal Expo + React Native + React Native Web application.
+This directory is the durable, repository-contained control plane for the approved migration to one universal Expo + React Native + React Native Web application.
 
-The migration is incremental. The current React/Vite/Capacitor application remains the production and behavioral reference until an explicit web/PWA parity and cutover gate passes.
+The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A is the active native phase and owns application identity, variants, CNG/EAS build configuration, signing policy, and runtime/update boundaries.
 
 ## Read order for every migration session
 
@@ -20,16 +20,17 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 12. `docs/migration/react-native/PHASE-1K-RELEASE-PIPELINE.md`
 13. `docs/migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md`
 14. `docs/migration/react-native/PHASE-1M-CUTOVER.md`
-15. `docs/migration/react-native/STATUS.md`
-16. `docs/migration/react-native/MASTER-PLAN.md`
-17. `docs/migration/react-native/BASELINE-INVENTORY.md`
-18. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-19. `docs/migration/react-native/PARITY-MATRIX.md`
-20. `docs/migration/react-native/RISK-REGISTER.md`
-21. `docs/migration/react-native/VALIDATION-MATRIX.md`
-22. `docs/migration/react-native/CHECKPOINTS.md`
-23. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-24. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+15. `docs/migration/react-native/PHASE-2A-NATIVE-IDENTITY-BUILDS.md`
+16. `docs/migration/react-native/STATUS.md`
+17. `docs/migration/react-native/MASTER-PLAN.md`
+18. `docs/migration/react-native/BASELINE-INVENTORY.md`
+19. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+20. `docs/migration/react-native/PARITY-MATRIX.md`
+21. `docs/migration/react-native/RISK-REGISTER.md`
+22. `docs/migration/react-native/VALIDATION-MATRIX.md`
+23. `docs/migration/react-native/CHECKPOINTS.md`
+24. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+25. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -47,7 +48,8 @@ The migration is incremental. The current React/Vite/Capacitor application remai
 | `PHASE-1J-WEB-INTEGRATIONS.md` | Six-item Phase 1J ledger covering Paddle, AdSense, Turnstile, GA4, Sentry/observability and browser-provider isolation, with Phase 1I sequencing acceptance and deferred formal Phase 1J gate recorded. |
 | `PHASE-1K-RELEASE-PIPELINE.md` | Accepted Phase 1K Expo web/Vercel/release-planner/CNG packaging implementation and lightweight validation policy. |
 | `PHASE-1L-NATIVE-COMPILE-GATE.md` | User-accepted Phase 1L native doctor, clean-CNG, iOS/Android compile, protected-route launch and evidence policy; pending real native compile/launch evidence is carried into the Phase 1 hard exit. |
-| `PHASE-1M-CUTOVER.md` | Active Phase 1M full-parity, production-like preview, cutover rehearsal/approval, post-cutover verification and retirement gate. |
+| `PHASE-1M-CUTOVER.md` | Phase 1 cutover/hard-exit ledger retained for deferred evidence and historical control. |
+| `PHASE-2A-NATIVE-IDENTITY-BUILDS.md` | Active Phase 2A ledger for native identities, variants, CNG/EAS build profiles, signing boundaries, runtimeVersion/update channels, and external build evidence. |
 | `LEGACY-RETIREMENT-MANIFEST.md` | Post-stability retirement inventory; intentionally blocked until Expo production cutover is explicitly approved and verified stable. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |

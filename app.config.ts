@@ -1,20 +1,27 @@
 import type { ExpoConfig } from 'expo/config';
 
+const APP_VERSION = '1.0.0';
+const INITIAL_IOS_BUILD_NUMBER = '1';
+const INITIAL_ANDROID_VERSION_CODE = 1;
+
 const APP_VARIANTS = {
   development: {
     name: 'fitmacros dev',
     applicationId: 'app.fitmacros.app.dev',
     scheme: 'fitmacros-dev',
+    updateChannel: 'development',
   },
   preview: {
     name: 'fitmacros preview',
     applicationId: 'app.fitmacros.app.preview',
     scheme: 'fitmacros-preview',
+    updateChannel: 'preview',
   },
   production: {
     name: 'fitmacros',
     applicationId: 'app.fitmacros.app',
     scheme: 'fitmacros',
+    updateChannel: 'production',
   },
 } as const;
 
@@ -31,13 +38,18 @@ const variant = APP_VARIANTS[appVariant];
 const config: ExpoConfig = {
   name: variant.name,
   slug: 'fitmacros',
-  version: '0.0.0',
+  version: APP_VERSION,
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
   scheme: variant.scheme,
   ios: {
     bundleIdentifier: variant.applicationId,
+    buildNumber: INITIAL_IOS_BUILD_NUMBER,
   },
   android: {
     package: variant.applicationId,
+    versionCode: INITIAL_ANDROID_VERSION_CODE,
   },
   web: {
     bundler: 'metro',
@@ -46,6 +58,7 @@ const config: ExpoConfig = {
   plugins: ['expo-router', 'expo-dev-client'],
   extra: {
     appVariant,
+    updateChannel: variant.updateChannel,
   },
 };
 

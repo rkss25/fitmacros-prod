@@ -158,7 +158,7 @@ Use `npm ci` for clean installs. Local `node_modules`, `functions/node_modules`,
 
 ## Current universal migration checkpoint
 
-As of 2026-09-09, Phases 1A–1L are accepted and the Phase 1M production web cutover is explicitly approved. Active `vercel.json` is the Expo/React Native Web production configuration; `vercel.legacy.json`, Vite bootstrap and Capacitor remain rollback/reference material until post-cutover stability is proven. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Legacy retirement is still prohibited.
+As of 2026-09-10, the Expo-forward web checkpoint is accepted for migration sequencing and Phase 2A is active. Active `vercel.json` is the Expo/React Native Web production configuration. Vite/Capacitor/`src/legacy-app` are retired from the forward repository; rollback/reference safety lives in the separately frozen legacy rollback artifact. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Do not recreate the retired forward runtime for rollback convenience.
 
 ## Deployment rules
 
@@ -169,7 +169,7 @@ A ZIP is delivery, not deployment.
 - Firestore rules/indexes only: use `scripts/deploy-firestore.sh` when no Function or Firebase-config change is present
 - coupled Functions + Firestore: use `scripts/deploy-firebase-backend.sh`
 - Storage rules: deploy `storage.rules`
-- native: Expo native validation/build according to release-planner classification; legacy Capacitor sync is reference-only until retirement
+- native: Expo CNG/native validation/build according to release-planner classification; generated native projects remain disposable outputs and legacy Capacitor sync is not a forward-repository workflow
 
 Never release a frontend that depends on new Firebase endpoints/rules before the matching Firebase deployment succeeds. Deploy Firebase first for coupled releases.
 

@@ -6,7 +6,7 @@ The **forward repository is now Expo-owned**. Expo Router is the sole applicatio
 
 Rollback is preserved separately in the frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip` artifact, which the user successfully built in StackBlitz. See `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`. Do not restore legacy runtime ownership to this forward repository.
 
-**Phase 1 is still in corrective completion.** Expo runtime/build/routing ownership and forward legacy retirement are complete, but protected feature presentation is not yet fully shared RN/RNW and native protected routes are not yet full feature-parity screens. Stable production parity and actual iOS/Android development compile/launch evidence also remain hard-exit requirements. Phase 2 remains native completion/polish, not another application rewrite.
+**Phase 1's forward Expo web checkpoint is accepted for migration sequencing as of 2026-09-10, and Phase 2A is now active.** The formal Phase 1 hard-exit record still carries the deferred native development compile/launch evidence; the first real Phase 2A iOS/Android development builds are the intended evidence to close that native-viability portion. Phase 2A establishes native identity, variants, CNG/EAS build configuration, signing policy, and runtime/update boundaries without starting later native-provider or UX phases.
 
 ## Source of truth
 
@@ -54,9 +54,9 @@ Durable UI/redesign standards are merged into `docs/dev-rule/development-session
 
 Historical one-off audit and phase documents were removed during the 2026-06-28 documentation cleanup to reduce confusion. The repo baseline is now guarded by `npm run baseline:validate`.
 
-## Universal migration foundation commands
+## Universal migration commands
 
-Use the dedicated `PHASE-1*.md` ledgers for current truth. Phases 1A–1L are accepted at the recorded checkpoint and Phase 1M is the active pre-cutover phase. Phase-local validation remains intentionally small and evidence-driven: routine checks cover source ownership and deterministic contracts, while production-like preview, web export, provider/account checks and native compile/launch evidence run only at their real Phase 1M cutover gates.
+Use the dedicated phase ledgers for current truth. Phase 1's forward Expo web checkpoint is accepted for sequencing; deferred native compile/launch evidence remains explicit rather than silently erased. Phase 2A now owns native identity/build/signing setup and the first real native development-build evidence. Validation stays evidence-driven and proportional to the touched scope.
 
 ```bash
 npm run migration:phase1a:validate
@@ -116,11 +116,18 @@ npm run expo:doctor
 npm run expo:assets:validate
 npm run expo:native:prebuild:validate
 npm run expo:integration:gate
+npm run migration:phase2a:source:validate
+npm run migration:phase2a:validate
+npm run native:prebuild:development
+npm run native:prebuild:preview
+npm run native:prebuild:production
+npm run native:compile:ios
+npm run native:compile:android
 npm run expo:start
 npm run expo:web
 ```
 
-Root `ios/` and `android/` are now CNG-generated/ignored outputs rather than repository source. Use `npm run expo:native:prebuild:validate` for isolated generation proof; run direct Prebuild only when a native-capable task actually requires generated projects. Xcode/Gradle compilation remains a separate native-capable validation step and is not implied by Phase 1B closure.
+Root `ios/` and `android/` are CNG-generated/ignored outputs rather than repository source. Phase 2A adds explicit development/preview/production variant prebuild checks plus isolated iOS/Android development compile helpers. Actual Apple/Google signing state and EAS cloud-build evidence remain external account/device evidence and must not be inferred from source validation.
 
 ## Common commands
 
@@ -234,9 +241,9 @@ The Firestore-only script runs emulator tests and never touches Functions. Backe
 
 ## Current mobile status
 
-Expo CNG now owns generated native projects. Root `ios/` and `android/` are intentionally absent from the repository and excluded from handoff ZIPs/EAS source uploads; `app.config.ts` and `eas.json` are the native configuration source of truth. Legacy Capacitor dependencies/config remain only as migration-reference/rollback material until the Phase 1M retirement gate.
+Expo CNG now owns generated native projects. Root `ios/` and `android/` are intentionally absent from the repository and excluded from handoff ZIPs/EAS source uploads; `app.config.ts` and `eas.json` are the native configuration source of truth. Legacy Vite/Capacitor runtime material is not part of the forward repository; rollback/reference safety lives in the separately frozen legacy rollback artifact.
 
-Native release is not complete yet. The accepted Phase 1L gate provides explicit native architecture evidence commands: `npm run native:doctor`, `npm run native:prebuild:clean`, `npm run native:compile:ios`, `npm run native:compile:android`, and representative `/today` launch helpers for iOS/Android development builds. Actual iOS/Android compile and launch evidence is still required by the Phase 1M hard exit and must come from native-capable environments. Native provider/polish/store work remains Phase 2; the release planner still never publishes an OTA update automatically.
+Phase 2A is active. Native identity/build/signing source is now configured for development, preview/internal and production variants. Use `npm run migration:phase2a:validate`, `npm run native:doctor`, and the variant-specific `npm run native:prebuild:*` commands before native builds; `npm run native:compile:ios` / `npm run native:compile:android` remain the local development compile gates. Actual iOS/Android compile/build and launch evidence must come from native-capable/EAS environments and will also close the deferred Phase 1 native-viability evidence. EAS Update is not activated yet, and later native provider/polish/store work remains in its controlling Phase 2 subphase.
 
 ## Cleanup rule
 

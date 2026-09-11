@@ -6,21 +6,28 @@ const expoBin = process.platform === 'win32'
   ? path.join(root, 'node_modules', '.bin', 'expo.cmd')
   : path.join(root, 'node_modules', '.bin', 'expo');
 
+const APP_VERSION = '1.0.0';
+const IOS_BUILD_NUMBER = '1';
+const ANDROID_VERSION_CODE = 1;
+
 const variants = {
   development: {
     name: 'fitmacros dev',
     applicationId: 'app.fitmacros.app.dev',
     scheme: 'fitmacros-dev',
+    updateChannel: 'development',
   },
   preview: {
     name: 'fitmacros preview',
     applicationId: 'app.fitmacros.app.preview',
     scheme: 'fitmacros-preview',
+    updateChannel: 'preview',
   },
   production: {
     name: 'fitmacros',
     applicationId: 'app.fitmacros.app',
     scheme: 'fitmacros',
+    updateChannel: 'production',
   },
 };
 
@@ -53,10 +60,15 @@ for (const [variantName, expected] of Object.entries(variants)) {
   }
 
   if (config.name !== expected.name) fail(`${variantName}: expected app name ${expected.name}, got ${config.name ?? 'missing'}.`);
+  if (config.version !== APP_VERSION) fail(`${variantName}: expected app version ${APP_VERSION}, got ${config.version ?? 'missing'}.`);
+  if (config.runtimeVersion?.policy !== 'appVersion') fail(`${variantName}: runtimeVersion.policy must be appVersion.`);
   if (config.ios?.bundleIdentifier !== expected.applicationId) fail(`${variantName}: expected iOS bundle id ${expected.applicationId}, got ${config.ios?.bundleIdentifier ?? 'missing'}.`);
+  if (config.ios?.buildNumber !== IOS_BUILD_NUMBER) fail(`${variantName}: expected iOS build number ${IOS_BUILD_NUMBER}, got ${config.ios?.buildNumber ?? 'missing'}.`);
   if (config.android?.package !== expected.applicationId) fail(`${variantName}: expected Android package ${expected.applicationId}, got ${config.android?.package ?? 'missing'}.`);
+  if (config.android?.versionCode !== ANDROID_VERSION_CODE) fail(`${variantName}: expected Android version code ${ANDROID_VERSION_CODE}, got ${config.android?.versionCode ?? 'missing'}.`);
   if (config.scheme !== expected.scheme) fail(`${variantName}: expected scheme ${expected.scheme}, got ${config.scheme ?? 'missing'}.`);
   if (config.extra?.appVariant !== variantName) fail(`${variantName}: expected extra.appVariant=${variantName}, got ${config.extra?.appVariant ?? 'missing'}.`);
+  if (config.extra?.updateChannel !== expected.updateChannel) fail(`${variantName}: expected extra.updateChannel=${expected.updateChannel}, got ${config.extra?.updateChannel ?? 'missing'}.`);
   if (config.web?.bundler !== 'metro') fail(`${variantName}: web bundler must remain metro.`);
   if (config.web?.output !== 'static') fail(`${variantName}: web output must remain static.`);
 }
@@ -67,4 +79,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Expo application variant validation passed for development, preview, and production identities.');
+console.log('Expo application variant validation passed for development, preview, and production identities, native versions, and runtime/update policy.');

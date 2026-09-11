@@ -1,8 +1,16 @@
-# fitmacros React Native migration validation matrix
+# fitmacros migration validation matrix
 
-## 2026-09-08 Phase 1M pre-cutover validation policy
+## Phase 2A validation policy — 2026-09-10
 
-Phases 1A–1L are accepted at the recorded migration checkpoint. Phase 1M is active, but production promotion is not authorized.
+The current Expo-forward web checkpoint is accepted for migration sequencing and Phase 2A is active. Repository-side Phase 2A validation is intentionally focused: `npm run migration:phase2a:source:validate` verifies native identities, variants, EAS profiles, runtime/channel policy, CNG ownership and signing-secret boundaries; `npm run migration:phase2a:validate` adds resolved Expo variant configuration plus TypeScript when dependencies are installed. `npm run native:doctor` and clean variant-specific CNG generation are required after installation.
+
+Actual iOS/Android compile, EAS credential/project linkage and device/simulator launch are **external/native-capable evidence**, not source-validator claims. They remain pending until recorded in `evidence/phase2a/native-identity-builds.json`. Historical Phase 1 validation records below remain provenance and must not be interpreted as the current active phase.
+
+## Historical Phase 1 validation records
+
+### 2026-09-08 Phase 1M pre-cutover validation policy
+
+Historical Phase 1A–1M entries below preserve their recorded evidence. The Expo-forward production checkpoint has since been accepted for sequencing and Phase 2A is now active; any still-open Phase 1 hard-exit evidence remains explicitly recorded rather than silently relabeled.
 
 Normal validation remains intentionally small:
 

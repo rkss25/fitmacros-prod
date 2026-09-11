@@ -1,5 +1,20 @@
 # fitmacros React Native migration parity matrix
 
+## Phase 2A native identity/build parity — 2026-09-10
+
+- Production native identity: `app.fitmacros.app` on iOS and Android — **configured**.
+- Development identity: `app.fitmacros.app.dev`, `fitmacros-dev` — **configured**.
+- Preview/internal identity: `app.fitmacros.app.preview`, `fitmacros-preview` — **configured**.
+- Development/preview/production EAS build profiles with remote signing credentials — **configured**.
+- `runtimeVersion` policy: `appVersion`; update channels: `development`, `preview`, `production` — **configured before EAS Update activation**.
+- iOS Simulator build profiles — **configured**.
+- Clean CNG generation after Phase 2A config change — **pending fresh dependency-capable evidence**.
+- Real iOS development build + launch — **pending external native/EAS evidence**.
+- Real Android development build + launch — **pending external native/EAS evidence**.
+- EAS project/account credential state — **pending external account evidence**; no secrets are stored in the repository.
+
+The current Expo-forward web checkpoint is accepted for migration sequencing. Phase 2A does not claim later native feature/provider parity; those remain Phase 2B onward.
+
 ## Current corrective supersession — 2026-09-10
 
 Forward routing/runtime/build ownership is now Expo-only. Protected web route entries are direct Expo Router owners under the Expo authenticated shell; the former `AuthenticatedShell`/`AppShell` bridge is retired. Public SEO metadata is owned by `src/web/seo/routeManifest.js` and Expo static output; rollback is the external frozen legacy repository, not files retained in the forward tree.

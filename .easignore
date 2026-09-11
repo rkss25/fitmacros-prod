@@ -1,6 +1,5 @@
-# Expo/EAS upload exclusions during the mixed React/Vite/Capacitor -> Expo migration.
-# Legacy Capacitor native folders may remain until the Git recovery tag is verified.
-# EAS/CNG must always generate clean Expo native projects instead of consuming committed/generated roots.
+# Expo/EAS upload exclusions for the forward Expo-only repository.
+# Native ios/android roots are generated through CNG and are never repository source.
 /node_modules
 /functions/node_modules
 /dist
@@ -17,3 +16,12 @@ functions/.env.local
 functions/.env.*.local
 /ios
 /android
+
+# Phase 2A signing policy: EAS-managed remote credentials only.
+# Local signing material and App Store Connect keys must never be uploaded with source.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision

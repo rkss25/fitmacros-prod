@@ -687,3 +687,27 @@ The bottom navigation retains its fixed pill, safe-area inset, keyboard/composer
 - web-only integrations may remain `.web`/DOM where the master plan explicitly permits them;
 - historical ADRs describing active Vite/Capacitor/AuthenticatedShell ownership remain provenance only and are superseded for current-state interpretation;
 - Phase 1 remains open until protected presentation reaches shared RN/RNW ownership, native protected routes reach real feature parity, and stable-production/native hard-exit evidence passes.
+
+## ADR-043 — Phase 2A uses co-installable native identities, EAS-managed signing and app-version runtime compatibility
+
+**Date:** 2026-09-10  
+**Status:** Active Phase 2A decision
+
+### Decision
+
+The production native identity remains `app.fitmacros.app` on both iOS and Android. Development and preview use `app.fitmacros.app.dev` / `app.fitmacros.app.preview` with `fitmacros-dev` / `fitmacros-preview` URL schemes so internal builds can coexist with production. The native release line begins at app version `1.0.0`; production store build numbers are owned remotely by EAS and auto-incremented.
+
+All EAS build profiles use EAS-managed remote signing credentials. Signing keys, keystores, provisioning profiles and App Store Connect private keys are not repository source. Root `ios/` and `android/` remain generated CNG output.
+
+`runtimeVersion` uses the Expo `appVersion` policy. EAS build profiles define `development`, `preview` and `production` channels now, before OTA activation. Phase 2A does not enable EAS Update or add `expo-updates`; later update activation must preserve these runtime/channel boundaries and must not cross an incompatible native runtime.
+
+### Why
+
+Phase 2A must make the same Expo repository buildable as distinct development, preview/internal and production binaries without creating a second app implementation or leaking signing secrets into source. Explicit runtime/channel ownership prevents later OTA work from becoming an uncontrolled compatibility path.
+
+### Consequences
+
+- first real iOS/Android development builds become the deferred native-viability evidence for the Phase 1 hard-exit record;
+- EAS project linkage and Apple/Google credentials remain external account evidence, never guessed from source;
+- simulator profiles are available without changing production identifiers;
+- later Phase 2 native providers, navigation polish, billing, camera, notifications, ads and store submission remain separate subphases.

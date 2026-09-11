@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-10 — Phase 2A native identity, variants, EAS build/signing foundation
+
+- Accepted the current Expo-forward web checkpoint for migration sequencing and implemented master-plan Phase 2A repository ownership without starting later native provider/UX phases.
+- Kept production iOS/Android identity at `app.fitmacros.app`; retained co-installable development (`app.fitmacros.app.dev`, `fitmacros-dev`) and preview (`app.fitmacros.app.preview`, `fitmacros-preview`) variants; started the native app-version line at `1.0.0` with local build/version seeds of `1`.
+- Added `runtimeVersion: { policy: 'appVersion' }`, explicit development/preview/production update-channel policy, EAS remote app-version ownership, production auto-increment, EAS-managed remote signing credentials, and separate iOS Simulator profiles. EAS Update remains intentionally inactive in this phase; no `expo-updates` dependency/update URL was added.
+- Hardened clean-CNG validation so development/preview/production variants can be generated and checked without committing root `ios/`/`android/`; added Phase 2A source/config validation and a truthful evidence ledger separating repository implementation from Apple/Google/EAS account and actual native build/launch evidence.
+- Added signing-secret exclusions for local credential material and replaced stale Capacitor-era native-release instructions with Expo/CNG/EAS guidance. No Brain, Firebase schema/rules/Functions, billing, ads, consent, web UI, route behavior, native auth providers, RevenueCat, camera, notifications, or AdMob behavior changed.
+
 ## 2026-09-10 — Login entry restoration loader removal
 
 - Removed the unnecessary full-screen auth-route loader shown on initial `/login` entry while Firebase restores session state. The login surface is safe public UI and now renders immediately during restoration; protected and onboarding routes remain guarded behind their existing restoration boundary.

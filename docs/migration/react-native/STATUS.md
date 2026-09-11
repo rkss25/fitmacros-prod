@@ -1,5 +1,13 @@
 # fitmacros React Native migration status
 
+## 2026-09-10 Phase 2A — native identity/build/signing implementation
+
+The user accepted the current Expo-forward web checkpoint for migration sequencing and explicitly authorized Phase 2A. Phase 2A repository implementation is now complete: production identity remains `app.fitmacros.app`; development and preview use co-installable `.dev` / `.preview` identifiers and distinct schemes; app version starts at `1.0.0`; `runtimeVersion` uses the Expo `appVersion` policy; EAS build profiles define development/preview/production channels; production build numbers use EAS remote ownership with auto-increment; and all build profiles use EAS-managed remote signing credentials so signing secrets never become repository source.
+
+The repository also defines iOS Simulator profiles and explicit clean-CNG validation for development/preview/production. Phase 2A does **not** activate EAS Update, native auth providers, native links, RevenueCat, camera, notifications, AdMob, or store submission.
+
+External evidence is still required before Phase 2A is fully closed: EAS project linkage, Apple/Android credential state, Expo Doctor after this config change, fresh clean CNG generation, real iOS/Android development builds, and launch evidence. The first successful iOS/Android development build + launch evidence also closes the deferred native-viability portion of the Phase 1 hard-exit gate. See `PHASE-2A-NATIVE-IDENTITY-BUILDS.md` and `evidence/phase2a/native-identity-builds.json`.
+
 ## 2026-09-10 corrective auth entry — no restoration loader on `/login`
 
 Live Expo verification showed that initial navigation to `/login` still displayed a full-screen spinner while Firebase restored session state. The spinner came from the shared `AuthRouteBoundary`: the session model classified initial Firebase restoration as `restoring`, and the auth route was treated the same as protected/onboarding routes. That is unnecessary because the login surface is public and safe to render before session restoration completes. The session model now renders the auth route during restoration while keeping onboarding/protected routes blocked. The existing non-sensitive pre-hydration session hint still hides `/` and `/login` for a browser already known to be authenticated until Firebase confirms the session and redirects, preventing a public/login flash for the normal returning-user path.

@@ -1,17 +1,20 @@
 # fitmacros Phase 2 native release checklist
 
-This checklist is not authorization to begin Phase 2. It defines the eventual iOS/Android release gate for the same universal Expo/React Native repository created in Phase 1.
+Phase 2A is authorized and active. This checklist defines the cumulative iOS/Android release gate for the same universal Expo/React Native repository; later sections remain future Phase 2 work until their controlling subphase is authorized.
 
 ## Identity/build configuration
 
-- [ ] iOS bundle identifier confirmed.
-- [ ] Android application ID confirmed.
-- [ ] dev/preview/production variants are intentional.
-- [ ] EAS credentials/signing configuration is complete without committing secrets.
-- [ ] clean CNG generation succeeds.
-- [ ] local iOS and Android development builds succeed.
-- [ ] EAS build profiles succeed.
-- [ ] runtimeVersion/update-channel policy is defined before production EAS Update use.
+- [x] iOS production bundle identifier is configured as `app.fitmacros.app`.
+- [x] Android production application ID is configured as `app.fitmacros.app`.
+- [x] development / preview / production variants are intentional and use distinct install identities/schemes.
+- [x] EAS build profiles use remote credential ownership; repository signing-secret patterns are excluded.
+- [ ] actual EAS/Apple/Android credential state is verified in the user's platform accounts.
+- [ ] clean CNG generation succeeds after the Phase 2A config change.
+- [ ] local iOS and Android development builds succeed, or platform-specific external blockers are recorded.
+- [ ] EAS development builds succeed on iOS and Android.
+- [x] `runtimeVersion` uses `appVersion` and development/preview/production channels are defined before EAS Update activation.
+- [x] production build-number auto-increment uses EAS remote version ownership.
+- [ ] the first iOS and Android development builds launch successfully and close the deferred Phase 1 native-viability evidence row.
 
 ## Authentication and links
 

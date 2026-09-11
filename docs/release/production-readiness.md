@@ -1,5 +1,11 @@
 # fitmacros production readiness baseline
 
+## 2026-09-10 Phase 2A native identity/build/signing readiness
+
+The accepted forward repository is Expo-owned and Phase 2A is active for migration sequencing. Repository-side native identity/build/signing configuration is implemented: production remains `app.fitmacros.app`; development and preview use co-installable `.dev` / `.preview` identifiers; `runtimeVersion` uses the `appVersion` policy; EAS development/preview/production profiles use remote signing credentials; and production build numbers use EAS remote version ownership with auto-increment. Signing secrets are explicitly excluded from repository/EAS upload source.
+
+Phase 2A repository configuration is not the same as native-build proof. EAS project linkage, Apple/Android credential state, Expo Doctor, fresh clean CNG generation, iOS/Android development builds and launch evidence remain external/native-capable gates. The first successful iOS and Android development build + launch evidence also closes the deferred native-viability portion of the Phase 1 hard-exit record. EAS Update is not activated in Phase 2A; only the runtime/channel contract is defined.
+
 ## 2026-09-10 Expo protected-route build-resolution correction
 
 The first Vercel/StackBlitz build of the Expo-only forward runtime failed before export because the base protected/onboarding route modules imported an extensionless `AuthenticatedFeatureRouteScreen` while cleanup had left only a `.native.tsx` implementation and `.d.ts` declaration. The runtime boundary is now a real universal `AuthenticatedFeatureRouteScreen.tsx` React Native module, and routing/forward validators require that runtime file so a declaration-only module cannot pass source validation again. A fresh `npm run web:build` remains required in StackBlitz/Vercel for deployment evidence; no Firebase or native-provider deployment is implied by this source correction.
@@ -9,7 +15,7 @@ The first Vercel/StackBlitz build of the Expo-only forward runtime failed before
 The forward repository is now Expo-owned and no longer carries Vite/Capacitor/`src/legacy-app` application runtime ownership. The separately frozen legacy rollback repository is the recovery path. This improves architectural readiness but does **not** close production readiness: authenticated web parity/performance is still under corrective verification, protected feature presentation still needs shared RN/RNW completion, and actual iOS/Android compile/launch evidence remains pending.
 
 
-Updated: 2026-07-14
+Updated: 2026-09-10
 
 This document records the repository-level production readiness baseline. It complements physical-device testing and platform-console verification; it does not replace them.
 
@@ -27,7 +33,7 @@ The gate verifies:
 - Firebase Functions Node 22 runtime
 - public, HTTPS-only npm lockfile sources
 - required Vercel security headers and CSP safeguards
-- authoritative Firebase, native sync, packaging, and release-planning scripts
+- authoritative Firebase, Expo CNG/native-build, packaging, and release-planning scripts
 - documentation alignment with the active release workflow
 - explicit review markers for dependency upgrades that are intentionally deferred
 
@@ -44,7 +50,7 @@ npm run release:validate
 - Package manager: npm 10.9.2, pinned authoritatively in `package.json`; `package-lock.json` remains npm-generated and is not required to duplicate the package-manager pin.
 - Firebase deployment: repo-owned scripts under `scripts/`
 - Frontend deployment: StackBlitz/GitHub to Vercel
-- Native synchronization: `scripts/sync-local-native-repo-from-zip.sh`
+- Native project ownership: Expo Continuous Native Generation via `npm run native:prebuild:*`; generated root `ios/` and `android/` are not repository source
 
 ## Security baseline
 

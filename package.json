@@ -107,6 +107,9 @@
     "validate": "npm run expo:forward:validate && node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit",
     "native:doctor": "npx expo-doctor && expo config --type public && expo install --check",
     "native:prebuild:clean": "node ./scripts/validate-expo-native-prebuild.mjs",
+    "native:prebuild:development": "node ./scripts/validate-expo-native-prebuild.mjs --variant=development",
+    "native:prebuild:preview": "node ./scripts/validate-expo-native-prebuild.mjs --variant=preview",
+    "native:prebuild:production": "node ./scripts/validate-expo-native-prebuild.mjs --variant=production",
     "release:validate:extended": "npm run repo:hygiene:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run content:deployment:validate && npm run lint && npm run expo:typecheck && npm run web:build",
     "migration:phase1f:validate:extended": "npm run migration:phase1f:validate && npm run web:build",
     "migration:phase1g:validate:extended": "npm run migration:phase1g:source:validate && npm run migration:phase1g:test:extended && npm run expo:typecheck && npm run web:build && node ./scripts/validate-phase1g-public-web.mjs && npm run pwa:validate",
@@ -134,7 +137,9 @@
     "migration:phase1m:cutover:gate": "node ./scripts/validate-phase1m-cutover-readiness.mjs --require-cutover",
     "migration:phase1m:production:smoke": "node ./scripts/verify-phase1m-vercel-preview.mjs https://fitmacros.app",
     "content:deployment:validate": "node ./scripts/validate-public-content.mjs",
-    "expo:forward:validate": "node ./scripts/validate-expo-only-forward.mjs"
+    "expo:forward:validate": "node ./scripts/validate-expo-only-forward.mjs",
+    "migration:phase2a:source:validate": "node ./scripts/validate-phase2a-native-identity-builds.mjs",
+    "migration:phase2a:validate": "npm run migration:phase2a:source:validate && npm run expo:variants:validate && npm run expo:typecheck"
   },
   "dependencies": {
     "@zxing/browser": "^0.1.5",

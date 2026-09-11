@@ -25,3 +25,11 @@ ios/**/*.xcuserstate
 .env.*.local
 functions/.env.local
 functions/.env.*.local
+
+# Native signing credentials are managed remotely by EAS and must never be committed.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision

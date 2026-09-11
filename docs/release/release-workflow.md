@@ -35,6 +35,18 @@ The planner distinguishes:
 
 `EAS Update candidate` is classification only. Never publish an OTA update automatically; runtimeVersion/channel policy and release approval must exist first.
 
+## Active Phase 2A native build lane
+
+Phase 2A configures the native identities/build variants/signing policy for the same Expo repository. Repository-side validation is:
+
+```bash
+npm run migration:phase2a:validate
+npm run native:doctor
+npm run native:prebuild:development
+```
+
+Development/preview/production EAS profiles use remote credentials; signing secrets are never repository source. EAS project linkage and actual credentials/builds require the user's Expo/Apple/Google account state. If the project is not yet linked, use `npx eas-cli@latest init` before the first EAS build and commit only the non-secret project linkage that command requires. Do not activate EAS Update or run a production store build merely to satisfy Phase 2A evidence.
+
 ## Phase 1K web pipeline
 
 The migration branch now has a first-class Expo web release path:
