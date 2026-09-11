@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-11 — Phase 2B development Firebase native registration
+
+- Started the first approved Phase 2B source checkpoint without pulling later native-auth behavior forward. Registered repository ownership for the development Firebase native clients using the existing `fitmacros-219b1` backend and the already-approved development identity `app.fitmacros.app.dev`.
+- Added the development `google-services.json` and `GoogleService-Info.plist` under `config/firebase/development/` and wired them through `app.config.ts` only for `FITMACROS_APP_VARIANT=development`. Preview and production variants intentionally do not reuse the development Firebase files.
+- Extended the existing app-variant validator with a small deterministic guard for the development-only Firebase config paths; no new broad validation framework was introduced.
+- Added the Phase 2B status/evidence ledger. No RNFirebase packages, Google/Apple provider runtime, email-link behavior, deep-link association, Firebase schema/rules/Functions, Brain logic, billing, ads, consent, or UI behavior changed in this checkpoint.
+
 ## 2026-09-11 — Phase 2A local/repository validation correction
 
 - Reconciled the actual StackBlitz Phase 2A evidence: Expo dev runtime, identity/source validation, app variants, development CNG prebuild and 100-route Expo web export passed; strict TypeScript failed with 10 errors in 8 files; Expo Doctor reached 17/21 with SDK patch drift, two network/API checks and a `.expo` Git-state discrepancy. Phase 2A remains open.

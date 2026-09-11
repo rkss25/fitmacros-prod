@@ -1,5 +1,18 @@
 # fitmacros React Native migration parity matrix
 
+## Phase 2B native auth/links parity — 2026-09-11
+
+- Development Firebase Android client `app.fitmacros.app.dev` in `fitmacros-219b1` — **registered/configured in source**.
+- Development Firebase iOS client `app.fitmacros.app.dev` in `fitmacros-219b1` — **registered/configured in source**.
+- Development-only Expo config wiring for both native Firebase client files — **configured**.
+- Preview/production Firebase native client files — **not yet configured; development files are not reused**.
+- RNFirebase native auth runtime — **pending**.
+- Native Google / Apple provider flows — **pending**.
+- Native email-link + Universal Links / Android App Links — **pending**.
+- Real-device native authentication QA — **pending**.
+
+Formal Phase 2A EAS/native build-and-launch evidence remains deferred and is not represented as passed by this Phase 2B source checkpoint.
+
 ## Phase 2A validation correction parity — 2026-09-11
 
 - Expo dev runtime ownership (`expo start --web`) — **PASS in StackBlitz**.

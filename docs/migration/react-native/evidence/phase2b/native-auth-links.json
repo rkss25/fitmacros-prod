@@ -1,0 +1,27 @@
+{
+  "phase": "2B",
+  "status": "in_progress",
+  "checkpoint": "development_firebase_native_registration",
+  "date": "2026-09-11",
+  "firebaseProjectId": "fitmacros-219b1",
+  "developmentIdentity": {
+    "iosBundleIdentifier": "app.fitmacros.app.dev",
+    "androidApplicationId": "app.fitmacros.app.dev"
+  },
+  "repositoryConfig": {
+    "ios": "config/firebase/development/GoogleService-Info.plist",
+    "android": "config/firebase/development/google-services.json",
+    "variantScope": "development-only"
+  },
+  "externalEvidence": {
+    "androidSigningFingerprint": "pending",
+    "iosDevelopmentBuildLaunch": "pending",
+    "androidDevelopmentBuildLaunch": "pending",
+    "nativeProviderRuntimeQA": "pending"
+  },
+  "notes": [
+    "Development Firebase app registrations use the existing fitmacros-219b1 backend.",
+    "Preview and production variants do not borrow development Firebase client configuration.",
+    "Formal Phase 2A EAS/native build-and-launch evidence remains deferred and is not relabeled as passed."
+  ]
+}

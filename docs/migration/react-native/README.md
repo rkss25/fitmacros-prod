@@ -2,7 +2,7 @@
 
 This directory is the durable, repository-contained control plane for the approved migration to one universal Expo + React Native + React Native Web application.
 
-The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A is the active native phase and owns application identity, variants, CNG/EAS build configuration, signing policy, runtime/update boundaries, and the 2026-09-11 local-validation correction. The correction addresses strict-TypeScript contracts and Expo SDK 57 patch drift; dependency-backed rerun plus EAS/native build evidence remain open, so Phase 2B is not yet authorized.
+The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A source/local validation is accepted for migration sequencing while formal EAS/native build-and-launch evidence remains deferred. Phase 2B is now active. Its first checkpoint registers the development Firebase native clients for `app.fitmacros.app.dev` inside the existing Firebase project and wires their client configuration only to the development Expo variant; native provider runtime remains pending.
 
 ## Read order for every migration session
 
@@ -21,16 +21,17 @@ The forward repository is now Expo-owned. Phase 1's forward web checkpoint is ac
 13. `docs/migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md`
 14. `docs/migration/react-native/PHASE-1M-CUTOVER.md`
 15. `docs/migration/react-native/PHASE-2A-NATIVE-IDENTITY-BUILDS.md`
-16. `docs/migration/react-native/STATUS.md`
-17. `docs/migration/react-native/MASTER-PLAN.md`
-18. `docs/migration/react-native/BASELINE-INVENTORY.md`
-19. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-20. `docs/migration/react-native/PARITY-MATRIX.md`
-21. `docs/migration/react-native/RISK-REGISTER.md`
-22. `docs/migration/react-native/VALIDATION-MATRIX.md`
-23. `docs/migration/react-native/CHECKPOINTS.md`
-24. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-25. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+16. `docs/migration/react-native/PHASE-2B-NATIVE-AUTH-LINKS.md`
+17. `docs/migration/react-native/STATUS.md`
+18. `docs/migration/react-native/MASTER-PLAN.md`
+19. `docs/migration/react-native/BASELINE-INVENTORY.md`
+20. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+21. `docs/migration/react-native/PARITY-MATRIX.md`
+22. `docs/migration/react-native/RISK-REGISTER.md`
+23. `docs/migration/react-native/VALIDATION-MATRIX.md`
+24. `docs/migration/react-native/CHECKPOINTS.md`
+25. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+26. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -49,7 +50,8 @@ The forward repository is now Expo-owned. Phase 1's forward web checkpoint is ac
 | `PHASE-1K-RELEASE-PIPELINE.md` | Accepted Phase 1K Expo web/Vercel/release-planner/CNG packaging implementation and lightweight validation policy. |
 | `PHASE-1L-NATIVE-COMPILE-GATE.md` | User-accepted Phase 1L native doctor, clean-CNG, iOS/Android compile, protected-route launch and evidence policy; pending real native compile/launch evidence is carried into the Phase 1 hard exit. |
 | `PHASE-1M-CUTOVER.md` | Phase 1 cutover/hard-exit ledger retained for deferred evidence and historical control. |
-| `PHASE-2A-NATIVE-IDENTITY-BUILDS.md` | Active Phase 2A ledger for native identities, variants, CNG/EAS build profiles, signing boundaries, runtimeVersion/update channels, and external build evidence. |
+| `PHASE-2A-NATIVE-IDENTITY-BUILDS.md` | Phase 2A ledger for native identities, variants, CNG/EAS build profiles, signing boundaries, runtimeVersion/update channels, and deferred external build evidence. |
+| `PHASE-2B-NATIVE-AUTH-LINKS.md` | Active Phase 2B ledger for native Firebase client setup, provider activation, session bootstrap and canonical link work. |
 | `LEGACY-RETIREMENT-MANIFEST.md` | Post-stability retirement inventory; intentionally blocked until Expo production cutover is explicitly approved and verified stable. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |

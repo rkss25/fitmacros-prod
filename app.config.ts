@@ -35,6 +35,17 @@ if (!(requestedVariant in APP_VARIANTS)) {
 const appVariant = requestedVariant as AppVariant;
 const variant = APP_VARIANTS[appVariant];
 
+const NATIVE_FIREBASE_CONFIG_BY_VARIANT: Partial<
+  Record<AppVariant, { ios: string; android: string }>
+> = {
+  development: {
+    ios: './config/firebase/development/GoogleService-Info.plist',
+    android: './config/firebase/development/google-services.json',
+  },
+};
+
+const nativeFirebaseConfig = NATIVE_FIREBASE_CONFIG_BY_VARIANT[appVariant];
+
 const config: ExpoConfig = {
   name: variant.name,
   slug: 'fitmacros',
@@ -46,10 +57,12 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: variant.applicationId,
     buildNumber: INITIAL_IOS_BUILD_NUMBER,
+    ...(nativeFirebaseConfig ? { googleServicesFile: nativeFirebaseConfig.ios } : {}),
   },
   android: {
     package: variant.applicationId,
     versionCode: INITIAL_ANDROID_VERSION_CODE,
+    ...(nativeFirebaseConfig ? { googleServicesFile: nativeFirebaseConfig.android } : {}),
   },
   web: {
     bundler: 'metro',

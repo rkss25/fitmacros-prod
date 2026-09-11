@@ -69,6 +69,17 @@ for (const [variantName, expected] of Object.entries(variants)) {
   if (config.scheme !== expected.scheme) fail(`${variantName}: expected scheme ${expected.scheme}, got ${config.scheme ?? 'missing'}.`);
   if (config.extra?.appVariant !== variantName) fail(`${variantName}: expected extra.appVariant=${variantName}, got ${config.extra?.appVariant ?? 'missing'}.`);
   if (config.extra?.updateChannel !== expected.updateChannel) fail(`${variantName}: expected extra.updateChannel=${expected.updateChannel}, got ${config.extra?.updateChannel ?? 'missing'}.`);
+  if (variantName === 'development') {
+    if (config.ios?.googleServicesFile !== './config/firebase/development/GoogleService-Info.plist') {
+      fail(`${variantName}: development iOS Firebase config path is missing or incorrect.`);
+    }
+    if (config.android?.googleServicesFile !== './config/firebase/development/google-services.json') {
+      fail(`${variantName}: development Android Firebase config path is missing or incorrect.`);
+    }
+  } else {
+    if (config.ios?.googleServicesFile) fail(`${variantName}: Firebase iOS config must not borrow the development plist.`);
+    if (config.android?.googleServicesFile) fail(`${variantName}: Firebase Android config must not borrow the development json.`);
+  }
   if (config.web?.bundler !== 'metro') fail(`${variantName}: web bundler must remain metro.`);
   if (config.web?.output !== 'static') fail(`${variantName}: web output must remain static.`);
 }

@@ -1,5 +1,11 @@
 # fitmacros React Native migration status
 
+## 2026-09-11 Phase 2B — development Firebase native registration
+
+Phase 2B is authorized for migration sequencing while formal Phase 2A EAS/native build-and-launch evidence remains explicitly deferred. The first Phase 2B checkpoint now registers the development native Firebase clients for `app.fitmacros.app.dev` inside the existing `fitmacros-219b1` Firebase project and stores their public client configuration under `config/firebase/development/`. `app.config.ts` attaches those files only to the development variant, preserving preview/production isolation.
+
+No native Firebase SDK/provider runtime is activated yet. RNFirebase dependencies, Google/Apple provider flows, native session/profile bootstrap, email-link completion, Universal Links/App Links and real-device auth QA remain pending. Phase 2A is not retroactively marked complete.
+
 ## 2026-09-11 Phase 2A local-validation correction — rerun required before EAS
 
 The 2026-09-11 StackBlitz run materially advanced Phase 2A evidence but did not close the phase. Expo web development, Phase 2A source validation, resolved application variants, development CNG prebuild, and the Expo production web export all passed; the export produced 100 static routes. The aggregate Phase 2A gate failed at strict TypeScript with 10 errors in 8 files. Expo Doctor reached 17/21 with one deterministic SDK patch mismatch, two explicit network/API failures, and a `.expo` ignore/tracking discrepancy even though the repository already contains `.expo/` in `.gitignore`.
