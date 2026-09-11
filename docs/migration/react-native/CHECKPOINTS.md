@@ -1,6 +1,6 @@
 # fitmacros React Native migration checkpoints
 
-Last reconciled: 2026-09-08
+Last reconciled: 2026-09-11
 
 ## 2026-09-08 validation checkpoint policy
 
@@ -161,9 +161,9 @@ The Phase 1J implementation candidate covers all six controlling web-integration
 
 ## Current exact next checkpoint
 
-**Phases 1A–1L are accepted. On 2026-09-09 the user explicitly approved the Phase 1M production web cutover to Expo/React Native Web.**
+**The Expo-forward Phase 1 web checkpoint is accepted for migration sequencing, and Phase 2A is active but remains open as of 2026-09-11.**
 
-The first production attempt failed before Expo export because a legacy public-content validator still required Vite `.html` rewrites. Production remained on the prior Ready deployment. The corrected checkpoint makes `vercel.json` the reviewed Expo production config, preserves `vercel.legacy.json` for exact rollback, and removes stale Vite routing assumptions from the active cutover validators.
+The exact Phase 2A repository passed Expo dev startup, Phase 2A source validation, resolved variant validation, development CNG prebuild, and the 100-route Expo web export in StackBlitz. The same run failed strict TypeScript with 10 errors in 8 files and reported Expo SDK patch drift in Doctor. This corrective checkpoint fixes those deterministic type owners and aligns `expo` / `expo-router` to the SDK 57 patch levels reported by Doctor.
 
-Do not reopen accepted Phase 1E–1L implementation or rerun historical recursive chains. The next evidence is operational: successful Vercel deployment, short live public/auth/protected/SEO/PWA smoke, representative authenticated checks, and stability observation. Real native iOS/Android compile/launch evidence is still required before Phase 1 as a whole can be formally closed. Vite/Capacitor retirement remains prohibited until Expo production is verified stable.
+Before EAS project linkage, rerun `npm ci`, `npm run migration:phase2a:validate`, `npm run native:doctor`, `npm run native:prebuild:development`, and `npm run web:build` in the dependency/network-capable Git-backed workspace. Also verify `.expo` tracking there because the source ZIP proves the ignore rule exists but does not include Git metadata. Only after those deterministic gates are clean should Phase 2A proceed to EAS linkage, remote credential status, and actual iOS/Android development build + launch evidence. Those native launches are also the evidence needed to close the deferred Phase 1 native-viability hard-exit portion. Phase 2B remains blocked until Phase 2A closes.
 

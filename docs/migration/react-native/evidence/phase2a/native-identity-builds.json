@@ -1,6 +1,6 @@
 {
   "phase": "2A",
-  "updated": "2026-09-10",
+  "updated": "2026-09-11",
   "status": "implementation_complete_external_evidence_pending",
   "repositoryImplementation": {
     "productionIdentity": {
@@ -42,23 +42,36 @@
     "sourceValidation": {
       "status": "passed",
       "recordedCommand": "npm run migration:phase2a:source:validate",
-      "date": "2026-09-10",
-      "note": "Dependency-free repository/config/signing-boundary validation passed in the implementation workspace."
+      "date": "2026-09-11",
+      "note": "Passed in the user-provided StackBlitz baseline and passed again in the 2026-09-11 corrective workspace after the TypeScript/dependency documentation changes. This source-only pass does not replace the dependency-backed aggregate validation."
     },
     "resolvedExpoVariantConfig": {
-      "status": "pending",
+      "status": "passed",
       "recordedCommand": "npm run expo:variants:validate",
-      "note": "Requires a complete root npm install. StackBlitz or another dependency-capable environment should record this result."
+      "date": "2026-09-11",
+      "note": "Passed in StackBlitz for development, preview and production identities before the dependency patch correction; rerun after npm ci is required because Expo package versions changed."
     },
     "expoDoctor": {
-      "status": "pending",
+      "status": "partial_17_of_21_baseline_corrected_deterministic_rerun_pending",
       "recordedCommand": "npm run native:doctor",
-      "note": "Phase 2A changes native configuration, so Expo Doctor must be rerun in a dependency-capable environment."
+      "date": "2026-09-11",
+      "deterministicBaselineFindings": [
+        "expo 57.0.19 vs expected ~57.0.21",
+        "expo-router 57.0.18 vs expected ~57.0.20"
+      ],
+      "externalBaselineFindings": [
+        "Expo config schema API fetch failed because the socket closed",
+        "React Native Directory metadata check returned an unexpected server response"
+      ],
+      "gitStateFinding": ".expo was reported as not ignored even though source .gitignore already contains .expo/; the source ZIP has no .git metadata, so tracking state requires Git-backed StackBlitz checks.",
+      "note": "Dependency mismatch is corrected in package declarations/lock. Do not treat the two remote-service failures as source defects unless they reproduce with connectivity."
     },
     "cngPrebuild": {
-      "status": "pending",
+      "status": "passed_baseline_rerun_required_after_dependency_change",
       "recordedCommand": "npm run native:prebuild:development",
-      "note": "Prior Phase 1 CNG evidence predates Phase 2A version/runtime/EAS profile changes and is not reused as fresh Phase 2A evidence."
+      "date": "2026-09-11",
+      "result": "Clean isolated iOS/Android CNG generation passed for development and resolved app.fitmacros.app.dev.",
+      "note": "Because Expo patch dependencies changed in the corrective repository, rerun before EAS linkage."
     },
     "easProjectLink": {
       "status": "pending_external",
@@ -102,6 +115,45 @@
     "androidDevelopmentLaunch": {
       "status": "pending",
       "note": "Launch the Phase 2A development build on an emulator or device and record the result before treating native viability as proven."
+    },
+    "typeScriptGate": {
+      "status": "corrected_source_rerun_pending",
+      "recordedCommand": "npm run expo:typecheck",
+      "baselineDate": "2026-09-11",
+      "baselineResult": "failed_10_errors_in_8_files",
+      "correction": "Shared CSS/CSS-module declaration, typed Feedback route callback, ScreenCrashBoundary resetKeys declaration, and finite authenticated-More key type added without weakening strict mode.",
+      "note": "Dependency-backed post-correction TypeScript evidence is still required in StackBlitz."
+    },
+    "dependencyAlignment": {
+      "status": "corrected_lock_rerun_pending",
+      "baselineDate": "2026-09-11",
+      "baselineResult": {
+        "expo": "57.0.19",
+        "expoRouter": "57.0.18",
+        "doctorExpectedExpo": "~57.0.21",
+        "doctorExpectedExpoRouter": "~57.0.20"
+      },
+      "correctedDeclarations": {
+        "expo": "~57.0.21",
+        "expoRouter": "~57.0.20"
+      },
+      "verification": "Offline npm ci accepted package/lock consistency and then stopped with ENOTCACHED for zustand@5.0.14; full network-backed npm ci and expo install --check remain pending."
+    },
+    "webBuild": {
+      "status": "passed_baseline_rerun_required_after_dependency_change",
+      "recordedCommand": "npm run web:build",
+      "date": "2026-09-11",
+      "staticRoutes": 100,
+      "note": "Expo production web export passed before correction; rerun after npm ci to prove no patch-regression."
+    },
+    "expoGitIgnore": {
+      "status": "source_rule_present_git_tracking_unknown",
+      "sourceRule": ".expo/",
+      "requiredCommands": [
+        "git ls-files .expo",
+        "git check-ignore -v .expo/ .expo/* 2>/dev/null || true"
+      ],
+      "note": "No duplicate ignore rule was added. Execute the commands in the GitHub-backed StackBlitz workspace."
     }
   },
   "phase1HardExitRelationship": "The first successful iOS and Android Phase 2A development compile/build + launch evidence also closes the native-viability portion of the deferred Phase 1 hard-exit gate."

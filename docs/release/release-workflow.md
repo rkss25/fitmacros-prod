@@ -45,7 +45,9 @@ npm run native:doctor
 npm run native:prebuild:development
 ```
 
-Development/preview/production EAS profiles use remote credentials; signing secrets are never repository source. EAS project linkage and actual credentials/builds require the user's Expo/Apple/Google account state. If the project is not yet linked, use `npx eas-cli@latest init` before the first EAS build and commit only the non-secret project linkage that command requires. Do not activate EAS Update or run a production store build merely to satisfy Phase 2A evidence.
+Development/preview/production EAS profiles use remote credentials; signing secrets are never repository source. After the 2026-09-11 validation correction, do not start EAS linkage until a clean dependency-backed replay passes `npm ci`, `npm run migration:phase2a:validate`, deterministic Doctor/dependency checks, development CNG prebuild, and the Expo web build. The existing `.expo/` ignore rule must be reconciled against actual Git tracking state in the Git-backed workspace rather than duplicated.
+
+EAS project linkage and actual credentials/builds require the user's Expo/Apple/Google account state. If the project is not yet linked, use `npx eas-cli@latest init` only after those local/repository gates are clean and commit only the non-secret project linkage that command requires. Do not activate EAS Update or run a production store build merely to satisfy Phase 2A evidence.
 
 ## Phase 1K web pipeline
 

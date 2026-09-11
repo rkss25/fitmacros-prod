@@ -1,14 +1,32 @@
 # Phase 2A — Native application identity, build variants and signing
 
-Last updated: 2026-09-10
+Last updated: 2026-09-11
 
 ## Status
 
-**Repository implementation complete; external account/build evidence pending.**
+**Repository corrective implementation complete; dependency-backed rerun and external account/build evidence pending.**
 
 The accepted forward repository is Expo-only at the application/runtime level. Phase 2A now establishes the durable native identity/build/signing policy needed before feature-specific native work proceeds. This phase does not implement native authentication providers, native navigation polish, RevenueCat, camera, notifications, AdMob or store release.
 
 The master-plan Phase 1 hard-exit native viability evidence is intentionally satisfied through the first real Phase 2A development builds rather than being silently marked complete from source/prebuild checks.
+
+### 2026-09-11 StackBlitz validation and corrective checkpoint
+
+The exact Phase 2A repository was validated in StackBlitz before EAS linkage. `npm run dev`, the Phase 2A source validator, the resolved app-variant validator, development CNG prebuild and `npm run web:build` all passed; the web export produced 100 static routes. The aggregate Phase 2A command stopped at strict TypeScript with 10 errors in 8 files. Expo Doctor reached 17/21 and separately reported the deterministic SDK patch mismatch (`expo` 57.0.19 vs `~57.0.21`, `expo-router` 57.0.18 vs `~57.0.20`), two network/API checks, and a `.expo` Git-ignore/tracking warning.
+
+The corrective repository now:
+
+- provides one shared TypeScript declaration contract for web CSS and CSS Modules;
+- types protected Feedback navigation through the canonical `StaticRoutePath` contract;
+- declares the shared `ScreenCrashBoundary` props so `resetKeys` accepts real reset values instead of inferring `never[]`;
+- constrains authenticated More navigation to the actual keys of `AUTHENTICATED_MORE_PATH_BY_SCREEN`;
+- aligns the declared/locked Expo SDK 57 patch line to `expo ~57.0.21` and `expo-router ~57.0.20`, including the Expo patch-level transitive lock entries required by `expo@57.0.21`.
+
+The source `.gitignore` already contains `.expo/`; this ZIP does not contain Git metadata, so whether `.expo` is tracked in the GitHub-backed workspace cannot be proven here. Do not duplicate the ignore rule. In the Git-backed StackBlitz repository, run `git ls-files .expo` and `git check-ignore -v .expo/ .expo/* 2>/dev/null || true`.
+
+The dependency-free `npm run migration:phase2a:source:validate` also passes again in the corrective workspace, confirming that the native identity/build policy and signing-secret boundaries were not regressed by this fix. This source-only result does not substitute for the aggregate TypeScript/Doctor gates.
+
+This AI environment cannot download the complete npm dependency tree. The corrected lock passed npm's offline lock-consistency phase and then stopped only because an uncached package tarball (`zustand@5.0.14`) was unavailable. Therefore the post-correction dependency-backed TypeScript/Doctor/prebuild/web gates remain **pending StackBlitz rerun**, not passed. EAS linkage must wait for that rerun.
 
 ## 1. Canonical native identities
 
@@ -146,7 +164,7 @@ Repository implementation is complete when all of the following are true:
 - EAS development/preview/production profiles are defined;
 - runtimeVersion and update channels are defined before EAS Update use;
 - signing secrets are excluded from source and EAS remote credentials are the configured signing source;
-- Phase 2A source/config validation passes.
+- Phase 2A source/config validation passes, including strict TypeScript and deterministic Expo dependency checks.
 
 **Full Phase 2A evidence is not complete until actual development builds exist.** Before Phase 2B is considered stable, record:
 

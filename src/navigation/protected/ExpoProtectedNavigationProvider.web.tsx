@@ -9,6 +9,8 @@ import {
   primaryProtectedTabs,
 } from './protectedNavigationConfig';
 
+type AuthenticatedMoreScreenKey = keyof typeof AUTHENTICATED_MORE_PATH_BY_SCREEN;
+
 export default function ExpoProtectedNavigationProvider({ children }: PropsWithChildren) {
   const router = useRouter();
   const pathname = usePathname() || '/today';
@@ -33,7 +35,7 @@ export default function ExpoProtectedNavigationProvider({ children }: PropsWithC
         router.push(path as never);
       }
     },
-    navigateToMoreScreen(screenKey: string) {
+    navigateToMoreScreen(screenKey: AuthenticatedMoreScreenKey) {
       const path = AUTHENTICATED_MORE_PATH_BY_SCREEN[screenKey];
       if (path && path !== pathname) {
         router.push(path as never);

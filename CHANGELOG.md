@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-11 — Phase 2A local/repository validation correction
+
+- Reconciled the actual StackBlitz Phase 2A evidence: Expo dev runtime, identity/source validation, app variants, development CNG prebuild and 100-route Expo web export passed; strict TypeScript failed with 10 errors in 8 files; Expo Doctor reached 17/21 with SDK patch drift, two network/API checks and a `.expo` Git-state discrepancy. Phase 2A remains open.
+- Added one shared `*.css` TypeScript declaration contract, typed Feedback navigation from the canonical route contract, fixed `ScreenCrashBoundary.resetKeys` at its shared declaration owner, and constrained authenticated More screen keys to the real route-map keys. Strict mode and the Phase 2A typecheck gate remain intact; no `any`, `@ts-ignore`, or validation removal was introduced.
+- Aligned the Phase 2A SDK 57 patch line to `expo ~57.0.21` and `expo-router ~57.0.20`, including the matching Expo patch-level lock entries, without unrelated dependency upgrades. The AI environment could verify lock consistency only up to an offline uncached-package failure, so the full dependency-backed rerun remains pending in StackBlitz.
+- Preserved the existing `.expo/` ignore rule unchanged because the source ZIP has no Git metadata; actual tracking must be checked in the GitHub-backed workspace. EAS linkage, credentials and iOS/Android development build + launch evidence remain untouched and pending.
+- Updated Phase 2A status, parity, validation, risk, readiness, native-release and evidence ledgers. No Brain/domain, Firebase, billing, ads, consent, UI design, routing authority, native identity, EAS Update activation, or Phase 2B+ feature behavior changed.
+
 ## 2026-09-10 — Phase 2A native identity, variants, EAS build/signing foundation
 
 - Accepted the current Expo-forward web checkpoint for migration sequencing and implemented master-plan Phase 2A repository ownership without starting later native provider/UX phases.

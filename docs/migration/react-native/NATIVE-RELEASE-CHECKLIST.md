@@ -9,7 +9,8 @@ Phase 2A is authorized and active. This checklist defines the cumulative iOS/And
 - [x] development / preview / production variants are intentional and use distinct install identities/schemes.
 - [x] EAS build profiles use remote credential ownership; repository signing-secret patterns are excluded.
 - [ ] actual EAS/Apple/Android credential state is verified in the user's platform accounts.
-- [ ] clean CNG generation succeeds after the Phase 2A config change.
+- [ ] post-correction `npm run migration:phase2a:validate` and deterministic `native:doctor` checks are clean before EAS linkage.
+- [x] development clean CNG generation succeeded in the 2026-09-11 StackBlitz validation after the Phase 2A config change; rerun remains required after the Expo patch alignment.
 - [ ] local iOS and Android development builds succeed, or platform-specific external blockers are recorded.
 - [ ] EAS development builds succeed on iOS and Android.
 - [x] `runtimeVersion` uses `appVersion` and development/preview/production channels are defined before EAS Update activation.

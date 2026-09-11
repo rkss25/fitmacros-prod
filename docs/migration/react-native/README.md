@@ -2,7 +2,7 @@
 
 This directory is the durable, repository-contained control plane for the approved migration to one universal Expo + React Native + React Native Web application.
 
-The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A is the active native phase and owns application identity, variants, CNG/EAS build configuration, signing policy, and runtime/update boundaries.
+The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A is the active native phase and owns application identity, variants, CNG/EAS build configuration, signing policy, runtime/update boundaries, and the 2026-09-11 local-validation correction. The correction addresses strict-TypeScript contracts and Expo SDK 57 patch drift; dependency-backed rerun plus EAS/native build evidence remain open, so Phase 2B is not yet authorized.
 
 ## Read order for every migration session
 

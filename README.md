@@ -1,12 +1,12 @@
 # fitmacros
 
-## Current universal migration checkpoint — 2026-09-10
+## Current universal migration checkpoint — 2026-09-11
 
 The **forward repository is now Expo-owned**. Expo Router is the sole application router; `npm run dev` starts Expo web, `npm run build` creates the Expo static web export, `npm run preview` serves that export, and `vercel.json` deploys Expo/React Native Web from `dist`. The forward tree no longer contains the Vite application bootstrap, `src/legacy-app`, Capacitor configuration/runtime dependencies, or the transitional `AuthenticatedShell`/`AppShell` protected runtime.
 
 Rollback is preserved separately in the frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip` artifact, which the user successfully built in StackBlitz. See `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`. Do not restore legacy runtime ownership to this forward repository.
 
-**Phase 1's forward Expo web checkpoint is accepted for migration sequencing as of 2026-09-10, and Phase 2A is now active.** The formal Phase 1 hard-exit record still carries the deferred native development compile/launch evidence; the first real Phase 2A iOS/Android development builds are the intended evidence to close that native-viability portion. Phase 2A establishes native identity, variants, CNG/EAS build configuration, signing policy, and runtime/update boundaries without starting later native-provider or UX phases.
+**Phase 1's forward Expo web checkpoint is accepted for migration sequencing and Phase 2A remains active/open.** StackBlitz validation on 2026-09-11 confirmed Expo dev ownership, Phase 2A source/variant configuration, development CNG prebuild and the 100-route Expo web export, while also exposing deterministic strict-TypeScript and Expo SDK patch-alignment blockers. This repository contains the smallest corrective source/type/dependency changes; a fresh dependency-backed Phase 2A aggregate/Doctor/prebuild/web rerun is still required before EAS linkage. The formal Phase 1 hard-exit record still carries the deferred iOS/Android development build + launch evidence, and Phase 2B remains blocked until Phase 2A closes.
 
 ## Source of truth
 

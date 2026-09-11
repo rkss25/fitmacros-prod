@@ -1,5 +1,38 @@
 # fitmacros migration validation matrix
 
+## Phase 2A corrective validation record — 2026-09-11
+
+The user-provided StackBlitz baseline for the exact 2026-09-10 Phase 2A ZIP is now the active local/repository evidence:
+
+| Gate | 2026-09-11 baseline | Corrective state |
+| --- | --- | --- |
+| `npm ci` | PASS | must rerun because dependency declarations/lock changed |
+| `npm run migration:phase2a:source:validate` | PASS | **PASS again in the corrective workspace** |
+| `npm run expo:variants:validate` | PASS | must rerun after dependency install |
+| `npm run expo:typecheck` | FAIL — 10 errors in 8 files | deterministic CSS/navigation/boundary key types corrected; rerun pending |
+| `npm run native:doctor` | 17/21 | deterministic Expo patch mismatch corrected in declarations/lock; network/API and `.expo` Git-state findings require retry/check |
+| `npm run native:prebuild:development` | PASS | rerun required because Expo patch dependencies changed |
+| `npm run web:build` | PASS — 100 static routes | rerun required because Expo patch dependencies changed |
+
+This AI environment cannot complete the network-backed install. `npm ci --offline --ignore-scripts --no-audit --no-fund` accepted the corrected package/lock relationship and then failed with `ENOTCACHED` for `zustand@5.0.14`; that is environment evidence only and is **not** a substitute for the StackBlitz clean install or typecheck. The post-correction gate is therefore:
+
+```text
+npm ci
+npm run migration:phase2a:validate
+npm run native:doctor
+npm run native:prebuild:development
+npm run web:build
+```
+
+In the Git-backed workspace also run:
+
+```text
+git ls-files .expo
+git check-ignore -v .expo/ .expo/* 2>/dev/null || true
+```
+
+Do not begin EAS linkage until aggregate TypeScript passes and no deterministic Doctor/dependency/Git-state finding remains. A Doctor retry may still document explicit Expo API/React Native Directory network failures as external if they reproduce after the deterministic issues are clear.
+
 ## Phase 2A validation policy — 2026-09-10
 
 The current Expo-forward web checkpoint is accepted for migration sequencing and Phase 2A is active. Repository-side Phase 2A validation is intentionally focused: `npm run migration:phase2a:source:validate` verifies native identities, variants, EAS profiles, runtime/channel policy, CNG ownership and signing-secret boundaries; `npm run migration:phase2a:validate` adds resolved Expo variant configuration plus TypeScript when dependencies are installed. `npm run native:doctor` and clean variant-specific CNG generation are required after installation.

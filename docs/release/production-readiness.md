@@ -1,5 +1,11 @@
 # fitmacros production readiness baseline
 
+## 2026-09-11 Phase 2A deterministic validation correction
+
+The 2026-09-11 StackBlitz evidence confirms Expo runtime ownership, Phase 2A source/variant configuration, development CNG prebuild, and a 100-route Expo web export, but it also proves Phase 2A was not ready for EAS linkage because strict TypeScript failed and Expo Doctor reported SDK patch drift. This repository fixes those deterministic source/type/dependency owners without changing product behavior or native identity.
+
+A fresh dependency-backed replay is still required before the readiness state can advance: `npm ci`, `npm run migration:phase2a:validate`, `npm run native:doctor`, `npm run native:prebuild:development`, and `npm run web:build`. The existing `.expo/` ignore rule must be checked against actual Git tracking state in StackBlitz rather than duplicated. EAS linkage, remote credential verification, and both iOS/Android development build + launch proofs remain pending. Phase 2B is not release-authorized by this correction.
+
 ## 2026-09-10 Phase 2A native identity/build/signing readiness
 
 The accepted forward repository is Expo-owned and Phase 2A is active for migration sequencing. Repository-side native identity/build/signing configuration is implemented: production remains `app.fitmacros.app`; development and preview use co-installable `.dev` / `.preview` identifiers; `runtimeVersion` uses the `appVersion` policy; EAS development/preview/production profiles use remote signing credentials; and production build numbers use EAS remote version ownership with auto-increment. Signing secrets are explicitly excluded from repository/EAS upload source.

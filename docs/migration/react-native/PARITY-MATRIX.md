@@ -1,5 +1,21 @@
 # fitmacros React Native migration parity matrix
 
+## Phase 2A validation correction parity — 2026-09-11
+
+- Expo dev runtime ownership (`expo start --web`) — **PASS in StackBlitz**.
+- Phase 2A identity/source validation — **PASS in StackBlitz**.
+- Development/preview/production resolved variant validation — **PASS in StackBlitz**.
+- Strict TypeScript aggregate gate — **baseline FAIL (10 errors / 8 files); deterministic owners corrected in source; post-fix rerun pending**.
+- Expo SDK 57 patch compatibility — **baseline FAIL (`expo` 57.0.19 and `expo-router` 57.0.18); declarations/lock aligned to `~57.0.21` / `~57.0.20`; dependency-backed Doctor/install check pending**.
+- `.expo` ignore/tracking — **`.gitignore` rule present; Git tracking state unknown from source ZIP; Git-backed check pending**.
+- Development clean CNG generation after Phase 2A config — **PASS in StackBlitz**, resolving `app.fitmacros.app.dev`.
+- Expo production web export — **PASS in StackBlitz**, 100 static routes.
+- EAS project linkage / iOS credentials / Android credentials — **not verified**.
+- iOS development build + launch — **not done**.
+- Android development build + launch — **not done**.
+
+Phase 2A remains open. This correction does not introduce Phase 2B authentication/link work or any Phase 2C+ native polish.
+
 ## Phase 2A native identity/build parity — 2026-09-10
 
 - Production native identity: `app.fitmacros.app` on iOS and Android — **configured**.
