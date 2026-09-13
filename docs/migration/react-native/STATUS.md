@@ -1,6 +1,6 @@
 # fitmacros React Native migration status
 
-## 2026-09-13 post-Phase-2K validation — web/build green; strict TypeScript corrective replay pending
+## 2026-09-13 post-Phase-2K validation — web/build green; strict TypeScript down to 2 residual auth errors
 
 Workflow 1 has cleared the audit's root dependency-lock prerequisite. StackBlitz regenerated the accepted root lock so all 40 runtime and 13 development declarations match, clean `npm ci` installs 972 packages, and the reconciled lock SHA-256 remains `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`.
 
@@ -8,7 +8,9 @@ The two earlier Workflow 1 blockers are now externally resolved. The web-safe `N
 
 The next dependency-backed gate, `npm run expo:typecheck`, completed normally and exposed **76 deterministic errors across 30 files**. These were not treated as 76 independent product defects. The corrective source addresses the shared root causes: platform-resolution declaration gaps, overly narrow JS-inferred compatibility helper parameters, Reanimated literal shared-value inference, React Native StyleSheet/accessibility type compatibility, Expo Camera SDK 57 permission API ownership, RNFirebase Crashlytics synchronous typings, scanner-result union access, consent callback return types and a nullable web-auth adapter invariant. Three onboarding fields that were immediately overwritten by the sanitized target payload were also removed as redundant writes.
 
-The delivery workspace re-runs `npm run migration:phase2a2k:source:validate` and `npm run expo:forward:validate` successfully after the corrective changes. The authoritative `npm run expo:typecheck` replay must still run in StackBlitz because this AI environment cannot install the complete dependency graph. Do not relabel strict TypeScript as passed until that replay returns clean.
+The first StackBlitz replay of the corrective source reduced `npm run expo:typecheck` from 76 errors across 30 files to exactly **2 errors in one file**, `src/runtime/auth/AuthSessionProvider.web.tsx`. Both were the same nullable-capture narrowing issue inside memoized closures. The residual correction now resolves the active web-auth adapter once through a typed `getRequiredWebAuthImplementation()` helper, preserving the existing fail-fast invariant while giving downstream closures a non-null `AuthServiceImplementation`. Runtime auth behavior is unchanged.
+
+The delivery workspace re-runs `npm run migration:phase2a2k:source:validate` and `npm run expo:forward:validate` successfully after the corrective changes. The authoritative final `npm run expo:typecheck` replay must still run in StackBlitz because this AI environment cannot install the complete dependency graph. Do not relabel strict TypeScript as passed until that replay returns clean.
 
 **Stop boundary remains unchanged:** Phase 2L is blocked. After strict TypeScript passes, continue focused Phase 2 tests, Expo variant/Doctor/CNG validation, Functions/rules validation and later native/device/provider/store/privacy evidence. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
 

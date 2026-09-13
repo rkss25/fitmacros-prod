@@ -13,6 +13,8 @@
 | `npm run expo:forward:validate` | **PASS** | Expo-only forward architecture remains intact after the strict TypeScript correction. |
 | First dependency-backed `npm run expo:typecheck` | **FAIL — 76 errors / 30 files** | Deterministic strict TypeScript failures exposed platform declaration gaps, narrow JS-inferred helper signatures, native SDK/type compatibility issues and a few localized callback/union/accessibility problems. |
 | Strict TypeScript corrective source | **IMPLEMENTED — REPLAY PENDING** | Declaration bridges + shared JSDoc contracts + localized API/type corrections are implemented. Source/forward validators pass locally; authoritative `npm run expo:typecheck` must be rerun in StackBlitz. |
+| First corrective `npm run expo:typecheck` replay | **FAIL — 2 errors / 1 file** | StackBlitz reduced the original 76/30 failure to two nullable-capture errors in `AuthSessionProvider.web.tsx`; no other prior TypeScript error recurred. |
+| Residual web-auth narrowing correction | **IMPLEMENTED — FINAL REPLAY PENDING** | Active web auth implementation is now resolved through a typed fail-fast helper, preserving runtime behavior while giving memoized closures a non-null `AuthServiceImplementation`. |
 | Phase 2 focused dependency-backed tests | **PENDING** | Run only after strict TypeScript is clean; isolate phase test scripts rather than relying on one giant nested npm chain during triage. |
 | Phase 2L entry | **BLOCKED** | CNG/native/EAS/device/provider/store/privacy/Functions/rules/deployment evidence remains open. |
 

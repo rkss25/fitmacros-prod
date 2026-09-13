@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type PropsWithChildren } from 'react';
 
 import authService from '@/platform/auth/authService.web';
+import type { AuthServiceImplementation } from '@/platform/auth/authService.contract';
 import {
   useLoadProfileAction,
   useProfileLoadStatus,
@@ -37,11 +38,17 @@ import {
   resolvePostAuthPath,
 } from './authSessionModel';
 
-const authImplementation = authService.implementation;
+function getRequiredWebAuthImplementation(): AuthServiceImplementation {
+  const implementation = authService.implementation;
 
-if (!authImplementation) {
-  throw new Error('Web auth service implementation is unavailable.');
+  if (!implementation) {
+    throw new Error('Web auth service implementation is unavailable.');
+  }
+
+  return implementation;
 }
+
+const authImplementation = getRequiredWebAuthImplementation();
 
 export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const user = useAuthUser();

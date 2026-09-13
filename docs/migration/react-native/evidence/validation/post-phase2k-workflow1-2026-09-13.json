@@ -94,6 +94,15 @@
         "RNFirebase Crashlytics record/log functions typed as synchronous void",
         "native consent callback return shape, scanner-result union access, and nullable web auth adapter narrowing"
       ]
+    },
+    "strictTypecheckFirstCorrectiveReplay": {
+      "command": "npm run expo:typecheck",
+      "result": "fail",
+      "errors": 2,
+      "files": 1,
+      "file": "src/runtime/auth/AuthSessionProvider.web.tsx",
+      "detail": "Both errors were TS18047 nullable authImplementation references inside memoized closures; the previous 74 errors did not recur.",
+      "classification": "single residual TypeScript control-flow narrowing issue after the approved 76-error corrective pass"
     }
   },
   "rootCause": {
@@ -150,7 +159,7 @@
     "strictTypecheckReplay": "pending Workflow 1 StackBlitz"
   },
   "remaining": [
-    "rerun npm run expo:typecheck in StackBlitz against the corrective repository; do not mark strict TypeScript passed until clean",
+    "rerun npm run expo:typecheck in StackBlitz against the residual auth-narrowing correction; mark strict TypeScript passed only if clean",
     "run focused dependency-backed Phase 2 tests in small groups and repair any deterministic failures",
     "run Expo variants/forward/Doctor and clean CNG validation",
     "install Functions dependencies and run full Functions plus Firestore rules tests",
@@ -182,6 +191,12 @@
       "Expo Camera SDK 57 Camera permission methods",
       "synchronous Crashlytics record/log error guards",
       "web auth implementation invariant narrowing"
-    ]
+    ],
+    "residualAuthNarrowing": {
+      "status": "implemented_pending_final_stackblitz_replay",
+      "source": "src/runtime/auth/AuthSessionProvider.web.tsx",
+      "change": "resolve authService.implementation through typed getRequiredWebAuthImplementation() before creating memoized closures",
+      "runtimeBehavior": "unchanged; retains existing fail-fast error if the active web auth adapter is unexpectedly unavailable"
+    }
   }
 }

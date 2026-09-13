@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K strict TypeScript residual auth narrowing correction
+
+- StackBlitz replay of `npm run expo:typecheck` reduced the dependency-backed failure from 76 errors across 30 files to exactly 2 errors in `src/runtime/auth/AuthSessionProvider.web.tsx`.
+- The remaining errors were both the same TypeScript control-flow limitation: the already-enforced active web-auth implementation invariant was not retained inside later memoized closures.
+- Replaced the module-scope nullable capture with a typed `getRequiredWebAuthImplementation()` helper that throws on the impossible inactive state and returns `AuthServiceImplementation` as non-null for all downstream closures. Runtime auth/provider behavior is unchanged.
+- No Phase 2L work, dependency change, lockfile change, Firebase/backend change, navigation change, or unrelated refactor is included. Authoritative clean typecheck replay remains pending in StackBlitz.
+
 ## 2026-09-13 — post-Phase-2K strict TypeScript corrective pass
 
 - StackBlitz dependency-backed `npm run expo:typecheck` completed and exposed 76 deterministic TypeScript errors across 30 files after the reconciled lock and web/static-export pipeline had already passed.

@@ -6,7 +6,9 @@ Workflow 1 now has a reconciled root lock, clean dependency install, working Exp
 
 The first strict dependency-backed TypeScript run then exposed 76 errors across 30 files. The accepted corrective source keeps runtime ownership unchanged while repairing the type boundaries at their owners: shared JS compatibility helper JSDoc, platform module declaration bridges, explicit numeric Reanimated shared values, current React Native StyleSheet/accessibility types, Expo Camera SDK 57 `Camera` permission methods, RNFirebase Crashlytics sync calls, native form/callback/union narrowing and the web auth adapter invariant. The root lock is unchanged.
 
-Post-correction source validation remains green: `npm run migration:phase2a2k:source:validate` and `npm run expo:forward:validate` both pass in the delivery workspace. Strict TypeScript itself is **pending external replay** in StackBlitz; no pass is claimed from the AI packaging environment. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+The first StackBlitz strict-TypeScript replay reduced the failure from 76 errors across 30 files to exactly 2 errors in `AuthSessionProvider.web.tsx`, both caused by TypeScript not retaining the existing non-null web-auth implementation invariant inside memoized closures. The residual source now resolves the implementation through a typed fail-fast helper and keeps runtime behavior unchanged.
+
+Post-correction source validation remains green: `npm run migration:phase2a2k:source:validate` and `npm run expo:forward:validate` both pass in the delivery workspace. Strict TypeScript itself is **pending one final external replay** in StackBlitz; no clean pass is claimed from the AI packaging environment. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 
