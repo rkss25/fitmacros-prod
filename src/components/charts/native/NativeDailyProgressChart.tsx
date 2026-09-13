@@ -112,5 +112,5 @@ const styles = StyleSheet.create({
     minWidth: 138,
   },
   ringWrap: { alignItems: 'center', height: RING_SIZE, justifyContent: 'center', width: RING_SIZE },
-  ringLabel: { alignItems: 'center', justifyContent: 'center', ...StyleSheet.absoluteFillObject },
+  ringLabel: { alignItems: 'center', justifyContent: 'center', ...StyleSheet.absoluteFill },
 });

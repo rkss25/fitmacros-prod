@@ -12,6 +12,10 @@ export function validateContactSubmission(values) {
   return errors;
 }
 
+/**
+ * @param {Record<string, unknown>} values
+ * @returns {Record<string, string>}
+ */
 export function validateFeedbackSubmission(values) {
   const errors = {};
   if (!String(values.name || '').trim()) errors.name = 'Please add your name or nickname.';

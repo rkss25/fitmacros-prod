@@ -4,18 +4,19 @@
 
 | Gate | Result | Evidence / interpretation |
 | --- | --- | --- |
-| Root `package-lock.json` reconciliation | **PASS** | StackBlitz `npm install` regenerated the lock from accepted `package.json`; top-level lock declarations now match 40/40 runtime and 13/13 dev dependencies. SHA-256 `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. |
-| Clean root install from reconciled lock | **PASS** | Clean `npm ci` installs 972 packages successfully. Reported audit findings are recorded and are not being force-fixed. |
-| Native-provider web-boundary corrective source | **PASS — source + observed StackBlitz development replay** | `NativeProductRuntime.web.tsx` prevents native billing/RNFirebase provider evaluation on web. The user's next `npm run dev` bundled router-server and web output without the prior Firebase default-app failure or RevenueCat browser-mode leak. Full route smoke remains pending. |
-| StackBlitz public-asset validator before current correction | **BLOCKED — WebContainer probe incompatibility** | `npm run web:build` passed public content/SEO then the synthetic recursive `fs.promises.cp()` probe reported `ENOENT` for `fried-rice.webp`. Direct `ls` showed the file present and unmodified; a focused validator rerun then stalled at the same probe. |
-| Public-asset validator corrective source | **PASS** | Recursive temporary-folder copy removed. Validator now checks required root assets, 110 canonical icon registry/disk parity, non-empty files and recursive readability of all 147 public files. The real Expo static export remains the production copy proof. |
-| Corrected `npm run expo:assets:validate` | **PASS — local source environment** | Revised validator passed 20 consecutive executions without dependency or copy-probe hangs. |
-| `npm run migration:phase2a2k:source:validate` after current correction | **PASS** | Accumulated dependency-free source/config/boundary gate remains green. |
-| `npm run expo:forward:validate` after current correction | **PASS** | Expo-only forward architecture remains intact. |
-| Corrected `npm run web:build` | **PENDING REPLAY** | Must be rerun in dependency-capable StackBlitz. Static export has not yet been proven on the current validator correction. |
-| Phase 2L entry | **BLOCKED** | Continue post-Phase-2K validation; native/CNG/EAS/device/provider/store/privacy/Firebase-deployment evidence remains open. |
+| Root `package-lock.json` reconciliation | **PASS** | StackBlitz regenerated the lock from accepted `package.json`; top-level declarations match 40/40 runtime and 13/13 dev dependencies. SHA-256 `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. |
+| Clean root install | **PASS** | `npm ci --registry=https://registry.npmjs.org` installs 972 packages / audits 973. Reported vulnerabilities remain a separate review item; no force-fix was applied. |
+| Expo development web runtime after native-provider boundary fix | **PASS — observed StackBlitz** | Router-server and web bundles complete and the application reaches `Running application "main"`; prior Firebase default-app and RevenueCat native-provider web leak do not recur. |
+| Public-asset validator correction | **PASS** | Required root assets, 110 canonical food icons, registry/disk parity, non-empty files and all 147 public files are checked without the WebContainer-sensitive recursive copy probe. |
+| Corrected `npm run web:build` | **PASS — StackBlitz** | Public content/SEO/assets, Expo web source, static export, 110 static routes, service-worker stamp and final Expo web export validation pass. |
+| Phase 2A–2K source validation | **PASS** | Aggregate source validation reached Phase 2I before the long npm-chain process stalled; Phase 2J and 2K were then run independently and passed. The corrective delivery re-runs the aggregate source gate successfully. |
+| `npm run expo:forward:validate` | **PASS** | Expo-only forward architecture remains intact after the strict TypeScript correction. |
+| First dependency-backed `npm run expo:typecheck` | **FAIL — 76 errors / 30 files** | Deterministic strict TypeScript failures exposed platform declaration gaps, narrow JS-inferred helper signatures, native SDK/type compatibility issues and a few localized callback/union/accessibility problems. |
+| Strict TypeScript corrective source | **IMPLEMENTED — REPLAY PENDING** | Declaration bridges + shared JSDoc contracts + localized API/type corrections are implemented. Source/forward validators pass locally; authoritative `npm run expo:typecheck` must be rerun in StackBlitz. |
+| Phase 2 focused dependency-backed tests | **PENDING** | Run only after strict TypeScript is clean; isolate phase test scripts rather than relying on one giant nested npm chain during triage. |
+| Phase 2L entry | **BLOCKED** | CNG/native/EAS/device/provider/store/privacy/Functions/rules/deployment evidence remains open. |
 
-Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; their old lock-reconciliation notes are superseded by this current entry but their native/device/external evidence gaps remain open.
+Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; superseded root-lock/typecheck notes should be interpreted against this current entry.
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 

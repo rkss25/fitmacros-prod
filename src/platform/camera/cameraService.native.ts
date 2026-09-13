@@ -1,7 +1,4 @@
-import {
-  getCameraPermissionsAsync,
-  requestCameraPermissionsAsync,
-} from 'expo-camera';
+import { Camera } from 'expo-camera';
 
 import { createPlatformServiceAdapter, createPlatformServiceStatus } from '../serviceAdapter';
 import type { CameraService, NativeCameraPermissionState } from './cameraService.contract';
@@ -20,10 +17,10 @@ function normalizePermission(permission: {
 
 const implementation = Object.freeze({
   async getNativeCameraPermissionState() {
-    return normalizePermission(await getCameraPermissionsAsync());
+    return normalizePermission(await Camera.getCameraPermissionsAsync());
   },
   async requestNativeCameraPermission() {
-    return normalizePermission(await requestCameraPermissionsAsync());
+    return normalizePermission(await Camera.requestCameraPermissionsAsync());
   },
 });
 

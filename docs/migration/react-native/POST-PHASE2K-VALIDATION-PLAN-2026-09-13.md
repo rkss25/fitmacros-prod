@@ -2,13 +2,13 @@
 
 ## Current campaign progress — 2026-09-13
 
-Stage 1 root lock reconciliation has succeeded in Workflow 1. StackBlitz `npm install` regenerated the accepted root lock with all 40 runtime and 13 dev dependencies represented, and clean `npm ci` installs 972 packages. The reconciled lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. Do not roll dependencies backward to the historical audit lock.
+Stage 1 root lock reconciliation is complete in Workflow 1: accepted `package.json` and the regenerated root lock agree on all 40 runtime and 13 dev dependencies, and clean `npm ci` installs 972 packages. The lock SHA-256 remains `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`.
 
-The first Stage 4 replay exposed and corrected a native-provider web-boundary defect. `NativeProductRuntime.web.tsx` now prevents Expo Router web/static route evaluation from loading RevenueCat/RNFirebase native providers, and the user's next StackBlitz development run bundled successfully without reproducing the previous Firebase default-app failure.
+Stage 4 web/PWA replay is now green. The native-provider route-graph leak was corrected with `NativeProductRuntime.web.tsx`; the StackBlitz-sensitive recursive public-copy probe was replaced with deterministic public-tree readability validation; and the user then completed `npm run web:build` successfully through Expo static export of 110 routes and final export validation. A subsequent `npm run dev` reached the running web app without the previous Firebase/RevenueCat boundary failure.
 
-The subsequent Stage 4 build reached the public-asset validator and exposed a separate StackBlitz/WebContainer incompatibility in the validator's synthetic recursive `fs.promises.cp()` probe: `fried-rice.webp` was directly present and unmodified even though the probe returned `ENOENT`, and a focused rerun stalled in the same operation. The validator has therefore been hardened to perform deterministic recursive filesystem readability checks while preserving required root-asset validation, all 110 canonical food icons, registry/disk parity and non-empty-file checks. The real Expo static export remains the production copy proof. The revised validator passes repeatedly in the delivery environment.
+Stage 2 has now produced the first real dependency-backed blocker. `npm run expo:typecheck` completed with 76 errors across 30 files. A strict TypeScript corrective pass is implemented at the existing platform/shared-contract owners rather than by weakening `strict`, excluding native files or adding blanket ignores. The delivery workspace confirms the accumulated Phase 2A–2K source gate and Expo-forward architecture gate remain green after the correction.
 
-The next Workflow 1 action is a fresh `npm run web:build` replay on this corrected repository. This progress does not close Stage 2–11. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+**Next action:** rerun only `npm run expo:typecheck` in StackBlitz. If clean, proceed to the focused Phase 2 test scripts in small groups, then Expo variants/Doctor/CNG. Do not rerun the giant aggregate chain while triaging unless needed as a final confirmation. Stage 5–11 remain open and Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
 
 Date: 2026-09-13  
 Purpose: validate the accumulated accepted Phase 2A–2K source implementation before any further migration-phase implementation.

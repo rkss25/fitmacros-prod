@@ -48,8 +48,8 @@ export function ComposerShell({
   const entranceScale = presentation === 'centered'
     ? motionTokens.scale.composerEnter
     : 1;
-  const translateY = useSharedValue(entranceOffset);
-  const panelScale = useSharedValue(entranceScale);
+  const translateY = useSharedValue<number>(entranceOffset);
+  const panelScale = useSharedValue<number>(entranceScale);
   const backdropOpacity = useSharedValue(0);
   const canDismiss = Boolean(onClose);
   const canDragDismiss = canDismiss && dragToDismiss && presentation === 'sheet';
@@ -280,10 +280,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   backdropHitTarget: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   animatedPanel: {
     flexShrink: 1,

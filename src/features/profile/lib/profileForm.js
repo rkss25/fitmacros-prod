@@ -203,12 +203,17 @@ export function getProfileDerivedData(infoForm) {
   };
 }
 
+/** @param {Record<string, unknown>} infoForm */
 export function getInformationValidationMessage(infoForm) {
   const validation = validateProfileInput(getProfileDraft(infoForm));
 
   return validation.firstError;
 }
 
+/**
+ * @param {Record<string, unknown>} macroForm
+ * @param {Record<string, unknown> | null} infoForm
+ */
 export function getMacroValidationMessage(macroForm, infoForm = null) {
   if (infoForm) {
     const profileValidation = validateProfileInput(getProfileDraft(infoForm));

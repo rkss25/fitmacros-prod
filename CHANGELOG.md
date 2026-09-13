@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K strict TypeScript corrective pass
+
+- StackBlitz dependency-backed `npm run expo:typecheck` completed and exposed 76 deterministic TypeScript errors across 30 files after the reconciled lock and web/static-export pipeline had already passed.
+- Corrected the failures at their architectural owners: added TypeScript declaration bridges for platform-resolved modules, widened shared JS compatibility helper contracts with explicit JSDoc rather than call-site casts, fixed Reanimated literal inference, React Native StyleSheet/accessibility typings, Expo Camera SDK 57 permission API usage, RNFirebase Crashlytics sync typings, consent callback return types, scanner-result union narrowing, and the web auth adapter invariant.
+- Removed three redundant onboarding payload fields that were immediately overwritten by the sanitized target payload; behavior remains owned by the existing shared profile/target contracts.
+- Re-ran `npm run migration:phase2a2k:source:validate` and `npm run expo:forward:validate` successfully in the delivery workspace. The authoritative strict TypeScript replay remains pending in StackBlitz because the AI packaging environment cannot install the full dependency graph.
+- No Phase 2L work, Firebase deployment, native generated roots, provider/store mutation, Brain/domain formula change, or unrelated UI refactor is included.
+
 ## 2026-09-13 — StackBlitz public-asset validator WebContainer hardening
 
 - Reproduced the post-boundary-fix StackBlitz state: `npm install`/Expo web development bundled successfully without the prior Firebase default-app or RevenueCat native-provider leak, and clean `npm ci` installed 972 packages.

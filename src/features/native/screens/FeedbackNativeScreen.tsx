@@ -26,7 +26,7 @@ export default function FeedbackNativeScreen() {
   const values = useMemo(() => ({ name, email, feedbackType, message, honeypot: '' }), [email, feedbackType, message, name]);
 
   async function submit() {
-    const errors = validateFeedbackSubmission(values) as Record<string, string>;
+    const errors = validateFeedbackSubmission(values);
     const first = Object.values(errors)[0] || '';
     if (first) { setError(first); setNotice(''); return; }
     const repo = firebaseDataService.implementation?.publicSubmissions;

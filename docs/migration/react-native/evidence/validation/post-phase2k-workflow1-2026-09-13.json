@@ -1,6 +1,6 @@
 {
   "date": "2026-09-13",
-  "scope": "post-Phase-2K Workflow 1 dependency reconciliation, web native-provider boundary correction, and StackBlitz public-asset validator hardening",
+  "scope": "post-Phase-2K Workflow 1 dependency reconciliation, web/build corrections, source validation, and strict TypeScript corrective campaign",
   "workflow": "Workflow 1 \u2014 Online Repo",
   "sourceBaseline": {
     "artifact": "fitmacros-phase2a2k-full-implementation-audit-source-2026-09-13.zip",
@@ -58,6 +58,42 @@
       "directFileCheck": "fried-rice.webp present, 15.1K, git status clean",
       "focusedReplay": "npm run expo:assets:validate stalled at the same recursive-copy probe",
       "classification": "StackBlitz/WebContainer filesystem-probe incompatibility; not a missing repository asset"
+    },
+    "stackblitzPostAssetFix": {
+      "cleanInstallCommand": "npm ci --registry=https://registry.npmjs.org",
+      "cleanInstallResult": "pass",
+      "packagesInstalled": 972,
+      "webBuildCommand": "npm run web:build",
+      "webBuildResult": "pass",
+      "publicAssetValidation": "pass: 110 canonical food icons and 147 public files readable",
+      "staticExport": "pass: 110 routes exported to dist",
+      "serviceWorkerStamp": "pass",
+      "postBuildDevCommand": "npm run dev",
+      "postBuildDevResult": "pass_for_application_start",
+      "observed": "Running application main; prior Firebase default-app/native RevenueCat web leak not reproduced",
+      "routeSmoke": "not_recorded"
+    },
+    "phase2SourceValidation": {
+      "aggregateThroughPhase2I": "pass before StackBlitz nested npm chain stalled after Phase 2I success output",
+      "phase2JIndependent": "pass",
+      "phase2KIndependent": "pass",
+      "classification": "Phase 2A-2K source validation passed; long aggregate npm-chain stall is not classified as a product failure"
+    },
+    "strictTypecheckBeforeCorrective": {
+      "command": "npm run expo:typecheck",
+      "result": "fail",
+      "errors": 76,
+      "files": 30,
+      "classification": "deterministic dependency-backed TypeScript integration debt",
+      "rootCauseGroups": [
+        "platform-resolved modules lacked TypeScript declaration bridges",
+        "shared JavaScript compatibility helpers inferred null/never-only parameter types",
+        "Reanimated shared values inferred literal numeric types",
+        "React Native 0.86 StyleSheet/accessibility type changes",
+        "Expo Camera SDK 57 permission API export ownership",
+        "RNFirebase Crashlytics record/log functions typed as synchronous void",
+        "native consent callback return shape, scanner-result union access, and nullable web auth adapter narrowing"
+      ]
     }
   },
   "rootCause": {
@@ -95,29 +131,57 @@
       {
         "command": "npm run migration:phase2a2k:source:validate",
         "result": "PASS",
-        "class": "source/static"
+        "class": "source/static",
+        "detail": "rerun after strict TypeScript corrective source"
       },
       {
         "command": "npm run expo:forward:validate",
         "result": "PASS",
-        "class": "source/static"
+        "class": "source/static",
+        "detail": "rerun after strict TypeScript corrective source"
       },
       {
-        "command": "node ./scripts/validate-expo-public-assets.mjs (20 consecutive runs)",
+        "command": "node --check on changed shared JavaScript boundary files",
         "result": "PASS",
-        "class": "source/static",
-        "detail": "110 canonical food icons; 147 public files readable each run"
+        "class": "syntax/static"
       }
     ],
-    "dependencyInstallAttempt": "BLOCKED/INCOMPLETE in AI container by execution/network timeout; partial node_modules removed; no dependency-backed post-fix build claim made",
-    "postFixWebBuild": "pending Workflow 1 replay after public-asset validator hardening"
+    "dependencyInstallAttempt": "BLOCKED in AI container: npm offline cache is incomplete (ENOTCACHED); no strict TypeScript pass is claimed here",
+    "strictTypecheckReplay": "pending Workflow 1 StackBlitz"
   },
   "remaining": [
-    "rerun corrected npm run web:build in dependency-capable Workflow 1 and perform required web route smoke",
-    "run dependency-backed Phase 2A-2K validation and strict TypeScript",
+    "rerun npm run expo:typecheck in StackBlitz against the corrective repository; do not mark strict TypeScript passed until clean",
+    "run focused dependency-backed Phase 2 tests in small groups and repair any deterministic failures",
     "run Expo variants/forward/Doctor and clean CNG validation",
     "install Functions dependencies and run full Functions plus Firestore rules tests",
     "complete Mac native compile/launch, EAS, real-device, provider/store/privacy and authorized Firebase deployment evidence"
   ],
-  "phase2L": "blocked"
+  "phase2L": "blocked",
+  "strictTypecheckCorrective": {
+    "status": "implemented_pending_stackblitz_replay",
+    "principles": [
+      "keep strict TypeScript enabled",
+      "no ts-ignore blanket suppression",
+      "no native-file exclusion",
+      "prefer shared contract annotations and platform declaration bridges over call-site casts",
+      "preserve runtime/provider ownership"
+    ],
+    "addedDeclarationBridges": [
+      "src/runtime/platform/NativePlatformBootstrap.d.ts",
+      "src/components/ads/AdPlacement.d.ts",
+      "src/data/firebase/firebaseDataService.d.ts"
+    ],
+    "localizedCorrections": [
+      "explicit numeric Reanimated shared values",
+      "StyleSheet.absoluteFill compatibility",
+      "supported input keyboard intent",
+      "native Premium accessibility role compatibility",
+      "onboarding duplicate payload ownership cleanup",
+      "void consent Switch callbacks",
+      "scanner result target-specific narrowing",
+      "Expo Camera SDK 57 Camera permission methods",
+      "synchronous Crashlytics record/log error guards",
+      "web auth implementation invariant narrowing"
+    ]
+  }
 }

@@ -32,6 +32,7 @@ export function isPersistedFoodImage(value = null) {
   );
 }
 
+/** @param {unknown} value */
 export function normalizeFoodImage(value = null) {
   if (!value || typeof value !== 'object') {
     return null;
@@ -62,6 +63,7 @@ export function normalizeFoodImage(value = null) {
   };
 }
 
+/** @param {unknown} value */
 export function sanitizeFoodImageForWrite(value = null) {
   return normalizeFoodImage(value);
 }

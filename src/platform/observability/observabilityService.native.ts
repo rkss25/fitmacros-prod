@@ -49,9 +49,9 @@ function captureRecord(record: ObservabilityRecord): boolean {
   if (record?.type === 'error' || stack) {
     const error = new Error(message);
     if (stack) error.stack = stack;
-    void recordError(crashlytics, error).catch(() => {});
+    try { recordError(crashlytics, error); } catch {}
   } else {
-    void log(crashlytics, message).catch(() => {});
+    try { log(crashlytics, message); } catch {}
   }
   return true;
 }

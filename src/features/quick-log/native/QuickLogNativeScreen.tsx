@@ -66,7 +66,7 @@ export default function QuickLogNativeScreen() {
       ...EMPTY_FORM,
       name: String(next.name || ''),
       category: String(next.category || 'snack'),
-      servings: String(next.servings || '1'),
+      servings: String('servings' in next ? next.servings || '1' : '1'),
       description: String(next.description || ''),
       kcal: String(next.kcal ?? ''),
       proteinG: String(next.proteinG ?? ''),

@@ -37,6 +37,12 @@ import {
   resolvePostAuthPath,
 } from './authSessionModel';
 
+const authImplementation = authService.implementation;
+
+if (!authImplementation) {
+  throw new Error('Web auth service implementation is unavailable.');
+}
+
 export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const user = useAuthUser();
   const authLoading = useAuthLoading();
@@ -149,8 +155,8 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
     profileKnown,
     user,
   ]);
-  const providers = useMemo<AuthProviderAvailabilityMap>(() => authService.implementation.getProviderAvailability(), []);
-  const loginWithApple = useMemo(() => () => authService.implementation.signInWithApple(), []);
+  const providers = useMemo<AuthProviderAvailabilityMap>(() => authImplementation.getProviderAvailability(), []);
+  const loginWithApple = useMemo(() => () => authImplementation.signInWithApple(), []);
   const refreshProfile = useMemo(() => async () => {
     if (!userId) return null;
     return loadProfile(userId, { throwOnError: true });

@@ -223,6 +223,7 @@ function publishGtagEvent(name, payload) {
   }
 }
 
+/** @param {{ userId?: string | null, plan?: string }} context */
 export function setAnalyticsUserContext({ userId = null, plan = 'free' } = {}) {
   analyticsUserContext.userId = userId || null;
   analyticsUserContext.plan = plan || 'free';

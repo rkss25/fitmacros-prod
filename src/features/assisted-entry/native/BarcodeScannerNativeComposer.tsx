@@ -124,7 +124,7 @@ export function BarcodeScannerNativeComposer({ open, onClose, onResult }: Props)
           <>
             <Input
               label="Barcode"
-              keyboardIntent="numeric"
+              keyboardIntent="integer"
               value={manualBarcode}
               onChangeText={(value) => { setManualBarcode(normalizeScannerBarcode(value)); setError(''); }}
               helperText="Scan a package barcode or enter the digits manually."

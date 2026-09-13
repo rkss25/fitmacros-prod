@@ -78,7 +78,7 @@ export default function FoodLibraryNativeScreen() {
       name: String(next.name || ''),
       category: String(next.category || 'snack'),
       description: String(next.description || ''),
-      defaultServings: String(next.defaultServings || '1'),
+      defaultServings: String('defaultServings' in next ? next.defaultServings || '1' : '1'),
       kcal: String(next.kcal ?? ''),
       proteinG: String(next.proteinG ?? ''),
       carbsG: String(next.carbsG ?? ''),

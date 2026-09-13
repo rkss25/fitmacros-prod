@@ -194,7 +194,7 @@ export default function PremiumNativeScreen() {
         </Text>
         <View style={styles.benefitList} accessibilityRole="list">
           {PREMIUM_BENEFITS.map((benefit) => (
-            <View key={benefit.key} style={styles.benefitRow} accessibilityRole="listitem">
+            <View key={benefit.key} style={styles.benefitRow}>
               <Text tone="premium">•</Text>
               <View style={styles.benefitCopy}>
                 <Text variant="cardTitle">{benefit.title}</Text>

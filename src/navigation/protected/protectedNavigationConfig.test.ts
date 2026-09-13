@@ -44,7 +44,7 @@ describe('Expo protected navigation contract', () => {
       '/admin',
       '/wiki',
     ]);
-    expect(protectedNativeStackScreens.some((screen) => screen.path === '/today')).toBe(false);
+    expect(protectedNativeStackScreens.map((screen) => screen.path)).not.toContain('/today');
   });
 
   it('keeps authenticated More destinations on canonical URLs without inventing /more', () => {

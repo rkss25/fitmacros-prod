@@ -84,11 +84,11 @@ export default function ProfileNativeScreen() {
         <Text tone="secondary">Control optional analytics and marketing/personalization on this device and account.</Text>
         <View style={styles.row}>
           <Text>Analytics</Text>
-          <Switch accessibilityLabel="Analytics consent" value={Boolean(consentPreferences.consent?.analytics)} onValueChange={(analytics) => consentPreferences.savePreferences({ analytics, marketing: Boolean(consentPreferences.consent?.marketing) })} />
+          <Switch accessibilityLabel="Analytics consent" value={Boolean(consentPreferences.consent?.analytics)} onValueChange={(analytics) => { consentPreferences.savePreferences({ analytics, marketing: Boolean(consentPreferences.consent?.marketing) }); }} />
         </View>
         <View style={styles.row}>
           <Text>Marketing and personalization</Text>
-          <Switch accessibilityLabel="Marketing and personalization consent" value={Boolean(consentPreferences.consent?.marketing)} onValueChange={(marketing) => consentPreferences.savePreferences({ analytics: Boolean(consentPreferences.consent?.analytics), marketing })} />
+          <Switch accessibilityLabel="Marketing and personalization consent" value={Boolean(consentPreferences.consent?.marketing)} onValueChange={(marketing) => { consentPreferences.savePreferences({ analytics: Boolean(consentPreferences.consent?.analytics), marketing }); }} />
         </View>
       </Card>
       <Card style={styles.stack}>

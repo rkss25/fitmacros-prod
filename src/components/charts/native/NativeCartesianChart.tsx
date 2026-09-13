@@ -50,7 +50,7 @@ export function NativeCartesianChart({
   const crosshairOpacity = useSharedValue(0);
   const gestureSelectedIndex = useSharedValue(-1);
   const entranceOpacity = useSharedValue(0);
-  const entranceY = useSharedValue(motionTokens.distance.panel);
+  const entranceY = useSharedValue<number>(motionTokens.distance.panel);
   const safeData = Array.isArray(data) ? data : [];
   const dataCount = safeData.length;
   const geometry = useMemo(() => createChartGeometry({

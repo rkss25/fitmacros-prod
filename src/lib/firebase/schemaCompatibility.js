@@ -92,6 +92,7 @@ export function normalizeActiveTargetProjectionForRead(activeTarget = null) {
   };
 }
 
+/** @param {unknown} target */
 export function normalizeHistoricalTargetForRead(target = null) {
   if (!target || typeof target !== 'object') {
     return null;
@@ -113,6 +114,7 @@ export function normalizeHistoricalTargetForRead(target = null) {
   };
 }
 
+/** @param {unknown} template */
 export function normalizeTemplateDocumentForRead(template = null) {
   if (!template || typeof template !== 'object') {
     return null;
@@ -146,6 +148,7 @@ export function normalizeTemplateDocumentForRead(template = null) {
 }
 
 
+/** @param {unknown} record */
 export function normalizeOnboardingRecordForRead(record = null) {
   if (!record || typeof record !== 'object') {
     return null;
@@ -168,6 +171,7 @@ export function normalizeOnboardingRecordForRead(record = null) {
 }
 
 
+/** @param {unknown} phase */
 export function normalizeProgramPhaseDocumentForRead(phase = null) {
   if (!phase || typeof phase !== 'object') {
     return null;
@@ -190,6 +194,7 @@ export function normalizeProgramPhaseDocumentForRead(phase = null) {
   };
 }
 
+/** @param {unknown} log */
 export function normalizeWeightLogDocumentForRead(log = null) {
   if (!log || typeof log !== 'object') {
     return null;
@@ -211,6 +216,7 @@ export function normalizeWeightLogDocumentForRead(log = null) {
   };
 }
 
+/** @param {unknown} summary */
 export function normalizeDailyLogSummaryForRead(summary = null) {
   if (!summary || typeof summary !== 'object') {
     return null;
@@ -236,6 +242,7 @@ export function normalizeDailyLogSummaryForRead(summary = null) {
   };
 }
 
+/** @param {unknown} entry */
 export function normalizeDailyLogEntryForRead(entry = null) {
   if (!entry || typeof entry !== 'object') {
     return null;
@@ -258,6 +265,10 @@ export function normalizeDailyLogEntryForRead(entry = null) {
   };
 }
 
+/**
+ * @param {string} uid
+ * @param {unknown} userData
+ */
 export function normalizeUserDocumentForRead(uid, userData = null) {
   if (!userData || typeof userData !== 'object') {
     return null;

@@ -33,6 +33,14 @@ export function getBillingRuntimePolicy() {
   });
 }
 
+/**
+ * @param {{
+ *   platform?: string,
+ *   configured?: boolean,
+ *   missingKeys?: readonly string[],
+ *   usesTestStore?: boolean,
+ * }} options
+ */
 export function buildNativeBillingRuntimePolicy({
   platform = '',
   configured = false,

@@ -189,6 +189,19 @@ function normalizeValidRootText(value, fallback = '', maxLength = Infinity) {
   return normalizeText(value, fallback).slice(0, maxLength);
 }
 
+/**
+ * @param {{
+ *   uid: string,
+ *   existingUser?: unknown,
+ *   authUser?: unknown,
+ *   profile?: unknown,
+ *   activeTarget?: unknown,
+ *   onboardingCompleted?: boolean | null,
+ *   writeScope?: string,
+ *   createdAt?: unknown,
+ *   updatedAt?: unknown,
+ * }} options
+ */
 export function buildCanonicalUserDocument({
   uid,
   existingUser = null,
@@ -305,7 +318,11 @@ export function buildUserProfilePatch(profile) {
   };
 }
 
-export function buildUserOnboardingPatch(completed = true) {
+/**
+ * @param {boolean} completed
+ * @param {unknown} _metadata Reserved compatibility argument for existing callers.
+ */
+export function buildUserOnboardingPatch(completed = true, _metadata = null) {
   return {
     onboardingCompleted: Boolean(completed),
     ...buildSchemaMetadata(CLIENT_MUTATION_SCOPES.USER_ONBOARDING),
