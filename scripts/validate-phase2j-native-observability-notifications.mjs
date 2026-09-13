@@ -19,6 +19,7 @@ check('src/features/native/screens/NotificationsNativeScreen.tsx',['Daily loggin
 check('src/lib/firebase/notificationsRepo.native.ts',['registerNativePushToken','unregisterNativePushToken','getNativeNotificationPreferences']);
 check('src/runtime/auth/AuthSessionProvider.native.tsx',['unregisterCurrentNativePushToken']);
 check('src/runtime/native/NativeProductRuntime.tsx',['setNativeAnalyticsIdentity','setNativeCrashIdentity']);
+check('src/runtime/native/NativeProductRuntime.web.tsx',['PropsWithChildren','return children'],['billingService.native','analyticsService.native','observabilityService.native','@react-native-firebase/','react-native-purchases']);
 check('functions/nativeNotificationHelpers.js',['normalizeNativeNotificationPreferences','buildExpoPushMessage','DeviceNotRegistered']);
 check('functions/index.js',['exports.getNativeNotificationPreferences','exports.saveNativeNotificationPreferences','exports.registerNativePushToken','exports.unregisterNativePushToken','nativePushTokens','deleteNativePushTokensForUser','sendNativeAccountAlert']);
 check('src/platform/analytics/analyticsService.web.ts',[],['@react-native-firebase/analytics']);

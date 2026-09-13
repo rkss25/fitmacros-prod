@@ -1,5 +1,13 @@
 # fitmacros React Native migration checkpoints
 
+## 2026-09-13 post-Phase-2K validation corrective checkpoint
+
+The root dependency-lock debt identified by the full Phase 2A–2K audit has been reconciled from the accepted `package.json`. StackBlitz generated a lockfile containing all 40 runtime and 13 dev declarations, and Vercel clean-installed it successfully with `npm ci` (972 packages). The reconciled root lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`.
+
+The first clean web/static-export replay exposed a platform-boundary defect rather than a missing Firebase configuration: Expo Router's web route evaluation loaded the base protected layout, which imported `NativeProductRuntime.tsx`; that runtime explicitly imported native RevenueCat, RNFirebase Analytics and Crashlytics providers. StackBlitz and Vercel both failed at RNFirebase Analytics `getAnalytics()` with no default native Firebase app. The corrective checkpoint adds a web-safe `NativeProductRuntime.web.tsx` pass-through and Phase 2I/2J regression guards so web route discovery cannot load those native providers. Native behavior is preserved.
+
+Post-fix source validation passes. Post-fix `npm run web:build` / `npm run dev` evidence is still pending in the dependency-capable Workflow 1 environment. No Firebase/EAS/native/provider deployment or Phase 2L work is authorized by this checkpoint. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 

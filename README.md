@@ -1,7 +1,8 @@
 # fitmacros
 
 
-> **Current native migration checkpoint (2026-09-13):** Phase 2A through Phase 2K are source-implemented. The full implementation audit rates the current source state **8.8/10** and confirms the accumulated Phase 2A–2K source validator passes. The next task is the post-Phase-2K validation campaign: reconcile the intentionally stale root lockfile, run dependency-backed tests/typecheck/Doctor/CNG/web/Functions/rules checks, then gather Mac/EAS/device/provider/store/privacy evidence before any Phase 2L implementation.
+> **Current native migration checkpoint (2026-09-13):** Phase 2A through Phase 2K remain source-implemented and the migration is in its post-Phase-2K validation campaign. The previously stale root lock has now been reconciled from accepted `package.json`, and Vercel clean `npm ci` succeeds. The first web replay exposed a native-provider leak through the base protected route; a web-safe `NativeProductRuntime.web.tsx` corrective boundary is now implemented and source-validated. Re-run `npm run web:build` / `npm run dev` in the dependency-capable Workflow 1 environment, then continue dependency-backed/Doctor/CNG/Functions/rules validation and later Mac/EAS/device/provider/store/privacy evidence. **Do not begin Phase 2L yet.**
+
 
 ## Current universal migration checkpoint — 2026-09-13
 

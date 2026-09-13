@@ -104,6 +104,18 @@ includesAll('src/runtime/native/NativeProductRuntime.tsx', [
   'provider.resetUser()',
 ], 'Firebase UID to RevenueCat identity lifecycle');
 
+includesAll('src/runtime/native/NativeProductRuntime.web.tsx', [
+  'PropsWithChildren',
+  'return children',
+], 'web-safe native runtime counterpart');
+excludesAll('src/runtime/native/NativeProductRuntime.web.tsx', [
+  'billingService.native',
+  'react-native-purchases',
+  '@react-native-firebase/',
+  'analyticsService.native',
+  'observabilityService.native',
+], 'web-safe native runtime counterpart');
+
 includesAll('src/features/native/screens/PremiumNativeScreen.tsx', [
   "billingService from '@/platform/billing/billingService.native'",
   'nativeBillingProvider.getPlans(uid)',

@@ -1,5 +1,20 @@
 # fitmacros migration validation matrix
 
+## 2026-09-13 post-Phase-2K Workflow 1 validation progress
+
+| Gate | Result | Evidence / interpretation |
+| --- | --- | --- |
+| Root `package-lock.json` reconciliation | **PASS** | StackBlitz `npm install` regenerated the lock from accepted `package.json`; top-level lock declarations now match 40/40 runtime and 13/13 dev dependencies. SHA-256 `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. |
+| Clean root install from reconciled lock | **PASS** | Vercel `npm ci` installed 972 packages successfully before build. The reported 7 audit findings and 4 allow-scripts warnings did not fail install and are not being force-fixed. |
+| StackBlitz Expo web development before corrective pass | **FAIL — deterministic repository defect found** | Web bundle reached Expo Router then failed at RNFirebase Analytics `getAnalytics()` because the base protected route graph loaded native provider code. RevenueCat browser-mode logs corroborated the same native-runtime leak. |
+| Vercel `npm run web:build` before corrective pass | **FAIL — same deterministic repository defect** | Static export traced through `src/app/(protected)/_layout.tsx` and failed with `No Firebase App '[DEFAULT]' has been created`. |
+| Native-provider web-boundary corrective source | **IMPLEMENTED** | Added `src/runtime/native/NativeProductRuntime.web.tsx` as pass-through; Phase 2I/2J validators forbid native billing/RNFirebase imports in that web counterpart. Native `NativeProductRuntime.tsx` is unchanged. |
+| `npm run migration:phase2a2k:source:validate` after corrective pass | **PASS** | Dependency-free accumulated source/config/boundary validator rerun on corrected repository. |
+| Post-fix `npm run web:build` / `npm run dev` | **PENDING REPLAY** | Must be rerun in StackBlitz/Vercel with installed dependencies; no post-fix web runtime claim is made yet. |
+| Phase 2L entry | **BLOCKED** | Continue post-Phase-2K validation; native/CNG/EAS/device/provider/store/privacy/Firebase-deployment evidence remains open. |
+
+Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; their old lock-reconciliation notes are superseded by this current entry but their native/device/external evidence gaps remain open.
+
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 

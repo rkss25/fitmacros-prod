@@ -1,5 +1,13 @@
 # fitmacros post-Phase-2K validation campaign
 
+## Current campaign progress — 2026-09-13
+
+Stage 1 root lock reconciliation has now succeeded in Workflow 1. StackBlitz `npm install` regenerated the accepted root lock with all 40 runtime and 13 dev dependencies represented, and Vercel subsequently completed clean `npm ci` with 972 packages. The reconciled lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. Do not roll dependencies backward to the historical audit lock.
+
+The first Stage 4 web replay exposed a deterministic platform-boundary defect: Expo Router web/static route evaluation loaded the base protected layout and therefore the native `NativeProductRuntime`, which initialized native RevenueCat/RNFirebase providers. StackBlitz `npm run dev` and Vercel `npm run web:build` both failed at RNFirebase Analytics with no native default Firebase app. The corrective source adds a `.web.tsx` pass-through runtime and source guards. The next Workflow 1 action is to replay the focused source gate and web build/runtime on the corrected repository before moving deeper into the campaign.
+
+This progress does not close Stage 2–11. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+
 Date: 2026-09-13  
 Purpose: validate the accumulated accepted Phase 2A–2K source implementation before any further migration-phase implementation.
 

@@ -1,5 +1,15 @@
 # fitmacros React Native migration status
 
+## 2026-09-13 post-Phase-2K validation — root lock reconciled; web static-export boundary corrective pass
+
+Workflow 1 has now cleared the audit's highest-priority root-lock prerequisite. StackBlitz `npm install` generated a root `package-lock.json` whose top-level declarations match all 40 runtime and 13 development dependencies in the accepted `package.json`; the reconciled lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. Vercel then completed a clean `npm ci` with 972 packages, proving the reconciled root lock is consumable in a clean deployment install.
+
+The first deterministic web-runtime blocker surfaced immediately afterward: both StackBlitz `npm run dev` and Vercel `npm run web:build` reached Expo Router web rendering and failed with `No Firebase App '[DEFAULT]' has been created - call firebase.initializeApp()`. The Vercel stack traced the failure through `src/app/(protected)/_layout.tsx`. Code audit found that the base protected route imports `NativeProductRuntime`, whose native implementation explicitly imports RevenueCat, RNFirebase Analytics and Crashlytics; Expo Router's web route/static-manifest evaluation therefore reached native provider initialization before the web-specific protected layout took ownership.
+
+The corrective source adds `src/runtime/native/NativeProductRuntime.web.tsx` as a web-safe pass-through counterpart so web route discovery cannot initialize native billing/analytics/crash providers. Phase 2I and Phase 2J source validators now guard that web boundary. The existing native runtime and all Phase 2A–2K native behavior remain unchanged. Local dependency-free source validation passes after the correction; a fresh dependency-backed StackBlitz/Vercel `web:build` replay is still required before the web gate can be marked green.
+
+**Stop boundary remains unchanged:** Phase 2L is still blocked until the remaining post-Phase-2K validation campaign is understood and the fundamental build/runtime/native blockers are resolved. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 

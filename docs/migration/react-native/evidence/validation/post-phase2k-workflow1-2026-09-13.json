@@ -1,0 +1,85 @@
+{
+  "date": "2026-09-13",
+  "scope": "post-Phase-2K Workflow 1 dependency reconciliation and first web-runtime corrective pass",
+  "workflow": "Workflow 1 \u2014 Online Repo",
+  "sourceBaseline": {
+    "artifact": "fitmacros-phase2a2k-full-implementation-audit-source-2026-09-13.zip",
+    "sha256": "ce5288d467ca1766ccbc83e00446b1836ff12e22a3b17b967c972ff6d9021fb5",
+    "bytes": 6497738,
+    "gitMetadata": "absent_by_design"
+  },
+  "rootLock": {
+    "source": "StackBlitz npm install generated from accepted package.json",
+    "sha256": "9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae",
+    "runtimeDeclarationsPackageJson": 40,
+    "runtimeDeclarationsLockTopLevel": 40,
+    "devDeclarationsPackageJson": 13,
+    "devDeclarationsLockTopLevel": 13,
+    "declarationMismatches": 0,
+    "status": "reconciled"
+  },
+  "externalValidationEvidence": {
+    "stackblitz": {
+      "command": "npm install && npm run dev",
+      "installResult": "pass",
+      "packagesAdded": 972,
+      "devResult": "fail_before_corrective_pass",
+      "failure": "No Firebase App '[DEFAULT]' has been created - call firebase.initializeApp()",
+      "corroboratingSignal": "Web platform detected. Using RevenueCat in Browser Mode."
+    },
+    "vercel": {
+      "commit": "b285802",
+      "installCommand": "npm ci",
+      "installResult": "pass",
+      "packagesInstalled": 972,
+      "buildCommand": "npm run web:build",
+      "buildResult": "fail_before_corrective_pass",
+      "failure": "No Firebase App '[DEFAULT]' has been created - call firebase.initializeApp()",
+      "traceOwner": "src/app/(protected)/_layout.tsx",
+      "auditWarnings": "7 vulnerabilities (5 moderate, 2 high); not force-fixed",
+      "allowScriptsWarnings": 4
+    }
+  },
+  "rootCause": {
+    "classification": "repository platform-boundary defect",
+    "detail": "Expo Router web route/static-manifest evaluation loads the base protected route. That route imported NativeProductRuntime.tsx, which explicitly imports native RevenueCat, RNFirebase Analytics and Crashlytics providers. RNFirebase Analytics called getAnalytics() at module scope before a native default Firebase app existed in the web renderer.",
+    "notClassifiedAs": "missing web Firebase initializeApp configuration"
+  },
+  "correctiveSource": {
+    "added": [
+      "src/runtime/native/NativeProductRuntime.web.tsx"
+    ],
+    "modifiedValidators": [
+      "scripts/validate-phase2i-native-billing.mjs",
+      "scripts/validate-phase2j-native-observability-notifications.mjs"
+    ],
+    "behavior": "web route evaluation receives a pass-through runtime with no native provider imports; the existing native runtime is unchanged"
+  },
+  "localValidation": {
+    "environmentNode": "22.16.0",
+    "repositoryNodePin": "22.23.1",
+    "npm": "10.9.2",
+    "commands": [
+      {
+        "command": "npm run migration:phase2a2k:source:validate",
+        "result": "PASS",
+        "class": "source/static"
+      },
+      {
+        "command": "npm run expo:forward:validate",
+        "result": "PASS",
+        "class": "source/static"
+      }
+    ],
+    "dependencyInstallAttempt": "BLOCKED/INCOMPLETE in AI container by execution/network timeout; partial node_modules removed; no dependency-backed post-fix build claim made",
+    "postFixWebBuild": "pending Workflow 1 replay"
+  },
+  "remaining": [
+    "rerun post-fix npm run web:build and npm run dev in dependency-capable Workflow 1",
+    "run dependency-backed Phase 2A-2K validation and strict TypeScript",
+    "run Expo variants/forward/Doctor and clean CNG validation",
+    "install Functions dependencies and run full Functions plus Firestore rules tests",
+    "complete Mac native compile/launch, EAS, real-device, provider/store/privacy and authorized Firebase deployment evidence"
+  ],
+  "phase2L": "blocked"
+}

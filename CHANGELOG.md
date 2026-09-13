@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K root-lock reconciliation and Expo web native-provider boundary correction
+
+- Replaced the intentionally stale root `package-lock.json` with the StackBlitz-regenerated lock from the accepted Phase 2A–2K `package.json`; all 40 runtime and 13 dev top-level dependency declarations now match, and Vercel clean `npm ci` installed 972 packages successfully.
+- Added `src/runtime/native/NativeProductRuntime.web.tsx` as a web-safe pass-through so Expo Router web route/static-manifest evaluation does not initialize native RevenueCat, RNFirebase Analytics or Crashlytics providers through the base protected layout.
+- Hardened Phase 2I and Phase 2J source validators to require the web-safe runtime counterpart and reject native billing/RNFirebase provider imports from it.
+- Recorded the pre-fix StackBlitz/Vercel failure evidence (`No Firebase App '[DEFAULT]' has been created`) and the remaining post-fix web replay requirement. No Firebase deployment, EAS/native build, provider/store mutation or Phase 2L work is included.
+
 ## 2026-09-13 — full Phase 2A–2K implementation audit and validation stop
 
 - Audited the accepted Phase 2K repository against the original migration plan, repo-local phase ledgers, actual route/provider/data ownership and accumulated source validators.

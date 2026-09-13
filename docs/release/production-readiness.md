@@ -1,5 +1,10 @@
 # fitmacros production readiness baseline
 
+## 2026-09-13 post-Phase-2K validation update
+
+The root dependency lock is now reconciled from the accepted Phase 2A–2K `package.json`, and Vercel clean `npm ci` succeeds. The first Expo web/static-export replay exposed a native-provider leak through the base protected route; `NativeProductRuntime.web.tsx` now prevents web route evaluation from initializing native RevenueCat/RNFirebase providers, with Phase 2I/2J source regression guards. Post-fix web replay and all native/device/provider/store/privacy/Firebase-deployment gates remain pending; Phase 2L is still blocked. Historical sections below that say root lock reconciliation is pending describe their earlier checkpoint and are superseded by this update for current state.
+
+
 ## 2026-09-12 Phase 2C native shell/navigation source checkpoint
 
 The latest forward source checkpoint now implements the Phase 2C native protected Stack-over-Tabs shell, primary-tab state-retention policy, native stack/back ownership, safe-area/status-bar ownership, and validated protected `returnTo` handling through login/onboarding. The existing web authenticated shell remains the web owner, and Expo Router remains ordinary Universal/App Link navigation authority.
