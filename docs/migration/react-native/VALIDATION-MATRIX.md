@@ -5,16 +5,17 @@
 | Gate | Result | Evidence / interpretation |
 | --- | --- | --- |
 | Root `package-lock.json` reconciliation | **PASS** | StackBlitz `npm install` regenerated the lock from accepted `package.json`; top-level lock declarations now match 40/40 runtime and 13/13 dev dependencies. SHA-256 `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. |
-| Clean root install from reconciled lock | **PASS** | Vercel `npm ci` installed 972 packages successfully before build. The reported 7 audit findings and 4 allow-scripts warnings did not fail install and are not being force-fixed. |
-| StackBlitz Expo web development before corrective pass | **FAIL — deterministic repository defect found** | Web bundle reached Expo Router then failed at RNFirebase Analytics `getAnalytics()` because the base protected route graph loaded native provider code. RevenueCat browser-mode logs corroborated the same native-runtime leak. |
-| Vercel `npm run web:build` before corrective pass | **FAIL — same deterministic repository defect** | Static export traced through `src/app/(protected)/_layout.tsx` and failed with `No Firebase App '[DEFAULT]' has been created`. |
-| Native-provider web-boundary corrective source | **IMPLEMENTED** | Added `src/runtime/native/NativeProductRuntime.web.tsx` as pass-through; Phase 2I/2J validators forbid native billing/RNFirebase imports in that web counterpart. Native `NativeProductRuntime.tsx` is unchanged. |
-| `npm run migration:phase2a2k:source:validate` after corrective pass | **PASS** | Dependency-free accumulated source/config/boundary validator rerun on corrected repository. |
-| Post-fix `npm run web:build` / `npm run dev` | **PENDING REPLAY** | Must be rerun in StackBlitz/Vercel with installed dependencies; no post-fix web runtime claim is made yet. |
+| Clean root install from reconciled lock | **PASS** | Clean `npm ci` installs 972 packages successfully. Reported audit findings are recorded and are not being force-fixed. |
+| Native-provider web-boundary corrective source | **PASS — source + observed StackBlitz development replay** | `NativeProductRuntime.web.tsx` prevents native billing/RNFirebase provider evaluation on web. The user's next `npm run dev` bundled router-server and web output without the prior Firebase default-app failure or RevenueCat browser-mode leak. Full route smoke remains pending. |
+| StackBlitz public-asset validator before current correction | **BLOCKED — WebContainer probe incompatibility** | `npm run web:build` passed public content/SEO then the synthetic recursive `fs.promises.cp()` probe reported `ENOENT` for `fried-rice.webp`. Direct `ls` showed the file present and unmodified; a focused validator rerun then stalled at the same probe. |
+| Public-asset validator corrective source | **PASS** | Recursive temporary-folder copy removed. Validator now checks required root assets, 110 canonical icon registry/disk parity, non-empty files and recursive readability of all 147 public files. The real Expo static export remains the production copy proof. |
+| Corrected `npm run expo:assets:validate` | **PASS — local source environment** | Revised validator passed 20 consecutive executions without dependency or copy-probe hangs. |
+| `npm run migration:phase2a2k:source:validate` after current correction | **PASS** | Accumulated dependency-free source/config/boundary gate remains green. |
+| `npm run expo:forward:validate` after current correction | **PASS** | Expo-only forward architecture remains intact. |
+| Corrected `npm run web:build` | **PENDING REPLAY** | Must be rerun in dependency-capable StackBlitz. Static export has not yet been proven on the current validator correction. |
 | Phase 2L entry | **BLOCKED** | Continue post-Phase-2K validation; native/CNG/EAS/device/provider/store/privacy/Firebase-deployment evidence remains open. |
 
 Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; their old lock-reconciliation notes are superseded by this current entry but their native/device/external evidence gaps remain open.
-
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 

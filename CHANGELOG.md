@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-13 — StackBlitz public-asset validator WebContainer hardening
+
+- Reproduced the post-boundary-fix StackBlitz state: `npm install`/Expo web development bundled successfully without the prior Firebase default-app or RevenueCat native-provider leak, and clean `npm ci` installed 972 packages.
+- Isolated the next `web:build` blocker to the validator's synthetic recursive `fs.promises.cp()` probe: the repository-owned `public/food-icons/fried-rice.webp` existed and was unmodified, but the WebContainer copy probe first returned `ENOENT` and then hung on a focused rerun.
+- Replaced that synthetic recursive copy with deterministic public-tree traversal/readability validation across every repository-owned public file. Canonical icon parity, required root PWA/SEO assets, non-empty files and readable filesystem entries remain enforced; the subsequent real Expo static export remains the production copy proof.
+- Re-ran the updated asset validator 20 consecutive times, `npm run migration:phase2a2k:source:validate`, and `npm run expo:forward:validate` successfully. Dependency-backed Expo static export still requires the next StackBlitz replay; Phase 2L remains blocked.
+
 ## 2026-09-13 — post-Phase-2K root-lock reconciliation and Expo web native-provider boundary correction
 
 - Replaced the intentionally stale root `package-lock.json` with the StackBlitz-regenerated lock from the accepted Phase 2A–2K `package.json`; all 40 runtime and 13 dev top-level dependency declarations now match, and Vercel clean `npm ci` installed 972 packages successfully.

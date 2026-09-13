@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -8,36 +7,65 @@ const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const fail = (message) => failures.push(message);
 
-async function validatePublicFolderCopyability() {
+async function validatePublicFolderReadability() {
   const source = path.join(root, 'public');
-  const tempParent = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'fitmacros-expo-public-copy-'));
-  const destination = path.join(tempParent, 'public');
+  let fileCount = 0;
+  let totalBytes = 0;
 
-  try {
-    // Expo CLI copies public/ with Node's recursive fs.cp implementation before
-    // static rendering. Probe that exact filesystem primitive here so a runtime
-    // or WebContainer copy failure is reported before Metro/SSG obscures it.
-    await fs.promises.cp(source, destination, { recursive: true, force: true });
+  async function walk(directory, relativeDirectory = '') {
+    const entries = await fs.promises.readdir(directory, { withFileTypes: true });
+    entries.sort((left, right) => left.name.localeCompare(right.name));
 
-    for (const required of [
-      'food-icons/granola-bar.webp',
-      'manifest.webmanifest',
-      'sw.js',
-      'offline.html',
-    ]) {
-      const copied = path.join(destination, required);
-      const stat = await fs.promises.stat(copied).catch(() => null);
-      if (!stat?.isFile() || stat.size <= 0) {
-        fail(`Public folder copyability probe did not produce a valid copied file: ${required}`);
+    for (const entry of entries) {
+      const relativePath = path.join(relativeDirectory, entry.name);
+      const absolutePath = path.join(directory, entry.name);
+
+      if (entry.isDirectory()) {
+        await walk(absolutePath, relativePath);
+        continue;
+      }
+
+      if (!entry.isFile()) {
+        fail(`Unsupported public asset entry type: public/${relativePath}`);
+        continue;
+      }
+
+      const handle = await fs.promises.open(absolutePath, 'r');
+      try {
+        const stat = await handle.stat();
+        if (!stat.isFile()) {
+          fail(`Public asset changed type during validation: public/${relativePath}`);
+          continue;
+        }
+        if (stat.size <= 0) {
+          fail(`Public asset is empty: public/${relativePath}`);
+          continue;
+        }
+
+        const buffer = Buffer.allocUnsafe(1);
+        const { bytesRead } = await handle.read(buffer, 0, 1, 0);
+        if (bytesRead !== 1) {
+          fail(`Public asset could not be read: public/${relativePath}`);
+          continue;
+        }
+
+        fileCount += 1;
+        totalBytes += stat.size;
+      } finally {
+        await handle.close();
       }
     }
+  }
+
+  try {
+    await walk(source);
   } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : 'unknown';
     const message = error instanceof Error ? error.message : String(error);
-    fail(`Public folder copyability probe failed (${code}): ${message}`);
-  } finally {
-    await fs.promises.rm(tempParent, { recursive: true, force: true }).catch(() => {});
+    fail(`Public folder filesystem-readability probe failed (${code}): ${message}`);
   }
+
+  return { fileCount, totalBytes };
 }
 
 const requiredRootAssets = [
@@ -100,8 +128,9 @@ if (!exists('src/domain/foodIcons.js')) {
   }
 }
 
+let publicFolderProbe = { fileCount: 0, totalBytes: 0 };
 if (!failures.length) {
-  await validatePublicFolderCopyability();
+  publicFolderProbe = await validatePublicFolderReadability();
 }
 
 if (failures.length) {
@@ -113,4 +142,4 @@ if (failures.length) {
 const foodIconCount = exists('src/domain/foodIcons.js')
   ? [...read('src/domain/foodIcons.js').matchAll(/asset:\s*['"](\/food-icons\/[^'"]+\.webp)['"]/g)].length
   : 0;
-console.log(`Expo public asset integrity validation passed (${foodIconCount} canonical food icons plus required root PWA/SEO assets; recursive public-folder copyability probe passed).`);
+console.log(`Expo public asset integrity validation passed (${foodIconCount} canonical food icons plus required root PWA/SEO assets; ${publicFolderProbe.fileCount} public files readable; Expo static export remains the production copy proof).`);

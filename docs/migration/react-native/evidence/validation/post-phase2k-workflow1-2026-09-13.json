@@ -1,6 +1,6 @@
 {
   "date": "2026-09-13",
-  "scope": "post-Phase-2K Workflow 1 dependency reconciliation and first web-runtime corrective pass",
+  "scope": "post-Phase-2K Workflow 1 dependency reconciliation, web native-provider boundary correction, and StackBlitz public-asset validator hardening",
   "workflow": "Workflow 1 \u2014 Online Repo",
   "sourceBaseline": {
     "artifact": "fitmacros-phase2a2k-full-implementation-audit-source-2026-09-13.zip",
@@ -38,6 +38,26 @@
       "traceOwner": "src/app/(protected)/_layout.tsx",
       "auditWarnings": "7 vulnerabilities (5 moderate, 2 high); not force-fixed",
       "allowScriptsWarnings": 4
+    },
+    "stackblitzPostBoundaryFix": {
+      "installCommand": "npm install",
+      "installResult": "pass",
+      "packagesInstalled": 972,
+      "devCommand": "npm run dev",
+      "devResult": "pass_for_bundle_start_then_user_stopped",
+      "observed": "Expo router-server and web bundles completed without the prior Firebase default-app failure or RevenueCat browser-mode leak",
+      "routeSmoke": "not_recorded"
+    },
+    "stackblitzAssetProbe": {
+      "cleanInstallCommand": "npm ci --registry=https://registry.npmjs.org",
+      "cleanInstallResult": "pass",
+      "packagesInstalled": 972,
+      "webBuildCommand": "npm run web:build",
+      "webBuildResult": "blocked_before_static_export",
+      "failure": "synthetic recursive fs.promises.cp() public-folder probe returned ENOENT for public/food-icons/fried-rice.webp",
+      "directFileCheck": "fried-rice.webp present, 15.1K, git status clean",
+      "focusedReplay": "npm run expo:assets:validate stalled at the same recursive-copy probe",
+      "classification": "StackBlitz/WebContainer filesystem-probe incompatibility; not a missing repository asset"
     }
   },
   "rootCause": {
@@ -51,9 +71,21 @@
     ],
     "modifiedValidators": [
       "scripts/validate-phase2i-native-billing.mjs",
-      "scripts/validate-phase2j-native-observability-notifications.mjs"
+      "scripts/validate-phase2j-native-observability-notifications.mjs",
+      "scripts/validate-expo-public-assets.mjs"
     ],
-    "behavior": "web route evaluation receives a pass-through runtime with no native provider imports; the existing native runtime is unchanged"
+    "behavior": "web route evaluation receives a pass-through runtime with no native provider imports; the existing native runtime is unchanged",
+    "publicAssetValidator": {
+      "removed": "synthetic recursive temporary-folder fs.promises.cp() probe",
+      "replacement": "deterministic recursive public-tree traversal/readability validation",
+      "preservedChecks": [
+        "required root PWA/SEO assets",
+        "110 canonical food icon registry/disk parity",
+        "non-empty public files",
+        "readability of all repository public files"
+      ],
+      "productionCopyProof": "Expo static export in npm run web:build"
+    }
   },
   "localValidation": {
     "environmentNode": "22.16.0",
@@ -69,13 +101,19 @@
         "command": "npm run expo:forward:validate",
         "result": "PASS",
         "class": "source/static"
+      },
+      {
+        "command": "node ./scripts/validate-expo-public-assets.mjs (20 consecutive runs)",
+        "result": "PASS",
+        "class": "source/static",
+        "detail": "110 canonical food icons; 147 public files readable each run"
       }
     ],
     "dependencyInstallAttempt": "BLOCKED/INCOMPLETE in AI container by execution/network timeout; partial node_modules removed; no dependency-backed post-fix build claim made",
-    "postFixWebBuild": "pending Workflow 1 replay"
+    "postFixWebBuild": "pending Workflow 1 replay after public-asset validator hardening"
   },
   "remaining": [
-    "rerun post-fix npm run web:build and npm run dev in dependency-capable Workflow 1",
+    "rerun corrected npm run web:build in dependency-capable Workflow 1 and perform required web route smoke",
     "run dependency-backed Phase 2A-2K validation and strict TypeScript",
     "run Expo variants/forward/Doctor and clean CNG validation",
     "install Functions dependencies and run full Functions plus Firestore rules tests",

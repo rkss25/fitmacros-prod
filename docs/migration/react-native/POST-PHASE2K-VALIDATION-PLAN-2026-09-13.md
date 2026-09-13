@@ -2,11 +2,13 @@
 
 ## Current campaign progress — 2026-09-13
 
-Stage 1 root lock reconciliation has now succeeded in Workflow 1. StackBlitz `npm install` regenerated the accepted root lock with all 40 runtime and 13 dev dependencies represented, and Vercel subsequently completed clean `npm ci` with 972 packages. The reconciled lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. Do not roll dependencies backward to the historical audit lock.
+Stage 1 root lock reconciliation has succeeded in Workflow 1. StackBlitz `npm install` regenerated the accepted root lock with all 40 runtime and 13 dev dependencies represented, and clean `npm ci` installs 972 packages. The reconciled lock SHA-256 is `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. Do not roll dependencies backward to the historical audit lock.
 
-The first Stage 4 web replay exposed a deterministic platform-boundary defect: Expo Router web/static route evaluation loaded the base protected layout and therefore the native `NativeProductRuntime`, which initialized native RevenueCat/RNFirebase providers. StackBlitz `npm run dev` and Vercel `npm run web:build` both failed at RNFirebase Analytics with no native default Firebase app. The corrective source adds a `.web.tsx` pass-through runtime and source guards. The next Workflow 1 action is to replay the focused source gate and web build/runtime on the corrected repository before moving deeper into the campaign.
+The first Stage 4 replay exposed and corrected a native-provider web-boundary defect. `NativeProductRuntime.web.tsx` now prevents Expo Router web/static route evaluation from loading RevenueCat/RNFirebase native providers, and the user's next StackBlitz development run bundled successfully without reproducing the previous Firebase default-app failure.
 
-This progress does not close Stage 2–11. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+The subsequent Stage 4 build reached the public-asset validator and exposed a separate StackBlitz/WebContainer incompatibility in the validator's synthetic recursive `fs.promises.cp()` probe: `fried-rice.webp` was directly present and unmodified even though the probe returned `ENOENT`, and a focused rerun stalled in the same operation. The validator has therefore been hardened to perform deterministic recursive filesystem readability checks while preserving required root-asset validation, all 110 canonical food icons, registry/disk parity and non-empty-file checks. The real Expo static export remains the production copy proof. The revised validator passes repeatedly in the delivery environment.
+
+The next Workflow 1 action is a fresh `npm run web:build` replay on this corrected repository. This progress does not close Stage 2–11. Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
 
 Date: 2026-09-13  
 Purpose: validate the accumulated accepted Phase 2A–2K source implementation before any further migration-phase implementation.
