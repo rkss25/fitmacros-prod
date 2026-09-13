@@ -161,10 +161,27 @@
       "productionCopyProof": "Expo static export in npm run web:build"
     },
     "phase2ITestHarness": {
-      "status": "implemented_pending_stackblitz_replay",
+      "status": "validated_pass",
       "packageScript": "migration:phase2i:test",
       "before": "Vitest invocation included functions/revenueCatBillingHelpers.test.js even though vitest.config.js excludes functions/**",
       "after": "node --test functions/revenueCatBillingHelpers.test.js && Vitest runs the same three app-side RevenueCat test files",
+      "runtimeBehavior": "unchanged",
+      "validation": "StackBlitz replay: 4/4 Functions helper tests + 9/9 app-side tests"
+    },
+    "expoSdk57PatchAlignment": {
+      "status": "implemented_pending_workflow1_online_replay",
+      "dependencies": {
+        "expo": "~57.0.22",
+        "expo-dev-client": "~57.0.19",
+        "expo-linking": "~57.0.10",
+        "expo-router": "~57.0.21",
+        "expo-camera": "~57.0.5"
+      },
+      "lockScope": "root declarations plus direct package records aligned; online npm install/ci must verify canonical registry metadata and resulting lock state",
+      "validatorScope": [
+        "scripts/validate-expo-foundation.mjs",
+        "scripts/validate-phase2h-native-camera-scanner.mjs"
+      ],
       "runtimeBehavior": "unchanged"
     }
   },
@@ -192,11 +209,24 @@
       }
     ],
     "dependencyInstallAttempt": "BLOCKED in AI container: npm offline cache is incomplete (ENOTCACHED); no strict TypeScript pass is claimed here",
-    "strictTypecheckReplay": "PASS in Workflow 1 StackBlitz: 0 errors"
+    "strictTypecheckReplay": "PASS in Workflow 1 StackBlitz: 0 errors",
+    "expoPatchAlignmentCandidate": {
+      "packageJsonSha256": "5dbf7c283cf2df68fc1293d934bacb17ef5ac90f7bccac574c728ec91cd0001a",
+      "packageLockSha256": "1bfe81efda4958090331819ae11366d5e82dbf261eb631ea831b25cc3a22e5af",
+      "topLevelDependencyParity": "PASS: 40/40 runtime and 13/13 dev declarations match package-lock root",
+      "phase2a2kSourceValidation": "PASS",
+      "phase2HSourceValidation": "PASS after expo-camera validator expectation aligned to ~57.0.5",
+      "expoForwardValidation": "PASS",
+      "lockDryRun": "PASS: npm ci --dry-run --ignore-scripts --offline accepted the candidate lock",
+      "actualOfflineInstall": "BLOCKED: npm cache lacks zxing-wasm-3.1.3.tgz; online registry-backed install remains required",
+      "expoFoundationSourceValidator": "BLOCKED by pre-existing missing generated expo-env.d.ts in delivered repository; not introduced by this dependency patch",
+      "releasePlan": "dependency install YES; Vercel web deploy YES when this dependency checkpoint is released; native binary/build and validation YES because expo-camera/native dependency changed; Firebase deploy NO; EAS Update candidate NO"
+    }
   },
   "remaining": [
-    "rerun npm run migration:phase2i:test in StackBlitz against the corrected mixed Node/Vitest harness and mark Phase 2B-2K focused tests complete only if clean",
-    "run Expo Doctor and clean isolated CNG/prebuild validation",
+    "verify the five-package Expo SDK 57 patch alignment with online npm install/ci and expo install --check, then rerun Doctor",
+    "inspect StackBlitz Git tracking for .expo before any ignore-rule change",
+    "run clean isolated CNG/prebuild validation after deterministic Doctor/dependency findings are clean or understood",
     "run full Functions plus Firestore rules tests",
     "complete Mac native compile/launch, EAS, real-device, provider/store/privacy and authorized Firebase deployment evidence"
   ],
@@ -233,6 +263,42 @@
       "change": "resolve authService.implementation through typed getRequiredWebAuthImplementation() before creating memoized closures",
       "runtimeBehavior": "unchanged; retains existing fail-fast error if the active web auth adapter is unexpectedly unavailable",
       "validation": "StackBlitz npm run expo:typecheck passed with 0 errors"
+    }
+  },
+  "workflow1ObservedEvidence": {
+    "focusedPhase2Tests": {
+      "phase2I": "pass: corrected harness executed 4/4 Functions RevenueCat helper tests + 9/9 app-side RevenueCat tests"
+    },
+    "expoDoctorFirstCurrentReplay": {
+      "command": "npm run native:doctor",
+      "result": "17/21 checks passed; deterministic dependency corrective required",
+      "externalFailures": [
+        "Expo config schema check failed because Expo API fetch/socket closed",
+        "React Native Directory package metadata check failed with unexpected server response"
+      ],
+      "workspaceWarning": "Doctor reported .expo not ignored, while canonical repo already contains .expo/ in .gitignore and handoff has no .expo; inspect actual Git tracking before changing ignore rules",
+      "patchMismatches": {
+        "expo": {
+          "found": "~57.0.21",
+          "expected": "~57.0.22"
+        },
+        "expo-dev-client": {
+          "found": "~57.0.18",
+          "expected": "~57.0.19"
+        },
+        "expo-linking": {
+          "found": "~57.0.9",
+          "expected": "~57.0.10"
+        },
+        "expo-router": {
+          "found": "~57.0.20",
+          "expected": "~57.0.21"
+        },
+        "expo-camera": {
+          "found": "~57.0.4",
+          "expected": "~57.0.5"
+        }
+      }
     }
   }
 }

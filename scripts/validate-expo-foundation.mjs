@@ -41,11 +41,11 @@ assert(!exists('src/expo-foundation'), 'The temporary Phase 1B.1 src/expo-founda
 assert(packageJson.main === 'expo-router/entry', 'package.json main must point to expo-router/entry.');
 
 const requiredDependencies = {
-  expo: '~57.0.9',
+  expo: '~57.0.22',
   'expo-constants': '~57.0.17',
-  'expo-dev-client': '~57.0.18',
-  'expo-linking': '~57.0.9',
-  'expo-router': '~57.0.18',
+  'expo-dev-client': '~57.0.19',
+  'expo-linking': '~57.0.10',
+  'expo-router': '~57.0.21',
   'expo-status-bar': '~57.0.1',
   react: '19.2.3',
   'react-dom': '19.2.3',

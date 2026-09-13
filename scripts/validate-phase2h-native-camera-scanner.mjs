@@ -25,7 +25,7 @@ function excludesAll(relativePath, tokens, label = relativePath) {
 console.log('Phase 2H native camera/barcode/assisted-entry source audit');
 
 const packageJson = JSON.parse(read('package.json'));
-check(packageJson.dependencies?.['expo-camera'] === '~57.0.4', 'Expo Camera is declared at the Expo SDK 57-compatible version');
+check(packageJson.dependencies?.['expo-camera'] === '~57.0.5', 'Expo Camera is declared at the current Expo SDK 57-compatible patch version');
 check(packageJson.dependencies?.['expo-image-manipulator'] === '~57.0.16', 'Expo ImageManipulator is declared at the Expo SDK 57-compatible version');
 check(Boolean(packageJson.scripts?.['migration:phase2h:source:validate']), 'Phase 2H source validation script is registered');
 check(Boolean(packageJson.scripts?.['migration:phase2h:test']), 'Phase 2H focused test script is registered');

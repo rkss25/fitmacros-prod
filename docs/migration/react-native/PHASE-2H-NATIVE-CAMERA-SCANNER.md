@@ -101,7 +101,7 @@ Phase 2H does not replace browser scanning with a native module on web and does 
 
 Accepted `package.json` adds:
 
-- `expo-camera` `~57.0.4`
+- `expo-camera` `~57.0.5` (current SDK 57 patch alignment; original Phase 2H source checkpoint used `~57.0.4`)
 - `expo-image-manipulator` `~57.0.16`
 
 The root `package-lock.json` remains intentionally unreconciled under the user's current validation deferral. Later validation must regenerate the lock from the accepted `package.json`; dependencies must not be rolled backward to make the old lock agree.

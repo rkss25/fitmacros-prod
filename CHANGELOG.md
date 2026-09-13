@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K Expo SDK 57 Doctor patch-alignment corrective
+
+- Verified the corrected Phase 2I mixed test harness in StackBlitz: 4/4 Functions RevenueCat helper tests and 9/9 app-side RevenueCat tests pass, completing the focused Phase 2B–2K dependency-backed test layer.
+- The first current `npm run native:doctor` reached 17/21 checks. Two failures were explicit Expo/RN Directory network/API failures; the `.expo` warning conflicts with the canonical repository (`.expo/` already ignored and no `.expo` shipped) and remains a workspace Git-state inspection item.
+- Corrected the one deterministic Doctor finding by aligning only the five requested Expo SDK 57 patch declarations: `expo ~57.0.22`, `expo-dev-client ~57.0.19`, `expo-linking ~57.0.10`, `expo-router ~57.0.21`, and `expo-camera ~57.0.5`. Aligned root lock declarations/direct package records and the Expo foundation/Phase 2H source-validator expectations with the same patch line.
+- No application feature, Firebase, RevenueCat, AdMob, Brain/domain, navigation, native identity, EAS profile, update policy or unrelated dependency was changed. Online registry-backed install/lock verification, `expo install --check`, Doctor replay and affected web/type/source gates remain required before Stage 3 can pass. Phase 2L remains blocked.
+
 ## 2026-09-13 — post-Phase-2K Phase 2I focused-test harness correction
 
 - StackBlitz dependency-backed validation is now green for strict TypeScript, Phase 2B–2H focused tests, Phase 2J focused tests, Phase 2K focused tests, Expo application variants, and Expo-only forward architecture.

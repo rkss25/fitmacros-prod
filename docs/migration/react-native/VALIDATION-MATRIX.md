@@ -18,12 +18,14 @@
 | Phase 2F focused tests | **PASS** | 5/5. |
 | Phase 2G focused tests | **PASS** | 7/7. |
 | Phase 2H focused tests | **PASS** | 16/16 app-side + 38/38 Functions-side. |
-| Phase 2I focused tests | **HARNESS CORRECTED — REPLAY PENDING** | Existing command ran the three app-side RevenueCat suites (9/9) but silently omitted `functions/revenueCatBillingHelpers.test.js` because Vitest excludes `functions/**`. `migration:phase2i:test` now runs that file through `node --test` before the same three Vitest files. |
+| Phase 2I focused tests | **PASS** | Corrected harness replay executed the intended mixed suite: 4/4 Functions RevenueCat helper tests through `node --test` plus 9/9 app-side RevenueCat tests through Vitest. |
 | Phase 2J focused tests | **PASS** | 4/4 Functions-side + 3/3 app-side. |
 | Phase 2K focused tests | **PASS** | 2/2. |
 | `npm run expo:variants:validate` | **PASS** | Development, preview and production identities/versions/runtime-update policy validate. |
 | `npm run expo:forward:validate` | **PASS** | Expo Router/runtime/build ownership remains intact; Vite/Capacitor application ownership remains retired. |
-| Phase 2L entry | **BLOCKED** | Corrected Phase 2I replay, Doctor/CNG, full Functions/rules, native/EAS/device/provider/store/privacy/deployment evidence remain open. |
+| First current `npm run native:doctor` | **17/21; CORRECTIVE REQUIRED** | Two checks failed on explicit Expo/RN Directory network/API access; `.expo` warning conflicts with canonical repo ignore/absence and needs Git-state inspection; deterministic dependency check expects five one-patch SDK 57 upgrades. |
+| Expo SDK 57 patch alignment corrective | **IMPLEMENTED — ONLINE REPLAY PENDING** | Aligns `expo ~57.0.22`, `expo-dev-client ~57.0.19`, `expo-linking ~57.0.10`, `expo-router ~57.0.21`, `expo-camera ~57.0.5`, direct lock entries and source-validator expectations only. |
+| Phase 2L entry | **BLOCKED** | Online package/lock/Doctor replay, `.expo` Git-state inspection, CNG, full Functions/rules, native/EAS/device/provider/store/privacy/deployment evidence remain open. |
 
 Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; superseded root-lock/typecheck/test notes should be interpreted against this current entry.
 
