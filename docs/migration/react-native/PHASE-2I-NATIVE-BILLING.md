@@ -135,3 +135,11 @@ At this Phase 2I checkpoint, Phase 2G was still pending. The user subsequently r
 ## Stop boundary
 
 Phase 2I ends here. It does not start Phase 2J or later work.
+
+## 2026-09-13 Android scheme compatibility addendum
+
+The post-Phase-2K CNG validation campaign confirmed that Expo's built-in Android custom-scheme writer only injects schemes into a `singleTask` Activity. RevenueCat explicitly requires the purchase-owning Activity to use `standard` or `singleTop` so external payment verification does not cancel the purchase. fitmacros therefore keeps `MainActivity` on `singleTop`.
+
+`plugins/withRevenueCatAndroidLaunchMode.cjs` now owns both sides of that compatibility boundary: it preserves RevenueCat-safe `singleTop` and, when necessary, adds the configured fitmacros custom URI scheme to `MainActivity` using a `VIEW` / `DEFAULT` / `BROWSABLE` intent filter. Existing HTTPS App Links remain separately configured through `android.intentFilters` and are not changed by this plugin.
+
+The isolated CNG validator now verifies the generated manifest contains the expected variant scheme and `singleTop` before the native prebuild gate can pass. Real-device deep-link handling and purchase-resume behavior remain device-level release evidence.

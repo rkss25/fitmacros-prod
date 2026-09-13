@@ -569,3 +569,9 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Expanded account deletion cleanup with Storage prefix deletion for profile photos and meal images plus a scheduled grace-period sweeper.
 - Added a release validation gate, updated native/release validators, patched Functions production dependency vulnerabilities, and refreshed Billing/Data Model Wiki plus native billing docs.
 - No broad UI redesign, onboarding flow, simulator math, food logging math, AdSense placement behavior, public page routing, or native keyboard/chrome behavior was changed.
+
+## 2026-09-13 — Android scheme / RevenueCat launch-mode CNG corrective
+- Extended `plugins/withRevenueCatAndroidLaunchMode.cjs` so the same CNG owner that enforces RevenueCat-safe Android `singleTop` launch mode also injects the configured fitmacros custom URI scheme as a `VIEW` + `DEFAULT` + `BROWSABLE` intent filter when Expo cannot do so under `singleTop`.
+- Hardened the isolated native prebuild validator to require the expected variant scheme (`fitmacros-dev`, `fitmacros-preview`, or `fitmacros`) and RevenueCat-safe `singleTop` in the generated Android manifest before a CNG prebuild can pass.
+- Strengthened Phase 2I / Expo foundation source guards for the compatibility plugin and generated-manifest validation contract.
+- No application feature logic, billing entitlement logic, Firebase runtime, UI, package dependency, or lockfile behavior changed. Workflow 1 prebuild replay remains the acceptance gate.

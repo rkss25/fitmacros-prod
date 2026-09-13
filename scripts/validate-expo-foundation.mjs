@@ -93,6 +93,8 @@ assert(scripts['expo:assets:validate'] === 'node ./scripts/validate-expo-public-
 assert(scripts['expo:native:prebuild:validate'] === 'node ./scripts/validate-expo-native-prebuild.mjs', 'package.json must expose the isolated Expo native prebuild validator.');
 const nativePrebuildValidator = read('scripts/validate-expo-native-prebuild.mjs');
 assert(nativePrebuildValidator.includes("'plugins'"), 'The isolated Expo native prebuild validator must copy local config plugins into its temporary CNG workspace.');
+assert(nativePrebuildValidator.includes("development: 'fitmacros-dev'") && nativePrebuildValidator.includes("preview: 'fitmacros-preview'") && nativePrebuildValidator.includes("production: 'fitmacros'"), 'The isolated Expo native prebuild validator must validate every app variant custom URI scheme.');
+assert(nativePrebuildValidator.includes('android:launchMode=') && nativePrebuildValidator.includes('singleTop'), 'The isolated Expo native prebuild validator must enforce RevenueCat-safe Android singleTop launch mode.');
 assert(scripts['expo:integration:source:validate']?.includes('validate-foundation-integration.mjs'), 'package.json must expose expo:integration:source:validate.');
 assert(Boolean(scripts['expo:integration:gate']), 'package.json must expose expo:integration:gate.');
 

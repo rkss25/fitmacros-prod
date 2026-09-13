@@ -256,3 +256,11 @@ Phase 2D establishes the native Gesture Handler/Keyboard Controller runtime boun
 - Isolated CNG prebuild harness: corrected to copy repository-owned `plugins/` so `withRevenueCatAndroidLaunchMode.cjs` is available in the temporary prebuild workspace; pending development prebuild replay.
 - No generated root `ios/` or `android/` is accepted into source control. Phase 2L remains blocked pending remaining validation gates.
 
+## 2026-09-13 — Android scheme / RevenueCat launch-mode corrective checkpoint
+
+- Isolated development CNG generation: **PASS before scheme hardening**, with `app.fitmacros.app.dev` generated and root `ios/` / `android/` left absent.
+- Expo warning exposed a real compatibility gap: built-in Android scheme injection requires `singleTask`, while RevenueCat requires `standard`/`singleTop`.
+- Corrective implemented: the existing RevenueCat CNG plugin now preserves `singleTop` and explicitly adds the configured fitmacros custom scheme filter.
+- Prebuild validator strengthened: generated Android manifest must contain both `singleTop` and the expected variant scheme before the gate passes.
+- Acceptance state: **source corrective implemented; Workflow 1 isolated prebuild replay pending**.
+- Phase 2L: **blocked**.

@@ -13,12 +13,18 @@ const expectedApplicationIds = {
   production: 'app.fitmacros.app',
 };
 const expectedApplicationId = expectedApplicationIds[requestedVariant];
+const expectedSchemes = {
+  development: 'fitmacros-dev',
+  preview: 'fitmacros-preview',
+  production: 'fitmacros',
+};
+const expectedScheme = expectedSchemes[requestedVariant];
 const failures = [];
 const fail = (message) => failures.push(message);
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
-if (!expectedApplicationId) fail(`Unsupported FITMACROS_APP_VARIANT for prebuild validation: ${requestedVariant}.`);
+if (!expectedApplicationId || !expectedScheme) fail(`Unsupported FITMACROS_APP_VARIANT for prebuild validation: ${requestedVariant}.`);
 
 const expoBin = process.platform === 'win32'
   ? path.join(root, 'node_modules', '.bin', 'expo.cmd')
@@ -126,6 +132,28 @@ try {
     if (!androidText.includes(expectedApplicationId)) {
       fail(`Generated ${requestedVariant} Android project does not contain package/application id ${expectedApplicationId}.`);
     }
+
+    const androidManifestPath = path.join(generatedAndroid, 'app', 'src', 'main', 'AndroidManifest.xml');
+    if (!fs.existsSync(androidManifestPath)) {
+      fail(`Generated ${requestedVariant} Android project is missing app/src/main/AndroidManifest.xml.`);
+    } else {
+      const androidManifest = fs.readFileSync(androidManifestPath, 'utf8');
+      const mainActivityMatch = androidManifest.match(/<activity\b[^>]*android:name=["'][^"']*MainActivity["'][^>]*>[\s\S]*?<\/activity>/);
+      const mainActivityManifest = mainActivityMatch?.[0] || '';
+      if (!mainActivityManifest) {
+        fail(`Generated ${requestedVariant} Android manifest does not contain MainActivity.`);
+      } else {
+        if (!/android:launchMode=["']singleTop["']/.test(mainActivityManifest)) {
+          fail(`Generated ${requestedVariant} Android MainActivity does not preserve RevenueCat-safe android:launchMode="singleTop".`);
+        }
+        if (!mainActivityManifest.includes(`android:scheme="${expectedScheme}"`) && !mainActivityManifest.includes(`android:scheme='${expectedScheme}'`)) {
+          fail(`Generated ${requestedVariant} Android MainActivity does not contain the expected custom URI scheme ${expectedScheme}.`);
+        }
+        if (!mainActivityManifest.includes('android.intent.action.VIEW') || !mainActivityManifest.includes('android.intent.category.DEFAULT') || !mainActivityManifest.includes('android.intent.category.BROWSABLE')) {
+          fail(`Generated ${requestedVariant} Android MainActivity is missing the VIEW/DEFAULT/BROWSABLE deep-link intent contract.`);
+        }
+      }
+    }
   }
 } finally {
   if (keepTemp) {
@@ -141,4 +169,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`Expo isolated native prebuild validation passed for ${requestedVariant}. CNG generated clean iOS/Android projects with ${expectedApplicationId}, and no generated native roots were committed.`);
+console.log(`Expo isolated native prebuild validation passed for ${requestedVariant}. CNG generated clean iOS/Android projects with ${expectedApplicationId}, RevenueCat-safe Android singleTop launch mode, custom scheme ${expectedScheme}, and no generated native roots were committed.`);

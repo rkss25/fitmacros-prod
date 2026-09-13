@@ -146,7 +146,13 @@ includesAll('plugins/withRevenueCatAndroidLaunchMode.cjs', [
   'withAndroidManifest',
   "android:launchMode'] = 'singleTop'",
   'MainActivity',
-], 'RevenueCat Android launch-mode CNG plugin');
+  'android.intent.action.VIEW',
+  'android.intent.category.DEFAULT',
+  'android.intent.category.BROWSABLE',
+  "'android:scheme': scheme",
+  'getConfiguredSchemes',
+  'ensureSchemeIntentFilter',
+], 'RevenueCat Android launch-mode/deep-link compatibility CNG plugin');
 includesAll('app.config.ts', [
   "'./plugins/withRevenueCatAndroidLaunchMode.cjs'",
 ], 'Expo CNG RevenueCat configuration');

@@ -1196,3 +1196,13 @@ Do not rerun historical recursive phase chains. After Vercel reports the correct
 | Root generated native projects | PASS | `ios/` and `android/` remain absent under CNG ownership. |
 | Phase 2L | BLOCKED | Continue post-Phase-2K validation before any new migration phase. |
 
+## 2026-09-13 — Android scheme / RevenueCat compatibility matrix update
+
+| Gate | Current result | Evidence / next action |
+| --- | --- | --- |
+| Clean root install / Expo dependency alignment | PASS | `npm ci` and `expo install --check` are green after SDK 57 / nested CLI reconciliation. |
+| Expo Doctor local dependency check | PASS | Nested `@expo/cli` mismatch is resolved; remaining Doctor findings are `.expo` false-positive vs Git evidence plus two external network checks. |
+| Isolated development CNG generation | PASS before scheme hardening | iOS/Android generated successfully with `app.fitmacros.app.dev`; root native directories remained absent. |
+| Android RevenueCat launch mode | CORRECTIVE IMPLEMENTED | Existing CNG plugin keeps `MainActivity` on `singleTop` per RevenueCat purchase-resume guidance. |
+| Android custom URI scheme | CORRECTIVE IMPLEMENTED / REPLAY REQUIRED | Same plugin now adds `VIEW` + `DEFAULT` + `BROWSABLE` filter for the configured fitmacros scheme; prebuild validator now rejects missing scheme or missing `singleTop`. |
+| Phase 2L | BLOCKED | Complete corrected CNG replay and remaining native/device/provider gates first. |

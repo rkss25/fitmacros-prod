@@ -352,6 +352,26 @@
       "expoInstallCheck": "PASS: Dependencies are up to date",
       "doctor": "17/21; nested @expo/cli 57.0.23 mismatch remained; two online checks failed from network responses; .expo warning contradicted by Git ignore/untracked evidence",
       "developmentPrebuild": "BLOCKED before generation because temporary validation copy omitted plugins/"
+    },
+    "nativePrebuildDevelopmentReplay": {
+      "result": "pass_with_android_scheme_warning_before_corrective",
+      "applicationId": "app.fitmacros.app.dev",
+      "cngGeneration": "PASS: isolated ios/ and android/ generated and cleaned up; root native directories remained absent",
+      "warning": "Expo built-in Android scheme writer could not inject custom scheme because MainActivity intentionally uses singleTop instead of singleTask"
+    },
+    "androidSchemeRevenueCatCompatibilityCorrective": {
+      "status": "implemented_replay_pending",
+      "rootCause": "Expo Android scheme injection only targets singleTask while RevenueCat requires standard or singleTop for purchase-resume safety",
+      "plugin": "plugins/withRevenueCatAndroidLaunchMode.cjs",
+      "behavior": "preserve MainActivity singleTop and add configured fitmacros scheme as VIEW/DEFAULT/BROWSABLE intent filter without changing HTTPS App Links",
+      "prebuildValidation": "generated AndroidManifest.xml must contain expected variant scheme and singleTop",
+      "expectedSchemes": {
+        "development": "fitmacros-dev",
+        "preview": "fitmacros-preview",
+        "production": "fitmacros"
+      },
+      "productLogicChanged": false,
+      "dependencyChanges": false
     }
   }
 }

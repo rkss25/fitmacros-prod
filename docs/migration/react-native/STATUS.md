@@ -520,3 +520,10 @@ The first isolated `native:prebuild:development` run failed before CNG generatio
 
 Acceptance remains pending a clean Workflow 1 replay of `npm ci`, `npx expo install --check`, `npm run native:doctor`, and `npm run native:prebuild:development`. The two Doctor online checks that previously failed from Expo/RN Directory network responses remain external/inconclusive, while `.expo/` is already ignored and untracked by actual Git evidence. Phase 2L remains blocked.
 
+## 2026-09-13 — Android scheme / RevenueCat launch-mode compatibility corrective
+
+Workflow 1 now proves isolated development CNG generation itself succeeds, but Expo emitted an Android scheme warning because its built-in scheme writer only targets `singleTask` activities while RevenueCat requires `standard` or `singleTop` for purchase-resume safety. The accepted fitmacros plugin already intentionally owns `singleTop`; this checkpoint extends that same native boundary to own the custom fitmacros URI-scheme intent filter as well.
+
+The generated Android project must now prove both conditions before prebuild validation can pass: `MainActivity` uses `android:launchMode="singleTop"` and the expected app-variant scheme is present (`fitmacros-dev`, `fitmacros-preview`, or `fitmacros`) on a `VIEW`/`DEFAULT`/`BROWSABLE` filter. HTTPS App Links remain owned by Expo config and are not rewritten by this corrective.
+
+This is a native configuration compatibility fix only. No RevenueCat purchase logic, entitlement authority, routing behavior, Firebase code, UI, dependency declaration, or lockfile changed. Phase 2L remains blocked until the corrected isolated prebuild replay is clean and later native/device gates are understood.

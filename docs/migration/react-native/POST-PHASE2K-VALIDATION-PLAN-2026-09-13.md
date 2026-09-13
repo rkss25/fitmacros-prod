@@ -303,3 +303,17 @@ npm run native:prebuild:development
 
 Do not advance to Phase 2L from source checks alone. A successful isolated development prebuild must generate both native projects in the temporary workspace, confirm `app.fitmacros.app.dev`, clean up the workspace, and leave root `ios/` / `android/` absent.
 
+### Stage 3 Android scheme / RevenueCat compatibility corrective — 2026-09-13
+
+The first successful isolated development CNG generation exposed a native integration conflict rather than a generation failure: Expo's built-in Android scheme writer only appends schemes to `singleTask` activities, while RevenueCat requires the purchase-owning Activity to use `standard` or `singleTop` so external payment verification does not cancel purchases. fitmacros intentionally keeps `MainActivity` on `singleTop`.
+
+The existing `plugins/withRevenueCatAndroidLaunchMode.cjs` now owns the matching custom-scheme intent filter in addition to launch mode. It adds the configured fitmacros scheme to `MainActivity` with `VIEW`, `DEFAULT`, and `BROWSABLE` while leaving configured HTTPS App Links untouched. `scripts/validate-expo-native-prebuild.mjs` now rejects a generated Android project unless both the expected variant scheme and `singleTop` are present.
+
+Next Workflow 1 acceptance command:
+
+```bash
+npm ci --registry=https://registry.npmjs.org
+npm run native:prebuild:development
+```
+
+A pass must confirm `app.fitmacros.app.dev`, `singleTop`, `fitmacros-dev`, clean iOS/Android generation in the temporary workspace, and no root generated native directories. Do not begin Phase 2L from source checks alone.
