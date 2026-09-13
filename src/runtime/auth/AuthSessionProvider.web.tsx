@@ -2,6 +2,7 @@ import { useEffect, useMemo, type PropsWithChildren } from 'react';
 
 import authService from '@/platform/auth/authService.web';
 import {
+  useLoadProfileAction,
   useProfileLoadStatus,
   useProfileRecord,
 } from '@/stores/profileStore.selectors';
@@ -51,6 +52,7 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
   const authBootstrapStatus = useAuthBootstrapStatus();
   const profileRecord = useProfileRecord();
   const profileLoadStatus = useProfileLoadStatus();
+  const loadProfile = useLoadProfileAction();
   const googleLoginInProgress = useAuthStore((state) => Boolean(state.googleLoginInProgress));
   const initAuth = useInitAuthAction();
   const loginWithGoogle = useLoginWithGoogleAction();
@@ -147,16 +149,12 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
     profileKnown,
     user,
   ]);
-  const providers = useMemo<AuthProviderAvailabilityMap>(() => {
-    const available = Boolean(authService.status.available);
-    const reason = authService.status.reason || undefined;
-
-    return Object.freeze({
-      google: Object.freeze({ available, reason }),
-      facebook: Object.freeze({ available, reason }),
-      emailLink: Object.freeze({ available, reason }),
-    });
-  }, []);
+  const providers = useMemo<AuthProviderAvailabilityMap>(() => authService.implementation.getProviderAvailability(), []);
+  const loginWithApple = useMemo(() => () => authService.implementation.signInWithApple(), []);
+  const refreshProfile = useMemo(() => async () => {
+    if (!userId) return null;
+    return loadProfile(userId, { throwOnError: true });
+  }, [loadProfile, userId]);
 
   const value = useMemo(() => Object.freeze({
     status,
@@ -170,14 +168,17 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
     postAuthPath,
     googleLoginInProgress,
     facebookLoginInProgress,
+    appleLoginInProgress: false,
     emailLinkStatus,
     emailLinkEmail,
     emailLinkRetryAfterSeconds,
     providers,
     loginWithGoogle,
     loginWithFacebook,
+    loginWithApple,
     loginWithEmailLink,
     logout,
+    refreshProfile,
     clearAuthError,
   }), [
     authError,
@@ -192,8 +193,10 @@ export default function AuthSessionProvider({ children }: PropsWithChildren) {
     googleLoginInProgress,
     loginWithEmailLink,
     loginWithFacebook,
+    loginWithApple,
     loginWithGoogle,
     logout,
+    refreshProfile,
     onboardingStatus,
     postAuthPath,
     profileKnown,

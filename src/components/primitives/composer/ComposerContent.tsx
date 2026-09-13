@@ -15,6 +15,7 @@ export type ComposerContentProps = {
   children: ReactNode;
   scrollable?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  keyboardBottomOffset?: number;
   scrollViewProps?: Omit<ScrollViewProps, 'contentContainerStyle'>;
 };
 
@@ -22,6 +23,7 @@ export function ComposerContent({
   children,
   scrollable = true,
   contentContainerStyle,
+  keyboardBottomOffset: _keyboardBottomOffset,
   scrollViewProps,
 }: ComposerContentProps) {
   if (!scrollable) {

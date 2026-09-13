@@ -14,12 +14,11 @@ export type RouteIntent = Readonly<{
   role: RouteRole | 'public-article';
 }>;
 
+const CANONICAL_HTTPS_HOSTS = new Set(['fitmacros.app', 'www.fitmacros.app']);
+const NATIVE_SCHEMES = new Set(['fitmacros:', 'fitmacros-dev:', 'fitmacros-preview:']);
+
 /**
  * Resolves a canonical fitmacros pathname into platform-neutral navigation intent.
- *
- * This deliberately owns path semantics only. Phase 2 binds these preserved paths
- * to iOS universal links, Android App Links and app schemes without changing the
- * product URL contract or duplicating route/business decisions per platform.
  */
 export function resolveRouteIntentFromPathname(pathname: string): RouteIntent | null {
   const normalizedPath = normalizeRoutePathname(pathname);
@@ -45,4 +44,29 @@ export function resolveRouteIntentFromPathname(pathname: string): RouteIntent | 
   }
 
   return null;
+}
+
+/**
+ * Resolves only approved fitmacros universal/app-link URLs into route intent.
+ * Firebase email-action URLs are intentionally handled by AuthService.native
+ * before normal route navigation because they carry provider state, not product
+ * route intent.
+ */
+export function resolveRouteIntentFromUrl(url: string): RouteIntent | null {
+  const candidate = String(url || '').trim();
+  if (!candidate) return null;
+
+  try {
+    const parsed = new URL(candidate);
+    const isCanonicalHttps = parsed.protocol === 'https:' && CANONICAL_HTTPS_HOSTS.has(parsed.hostname.toLowerCase());
+    const isNativeScheme = NATIVE_SCHEMES.has(parsed.protocol.toLowerCase());
+    if (!isCanonicalHttps && !isNativeScheme) return null;
+
+    const pathname = isNativeScheme
+      ? `/${[parsed.hostname, parsed.pathname].filter(Boolean).join('/')}`
+      : parsed.pathname;
+    return resolveRouteIntentFromPathname(`${pathname}${parsed.search}${parsed.hash}`);
+  } catch {
+    return null;
+  }
 }

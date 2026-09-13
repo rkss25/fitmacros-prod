@@ -35,9 +35,9 @@ The planner distinguishes:
 
 `EAS Update candidate` is classification only. Never publish an OTA update automatically; runtimeVersion/channel policy and release approval must exist first.
 
-## Active Phase 2A native build lane
+## Native build/evidence lane (Phase 2A/2B/2C gates)
 
-Phase 2A configures the native identities/build variants/signing policy for the same Expo repository. Repository-side validation is:
+Phase 2A configures native identities/build variants/signing policy; Phase 2B adds native auth/link configuration; Phase 2C adds the native protected navigation shell. Their formal native/EAS/device evidence remains open even while later source work is sequenced by explicit user approval. Repository-side validation includes:
 
 ```bash
 npm run migration:phase2a:validate

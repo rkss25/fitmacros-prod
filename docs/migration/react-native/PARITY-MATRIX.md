@@ -1,5 +1,174 @@
 # fitmacros React Native migration parity matrix
 
+## 2026-09-13 Phase 2K — native AdMob source implementation complete
+
+Phase 2K is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_admob_source_complete`. Native iOS/Android now use AdMob through the shared ads policy; Web/PWA remains AdSense-owned. Real native placements are integrated into Today, History, Insights, Quick Log and Meals and remain suppressed until Marketing/Personalization consent is enabled and the Premium ad-free gate resolves false. Google UMP runs before provider initialization; iOS ATT is contextual rather than requested at startup. Live inventory fails closed unless explicit live App IDs/unit IDs are configured; otherwise Google test IDs are used.
+
+Phase 2K itself changes no Firebase backend resource. The Phase 2J Functions deployment remains pending. Root lock/dependency reconciliation, native builds/device UMP/ATT/ad QA and store privacy verification remain deferred. See `PHASE-2K-NATIVE-ADMOB.md` and `evidence/phase2k/native-admob.json`.
+
+
+## 2026-09-13 Phase 2J — native analytics, crashes, notifications and consent source implementation complete
+
+Phase 2J is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_observability_notifications_consent_source_complete`. Shared analytics events feed RNFirebase Analytics under the existing consent runtime; Crashlytics owns native diagnostics without becoming a second analytics stream. Native consent uses AsyncStorage plus the existing Firestore preference contract. Expo Notifications implements contextual opt-in local reminders and authenticated transactional account alerts with server-owned token storage/cleanup. No startup permission prompt is introduced.
+
+The Functions source now owns native notification preferences, token registration/unregistration, Expo push delivery and account-deletion token cleanup, so a later tested Firebase Functions deployment is required. Root dependency/lock reconciliation, native builds/device delivery proof and store privacy disclosure verification remain deferred. See `PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md` and `evidence/phase2j/native-observability-notifications-consent.json`.
+
+
+## 2026-09-13 Phase 2G native chart integration
+
+Phase 2G was resumed after the already-implemented Phase 2H/2I checkpoints. Source parity now includes actual native Today/Insights/Projection chart rendering rather than a deferred native renderer.
+
+| Area | Web/PWA owner | Native owner after Phase 2G | Source status | Runtime/device evidence |
+| --- | --- | --- | --- | --- |
+| Chart calculations/view models | existing Brain/Insights/Projection owners | same shared owners | preserved/shared | numerical runtime parity proof pending |
+| Chart presentation contract | shared `chartPresentationModel` / scale helpers | same shared contract | implemented | source parity established |
+| Renderer | Recharts | `react-native-svg` | implemented | device performance proof pending |
+| Today progress | existing web hero/chart presentation | native SVG calorie/protein/carbs/fat progress rings | implemented | visual/device QA pending |
+| Insights calorie trend | Recharts | native SVG line + target | implemented | device QA pending |
+| Insights macro trend | Recharts | native SVG macro + target lines | implemented | device QA pending |
+| Insights macro split | Recharts stacked area | native SVG stacked area | implemented | device QA pending |
+| Insights adherence/consistency/weight analysis | Recharts | native SVG semantic line charts | implemented | device QA pending |
+| Projection | Recharts | native SVG baseline/sustainable/adaptive + target | implemented | device QA pending |
+| Point inspection | web tooltip/pointer behavior | Gesture Handler tap/pan + native tooltip/crosshair | implemented | touch/frame-time QA pending |
+| Accessibility | web summaries/semantics | adjustable point navigation + progressbar semantics + textual card summaries | implemented | VoiceOver/TalkBack QA pending |
+| Core charts in WebView | none | none | prohibited/absent | source guard pass |
+
+## 2026-09-13 Phase 2I native billing integration
+
+Phase 2I was implemented by explicit sequencing while Phase 2G was pending; Phase 2G was subsequently resumed and is recorded in the newer section above. Source parity now includes real RevenueCat React Native purchase/restore behavior rather than a reserved native billing boundary.
+
+| Area | Web/PWA owner | Native owner after Phase 2I | Source status | Runtime/store evidence |
+| --- | --- | --- | --- | --- |
+| Checkout provider | Paddle web billing service | `react-native-purchases` / RevenueCat | implemented | pending |
+| RevenueCat identity | not applicable to Paddle web | signed-in Firebase UID as RevenueCat App User ID | implemented | pending dashboard/device proof |
+| Offering/catalog | Paddle web price IDs | `default` offering + exact monthly/annual package/product contract | implemented/fail-closed | store dashboard proof pending |
+| Premium purchase | Paddle checkout | native `purchasePackage` from Premium screen | implemented | sandbox/internal-track proof pending |
+| Restore purchases | Paddle portal/account model | RevenueCat `restorePurchases` | implemented | real store-account proof pending |
+| Durable Premium authority | `users/{uid}/entitlements/premium` | same Firestore entitlement contract | preserved | webhook E2E pending |
+| Purchase success entitlement write | backend/webhook | no client direct write; refresh existing billing snapshot only | prohibited/absent | source guard pass |
+| Test Store | web not applicable | allowed only outside production when configured | implemented | runtime proof pending |
+| Production native SDK config | web Paddle env | platform-specific RevenueCat public SDK key required; no Test Store fallback | implemented | real keys pending |
+| Android purchase-resume config | web not applicable | Expo CNG plugin sets generated MainActivity `singleTop` | implemented | clean prebuild/device proof pending |
+| Paddle inside native | web-owned | none | prohibited/absent | source guard pass |
+
+## 2026-09-13 Phase 2H native camera/scanner integration
+
+Phase 2H was implemented by explicit sequencing while Phase 2G was pending; Phase 2G was subsequently resumed and is recorded in the newer section above. Source parity now covers real native assisted entry rather than browser camera mechanisms reused on mobile.
+
+| Area | Web/PWA owner | Native owner after Phase 2H | Source status | Runtime/device evidence |
+| --- | --- | --- | --- | --- |
+| Camera provider | browser media camera adapter | `expo-camera` / `CameraView` | implemented | pending |
+| Barcode decoding | browser camera/file + ZXing | Expo Camera native barcode recognition | implemented | pending |
+| Meal-photo capture | browser file/media capture | Expo Camera still-photo capture | implemented | pending |
+| Photo preparation | browser image utility | Expo ImageManipulator contextual API | implemented | pending |
+| Permission lifecycle | browser media permission state | Expo Camera permission hook + AppState foreground refresh + Settings recovery | implemented | pending |
+| Torch / zoom / camera-facing | browser capability adapter | native CameraView controls | implemented | pending |
+| Duplicate/cancel safety | existing web scanner processing | native duplicate guard + request-generation cancellation | implemented | pending |
+| Scanner result mapping | shared scanner result mapping | same shared mapping | implemented | source parity established; provider-output QA pending |
+| Provider/quota contracts | Firebase Functions/backend-owned | same authenticated Firebase Functions/backend-owned | implemented | deployment + device QA pending |
+| Food-image persistence | existing shared food-image contract/backend | native food-image repository uses same schema/server storage contract | implemented | deployment + device QA pending |
+| Quick Log assisted entry | web Barcode/Meal Scanner composers | native Barcode/Meal Scanner composers -> editable Quick Log form | implemented | pending |
+| Meals assisted entry | web Barcode/Meal Scanner composers | native Barcode/Meal Scanner composers -> editable meal/template form | implemented | pending |
+| WebView/DOM camera on native | n/a | none | prohibited/absent | source guard pass |
+## 2026-09-13 Phase 2F native interaction integration
+
+Phase 2F adds native interaction quality to the real native product routes introduced by the accepted corrective checkpoint. Source parity now includes a shared native press-feedback owner, deliberate selection/outcome haptics, cancellation-safe composer motion and system reduced-motion behavior. These are source/code-audit claims only; device feel/performance/accessibility remain pending.
+
+| Area | Web/PWA owner | Native owner after Phase 2F | Source status | Runtime/device evidence |
+| --- | --- | --- | --- | --- |
+| Generic control press feedback | existing web Button/Icon/tap-feedback contracts | `Pressable.native.tsx` + `Button.tsx` + centralized press-motion profiles | implemented | pending |
+| Haptics | no-op platform adapter | `expo-haptics` behind `hapticsService.native.ts` | implemented | pending |
+| Tab/selection feedback | browser navigation/selection behavior | native Tabs/Select/DateTime selection haptics | implemented | pending |
+| Async success feedback | existing web toast/action feedback | native success haptics after successful log/delete/save/submit operations, existing visual state preserved | implemented | pending |
+| Composer panel motion | web `BottomComposer` CSS/browser shell | native Reanimated transform/opacity + handle-only cancellation-safe Gesture Handler pan | implemented | pending |
+| Reduced motion | existing web reduced-motion CSS/runtime contracts | Reanimated system reduced-motion config + per-animation system semantics | implemented | pending |
+| Reorder/carousel/swipe product gestures | feature-dependent web behavior where present | no new native product gesture invented in Phase 2F; future native gesture owners must follow the interruptible/cancellation-safe contract | not applicable/currently absent | future feature evidence |
+
+## Phase 2A–2E corrective native product integration parity — 2026-09-12
+
+The earlier Phase 2C–2E source rows proved native infrastructure but not enough real product consumption. This corrective checkpoint records the integrated state:
+
+- Onboarding / Profile — **real native React Native forms now active**, using shared domain/profile/target contracts plus `FormScrollView` and `DateTimeField`; native runtime/device QA remains pending.
+- Today — **real native Today surface active**, using shared Dashboard view-model/state and `VirtualizedLogList` with actual daily-log entries.
+- History — **real native grouped History active**, using one `VirtualizedHistoryList`/SectionList, real history reads/deletes, and native adjustment `ComposerShell`.
+- Quick Log — **real native quick-log flow active**, using the shared daily-log mutation owner plus native list/composer presentation.
+- Meals/templates — **real native saved-meal surface active**, including create/edit/delete/log/auto-log controls through shared stores/server contracts and native composer/date-time primitives.
+- Insights — **native summaries and six native chart meanings are active through the shared highlight/trend view models and Phase 2G SVG renderer**; real-device chart QA remains pending.
+- Projection Simulator — **native surface plus Phase 2G projection chart are active through the existing shared projection controller/Brain and shared chart contract**; no formula duplication.
+- Premium / Notifications / Feedback / Install — **native route surfaces active**; later provider-specific RevenueCat/push/analytics work remains in its controlling master-plan phases.
+- Admin / Wiki — **explicit native web-focused utility handoff**, consistent with the master-plan allowance for these low-frequency operational tools.
+- Core native data — **active RNFirebase/server adapters for the feature set above**; later specialized image/scanner/admin-native repositories remain intentionally phase-gated.
+- Core native protected routes using `AuthenticatedFeatureRouteScreen` — **none**.
+- Browser Firebase JS / DOM / Capacitor / WebView leakage into corrective native owners — **source guard passes**.
+- Firebase backend transport needed by these native flows — **source corrected; deployment still pending and must not be treated as live until deployed**.
+
+The actual device/runtime parity gate remains open until dependency reconciliation, native builds and real-device QA are performed.
+
+## Phase 2E native list/scroll source parity — 2026-09-12
+
+- One primary vertical scroll owner for current protected native feature surfaces — **implemented through shared `VirtualizedScreenList`; direct screen `ScrollView` ownership removed from the compile surface**.
+- Native food/log virtualization owner — **implemented through `VirtualizedLogList` → FlatList**.
+- Native grouped History virtualization owner — **implemented through `VirtualizedHistoryList` → one SectionList**.
+- Native History sticky day/group headers — **implemented at the SectionList boundary; real-content device QA pending**.
+- Nested independently scrolling History day-entry lists — **explicitly rejected by the Phase 2E source contract**.
+- Central render profiles for screen/feed/dense/history workloads — **implemented as conservative defaults; device tuning pending**.
+- Fixed-row `getItemLayout` optimization — **available only as explicit opt-in for genuinely fixed-height rows; no guessed row height is forced**.
+- FlashList — **not adopted; requires material benefit proven by profiling before consideration**.
+- Phase 2C tab list-state retention — **preserved (`lazy`, `freezeOnBlur`, no pop-to-top on blur); runtime scroll-position proof pending**.
+- Phase 2D composer/form scrolling — **unchanged; remains scoped to keyboard-aware overlay/form ownership rather than a second screen-level list owner**.
+- Real iPhone / lower-mid Android performance profiling — **pending by explicit validation deferral**.
+
+Phase 2E is source-complete for current sequencing, but formal runtime/performance acceptance remains open.
+
+## Phase 2D native interaction source parity — 2026-09-12
+
+- Native Gesture Handler + Keyboard Controller application boundary — **implemented in source behind `.native` resolution**.
+- Native `Input` keyboard/input-mode/return-key/autofill intent mapping — **implemented; caller overrides preserved**.
+- Native login email entry using shared keyboard-aware form owner and email intent — **implemented as the current real native form integration**.
+- Keyboard-aware form and composer scrolling — **implemented in source; lower-field/keyboard device QA pending**.
+- Shared `ComposerContent` / platform `ComposerShell` architecture — **preserved rather than duplicating individual feature composer business logic**.
+- Native sheet drag-vs-scroll ownership — **handle-only Gesture Handler recognizer; composer content remains the vertical scroll owner**.
+- Native sheet movement — **Reanimated shared-value/UI-runtime driven; no per-frame React state**.
+- Native non-gesture dismissal — **explicit Close/backdrop/system-request path retained for accessibility**.
+- Native date/time control — **implemented through Expo UI; semantic browser date/time control remains web-owned**.
+- Web/PWA legacy `BottomComposer` viewport logic — **unchanged and remains web-only; not copied into native**.
+- Phase 2E list virtualization/performance architecture — **implemented in the later Phase 2E source checkpoint above; runtime profiling remains pending**.
+
+Phase 2D runtime/device acceptance remains deferred by explicit user instruction and is not represented as a pass.
+
+## Phase 2C native shell/navigation source parity — 2026-09-12
+
+- Protected native Stack-over-Tabs Expo Router topology — **implemented in source**.
+- Today / History / Quick Log / Insights / Meals primary tab URLs — **preserved exactly** through invisible `(tabs)` grouping.
+- Profile / Premium / Notifications / Projection / Feedback / Install / Admin / Wiki — **kept as secondary protected stack routes**.
+- Primary-tab visited state retention/back history configuration — **implemented in source; real feature scroll restoration device QA pending**.
+- iOS native-stack gesture ownership / Android native back path — **implemented through Expo Router native stack; real-device verification pending**.
+- Safe-area and status-bar theme ownership — **implemented in native navigation layer; visual device QA pending**.
+- Protected deep-link/auth/onboarding return intent — **implemented through native auth boundary using canonical route-intent validation**.
+- Ordinary Universal/App Link routing — **still Expo Router-owned; no competing Phase 2C link subscription added**.
+- Web authenticated shell/navigation — **unchanged**.
+- Retired React-state `activeTab` bridge — **remains absent**.
+
+At the Phase 2C checkpoint, Phase 2D had not started; that sequencing statement is superseded by the Phase 2D source checkpoint recorded above. Phase 2C formal runtime validation remains deferred by explicit user instruction.
+
+
+## Phase 2B native auth/links source parity — 2026-09-12
+
+- RNFirebase app/auth/firestore native runtime dependencies and adapters — **implemented in source**.
+- Native Google ID-token → Firebase credential exchange — **implemented in source; Android dev availability fail-closed until real signing SHA-1/OAuth registration exists**.
+- Sign in with Apple → Firebase credential exchange — **implemented in source; console/signing verification pending**.
+- Native auth observer/session restore/sign-out — **implemented**.
+- Native profile bootstrap for onboarding/protected resolution — **implemented**.
+- Native email magic-link request/pending state/completion — **implemented in source; Function deployment/device verification pending**.
+- iOS associated-domain / Android App-Link Expo configuration — **implemented in source**.
+- AASA / Android association-file generator — **implemented; real signing-derived deployment inputs pending**.
+- Existing Firebase UID/account model — **preserved by design; real-device verification pending**.
+- Preview/production Firebase native registrations — **pending and not substituted with development config**.
+- Real-device auth lifecycle QA — **pending external evidence**.
+
+Phase 2C source implementation is now present; runtime/native validation remains deferred and the phase is not formally closed.
+
+
 ## Phase 2B CNG Firebase-config correction — 2026-09-11
 
 - Development Firebase client registration/config remains present for `app.fitmacros.app.dev` on iOS and Android.
@@ -210,14 +379,14 @@ Reuse classification:
 | Status `/status` | public info runtime | Utility noindex route | support | Content and route access behavior | content reuse | UI layer | web-first | Phase 1G candidate — utility noindex content migrated; formal export parity pending |
 | Delete Account `/delete-account` | `DeleteAccountScreen.jsx`, Functions endpoints | Utility noindex account route | account lifecycle | Request/status/restore/security semantics | contract reuse | UI layer | provider-neutral backend; platform presentation may differ | Phase 1G candidate — public noindex deletion guidance migrated; signed-in deletion flow remains Phase 1I |
 | Onboarding `/onboarding` | `OnboardingFlowScreen.jsx` + components/store/domain/Brain; Expo `AuthRouteBoundary` | Authenticated routing state | core feature | All current input steps, recommendation, persistence, welcome/startup transitions; master-plan manual-target expectation is **not present in the current legacy reference** and is a documented Phase 1A evidence exception rather than a fabricated baseline state | business/domain direct; UI conceptual | yes | native controls/gestures vs web desktop controls | legacy reference / not started |
-| Today `/today` | `DashboardScreen.jsx` + dashboard components/stores/Brain; Expo `AuthRouteBoundary` | Protected noindex core route | core feature | Hero metrics, logs, target context, guidance, feedback, ad placement policy | domain/store reuse | UI conceptual | native list/interactions; web renderer | legacy reference / not started |
+| Today `/today` | web Dashboard + shared dashboard/store/Brain owners | Protected noindex core route | core feature | Hero metrics, logs, target context, guidance, feedback, chart meaning | shared domain/store/view-model | real RN Today + SVG progress rings | RN list/interactions + native chart renderer | source implemented; device QA pending |
 | History `/history` | `HistoryScreen.jsx` + components/store/repos | Protected noindex route | core feature | Ranges, grouping, historical targets, deletion, errors/cache | domain/store/repo contracts | UI conceptual | native virtualized list likely | legacy reference / not started |
 | Quick Log `/quick-log` | `QuickLogScreen.jsx`, `QuickAddComposer.jsx` | Protected noindex route | core feature | Search/filter/fast logging/validation/feedback | domain/store contracts | UI/composer conceptual | native keyboard/sheet | legacy reference / not started |
 | Meals `/meals` | `FoodLibraryScreen.jsx` + template components/store/repos | Protected noindex route | core/premium feature | Templates, create/edit/log, limits, auto-log, filters, feedback | domain/store contracts | UI/composer conceptual | native sheet/picker; web rendering | legacy reference / not started |
-| Insights `/insights` | `InsightsScreen.jsx` + insight components/Brain/charts | Protected noindex route | intelligence/chart feature | Ranges, highlights, adherence/consistency, guidance, current chart meaning | Brain/view-model direct/contract | UI/chart conceptual | Recharts.web vs future native chart renderer | legacy reference / not started |
-| Projection `/projection-simulator` | `ProjectionSimulatorScreen.jsx`, projection engine/controller, Brain boundaries | Protected noindex route | intelligence feature | Same formulas/target-aware interpretation/realism warnings | direct logic likely | UI/chart conceptual | platform rendering may differ | legacy reference / not started |
+| Insights `/insights` | web Insights + Brain/view-model + Recharts | Protected noindex route | intelligence/chart feature | Ranges, highlights, adherence/consistency, guidance, current chart meaning | shared Brain/view-model + chart presentation contract | real RN Insights + SVG native charts | Recharts.web / SVG.native | source implemented; performance/device QA pending |
+| Projection `/projection-simulator` | web Projection + shared projection engine/controller | Protected noindex route | intelligence feature | Same formulas/target-aware interpretation/realism warnings/chart paths | canonical engine + shared chart presentation contract | real RN Projection + SVG native chart | platform renderer differs, numerics shared | source implemented; device QA pending |
 | Profile `/profile` | `ProfileScreen.jsx`, profile components/store/repos | Protected noindex route | account/core feature | Identity/profile fields, photo, targets, subscription access | domain/store/repo contract | UI/forms conceptual | native image picker/storage surface | legacy reference / not started |
-| Premium `/premium` | `PremiumPlansScreen.jsx`, premium shared components, billing store/libs | Protected noindex route | billing/premium | Entitlement display, plan UX, purchase/restore per provider | entitlement contract reuse | UI conceptual | Paddle.web / RevenueCat.native | legacy reference / not started |
+| Premium `/premium` | `PremiumPlansScreen.jsx`, premium shared components, billing store/libs | Protected noindex route | billing/premium | Entitlement display, plan UX, purchase/restore per provider | entitlement contract reuse | UI conceptual | Paddle.web / RevenueCat.native | **Phase 2I native source implemented:** real RevenueCat React Native offering/purchase/restore UI is active behind the shared Firestore entitlement contract; dependency/native/store/webhook validation remains pending |
 | Notifications `/notifications` | `NotificationsScreen.jsx` | Protected noindex route | utility | Existing in-app behavior | contract/content reuse | UI layer | native push is later additive capability | legacy reference / not started |
 | More/settings `/more` logical destination | `MoreScreen.jsx`, `MoreOverlay.jsx`, `moreContextScreens.jsx` | App destination; Vercel noindex header exists; route ownership needs continued exact verification | navigation/utility | Existing menu sections and allowed contextual screens | contract reuse | UI/navigation conceptual | native navigation/sheet may differ | legacy reference / not started |
 | Admin `/admin` | `AdminScreen.jsx`, `adminApi.js`, Functions admin endpoints | Protected noindex admin route | web/admin | Authorization and operational tooling | contract reuse | UI layer | may remain web-focused inside universal repo | legacy reference / not started |
@@ -266,9 +435,9 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Date control | `FormattedDateField.jsx`, related tests | Active | shared UI | Same accepted dates/format/domain values | contract reuse | native date picker likely | legacy reference / not started |
 | Toasts/feedback | `GlobalFeedbackLayer`, `ToastNotice`, UI store | Active | shared UI/state | Short feedback and async action semantics | store contract reuse | renderer differs | legacy reference / not started |
 | Loaders/readiness | `CenteredLoader`, `ScreenSkeletons`, `InitialScreenReadinessBoundary`, auth loader messages | Active | shell/shared UI | Real lifecycle loading; no duplicate/fake loaders | contract reuse | renderer differs | legacy reference / not started |
-| Charts | `src/lib/charts/rechartsAdapter.jsx`, `components/ui/charts/**`, feature charts | Active Recharts web architecture | chart | Numerical meaning, target lines, labels, accessibility summaries | data/view-model reuse | Recharts.web; future native renderer | legacy reference / not started |
+| Charts | `src/lib/charts/rechartsAdapter.jsx`, web chart components + shared chart presentation contract | Recharts web retained | chart | Numerical meaning, target lines, labels, interaction/accessibility summaries | shared view-model/presentation reuse | Recharts.web / react-native-svg.native | Phase 2G source implemented; runtime performance/accessibility pending |
 | Ads | `components/ads/AdSlot.jsx`, `lib/ads/**`, `lib/config/adsConfig.js` | Active web AdSense gating; live rollout controlled | platform integration | placement/premium/consent/host gates | policy contract reuse | AdSense.web / AdMob.native later | Phase 1B.4 provider boundary established; feature renderer not migrated |
-| Premium gating | `components/premium/**`, billing store/domain | Active | shared product policy | Firestore entitlement interpretation and UI gating | direct/contract reuse | billing provider differs | legacy reference / not started |
+| Premium gating | `components/premium/**`, billing store/domain | Active | shared product policy | Firestore entitlement interpretation and UI gating | direct/contract reuse | billing provider differs | **Phase 2I native source implemented:** Firestore `users/{uid}/entitlements/premium` remains durable gating authority; RevenueCat CustomerInfo is immediate purchase/restore UX only |
 | PWA install/runtime | `lib/pwa/**`, manifest/service worker/offline page | Active | web/PWA | install/update/offline/recovery/access behavior | contract reuse | web only | legacy reference / not started |
 | Scanner/camera | `features/assisted-entry/**`, `CameraComposerView`, `InAppCameraPanel`, ZXing/browser APIs | Active browser path | assisted entry | Provider/API/quota/save/error semantics | service contract reuse | browser camera vs expo-camera native | Phase 1B.4 camera boundary established; scanner feature/native camera not migrated |
 | Responsive/mobile web | CSS modules/tokens + mobile validators | Active | web UI | Current breakpoints/layout intent | conceptual rebuild in RN styles | web/native specializations | legacy reference / not started |
@@ -295,9 +464,9 @@ Phase 1B.2 migrates **route ownership and shell boundaries only**, not the produ
 | Meals/templates | `templateRepo`, template store/domain, Functions template endpoints | Active | data/domain | Limits, mutations, images, logging semantics | contract reuse | SDK/UI differs | legacy reference / not started |
 | Auto-log | `domain/autoLog.js`, `autoLogServerSync.js`, template/store/Functions scheduled logic | Active premium/server-sync architecture | data/domain/backend | Premium-only slots/reconciliation/scheduling/no ordering drift | direct/contract reuse | lifecycle triggers need care | legacy reference / not started |
 | Weight logs | `weightLogRepo`, store/domain | Active | data/domain | Same day-key/weight history behavior | direct/contract reuse | provider differs | legacy reference / not started |
-| Billing entitlement | `billingRepo`, billing store/domain, Functions billing helpers | Active | product policy/backend | `users/{uid}/entitlements/premium` remains gating authority | direct/contract reuse | Paddle web / RevenueCat native | legacy reference / not started |
+| Billing entitlement | `billingRepo`, billing store/domain, Functions billing helpers | Active | product policy/backend | `users/{uid}/entitlements/premium` remains gating authority | direct/contract reuse | Paddle web / RevenueCat native | **Preserved/active:** web Paddle and native RevenueCat both converge on the existing backend-normalized Firestore Premium entitlement; Phase 2I adds no client-side durable entitlement write |
 | Paddle web billing | `src/lib/firebase/paddleBilling.js`, Functions Paddle endpoints/webhook | Active web provider | platform billing | Checkout/portal/environment/entitlement sync | contract reuse | web only | Phase 1B.4 web billing adapter delegates to current Paddle owner; UI not migrated |
-| RevenueCat native billing | `src/lib/billing/revenueCat*`, Functions webhook | Active Capacitor implementation/test-store foundation | platform billing | Product/package/entitlement IDs and backend sync contract | contract reuse | replace Capacitor plugin with RN SDK | Phase 1B.4 reserves RevenueCat RN boundary; Capacitor provider is not reused |
+| RevenueCat native billing | `src/lib/billing/revenueCat*`, Functions webhook | **Phase 2I React Native source implemented** | platform billing | Product/package/entitlement IDs and backend sync contract | contract reuse | `react-native-purchases` + native store flows | Native SDK config/offering validation, Firebase-UID identity, purchase/restore, CNG Android launch-mode hardening and Firestore refresh are implemented; real store/sandbox/webhook/native-build evidence remains pending |
 | Analytics | `src/lib/observability/analytics.js`, `eventCatalog.js`, consent runtime | Active GA4/transport under consent | platform observability | Shared event names/properties/consent semantics | contract reuse | GA web / native provider later | Phase 1B.4 analytics provider boundary established; native provider pending |
 | Consent storage | `src/lib/consent/**` | Active scoped localStorage web model | platform/privacy | Preference meanings and deterministic state | contract reuse | native storage/CMP differs | Phase 1B.4 consent/storage boundary established; native model pending |
 | Ad policy | `adsConfig`, runtime guards, AdSlot | Active | product/platform policy | placement/premium/consent/host policy | contract reuse | provider renderer differs | Phase 1B.4 web policy/provider adapter established; AdMob pending |
@@ -534,7 +703,7 @@ Phase 1I restores **web parity by reusing the current production/reference featu
 | 3. History | `HistoryScreen.jsx` | exact current owner | RN primitive route surface | same |
 | 4. Quick Log | `QuickLogScreen.jsx` | exact current owner; current composer/scanner launch points retained | RN primitive route surface | same |
 | 5. Meals/templates + auto-log | `FoodLibraryScreen.jsx`, template store/server mutation owners | exact current owner; `syncMyAutoLogNow` and Premium auto-log gating preserved | RN primitive route surface | same |
-| 6. Insights + Projection | `InsightsScreen.jsx`, `ProjectionSimulatorScreen.jsx` | exact current owners and canonical Brain boundaries retained | RN primitive route surface; native chart renderer not selected | same |
+| 6. Insights + Projection | web owners + canonical Brain/view-model boundaries | web behavior retained | real native RN surfaces + Phase 2G SVG renderer behind shared chart presentation contract | source implemented; runtime/device QA pending |
 | 7. Premium / billing UI | `PremiumPlansScreen.jsx`, Paddle web runtime policy | exact current web owner | RN primitive route surface; no RevenueCat activation | same |
 | 8. Notifications / More / account lifecycle | `NotificationsScreen.jsx`, `MoreScreen.jsx`, `MoreOverlay.jsx`, account lifecycle owners | exact current owners/context paths retained | protected routes compile surfaces; public utility native fallback remains non-provider | same |
 | 9. Assisted entry/scanner web | `BarcodeScannerComposer.jsx`, `MealScannerComposer.jsx` | current browser scanner entry behavior retained in Quick Log/Meals | native camera/scanner intentionally deferred to Phase 2 | web tests + later native camera Phase 2 |
@@ -579,4 +748,3 @@ Phase 1K changes deployment/build ownership only. It does not change product beh
 | Legacy retirement | none yet | Vite/Capacitor retained | blocked until stable Expo production verification |
 
 This checkpoint changes deployment ownership, not feature/business behavior. Native feature/provider completion remains Phase 2, and actual iOS/Android development compile/launch evidence remains required before the Phase 1 hard exit is formally closed.
-

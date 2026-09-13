@@ -1,5 +1,43 @@
 # fitmacros React Native migration architecture decisions
 
+## 2026-09-13 Phase 2K — native AdMob source implementation complete
+
+Phase 2K is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_admob_source_complete`. Native iOS/Android now use AdMob through the shared ads policy; Web/PWA remains AdSense-owned. Real native placements are integrated into Today, History, Insights, Quick Log and Meals and remain suppressed until Marketing/Personalization consent is enabled and the Premium ad-free gate resolves false. Google UMP runs before provider initialization; iOS ATT is contextual rather than requested at startup. Live inventory fails closed unless explicit live App IDs/unit IDs are configured; otherwise Google test IDs are used.
+
+Phase 2K itself changes no Firebase backend resource. The Phase 2J Functions deployment remains pending. Root lock/dependency reconciliation, native builds/device UMP/ATT/ad QA and store privacy verification remain deferred. See `PHASE-2K-NATIVE-ADMOB.md` and `evidence/phase2k/native-admob.json`.
+
+
+## 2026-09-13 Phase 2J — native analytics, crashes, notifications and consent source implementation complete
+
+Phase 2J is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_observability_notifications_consent_source_complete`. Shared analytics events feed RNFirebase Analytics under the existing consent runtime; Crashlytics owns native diagnostics without becoming a second analytics stream. Native consent uses AsyncStorage plus the existing Firestore preference contract. Expo Notifications implements contextual opt-in local reminders and authenticated transactional account alerts with server-owned token storage/cleanup. No startup permission prompt is introduced.
+
+The Functions source now owns native notification preferences, token registration/unregistration, Expo push delivery and account-deletion token cleanup, so a later tested Firebase Functions deployment is required. Root dependency/lock reconciliation, native builds/device delivery proof and store privacy disclosure verification remain deferred. See `PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md` and `evidence/phase2j/native-observability-notifications-consent.json`.
+
+
+## ADR — 2026-09-13 — Phase 2G native charts use React Native SVG behind a shared chart presentation contract
+
+**Decision:** Native core fitmacros charts use `react-native-svg` while web/PWA continues to use Recharts. A platform-neutral `chartPresentationModel` and shared scale helpers define series meaning, domains, ticks, reference lines, interaction intent and accessibility summaries so renderers cannot become business-logic owners.
+
+**Why:** Current fitmacros native chart workloads are bounded line/stacked-area/progress visualizations with calculations already owned by Brain/view-models. SVG provides native iOS/Android drawing, Gesture Handler/Reanimated compatibility and straightforward semantic layering without a WebView or duplicating calculations. It also keeps renderer complexity lower than introducing a broader canvas stack before real profiling proves that complexity necessary.
+
+**Consequences:** Today/Insights/Projection now have real native chart consumers. High-frequency crosshair motion stays UI-thread-owned and React selection updates occur only when the nearest data index changes. Native charts use system reduced-motion semantics and adjustable accessibility actions. The renderer decision remains behind the shared contract: real-device frame-time/memory/accessibility evidence is still required, and a later renderer substitution is allowed only if profiling demonstrates a concrete need. Phase 2H/2I remain preserved; Phase 2J is not pulled forward.
+
+## ADR — 2026-09-13 — Phase 2H uses Expo Camera natively while scanner/provider/save contracts stay shared/backend-owned
+
+**Decision:** Native assisted entry uses `expo-camera`/`CameraView` for iOS/Android barcode recognition and still-photo capture, with `expo-image-manipulator` for device-side meal-photo resizing/compression. Web retains its browser media + ZXing adapter. Scanner normalization/result/error mapping stays shared, and provider lookup, AI estimation, quotas/rate limits and food-image storage stay behind the existing Firebase Functions/server contracts.
+
+**Why:** Reusing browser camera/ZXing or a WebView on iOS/Android would preserve the implementation constraints the React Native migration is intended to remove. Moving provider/quota/storage authority into UI would instead violate existing security/data boundaries. The selected split maximizes native rendering/camera lifecycle while preserving one product contract.
+
+**Consequences:** `app.config.ts` owns persistent CNG camera permission/plugin configuration; generated native roots remain disposable. Native HTTPS calls require a Firebase-authenticated originless transport seam because React Native does not provide browser Origin semantics, while browser Origin enforcement remains unchanged. `expo-camera` requires a new native binary. At the Phase 2H historical checkpoint, Phase 2G remained pending; it was later resumed and implemented without changing this camera decision.
+## ADR-2B-001 — Native authentication provider boundary
+
+Status: **Accepted / implemented in Phase 2B source**
+
+Decision: iOS/Android authentication uses React Native Firebase behind `AuthService.native`; provider SDK mechanics do not move into feature UI, stores, or business/domain code. Google and Apple obtain native provider credentials and exchange them into the existing Firebase Auth identity model so existing Firebase UIDs/accounts remain authoritative. Native profile bootstrap uses RNFirebase Firestore only for the narrow startup routing requirement.
+
+Decision: canonical native link behavior remains Expo Router / `LinksService.native` / shared route-intent owned. Expo/CNG owns associated-domain and App-Link config; deployed association files are generated from real signing identities, never placeholders.
+
+
 These decisions are approved migration constraints. Future changes require an explicit user-approved ADR amendment; they must not be silently reversed by a later implementation session.
 
 ## ADR-001 — Universal React Native architecture
@@ -711,3 +749,127 @@ Phase 2A must make the same Expo repository buildable as distinct development, p
 - EAS project linkage and Apple/Google credentials remain external account evidence, never guessed from source;
 - simulator profiles are available without changing production identifiers;
 - later Phase 2 native providers, navigation polish, billing, camera, notifications, ads and store submission remain separate subphases.
+
+
+## 2026-09-12 — Phase 2C protected navigation uses native Stack-over-Tabs; Expo Router remains link authority
+
+**Decision:** The five primary protected areas (Today, History, Quick Log, Insights, Meals) live in an invisible Expo Router `(tabs)` group rendered by the native Tabs navigator. Secondary protected routes remain siblings in the surrounding native Stack. Web keeps its existing `AuthenticatedWebShell.web.tsx` + `ExpoProtectedNavigationProvider.web.tsx` ownership and sees the `(tabs)` group only through a transparent web `Slot`.
+
+**Why:** This satisfies the master-plan Phase 2C requirement for native Stack/Tabs and state preservation without resurrecting React-state screen swapping, changing canonical URLs, or forcing the browser shell into native. Primary tab state belongs to React Navigation/Expo Router; product state stays in product stores.
+
+**State policy:** visited tabs remain navigator-owned with lazy mounting, freeze-on-blur and no pop-to-top-on-blur; Android tab-back uses history. Secondary screens push above the persistent tabs through the native stack. Runtime scroll-position proof is deferred to real native feature/device validation.
+
+**Link/auth policy:** Expo Router continues to own ordinary Universal/App Link navigation. Phase 2B's auth provider owns Firebase email-action interception only. A native auth-boundary return path carries a validated protected canonical pathname through login/onboarding when authentication is required; no second link subscription or navigation state machine is added.
+
+**Safe-area/system chrome policy:** the root SafeAreaProvider remains shared; primary tab scenes consume top inset and the native tab bar owns bottom geometry. Secondary stack screens use native headers. Status-bar content style follows the shared fitmacros theme. Generated native roots are not edited.
+
+**Validation status:** source validators pass; dependency-backed TypeScript/CNG/native/device evidence is intentionally deferred by explicit user instruction. This decision does not formally close Phase 2C and does not authorize Phase 2D.
+
+## ADR-044 — Phase 2D native interactions use provider/root primitives, handle-owned sheet gestures and platform date/time controls
+
+**Date:** 2026-09-12  
+**Status:** Active Phase 2D source decision; runtime/device evidence deferred
+
+### Decision
+
+Native keyboard and gesture infrastructure is installed once through `NativeInteractionProvider.native.tsx`: `GestureHandlerRootView` owns the gesture runtime and Keyboard Controller's `KeyboardProvider` owns native keyboard coordination. Web resolves the pass-through provider and never initializes these native SDKs.
+
+The shared `Input` contract gains semantic `keyboardIntent` rather than embedding field-purpose conditionals in screens. Native resolution maps those intents to keyboard/input mode, return-key and autofill/content-type defaults while preserving explicit caller overrides. Native scrollable forms use the shared `FormScrollView.native.tsx` Keyboard Controller owner. The native login email field is the first real application surface migrated to this boundary.
+
+The existing `ComposerContent` / `ComposerShell` separation remains authoritative. Native composer content owns vertical scrolling; sheet drag dismissal is recognized only from the dedicated top handle. Gesture-linked translation runs through Gesture Handler + Reanimated shared values, and completed UI-runtime dismissal schedules the React-side close action through `react-native-worklets` rather than deprecated `runOnJS`. The whole content panel is deliberately not made draggable, avoiding a competing pan recognizer over long form scrolling.
+
+Date/time input is a shared field contract with platform renderers. Native uses Expo UI's date/time picker; web retains semantic browser date/time inputs. Calendar/time values are converted with local-field helpers rather than forced through UTC serialization.
+
+### Why
+
+Phase 2D must replace WebView-era viewport/keyboard workarounds with native interaction ownership without duplicating business logic across the four fitmacros composer workflows. Central provider/form/composer seams make later native feature migration consume one behavior contract and keep browser-only mechanisms in web owners.
+
+### Consequences
+
+- Phase 2D adds native runtime dependencies and therefore requires a fresh install/lock reconciliation plus new native binaries at the later validation checkpoint.
+- No generated CNG `ios/` or `android/` directories become repository source.
+- Web/PWA `BottomComposer` behavior remains untouched and web-owned.
+- Composer drag/scroll/keyboard quality is not declared device-verified until real iOS/Android QA is recorded.
+- Phase 2E list/scroll architecture remains separate and is not implicitly authorized by this decision.
+
+## ADR-045 — Phase 2E native screens use bounded FlatList/SectionList owners; FlashList requires measured need
+
+**Date:** 2026-09-12  
+**Status:** Active Phase 2E source decision; runtime/device performance evidence deferred
+
+### Decision
+
+Native protected screens use one primary virtualized vertical owner where possible. General screen feeds use `VirtualizedScreenList` over React Native `FlatList`; grouped History uses `VirtualizedHistoryList` over one `SectionList` with native sticky section headers. Log-style rows use the shared `VirtualizedLogList` boundary. Feature/business logic remains outside these list components.
+
+Phase 2E centralizes conservative `screen`, `feed`, `dense` and `history` render profiles. These are source defaults only and may be tuned later from device evidence. `getItemLayout` is opt-in through `createFixedItemLayout()` and must be used only when row height is actually fixed; dynamic content must not be forced into guessed geometry.
+
+Nested independently scrolling History day-entry lists are not part of the native architecture. Day grouping belongs to one SectionList. Composer/form scrolling remains separately scoped to the Phase 2D overlay/form owners and is not treated as a second screen-level list.
+
+FlashList is not adopted in Phase 2E. It may be reconsidered only if representative iPhone/Android profiling shows a material benefit and the maintenance/web-native tradeoff remains acceptable.
+
+### Why
+
+The native application should use platform list primitives instead of recreating browser max-height/nested-scroll cards. A single list owner improves scroll correctness, state preservation and future profiling, while keeping feature rows and mutations independent from rendering mechanics. Deferring FlashList avoids adding another runtime before a measured problem exists.
+
+### Consequences
+
+- current protected native compile surfaces no longer own a direct `ScrollView`;
+- native History source architecture is SectionList/sticky-header based rather than nested day-card scrolling;
+- Phase 2C tab state retention remains the navigation-level owner of mounted list/scroll state;
+- Phase 2D composer/form scrolling remains unchanged and scoped to its interaction surface;
+- source render profiles are not performance acceptance evidence;
+- recent-iPhone and representative lower/mid-Android frame-time/memory profiling remain required before Phase 2E can be formally closed;
+- Phase 2F touch/animation/haptics remains a separate, explicitly authorized phase.
+## ADR-046 — Native Phase 2 feature routes consume shared product owners; core native data is active
+
+**Date:** 2026-09-12  
+**Status:** Active corrective decision; runtime/device evidence deferred
+
+### Decision
+
+The Phase 2C–2E infrastructure is not considered sufficiently integrated merely because native Stack/Tabs, composer primitives, or virtualized-list wrappers exist. Core native routes must consume the real shared fitmacros stores/domain/Brain/view-model contracts and the native platform adapters required by those routes.
+
+The native Firebase data service therefore activates the core profile/onboarding/target/daily-log/history/template/entitlement/weight/program-phase repositories plus the server contracts needed by auto-log, feedback and welcome-email flows. Platform implementation belongs in `*.native.ts`; shared stores and business/domain logic remain platform-neutral.
+
+### Native HTTPS Functions rule
+
+Browser Origin is not an authentication primitive and is not reliably present on native app HTTPS requests. A protected Function may opt into `allowMissingOrigin` only when it immediately requires valid Firebase bearer authentication and retains request/payload/rate-limit protections. Requests that do provide a browser Origin still pass the existing allowlist. Public browser submission flows do not inherit this exception. Native feedback uses Firebase authentication instead of browser Turnstile; browser feedback retains Turnstile.
+
+### Consequences
+
+- no return to placeholder-native routes as a substitute for real integration;
+- no Firebase JS SDK or browser globals in native repository owners;
+- no duplicated Brain/domain rules in native UI;
+- native account/UID changes clear user-scoped shared caches before hydration;
+- Functions source changes require the normal tested Firebase deployment workflow before dependent native runtime release;
+- native charts, RevenueCat purchases and camera/scanner stay in their controlling phase boundaries; Phase 2G/2H/2I are now source-implemented while notifications/analytics and AdMob remain later phases.
+
+## ADR — 2026-09-13 — Phase 2F native interaction motion is shared, UI-thread-owned and haptics are intent-driven
+
+**Decision:** Native control press feedback is owned by the shared React Native `Pressable.native.tsx` / motion-profile boundary using Reanimated scale/opacity shared values. Native haptics are exposed only through the platform haptics adapter and are opt-in by semantic intent (`selection`, `success`, `warning`, `error`). Gesture-linked composer movement remains Reanimated/Gesture Handler-owned with interruption/cancellation handling. Reduced motion follows the OS preference through Reanimated rather than feature-local conditionals.
+
+**Why:** Phase 2F is native interaction quality, not permission for screens to create independent animation/haptic systems. Shared ownership keeps feedback consistent, prevents per-frame React state, avoids web/native leakage and lets accessibility behavior remain central. Haptics must communicate selection/outcome meaning; they are not decoration on every tap.
+
+**Consequences:**
+
+- web haptics remains a no-op and `expo-haptics` must not enter web-specific source;
+- ordinary native buttons inherit shared press motion, while raw `Pressable` defaults to no physical transform unless a role opts in;
+- successful mutation haptics fire after success, not before async work completes;
+- current composer drag is cancellation-safe; future swipe/reorder/carousel gestures must satisfy the same interruptible UI-thread contract instead of introducing JS-frame loops;
+- `expo-haptics` is a native dependency, so dependency reconciliation and a fresh native binary are required before runtime validation;
+- Phase 2G remained a separate chart-renderer decision and was later implemented independently, preserving the Phase 2F interaction boundary.
+
+
+## ADR — 2026-09-13 — Phase 2I native billing uses RevenueCat React Native with Firebase entitlement authority
+
+**Decision:** iOS/Android purchase and restore use `react-native-purchases` behind the native billing platform adapter. RevenueCat customer identity is the signed-in Firebase UID. The accepted catalog contract is offering `default`, entitlement `premium`, packages `$rc_monthly` / `$rc_annual`, and products `fitmacros_premium_monthly` / `fitmacros_premium_annual`.
+
+**Durable entitlement rule:** RevenueCat `CustomerInfo` may provide immediate purchase/restore feedback, but client UI never writes durable Premium access. `users/{uid}/entitlements/premium`, normalized by the existing RevenueCat webhook, remains the cross-platform source of truth for feature gating.
+
+**Environment rule:** Test Store fallback is allowed only outside the production app variant. Production requires the platform-specific RevenueCat public SDK key and fails closed when it is absent.
+
+**Android rule:** persistent MainActivity purchase-resume configuration belongs in Expo CNG. `withRevenueCatAndroidLaunchMode.cjs` sets generated launch mode to `singleTop`; generated `android/` remains non-authoritative.
+
+**Web rule:** Paddle remains web/PWA-only. Native files do not initialize Paddle checkout/portal, and web files do not initialize the RevenueCat native SDK.
+
+**Validation rule:** this ADR records source architecture only. Store products/keys, native builds, real transactions/restores and webhook delivery remain deferred evidence until actually proven.

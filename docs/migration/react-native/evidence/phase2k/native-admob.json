@@ -1,0 +1,46 @@
+{
+  "phase": "2K",
+  "date": "2026-09-13",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "checkpoint": "native_admob_source_complete",
+  "implemented": {
+    "provider": "react-native-google-mobile-ads",
+    "webProviderPreserved": "adsense",
+    "umpBeforeInitialization": true,
+    "productMarketingConsentRequired": true,
+    "premiumAdFreeSuppression": true,
+    "attContextualIos": true,
+    "testIdsFallback": true,
+    "liveAdsFailClosed": true,
+    "placements": [
+      "dashboardMain",
+      "historyMain",
+      "insightsMain",
+      "quickLogAfterSticky",
+      "templatesMain"
+    ]
+  },
+  "dependencies": {
+    "react-native-google-mobile-ads": "16.5.0",
+    "expo-tracking-transparency": "~57.0.1",
+    "lockfileReconciled": false,
+    "freshNativeBinaryRequired": true
+  },
+  "firebase": {
+    "phase2kFirebaseSourceChanged": false,
+    "newPhase2kDeploymentRequired": false,
+    "phase2jFunctionsDeploymentStillRequired": true
+  },
+  "validation": {
+    "sourceAudit": "pass",
+    "dependencyBacked": "deferred",
+    "nativeBuild": "deferred",
+    "deviceConsentAdsQa": "deferred",
+    "storePrivacyPolicy": "deferred"
+  },
+  "inputArtifact": {
+    "filename": "fitmacros-phase2j-native-observability-notifications-source-2026-09-13.zip",
+    "sha256": "1d7ccbf17070204578193ef3cbbd4812c032c2a3da0589929dc944c0a2b1c63e",
+    "bytes": 6464554
+  }
+}

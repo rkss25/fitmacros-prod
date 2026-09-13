@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import FeedbackNativeScreen from '@/features/native/screens/FeedbackNativeScreen';
 
-export default function FeedbackRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/feedback" />;
-}
+export default FeedbackNativeScreen;

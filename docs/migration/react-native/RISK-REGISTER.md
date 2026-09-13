@@ -1,5 +1,60 @@
 # fitmacros React Native migration risk register
 
+
+## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
+
+A cross-phase source/code audit has been completed on the accepted Phase 2K repository. Overall implementation rating: **8.8/10**. `npm run migration:phase2a2k:source:validate` passes. The audit confirms real Expo/React Native ownership and real native product integration through Phase 2K, while also identifying the intentionally stale root dependency lock, missing current native/EAS/device evidence, pending Firebase deployment/provider configuration, secondary native repository parity questions and a stale native consent adapter status.
+
+**Stop boundary:** do not begin Phase 2L until `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md` has been executed far enough to establish a clean/understood dependency, build and runtime state. See `FULL-IMPLEMENTATION-AUDIT-2026-09-13.md` and `evidence/audit/phase2a2k-full-implementation-audit-2026-09-13.json`.
+
+## 2026-09-13 Phase 2K — native AdMob source implementation complete
+
+Phase 2K is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_admob_source_complete`. Native iOS/Android now use AdMob through the shared ads policy; Web/PWA remains AdSense-owned. Real native placements are integrated into Today, History, Insights, Quick Log and Meals and remain suppressed until Marketing/Personalization consent is enabled and the Premium ad-free gate resolves false. Google UMP runs before provider initialization; iOS ATT is contextual rather than requested at startup. Live inventory fails closed unless explicit live App IDs/unit IDs are configured; otherwise Google test IDs are used.
+
+Phase 2K itself changes no Firebase backend resource. The Phase 2J Functions deployment remains pending. Root lock/dependency reconciliation, native builds/device UMP/ATT/ad QA and store privacy verification remain deferred. See `PHASE-2K-NATIVE-ADMOB.md` and `evidence/phase2k/native-admob.json`.
+
+
+## 2026-09-13 Phase 2J — native analytics, crashes, notifications and consent source implementation complete
+
+Phase 2J is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_observability_notifications_consent_source_complete`. Shared analytics events feed RNFirebase Analytics under the existing consent runtime; Crashlytics owns native diagnostics without becoming a second analytics stream. Native consent uses AsyncStorage plus the existing Firestore preference contract. Expo Notifications implements contextual opt-in local reminders and authenticated transactional account alerts with server-owned token storage/cleanup. No startup permission prompt is introduced.
+
+The Functions source now owns native notification preferences, token registration/unregistration, Expo push delivery and account-deletion token cleanup, so a later tested Firebase Functions deployment is required. Root dependency/lock reconciliation, native builds/device delivery proof and store privacy disclosure verification remain deferred. See `PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md` and `evidence/phase2j/native-observability-notifications-consent.json`.
+
+
+## 2026-09-13 Phase 2G native chart risks
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| SVG renderer misses frame-time target on long Insights ranges | Medium until device profiling | High | shared renderer contract, UI-thread crosshair, index-change-only React updates, preserve ability to swap renderer if measured need emerges | sustained scrub/frame drops or memory growth on 1Y/custom ranges | 2G/performance QA |
+| Web/native numerical chart drift | Low/Medium | High | shared engine payloads + shared presentation/scale contract; no formula ownership in renderer | same dataset produces different domains/targets/series meaning | 2G/parity |
+| Chart gestures fight vertical list scrolling | Medium until device QA | High | horizontal activation + vertical fail offsets; one vertical list owner remains authoritative | vertical scroll stalls while starting on chart | 2G/device QA |
+| Chart meaning becomes color-only/inaccessible | Low/Medium | High | textual card summaries, adjustable accessibility actions, point-level accessible values, progressbar semantics | VoiceOver/TalkBack cannot inspect values independently of color/dragging | 2G/accessibility |
+| `react-native-svg` dependency/build incompatibility | Medium until reconciliation | High | pin Expo-compatible version, regenerate lock from accepted package.json, clean CNG/native build before release | install/Doctor/prebuild/native compile failure | 2G/validation |
+| Native chart dependency treated as OTA-only | Medium until release validation | Critical | classify Phase 2G as fresh-binary change | EAS Update targets a binary built before `react-native-svg` source dependency | 2G/release |
+
+## Phase 2H camera/scanner risks — 2026-09-13
+
+| Risk | Severity | Current mitigation | Closure evidence |
+| --- | --- | --- | --- |
+| native camera lifecycle differs across iOS/Android hardware | High | `CameraView` is mounted only while scanner is open/app active; AppState refreshes permission; mount errors remain recoverable | real-device background/foreground, interruption, rotation and unavailable-camera QA |
+| permanently denied camera permission traps the user | Medium | contextual first request, retry when allowed, explicit OS Settings action when prompt cannot be shown again | iOS/Android denied/settings-return QA |
+| duplicate barcode frames create duplicate provider calls | Medium | last-barcode + busy/pending guards and request-generation cancellation | real-package continuous-camera QA |
+| meal photo exceeds provider/server payload | Medium | iterative native JPEG resize/compression under server threshold before estimate/save | representative iOS/Android photo-size QA |
+| browser security weakened to support native scanner Functions | High | only explicitly identified originless native requests bypass browser Origin; Firebase bearer auth, UID ownership, validation, quotas/rate limits remain required | Functions tests + deployed endpoint verification |
+| scanner/image source exists but backend is not deployed | High | docs/release matrix mark Firebase Functions deployment REQUIRED; no runtime claim until deployed | tested Firebase deployment + post-deploy smoke |
+| camera native dependency/config shipped through incompatible OTA | High | release planner/native docs require fresh binary after dependency reconciliation | clean CNG + development/EAS build evidence |
+| platform scanner result drifts from web product semantics | Medium | shared `scannerProcessingContract` and `buildMealFormFromScannerResult` used by both platform paths | focused tests + equivalent-result fixture QA |
+## Phase 2B native auth/link additions — 2026-09-12
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Android Google sign-in activated before real signing OAuth registration | Medium | High | provider availability is fail-closed until Firebase config contains the real Android OAuth client/certificate registration; never guess fingerprints | Google button appears enabled with no valid signing OAuth client | 2B |
+| Preview/production accidentally reuse development Firebase clients | Low | High | variant-scoped config leaves those files unset until proper registrations exist | preview/production references `config/firebase/development` | 2B |
+| Native auth mechanics leak into UI/shared business layers | Low | High | RNFirebase/provider SDKs stay in `AuthService.native`; session/UI consume provider-neutral contracts | screen/store imports RNFirebase/provider SDK directly | 2B onward |
+| Universal/App Links are claimed complete without real signing-derived association files | Medium | High | generator requires real Team ID / SHA-256 inputs and rejects placeholders; deployment/device verification remains an external gate | placeholder AASA/assetlinks content or unverified domain association | 2B |
+| Native magic-link endpoint weakens public submission origin protection | Low/Medium | High | only explicit iOS/Android payloads may omit browser Origin; existing rate-limit/security path remains authoritative | generic originless web request is accepted | 2B |
+
+
 Likelihood and impact are qualitative: Low / Medium / High / Critical impact where appropriate.
 
 | Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
@@ -25,7 +80,7 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | React Native Web incompatibility | Medium/High | High | Allow web-specific React DOM/adapters; never force RNW where browser quality suffers | semantic/SEO/provider/accessibility behavior degrades | 1B.2-1B.3/features |
 | Native dependency breaks web/StackBlitz | High | High | `.web/.native` boundaries, no top-level native imports in universal modules, web build tests | StackBlitz/web export fails from native module resolution/runtime globals | 1B.1 onward |
 | Web provider leaks into native | Medium | High | platform billing/ads/analytics/auth modules, boundary tests | Paddle/AdSense/window/document code imported by native bundle | 1B.4 onward |
-| Chart migration | High | High | Shared chart view model, retain Recharts.web for parity, native spike before lock-in | native performance/accessibility poor or numbers diverge | Insights/Phase 2 |
+| Chart migration | Medium until device profiling | High | Shared chart/presentation model, retain Recharts.web, Phase 2G SVG native renderer behind replaceable contract | native performance/accessibility poor or numbers diverge | Phase 2G source implemented; runtime QA open |
 | Composer/sheet migration complexity | High | High | Preserve ComposerContent contract; native sheet uses keyboard/safe-area/gesture primitives; web shell separate | hidden focused fields, drag/scroll fights, double resize | Quick Log/Meals/Phase 2 |
 | Onboarding gesture/control migration | High | High | Preserve validation/domain state; use platform-appropriate pickers/gestures | saved values differ, flow jumps, native input becomes awkward | feature migration / Phase 2 |
 | Environment variable exposure | Medium | Critical | Inventory before rename; only client-safe config to `EXPO_PUBLIC_*`; server secrets stay server-managed | secret/API credential copied into app config/public env | 1B.1/1B.4 |
@@ -288,3 +343,76 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | Existing external store/provider identity conflicts with initial native version/build seed | Low/Unknown | High | production identifier is preserved; EAS remote build-number ownership; verify App Store/Play records before production build/submission and adjust version only with evidence | store rejects version/build because an external record already has a higher release/build number | 2A / 2M |
 | Metro/web export success masks strict-TypeScript contract failures | Confirmed on 2026-09-11 baseline | High | retain strict `expo:typecheck`; use shared CSS declarations and typed shared/navigation contracts rather than casts/suppressions; require aggregate Phase 2A validation before EAS | web export passes while `tsc --noEmit` fails | 2A gate |
 | Expo SDK patch drift or workspace Git state keeps Doctor red after source config looks correct | Confirmed on 2026-09-11 baseline | Medium/High | align only Expo-recommended SDK 57 patches; rerun `expo install --check`; inspect actual `.expo` tracking with Git rather than duplicating ignore rules; classify remote API failures separately | Doctor reports package mismatch or `.expo` warning after `.gitignore` already contains the rule | 2A gate |
+
+
+## Phase 2C source checkpoint additions — 2026-09-12
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Invisible `(tabs)` route grouping accidentally changes canonical web/native URLs | Low after source audit | High | keep group names absent from `routeContract`; update route validators to point at grouped files while asserting the same canonical paths | `/today` becomes `/(tabs)/today`, static export changes URL, or SEO manifest diverges | Phase 2C |
+| Native primary-tab switching recreates screens and loses state/scroll | Medium until device QA | High | navigator owns tab state; `lazy`, `freezeOnBlur`, `popToTopOnBlur: false`; no Zustand/activeTab routing bridge | revisiting a tab reconstructs its local state or resets scroll unexpectedly | Phase 2C/2E |
+| Secondary protected screens are modeled as hidden tabs instead of stack destinations | Low after source audit | Medium/High | keep Profile/Premium/etc. as siblings of `(tabs)` in native protected Stack | back gesture/tab bar semantics become inconsistent on secondary screens | Phase 2C |
+| Auth-required deep link loses requested protected destination and falls back to Today | Low after source implementation | High | native auth boundary carries only canonical protected `returnTo` paths through login/onboarding using shared route-intent validation | external `/history` or `/profile` link signs in then opens `/today` | Phase 2C |
+| Phase 2C introduces a second link listener competing with Expo Router or Phase 2B email-link handling | Low after source audit | High | ordinary links remain Expo Router-owned; Phase 2C uses route params only; source validator rejects `linksService` ownership in the native auth boundary | duplicate navigation, route bounce, or email-link/provider flow runs twice | Phase 2B/2C |
+| Native safe-area/system-bar geometry differs from source assumptions | Medium until device QA | Medium/High | native navigator/safe-area primitives only; no browser fixed-nav math; defer visual acceptance to representative devices | content sits under notch/status bar or tab bar overlaps interactive content | Phase 2C/device QA |
+| Deferred validation hides a TypeScript/native runtime integration defect | Medium | High | record source-only proof distinctly; keep `migration:phase2c:validate`, CNG, native builds and device QA pending for later substantial validation checkpoint | later dependency/native run exposes type/config/runtime failure | Phase 2C validation debt |
+
+## Phase 2D source checkpoint additions — 2026-09-12
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Deferred dependency reconciliation hides a native-package or TypeScript incompatibility | Medium until deferred gate | High | package declarations stay authoritative; retain source validators now; later regenerate the root lock from accepted `package.json`, run strict TypeScript/Expo compatibility/CNG before treating Phase 2D as runtime-validated | install/typecheck/prebuild fails after accumulated source progress | Phase 2D validation debt |
+| Full-panel sheet pan competes with long composer scrolling | Low after source implementation | High | pan recognizer is attached only to the dedicated drag handle; `ComposerContent.native.tsx` remains the sole vertical content scroll owner | vertical form scroll unexpectedly moves/dismisses the sheet | Phase 2D/device QA |
+| Keyboard obscures lower native form/composer fields | Medium until device QA | High | one `KeyboardProvider`; shared Keyboard Controller `FormScrollView`; bounded composer height; no browser viewport math | focused lower field remains behind keyboard or creates dead scroll space | Phase 2D/device QA |
+| Gesture completion produces deprecated-runtime warnings or JS-thread misuse | Low after code audit | Medium | Reanimated owns shared values/styles; React-side close is scheduled with `react-native-worklets` `scheduleOnRN`; source validator rejects `runOnJS` regression | deprecation warning, worklet exception, or close callback fails from UI runtime | Phase 2D |
+| Android/iOS date-time controls drift into separate domain semantics | Low after abstraction | High | one `DateTimeField` contract and local date/time model; platform files only own presentation | same field produces different day/time value because one platform converts through UTC | Phase 2D |
+| Android keyboard resize, rotation or hardware keyboard differs from source assumptions | Medium until device QA | Medium/High | use native keyboard controller + current window dimensions; keep these cases explicitly pending for physical/simulator validation | overlap/jump/dead inset after rotate, hardware keyboard connect, or IME resize | Phase 2D/device QA |
+| Phase 2D dependency additions are mistaken for an EAS Update-only change | Medium | Critical | release planner/native docs classify native dependency additions as requiring new native binaries; no OTA-only claim | JS update references native modules absent from installed binary | Phase 2D/release |
+
+## 2026-09-12 Phase 2E native lists/scrolling risks
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Native feature screens recreate nested browser-style vertical scrollers | Low after source implementation | High | shared `VirtualizedScreenList` / `VirtualizedHistoryList`; one primary screen owner; History uses one SectionList | a History day card or protected feature body adds its own vertical ScrollView/list inside the main vertical list | 2E |
+| Render-profile defaults are treated as proven optimization | Medium | Medium/High | docs/evidence label profiles conservative source defaults; tune only from representative device evidence | values are increased/decreased to “improve performance” without frame-time/memory measurements | 2E/device QA |
+| Fixed-row optimization is applied to dynamic content | Low/Medium | High | `createFixedItemLayout()` is opt-in only; no default row height is guessed | clipped/jumping scroll, wrong scroll-to-index offsets, or variable content overlaps | 2E |
+| FlashList is added as a premature dependency | Low after source implementation | Medium/High | no dependency/import in Phase 2E; require measured material benefit plus maintainability review | package adds `@shopify/flash-list` before representative iOS/Android profiling | 2E |
+| Tab switching remounts lists and loses scroll position | Medium until device proof | High | preserve Phase 2C `lazy`, `freezeOnBlur`, `popToTopOnBlur: false`; keep list state navigator-owned | Today/History returns to top or rebuilds rows after tab switches | 2C/2E device QA |
+| Large History/log datasets exhaust JS/UI resources | Medium until profiling | High | FlatList/SectionList bounded batching/windowing; no nested lists; profile realistic high-volume data on recent iPhone and lower/mid Android | recurring frame drops, long blank areas, memory growth or OOM during long sessions | 2E/device QA |
+## 2026-09-12 Phase 2A–2E native feature-integration corrective risks
+
+| Risk | Current severity | Impact | Mitigation / current source control | Warning sign | Owner |
+| --- | --- | --- | --- | --- | --- |
+| Native infrastructure exists but core routes regress to migration placeholders | Low after corrective source pass | High | corrective validator requires real route owners and actual Phase 2D/2E primitive consumers | core route imports `AuthenticatedFeatureRouteScreen` or specialized list/composer has no product consumer | Phase 2 integration |
+| Native repository layer diverges from shared schema/domain rules | Medium | High | reuse shared sanitizers/schema compatibility/security contracts; keep provider code in `.native.ts`; preserve store/domain ownership | native screen starts writing Firestore shapes directly or duplicates formulas | Phase 2 data |
+| Originless native HTTPS support weakens browser protection | Low/Medium | Critical | allow missing Origin only on explicitly opted-in endpoints that immediately require Firebase bearer auth; browser Origin allowlist remains active; feedback native path authenticated + rate-limited | public endpoint or unauthenticated request gains missing-Origin bypass | Firebase Functions |
+| User-scoped Zustand state survives logout/account switch | Low after corrective source pass | High | `NativeProductRuntime` clears Profile/Target/Templates/Daily Log/Weight/Program Phase/Billing state before each UID hydration and on cleanup | account B briefly sees account A cached product state | Native runtime |
+| Corrective Functions source is assumed live before deployment | Medium until deployment | High | deployment requirement recorded in status/evidence; use repo-owned tested backend deployment workflow | native mutations fail because production Function still rejects missing Origin | Release/Firebase |
+| Native feature UI is treated as device-proven because source integration passes | Medium | High | retain all dependency/CNG/build/device/performance/accessibility rows as pending | docs relabel source PASS as native/device PASS | Validation |
+
+## 2026-09-13 Phase 2F native animation/touch/haptics risks
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| Native motion becomes feature-local and inconsistent | Low after source implementation | Medium/High | shared `Pressable.native.tsx`, motion profiles and composer owner; source validator rejects core contract drift | screens add private scale/opacity loops or duplicate composer entrance logic | 2F |
+| Per-frame React state creates gesture/press jank | Low after source implementation | High | Reanimated shared values own scale/opacity/translation; React state is not used for animation frames | repeated state updates from pan/animation progress or JS-thread frame loops | 2F/performance |
+| Haptics become decorative/noisy or fire before failed async actions | Low/Medium | Medium | haptics are explicit semantic intents; selection feedback is limited to selection surfaces and success feedback fires after successful product operations | every button vibrates or failed save/log still emits success | 2F/device QA |
+| Unsupported haptic hardware/settings blocks product behavior | Low | High | haptic adapter catches provider failures and never gates the underlying product action | action rejects because haptic call fails | 2F |
+| Composer drag cancellation leaves sheet partially displaced | Low after source implementation | High | cancel in-flight translation on begin; finalize cancellation springs to rest; handle-only recognizer preserves scroll arbitration | interrupted gesture leaves panel between states or content scroll fights dismissal | 2D/2F device QA |
+| Reduced-motion users still receive transform/fade motion | Medium until device QA | High | system `ReducedMotionConfig` plus per-animation `ReduceMotion.System`; visual state remains readable without motion | OS Reduce Motion enabled but native controls/composer still animate | 2F accessibility |
+| `expo-haptics` is treated as JS-only/OTA-safe against an old binary | Medium until validation/release | Critical | release docs classify it as a native dependency; regenerate lock/install and build a fresh native binary | EAS Update references `expo-haptics` on a binary built before Phase 2F | 2F/release |
+| Device-specific haptic/animation feel differs from source assumptions | Medium until real-device QA | Medium/High | keep source pass distinct from runtime acceptance; validate current iPhone plus representative lower/mid Android before release | feedback feels delayed/excessive or frame-time regresses on hardware | 2F device QA |
+
+
+## 2026-09-13 Phase 2I native billing risks
+
+| Risk | Likelihood | Impact | Mitigation | Trigger / warning sign | Phase |
+| --- | --- | --- | --- | --- | --- |
+| RevenueCat customer identity diverges from Firebase account identity | Low after source implementation | Critical | configure/log in with signed-in Firebase UID and reset identity on account transition; keep webhook UID resolution source-tested | RevenueCat customer uses an anonymous/random ID or purchase appears under another account | 2I/store QA |
+| RevenueCat Test Store accidentally reaches production | Low after source implementation | Critical | production app variant disables Test Store fallback and requires platform public SDK key | production config reports `test_store` or starts purchases without production platform key | 2I/release |
+| Store offering points at the wrong product | Low/Medium until dashboard QA | High | validate offering, package IDs and underlying product IDs before enabling native purchase button | monthly/annual package resolves to unexpected store product | 2I/store dashboard |
+| UI grants Premium before backend verification | Low after source implementation | Critical | native purchase/restore only refreshes Firestore billing snapshot; durable gating remains `users/{uid}/entitlements/premium` | feature unlock occurs from RevenueCat client result without verified backend entitlement | 2I/security |
+| Android external verification cancels/interferes with purchase activity | Medium until device QA | High | Expo CNG plugin sets MainActivity `singleTop`; verify generated manifest and real Play Billing flows | returning from payment verification creates/cancels the wrong activity/purchase | 2I/Android QA |
+| RevenueCat webhook configuration/delivery is incomplete | Medium until production setup | Critical | preserve authorized/idempotent webhook owner; verify dashboard auth, Firebase deployment and Firestore propagation before release | purchase succeeds in store but shared entitlement never updates | 2I/backend release |
+| `react-native-purchases` is treated as OTA-safe against an old binary | Medium until validation/release | Critical | classify Phase 2I as native dependency/CNG change; regenerate lock and build fresh binary | EAS Update tries to execute SDK against binary built before Phase 2I | 2I/release |
+| Deferred lock hides dependency incompatibility | Medium until reconciliation | High | regenerate root lock from accepted package.json and run strict/Expo/CNG/native gates before release | npm install/Expo doctor/prebuild reveals incompatible dependency graph | 2I/validation |

@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import InstallAppNativeScreen from '@/features/native/screens/InstallAppNativeScreen';
 
-export default function InstallAppRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/install-app" />;
-}
+export default InstallAppNativeScreen;

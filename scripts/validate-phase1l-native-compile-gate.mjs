@@ -20,7 +20,7 @@ for (const required of [
   'scripts/compile-expo-native-development.mjs',
   'scripts/open-native-smoke-route.mjs',
   'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
-  'src/app/(protected)/today.tsx',
+  'src/app/(protected)/(tabs)/today.tsx',
   'docs/migration/react-native/PHASE-1L-NATIVE-COMPILE-GATE.md',
   'docs/migration/react-native/evidence/phase1l/native-compile-gate.json',
 ]) {
@@ -34,8 +34,8 @@ if (!failures.length) {
   const appConfig = read('app.config.ts');
   const easIgnore = read('.easignore');
   const gitIgnore = read('.gitignore');
-  const nativeSurface = read('src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx');
-  const todayRoute = read('src/app/(protected)/today.tsx');
+  const nativeSurface = read('src/features/dashboard/native/DashboardNativeScreen.tsx');
+  const todayRoute = read('src/app/(protected)/(tabs)/today.tsx');
   const evidence = readJson('docs/migration/react-native/evidence/phase1l/native-compile-gate.json');
 
   assert(scripts['migration:phase1l:source:validate'] === 'node ./scripts/validate-phase1l-native-compile-gate.mjs --source-only', 'Phase 1L source validation must remain one direct, dependency-free source guard.');
@@ -49,7 +49,19 @@ if (!failures.length) {
 
   assert(appConfig.includes("applicationId: 'app.fitmacros.app.dev'"), 'Development native identity app.fitmacros.app.dev must remain configured.');
   assert(appConfig.includes("scheme: 'fitmacros-dev'"), 'Development deep-link scheme fitmacros-dev must remain configured.');
-  assert(appConfig.includes("plugins: ['expo-router', 'expo-dev-client']"), 'Expo Router and expo-dev-client must remain configured for the native development build.');
+  const pluginBlockStart = appConfig.indexOf('plugins: [');
+  const pluginBlock = pluginBlockStart >= 0 ? appConfig.slice(pluginBlockStart, appConfig.indexOf('],\n  extra:', pluginBlockStart) + 2) : '';
+  const routerPluginIndex = pluginBlock.indexOf("'expo-router'");
+  const devClientPluginIndex = pluginBlock.indexOf("'expo-dev-client'");
+  const cameraPluginIndex = pluginBlock.indexOf("'expo-camera'");
+  const nativeAuthPluginIndex = pluginBlock.indexOf('...nativeAuthPlugins');
+  assert(
+    routerPluginIndex >= 0
+      && devClientPluginIndex > routerPluginIndex
+      && cameraPluginIndex > devClientPluginIndex
+      && nativeAuthPluginIndex > cameraPluginIndex,
+    'Expo Router, expo-dev-client and the approved Expo Camera plugin must remain configured ahead of variant-scoped native auth plugins.',
+  );
 
   const developmentProfile = eas.build?.development || {};
   assert(developmentProfile.developmentClient === true, 'EAS development profile must remain a development client.');
@@ -61,8 +73,8 @@ if (!failures.length) {
     assert(ignoreText.split(/\r?\n/).some((line) => line.trim() === '/android' || line.trim() === 'android/'), 'Generated android/ must remain ignored under CNG ownership.');
   }
 
-  assert(todayRoute.includes('AuthenticatedFeatureRouteScreen') && todayRoute.includes('path="/today"'), 'Representative protected route /today must resolve through the native-safe feature route boundary.');
-  assert(nativeSurface.includes("from 'react-native'"), 'Native protected feature surface must render with React Native primitives.');
+  assert(todayRoute.includes('DashboardNativeScreen') && todayRoute.includes('@/features/dashboard/native/DashboardNativeScreen'), 'Representative protected route /today must resolve through the native React Native feature owner.');
+  assert(nativeSurface.includes("from 'react-native'"), 'Native Today feature surface must render with React Native primitives.');
 
   const forbiddenNativeTokens = [
     "from '@/lib/firebase/",
@@ -106,8 +118,8 @@ if (!failures.length) {
   visitNativeFiles(path.join(root, 'src'));
 
   const forbiddenImportPatterns = [
-    /from\s+['"][^'"]*lib\/firebase\//,
-    /from\s+['"][^'"]*lib\/ads\//,
+    /from\s+['"]firebase\//,
+    /from\s+['"][^'"]*lib\/ads\/(?:adsense|adRuntimeGuards|adsQaRuntime)/,
     /from\s+['"][^'"]*\.web(?:\.|['"])/,
     /from\s+['"]@capacitor\//,
   ];

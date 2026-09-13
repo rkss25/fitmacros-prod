@@ -1,6 +1,6 @@
 # fitmacros development session rules
 
-Updated: 2026-09-10
+Updated: 2026-09-13
 
 Use these rules for every fitmacros development, audit, cleanup, deployment, and handoff session.
 
@@ -31,7 +31,7 @@ Current forward ownership is non-negotiable:
 - `src/legacy-app`, Vite application bootstrap/config, Capacitor configuration/runtime dependencies, and the transitional `AuthenticatedShell`/`AppShell` bridge are retired from the forward repository and must not be recreated.
 - The frozen rollback artifact is documented in `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md` and remains recovery material only.
 
-This does **not** declare Phase 1 complete. Protected web feature bodies remain partly DOM/CSS `.web` implementations and native protected routes still need real RN feature parity. Continue the master-plan Phase 1I presentation migration, then satisfy stable web/PWA parity and the actual native compile/launch hard-exit evidence. Phase 2 remains the explicitly deferred native provider/UX/store work.
+The forward migration has since advanced through Phase 2K at source level. Phase 2A–2E establish native identity/auth/navigation/forms/lists plus the real-feature corrective integration; Phase 2F adds native motion/haptics; Phase 2G native SVG charts; Phase 2H Expo Camera assisted entry; Phase 2I RevenueCat billing; Phase 2J native analytics/Crashlytics/notifications/consent; and Phase 2K AdMob under Premium/consent/UMP/ATT gates. The 2026-09-13 full implementation audit confirms the accumulated source gate passes while root lock/dependency reconciliation, current CNG/native/EAS builds, provider/signing/link/store/device/performance/accessibility/privacy evidence, and pending Firebase deployment remain open. **Do not start Phase 2L until the post-Phase-2K validation campaign has been completed and the resulting blockers are understood.**
 
 Provider differences stay behind `src/platform/**` / `src/data/**`; shared Brain/domain/state/data contracts remain canonical. Generated Expo native roots stay ignored/untracked under CNG. Validation must be proportional and evidence-driven, with stateful cross-route/runtime checks added where source-only validators cannot prove behavior.
 
@@ -158,7 +158,7 @@ Use `npm ci` for clean installs. Local `node_modules`, `functions/node_modules`,
 
 ## Current universal migration checkpoint
 
-As of 2026-09-10, the Expo-forward web checkpoint is accepted for migration sequencing and Phase 2A is active. Active `vercel.json` is the Expo/React Native Web production configuration. Vite/Capacitor/`src/legacy-app` are retired from the forward repository; rollback/reference safety lives in the separately frozen legacy rollback artifact. Root `ios/` and `android/` remain generated CNG outputs, not repository source. Do not recreate the retired forward runtime for rollback convenience.
+As of 2026-09-13, Phase 2A through Phase 2K are source-implemented and accepted for migration sequencing, with formal runtime/external acceptance still open. The current authoritative checkpoint is the post-Phase-2K full implementation audit: `npm run migration:phase2a2k:source:validate` passes, but the root lockfile intentionally predates 21 accepted runtime dependencies and no current iOS/Android/EAS/device proof exists for the accumulated dependency set. Active `vercel.json` is the Expo/React Native Web production configuration. Vite/Capacitor/`src/legacy-app` are retired from the forward repository; rollback/reference safety lives in the separately frozen legacy rollback artifact. Root `ios/` and `android/` remain generated CNG outputs, not repository source. **The next task is validation, not Phase 2L implementation.**
 
 ## Deployment rules
 
@@ -224,3 +224,9 @@ Every implementation response must contain:
 4. **Change explanation** — file-by-file changes, validation, deployment Yes/No checklist, and confirmation that unrelated areas were untouched
 
 No partial snippets or “insert this” instructions. If ZIP delivery fails, provide complete updated affected files.
+
+
+Phase 2J source checkpoint: native analytics/Crashlytics/notifications/consent is implemented; runtime/device/store evidence and Functions deployment remain deferred.
+
+
+Phase 2K source checkpoint: native AdMob is integrated under consent + Premium gates; runtime/device/store privacy validation remains deferred.

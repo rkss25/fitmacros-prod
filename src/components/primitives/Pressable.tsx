@@ -1,9 +1,6 @@
 import {
   Pressable as ReactNativePressable,
   StyleSheet,
-  type PressableProps as ReactNativePressableProps,
-  type StyleProp,
-  type ViewStyle,
 } from 'react-native';
 
 import { controlTokens } from '../../design/tokens';
@@ -11,12 +8,9 @@ import {
   getMinimumHitSlop,
   getPressableAccessibilityState,
 } from './accessibility';
+import type { FitmacrosPressableProps } from './Pressable.types';
 
-export type PressableProps = Omit<ReactNativePressableProps, 'style'> & {
-  style?: StyleProp<ViewStyle> | ((state: { pressed: boolean }) => StyleProp<ViewStyle>);
-  visualHeight?: number;
-  busy?: boolean;
-};
+export type PressableProps = FitmacrosPressableProps;
 
 export function Pressable({
   accessibilityRole = 'button',
@@ -26,6 +20,8 @@ export function Pressable({
   hitSlop,
   style,
   visualHeight = controlTokens.minimumTouchTarget,
+  motion: _motion = 'none',
+  hapticIntent: _hapticIntent = null,
   ...props
 }: PressableProps) {
   const isDisabled = Boolean(disabled);

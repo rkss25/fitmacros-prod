@@ -153,3 +153,7 @@ This improves native shell readiness, but it does not make the app store-ready. 
 Native Phase 4 hardened backend HTTP Function origin handling for `capacitor://localhost` and no-port `http://localhost` where the endpoint is native-appropriate. This improves native compatibility for account deletion/status, scanner/quota, meal-image, admin, observability, welcome email, public submissions, and user-triggered auto-log sync after Firebase Functions are redeployed with the updated environment allowlist.
 
 Paddle billing remains web-only for Phase 5 and is not native release-ready. No Firestore rules, Storage rules, or indexes changed in this phase.
+
+## 2026-09-13 Universal React Native Phase 2J–2K source checkpoint
+
+Native analytics/Crashlytics/notifications/consent (Phase 2J) and native AdMob (Phase 2K) are implemented at source level under the user-authorized validation deferral. This is not runtime/release evidence. Phase 2J changes Firebase Functions and therefore requires a tested backend deployment before native notification registration/delivery can be relied upon. Both phases add native dependencies and require root lock reconciliation plus fresh CNG/native builds. Real-device notification delivery, consent behavior, UMP/ATT, AdMob test/live configuration, accessibility and App Store/Play privacy disclosures remain open release gates.

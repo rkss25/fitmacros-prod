@@ -5,16 +5,16 @@ export const BILLING_PROVIDERS = Object.freeze({
 });
 
 export const NATIVE_BILLING_COPY = Object.freeze({
-  title: 'Native Premium checkout',
-  description: 'Premium purchases in the iOS and Android apps use native app-store billing. Web and PWA checkout stays on Paddle.',
-  unavailableTitle: 'Native billing is not configured yet',
-  unavailableDescription: 'Native checkout is completed through the Expo native billing adapter in Phase 2.',
-  activeDescription: 'Your Premium access is synced to this account.',
-  actionLabel: 'Continue',
+  title: 'Premium for iOS and Android',
+  description: 'Premium purchases in the iOS and Android apps use the device app store. Web and PWA checkout stays on Paddle.',
+  unavailableTitle: 'Store billing is unavailable',
+  unavailableDescription: 'This build is not configured for native store purchases yet.',
+  activeDescription: 'Your Premium access is synced to this fitmacros account.',
+  actionLabel: 'Subscribe',
   restoreLabel: 'Restore purchases',
   manageLabel: 'Restore purchases',
-  feedbackMessage: 'Native checkout is handled by the Expo native billing adapter.',
-  syncNotice: 'After native purchase or restore, fitmacros refreshes account access through the shared entitlement contract.',
+  feedbackMessage: 'Store billing is unavailable in this build.',
+  syncNotice: 'After purchase or restore, fitmacros refreshes Premium access through the shared Firebase entitlement contract.',
 });
 
 export function getBillingRuntimePolicy() {
@@ -30,6 +30,27 @@ export function getBillingRuntimePolicy() {
     nativeBillingConfigured: false,
     nativeBillingMissingKeys: Object.freeze([]),
     nativeBillingUsesTestStore: false,
+  });
+}
+
+export function buildNativeBillingRuntimePolicy({
+  platform = '',
+  configured = false,
+  missingKeys = [],
+  usesTestStore = false,
+} = {}) {
+  return Object.freeze({
+    isNativeBillingRuntime: true,
+    nativePlatform: String(platform || '').trim().toLowerCase(),
+    webBillingProvider: BILLING_PROVIDERS.web,
+    nativeBillingProvider: BILLING_PROVIDERS.native,
+    entitlementProvider: BILLING_PROVIDERS.entitlement,
+    canUsePaddleCheckout: false,
+    canUsePaddlePortal: false,
+    canStartNativePurchase: Boolean(configured),
+    nativeBillingConfigured: Boolean(configured),
+    nativeBillingMissingKeys: Object.freeze([...(missingKeys || [])]),
+    nativeBillingUsesTestStore: Boolean(usesTestStore),
   });
 }
 

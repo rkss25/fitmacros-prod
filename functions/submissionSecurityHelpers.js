@@ -54,7 +54,7 @@ function applySubmissionCors(req, res, allowedOrigins, allowedOriginPatterns = [
   res.set('Access-Control-Max-Age', '3600');
 }
 
-function enforceSubmissionGuards({ req, res, body, allowedOrigins, allowedOriginPatterns = [] }) {
+function enforceSubmissionGuards({ req, res, body, allowedOrigins, allowedOriginPatterns = [], allowMissingOrigin = false }) {
   const requestOrigin = normalizeOrigin(req.headers.origin || '');
   const hasOriginPolicy = allowedOrigins.length > 0 || allowedOriginPatterns.length > 0;
 
@@ -77,7 +77,11 @@ function enforceSubmissionGuards({ req, res, body, allowedOrigins, allowedOrigin
     return false;
   }
 
-  if (!isAllowedOrigin(requestOrigin, allowedOrigins, allowedOriginPatterns)) {
+  if (!requestOrigin && allowMissingOrigin) {
+    // Native unauthenticated entry points cannot rely on a browser Origin header.
+    // Keep configured-origin enforcement for requests that do provide Origin, while
+    // rate limiting and payload validation remain authoritative for originless clients.
+  } else if (!isAllowedOrigin(requestOrigin, allowedOrigins, allowedOriginPatterns)) {
     res.status(403).json({ error: 'Origin not allowed.' });
     return false;
   }

@@ -1,0 +1,67 @@
+{
+  "phase": "2G",
+  "date": "2026-09-13",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "checkpoint": "native_chart_renderer_source_complete",
+  "inputArtifact": {
+    "filename": "fitmacros-phase2i-native-revenuecat-billing-source-2026-09-13.zip",
+    "sha256": "d46392a16b0031b34e38cf00dc6a0cf04bc0271713f00e1d01f83406d5101d51",
+    "bytes": 6412698
+  },
+  "sequencing": {
+    "phase2G": "resumed_and_source_implemented_after_phase2i",
+    "phase2H": "preserved_complete_source_checkpoint",
+    "phase2I": "preserved_complete_source_checkpoint",
+    "explicitUserOverride": "The user returned to the intentionally skipped Phase 2G after Phase 2I and authorized implementation."
+  },
+  "renderer": {
+    "native": "react-native-svg",
+    "version": "15.15.4",
+    "web": "recharts",
+    "webviewUsedForNativeCoreCharts": false,
+    "selectionRationale": "bounded fitmacros line/stacked-area/progress workloads, native Expo-compatible renderer, lower maintenance complexity, shared presentation contract keeps renderer replaceable if later profiling disproves the choice"
+  },
+  "implemented": {
+    "sharedPresentationModel": true,
+    "sharedScaleHelpers": true,
+    "todayProgressRings": true,
+    "insightsCalorieTrend": true,
+    "insightsMacroIntakeTrend": true,
+    "insightsMacroSplitStackedArea": true,
+    "insightsMacroAdherenceTrend": true,
+    "insightsConsistencyAdherenceTrend": true,
+    "insightsWeightAnalysisTrend": true,
+    "projectionBaselineSustainableAdaptive": true,
+    "projectionTargetReferenceLine": true,
+    "touchTapInspection": true,
+    "touchPanScrubbing": true,
+    "uiThreadCrosshair": true,
+    "reactSelectionUpdatesOnlyOnIndexChange": true,
+    "screenReaderAdjustableActions": true,
+    "chartAccessibilitySummaries": true,
+    "todayProgressAccessibility": true,
+    "reducedMotionAwareAnimation": true,
+    "darkLightThemeTokens": true,
+    "rechartsPreservedForWeb": true,
+    "brainDomainFormulaChanges": false
+  },
+  "dependencies": {
+    "react-native-svg": "15.15.4",
+    "lockfileReconciled": false,
+    "freshNativeBinaryRequired": true,
+    "easUpdateOnlyEligibleAgainstOldBinary": false
+  },
+  "firebase": {
+    "phase2gFirebaseSourceChanged": false,
+    "newPhase2gDeploymentRequired": false,
+    "existingPendingBackendDeploymentStillOpen": true
+  },
+  "sourceValidation": {
+    "phase2gSource": "pass",
+    "phase2a2iAggregateSource": "pass",
+    "syntaxTranspile": "pass",
+    "dependencyBacked": "deferred",
+    "nativeBuild": "deferred",
+    "realDevicePerformanceAccessibilityQa": "deferred"
+  }
+}

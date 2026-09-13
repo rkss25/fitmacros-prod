@@ -1,6 +1,17 @@
 export type { PlatformServiceAdapter, PlatformServiceMode, PlatformServiceStatus } from './serviceAdapter';
 export type { AuthService, AuthServiceImplementation } from './auth/authService.contract';
-export type { BillingService, BillingServiceImplementation } from './billing/billingService.contract';
+export type {
+  BillingService,
+  BillingServiceImplementation,
+  NativeBillingService,
+  NativeBillingServiceImplementation,
+  NativeBillingProviderImplementation,
+  RevenueCatBillingInterval,
+  RevenueCatNativeConfiguration,
+  RevenueCatNativeOperationResult,
+  RevenueCatNativePlan,
+  RevenueCatNativePlansResult,
+} from './billing/billingService.contract';
 export type { AnalyticsService, AnalyticsServiceImplementation } from './analytics/analyticsService.contract';
 export type { AdsService, AdsServiceImplementation } from './ads/adsService.contract';
 export type { BotProtectionService, BotProtectionServiceImplementation } from './bot-protection/botProtectionService.contract';

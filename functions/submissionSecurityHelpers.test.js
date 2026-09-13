@@ -40,3 +40,27 @@ test('native Capacitor and Android HTTPS localhost origins can be explicitly all
   assert.equal(isAllowedOrigin('http://localhost', allowed), true);
   assert.equal(isAllowedOrigin('app://localhost', allowed), false);
 });
+
+
+
+test('enforceSubmissionGuards allows an originless native request only when explicitly enabled', () => {
+  let statusCode = null;
+  const req = { method: 'POST', headers: {}, body: { email: 'user@example.com' } };
+  const res = {
+    status(code) { statusCode = code; return this; },
+    json() { return this; },
+    send() { return this; },
+  };
+
+  const allowed = enforceSubmissionGuards({
+    req,
+    res,
+    body: req.body,
+    allowedOrigins: ['https://fitmacros.app'],
+    allowedOriginPatterns: [],
+    allowMissingOrigin: true,
+  });
+
+  assert.equal(allowed, true);
+  assert.equal(statusCode, null);
+});

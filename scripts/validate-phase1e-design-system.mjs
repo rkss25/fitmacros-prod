@@ -133,7 +133,14 @@ requireIncludes('src/components/primitives/Pressable.tsx', [
 requireIncludes('src/components/primitives/Input.tsx', [
   'accessibilityLabel',
   'accessibilityHint',
+  '<TextInput',
+]);
+requireIncludes('src/components/primitives/Input.native.tsx', [
+  'accessibilityLabel',
+  'accessibilityHint',
   'inputMode',
+  'keyboardType',
+  'returnKeyType',
 ]);
 requireIncludes('src/components/primitives/Select.web.tsx', [
   '<select',
@@ -156,11 +163,16 @@ requireIncludes('src/components/primitives/composer/ComposerShell.web.tsx', [
   'presentation === \'sheet\'',
   '<Overlay',
 ]);
-requireIncludes('src/components/primitives/composer/ComposerShell.native.tsx', [
-  'KeyboardAvoidingView',
+const nativeComposerSource = requireIncludes('src/components/primitives/composer/ComposerShell.native.tsx', [
   'SafeAreaView',
   'accessibilityViewIsModal',
 ]);
+if (nativeComposerSource.includes('KeyboardAvoidingView')) {
+  errors.push('Native ComposerShell must not regress to the Phase 1E provisional KeyboardAvoidingView implementation after Phase 2D hardening.');
+}
+if (!nativeComposerSource.includes('GestureDetector') || !nativeComposerSource.includes('useSharedValue')) {
+  errors.push('Native ComposerShell must preserve the Phase 2D gesture/Reanimated interaction boundary.');
+}
 
 const universalRoot = path.join(root, 'src/components/primitives');
 const files = [];

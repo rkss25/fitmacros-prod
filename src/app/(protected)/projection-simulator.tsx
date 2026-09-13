@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import ProjectionSimulatorNativeScreen from '@/features/projection/native/ProjectionSimulatorNativeScreen';
 
-export default function ProjectionSimulatorRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/projection-simulator" />;
-}
+export default ProjectionSimulatorNativeScreen;

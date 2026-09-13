@@ -38,7 +38,12 @@ export const cssAndUiSystemArticle = {
         {
           type: 'note',
           title: 'Legacy Native Keyboard Chrome Contract (Reference Only)',
-          text: 'Web/PWA may continue using browser focus/visualViewport behavior inside web-only composer/input boundaries, but native must not copy those DOM mechanisms. The forward repository no longer has Capacitor keyboard runtime ownership. Shared ComposerContent plus platform presentation shells preserve product intent, while full native keyboard/gesture hardening remains Phase 2.',
+          text: 'Web/PWA may continue using browser focus/visualViewport behavior inside web-only composer/input boundaries, but native must not copy those DOM mechanisms. The forward repository no longer has Capacitor keyboard runtime ownership. Phase 2D keeps shared ComposerContent plus platform presentation shells, installs Keyboard Controller/Gesture Handler only in the native interaction root, gives native composer content one keyboard-aware scroll owner, and scopes sheet pan dismissal to the dedicated handle so content scrolling does not compete with sheet movement. Reanimated owns gesture-linked translation; real-device keyboard/rotation/gesture QA remains deferred.',
+        },
+        {
+          type: 'note',
+          title: 'Native List / Scroll Ownership',
+          text: 'Phase 2E uses FlatList/SectionList as the native screen/log/history scroll owners. Protected feature bodies should have one primary vertical owner; grouped History uses one SectionList with native sticky headers instead of nested max-height day-card scrollers. Render profiles are centralized conservative defaults pending real-device profiling. Do not add FlashList or guessed fixed-row geometry merely for perceived optimization.',
         },
       ],
     },
@@ -122,7 +127,7 @@ export const cssAndUiSystemArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Shared composer motion is owned by BottomComposer, not by individual food logging, scanner, profile, or consent screens. This keeps manual entry, barcode scan, AI meal scan, profile edit, confirmation sheets, and other composer surfaces feeling consistent while preserving the underlying business logic and save flows.',
+          text: 'Composer motion is shared rather than feature-owned. Web/PWA composer motion remains owned by BottomComposer, while native composer presentation is owned by ComposerShell.native.tsx. Phase 2F gives the native shell Reanimated transform/opacity entrance/exit and interruption/cancellation-safe handle-only pan dismissal, while feature flows keep their underlying business logic and save behavior.',
         },
         {
           type: 'table',
@@ -191,7 +196,7 @@ export const cssAndUiSystemArticle = {
         {
           type: 'note',
           title: 'Performance Guardrail',
-          text: 'Motion polish should not make the app shell heavier. If a motion or overlay surface is closed by default, prefer a lazy boundary or measured preload before raising performance budgets. Real Expo iOS/Android development-build and device testing is still required before declaring native smoothness complete.',
+          text: 'Motion polish should not make the app shell heavier. If a motion or overlay surface is closed by default, prefer a lazy boundary or measured preload before raising performance budgets. Phase 2F native motion uses Reanimated shared values for high-frequency scale/opacity/translation and system reduced-motion semantics; haptics are best-effort and must never gate the product action. Real Expo iOS/Android development-build and device testing is still required before declaring native smoothness or haptic feel complete.',
         },
       ],
     },

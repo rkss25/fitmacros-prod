@@ -3,6 +3,19 @@ import { readClientEnvironment } from '../../runtime/config/clientEnvironment';
 const AD_SLOT_HEIGHTS = { compact: 84 };
 const ADSENSE_PUBLISHER_ID_ENV_KEY = 'VITE_ADSENSE_PUBLISHER_ID';
 const ADSENSE_LIVE_ENABLED_ENV_KEY = 'VITE_ADSENSE_LIVE_ENABLED';
+const ADMOB_LIVE_ENABLED_ENV_KEY = 'VITE_ADMOB_LIVE_ENABLED';
+const ADMOB_ANDROID_APP_ID_ENV_KEY = 'VITE_ADMOB_ANDROID_APP_ID';
+const ADMOB_IOS_APP_ID_ENV_KEY = 'VITE_ADMOB_IOS_APP_ID';
+const ADMOB_TEST_DEVICE_IDS_ENV_KEY = 'VITE_ADMOB_TEST_DEVICE_IDS';
+const ADMOB_BANNER_ENV_KEYS = {
+  dashboardMain: 'VITE_ADMOB_BANNER_DASHBOARD_MAIN',
+  historyMain: 'VITE_ADMOB_BANNER_HISTORY_MAIN',
+  insightsMain: 'VITE_ADMOB_BANNER_INSIGHTS_MAIN',
+  quickLogAfterSticky: 'VITE_ADMOB_BANNER_QUICK_LOG_AFTER_STICKY',
+  templatesMain: 'VITE_ADMOB_BANNER_TEMPLATES_MAIN',
+};
+const ADMOB_TEST_APP_IDS = Object.freeze({ android: 'ca-app-pub-3940256099942544~3347511713', ios: 'ca-app-pub-3940256099942544~1458002511' });
+const ADMOB_TEST_BANNER_UNIT_IDS = Object.freeze({ android: 'ca-app-pub-3940256099942544/6300978111', ios: 'ca-app-pub-3940256099942544/2934735716' });
 const ADSENSE_SLOT_ENV_KEYS = {
   dashboardMain: 'VITE_ADSENSE_SLOT_DASHBOARD_MAIN',
   historyMain: 'VITE_ADSENSE_SLOT_HISTORY_MAIN',
@@ -74,11 +87,16 @@ export const adsConfig = {
     fullWidthResponsive: true,
   },
   admob: {
-    configured: false,
-    note: 'AdMob is stored here for future mobile apps. This web repo does not render live AdMob inventory.',
-    androidAppId: '', iosAppId: '',
-    bannerUnitIds: { quickLogAfterSticky: '', dashboardMain: '', historyMain: '', templatesMain: '' },
-    testBannerUnitIds: { android: 'ca-app-pub-3940256099942544/6300978111', ios: 'ca-app-pub-3940256099942544/2934735716' },
+    liveAdsEnabled: readBooleanEnvValue(ADMOB_LIVE_ENABLED_ENV_KEY, false),
+    liveAdsEnabledEnvVar: ADMOB_LIVE_ENABLED_ENV_KEY,
+    androidAppId: readEnvValue(ADMOB_ANDROID_APP_ID_ENV_KEY, ''),
+    iosAppId: readEnvValue(ADMOB_IOS_APP_ID_ENV_KEY, ''),
+    testAppIds: ADMOB_TEST_APP_IDS,
+    bannerUnitIds: Object.fromEntries(Object.entries(ADMOB_BANNER_ENV_KEYS).map(([placementKey, envKey]) => [placementKey, readEnvValue(envKey, '')])),
+    bannerUnitEnvVars: ADMOB_BANNER_ENV_KEYS,
+    testBannerUnitIds: ADMOB_TEST_BANNER_UNIT_IDS,
+    testDeviceIdentifiers: readEnvValue(ADMOB_TEST_DEVICE_IDS_ENV_KEY, '').split(',').map((value) => value.trim()).filter(Boolean),
+    allowNonPersonalizedWithoutMarketingConsent: false,
   },
 };
 export function getAdPlacementConfig(placementKey) { return normalizePlacementConfig(adsConfig.placements?.[placementKey]); }
@@ -98,4 +116,23 @@ export function shouldRenderAdPlacementForViewer(placementKey, options = {}) {
   const placement = getAdPlacementConfig(placementKey);
   if (placement.ignorePremiumGate) return true;
   return !shouldHideAdsForPremiumUser(options.hasAdFreeAccess);
+}
+
+export function getAdMobBannerEnvironmentKey(placementKey) { return ADMOB_BANNER_ENV_KEYS[placementKey] || ''; }
+export function isAdMobLiveConfiguredForPlacement(placementKey, platform) {
+  const platformKey = String(platform || '').toLowerCase();
+  const appId = platformKey === 'ios' ? adsConfig.admob.iosAppId : adsConfig.admob.androidAppId;
+  const unitId = String(adsConfig.admob.bannerUnitIds?.[placementKey] || '').trim();
+  return Boolean(adsConfig.admob.liveAdsEnabled && appId && unitId);
+}
+export function getAdMobBannerUnitId(placementKey, platform) {
+  const platformKey = String(platform || '').toLowerCase();
+  if (isAdMobLiveConfiguredForPlacement(placementKey, platformKey)) return String(adsConfig.admob.bannerUnitIds?.[placementKey] || '').trim();
+  return platformKey === 'ios' ? adsConfig.admob.testBannerUnitIds.ios : adsConfig.admob.testBannerUnitIds.android;
+}
+export function getAdMobAppId(platform) {
+  const platformKey = String(platform || '').toLowerCase();
+  const configured = platformKey === 'ios' ? adsConfig.admob.iosAppId : adsConfig.admob.androidAppId;
+  if (configured) return configured;
+  return platformKey === 'ios' ? adsConfig.admob.testAppIds.ios : adsConfig.admob.testAppIds.android;
 }

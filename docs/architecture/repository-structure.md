@@ -16,7 +16,7 @@ The root contains deploy/runtime configuration, package manifests, the active ch
 - `src/domain/`: product rules and normalized domain behavior that are independent of React rendering.
 - `src/stores/`: Zustand state ownership and orchestration.
 - `src/lib/`: infrastructure adapters, Firebase repositories, runtime configuration, observability, and reusable hooks.
-- `src/components/`: shared UI, layout, ads, consent, system, and premium primitives.
+- `src/components/`: shared UI, layout, lists, ads, consent, system, and premium primitives.
 - `src/features/`: route and feature composition. Business rules should not be duplicated here when an engine/domain owner already exists.
 
 ## `functions/`
@@ -52,8 +52,9 @@ The forward repository is no longer dual-runtime. Expo Router and Expo build/run
 - `src/data/contracts/` and `src/data/firebase/`: platform-neutral repository contracts plus web/native Firebase adapters.
 - `src/runtime/`: platform-neutral Brain/domain/state/environment compatibility boundaries.
 - `src/design/` and `src/components/primitives/`: shared RN/RNW design tokens and primitives. Protected feature bodies still need to migrate onto this shared presentation layer before the Phase 1 hard exit.
+- `src/components/lists/`: Phase 2E RN/RNW list mechanics. `VirtualizedScreenList`/`VirtualizedLogList` use FlatList; `VirtualizedSectionList`/`VirtualizedHistoryList` use SectionList with native sticky-section ownership. This layer owns scrolling/virtualization only, not feature business logic.
 - `src/features/public/universal/`: public web/static presentation plus independent public-page theme ownership; native uses a browser-free public fallback/link intent where appropriate.
-- `src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx`: current browser-free universal React Native protected compile surface. This is not full native feature parity and remains Phase 1 work.
+- `src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx`: current browser-free React Native protected compile surface. Phase 2E migrated its screen-level scrolling to the shared FlatList owner; this is still not full native feature parity.
 - `src/core/engine/**` and `src/domain/**`: canonical shared Brain/product-rule owners; never duplicate per platform.
 - `app.config.ts`, `metro.config.cjs`, `.easignore`, `eas.json`: Expo/CNG configuration. Generated root `ios/` / `android/` remain ignored outputs rather than source of truth.
 - `vercel.json`: active Expo static-web production configuration. `vercel.expo-preview.json` is the matching preview/reference configuration.

@@ -42,6 +42,7 @@ export function Select({
         accessibilityHint={accessibilityHint || supportText || undefined}
         accessibilityState={{ disabled, expanded: open }}
         onPress={() => setOpen(true)}
+        motion="subtle"
         style={[
           styles.control,
           {
@@ -90,6 +91,8 @@ export function Select({
                     disabled={option.disabled}
                     accessibilityLabel={option.label}
                     accessibilityState={{ disabled: Boolean(option.disabled), selected: isSelected }}
+                    hapticIntent="selection"
+                    motion="subtle"
                     onPress={() => {
                       onValueChange?.(option.value);
                       setOpen(false);

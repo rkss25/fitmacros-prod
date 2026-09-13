@@ -1,0 +1,45 @@
+{
+  "phase": "2J",
+  "date": "2026-09-13",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "checkpoint": "native_observability_notifications_consent_source_complete",
+  "implemented": {
+    "sharedAnalyticsSchema": true,
+    "firebaseAnalyticsNative": true,
+    "automaticAnalyticsCollectionDisabled": true,
+    "crashlyticsNative": true,
+    "analyticsDuplicatedIntoCrashlytics": false,
+    "nativeConsentPersistence": true,
+    "contextualNotificationPermission": true,
+    "dailyLocalReminder": true,
+    "transactionalAccountAlerts": true,
+    "serverOwnedTokenRegistry": true,
+    "logoutTokenCleanup": true,
+    "accountDeletionTokenCleanup": true,
+    "privacyDisclosureSourceMap": true
+  },
+  "dependencies": {
+    "@react-native-firebase/analytics": "26.4.0",
+    "@react-native-firebase/crashlytics": "26.4.0",
+    "expo-notifications": "~57.0.17",
+    "lockfileReconciled": false,
+    "freshNativeBinaryRequired": true
+  },
+  "firebase": {
+    "functionsSourceChanged": true,
+    "deploymentRequired": true,
+    "deployed": false
+  },
+  "validation": {
+    "sourceAudit": "pass",
+    "dependencyBacked": "deferred",
+    "nativeBuild": "deferred",
+    "deviceQa": "deferred",
+    "storeDisclosureVerification": "deferred"
+  },
+  "inputArtifact": {
+    "filename": "fitmacros-phase2g-native-charts-source-2026-09-13.zip",
+    "sha256": "5c79cee62723f39cd5cba8dc18b402a5dbf2c85a1b4b80b8a96fc67f1c1be58f",
+    "bytes": 6442605
+  }
+}

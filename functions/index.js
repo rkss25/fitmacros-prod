@@ -17,6 +17,12 @@ const {
 } = require('./submissionSecurityHelpers');
 const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
+const {
+  normalizeNativeNotificationPreferences,
+  isValidExpoPushToken,
+  buildExpoPushMessage,
+  isDeviceNotRegisteredResult,
+} = require('./nativeNotificationHelpers');
 const { deliverWelcomeEmail, getProfileAlias } = require('./welcomeEmailHelpers');
 const {
   validateMagicLinkEmailPayload,
@@ -5043,7 +5049,7 @@ exports.uploadMealImage = onRequest(
   { region: REGION, timeoutSeconds: 30, memory: '512MiB' },
   async (req, res) => {
     const mealImageConfig = readMealImageRequestConfig();
-    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -5132,7 +5138,7 @@ exports.getMealImageDataUrl = onRequest(
   { region: REGION, timeoutSeconds: 30, memory: '512MiB' },
   async (req, res) => {
     const mealImageConfig = readMealImageRequestConfig();
-    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -5192,7 +5198,7 @@ exports.deleteMealImage = onRequest(
   { region: REGION, timeoutSeconds: 30, memory: '256MiB' },
   async (req, res) => {
     const mealImageConfig = readMealImageRequestConfig();
-    if (!assertProtectedRequestOrigin(req, res, mealImageConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, mealImageConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -5236,7 +5242,7 @@ exports.lookupBarcodeProduct = onRequest(
   { region: REGION },
   async (req, res) => {
     const scannerConfig = readScannerRequestConfig('barcode');
-    if (!assertProtectedRequestOrigin(req, res, scannerConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, scannerConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -5310,7 +5316,7 @@ exports.estimateFoodPhoto = onRequest(
   { region: REGION, secrets: [geminiApiKeySecret], timeoutSeconds: 60, memory: '512MiB' },
   async (req, res) => {
     const scannerConfig = readScannerRequestConfig('food_photo');
-    if (!assertProtectedRequestOrigin(req, res, scannerConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, scannerConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -5798,7 +5804,7 @@ async function listDailyLogSummariesPageServer(uid, options = {}) {
 
 async function runProtectedDailyLogRequest(req, res, action, handler) {
   const quotaConfig = readScannerRequestConfig('usage_quota');
-  if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+  if (!assertProtectedRequestOrigin(req, res, quotaConfig, { allowMissingOrigin: true })) return;
 
   const authToken = await authenticateHttpRequest(req);
   if (!authToken?.uid) {
@@ -5914,7 +5920,7 @@ async function deleteTemplateServer(uid, templateId) {
 
 async function runProtectedTemplateMutation(req, res, action, handler) {
   const quotaConfig = readScannerRequestConfig('usage_quota');
-  if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+  if (!assertProtectedRequestOrigin(req, res, quotaConfig, { allowMissingOrigin: true })) return;
 
   const authToken = await authenticateHttpRequest(req);
   if (!authToken?.uid) {
@@ -7072,9 +7078,10 @@ async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionCo
   return true;
 }
 
-function assertProtectedRequestOrigin(req, res, submissionConfig) {
+function assertProtectedRequestOrigin(req, res, submissionConfig, options = {}) {
   const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
   const hasOriginPolicy = submissionConfig.allowedOrigins.length > 0 || submissionConfig.allowedOriginPatterns.length > 0;
+  const allowMissingOrigin = Boolean(options.allowMissingOrigin);
 
   applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
 
@@ -7092,6 +7099,14 @@ function assertProtectedRequestOrigin(req, res, submissionConfig) {
     return false;
   }
 
+  // Native iOS/Android HTTPS clients do not send the browser Origin header.
+  // Endpoints that opt into this path still authenticate the Firebase bearer token
+  // immediately after this transport guard. Browser requests that do provide Origin
+  // continue to use the configured allowlist unchanged.
+  if (!requestOrigin && allowMissingOrigin) {
+    return true;
+  }
+
   if (!hasOriginPolicy) {
     res.status(503).json({ error: 'Protected request origin policy is not configured yet.' });
     return false;
@@ -7105,9 +7120,16 @@ function assertProtectedRequestOrigin(req, res, submissionConfig) {
   return true;
 }
 
-function assertPublicSubmissionDeliveryReady(req, res, submissionType) {
+function isNativeAppRequest(req) {
+  const requestOrigin = normalizeSubmissionOrigin(req.headers.origin || '');
+  const platform = String(req.body?.platform || '').trim().toLowerCase();
+  return !requestOrigin && (platform === 'ios' || platform === 'android');
+}
+
+function assertPublicSubmissionDeliveryReady(req, res, submissionType, options = {}) {
   const resendConfig = readResendConfig();
   const turnstileConfig = readTurnstileConfig();
+  const requireBotProtection = options.requireBotProtection !== false;
   const opsContext = buildPublicSubmissionOpsContext({
     req,
     submissionType,
@@ -7126,7 +7148,7 @@ function assertPublicSubmissionDeliveryReady(req, res, submissionType) {
     return false;
   }
 
-  if (!isTurnstileConfigured(turnstileConfig)) {
+  if (requireBotProtection && !isTurnstileConfigured(turnstileConfig)) {
     logger.warn(`${submissionType}_submission_bot_protection_not_ready`, {
       ...opsContext,
       resendConfigured: true,
@@ -7178,6 +7200,56 @@ async function deleteUserScopedStorage(uid) {
   };
 }
 
+
+function nativeNotificationPreferencesDocRef(uid) {
+  return db.doc(`users/${uid}/notificationSettings/preferences`);
+}
+
+function nativePushTokensCollectionRef() {
+  return db.collection('nativePushTokens');
+}
+
+async function deleteNativePushTokensForUser(uid) {
+  const snapshot = await nativePushTokensCollectionRef().where('uid', '==', String(uid || '').trim()).get();
+  if (snapshot.empty) return 0;
+  const batch = db.batch();
+  snapshot.docs.forEach((doc) => batch.delete(doc.ref));
+  await batch.commit();
+  return snapshot.size;
+}
+
+async function sendNativeAccountAlert(uid, { title, body, route = '/profile' } = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) return { sent: 0, skipped: 'missing_uid' };
+  const preferencesSnap = await nativeNotificationPreferencesDocRef(safeUid).get();
+  const preferences = normalizeNativeNotificationPreferences(preferencesSnap.data() || {});
+  if (!preferences.accountAlerts) return { sent: 0, skipped: 'disabled' };
+
+  const tokenSnapshot = await nativePushTokensCollectionRef().where('uid', '==', safeUid).get();
+  if (tokenSnapshot.empty) return { sent: 0, skipped: 'no_tokens' };
+  const messages = tokenSnapshot.docs.map((doc) => ({ doc, message: buildExpoPushMessage({ expoPushToken: doc.get('expoPushToken'), title, body, route, purpose: 'account_alert' }) })).filter((item) => item.message);
+  if (!messages.length) return { sent: 0, skipped: 'no_valid_tokens' };
+
+  try {
+    const response = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(messages.map((item) => item.message)),
+    });
+    const payload = await response.json().catch(() => ({}));
+    const tickets = Array.isArray(payload?.data) ? payload.data : [payload?.data].filter(Boolean);
+    const cleanup = [];
+    tickets.forEach((ticket, index) => {
+      if (isDeviceNotRegisteredResult(ticket) && messages[index]?.doc) cleanup.push(messages[index].doc.ref.delete());
+    });
+    if (cleanup.length) await Promise.allSettled(cleanup);
+    return { sent: response.ok ? messages.length : 0, status: response.status };
+  } catch (error) {
+    logger.warn('native_account_alert_delivery_failed', { uid: safeUid, message: error?.message || '' });
+    return { sent: 0, skipped: 'delivery_failed' };
+  }
+}
+
 async function purgeUserAccount(uid, existingState = {}) {
   const safeUid = String(uid || '').trim();
   if (!safeUid) {
@@ -7207,6 +7279,8 @@ async function purgeUserAccount(uid, existingState = {}) {
     purgeStage: 'firestore',
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, { merge: true });
+
+  await deleteNativePushTokensForUser(safeUid);
 
   await db.recursiveDelete(db.doc(`users/${safeUid}`));
 
@@ -7761,7 +7835,7 @@ exports.syncMyAutoLogNow = onRequest(
   },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -8310,6 +8384,7 @@ exports.requestEmailSignInLink = onRequest(
       body: req.body,
       allowedOrigins: magicLinkConfig.allowedOrigins,
       allowedOriginPatterns: magicLinkConfig.allowedOriginPatterns,
+      allowMissingOrigin: ['ios', 'android'].includes(String(req.body?.platform || '').trim().toLowerCase()),
     })) return;
 
     const validated = validateMagicLinkEmailPayload(req.body || {});
@@ -8368,7 +8443,11 @@ exports.requestEmailSignInLink = onRequest(
       const requestedAt = new Date();
       const signInLink = await admin.auth().generateSignInWithEmailLink(
         validated.value.email,
-        buildMagicLinkActionCodeSettings({ continueUrl: validated.value.continueUrl })
+        buildMagicLinkActionCodeSettings({
+          continueUrl: validated.value.continueUrl,
+          platform: validated.value.platform,
+          appVariant: validated.value.appVariant,
+        })
       );
 
       await deliverMagicLinkSignInEmail({
@@ -8406,7 +8485,7 @@ exports.sendWelcomeEmail = onRequest(
   { region: REGION, secrets: [resendApiKeySecret] },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
 
     let authToken;
     try {
@@ -8593,23 +8672,57 @@ exports.submitFeedback = onRequest(
   { region: REGION, secrets: [resendApiKeySecret, turnstileSecretKeySecret] },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
-    if (!enforceSubmissionGuards({ req, res, body: req.body, allowedOrigins: submissionConfig.allowedOrigins, allowedOriginPatterns: submissionConfig.allowedOriginPatterns })) return;
-    if (!assertPublicSubmissionDeliveryReady(req, res, 'feedback')) return;
+    const nativeClientRequest = isNativeAppRequest(req);
 
-    try {
-      await verifySubmissionBotProtection(req, 'feedback_submit');
-    } catch (error) {
-      logger.warn('feedback_submission_bot_protection_failed', buildPublicSubmissionOpsContext({
-        req,
-        submissionType: 'feedback',
-        payload: req.body || {},
-        stage: 'bot_protection',
-        outcome: 'rejected',
-        reason: error?.message || 'bot_protection_failed',
-      }));
-      res.status(400).json({ error: error?.message || 'Bot protection check failed.' });
-      return;
+    applySubmissionCors(req, res, submissionConfig.allowedOrigins, submissionConfig.allowedOriginPatterns);
+    if (!enforceSubmissionGuards({
+      req,
+      res,
+      body: req.body,
+      allowedOrigins: submissionConfig.allowedOrigins,
+      allowedOriginPatterns: submissionConfig.allowedOriginPatterns,
+      allowMissingOrigin: nativeClientRequest,
+    })) return;
+
+    let authToken;
+
+    if (nativeClientRequest) {
+      // A native HTTPS client has no browser Origin and cannot complete web Turnstile.
+      // Require Firebase authentication before granting the native exception; payload
+      // validation and the durable rate limiter still apply exactly as they do on web.
+      try {
+        authToken = await verifyBearerToken(req);
+      } catch {
+        logger.warn('feedback_submission_auth_failed', buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: req.body || {},
+          stage: 'auth',
+          outcome: 'rejected',
+          reason: 'missing_or_invalid_bearer_token',
+        }));
+        res.status(401).json({ error: 'You must be signed in to send product feedback.' });
+        return;
+      }
+    }
+
+    if (!assertPublicSubmissionDeliveryReady(req, res, 'feedback', { requireBotProtection: !nativeClientRequest })) return;
+
+    if (!nativeClientRequest) {
+      try {
+        await verifySubmissionBotProtection(req, 'feedback_submit');
+      } catch (error) {
+        logger.warn('feedback_submission_bot_protection_failed', buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: req.body || {},
+          stage: 'bot_protection',
+          outcome: 'rejected',
+          reason: error?.message || 'bot_protection_failed',
+        }));
+        res.status(400).json({ error: error?.message || 'Bot protection check failed.' });
+        return;
+      }
     }
 
     try {
@@ -8631,20 +8744,21 @@ exports.submitFeedback = onRequest(
       return;
     }
 
-    let authToken;
-    try {
-      authToken = await verifyBearerToken(req);
-    } catch {
-      logger.warn('feedback_submission_auth_failed', buildPublicSubmissionOpsContext({
-        req,
-        submissionType: 'feedback',
-        payload: req.body || {},
-        stage: 'auth',
-        outcome: 'rejected',
-        reason: 'missing_or_invalid_bearer_token',
-      }));
-      res.status(401).json({ error: 'You must be signed in to send product feedback.' });
-      return;
+    if (!authToken) {
+      try {
+        authToken = await verifyBearerToken(req);
+      } catch {
+        logger.warn('feedback_submission_auth_failed', buildPublicSubmissionOpsContext({
+          req,
+          submissionType: 'feedback',
+          payload: req.body || {},
+          stage: 'auth',
+          outcome: 'rejected',
+          reason: 'missing_or_invalid_bearer_token',
+        }));
+        res.status(401).json({ error: 'You must be signed in to send product feedback.' });
+        return;
+      }
     }
 
     const validated = validateFeedbackPayload(req.body || {});
@@ -8839,6 +8953,7 @@ exports.requestAccountDeletion = onRequest(
         mode,
         status: 'pending',
       }));
+      void sendNativeAccountAlert(uid, { title: 'Account deletion scheduled', body: 'Your fitmacros account is scheduled for deletion. You can restore it during the grace period.', route: '/profile' });
       res.status(200).json({ status: 'pending', mode, expiresAtMs: nextState.expiresAtMs });
     } catch (error) {
       logger.error('account_deletion_request_failed', {
@@ -8917,6 +9032,7 @@ exports.restoreAccountDeletion = onRequest(
         outcome: 'succeeded',
         status: 'restored',
       }));
+      void sendNativeAccountAlert(uid, { title: 'Account restored', body: 'Your fitmacros account was restored successfully.', route: '/today' });
       res.status(200).json({ status: 'restored' });
     } catch (error) {
       logger.error('account_deletion_restore_failed', {
@@ -8931,5 +9047,73 @@ exports.restoreAccountDeletion = onRequest(
       });
       res.status(500).json({ error: 'Unable to restore this account right now.' });
     }
+  }
+);
+
+
+exports.getNativeNotificationPreferences = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!isNativeAppRequest(req) || !assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
+    let authToken;
+    try { authToken = await verifyBearerToken(req); } catch { res.status(401).json({ error: 'Authentication required.' }); return; }
+    const uid = String(authToken.uid || '').trim();
+    const snapshot = await nativeNotificationPreferencesDocRef(uid).get();
+    res.status(200).json({ preferences: normalizeNativeNotificationPreferences(snapshot.data() || {}) });
+  }
+);
+
+exports.saveNativeNotificationPreferences = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!isNativeAppRequest(req) || !assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
+    let authToken;
+    try { authToken = await verifyBearerToken(req); } catch { res.status(401).json({ error: 'Authentication required.' }); return; }
+    const uid = String(authToken.uid || '').trim();
+    const preferences = normalizeNativeNotificationPreferences(req.body?.preferences || {});
+    await nativeNotificationPreferencesDocRef(uid).set({ ...preferences, updatedAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    res.status(200).json({ preferences });
+  }
+);
+
+exports.registerNativePushToken = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!isNativeAppRequest(req) || !assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
+    let authToken;
+    try { authToken = await verifyBearerToken(req); } catch { res.status(401).json({ error: 'Authentication required.' }); return; }
+    const expoPushToken = String(req.body?.expoPushToken || '').trim();
+    if (!isValidExpoPushToken(expoPushToken)) { res.status(400).json({ error: 'A valid Expo push token is required.' }); return; }
+    const uid = String(authToken.uid || '').trim();
+    const registrationId = crypto.createHash('sha256').update(expoPushToken).digest('hex');
+    const nativeDeviceToken = String(req.body?.nativeDeviceToken || '').trim();
+    await nativePushTokensCollectionRef().doc(registrationId).set({
+      uid,
+      expoPushToken,
+      platform: String(req.body?.platform || '').slice(0, 20),
+      deviceTokenHash: nativeDeviceToken ? crypto.createHash('sha256').update(nativeDeviceToken).digest('hex') : '',
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+    res.status(200).json({ registrationId });
+  }
+);
+
+exports.unregisterNativePushToken = onRequest(
+  { region: REGION },
+  async (req, res) => {
+    const submissionConfig = readPublicSubmissionConfig();
+    if (!isNativeAppRequest(req) || !assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: true })) return;
+    let authToken;
+    try { authToken = await verifyBearerToken(req); } catch { res.status(401).json({ error: 'Authentication required.' }); return; }
+    const registrationId = String(req.body?.registrationId || '').trim();
+    if (!/^[a-f0-9]{64}$/.test(registrationId)) { res.status(400).json({ error: 'A valid registration id is required.' }); return; }
+    const ref = nativePushTokensCollectionRef().doc(registrationId);
+    const snapshot = await ref.get();
+    if (snapshot.exists && String(snapshot.get('uid') || '') === String(authToken.uid || '')) await ref.delete();
+    res.status(200).json({ ok: true });
   }
 );

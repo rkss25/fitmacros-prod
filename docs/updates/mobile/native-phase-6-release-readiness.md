@@ -42,3 +42,7 @@ Repo-side support does not replace store-console and signing work. Before claimi
 7. Complete store listing metadata, screenshots, privacy disclosures, signing, review notes, and age/content ratings.
 
 Facebook remains testing-only in native sessions. It is not promoted to release-ready by this phase.
+
+## 2026-09-13 Universal React Native Phase 2J–2K source checkpoint
+
+Native analytics/Crashlytics/notifications/consent (Phase 2J) and native AdMob (Phase 2K) are implemented at source level under the user-authorized validation deferral. This is not runtime/release evidence. Phase 2J changes Firebase Functions and therefore requires a tested backend deployment before native notification registration/delivery can be relied upon. Both phases add native dependencies and require root lock reconciliation plus fresh CNG/native builds. Real-device notification delivery, consent behavior, UMP/ATT, AdMob test/live configuration, accessibility and App Store/Play privacy disclosures remain open release gates.

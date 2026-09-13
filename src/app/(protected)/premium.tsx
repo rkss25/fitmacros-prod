@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import PremiumNativeScreen from '@/features/native/screens/PremiumNativeScreen';
 
-export default function PremiumRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/premium" />;
-}
+export default PremiumNativeScreen;

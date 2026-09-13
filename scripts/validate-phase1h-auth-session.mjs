@@ -16,6 +16,7 @@ const requiredFiles = [
   'src/runtime/auth/AuthSessionProvider.web.tsx',
   'src/runtime/auth/AuthSessionProvider.native.tsx',
   'src/navigation/auth/AuthRouteBoundary.tsx',
+  'src/navigation/auth/AuthRouteBoundary.native.tsx',
   'src/navigation/shells/AuthRouteShell.web.tsx',
   'src/navigation/shells/AuthRouteShell.native.tsx',
   'src/features/auth/authLoginPresentation.ts',
@@ -50,8 +51,12 @@ assert(
   onboardingRoute.includes('RoutePlaceholder') || onboardingRoute.includes('AuthenticatedFeatureRouteScreen'),
   'Onboarding must remain on the approved route placeholder or Phase 1I universal feature boundary.',
 );
+const primaryTabRoutes = new Set(['today', 'history', 'quick-log', 'insights', 'meals']);
 for (const route of ['today', 'history', 'quick-log', 'insights', 'profile', 'premium', 'notifications', 'projection-simulator', 'meals', 'admin', 'wiki', 'feedback', 'install-app']) {
-  const source = read(`src/app/(protected)/${route}.tsx`);
+  const routeFile = primaryTabRoutes.has(route)
+    ? `src/app/(protected)/(tabs)/${route}.tsx`
+    : `src/app/(protected)/${route}.tsx`;
+  const source = read(routeFile);
   assert(
     source.includes('RoutePlaceholder') || source.includes('AuthenticatedFeatureRouteScreen'),
     `Protected feature route must remain on the approved placeholder or Phase 1I universal feature boundary: /${route}`,
@@ -115,16 +120,19 @@ for (const forbidden of ["from '@/lib/firebase/", 'firebase/', '@react-native-fi
 }
 
 const nativeService = read('src/platform/auth/authService.native.ts');
-assert(nativeService.includes("provider: 'react-native-firebase-auth'"), 'Native AuthService must preserve React Native Firebase as the target provider contract.');
-assert(nativeService.includes("mode: 'pending'"), 'Native AuthService must remain explicitly pending in Phase 1H.');
-assert(nativeService.includes('available: false'), 'Native AuthService must fail closed until Phase 2 provider activation.');
-assert(nativeService.includes('native_auth_provider_pending'), 'Native AuthService must expose a deterministic pending-provider error.');
+assert(nativeService.includes("provider: 'react-native-firebase-auth'"), 'Native AuthService must preserve React Native Firebase as the native provider contract.');
+assert(nativeService.includes("mode: 'active'"), 'Phase 2B must activate the native AuthService behind the existing Phase 1H service seam.');
+assert(nativeService.includes("from '@react-native-firebase/auth'"), 'Phase 2B native AuthService must own RNFirebase Auth provider mechanics.');
+assert(nativeService.includes("from '@react-native-google-signin/google-signin'"), 'Phase 2B native AuthService must own native Google provider mechanics.');
+assert(nativeService.includes('GoogleAuthProvider.credential'), 'Phase 2B native Google sign-in must exchange the Google ID token for a Firebase credential.');
+assert(nativeService.includes('AppleAuthProvider.credential'), 'Phase 2B native Sign in with Apple must exchange the Apple identity token for a Firebase credential.');
+assert(nativeService.includes('getProviderAvailability'), 'Native AuthService must expose provider-specific capabilities rather than a single global availability bit.');
 
 const nativeProvider = read('src/runtime/auth/AuthSessionProvider.native.tsx');
 assert(nativeProvider.includes("from '@/platform/auth/authService.native'"), 'Native session provider must consume AuthService.native.');
 assert(nativeProvider.includes('observeAuthState'), 'Native session provider must expose the same app-level auth-state contract.');
 for (const forbidden of ['window.', 'document.', 'navigator.', 'localStorage.', "from 'firebase/", 'from "firebase/', '@react-native-firebase', '@capacitor/']) {
-  assert(!nativeProvider.includes(forbidden), `Native session provider must remain browser/provider activation free in Phase 1H (${forbidden}).`);
+  assert(!nativeProvider.includes(forbidden), `Native session provider must remain browser/provider-SDK free behind the AuthService/data seams (${forbidden}).`);
 }
 
 const webLogin = read('src/features/auth/universal/AuthLoginScreen.web.tsx');
@@ -174,13 +182,13 @@ const authShellNative = read('src/navigation/shells/AuthRouteShell.native.tsx');
 assert(authShellNative.includes('RouteGroupShell') && authShellNative.includes('kind="auth"'), 'Native auth routes must use the universal native route shell rather than DOM chrome.');
 
 const packageJson = JSON.parse(read('package.json'));
-for (const dependency of ['@react-native-firebase/app', '@react-native-firebase/auth']) {
-  assert(!packageJson.dependencies?.[dependency] && !packageJson.devDependencies?.[dependency], `Phase 1H must not activate/install ${dependency}; provider completion is Phase 2.`);
+for (const dependency of ['@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/firestore']) {
+  assert(packageJson.dependencies?.[dependency] === '26.4.0', `Phase 2B must pin ${dependency} at 26.4.0 while preserving the Phase 1H service/session architecture.`);
 }
 
 const previewVercel = JSON.parse(read('vercel.expo-preview.json'));
 assert(previewVercel.rewrites?.some((rewrite) => rewrite.source === '/__/auth/(.*)' && rewrite.destination.includes('firebaseapp.com/__/auth/$1')), 'Expo web preview must preserve the Firebase Auth helper rewrite.');
-assert(!exists('ios') && !exists('android'), 'Phase 1H must not regenerate/commit CNG-owned ios/android roots.');
+assert(!exists('ios') && !exists('android'), 'CNG-owned ios/android roots must remain uncommitted after Phase 2B provider activation.');
 
 if (failures.length) {
   console.error(`Phase 1H authentication/session source validation failed (${failures.length}):`);
@@ -189,4 +197,4 @@ if (failures.length) {
 }
 
 console.log('Phase 1H authentication/session source validation passed.');
-console.log('Verified: current web providers and Firebase UID/session semantics, shared app-level session routing, no duplicate provider-handoff loader, text-free startup loader behavior, platform-neutral auth UI, fail-closed native compile shell, and Phase 2 native-provider deferral.');
+console.log('Verified: Phase 1H web/session behavior remains preserved while Phase 2B activates native RNFirebase providers behind the existing AuthService/data seams; shared routing, loader behavior, SDK isolation, and CNG ownership remain intact.');

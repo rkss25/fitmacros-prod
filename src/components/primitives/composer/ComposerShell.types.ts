@@ -11,4 +11,7 @@ export type ComposerShellProps = {
   accessibilityLabel?: string;
   presentation?: ComposerPresentation;
   panelStyle?: StyleProp<ViewStyle>;
+  dismissOnBackdropPress?: boolean;
+  dragToDismiss?: boolean;
+  showCloseAction?: boolean;
 };

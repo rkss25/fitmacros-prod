@@ -1,0 +1,59 @@
+{
+  "phase": "2C",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "checkpoint": "native_stack_tabs_state_and_route_restoration_source_complete",
+  "date": "2026-09-12",
+  "sequencingBasis": "explicit_user_instruction_to_prioritize_code_audit_and_defer_dependency_native_runtime_validation",
+  "sourceImplementation": {
+    "expoRouterNativeProtectedStack": true,
+    "expoRouterPrimaryTabs": true,
+    "canonicalPrimaryPathsPreserved": true,
+    "secondaryProtectedScreensRemainStackRoutes": true,
+    "tabStateRetentionConfigured": true,
+    "nativeStackGestureBackConfigured": true,
+    "safeAreaOwnershipConfigured": true,
+    "statusBarThemeConfigured": true,
+    "protectedAuthReturnIntentPreserved": true,
+    "ordinaryDeepLinkRouterAuthorityRemainsExpoRouter": true,
+    "retiredActiveTabBridgeRestored": false,
+    "generatedNativeRootsCommitted": false,
+    "webAuthenticatedShellChanged": false
+  },
+  "sourceAuditEvidence": {
+    "phase2cSourceValidator": "passed_2026-09-12",
+    "phase2bSourceValidator": "passed_2026-09-12",
+    "phase1hSourceValidator": "passed_2026-09-12",
+    "phase1iSourceValidator": "passed_2026-09-12",
+    "expoRoutingSourceValidator": "passed_2026-09-12",
+    "phase1fRoutingSourceValidator": "passed_2026-09-12",
+    "phase1lSourceValidator": "passed_2026-09-12_after_stale_plugin_assertion_reconciliation"
+  },
+  "deferredEvidence": {
+    "dependencyBackedPhase2cValidation": "deferred_by_user",
+    "strictTypeScript": "deferred_by_user",
+    "cleanDevelopmentCngPrebuild": "deferred_by_user",
+    "iosDevelopmentBuildLaunch": "pending",
+    "androidDevelopmentBuildLaunch": "pending",
+    "easBuildEvidence": "pending",
+    "realDeviceTabStateAndScrollPreservation": "pending",
+    "iosInteractiveBack": "pending",
+    "androidBackPredictiveBack": "pending",
+    "safeAreaSystemChromeVisualQa": "pending",
+    "resumeDeepLinkRestorationQa": "pending",
+    "authReturnIntentLifecycleQa": "pending"
+  },
+  "priorPhaseExternalEvidence": {
+    "phase2aFormalNativeBuildEvidence": "pending",
+    "phase2bSigningProviderAssociationAndDeviceQa": "pending"
+  },
+  "notes": [
+    "The user explicitly instructed the migration to continue through code-based audit/implementation logic while deferring broader dependency/native validation until later substantial progress.",
+    "Phase 2C is not formally closed; this record proves source architecture only.",
+    "The five primary protected routes moved into an invisible Expo Router (tabs) group, preserving their canonical URLs.",
+    "Web/PWA protected navigation remains owned by AuthenticatedWebShell.web and ExpoProtectedNavigationProvider.web.",
+    "No Phase 2D keyboard/sheet/composer implementation is included.",
+    "On 2026-09-12 the user explicitly accepted this source checkpoint for sequencing for now while keeping deferred formal runtime/native evidence open."
+  ],
+  "acceptedForSequencingByUser": true,
+  "formalClosureStillPending": true
+}

@@ -11,16 +11,13 @@ import ChartCardFrame, {
 } from '../../../components/ui/charts/ChartCardFrame';
 import IconButton from '../../../components/ui/IconButton';
 import { appIcons } from '../../../components/ui/appIcons';
+import { buildProjectionChartPresentationModel } from '../../../lib/charts/chartPresentationModel';
 
 import styles from './ProjectionChartCard.module.css';
 
 const CHART_MARGIN = { top: 4, right: 12, bottom: 4, left: 2 };
 const COMPACT_CHART_MARGIN = { top: 4, right: 8, bottom: 4, left: 0 };
-const CHART_SERIES = [
-  { key: 'baselineWeight', label: 'Baseline', color: 'var(--projection-chart-baseline)' },
-  { key: 'sustainableWeight', label: 'Sustainable', color: 'var(--projection-chart-sustainable)' },
-  { key: 'adaptiveWeight', label: 'Adaptive', color: 'var(--projection-chart-adaptive)' },
-];
+
 
 export default function ProjectionChartCard({
   chart,
@@ -62,10 +59,10 @@ export default function ProjectionChartCard({
     },
   ];
 
-  const ticks = buildYAxisTicks(chart.yMin, chart.yMax, compact ? 4 : 5);
-  const axisMode = scenario?.planningMode === 'targetDate' ? 'date' : 'week';
   const data = buildChartData(chart.points);
-  const xAxisTicks = buildXAxisTicks(data, { axisMode, compact: compact || isMobileChart });
+  const chartModel = buildProjectionChartPresentationModel({ chart, scenario, compact: compact || isMobileChart });
+  const axisMode = chartModel.xAxisMode || 'week';
+  const xAxisTicks = chartModel.xAxisTicks || [];
   const summaryItems = buildProjectionSummaryItems({ scenario, referenceMetrics, metrics, chart });
 
   return (
@@ -96,8 +93,8 @@ export default function ProjectionChartCard({
       <div className={styles.chartSurface} data-axis-mode={axisMode}>
         <ChartFrame
           data={data}
-          ticks={ticks}
-          domain={[chart.yMin, chart.yMax]}
+          ticks={chartModel.ticks}
+          domain={chartModel.domain}
           margin={compact ? COMPACT_CHART_MARGIN : CHART_MARGIN}
           height={resolveChartHeight({ compact, isMobileChart })}
           xAxisTicks={xAxisTicks}
@@ -107,15 +104,22 @@ export default function ProjectionChartCard({
           xAxisTickMargin={8}
           xAxisMinTickGap={axisMode === 'date' ? (isMobileChart ? 2 : 8) : 4}
           yAxisWidth={isMobileChart ? 36 : 34}
-          tooltip={<ProjectionChartTooltip axisMode={axisMode} startDate={scenario?.startDate} />}
+          tooltip={<ProjectionChartTooltip axisMode={axisMode} startDate={scenario?.startDate} series={chartModel.series} />}
         >
-          <ChartReferenceLine value={first?.targetWeight} color="var(--projection-chart-target)" strokeDasharray="5 5" />
-          {CHART_SERIES.map((series) => (
+          {chartModel.referenceLines.map((line, index) => (
+            <ChartReferenceLine
+              key={`${line.label || 'reference'}-${index}`}
+              value={line.value}
+              color={getProjectionWebToneColor(line.tone)}
+              strokeDasharray={line.dashed ? '5 5' : undefined}
+            />
+          ))}
+          {chartModel.series.map((series) => (
             <ChartSeriesLine
               key={series.key}
               dataKey={series.key}
-              color={series.color}
-              strokeWidth={series.key === 'adaptiveWeight' ? 1.15 : 0.95}
+              color={getProjectionWebToneColor(series.tone)}
+              strokeWidth={series.strokeWidth || 1}
             />
           ))}
         </ChartFrame>
@@ -140,6 +144,14 @@ export default function ProjectionChartCard({
   );
 }
 
+
+function getProjectionWebToneColor(tone) {
+  if (tone === 'baseline') return 'var(--projection-chart-baseline)';
+  if (tone === 'sustainable') return 'var(--projection-chart-sustainable)';
+  if (tone === 'adaptive') return 'var(--projection-chart-adaptive)';
+  if (tone === 'target') return 'var(--projection-chart-target)';
+  return 'var(--text-muted)';
+}
 
 function resolveChartHeight({ compact = false, isMobileChart = false } = {}) {
   if (compact) return isMobileChart ? 150 : 178;
@@ -170,16 +182,17 @@ function useProjectionChartViewport() {
   return isMobileChart;
 }
 
-function ProjectionChartTooltip({ active, payload, label, axisMode, startDate }) {
+function ProjectionChartTooltip({ active, payload, label, axisMode, startDate, series = [] }) {
   if (!active || !payload?.length) {
     return null;
   }
 
-  const rows = CHART_SERIES.map((series) => {
-    const match = payload.find((item) => item.dataKey === series.key);
+  const rows = series.map((seriesItem) => {
+    const match = payload.find((item) => item.dataKey === seriesItem.key);
     return match
       ? {
-          ...series,
+          ...seriesItem,
+          color: getProjectionWebToneColor(seriesItem.tone),
           value: `${roundDisplay(match.value, 2)} kg`,
         }
       : null;
@@ -220,33 +233,6 @@ function buildChartData(points = []) {
     week: Number(point?.week || 0),
     label: String(Number(point?.week || 0)),
   }));
-}
-
-function buildXAxisTicks(points = [], { compact = false } = {}) {
-  const weeks = points
-    .map((point) => Number(point?.week))
-    .filter((week) => Number.isFinite(week));
-  const maxWeek = Math.max(...weeks, 0);
-
-  if (maxWeek <= 0) return [0];
-
-  const targetTickCount = compact ? 7 : maxWeek <= 14 ? 8 : maxWeek <= 28 ? 10 : 12;
-  return buildEvenTicks(maxWeek, targetTickCount);
-}
-
-function buildEvenTicks(maxWeek, targetTickCount) {
-  const safeTarget = Math.max(2, Math.min(Number(targetTickCount) || 7, maxWeek + 1));
-  const rawTicks = [];
-
-  for (let index = 0; index < safeTarget; index += 1) {
-    rawTicks.push(Math.round((maxWeek * index) / (safeTarget - 1)));
-  }
-
-  return uniqueSortedTicks([0, ...rawTicks, maxWeek]);
-}
-
-function uniqueSortedTicks(ticks) {
-  return Array.from(new Set(ticks.filter((tick) => Number.isFinite(tick)))).sort((a, b) => a - b);
 }
 
 function formatAxisTick(value, axisMode, startDate) {
@@ -342,15 +328,6 @@ function formatSignedNumber(value) {
   if (!Number.isFinite(numericValue)) return '0';
   if (numericValue > 0) return `+${numericValue}`;
   return String(numericValue);
-}
-
-function buildYAxisTicks(min, max, count) {
-  if (count <= 1) {
-    return [min, max];
-  }
-
-  const step = (max - min) / (count - 1 || 1);
-  return Array.from({ length: count }, (_, index) => roundDisplay(min + step * index, 1));
 }
 
 function roundDisplay(value, decimals = 0) {

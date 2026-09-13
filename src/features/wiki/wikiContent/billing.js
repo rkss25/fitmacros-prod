@@ -2,7 +2,7 @@ export const billingArticle = {
   id: 'billing',
   title: 'Billing',
   category: 'Billing',
-  summary: 'Current Premium access architecture across Paddle web checkout, RevenueCat native preparation, and the shared Firebase entitlement read path.',
+  summary: 'Current Premium access architecture across Paddle web checkout, RevenueCat React Native purchase/restore, and the shared Firebase entitlement read path.',
   keywords: ['billing', 'premium', 'paddle', 'revenuecat', 'entitlement', 'restore purchases'],
   sections: [
     {
@@ -11,14 +11,14 @@ export const billingArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'fitmacros separates checkout provider from entitlement source. Web/PWA checkout stays with Paddle. Native iOS/Android purchase preparation uses RevenueCat. The durable app-wide unlock is read from the Firebase entitlement document, and both Paddle and RevenueCat are now expected to sync to that backend entitlement path instead of letting UI purchase results permanently grant access by themselves.',
+          text: 'fitmacros separates checkout provider from entitlement source. Web/PWA checkout stays with Paddle. Native iOS/Android purchase and restore use the RevenueCat React Native SDK. The durable app-wide unlock is read from the Firebase entitlement document, and both Paddle and RevenueCat are now expected to sync to that backend entitlement path instead of letting UI purchase results permanently grant access by themselves.',
         },
         {
           type: 'table',
           columns: ['Runtime', 'Checkout provider', 'Entitlement source', 'Current boundary'],
           rows: [
             ['Browser / PWA', 'Paddle', 'users/{uid}/entitlements/premium', 'Paddle checkout and portal are allowed outside native runtime.'],
-            ['Expo iOS / Android', 'RevenueCat', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; native purchase/restore remains client-side, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
+            ['Expo iOS / Android', 'RevenueCat React Native', 'users/{uid}/entitlements/premium', 'Paddle checkout/portal are blocked; RevenueCat uses the signed-in Firebase UID as App User ID, and durable entitlement changes are owned by the RevenueCat webhook in Firebase Functions.'],
           ],
         },
       ],
@@ -43,7 +43,7 @@ export const billingArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'The RevenueCat public config helper reads environment-backed keys and applies approved defaults for the Test Store setup. It also reports missing keys instead of pretending native billing is configured when the platform key/package setup is incomplete.',
+          text: 'The RevenueCat public config helper reads environment-backed public SDK/config values and applies the approved offering/package/product defaults. Development/preview may use RevenueCat Test Store when configured. Production blocks Test Store fallback and requires the platform-specific iOS or Android public SDK key, failing closed when configuration is incomplete.',
         },
         {
           type: 'table',
@@ -53,9 +53,26 @@ export const billingArticle = {
             ['Entitlement', 'premium'],
             ['Monthly package', '$rc_monthly'],
             ['Annual package', '$rc_annual'],
-            ['Test Store key', 'Used when VITE_REVENUECAT_TEST_STORE_API_KEY is present.'],
-            ['Platform keys', 'iOS and Android public SDK keys are required when not using Test Store.'],
+            ['Monthly product', 'fitmacros_premium_monthly'],
+            ['Annual product', 'fitmacros_premium_annual'],
+            ['Test Store key', 'Allowed only outside the production app variant when configured.'],
+            ['Platform keys', 'Production requires the iOS or Android RevenueCat public SDK key.'],
           ],
+        },
+      ],
+    },
+    {
+      id: 'native-revenuecat-flow',
+      title: 'Native RevenueCat Flow',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The native billing adapter uses react-native-purchases. NativeProductRuntime configures RevenueCat with the signed-in Firebase UID, the Premium native screen loads the exact default offering and expected monthly/annual packages/products, and purchase/restore operations stay inside the native store flow. Android MainActivity launch mode is persisted through an Expo CNG plugin rather than committed generated native source.',
+        },
+        {
+          type: 'note',
+          title: 'Immediate result versus durable access',
+          text: 'RevenueCat CustomerInfo can be used for immediate purchase/restore feedback, but it is not the durable fitmacros entitlement. The UI refreshes the existing Firebase billing snapshot and waits for users/{uid}/entitlements/premium to become authoritative through the RevenueCat webhook.',
         },
       ],
     },

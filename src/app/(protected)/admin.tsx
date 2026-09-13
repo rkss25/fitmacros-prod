@@ -1,5 +1,5 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import WebFocusedUtilityNativeScreen from '@/features/native/screens/WebFocusedUtilityNativeScreen';
 
-export default function AdminRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/admin" />;
+export default function AdminNativeRoute() {
+  return <WebFocusedUtilityNativeScreen kind="admin" />;
 }

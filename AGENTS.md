@@ -93,7 +93,7 @@ The active migration branch is:
 
 Phase 1B native ownership transfer is now protected by the explicit 2026-09-07 backup-recovery exception in `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`. The checksum-pinned legacy baseline archive plus user-confirmed additional full legacy backups satisfy that completed checkpoint; future sessions must not reopen the Git-tag/branch recovery exercise unless new contradictory evidence appears.
 
-Phase 1C and 1D remain accepted under their recorded Workflow 1 evidence. On 2026-09-08 the user accepted the Phase 1E–1J checkpoint after direct code audit and accumulated validation evidence, then accepted the completed Phase 1K release-pipeline checkpoint. **Phase 1L — Continuous native compile gate is now the active implementation phase.** Keep validation simple and evidence-driven: normal phase validation must not recursively replay older phases or turn stale mocks, test-runner state, orchestration hangs, exact-copy checks, unavailable online services, or missing local native SDKs into product defects. Phase 1L must still distinguish source/prebuild proof from actual Xcode/Gradle compile and simulator/emulator launch evidence. Phase 1M remains the production parity/cutover/retirement phase and must not start automatically.
+Phase 1C and 1D remain accepted under their recorded Workflow 1 evidence. On 2026-09-08 the user accepted the Phase 1E–1J checkpoint after direct code audit and accumulated validation evidence, then accepted Phase 1K and subsequent Expo-forward migration sequencing. As of 2026-09-12, Phase 2B source implementation was accepted for sequencing with formal Phase 2A/2B native/external evidence still open. The user subsequently accepted Phase 2C/2D, Phase 2E plus the Phase 2A–2E real-feature corrective integration, Phase 2F, Phase 2H/2I, resumed Phase 2G, and then authorized/implemented Phase 2J and Phase 2K. **The latest implementation checkpoint is now the 2026-09-13 full Phase 2A–2K source audit. Phase 2A–2K source implementations exist and `npm run migration:phase2a2k:source:validate` passes, but formal dependency/native/device/provider/store/privacy/Firebase-deployment evidence remains open. The next session must run the post-Phase-2K validation campaign before any Phase 2L implementation.** See `docs/migration/react-native/FULL-IMPLEMENTATION-AUDIT-2026-09-13.md` and `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md`. Keep validation evidence-driven and truthful; deferred checks remain pending rather than being relabeled as passes.
 
 Do not force push, rewrite Git history, reset destructively, or perform destructive Git cleanup unless explicitly authorized and genuinely necessary.
 
@@ -197,3 +197,9 @@ For significant work:
 When working in parallel, agents must use isolated Codex worktrees/tasks and must not make overlapping edits unless explicitly coordinated.
 
 Never silently continue into unrelated work.
+
+
+Phase 2J source checkpoint: native analytics/Crashlytics/notifications/consent is implemented; runtime/device/store evidence and Functions deployment remain deferred.
+
+
+Phase 2K source checkpoint: native AdMob is integrated under consent + Premium gates; runtime/device/store privacy validation remains deferred.

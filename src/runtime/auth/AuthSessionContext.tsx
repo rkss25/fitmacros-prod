@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react';
 
-import type { AuthUserLike } from '@/platform/auth/authService.contract';
+import type {
+  AuthProviderCapability,
+  AuthUserLike,
+} from '@/platform/auth/authService.contract';
 
 import type {
   AuthRouteTarget,
@@ -8,15 +11,13 @@ import type {
   OnboardingStatus,
 } from './authSessionModel';
 
-export type AuthProviderAvailability = Readonly<{
-  available: boolean;
-  reason?: string;
-}>;
+export type AuthProviderAvailability = AuthProviderCapability;
 
 export type AuthProviderAvailabilityMap = Readonly<{
   google: AuthProviderAvailability;
   facebook: AuthProviderAvailability;
   emailLink: AuthProviderAvailability;
+  apple: AuthProviderAvailability;
 }>;
 
 export type AuthSessionValue = Readonly<{
@@ -31,14 +32,17 @@ export type AuthSessionValue = Readonly<{
   postAuthPath: AuthRouteTarget;
   googleLoginInProgress: boolean;
   facebookLoginInProgress: boolean;
+  appleLoginInProgress: boolean;
   emailLinkStatus: string;
   emailLinkEmail: string;
   emailLinkRetryAfterSeconds: number;
   providers: AuthProviderAvailabilityMap;
   loginWithGoogle(): Promise<unknown>;
   loginWithFacebook(): Promise<unknown>;
+  loginWithApple(): Promise<unknown>;
   loginWithEmailLink(email: string): Promise<unknown>;
   logout(): Promise<unknown>;
+  refreshProfile(): Promise<unknown>;
   clearAuthError(): void;
 }>;
 

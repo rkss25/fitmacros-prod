@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import ProfileNativeScreen from '@/features/profile/native/ProfileNativeScreen';
 
-export default function ProfileRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/profile" />;
-}
+export default ProfileNativeScreen;

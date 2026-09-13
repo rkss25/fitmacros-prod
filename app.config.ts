@@ -1,8 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import type { ExpoConfig } from 'expo/config';
 
 const APP_VERSION = '1.0.0';
 const INITIAL_IOS_BUILD_NUMBER = '1';
 const INITIAL_ANDROID_VERSION_CODE = 1;
+const FIREBASE_PROJECT_ID = 'fitmacros-219b1';
+const FIREBASE_FUNCTIONS_REGION = 'us-central1';
+const GOOGLE_WEB_CLIENT_ID = '971086297704-gjt2a5ghndj5eu6adfushn2vrsbtlhhe.apps.googleusercontent.com';
+const CANONICAL_LINK_HOST = 'fitmacros.app';
+const EAS_PROJECT_ID = String(process.env.EXPO_PUBLIC_EAS_PROJECT_ID || '').trim();
+const FIREBASE_AUTH_LINK_HOST = `${FIREBASE_PROJECT_ID}.firebaseapp.com`;
+const ADMOB_TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
+const ADMOB_TEST_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
+const admobAndroidAppId = String(process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID || ADMOB_TEST_ANDROID_APP_ID).trim();
+const admobIosAppId = String(process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID || ADMOB_TEST_IOS_APP_ID).trim();
 
 const APP_VARIANTS = {
   development: {
@@ -46,6 +59,65 @@ const NATIVE_FIREBASE_CONFIG_BY_VARIANT: Partial<
 
 const nativeFirebaseConfig = NATIVE_FIREBASE_CONFIG_BY_VARIANT[appVariant];
 
+function hasAndroidGoogleOAuthClient(): boolean {
+  if (!nativeFirebaseConfig) return false;
+
+  try {
+    const configPath = resolve(process.cwd(), nativeFirebaseConfig.android);
+    const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
+      client?: Array<{
+        client_info?: { android_client_info?: { package_name?: string } };
+        oauth_client?: Array<{
+          client_type?: number;
+          android_info?: { package_name?: string; certificate_hash?: string };
+        }>;
+      }>;
+    };
+
+    const matchingClient = (config.client || []).find(
+      (client) => client.client_info?.android_client_info?.package_name === variant.applicationId,
+    );
+
+    return Boolean(
+      matchingClient?.oauth_client?.some(
+        (client) => client.client_type === 1
+          && client.android_info?.package_name === variant.applicationId
+          && String(client.android_info?.certificate_hash || '').trim(),
+      ),
+    );
+  } catch {
+    return false;
+  }
+}
+
+const androidGoogleOAuthReady = hasAndroidGoogleOAuthClient();
+const nativeAuthPlugins: ExpoConfig['plugins'] = nativeFirebaseConfig
+  ? [
+      ['@react-native-firebase/app', { ios: { disableSPM: true } }],
+      '@react-native-firebase/auth',
+      '@react-native-google-signin/google-signin',
+      'expo-apple-authentication',
+      [
+        'expo-build-properties',
+        {
+          ios: {
+            useFrameworks: 'static',
+          },
+        },
+      ],
+    ]
+  : [];
+
+const appLinkIntentFilter = {
+  action: 'VIEW',
+  autoVerify: true,
+  category: ['BROWSABLE', 'DEFAULT'],
+  data: [
+    { scheme: 'https', host: CANONICAL_LINK_HOST, pathPrefix: '/' },
+    { scheme: 'https', host: FIREBASE_AUTH_LINK_HOST, pathPrefix: '/' },
+  ],
+};
+
 const config: ExpoConfig = {
   name: variant.name,
   slug: 'fitmacros',
@@ -57,21 +129,73 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: variant.applicationId,
     buildNumber: INITIAL_IOS_BUILD_NUMBER,
+    associatedDomains: [
+      `applinks:${CANONICAL_LINK_HOST}`,
+      `applinks:${FIREBASE_AUTH_LINK_HOST}`,
+    ],
+    usesAppleSignIn: Boolean(nativeFirebaseConfig),
     ...(nativeFirebaseConfig ? { googleServicesFile: nativeFirebaseConfig.ios } : {}),
   },
   android: {
     package: variant.applicationId,
     versionCode: INITIAL_ANDROID_VERSION_CODE,
+    intentFilters: [appLinkIntentFilter],
     ...(nativeFirebaseConfig ? { googleServicesFile: nativeFirebaseConfig.android } : {}),
   },
   web: {
     bundler: 'metro',
     output: 'static',
   },
-  plugins: ['expo-router', 'expo-dev-client'],
+  plugins: [
+    'expo-router',
+    'expo-dev-client',
+    './plugins/withRevenueCatAndroidLaunchMode.cjs',
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: admobAndroidAppId,
+        iosAppId: admobIosAppId,
+        delayAppMeasurementInit: true,
+        optimizeInitialization: true,
+        optimizeAdLoading: true,
+        userTrackingUsageDescription: 'Allow fitmacros to use device information to provide and measure personalized ads.',
+      },
+    ],
+    [
+      'expo-tracking-transparency',
+      {
+        userTrackingPermission: 'Allow fitmacros to use device information to provide and measure personalized ads.',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        defaultChannel: 'fitmacros',
+        enableBackgroundRemoteNotifications: false,
+      },
+    ],
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Allow fitmacros to use your camera for barcode and meal scanning.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: true,
+      },
+    ],
+    ...nativeAuthPlugins,
+  ],
   extra: {
     appVariant,
     updateChannel: variant.updateChannel,
+    easProjectId: EAS_PROJECT_ID,
+    nativeFirebaseConfigured: Boolean(nativeFirebaseConfig),
+    androidGoogleOAuthReady,
+    googleWebClientId: GOOGLE_WEB_CLIENT_ID,
+    firebaseProjectId: FIREBASE_PROJECT_ID,
+    firebaseFunctionsRegion: FIREBASE_FUNCTIONS_REGION,
+    canonicalLinkHost: CANONICAL_LINK_HOST,
+    firebaseAuthLinkHost: FIREBASE_AUTH_LINK_HOST,
   },
 };
 

@@ -16,11 +16,7 @@ import ChartFrame, {
   ChartSeriesLine,
   ChartTargetSeriesLine,
 } from '../../../components/ui/charts/ChartFrame';
-import {
-  CHART_PERCENT_TICKS,
-  buildBalancedChartTicks,
-  buildBalancedDivergingChartTicks,
-} from '../../../components/ui/chartMetricConfig';
+import { buildInsightsChartPresentationModel } from '../../../lib/charts/chartPresentationModel';
 import { insightsChartColors } from '../lib/insightsViewModel';
 
 const MACRO_GRADIENT_IDS = Object.freeze({
@@ -61,26 +57,31 @@ export function InsightsChartCard({ card, animationKey = 0 }) {
 
 function CalorieTrendCard({ card, animationKey }) {
   const data = safeData(card);
-  const ticks = useMemo(() => {
-    const maxValue = Math.max(
-      ...data.flatMap((day) => [Number(day.value || 0), Number(day.target || 0)]),
-      Number(card.targetValue || 0),
-    );
-    return buildBalancedChartTicks(maxValue * 1.15, 300);
-  }, [card.targetValue, data]);
-  const yMax = ticks[ticks.length - 1] || 3000;
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
 
   return (
     <BaseTrendCard card={card}>
       <ChartFrame
         animationKey={animationKey}
         data={data}
-        ticks={ticks}
-        domain={[0, yMax]}
+        ticks={model.ticks}
+        domain={model.domain}
         tooltip={<CalorieTooltip />}
       >
-        <ChartTargetSeriesLine dataKey="target" color={insightsChartColors.calories} />
-        <ChartSeriesLine dataKey="value" color={insightsChartColors.calories} />
+        {model.series.map((series) => series.dashed ? (
+          <ChartTargetSeriesLine
+            key={series.key}
+            dataKey={series.key}
+            color={getWebToneColor(series.tone)}
+            strokeOpacity={series.strokeOpacity}
+          />
+        ) : (
+          <ChartSeriesLine
+            key={series.key}
+            dataKey={series.key}
+            color={getWebToneColor(series.tone)}
+          />
+        ))}
       </ChartFrame>
     </BaseTrendCard>
   );
@@ -88,39 +89,31 @@ function CalorieTrendCard({ card, animationKey }) {
 
 function MacroIntakeTrendCard({ card, animationKey }) {
   const data = safeData(card);
-  const ticks = useMemo(() => {
-    const targetValues = Object.values(card.targetValues || {}).map(Number);
-    const maxValue = Math.max(
-      ...data.flatMap((day) => [
-        Number(day.protein || 0),
-        Number(day.carbs || 0),
-        Number(day.fat || 0),
-        Number(day.proteinTarget || 0),
-        Number(day.carbsTarget || 0),
-        Number(day.fatTarget || 0),
-      ]),
-      ...targetValues,
-      0,
-    );
-    return buildBalancedChartTicks(maxValue * 1.15, 25);
-  }, [card.targetValues, data]);
-  const yMax = ticks[ticks.length - 1] || 300;
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
 
   return (
     <BaseTrendCard card={card}>
       <ChartFrame
         animationKey={animationKey}
         data={data}
-        ticks={ticks}
-        domain={[0, yMax]}
+        ticks={model.ticks}
+        domain={model.domain}
         tooltip={<MacroIntakeTooltip />}
       >
-        <ChartTargetSeriesLine dataKey="proteinTarget" color={insightsChartColors.protein} strokeOpacity={0.45} />
-        <ChartTargetSeriesLine dataKey="carbsTarget" color={insightsChartColors.carbs} strokeOpacity={0.45} />
-        <ChartTargetSeriesLine dataKey="fatTarget" color={insightsChartColors.fat} strokeOpacity={0.45} />
-        <ChartSeriesLine dataKey="protein" color={insightsChartColors.protein} />
-        <ChartSeriesLine dataKey="carbs" color={insightsChartColors.carbs} />
-        <ChartSeriesLine dataKey="fat" color={insightsChartColors.fat} />
+        {model.series.map((series) => series.dashed ? (
+          <ChartTargetSeriesLine
+            key={series.key}
+            dataKey={series.key}
+            color={getWebToneColor(series.tone)}
+            strokeOpacity={series.strokeOpacity}
+          />
+        ) : (
+          <ChartSeriesLine
+            key={series.key}
+            dataKey={series.key}
+            color={getWebToneColor(series.tone)}
+          />
+        ))}
       </ChartFrame>
     </BaseTrendCard>
   );
@@ -128,19 +121,11 @@ function MacroIntakeTrendCard({ card, animationKey }) {
 
 function MacroSplitTrendCard({ card, animationKey }) {
   const data = safeData(card);
-  const ticks = useMemo(() => {
-    const maxValue = Math.max(
-      ...data.map((day) => Number(day.protein || 0) + Number(day.carbs || 0) + Number(day.fat || 0)),
-      0,
-    );
-    return buildBalancedChartTicks(maxValue * 1.15, 300);
-  }, [data]);
-  const yMax = ticks[ticks.length - 1] || 3000;
-  const gradientItems = [
-    { id: MACRO_GRADIENT_IDS.protein, color: insightsChartColors.protein },
-    { id: MACRO_GRADIENT_IDS.carbs, color: insightsChartColors.carbs },
-    { id: MACRO_GRADIENT_IDS.fat, color: insightsChartColors.fat },
-  ];
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
+  const gradientItems = model.series.map((series) => ({
+    id: MACRO_GRADIENT_IDS[series.key],
+    color: getWebToneColor(series.tone),
+  }));
 
   return (
     <BaseTrendCard card={card}>
@@ -148,47 +133,47 @@ function MacroSplitTrendCard({ card, animationKey }) {
         animationKey={animationKey}
         chartType="area"
         data={data}
-        ticks={ticks}
-        domain={[0, yMax]}
+        ticks={model.ticks}
+        domain={model.domain}
         tooltip={<MacroSplitTooltip />}
         defs={<ChartLinearGradients items={gradientItems} animationKey={animationKey} />}
       >
-        <ChartSeriesArea dataKey="fat" color={insightsChartColors.fat} fill={`url(#${MACRO_GRADIENT_IDS.fat}-${animationKey})`} />
-        <ChartSeriesArea dataKey="carbs" color={insightsChartColors.carbs} fill={`url(#${MACRO_GRADIENT_IDS.carbs}-${animationKey})`} />
-        <ChartSeriesArea dataKey="protein" color={insightsChartColors.protein} fill={`url(#${MACRO_GRADIENT_IDS.protein}-${animationKey})`} />
+        {[...model.series].reverse().map((series) => (
+          <ChartSeriesArea
+            key={series.key}
+            dataKey={series.key}
+            color={getWebToneColor(series.tone)}
+            fill={`url(#${MACRO_GRADIENT_IDS[series.key]}-${animationKey})`}
+          />
+        ))}
       </ChartFrame>
     </BaseTrendCard>
   );
 }
 
 export function MacroAdherenceCard({ card, animationKey = 0 }) {
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
   return (
     <BaseTrendCard card={card}>
       <PercentLineChart
         animationKey={animationKey}
         data={safeData(card)}
         tooltip={<AdherenceTooltip />}
-        lines={[
-          { key: 'protein', color: insightsChartColors.protein },
-          { key: 'carbs', color: insightsChartColors.carbs },
-          { key: 'fat', color: insightsChartColors.fat },
-        ]}
+        model={model}
       />
     </BaseTrendCard>
   );
 }
 
 export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
   return (
     <BaseTrendCard card={card}>
       <PercentLineChart
         animationKey={animationKey}
         data={safeData(card)}
         tooltip={<ConsistencyTooltip />}
-        lines={[
-          { key: 'consistency', color: insightsChartColors.consistency },
-          { key: 'adherence', color: insightsChartColors.adherence },
-        ]}
+        model={model}
       />
     </BaseTrendCard>
   );
@@ -196,42 +181,43 @@ export function ConsistencyAdherenceCard({ card, animationKey = 0 }) {
 
 function WeightAnalysisCard({ card, animationKey = 0 }) {
   const data = safeData(card);
-  const ticks = useMemo(() => {
-    const values = data.map((day) => Number(day.value || 0));
-    const minValue = Math.min(...values, 0);
-    const maxValue = Math.max(...values, 0);
-    return buildBalancedDivergingChartTicks(minValue * 1.15, maxValue * 1.15, 150);
-  }, [data]);
-  const yMin = ticks[0] ?? -450;
-  const yMax = ticks[ticks.length - 1] ?? 450;
+  const model = useMemo(() => buildInsightsChartPresentationModel(card), [card]);
 
   return (
     <BaseTrendCard card={card}>
       <ChartFrame
         animationKey={animationKey}
         data={data}
-        ticks={ticks}
-        domain={[yMin, yMax]}
+        ticks={model.ticks}
+        domain={model.domain}
         tooltip={<WeightAnalysisTooltip />}
       >
-        <ChartReferenceLine value={0} color="color-mix(in srgb, var(--text) 28%, transparent)" />
-        <ChartSeriesLine dataKey="value" color={insightsChartColors.calories} />
+        {model.referenceLines.map((line, index) => (
+          <ChartReferenceLine
+            key={`${line.label || 'reference'}-${index}`}
+            value={line.value}
+            color={getWebToneColor(line.tone)}
+          />
+        ))}
+        {model.series.map((series) => (
+          <ChartSeriesLine key={series.key} dataKey={series.key} color={getWebToneColor(series.tone)} />
+        ))}
       </ChartFrame>
     </BaseTrendCard>
   );
 }
 
-function PercentLineChart({ animationKey, data, lines, tooltip }) {
+function PercentLineChart({ animationKey, data, model, tooltip }) {
   return (
     <ChartFrame
       animationKey={animationKey}
       data={data}
-      ticks={CHART_PERCENT_TICKS}
-      domain={[0, 100]}
+      ticks={model.ticks}
+      domain={model.domain}
       tooltip={tooltip}
     >
-      {lines.map((line) => (
-        <ChartSeriesLine key={line.key} dataKey={line.key} color={line.color} />
+      {model.series.map((series) => (
+        <ChartSeriesLine key={series.key} dataKey={series.key} color={getWebToneColor(series.tone)} />
       ))}
     </ChartFrame>
   );
@@ -257,6 +243,17 @@ function getDecoratedFooterItems(card) {
 
     return item;
   });
+}
+
+function getWebToneColor(tone) {
+  if (tone === 'calories') return insightsChartColors.calories;
+  if (tone === 'protein') return insightsChartColors.protein;
+  if (tone === 'carbs') return insightsChartColors.carbs;
+  if (tone === 'fat') return insightsChartColors.fat;
+  if (tone === 'consistency') return insightsChartColors.consistency;
+  if (tone === 'adherence') return insightsChartColors.adherence;
+  if (tone === 'accent') return 'var(--accent)';
+  return 'color-mix(in srgb, var(--text) 28%, transparent)';
 }
 
 function safeData(card) {

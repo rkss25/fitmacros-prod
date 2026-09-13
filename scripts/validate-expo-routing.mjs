@@ -17,6 +17,24 @@ const assert = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
+
+const nativeFeatureOwners = {
+  '/onboarding': 'OnboardingNativeScreen',
+  '/today': 'DashboardNativeScreen',
+  '/history': 'HistoryNativeScreen',
+  '/quick-log': 'QuickLogNativeScreen',
+  '/insights': 'InsightsNativeScreen',
+  '/meals': 'FoodLibraryNativeScreen',
+  '/profile': 'ProfileNativeScreen',
+  '/premium': 'PremiumNativeScreen',
+  '/notifications': 'NotificationsNativeScreen',
+  '/projection-simulator': 'ProjectionSimulatorNativeScreen',
+  '/feedback': 'FeedbackNativeScreen',
+  '/install-app': 'InstallAppNativeScreen',
+  '/admin': 'WebFocusedUtilityNativeScreen',
+  '/wiki': 'WebFocusedUtilityNativeScreen',
+};
+
 const routeFiles = {
   public: {
     '/': 'src/app/(public)/index.tsx',
@@ -44,15 +62,15 @@ const routeFiles = {
     '/onboarding': 'src/app/(onboarding)/onboarding.tsx',
   },
   protected: {
-    '/today': 'src/app/(protected)/today.tsx',
-    '/history': 'src/app/(protected)/history.tsx',
-    '/quick-log': 'src/app/(protected)/quick-log.tsx',
-    '/insights': 'src/app/(protected)/insights.tsx',
+    '/today': 'src/app/(protected)/(tabs)/today.tsx',
+    '/history': 'src/app/(protected)/(tabs)/history.tsx',
+    '/quick-log': 'src/app/(protected)/(tabs)/quick-log.tsx',
+    '/insights': 'src/app/(protected)/(tabs)/insights.tsx',
     '/profile': 'src/app/(protected)/profile.tsx',
     '/premium': 'src/app/(protected)/premium.tsx',
     '/notifications': 'src/app/(protected)/notifications.tsx',
     '/projection-simulator': 'src/app/(protected)/projection-simulator.tsx',
-    '/meals': 'src/app/(protected)/meals.tsx',
+    '/meals': 'src/app/(protected)/(tabs)/meals.tsx',
     '/admin': 'src/app/(protected)/admin.tsx',
     '/wiki': 'src/app/(protected)/wiki.tsx',
     '/feedback': 'src/app/(protected)/feedback.tsx',
@@ -67,6 +85,8 @@ for (const file of [
   'src/app/(auth)/_layout.tsx',
   'src/app/(onboarding)/_layout.tsx',
   'src/app/(protected)/_layout.tsx',
+  'src/app/(protected)/(tabs)/_layout.tsx',
+  'src/app/(protected)/(tabs)/_layout.web.tsx',
   'src/app/(public)/articles/[slug].tsx',
   'src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx',
   'src/navigation/RoutePlaceholder.tsx',
@@ -99,15 +119,23 @@ for (const [shell, routes] of Object.entries(routeFiles)) {
       continue;
     }
 
-    if ((shell === 'onboarding' || shell === 'protected') && source.includes('AuthenticatedFeatureRouteScreen')) {
-      assert(source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen'), `${file} must enter migrated protected UI only through the Phase 1I universal feature boundary.`);
-      assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
-      continue;
+    if (shell === 'onboarding' || shell === 'protected') {
+      const nativeOwner = nativeFeatureOwners[routePath];
+      if (nativeOwner && source.includes(nativeOwner)) {
+        assert(source.includes('@/features/'), `${file} must enter native feature UI through a feature boundary.`);
+        continue;
+      }
+
+      if (source.includes('AuthenticatedFeatureRouteScreen')) {
+        assert(source.includes('@/features/protected/universal/AuthenticatedFeatureRouteScreen'), `${file} must enter fallback protected UI only through the universal feature boundary.`);
+        assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+        continue;
+      }
     }
 
-    assert(source.includes('RoutePlaceholder'), `${file} must remain a routing-only placeholder until its later feature phase.`);
-    assert(source.includes(`shell="${shell}"`), `${file} must declare the ${shell} shell contract.`);
-    assert(source.includes(`path="${routePath}"`), `${file} must preserve canonical path ${routePath}.`);
+    assert(source.includes('RoutePlaceholder'), `${file} must be either a verified feature boundary or a routing-only placeholder.`);
+    assert(source.includes(`shell="${shell}"`), `${file} placeholder must declare the ${shell} shell contract.`);
+    assert(source.includes(`path="${routePath}"`), `${file} placeholder must preserve canonical path ${routePath}.`);
   }
 }
 

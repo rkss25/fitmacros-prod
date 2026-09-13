@@ -1,14 +1,17 @@
-import { Slot } from 'expo-router';
-
 import AuthRouteBoundary from '@/navigation/auth/AuthRouteBoundary';
-import RouteGroupShell from '@/navigation/shells/RouteGroupShell';
+import NativeProtectedStack from '@/navigation/protected/NativeProtectedStack';
+import NativeProductRuntime from '@/runtime/native/NativeProductRuntime';
+
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
 
 export default function ProtectedLayout() {
   return (
-    <RouteGroupShell kind="protected">
-      <AuthRouteBoundary kind="protected">
-        <Slot />
-      </AuthRouteBoundary>
-    </RouteGroupShell>
+    <AuthRouteBoundary kind="protected">
+      <NativeProductRuntime>
+        <NativeProtectedStack />
+      </NativeProductRuntime>
+    </AuthRouteBoundary>
   );
 }

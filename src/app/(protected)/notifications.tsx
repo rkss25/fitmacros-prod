@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import NotificationsNativeScreen from '@/features/native/screens/NotificationsNativeScreen';
 
-export default function NotificationsRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/notifications" />;
-}
+export default NotificationsNativeScreen;

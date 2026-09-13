@@ -8,6 +8,8 @@ export const REVENUECAT_PUBLIC_ENV_KEYS = Object.freeze({
   entitlementId: 'VITE_REVENUECAT_PREMIUM_ENTITLEMENT_ID',
   monthlyPackageId: 'VITE_REVENUECAT_MONTHLY_PACKAGE_ID',
   annualPackageId: 'VITE_REVENUECAT_ANNUAL_PACKAGE_ID',
+  monthlyProductId: 'VITE_REVENUECAT_MONTHLY_PRODUCT_ID',
+  annualProductId: 'VITE_REVENUECAT_ANNUAL_PRODUCT_ID',
 });
 
 export const REVENUECAT_DEFAULTS = Object.freeze({
@@ -15,6 +17,8 @@ export const REVENUECAT_DEFAULTS = Object.freeze({
   entitlementId: 'premium',
   monthlyPackageId: '$rc_monthly',
   annualPackageId: '$rc_annual',
+  monthlyProductId: 'fitmacros_premium_monthly',
+  annualProductId: 'fitmacros_premium_annual',
 });
 
 const REVENUECAT_TEST_STORE_KEY_PREFIX = 'test_';
@@ -33,6 +37,12 @@ function normalizePlatform(platform) {
   return '';
 }
 
+function normalizeConfigOptions(options = {}) {
+  return Object.freeze({
+    allowTestStore: options?.allowTestStore !== false,
+  });
+}
+
 export function readRevenueCatPublicConfig(env = readClientEnvironment()) {
   return Object.freeze({
     provider: 'revenuecat',
@@ -45,11 +55,21 @@ export function readRevenueCatPublicConfig(env = readClientEnvironment()) {
       monthly: readEnvValue(env, REVENUECAT_PUBLIC_ENV_KEYS.monthlyPackageId, REVENUECAT_DEFAULTS.monthlyPackageId),
       annual: readEnvValue(env, REVENUECAT_PUBLIC_ENV_KEYS.annualPackageId, REVENUECAT_DEFAULTS.annualPackageId),
     }),
+    productIds: Object.freeze({
+      monthly: readEnvValue(env, REVENUECAT_PUBLIC_ENV_KEYS.monthlyProductId, REVENUECAT_DEFAULTS.monthlyProductId),
+      annual: readEnvValue(env, REVENUECAT_PUBLIC_ENV_KEYS.annualProductId, REVENUECAT_DEFAULTS.annualProductId),
+    }),
   });
 }
 
-export function getRevenueCatApiKeyForPlatform(config = readRevenueCatPublicConfig(), platform = '') {
-  if (config.testStoreApiKey) {
+export function getRevenueCatApiKeyForPlatform(
+  config = readRevenueCatPublicConfig(),
+  platform = '',
+  options = {},
+) {
+  const { allowTestStore } = normalizeConfigOptions(options);
+
+  if (allowTestStore && config.testStoreApiKey) {
     return Object.freeze({
       apiKey: config.testStoreApiKey,
       source: 'test_store',
@@ -78,10 +98,19 @@ export function getRevenueCatApiKeyForPlatform(config = readRevenueCatPublicConf
   });
 }
 
-export function getRevenueCatConfigStatus(config = readRevenueCatPublicConfig(), platform = '') {
+export function getRevenueCatConfigStatus(
+  config = readRevenueCatPublicConfig(),
+  platform = '',
+  options = {},
+) {
   const missingKeys = [];
   const normalizedPlatform = normalizePlatform(platform);
-  const apiKeySelection = getRevenueCatApiKeyForPlatform(config, normalizedPlatform);
+  const normalizedOptions = normalizeConfigOptions(options);
+  const apiKeySelection = getRevenueCatApiKeyForPlatform(
+    config,
+    normalizedPlatform,
+    normalizedOptions,
+  );
 
   if (!config.offeringId) {
     missingKeys.push('offeringId');
@@ -99,6 +128,14 @@ export function getRevenueCatConfigStatus(config = readRevenueCatPublicConfig(),
     missingKeys.push('annualPackageId');
   }
 
+  if (!config.productIds?.monthly) {
+    missingKeys.push('monthlyProductId');
+  }
+
+  if (!config.productIds?.annual) {
+    missingKeys.push('annualProductId');
+  }
+
   if (!apiKeySelection.apiKey) {
     if (normalizedPlatform === 'ios') {
       missingKeys.push('iosApiKey');
@@ -109,13 +146,23 @@ export function getRevenueCatConfigStatus(config = readRevenueCatPublicConfig(),
     }
   }
 
+  const usesTestStore = apiKeySelection.source === 'test_store';
+  const testStoreKeyLooksValid = !config.testStoreApiKey
+    || config.testStoreApiKey.startsWith(REVENUECAT_TEST_STORE_KEY_PREFIX);
+
+  if (usesTestStore && !testStoreKeyLooksValid) {
+    missingKeys.push('testStoreApiKeyFormat');
+  }
+
   return Object.freeze({
     provider: 'revenuecat',
     configured: missingKeys.length === 0,
     missingKeys: Object.freeze(missingKeys),
     apiKeySource: apiKeySelection.source,
-    usesTestStore: apiKeySelection.source === 'test_store',
+    usesTestStore,
+    testStoreAllowed: normalizedOptions.allowTestStore,
+    testStoreBlocked: Boolean(config.testStoreApiKey) && !normalizedOptions.allowTestStore,
     hasTestStoreKey: Boolean(config.testStoreApiKey),
-    testStoreKeyLooksValid: !config.testStoreApiKey || config.testStoreApiKey.startsWith(REVENUECAT_TEST_STORE_KEY_PREFIX),
+    testStoreKeyLooksValid,
   });
 }

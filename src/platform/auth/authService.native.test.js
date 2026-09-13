@@ -1,22 +1,31 @@
-import { describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
 
-import authService from './authService.native';
+import { describe, expect, it } from 'vitest';
 
-describe('authService.native', () => {
-  it('provides a browser-free native compile contract', () => {
-    const callback = vi.fn();
-    const unsubscribe = authService.implementation.observeAuthState(callback);
+const source = fs.readFileSync(new URL('./authService.native.ts', import.meta.url), 'utf8');
 
-    expect(authService.status.provider).toBe('react-native-firebase-auth');
-    expect(authService.status.mode).toBe('pending');
-    expect(authService.status.available).toBe(false);
-    expect(callback).toHaveBeenCalledWith(null);
-    expect(typeof unsubscribe).toBe('function');
+describe('native AuthService Phase 2B source contract', () => {
+  it('activates RNFirebase Auth behind the native adapter seam', () => {
+    expect(source).toContain("from '@react-native-firebase/auth'");
+    expect(source).toContain("provider: 'react-native-firebase-auth'");
+    expect(source).toContain("mode: 'active'");
+    expect(source).toContain('observeAuthState');
+    expect(source).toContain('signOutUser');
   });
 
-  it('fails closed before native auth provider activation', async () => {
-    await expect(authService.implementation.signInWithGoogle()).rejects.toMatchObject({
-      code: 'native_auth_provider_pending',
-    });
+  it('exchanges native Google and Apple provider tokens for Firebase credentials', () => {
+    expect(source).toContain("from '@react-native-google-signin/google-signin'");
+    expect(source).toContain('GoogleAuthProvider.credential');
+    expect(source).toContain('AppleAuthProvider.credential');
+    expect(source).toContain('signInWithCredential');
+  });
+
+  it('keeps email-link pending state native and avoids browser globals', () => {
+    expect(source).toContain('@react-native-async-storage/async-storage');
+    expect(source).toContain('completePendingEmailLinkSignIn');
+    expect(source).not.toContain('window.');
+    expect(source).not.toContain('document.');
+    expect(source).not.toContain('localStorage.');
+    expect(source).not.toContain('@capacitor/');
   });
 });

@@ -11,13 +11,15 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Expo Router is now the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app; protected web routes render directly inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical navigation. Existing web feature bodies remain largely DOM/CSS during the remaining Phase 1 RN/RNW presentation migration. Web-only Paddle, AdSense, Turnstile, GA4 and Sentry stay behind explicit .web adapters. Native protected routes are still compile surfaces pending real RN feature parity and native build evidence. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
+          text: 'Expo Router is the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app. Protected web routes still render inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical browser navigation. Phase 2C adds a native-only protected Stack-over-Tabs shell: Today, History, Quick Log, Insights and Meals are primary tabs inside the invisible (tabs) route group, while Profile, Premium, Notifications, Projection, Feedback, Install, Admin and Wiki remain secondary protected stack destinations. Canonical URLs do not change. The protected feature bodies are still compile-safe React Native surfaces pending their later native UX phases and device evidence. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
-            ['src/app/**', 'Expo Router route tree for the universal migration. Phase 1G public routes render migrated static-web content, Phase 1H /login renders the universal auth surface, Phase 1I onboarding/protected routes enter one universal feature boundary, and Phase 1J restores web-provider integrations through explicit .web adapters/bootstrap ownership. Native uses browser-free compile surfaces pending build evidence.'],
+            ['src/app/**', 'Expo Router route tree for the universal migration. Public/auth/onboarding paths keep their canonical contracts; protected native primary routes now live under the invisible (protected)/(tabs) group without changing URLs, while secondary protected destinations remain stack siblings. Web counterparts remain under the same route tree through .web files.'],
+            ['src/navigation/protected/NativeProtectedTabs.tsx', 'Phase 2C native primary-tab owner for Today, History, Quick Log, Insights and Meals. It preserves visited tab state and delegates route state to Expo Router rather than Zustand activeTab state.'],
+            ['src/navigation/protected/NativeProtectedStack.tsx', 'Phase 2C native protected stack owner for secondary destinations, native back gestures, safe-area framing and themed status-bar content.'],
             ['src/navigation/routes/routeContract.ts', 'Canonical route contract shared with Expo Router and route-aware application services.'],
             ['src/web/seo/routeManifest.js', 'Current public/utility/protected indexability, sitemap, and metadata contract for Expo web.'],
             ['src/features/protected/universal/AuthenticatedWebShell.web.tsx', 'Expo-owned authenticated web shell for top/bottom navigation, content frame, More overlay and direct route content.'],
@@ -34,7 +36,7 @@ export const screensArticle = {
           type: 'table',
           columns: ['Route', 'App tab key', 'Purpose'],
           rows: [
-            ['/login', 'auth', 'Phase 1H noindex sign-in surface. Web reuses current Firebase provider behavior; native provider activation is deferred to Phase 2.'],
+            ['/login', 'auth', 'Noindex sign-in surface. Web keeps Firebase-JS provider behavior; Phase 2B native auth uses RNFirebase/provider adapters, Phase 2C preserves validated protected returnTo intent through login/onboarding, and Phase 2D routes native email entry through the shared keyboard-aware form/input-intent primitives.'],
             ['/today', 'dashboard', 'Daily dashboard and primary tracking surface.'],
             ['/history', 'history', 'Past days, review, and adjustments.'],
             ['/quick-log', 'quickLog', 'Fast food-entry workflows and reusable logging shortcuts.'],
@@ -56,7 +58,7 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Bottom navigation is intentionally small and should not become a drawer for every route. Hidden destinations belong in the More overlay or a relevant feature workflow. Admin-only rows must remain claim-gated and must not leak to regular users.',
+          text: 'Primary navigation is intentionally small and should not become a drawer for every route. On web, the existing authenticated shell owns the bottom navigation/More experience. On native, Phase 2C exposes only Today, History, Quick Log, Insights and Meals as primary tabs; secondary destinations live in the surrounding protected stack. Admin-only rows and direct destinations must remain claim-gated and must not leak to regular users.',
         },
         {
           type: 'list',

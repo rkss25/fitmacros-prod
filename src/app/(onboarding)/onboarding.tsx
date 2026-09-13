@@ -1,5 +1,3 @@
-import AuthenticatedFeatureRouteScreen from '@/features/protected/universal/AuthenticatedFeatureRouteScreen';
+import OnboardingNativeScreen from '@/features/profile/native/OnboardingNativeScreen';
 
-export default function OnboardingRoute() {
-  return <AuthenticatedFeatureRouteScreen path="/onboarding" />;
-}
+export default OnboardingNativeScreen;

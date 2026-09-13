@@ -1,30 +1,35 @@
 # Phase 2B — native authentication and links
 
-Status: in progress, authorized for migration sequencing on 2026-09-11. Formal Phase 2A EAS/native build-and-launch evidence remains deferred and must still be completed later; it is not relabeled as passed.
+Status: source implementation complete for the authorized Phase 2B scope on 2026-09-12; formal closure remains pending external signing/provider configuration, native builds, deployed association-file verification, and real-device lifecycle QA. Formal Phase 2A EAS/native build-and-launch evidence also remains open and is not relabeled as passed.
 
-## Current checkpoint — development Firebase native registration
+## Implemented source architecture
 
-The development native identity remains `app.fitmacros.app.dev` on both iOS and Android. Firebase development client registrations were created inside the existing `fitmacros-219b1` Firebase project, so development builds continue to use the same Firebase backend, Auth users/UIDs, Firestore data, Functions and Storage as the production client registrations.
+- `@react-native-firebase/app`, `auth`, and `firestore` are declared for the native runtime.
+- Native Google sign-in exchanges the Google ID token through RNFirebase `GoogleAuthProvider.credential` / `signInWithCredential`; availability remains fail-closed when the required Android signing OAuth registration is absent.
+- Sign in with Apple is implemented on iOS through Expo Apple Authentication and RNFirebase `AppleAuthProvider.credential`, preserving Firebase as the identity authority.
+- `AuthService.native` owns provider mechanics; `AuthSessionProvider.native` remains provider-neutral and now owns auth observation, session restore, sign-out orchestration, email-link completion, and narrow profile bootstrap.
+- `nativeProfileBootstrap.ts` uses RNFirebase Firestore while preserving the shared user bootstrap/read-normalization contract used to route an authenticated account to onboarding versus the protected app.
+- Pending email-link email state is persisted with AsyncStorage. Native magic-link requests carry platform/app-variant metadata; the existing Firebase Function builds native Firebase action settings while preserving the web path.
+- Canonical route intent continues through `deepLinkIntent.ts` / `LinksService.native`; Expo config owns iOS associated domains and Android App-Link intent filters.
+- `generate-native-link-associations.mjs` generates AASA / `assetlinks.json` from real signing-derived inputs and rejects placeholder signing identities.
+- Preview and production still do not borrow development Firebase client files.
+- CNG remains authoritative; generated `ios/` / `android/` roots are not repository source of truth.
 
-Repository-owned client configuration is stored under:
+## Validation recorded in this source package
 
-- `config/firebase/development/google-services.json`
-- `config/firebase/development/GoogleService-Info.plist`
+- `node scripts/validate-phase2b-native-auth-links.mjs` — PASS on 2026-09-12.
+- `node scripts/validate-phase1h-auth-session.mjs` — PASS on 2026-09-12, confirming Phase 1H shared/session boundaries remain intact while native provider activation is isolated behind the approved seams.
+- The user-provided final published baseline immediately before this implementation passed clean install, Phase 2A validation with strict TypeScript, development CNG prebuild, 100-route Expo web export, and Expo web startup on 2026-09-11.
+- This delivery intentionally carries the previous `package-lock.json`; the user will regenerate it in StackBlitz from the updated `package.json` before running dependency-backed Phase 2B validation.
 
-`app.config.ts` attaches those files only when `FITMACROS_APP_VARIANT=development`. Preview and production variants intentionally do not borrow the development Firebase client files. Their native client config remains a later variant-specific setup step.
+## External evidence still required before formal Phase 2B closure
 
-The first Firebase-enabled isolated development prebuild exposed a validation-harness transport defect: `scripts/validate-expo-native-prebuild.mjs` copied `app.config.ts` into its temporary CNG workspace but did not copy `config/firebase/`, so Expo could not open the referenced iOS plist and aborted before Android generation completed. The validator now copies `config/firebase` into the isolated workspace. This does not change runtime configuration; a focused prebuild rerun is pending.
+- register the actual Android development signing SHA-1/OAuth client and refresh the development `google-services.json`; never guess fingerprints;
+- configure preview/production Firebase native clients when those variants are ready rather than reusing development files;
+- verify Apple Developer/Firebase provider configuration for the real signing/account state;
+- generate and deploy the canonical AASA / Android `assetlinks.json` using the real Apple Team ID and Android SHA-256 certificate fingerprints;
+- deploy the updated magic-link Function and verify native return-to-app behavior;
+- run local Mac/EAS iOS and Android builds/launches;
+- perform real-device login, cancel, failure, logout, relaunch, reinstall, token-refresh, provider-account and link edge-case QA.
 
-The Firebase client files are public application configuration, not signing credentials or server secrets. Signing secrets, Firebase service credentials and provider secrets remain external.
-
-## Still pending in Phase 2B
-
-- install/activate React Native Firebase app/auth/firestore providers behind the existing platform contracts;
-- native Google credential exchange and development signing fingerprint registration;
-- Sign in with Apple integration if required by the final provider mix/store policy;
-- native auth session/profile bootstrap;
-- native email-link completion and canonical deep-link handling;
-- iOS Universal Links / Android App Links association evidence;
-- real-device login, cancel, failure, logout, relaunch, reinstall and token-refresh QA.
-
-No generated `ios/` or `android/` project is source of truth; CNG remains authoritative.
+Phase 2C is not started by this source package.

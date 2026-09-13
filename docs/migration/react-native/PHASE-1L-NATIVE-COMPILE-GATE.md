@@ -43,7 +43,7 @@ Both helpers use the `development` app variant (`app.fitmacros.app.dev`, `fitmac
 
 ### 3. Representative protected-route launch at feature milestones
 
-The representative Phase 1 protected route is `/today`. The existing native route resolves through `AuthenticatedFeatureRouteScreen.tsx`, which is React-Native/Expo-Router based and browser-provider-free.
+The representative protected route remains `/today`. After the approved Phase 2A–2E corrective integration, the native route now resolves through `DashboardNativeScreen.tsx`, which consumes the shared Dashboard view model/stores and React Native virtualized list layer while remaining browser-provider-free. Historical Phase 1L evidence from the earlier compile surface remains preserved, but future smoke checks must exercise the real native Today owner.
 
 With a development build installed on the target simulator/emulator and the development Metro server available when needed, open the route with:
 
@@ -52,7 +52,7 @@ npm run native:smoke:ios -- /today
 npm run native:smoke:android -- /today
 ```
 
-The Phase 1L launch requirement is architectural: verify that route resolution/auth gating does not produce a platform import/runtime crash. Native auth provider activation and full authenticated native feature parity remain Phase 2 work, so Phase 1L does not add a development-only auth bypass or pretend the Phase 1I native compile surface is finished native UI.
+The Phase 1L launch requirement remains architectural: verify that route resolution/auth gating and the current real native Today owner do not produce a platform import/runtime crash. Do not add a development-only auth bypass. Phase-specific functional/device QA remains owned by the active Phase 2 validation matrix rather than being silently folded into this historical gate.
 
 ### 4. Native visual polish is not a Phase 1 acceptance requirement
 
@@ -82,17 +82,17 @@ This policy is intentionally evidence-driven. Test-runner quirks, unavailable cl
 
 ## Direct code audit performed for Phase 1L
 
-The current native boundary was reviewed before adding the gate:
+The native boundary was reviewed before adding the historical gate and has been re-audited after the approved Phase 2A–2E corrective integration:
 
-- `src/app/(protected)/today.tsx` resolves through the universal protected route owner;
-- `AuthenticatedFeatureRouteScreen.tsx` uses React Native primitives, Expo Router and shared design primitives;
-- the native protected surface does not import the legacy web runtime, Firebase JS repositories, Paddle, AdSense, Capacitor, browser storage, `window` or `document`;
-- native auth remains fail-closed through `authService.native.ts` and does not fake provider availability;
+- `src/app/(protected)/(tabs)/today.tsx` resolves through the real `DashboardNativeScreen` owner;
+- current native feature owners use React Native primitives, Expo Router, shared design primitives, shared stores/domain/Brain, and native platform adapters rather than a browser runtime;
+- native protected surfaces do not import the retired web runtime, Firebase JS SDK repositories, Paddle, AdSense, Capacitor, browser storage, `window` or `document`;
+- native auth/provider implementation now belongs to the accepted Phase 2B source checkpoint, with signing/provider/device evidence still truthfully pending;
 - app identity/variant ownership remains in `app.config.ts` and `eas.json`;
 - root native projects remain CNG-generated/ignored through `.gitignore` and `.easignore`;
-- Phase 1K production Vercel/Vite ownership remains unchanged until Phase 1M.
+- Expo/React Native Web is the current Vercel web owner; Vite/Capacitor are not restored by this native gate.
 
-No product/business logic change was required for Phase 1L.
+No product/business logic change was required by the historical Phase 1L gate itself. Later Phase 2 corrective integration is validated separately and must not be misrepresented as historical Phase 1L evidence.
 
 ## Evidence ledger
 

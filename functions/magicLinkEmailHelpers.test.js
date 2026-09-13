@@ -12,7 +12,7 @@ const {
   deliverMagicLinkSignInEmail,
 } = require('./magicLinkEmailHelpers');
 
-test('validateMagicLinkEmailPayload normalizes email and requires secure continue URL', () => {
+test('validateMagicLinkEmailPayload normalizes legacy web requests and secure return URLs', () => {
   const valid = validateMagicLinkEmailPayload({
     email: ' USER@Example.COM ',
     continueUrl: 'https://fitmacros.app/login',
@@ -22,6 +22,8 @@ test('validateMagicLinkEmailPayload normalizes email and requires secure continu
     value: {
       email: 'user@example.com',
       continueUrl: 'https://fitmacros.app/login',
+      platform: 'web',
+      appVariant: 'production',
     },
   });
 
@@ -35,10 +37,46 @@ test('validateMagicLinkEmailPayload normalizes email and requires secure continu
   );
 });
 
-test('buildMagicLinkActionCodeSettings builds web email-link action settings without dynamic links', () => {
+test('validateMagicLinkEmailPayload rejects unknown native platform or variant values', () => {
+  assert.equal(validateMagicLinkEmailPayload({
+    email: 'user@example.com',
+    continueUrl: 'https://fitmacros.app/login',
+    platform: 'windows',
+  }).error, 'Unsupported email sign-in platform.');
+  assert.equal(validateMagicLinkEmailPayload({
+    email: 'user@example.com',
+    continueUrl: 'https://fitmacros.app/login',
+    platform: 'ios',
+    appVariant: 'staging',
+  }).error, 'Unsupported email sign-in app variant.');
+});
+
+test('buildMagicLinkActionCodeSettings preserves the existing web contract', () => {
   assert.deepEqual(buildMagicLinkActionCodeSettings({ continueUrl: 'https://fitmacros.app/login' }), {
     url: 'https://fitmacros.app/login',
     handleCodeInApp: true,
+  });
+});
+
+test('buildMagicLinkActionCodeSettings targets the correct native app identity', () => {
+  assert.deepEqual(buildMagicLinkActionCodeSettings({
+    continueUrl: 'https://fitmacros.app/login',
+    platform: 'ios',
+    appVariant: 'development',
+  }), {
+    url: 'https://fitmacros.app/login',
+    handleCodeInApp: true,
+    iOS: { bundleId: 'app.fitmacros.app.dev' },
+  });
+
+  assert.deepEqual(buildMagicLinkActionCodeSettings({
+    continueUrl: 'https://fitmacros.app/login',
+    platform: 'android',
+    appVariant: 'production',
+  }), {
+    url: 'https://fitmacros.app/login',
+    handleCodeInApp: true,
+    android: { packageName: 'app.fitmacros.app', installApp: true },
   });
 });
 

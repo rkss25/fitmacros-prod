@@ -31,6 +31,7 @@ export function Button({
   disabled = false,
   style,
   accessibilityLabel,
+  motion = 'standard',
   ...props
 }: ButtonProps) {
   const theme = useFitmacrosTheme();
@@ -46,6 +47,7 @@ export function Button({
         accessibilityLabel || (typeof children === 'string' ? children : undefined)
       }
       disabled={disabled}
+      motion={motion}
       visualHeight={visualHeight}
       style={({ pressed }) => [
         styles.base,

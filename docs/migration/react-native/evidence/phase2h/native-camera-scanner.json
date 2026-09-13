@@ -1,0 +1,90 @@
+{
+  "phase": "2H",
+  "date": "2026-09-13",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "checkpoint": "native_camera_scanner_source_complete",
+  "inputArtifact": {
+    "filename": "fitmacros-phase2f-native-animation-touch-haptics-source-2026-09-13.zip",
+    "sha256": "e7518c9f1176d3f66d839c68c48ccc5e48aa177aa6f5b2e58903c44a374451ab"
+  },
+  "sequencing": {
+    "masterPlanNormallyPlacesPhase2GBefore2H": true,
+    "explicitUserOverride": "Implement Phase 2H next after accepting Phase 2F.",
+    "phase2G": "pending_not_completed"
+  },
+  "implemented": {
+    "nativeCameraProvider": "expo-camera",
+    "nativeImagePreparation": "expo-image-manipulator contextual API",
+    "barcodeCamera": true,
+    "mealPhotoCamera": true,
+    "contextualPermissionRequest": true,
+    "permissionSettingsRecovery": true,
+    "appForegroundPermissionRefresh": true,
+    "backgroundCameraUnmount": true,
+    "cameraMountErrorRecovery": true,
+    "barcodeDuplicateSuppression": true,
+    "asyncCancellationGenerationGuard": true,
+    "torch": true,
+    "zoom": true,
+    "frontBackCamera": true,
+    "sharedScannerProcessingContract": true,
+    "quickLogIntegration": true,
+    "mealsIntegration": true,
+    "nativeScannerRepository": true,
+    "nativeFoodImageRepository": true,
+    "sharedFoodImageSchema": true,
+    "authenticatedNativeFunctionTransport": true,
+    "browserOriginEnforcementPreserved": true,
+    "webBrowserCameraZXingPreserved": true,
+    "webViewUsedForNativeCamera": false,
+    "separateScanDisplayThumbnailVariants": true,
+    "thumbnailUploadAndDisplayFallback": true,
+    "newUploadCleanupOnMutationFailure": true
+  },
+  "dependencies": {
+    "expo-camera": "~57.0.4",
+    "expo-image-manipulator": "~57.0.16",
+    "lockfileReconciled": false,
+    "freshNativeBinaryRequired": true
+  },
+  "firebase": {
+    "functionsSourceChanged": true,
+    "deploymentRequired": true,
+    "deploymentPerformed": false,
+    "affectedFunctions": [
+      "lookupBarcodeProduct",
+      "estimateFoodPhoto",
+      "uploadMealImage",
+      "getMealImageDataUrl",
+      "deleteMealImage"
+    ]
+  },
+  "sourceValidation": {
+    "phase2h": "pass",
+    "aggregatePhase2a2h": "pass",
+    "typescriptSyntaxTranspile": "15 changed/new TS/TSX files pass (syntax-only)",
+    "functionsIndexSyntax": "pass",
+    "foodScannerHelpers": "28/28 pass",
+    "mealImageHelpers": "5/5 pass",
+    "submissionSecurityHelpers": "5/5 pass"
+  },
+  "deferred": [
+    "root dependency and lock reconciliation",
+    "dependency-backed focused tests",
+    "strict TypeScript",
+    "Expo Doctor and Expo dependency compatibility",
+    "clean development CNG prebuild",
+    "iOS development compile and launch",
+    "Android development compile and launch",
+    "EAS development builds",
+    "real-device camera permission states and Settings return",
+    "real-device camera unavailable and lifecycle behavior",
+    "rotation",
+    "torch and zoom hardware behavior",
+    "barcode duplicate suppression and cancellation",
+    "meal-photo capture compression estimate upload save lifecycle",
+    "deployed scanner/provider quota and error recovery",
+    "VoiceOver and TalkBack QA",
+    "Firebase Functions deployment and post-deploy verification"
+  ]
+}

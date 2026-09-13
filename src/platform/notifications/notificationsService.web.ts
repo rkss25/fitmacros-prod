@@ -1,24 +1,8 @@
 import { createPlatformServiceAdapter, createPlatformServiceStatus } from '../serviceAdapter';
-import type { NotificationsService, NotificationsServiceImplementation } from './notificationsService.contract';
-
-const implementation: NotificationsServiceImplementation = Object.freeze({
-  async getPermissionStatus() {
-    if (typeof globalThis.Notification === 'undefined') return 'unsupported';
-    if (globalThis.Notification.permission === 'granted') return 'granted';
-    if (globalThis.Notification.permission === 'denied') return 'denied';
-    return 'undetermined';
-  },
-});
+import type { NotificationsService } from './notificationsService.contract';
 
 const notificationsService: NotificationsService = createPlatformServiceAdapter({
-  status: createPlatformServiceStatus({
-    service: 'notifications',
-    provider: 'web-notification-capability',
-    mode: 'active',
-    available: typeof globalThis.Notification !== 'undefined',
-    reason: typeof globalThis.Notification === 'undefined' ? 'Browser Notification API is unavailable in this runtime.' : '',
-  }),
-  implementation,
+  status: createPlatformServiceStatus({ service: 'notifications', provider: 'web-notification-noop', mode: 'noop', available: false, reason: 'Native push/local notification service is not used by Web/PWA.' }),
+  implementation: null,
 });
-
 export default notificationsService;

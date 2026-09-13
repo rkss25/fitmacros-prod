@@ -1,5 +1,180 @@
 # fitmacros migration validation matrix
 
+
+## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
+
+A cross-phase source/code audit has been completed on the accepted Phase 2K repository. Overall implementation rating: **8.8/10**. `npm run migration:phase2a2k:source:validate` passes. The audit confirms real Expo/React Native ownership and real native product integration through Phase 2K, while also identifying the intentionally stale root dependency lock, missing current native/EAS/device evidence, pending Firebase deployment/provider configuration, secondary native repository parity questions and a stale native consent adapter status.
+
+**Stop boundary:** do not begin Phase 2L until `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md` has been executed far enough to establish a clean/understood dependency, build and runtime state. See `FULL-IMPLEMENTATION-AUDIT-2026-09-13.md` and `evidence/audit/phase2a2k-full-implementation-audit-2026-09-13.json`.
+
+## 2026-09-13 Phase 2K — native AdMob source implementation complete
+
+Phase 2K is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_admob_source_complete`. Native iOS/Android now use AdMob through the shared ads policy; Web/PWA remains AdSense-owned. Real native placements are integrated into Today, History, Insights, Quick Log and Meals and remain suppressed until Marketing/Personalization consent is enabled and the Premium ad-free gate resolves false. Google UMP runs before provider initialization; iOS ATT is contextual rather than requested at startup. Live inventory fails closed unless explicit live App IDs/unit IDs are configured; otherwise Google test IDs are used.
+
+Phase 2K itself changes no Firebase backend resource. The Phase 2J Functions deployment remains pending. Root lock/dependency reconciliation, native builds/device UMP/ATT/ad QA and store privacy verification remain deferred. See `PHASE-2K-NATIVE-ADMOB.md` and `evidence/phase2k/native-admob.json`.
+
+
+## 2026-09-13 Phase 2J — native analytics, crashes, notifications and consent source implementation complete
+
+Phase 2J is implemented at source/code level with status `source_implementation_complete_runtime_validation_deferred` and checkpoint `native_observability_notifications_consent_source_complete`. Shared analytics events feed RNFirebase Analytics under the existing consent runtime; Crashlytics owns native diagnostics without becoming a second analytics stream. Native consent uses AsyncStorage plus the existing Firestore preference contract. Expo Notifications implements contextual opt-in local reminders and authenticated transactional account alerts with server-owned token storage/cleanup. No startup permission prompt is introduced.
+
+The Functions source now owns native notification preferences, token registration/unregistration, Expo push delivery and account-deletion token cleanup, so a later tested Firebase Functions deployment is required. Root dependency/lock reconciliation, native builds/device delivery proof and store privacy disclosure verification remain deferred. See `PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md` and `evidence/phase2j/native-observability-notifications-consent.json`.
+
+
+## Phase 2G native charts source record — 2026-09-13
+
+This historical Phase 2G record proves source integration only. It does not claim dependency-backed/native-device/performance acceptance. Phase 2H and Phase 2I remained preserved; Phase 2J had not started at that checkpoint. Phase 2J and Phase 2K were implemented later and are covered by the current audit entry above.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2g:source:validate` | PASS | shared chart contract, SVG native renderer, Today/Insights/Projection consumption, gesture/accessibility/reduced-motion source ownership, no Recharts/WebView native path |
+| `npm run migration:phase2a2i:source:validate` | PASS | accumulated Phase 2A–2I source chain now includes the resumed Phase 2G without rolling back Phase 2H/2I |
+| Phase 2G TS/TSX/JSX syntax-transpile audit | PASS | syntax/transpile only; not dependency-backed strict project typecheck |
+| shared web/native chart presentation contract | PASS | Recharts web and SVG native share chart domains/ticks/series/reference metadata; Brain/domain formulas remain unchanged |
+| native renderer selection | SOURCE COMPLETE | `react-native-svg` `15.15.4`; runtime performance evidence still open |
+| native Today progress rings | SOURCE COMPLETE | real Dashboard macro-card consumer with Reanimated + progressbar accessibility |
+| native Insights six chart types | SOURCE COMPLETE | calorie, macro intake, macro split, macro adherence, consistency/adherence and weight analysis |
+| native Projection chart | SOURCE COMPLETE | canonical engine baseline/sustainable/adaptive paths + target reference line |
+| touch/scrub + accessibility actions | SOURCE COMPLETE | horizontal pan/tap inspection, UI-thread crosshair, React tooltip updates only on index change, adjustable accessibility actions |
+| root dependency/lock reconciliation | DEFERRED BY USER | `react-native-svg` is declared; regenerate the intentionally deferred lock from accepted `package.json` later |
+| `npm run migration:phase2g:validate` | DEFERRED BY USER | focused chart tests + strict TypeScript require reconciled/installed dependencies |
+| clean CNG / iOS / Android / EAS | DEFERRED / PENDING | fresh native binary required for the SVG native dependency; no build pass is claimed |
+| real-device performance/scrub/accessibility QA | DEFERRED / PENDING | recent iPhone + lower/mid Android, 1Y/custom range, nested-list gesture, dark/light, reduced motion and VoiceOver/TalkBack remain open |
+| Phase 2G Firebase deployment | NOT REQUIRED | Phase 2G changes no Firebase resource; existing earlier backend deployment requirement remains pending separately |
+
+## Phase 2I native RevenueCat billing source record — 2026-09-13
+
+This Phase 2I historical record proves source integration only. It does not claim dependency-backed, store-console, native-device or production-webhook acceptance. Phase 2G was pending at that checkpoint and was later implemented in the Phase 2G record above.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2i:source:validate` | PASS | RevenueCat RN SDK ownership, Firebase UID identity, exact catalog contract, purchase/restore, Firestore entitlement authority, production Test Store fail-closed behavior, web/native isolation and CNG Android launch mode |
+| `npm run migration:phase2a2i:source:validate` | PASS | accepted Phase 2A–2H source chain plus Phase 2I at that checkpoint; Phase 2G was later added to the accumulated source composite |
+| RevenueCat catalog source contract | PASS | offering `default`, entitlement `premium`, packages `$rc_monthly`/`$rc_annual`, products `fitmacros_premium_monthly`/`fitmacros_premium_annual` |
+| Native durable-entitlement ownership | PASS | purchase/restore refreshes backend Firestore snapshot; UI has no direct durable entitlement write |
+| Existing RevenueCat webhook source | PASS | webhook authorization, Firebase UID resolution and Firestore normalization remain present; no Phase 2I Functions rewrite |
+| `npm run migration:phase2i:validate` | DEFERRED BY USER | requires reconciled/installed accepted dependency set for focused tests + strict TypeScript |
+| clean CNG / iOS / Android / EAS builds | DEFERRED | fresh native binary required for `react-native-purchases` and Android config plugin |
+| real App Store / Play purchase and restore | DEFERRED | platform products/keys, sandbox/internal tracks and device accounts not yet proven |
+| production RevenueCat webhook end-to-end | DEFERRED | dashboard authorization/configuration, delivery and entitlement propagation must be proven before release |
+
+## Phase 2H native camera/barcode/assisted-entry source record — 2026-09-13
+
+This Phase 2H historical record proves source integration only. It does not claim dependency-backed/native-device acceptance. Phase 2G was pending at that checkpoint and was later implemented in the Phase 2G record above.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2h:source:validate` | PASS | Expo Camera/CNG ownership, permission/lifecycle behavior, native barcode/photo capture, shared scanner processing, real Quick Log/Meals consumption, native scanner/food-image repositories, authenticated Function transport and browser/native isolation |
+| Phase 2H Functions origin/auth source audit | PASS | scanner/image endpoints permit missing Origin only for identified native requests and still require Firebase bearer auth |
+| `node --test functions/foodScannerHelpers.test.js` | PASS — 28/28 | scanner normalization/provider request and estimate helper regressions |
+| `node --test functions/mealImageHelpers.test.js` | PASS — 5/5 | meal-image validation/path/data-url helpers |
+| `node --test functions/submissionSecurityHelpers.test.js` | PASS — 5/5 | browser Origin policy and explicitly enabled originless-native guard |
+| `npm run migration:phase2a2h:source:validate` | PASS | accepted Phase 2A–2F source chain plus Phase 2H at that checkpoint; Phase 2G was later resumed and implemented |
+| root dependency/lock reconciliation | DEFERRED BY USER | `expo-camera` and `expo-image-manipulator` are declared; regenerate the intentionally deferred lock from accepted `package.json` later |
+| `npm run migration:phase2h:validate` | DEFERRED BY USER | focused scanner tests + strict TypeScript require reconciled/installed dependencies |
+| clean CNG / iOS / Android / EAS | DEFERRED / PENDING | camera config/native modules require a fresh native binary; no build pass is claimed |
+| real-device camera/permission/lifecycle QA | DEFERRED / PENDING | permission denied/settings return, camera unavailable, app bg/fg, rotation, torch/zoom, duplicate suppression, cancellation and accessibility remain open |
+| Firebase Functions deployment | REQUIRED LATER, NOT PERFORMED | five scanner/image endpoints changed transport handling; deploy only after Functions validation |
+## Phase 2F native animation/touch/haptics source record — 2026-09-13
+
+This record proves source integration only. It does not claim dependency-backed/native-device acceptance.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2f:source:validate` | PASS | native Reanimated Pressable, active native haptics adapter, product haptic consumers, composer interruption/cancellation, reduced-motion contract, web/native provider isolation |
+| `npm run migration:phase2a2f:source:validate` | PASS | accepted Phase 2A–2E corrective source gate plus Phase 2F source regression |
+| Phase 2F TypeScript/TSX syntax-transpile audit | PASS | syntax/transpile only; not dependency-backed strict project typecheck |
+| Phase 2F evidence/package JSON parse | PASS | machine-readable evidence and package declarations parse |
+| high-risk ownership diff | PASS | no Phase 2F change to Brain/domain/stores/data/Functions/app config |
+| root `ios/` / `android/` absence | PASS | CNG-generated native roots remain non-source artifacts |
+| root dependency/lock reconciliation | DEFERRED BY USER | `expo-haptics` is declared; regenerate the intentionally deferred lock from accepted `package.json` later |
+| `npm run migration:phase2f:validate` | DEFERRED BY USER | focused Vitest + strict TypeScript require installed/reconciled dependencies |
+| CNG / iOS / Android / EAS / real-device motion-haptics QA | DEFERRED / PENDING | no runtime/device smoothness, haptic, reduced-motion or accessibility pass is claimed |
+| Phase 2F Firebase deployment | NOT REQUIRED | Phase 2F changes no Firebase resource; existing corrective Functions deployment remains pending separately |
+
+## Phase 2A–2E native feature-integration corrective source record — 2026-09-12
+
+This record proves source integration, not native/device closure. It supersedes the earlier assumption that existence of Phase 2C–2E infrastructure alone was sufficient evidence of product-level integration.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2a2e:source:validate` | PASS | real native route owners, active core native repositories, actual Today/History/Quick Log/Meals/Onboarding/Profile integrations, native Function transport, account-state reset, Phase 2A–2E/routing/native-boundary regressions |
+| corrective TS/TSX syntax-transpile audit | PASS | syntax/transpile only; not a dependency-backed project typecheck |
+| `node --check functions/index.js` | PASS | modified Functions source parses |
+| `node --test functions/submissionSecurityHelpers.test.js` | PASS | focused submission security including explicit originless-native guard |
+| combined Functions tests | BLOCKED BY DEPENDENCIES | Functions dependencies are not installed in the packaging workspace; `firebase-functions/params` cannot resolve. Run `npm --prefix functions ci` before the authoritative Functions suite. |
+| root dependency/lock reconciliation | DEFERRED BY USER | regenerate the intentionally stale root lock from accepted `package.json`; do not roll dependencies backward |
+| strict TypeScript + focused Phase 2 tests | DEFERRED BY USER | required at the validation campaign |
+| clean CNG / iOS / Android / EAS / device QA | DEFERRED / PENDING | no native-build/device pass is claimed |
+| Firebase backend deployment | REQUIRED LATER, NOT PERFORMED | `functions/index.js` changed; deploy only after rules/Functions validation succeeds |
+
+## Phase 2E source/code-audit record — 2026-09-12
+
+The user accepted Phase 2C and Phase 2D for sequencing for now and explicitly authorized full Phase 2E implementation while deferring the larger dependency/native/device validation checkpoint. This record proves source architecture only.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `node scripts/validate-phase2e-native-lists.mjs` | PASS | FlatList/SectionList owners, workload profiles, one-scroll-owner protected surface, native sticky-section ownership, no FlashList, browser/Capacitor isolation |
+| `node scripts/validate-phase2d-native-interactions.mjs` | PASS | Phase 2D keyboard/form/composer scroll ownership remains intact |
+| `node scripts/validate-phase2c-native-shell.mjs` | PASS | Phase 2C tab state-retention/navigation source contract remains intact |
+| `node scripts/validate-phase2b-native-auth-links.mjs` | PASS | Phase 2B auth/link source seams remain intact; Android Google OAuth fingerprint readiness remains correctly pending |
+| `node scripts/validate-phase1h-auth-session.mjs` | PASS | shared auth/session source contract remains intact |
+| `node scripts/validate-expo-routing.mjs` | PASS | canonical route architecture remains intact |
+| `node scripts/validate-phase1l-native-compile-gate.mjs --source-only` | PASS | native ownership/CNG boundary remains intact; no compile claim made |
+| `node scripts/validate-expo-only-forward.mjs` | PASS | Expo-only forward runtime remains intact |
+| Phase 2E focused Vitest + strict TypeScript | DEFERRED BY USER | test is authored; run with the later dependency/lock reconciliation tranche |
+| high-volume iOS/Android frame-time, memory, sticky-header and scroll-state QA | DEFERRED / PENDING | real-device evidence required; no simulator/source result is relabeled as performance proof |
+
+## Phase 2D source/code-audit record — 2026-09-12
+
+The user explicitly authorized Phase 2D source implementation while deferring dependency-backed/native runtime validation until later substantial progress. This record distinguishes source proof from the still-pending runtime/device evidence.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `node scripts/validate-phase2d-native-interactions.mjs` | PASS | native interaction provider, keyboard-aware form owner, Input intents, composer gesture/safe-area ownership, platform date/time field, actual native login integration, browser/Capacitor isolation |
+| `node scripts/validate-phase2c-native-shell.mjs` | PASS | Phase 2C Stack-over-Tabs/navigation source contract remains intact |
+| `node scripts/validate-phase2b-native-auth-links.mjs` | PASS | Phase 2B native auth/link seams remain intact; Android Google OAuth fingerprint readiness remains correctly fail-closed/pending |
+| `node scripts/validate-phase1h-auth-session.mjs` | PASS | shared auth/session contract remains intact with the Phase 2D root interaction provider |
+| `node scripts/validate-phase1e-design-system.mjs` | PASS | validator reconciled with the approved Phase 2D replacement of provisional native `KeyboardAvoidingView`; shared primitive/accessibility/platform boundaries remain enforced |
+| `node scripts/validate-expo-routing.mjs` | PASS | canonical route architecture remains intact |
+| `node scripts/validate-phase1l-native-compile-gate.mjs --source-only` | PASS | native CNG/evidence ownership remains intact; no compile claim made |
+| `node scripts/validate-expo-only-forward.mjs` | PASS | Expo-only forward runtime remains intact; no Vite/Capacitor restoration |
+| Phase 2D Admin Wiki JavaScript syntax check | PASS | changed Wiki content files parse cleanly; durable migration notes remain executable JavaScript data modules |
+| Phase 2D focused Vitest + strict TypeScript | DEFERRED BY USER | tests are authored; run after root dependency/lock reconciliation |
+| dependency install / lock regeneration | DEFERRED BY USER | accepted `package.json` is authoritative; existing root lock intentionally predates Phase 2B/2D dependencies |
+| CNG / iOS / Android / EAS / device interaction QA | DEFERRED / PENDING | no runtime/native/device pass is claimed |
+
+## Phase 2C source/code-audit record — 2026-09-12
+
+The user explicitly deferred dependency-backed/native runtime validation until later substantial progress. This checkpoint records code/source proof only and does not close Phase 2C or any still-open Phase 2A/2B native/external gate.
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `node scripts/validate-phase2c-native-shell.mjs` | PASS | Stack-over-Tabs topology, canonical paths, state-retention configuration, native safe-area/status-bar ownership, auth return intent, unchanged web shell |
+| `node scripts/validate-phase2b-native-auth-links.mjs` | PASS | Phase 2B auth/link seams remain intact |
+| `node scripts/validate-phase1h-auth-session.mjs` | PASS | shared auth/session contract remains intact with native return-intent specialization |
+| `node scripts/validate-phase1i-protected-features.mjs` | PASS | protected feature/web ownership remains intact after invisible `(tabs)` route grouping |
+| `node scripts/validate-expo-routing.mjs` | PASS | canonical route set preserved |
+| `node scripts/validate-phase1f-routing.mjs` | PASS | 32 static paths + 16 article slugs preserved |
+| `node scripts/validate-phase1l-native-compile-gate.mjs --source-only` | PASS | stale exact plugin-string guard reconciled with accepted Phase 2B native plugin expansion |
+| Phase 2C Vitest + strict TypeScript | DEFERRED BY USER | `npm run migration:phase2c:validate` retained for later dependency-backed replay |
+| CNG / iOS / Android / EAS / device navigation QA | DEFERRED / PENDING | no native runtime claim made |
+
+
+## Phase 2B source validation record — 2026-09-12
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `node scripts/validate-phase2b-native-auth-links.mjs` | PASS | native auth/link source contracts, CNG ownership, provider isolation, baseline incident files |
+| `node scripts/validate-phase1h-auth-session.mjs` | PASS | Phase 1H web/shared session behavior preserved while Phase 2B activates native providers behind approved seams |
+| dependency-backed Phase 2B tests/typecheck | PENDING | regenerate `package-lock.json` in StackBlitz from updated `package.json`, then install/run |
+| development clean CNG prebuild after new native deps | PENDING THIS DELIVERY | rerun after StackBlitz dependency/lock reconciliation |
+| Expo web build after new native deps | PENDING THIS DELIVERY | rerun after StackBlitz dependency/lock reconciliation |
+| real iOS/Android build + device QA | EXTERNAL/PENDING | cannot be claimed from source/StackBlitz alone |
+
+The immediately preceding published checkpoint passed `npm ci`, Phase 2A validation including strict TypeScript, development CNG generation and the 100-route Expo web build on 2026-09-11.
+
+
 ## Phase 2A corrective validation record — 2026-09-11
 
 The user-provided StackBlitz baseline for the exact 2026-09-10 Phase 2A ZIP is now the active local/repository evidence:
@@ -35,7 +210,7 @@ Do not begin EAS linkage until aggregate TypeScript passes and no deterministic 
 
 ## Phase 2A validation policy — 2026-09-10
 
-The current Expo-forward web checkpoint is accepted for migration sequencing and Phase 2A is active. Repository-side Phase 2A validation is intentionally focused: `npm run migration:phase2a:source:validate` verifies native identities, variants, EAS profiles, runtime/channel policy, CNG ownership and signing-secret boundaries; `npm run migration:phase2a:validate` adds resolved Expo variant configuration plus TypeScript when dependencies are installed. `npm run native:doctor` and clean variant-specific CNG generation are required after installation.
+At the 2026-09-10 checkpoint, the Expo-forward web state was accepted for migration sequencing and Phase 2A became active. Repository-side Phase 2A validation is intentionally focused: `npm run migration:phase2a:source:validate` verifies native identities, variants, EAS profiles, runtime/channel policy, CNG ownership and signing-secret boundaries; `npm run migration:phase2a:validate` adds resolved Expo variant configuration plus TypeScript when dependencies are installed. `npm run native:doctor` and clean variant-specific CNG generation are required after installation.
 
 Actual iOS/Android compile, EAS credential/project linkage and device/simulator launch are **external/native-capable evidence**, not source-validator claims. They remain pending until recorded in `evidence/phase2a/native-identity-builds.json`. Historical Phase 1 validation records below remain provenance and must not be interpreted as the current active phase.
 
@@ -980,4 +1155,3 @@ Corrective repository behavior:
 6. separate preview deployment was explicitly waived by the user; live production smoke and stability remain pending.
 
 Do not rerun historical recursive phase chains. After Vercel reports the corrected deployment Ready, run only the short live production smoke and representative authenticated browser checks. Legacy retirement remains blocked until production is stable.
-

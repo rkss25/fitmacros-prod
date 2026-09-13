@@ -1,5 +1,11 @@
 # fitmacros production readiness baseline
 
+## 2026-09-12 Phase 2C native shell/navigation source checkpoint
+
+The latest forward source checkpoint now implements the Phase 2C native protected Stack-over-Tabs shell, primary-tab state-retention policy, native stack/back ownership, safe-area/status-bar ownership, and validated protected `returnTo` handling through login/onboarding. The existing web authenticated shell remains the web owner, and Expo Router remains ordinary Universal/App Link navigation authority.
+
+This is a source/code-audit checkpoint, not a native release proof. By explicit user instruction, dependency-backed Phase 2C tests/TypeScript, CNG/native builds, EAS evidence, device back/scroll/resume/deep-link QA, and the still-open Phase 2A/2B external gates are deferred until later substantial progress. Phase 2D has not started. See `docs/migration/react-native/PHASE-2C-NATIVE-SHELL-NAVIGATION.md` and `docs/migration/react-native/evidence/phase2c/native-shell-navigation.json`.
+
 ## 2026-09-11 Phase 2B development Firebase CNG checkpoint
 
 Development Firebase client configuration for `app.fitmacros.app.dev` is present for both iOS and Android. The first isolated development prebuild failed because the validation harness copied `app.config.ts` into a temporary CNG workspace without copying the referenced `config/firebase/` directory. That harness-only transport defect is corrected; it does not indicate a Firebase identity, package/bundle-id, or runtime-auth defect.
@@ -14,7 +20,7 @@ A fresh dependency-backed replay is still required before the readiness state ca
 
 ## 2026-09-10 Phase 2A native identity/build/signing readiness
 
-The accepted forward repository is Expo-owned and Phase 2A is active for migration sequencing. Repository-side native identity/build/signing configuration is implemented: production remains `app.fitmacros.app`; development and preview use co-installable `.dev` / `.preview` identifiers; `runtimeVersion` uses the `appVersion` policy; EAS development/preview/production profiles use remote signing credentials; and production build numbers use EAS remote version ownership with auto-increment. Signing secrets are explicitly excluded from repository/EAS upload source.
+At the 2026-09-10 Phase 2A checkpoint, the accepted forward repository was Expo-owned and Phase 2A was active for migration sequencing. The repository has since advanced through the accepted Phase 2B source implementation and the Phase 2C native shell/navigation source implementation, while the formal Phase 2A native/EAS evidence described below remains open. Repository-side native identity/build/signing configuration remains implemented: production uses `app.fitmacros.app`; development and preview use co-installable `.dev` / `.preview` identifiers; `runtimeVersion` uses the `appVersion` policy; EAS development/preview/production profiles use remote signing credentials; and production build numbers use EAS remote version ownership with auto-increment. Signing secrets remain explicitly excluded from repository/EAS upload source.
 
 Phase 2A repository configuration is not the same as native-build proof. EAS project linkage, Apple/Android credential state, Expo Doctor, fresh clean CNG generation, iOS/Android development builds and launch evidence remain external/native-capable gates. The first successful iOS and Android development build + launch evidence also closes the deferred native-viability portion of the Phase 1 hard-exit record. EAS Update is not activated in Phase 2A; only the runtime/channel contract is defined.
 
@@ -27,7 +33,7 @@ The first Vercel/StackBlitz build of the Expo-only forward runtime failed before
 The forward repository is now Expo-owned and no longer carries Vite/Capacitor/`src/legacy-app` application runtime ownership. The separately frozen legacy rollback repository is the recovery path. This improves architectural readiness but does **not** close production readiness: authenticated web parity/performance is still under corrective verification, protected feature presentation still needs shared RN/RNW completion, and actual iOS/Android compile/launch evidence remains pending.
 
 
-Updated: 2026-09-10
+Updated: 2026-09-12
 
 This document records the repository-level production readiness baseline. It complements physical-device testing and platform-console verification; it does not replace them.
 
@@ -163,3 +169,7 @@ The bottom-navigation fade is also intentionally retired. The fixed navigation p
 
 Production QA found an unnecessary full-screen loader on initial `/login` entry while Firebase restored session state. The auth route now renders its safe public login surface during restoration; only protected/onboarding routes retain the guarded restoration loader. The existing non-sensitive authenticated-browser session hint remains responsible for hiding `/` and `/login` pre-hydration when a returning browser is already known to have a session, with Firebase remaining authoritative. Verify a logged-out `/login` opens directly to the sign-in UI without an intermediate spinner and a returning authenticated browser still redirects to the protected app without visibly settling on the login surface.
 
+
+## 2026-09-13 Universal React Native Phase 2J–2K source checkpoint
+
+Native analytics/Crashlytics/notifications/consent (Phase 2J) and native AdMob (Phase 2K) are implemented at source level under the user-authorized validation deferral. This is not runtime/release evidence. Phase 2J changes Firebase Functions and therefore requires a tested backend deployment before native notification registration/delivery can be relied upon. Both phases add native dependencies and require root lock reconciliation plus fresh CNG/native builds. Real-device notification delivery, consent behavior, UMP/ATT, AdMob test/live configuration, accessibility and App Store/Play privacy disclosures remain open release gates.

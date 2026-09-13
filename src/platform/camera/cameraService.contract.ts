@@ -2,7 +2,13 @@ import type { PlatformServiceAdapter } from '../serviceAdapter';
 
 type ScannerCameraModule = typeof import('@/features/assisted-entry/scannerCameraAccess');
 
-export type CameraServiceImplementation = Pick<
+export type NativeCameraPermissionState = Readonly<{
+  granted: boolean;
+  canAskAgain: boolean;
+  status: string;
+}>;
+
+export type CameraServiceImplementation = Partial<Pick<
   ScannerCameraModule,
   | 'startScannerCameraDecode'
   | 'getScannerCameraErrorMessage'
@@ -11,6 +17,9 @@ export type CameraServiceImplementation = Pick<
   | 'applyScannerCameraZoom'
   | 'getCameraPermissionState'
   | 'getScannerDeviceClass'
->;
+>> & Readonly<{
+  getNativeCameraPermissionState?: () => Promise<NativeCameraPermissionState>;
+  requestNativeCameraPermission?: () => Promise<NativeCameraPermissionState>;
+}>;
 
 export type CameraService = PlatformServiceAdapter<CameraServiceImplementation>;

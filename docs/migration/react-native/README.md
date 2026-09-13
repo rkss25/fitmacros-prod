@@ -1,8 +1,11 @@
 # fitmacros React Native universal migration
 
+
+> **Current native migration checkpoint (2026-09-13):** Phase 2A–2K are source-implemented and the full cross-phase audit is complete. The accumulated source validator passes, but dependency/lock, CNG/native/EAS, provider/signing/link/store/device/performance/accessibility/privacy and pending Firebase deployment evidence remain open. The next authorized activity is the post-Phase-2K validation campaign, not Phase 2L implementation.
+
 This directory is the durable, repository-contained control plane for the approved migration to one universal Expo + React Native + React Native Web application.
 
-The forward repository is now Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A source/local validation is accepted for migration sequencing while formal EAS/native build-and-launch evidence remains deferred. Phase 2B is now active. Its first checkpoint registers the development Firebase native clients for `app.fitmacros.app.dev` inside the existing Firebase project and wires their client configuration only to the development Expo variant; native provider runtime remains pending.
+The forward repository is Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A through Phase 2K now have source implementations: identity/build, auth/links, native shell, keyboard/forms/composers, virtualized lists, real-feature integration, motion/haptics, SVG charts, Expo Camera assisted entry, RevenueCat billing, native analytics/crash/notifications/consent, and AdMob. The full implementation audit confirms the source architecture is strong but formal dependency/native/store/device/performance/accessibility/privacy/Firebase-deployment gates remain open. Validation must now precede Phase 2L.
 
 ## Read order for every migration session
 
@@ -22,16 +25,27 @@ The forward repository is now Expo-owned. Phase 1's forward web checkpoint is ac
 14. `docs/migration/react-native/PHASE-1M-CUTOVER.md`
 15. `docs/migration/react-native/PHASE-2A-NATIVE-IDENTITY-BUILDS.md`
 16. `docs/migration/react-native/PHASE-2B-NATIVE-AUTH-LINKS.md`
-17. `docs/migration/react-native/STATUS.md`
-18. `docs/migration/react-native/MASTER-PLAN.md`
-19. `docs/migration/react-native/BASELINE-INVENTORY.md`
-20. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-21. `docs/migration/react-native/PARITY-MATRIX.md`
-22. `docs/migration/react-native/RISK-REGISTER.md`
-23. `docs/migration/react-native/VALIDATION-MATRIX.md`
-24. `docs/migration/react-native/CHECKPOINTS.md`
-25. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-26. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+17. `docs/migration/react-native/PHASE-2C-NATIVE-SHELL-NAVIGATION.md`
+18. `docs/migration/react-native/PHASE-2D-KEYBOARD-FORMS-COMPOSERS.md`
+19. `docs/migration/react-native/PHASE-2E-LISTS-SCROLLING-PERFORMANCE.md`
+20. `docs/migration/react-native/PHASE-2A-2E-NATIVE-FEATURE-INTEGRATION-CORRECTIVE.md`
+21. `docs/migration/react-native/PHASE-2F-NATIVE-ANIMATION-TOUCH-HAPTICS.md`
+22. `docs/migration/react-native/PHASE-2H-NATIVE-CAMERA-SCANNER.md`
+23. `docs/migration/react-native/PHASE-2I-NATIVE-BILLING.md`
+24. `docs/migration/react-native/PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md`
+25. `docs/migration/react-native/PHASE-2K-NATIVE-ADMOB.md`
+26. `docs/migration/react-native/FULL-IMPLEMENTATION-AUDIT-2026-09-13.md`
+27. `docs/migration/react-native/POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md`
+28. `docs/migration/react-native/STATUS.md`
+29. `docs/migration/react-native/MASTER-PLAN.md`
+30. `docs/migration/react-native/BASELINE-INVENTORY.md`
+31. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+32. `docs/migration/react-native/PARITY-MATRIX.md`
+33. `docs/migration/react-native/RISK-REGISTER.md`
+34. `docs/migration/react-native/VALIDATION-MATRIX.md`
+35. `docs/migration/react-native/CHECKPOINTS.md`
+36. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+37. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -51,7 +65,19 @@ The forward repository is now Expo-owned. Phase 1's forward web checkpoint is ac
 | `PHASE-1L-NATIVE-COMPILE-GATE.md` | User-accepted Phase 1L native doctor, clean-CNG, iOS/Android compile, protected-route launch and evidence policy; pending real native compile/launch evidence is carried into the Phase 1 hard exit. |
 | `PHASE-1M-CUTOVER.md` | Phase 1 cutover/hard-exit ledger retained for deferred evidence and historical control. |
 | `PHASE-2A-NATIVE-IDENTITY-BUILDS.md` | Phase 2A ledger for native identities, variants, CNG/EAS build profiles, signing boundaries, runtimeVersion/update channels, and deferred external build evidence. |
-| `PHASE-2B-NATIVE-AUTH-LINKS.md` | Active Phase 2B ledger for native Firebase client setup, provider activation, session bootstrap and canonical link work. |
+| `PHASE-2B-NATIVE-AUTH-LINKS.md` | Phase 2B ledger for native Firebase client setup, provider activation, session bootstrap and canonical link work, with external signing/provider/device evidence still open. |
+| `PHASE-2C-NATIVE-SHELL-NAVIGATION.md` | Phase 2C source ledger for protected native Stack-over-Tabs navigation, tab-state policy, back/safe-area ownership and protected return intent. |
+| `PHASE-2D-KEYBOARD-FORMS-COMPOSERS.md` | Phase 2D source ledger for native keyboard/form semantics, keyboard-aware scrolling, gesture-driven composer presentation and platform date/time controls. |
+| `PHASE-2E-LISTS-SCROLLING-PERFORMANCE.md` | Phase 2E source ledger for FlatList/SectionList ownership, one-screen-scroll architecture, grouped History sticky headers, conservative render profiles and deferred real-device profiling. |
+| `PHASE-2A-2E-NATIVE-FEATURE-INTEGRATION-CORRECTIVE.md` | Corrective source ledger for real native route/data integration across the already-implemented Phase 2A–2E foundation, including authenticated native Function transport and deferred runtime evidence. |
+| `PHASE-2F-NATIVE-ANIMATION-TOUCH-HAPTICS.md` | Phase 2F source ledger for native Reanimated press/composer motion, semantic haptics and reduced-motion ownership. |
+| `PHASE-2G-NATIVE-CHARTS.md` | Phase 2G source ledger for shared chart presentation contracts, React Native SVG Today/Insights/Projection rendering, scrubbing/accessibility and deferred real-device performance proof. |
+| `PHASE-2H-NATIVE-CAMERA-SCANNER.md` | Phase 2H source ledger for Expo Camera barcode/meal-photo assisted entry, native image preparation and authenticated scanner/image backend transport. |
+| `PHASE-2I-NATIVE-BILLING.md` | Phase 2I source ledger for RevenueCat React Native purchase/restore, Firebase UID customer identity, exact catalog mapping and shared Firestore entitlement authority. |
+| `PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md` | Phase 2J source ledger for RNFirebase Analytics/Crashlytics, native consent, Expo Notifications and server-owned push lifecycle. |
+| `PHASE-2K-NATIVE-ADMOB.md` | Phase 2K source ledger for AdMob, UMP, ATT and shared Premium/consent gating. |
+| `FULL-IMPLEMENTATION-AUDIT-2026-09-13.md` | Cross-phase Phase 2A–2K code/source audit, rating, gaps and stop boundary. |
+| `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md` | Staged dependency, test, CNG, web, Firebase, native, EAS, provider and device validation campaign required before Phase 2L. |
 | `LEGACY-RETIREMENT-MANIFEST.md` | Post-stability retirement inventory; intentionally blocked until Expo production cutover is explicitly approved and verified stable. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |

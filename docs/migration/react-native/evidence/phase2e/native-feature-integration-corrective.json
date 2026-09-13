@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-12",
+  "checkpoint": "phase2a2e_native_feature_integration_corrective",
+  "status": "source_implementation_complete_runtime_validation_deferred",
+  "userDirection": {
+    "phase2cAcceptedForSequencing": true,
+    "phase2dAcceptedForSequencing": true,
+    "phase2eAcceptedAsCurrentBaseline": true,
+    "runtimeValidationDeferredUntilSubstantialProgress": true,
+    "nativeFirstImplementationRequired": true
+  },
+  "sourceImplementation": {
+    "coreNativeRoutesUseRealFeatureOwners": true,
+    "coreNativeFirebaseRepositoriesActive": true,
+    "todayUsesVirtualizedLogList": true,
+    "historyUsesVirtualizedHistoryList": true,
+    "quickLogUsesNativeComposer": true,
+    "mealsUsesNativeComposerAndDateTimeField": true,
+    "onboardingAndProfileUseNativeFormsAndDateTimeField": true,
+    "insightsUsesSharedViewModels": true,
+    "projectionUsesSharedBrainController": true,
+    "nativeUserScopedStoreResetOnAccountBoundary": true,
+    "nativeAuthenticatedFunctionTransportImplemented": true,
+    "browserOriginAndTurnstileBehaviorPreserved": true,
+    "generatedNativeRootsAbsent": true
+  },
+  "sourceValidation": [
+    {
+      "command": "npm run migration:phase2a2e:source:validate",
+      "result": "PASS"
+    },
+    {
+      "command": "corrective TypeScript/TSX syntax-transpile audit",
+      "result": "PASS",
+      "claim": "syntax/transpile only; not project typecheck"
+    },
+    {
+      "command": "node --check functions/index.js",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test functions/submissionSecurityHelpers.test.js",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test functions/submissionSecurityHelpers.test.js functions/magicLinkEmailHelpers.test.js",
+      "result": "BLOCKED",
+      "reason": "Functions dependencies were not installed; firebase-functions/params could not resolve. This is not recorded as a source pass."
+    }
+  ],
+  "deployment": {
+    "performed": false,
+    "firebaseBackendRequiredBeforeDependentNativeRuntimeRelease": true,
+    "reason": "functions/index.js changed to support explicitly opted-in authenticated originless native HTTPS requests while preserving browser Origin enforcement and native feedback authentication."
+  },
+  "deferred": [
+    "root dependency install and package-lock reconciliation",
+    "dependency-backed Phase 2A-2E tests",
+    "strict TypeScript project check",
+    "Expo dependency compatibility and Doctor",
+    "clean CNG prebuild after reconciled dependencies",
+    "iOS and Android development builds",
+    "EAS build evidence",
+    "real-device auth/link lifecycle QA",
+    "real-device native feature CRUD/navigation/keyboard/composer/list QA",
+    "real-device list performance and memory profiling",
+    "VoiceOver/TalkBack and dynamic-text validation"
+  ],
+  "nextMasterPlanPhase": "2F",
+  "nextMasterPlanPhaseStarted": false
+}

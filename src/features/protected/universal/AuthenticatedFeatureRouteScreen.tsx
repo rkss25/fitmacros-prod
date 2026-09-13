@@ -1,14 +1,14 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { Badge, Button, Card, Text } from '@/components/primitives';
+import { VirtualizedScreenList } from '@/components/lists';
+import { Button, Card, Text } from '@/components/primitives';
 import { spacingTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
 import RouteSeo from '@/web/seo/RouteSeo';
 
 import {
   getAuthenticatedFeatureRouteDefinition,
-  PHASE1I_REQUIREMENT_LABELS,
   type AuthenticatedFeatureRoutePath,
 } from './protectedFeatureRegistry';
 
@@ -31,51 +31,51 @@ export default function AuthenticatedFeatureRouteScreen({ path }: AuthenticatedF
   return (
     <>
       <RouteSeo path={path} />
-      <ScrollView
+      <VirtualizedScreenList
         contentContainerStyle={styles.content}
-        style={[styles.root, { backgroundColor: theme.colors.systemBackground }]}
-      >
-        <Card style={styles.card}>
-          <View style={styles.header}>
-            <Badge
-              label={`Phase 1I · ${PHASE1I_REQUIREMENT_LABELS[route.requirement]}`}
-              variant="accent"
-            />
-            <Text accessibilityRole="header" variant="screenTitle">{route.title}</Text>
-            <Text tone="secondary">{route.description}</Text>
-          </View>
-
-          <Card variant="subtle" style={styles.statusCard}>
-            <Text variant="sectionTitle">Native compile surface</Text>
-            <Text tone="secondary" variant="bodySmall">
-              Phase 1I restores protected-feature parity on Expo web while this native-rendered route stays browser-free and compile-safe. Native navigation, sheets, keyboard behavior, gestures, charts, camera and provider-specific integrations are completed and polished in Phase 2.
-            </Text>
-          </Card>
-
-          {showTodayAction || showProfileAction ? (
-            <View accessibilityLabel="Feature navigation" style={styles.actions}>
-              {showTodayAction ? (
-                <Button
-                  accessibilityLabel="Open Today"
-                  onPress={() => router.push('/today' as never)}
-                  variant="secondary"
-                >
-                  Today
-                </Button>
-              ) : null}
-              {showProfileAction ? (
-                <Button
-                  accessibilityLabel="Open Profile"
-                  onPress={() => router.push('/profile' as never)}
-                  variant="secondary"
-                >
-                  Profile
-                </Button>
-              ) : null}
+        data={[route]}
+        keyExtractor={(item) => item.path}
+        performanceProfile="screen"
+        renderItem={({ item }) => (
+          <Card style={styles.card}>
+            <View style={styles.header}>
+              <Text accessibilityRole="header" variant="screenTitle">{item.title}</Text>
+              <Text tone="secondary">{item.description}</Text>
             </View>
-          ) : null}
-        </Card>
-      </ScrollView>
+
+            <Card variant="subtle" style={styles.statusCard}>
+              <Text variant="sectionTitle">Unavailable right now</Text>
+              <Text tone="secondary" variant="bodySmall">
+                This fitmacros area is not available in the current native build. Try Today or Profile instead.
+              </Text>
+            </Card>
+
+            {showTodayAction || showProfileAction ? (
+              <View accessibilityLabel="Feature navigation" style={styles.actions}>
+                {showTodayAction ? (
+                  <Button
+                    accessibilityLabel="Open Today"
+                    onPress={() => router.navigate('/today' as never)}
+                    variant="secondary"
+                  >
+                    Today
+                  </Button>
+                ) : null}
+                {showProfileAction ? (
+                  <Button
+                    accessibilityLabel="Open Profile"
+                    onPress={() => router.push('/profile' as never)}
+                    variant="secondary"
+                  >
+                    Profile
+                  </Button>
+                ) : null}
+              </View>
+            ) : null}
+          </Card>
+        )}
+        style={[styles.root, { backgroundColor: theme.colors.systemBackground }]}
+      />
     </>
   );
 }

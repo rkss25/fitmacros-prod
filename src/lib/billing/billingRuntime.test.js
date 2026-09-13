@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { BILLING_PROVIDERS, getBillingRuntimePolicy } from './billingRuntime';
+import {
+  BILLING_PROVIDERS,
+  buildNativeBillingRuntimePolicy,
+  getBillingRuntimePolicy,
+} from './billingRuntime';
 
 describe('billingRuntime', () => {
   it('keeps the forward web/PWA runtime on Paddle with the shared Firestore entitlement contract', () => {
@@ -17,6 +21,27 @@ describe('billingRuntime', () => {
       web: 'paddle',
       native: 'revenuecat',
       entitlement: 'firebase_firestore',
+    });
+  });
+
+  it('builds a native-only RevenueCat policy without enabling Paddle checkout or portal', () => {
+    expect(buildNativeBillingRuntimePolicy({
+      platform: 'ios',
+      configured: true,
+      missingKeys: [],
+      usesTestStore: true,
+    })).toEqual({
+      isNativeBillingRuntime: true,
+      nativePlatform: 'ios',
+      webBillingProvider: 'paddle',
+      nativeBillingProvider: 'revenuecat',
+      entitlementProvider: 'firebase_firestore',
+      canUsePaddleCheckout: false,
+      canUsePaddlePortal: false,
+      canStartNativePurchase: true,
+      nativeBillingConfigured: true,
+      nativeBillingMissingKeys: [],
+      nativeBillingUsesTestStore: true,
     });
   });
 });

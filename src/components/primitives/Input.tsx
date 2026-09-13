@@ -2,47 +2,40 @@ import {
   StyleSheet,
   TextInput,
   View,
-  type StyleProp,
-  type TextInputProps,
-  type TextStyle,
-  type ViewStyle,
 } from 'react-native';
 
 import { controlTokens, radiusTokens, spacingTokens, typographyTokens } from '../../design/tokens';
 import { useFitmacrosTheme } from '../../design/ThemeProvider';
 import { resolveAccessibilityLabel } from './accessibility';
+import type { InputProps } from './Input.types';
+import { getNativeInputIntentDefaults } from './nativeInputIntent';
 import { Text } from './Text';
 
-export type InputProps = Omit<TextInputProps, 'style'> & {
-  label?: string;
-  helperText?: string;
-  error?: string;
-  containerStyle?: StyleProp<ViewStyle>;
-  inputStyle?: StyleProp<TextStyle>;
-};
+export type { InputKeyboardIntent, InputProps } from './Input.types';
 
 export function Input({
   label,
   helperText,
   error,
+  keyboardIntent,
   containerStyle,
   inputStyle,
   accessibilityLabel,
   accessibilityHint,
   editable = true,
-  inputMode,
   ...props
 }: InputProps) {
   const theme = useFitmacrosTheme();
   const supportText = error || helperText;
+  const intentDefaults = keyboardIntent ? getNativeInputIntentDefaults(keyboardIntent) : undefined;
 
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? <Text variant="label">{label}</Text> : null}
       <TextInput
+        {...intentDefaults}
         {...props}
         editable={editable}
-        inputMode={inputMode}
         accessibilityLabel={resolveAccessibilityLabel(accessibilityLabel, label)}
         accessibilityHint={accessibilityHint || supportText || undefined}
         accessibilityState={{ disabled: !editable }}
