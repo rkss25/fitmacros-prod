@@ -15,6 +15,8 @@ const dependencies = packageJson.dependencies || {};
 const scripts = packageJson.scripts || {};
 const packageLock = JSON.parse(read('package-lock.json'));
 const lockRoot = packageLock.packages?.[''] || {};
+const expoLock = packageLock.packages?.['node_modules/expo'] || {};
+const expoCliLock = packageLock.packages?.['node_modules/expo/node_modules/@expo/cli'] || {};
 
 for (const file of [
   'app.config.ts',
@@ -65,6 +67,10 @@ assert(packageJson.devDependencies?.typescript === '~6.0.3', 'TypeScript must re
 assert(lockRoot.devDependencies?.typescript === '~6.0.3', 'package-lock.json root TypeScript dependency must match package.json.');
 assert(Boolean(packageLock.packages?.['node_modules/typescript']), 'package-lock.json must contain a resolved TypeScript entry.');
 
+assert(expoLock.dependencies?.['@expo/cli'] === '^57.0.24', 'Expo 57.0.22 lock metadata must require @expo/cli ^57.0.24.');
+assert(expoCliLock.version === '57.0.24', "package-lock.json must resolve Expo's nested @expo/cli to 57.0.24.");
+assert(expoCliLock.resolved === 'https://registry.npmjs.org/@expo/cli/-/cli-57.0.24.tgz', "package-lock.json must resolve Expo's nested @expo/cli from the 57.0.24 registry tarball.");
+
 assert(scripts.dev === 'expo start --web', 'npm run dev must use Expo web in the forward repository.');
 assert(scripts.build === 'node ./scripts/build-expo-web.mjs', 'npm run build must use the Expo web build owner.');
 assert(scripts.preview === 'node ./scripts/serve-static-web.mjs', 'npm run preview must serve the Expo static export.');
@@ -85,6 +91,8 @@ const expoWebBuildRunner = read('scripts/build-expo-web.mjs');
 assert(expoWebBuildRunner.includes("'export', '--platform', 'web'"), 'The Phase 1K linear web build runner must perform Expo static web export.');
 assert(scripts['expo:assets:validate'] === 'node ./scripts/validate-expo-public-assets.mjs', 'package.json must expose expo:assets:validate.');
 assert(scripts['expo:native:prebuild:validate'] === 'node ./scripts/validate-expo-native-prebuild.mjs', 'package.json must expose the isolated Expo native prebuild validator.');
+const nativePrebuildValidator = read('scripts/validate-expo-native-prebuild.mjs');
+assert(nativePrebuildValidator.includes("'plugins'"), 'The isolated Expo native prebuild validator must copy local config plugins into its temporary CNG workspace.');
 assert(scripts['expo:integration:source:validate']?.includes('validate-foundation-integration.mjs'), 'package.json must expose expo:integration:source:validate.');
 assert(Boolean(scripts['expo:integration:gate']), 'package.json must expose expo:integration:gate.');
 

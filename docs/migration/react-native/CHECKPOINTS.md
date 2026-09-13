@@ -248,3 +248,11 @@ The earlier statement that Phase 2B was blocked until formal Phase 2A closure is
 For the current development approach, source/code audits are the active sequencing evidence while broader dependency-backed, CNG, Mac/EAS and real-device validation is intentionally deferred until the user chooses a substantial validation checkpoint. Deferred checks remain recorded as pending and must never be rewritten as passes.
 
 Phase 2D establishes the native Gesture Handler/Keyboard Controller runtime boundary, native TextInput intent/autofill defaults, keyboard-aware form/composer scrolling, Reanimated handle-only sheet dismissal, platform date/time field ownership and keyboard-aware tab behavior. See `PHASE-2D-KEYBOARD-FORMS-COMPOSERS.md`. That historical stop boundary is superseded by the later explicit Phase 2E authorization recorded above.
+
+## 2026-09-13 — native validation infrastructure corrective checkpoint
+
+- Direct Expo SDK 57 patch alignment: Workflow 1 confirmed clean install, typecheck, web export, variants/forward validation, and `expo install --check` PASS.
+- Nested Expo CLI lock resolution: corrected from `57.0.23` to `57.0.24`, matching the current `expo@57.0.22` dependency range `^57.0.24`; pending clean Workflow 1 replay.
+- Isolated CNG prebuild harness: corrected to copy repository-owned `plugins/` so `withRevenueCatAndroidLaunchMode.cjs` is available in the temporary prebuild workspace; pending development prebuild replay.
+- No generated root `ios/` or `android/` is accepted into source control. Phase 2L remains blocked pending remaining validation gates.
+

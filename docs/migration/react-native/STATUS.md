@@ -511,3 +511,12 @@ The corrective repository expands canonical Vitest discovery to `.test.{js,jsx,t
 Complete only the Phase 1L evidence that requires a native-capable milestone environment. Do not replay accepted Phase 1E–1K validation. The repository-side Phase 1L implementation owns a small source/evidence guard; native Doctor, Xcode/Gradle development compilation and representative `/today` launch are explicit evidence actions.
 
 Do **not** begin Phase 1M automatically. Phase 1M starts only after Phase 1L is accepted or the user explicitly authorizes another sequencing exception. No Firebase deploy, production Vercel cutover, generated-native-root commit, EAS release, or native provider activation is part of the Phase 1L repository implementation.
+
+## 2026-09-13 post-Phase-2K native validation infrastructure corrective
+
+Workflow 1 confirmed the five direct Expo SDK 57 patch alignments and preserved all previously green web/type/source gates. `npx expo install --check` reports dependencies up to date. Expo Doctor still identified one deterministic local dependency mismatch: `expo@57.0.22` requires nested `@expo/cli ^57.0.24`, while the accepted lock resolved `57.0.23`. The lock now resolves `57.0.24` and records the current Expo dependency range; root `package.json` is unchanged.
+
+The first isolated `native:prebuild:development` run failed before CNG generation because `scripts/validate-expo-native-prebuild.mjs` omitted the repository-owned `plugins/` directory from its temporary project copy. `app.config.ts` correctly referenced `./plugins/withRevenueCatAndroidLaunchMode.cjs`; the validator workspace simply did not contain it. The harness now copies `plugins/` alongside `config/firebase`, `src`, and `public`. This is a validation-infrastructure correction only; the RevenueCat plugin itself and native product behavior are unchanged.
+
+Acceptance remains pending a clean Workflow 1 replay of `npm ci`, `npx expo install --check`, `npm run native:doctor`, and `npm run native:prebuild:development`. The two Doctor online checks that previously failed from Expo/RN Directory network responses remain external/inconclusive, while `.expo/` is already ignored and untracked by actual Git evidence. Phase 2L remains blocked.
+

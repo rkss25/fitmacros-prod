@@ -1183,3 +1183,16 @@ Corrective repository behavior:
 6. separate preview deployment was explicitly waived by the user; live production smoke and stability remain pending.
 
 Do not rerun historical recursive phase chains. After Vercel reports the corrected deployment Ready, run only the short live production smoke and representative authenticated browser checks. Legacy retirement remains blocked until production is stable.
+
+## 2026-09-13 — native validation infrastructure corrective matrix update
+
+| Gate | Current result | Evidence / next action |
+| --- | --- | --- |
+| Clean root install after Expo patch alignment | PASS | Workflow 1 `npm ci` installed 972 packages. |
+| Strict TypeScript | PASS | `npm run expo:typecheck` returned 0 errors. |
+| Expo dependency compatibility | PASS for direct SDK packages | `npx expo install --check` reports `Dependencies are up to date`. |
+| Expo Doctor | PARTIAL / understood | 17/21; two online checks failed from network responses, `.expo/` warning conflicts with Git evidence, nested CLI `57.0.23` mismatch corrected in this checkpoint and awaits replay. |
+| Isolated development CNG prebuild | BLOCKED -> corrective implemented | First replay failed because temporary validation copy omitted `plugins/`; validator now copies local config plugins. Replay required. |
+| Root generated native projects | PASS | `ios/` and `android/` remain absent under CNG ownership. |
+| Phase 2L | BLOCKED | Continue post-Phase-2K validation before any new migration phase. |
+

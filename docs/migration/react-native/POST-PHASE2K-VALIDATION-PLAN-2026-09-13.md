@@ -284,3 +284,22 @@ Also reconcile the stale `src/platform/consent/consentService.native.ts` pending
 ## Gate to resume implementation
 
 Only after the validation campaign produces an understood current state should the migration-control workflow determine whether Phase 2L can begin. Failures must be classified and fixed at the authoritative layer; do not continue feature implementation around unresolved native build/runtime defects.
+
+### Stage 3 corrective checkpoint — 2026-09-13
+
+The direct Expo SDK 57 patch alignment has passed Workflow 1 clean install, strict TypeScript, affected source checks, variants/forward validation, static web export, and `expo install --check`. Two deterministic infrastructure issues were then isolated before native generation:
+
+1. the accepted lock still described `expo@57.0.22` as depending on `@expo/cli ^57.0.23` and resolved nested CLI `57.0.23`, while the current Expo package requires `^57.0.24`;
+2. the isolated prebuild validator omitted the local `plugins/` directory, so the RevenueCat Android launch-mode config plugin could not resolve in the temporary CNG workspace.
+
+Both are corrected without product/runtime changes. The next Stage 3 acceptance replay is intentionally narrow:
+
+```bash
+npm ci --registry=https://registry.npmjs.org
+npx expo install --check
+npm run native:doctor
+npm run native:prebuild:development
+```
+
+Do not advance to Phase 2L from source checks alone. A successful isolated development prebuild must generate both native projects in the temporary workspace, confirm `app.fitmacros.app.dev`, clean up the workspace, and leave root `ios/` / `android/` absent.
+

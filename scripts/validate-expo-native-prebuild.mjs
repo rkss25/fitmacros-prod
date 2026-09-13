@@ -63,6 +63,7 @@ const copyEntries = [
   'package-lock.json',
   'tsconfig.json',
   'config/firebase',
+  'plugins',
   'src',
   'public',
 ];

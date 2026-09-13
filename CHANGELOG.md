@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K native validation infrastructure corrective
+
+- Workflow 1 replay confirmed the Expo SDK 57 direct patch alignment: clean `npm ci`, strict TypeScript, Phase 2H source audit, app variants, Expo-only forward validation, full Expo web static export, and `npx expo install --check` all pass.
+- Expo Doctor still reported one deterministic dependency issue: `expo@57.0.22` expects nested `@expo/cli ^57.0.24`, while the accepted lock still resolved `57.0.23`. Updated only the Expo lock metadata/nested CLI resolution to `57.0.24`; root `package.json` remains unchanged.
+- The first isolated development CNG prebuild did not reach generation because the validator copied `app.config.ts` but omitted the repository-owned `plugins/` directory, so `./plugins/withRevenueCatAndroidLaunchMode.cjs` could not resolve. The isolated prebuild validator now copies `plugins/` into its temporary workspace.
+- Hardened the Expo foundation source validator to require both the corrected nested Expo CLI lock state and inclusion of local config plugins in the isolated prebuild workspace.
+- No product/runtime, Firebase, RevenueCat behavior, AdMob policy, Brain/domain logic, navigation, UI, native identity, EAS profile, or provider configuration changed. Clean Workflow 1 `npm ci` + Doctor + isolated CNG prebuild replay remains the acceptance gate; Phase 2L remains blocked.
+
 ## 2026-09-13 — post-Phase-2K Expo SDK 57 Doctor patch-alignment corrective
 
 - Verified the corrected Phase 2I mixed test harness in StackBlitz: 4/4 Functions RevenueCat helper tests and 9/9 app-side RevenueCat tests pass, completing the focused Phase 2B–2K dependency-backed test layer.

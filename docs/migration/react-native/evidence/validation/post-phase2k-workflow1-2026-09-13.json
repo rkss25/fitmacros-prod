@@ -1,7 +1,7 @@
 {
   "date": "2026-09-13",
   "scope": "post-Phase-2K Workflow 1 dependency reconciliation, web/build corrections, source validation, and strict TypeScript corrective campaign",
-  "workflow": "Workflow 1 — Online Repo",
+  "workflow": "Workflow 1 \u2014 Online Repo",
   "sourceBaseline": {
     "artifact": "fitmacros-phase2a2k-full-implementation-audit-source-2026-09-13.zip",
     "sha256": "ce5288d467ca1766ccbc83e00446b1836ff12e22a3b17b967c972ff6d9021fb5",
@@ -183,6 +183,25 @@
         "scripts/validate-phase2h-native-camera-scanner.mjs"
       ],
       "runtimeBehavior": "unchanged"
+    },
+    "nativeValidationInfrastructure": {
+      "status": "implemented_pending_workflow1_replay",
+      "isolatedPrebuildHarness": {
+        "rootCause": "temporary CNG validation copy omitted repository-owned plugins/ while app.config.ts references ./plugins/withRevenueCatAndroidLaunchMode.cjs",
+        "change": "scripts/validate-expo-native-prebuild.mjs now copies plugins/ into the temporary workspace",
+        "productRuntimeBehavior": "unchanged"
+      },
+      "expoCliLock": {
+        "expoVersion": "57.0.22",
+        "requiredCliRange": "^57.0.24",
+        "previousResolved": "57.0.23",
+        "candidateResolved": "57.0.24",
+        "packageJsonChanged": false,
+        "lockOnly": true
+      },
+      "validatorHardening": [
+        "scripts/validate-expo-foundation.mjs requires nested @expo/cli 57.0.24 and local plugins/ copy ownership"
+      ]
     }
   },
   "localValidation": {
@@ -221,12 +240,35 @@
       "actualOfflineInstall": "BLOCKED: npm cache lacks zxing-wasm-3.1.3.tgz; online registry-backed install remains required",
       "expoFoundationSourceValidator": "BLOCKED by pre-existing missing generated expo-env.d.ts in delivered repository; not introduced by this dependency patch",
       "releasePlan": "dependency install YES; Vercel web deploy YES when this dependency checkpoint is released; native binary/build and validation YES because expo-camera/native dependency changed; Firebase deploy NO; EAS Update candidate NO"
+    },
+    "nativeValidationInfrastructureCandidate": {
+      "packageJsonSha256": "5dbf7c283cf2df68fc1293d934bacb17ef5ac90f7bccac574c728ec91cd0001a",
+      "packageLockSha256": "8dcf479975034b4eaf5c0aaf02654a6402b60bbf8977c0da85e897adef6e3249",
+      "packageJsonChanged": false,
+      "packageLockStructuralDelta": [
+        "node_modules/expo.dependencies['@expo/cli']: ^57.0.23 -> ^57.0.24",
+        "node_modules/expo/node_modules/@expo/cli.version: 57.0.23 -> 57.0.24",
+        "node_modules/expo/node_modules/@expo/cli.resolved: cli-57.0.23.tgz -> cli-57.0.24.tgz"
+      ],
+      "sourceValidation": {
+        "expoForward": "PASS",
+        "phase2a2kSource": "PASS",
+        "expoFoundation": "PASS in temporary local validation with generated expo-env.d.ts; generated file removed before packaging",
+        "changedScriptSyntax": "PASS",
+        "npmCiDryRunOffline": "PASS"
+      },
+      "workflow1ReplayRequired": [
+        "npm ci --registry=https://registry.npmjs.org",
+        "npx expo install --check",
+        "npm run native:doctor",
+        "npm run native:prebuild:development"
+      ]
     }
   },
   "remaining": [
-    "verify the five-package Expo SDK 57 patch alignment with online npm install/ci and expo install --check, then rerun Doctor",
-    "inspect StackBlitz Git tracking for .expo before any ignore-rule change",
-    "run clean isolated CNG/prebuild validation after deterministic Doctor/dependency findings are clean or understood",
+    "replay clean npm ci with corrected nested @expo/cli 57.0.24 lock resolution",
+    "rerun expo install --check and Doctor; classify only remaining online/external warnings after the local CLI mismatch is cleared",
+    "rerun isolated development CNG/prebuild with repository-owned plugins/ present in the temporary workspace",
     "run full Functions plus Firestore rules tests",
     "complete Mac native compile/launch, EAS, real-device, provider/store/privacy and authorized Firebase deployment evidence"
   ],
@@ -299,6 +341,17 @@
           "expected": "~57.0.5"
         }
       }
+    },
+    "expoSdk57PatchReplay": {
+      "npmCi": "PASS: 972 packages installed",
+      "expoTypecheck": "PASS: 0 errors",
+      "phase2HSource": "PASS",
+      "expoVariants": "PASS",
+      "expoForward": "PASS",
+      "webBuild": "PASS: Expo static export completed",
+      "expoInstallCheck": "PASS: Dependencies are up to date",
+      "doctor": "17/21; nested @expo/cli 57.0.23 mismatch remained; two online checks failed from network responses; .expo warning contradicted by Git ignore/untracked evidence",
+      "developmentPrebuild": "BLOCKED before generation because temporary validation copy omitted plugins/"
     }
   }
 }
