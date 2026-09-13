@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-09-13 — post-Phase-2K Phase 2I focused-test harness correction
+
+- StackBlitz dependency-backed validation is now green for strict TypeScript, Phase 2B–2H focused tests, Phase 2J focused tests, Phase 2K focused tests, Expo application variants, and Expo-only forward architecture.
+- Identified a validation-harness gap in `migration:phase2i:test`: the script passed `functions/revenueCatBillingHelpers.test.js` to Vitest even though the repository Vitest include contract intentionally covers only `src/**` and `tests/**`. The command therefore exited successfully after 9/9 app-side RevenueCat tests while silently omitting the existing Functions RevenueCat helper suite.
+- Corrected only the Phase 2I npm test command so the existing Functions helper suite runs through Node's built-in `node --test` runner before the three existing app-side Vitest files. This mirrors the already-working Phase 2J mixed Functions/app test pattern and changes no product, RevenueCat, Firebase, billing entitlement, dependency, lockfile, provider, or runtime behavior.
+- Phase 2I focused-test acceptance remains pending one StackBlitz replay of the corrected command. Phase 2L remains blocked while Doctor/CNG, Functions/rules, native/EAS/device, provider/store/privacy and deployment evidence remain open.
+
 ## 2026-09-13 — post-Phase-2K strict TypeScript residual auth narrowing correction
 
 - StackBlitz replay of `npm run expo:typecheck` reduced the dependency-backed failure from 76 errors across 30 files to exactly 2 errors in `src/runtime/auth/AuthSessionProvider.web.tsx`.

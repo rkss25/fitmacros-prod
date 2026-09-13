@@ -167,7 +167,7 @@
     "migration:phase2a2h:source:validate": "npm run migration:phase2a2f:source:validate && npm run migration:phase2h:source:validate",
     "migration:phase2a2h:validate": "npm run migration:phase2a2f:validate && npm run migration:phase2h:validate",
     "migration:phase2i:source:validate": "node ./scripts/validate-phase2i-native-billing.mjs",
-    "migration:phase2i:test": "vitest run src/lib/billing/revenueCatConfig.test.js src/lib/billing/revenueCatNativeModel.test.ts src/lib/billing/billingRuntime.test.js functions/revenueCatBillingHelpers.test.js --pool=forks --poolOptions.forks.singleFork=true",
+    "migration:phase2i:test": "node --test functions/revenueCatBillingHelpers.test.js && vitest run src/lib/billing/revenueCatConfig.test.js src/lib/billing/revenueCatNativeModel.test.ts src/lib/billing/billingRuntime.test.js --pool=forks --poolOptions.forks.singleFork=true",
     "migration:phase2i:validate": "npm run migration:phase2i:source:validate && npm run migration:phase2i:test && npm run expo:typecheck",
     "migration:phase2a2i:source:validate": "npm run migration:phase2a2f:source:validate && npm run migration:phase2g:source:validate && npm run migration:phase2h:source:validate && npm run migration:phase2i:source:validate",
     "migration:phase2a2i:validate": "npm run migration:phase2a2f:validate && npm run migration:phase2g:validate && npm run migration:phase2h:validate && npm run migration:phase2i:validate",

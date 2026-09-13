@@ -2,13 +2,17 @@
 
 ## Current campaign progress — 2026-09-13
 
-Stage 1 root lock reconciliation is complete in Workflow 1: accepted `package.json` and the regenerated root lock agree on all 40 runtime and 13 dev dependencies, and clean `npm ci` installs 972 packages. The lock SHA-256 remains `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`.
+Stage 1 root lock reconciliation is complete in Workflow 1: accepted `package.json` and the regenerated root lock agree on all 40 runtime and 13 dev dependencies, and clean root install succeeds. The lock SHA-256 remains `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`.
 
-Stage 4 web/PWA replay is now green. The native-provider route-graph leak was corrected with `NativeProductRuntime.web.tsx`; the StackBlitz-sensitive recursive public-copy probe was replaced with deterministic public-tree readability validation; and the user then completed `npm run web:build` successfully through Expo static export of 110 routes and final export validation. A subsequent `npm run dev` reached the running web app without the previous Firebase/RevenueCat boundary failure.
+Stage 4 web/PWA replay is green. The native-provider route-graph leak and the StackBlitz-sensitive synthetic public-copy probe are corrected; `npm run web:build` passes through Expo static export of 110 routes and final export validation; `npm run dev` reaches the running web application without the previous Firebase/RevenueCat boundary failure.
 
-Stage 2 has now produced the first real dependency-backed blocker. `npm run expo:typecheck` completed with 76 errors across 30 files. A strict TypeScript corrective pass is implemented at the existing platform/shared-contract owners rather than by weakening `strict`, excluding native files or adding blanket ignores. The delivery workspace confirms the accumulated Phase 2A–2K source gate and Expo-forward architecture gate remain green after the correction.
+Stage 2 strict TypeScript is now **PASS**. StackBlitz progressed from 76 errors across 30 files, to two residual web-auth narrowing errors, to a clean `npm run expo:typecheck` / `tsc --noEmit` result with zero errors.
 
-**Next action:** rerun only `npm run expo:typecheck` in StackBlitz. If clean, proceed to the focused Phase 2 test scripts in small groups, then Expo variants/Doctor/CNG. Do not rerun the giant aggregate chain while triaging unless needed as a final confirmation. Stage 5–11 remain open and Phase 2L remains blocked. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+Focused Phase 2 dependency-backed tests are green for Phase 2B–2H, Phase 2J and Phase 2K. Phase 2I's first run exposed a test-harness gap rather than a product failure: its app-side RevenueCat suites passed 9/9, but the existing Functions RevenueCat helper file was passed to Vitest even though the canonical Vitest include pattern excludes `functions/**`. The npm script is now corrected to run that Functions file with `node --test` before the same app-side Vitest suites.
+
+`npm run expo:variants:validate` and `npm run expo:forward:validate` are both green. Functions dependencies have been installed successfully for validation and are now available for the remaining Functions/rules campaign.
+
+**Next action:** rerun only `npm run migration:phase2i:test` in StackBlitz. If it passes, mark Phase 2B–2K focused tests complete and proceed to `npm run native:doctor` followed by the isolated `npm run native:prebuild:development` gate. Do not begin Phase 2L. Stage 5–11 remain open where they cover Functions/rules, native compile/launch, EAS, real-device, provider/store/privacy and authorized deployment evidence. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
 
 Date: 2026-09-13  
 Purpose: validate the accumulated accepted Phase 2A–2K source implementation before any further migration-phase implementation.

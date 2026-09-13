@@ -1,7 +1,7 @@
 {
   "date": "2026-09-13",
   "scope": "post-Phase-2K Workflow 1 dependency reconciliation, web/build corrections, source validation, and strict TypeScript corrective campaign",
-  "workflow": "Workflow 1 \u2014 Online Repo",
+  "workflow": "Workflow 1 — Online Repo",
   "sourceBaseline": {
     "artifact": "fitmacros-phase2a2k-full-implementation-audit-source-2026-09-13.zip",
     "sha256": "ce5288d467ca1766ccbc83e00446b1836ff12e22a3b17b967c972ff6d9021fb5",
@@ -103,6 +103,35 @@
       "file": "src/runtime/auth/AuthSessionProvider.web.tsx",
       "detail": "Both errors were TS18047 nullable authImplementation references inside memoized closures; the previous 74 errors did not recur.",
       "classification": "single residual TypeScript control-flow narrowing issue after the approved 76-error corrective pass"
+    },
+    "strictTypecheckFinalReplay": {
+      "command": "npm run expo:typecheck",
+      "result": "pass",
+      "errors": 0,
+      "observed": "tsc --noEmit returned cleanly in StackBlitz after the residual auth-narrowing correction"
+    },
+    "functionsDependencyInstall": {
+      "command": "npm --prefix functions ci --registry=https://registry.npmjs.org",
+      "result": "pass",
+      "packagesInstalled": 252,
+      "packagesAudited": 253,
+      "auditWarnings": "4 vulnerabilities (3 moderate, 1 high); not force-fixed"
+    },
+    "focusedPhase2Tests": {
+      "phase2B": "pass: 10/10 Functions-side Node tests + 12/12 app-side Vitest tests",
+      "phase2C": "pass: 12/12",
+      "phase2D": "pass: 9/9",
+      "phase2E": "pass: 3/3",
+      "phase2F": "pass: 5/5",
+      "phase2G": "pass: 7/7",
+      "phase2H": "pass: 16/16 app-side + 38/38 Functions-side",
+      "phase2I": "harness_gap_detected: 9/9 app-side tests passed but Functions RevenueCat helper suite was omitted by Vitest include scope",
+      "phase2J": "pass: 4/4 Functions-side + 3/3 app-side",
+      "phase2K": "pass: 2/2"
+    },
+    "expoConfigurationValidation": {
+      "expoVariants": "pass",
+      "expoForward": "pass"
     }
   },
   "rootCause": {
@@ -130,6 +159,13 @@
         "readability of all repository public files"
       ],
       "productionCopyProof": "Expo static export in npm run web:build"
+    },
+    "phase2ITestHarness": {
+      "status": "implemented_pending_stackblitz_replay",
+      "packageScript": "migration:phase2i:test",
+      "before": "Vitest invocation included functions/revenueCatBillingHelpers.test.js even though vitest.config.js excludes functions/**",
+      "after": "node --test functions/revenueCatBillingHelpers.test.js && Vitest runs the same three app-side RevenueCat test files",
+      "runtimeBehavior": "unchanged"
     }
   },
   "localValidation": {
@@ -156,18 +192,17 @@
       }
     ],
     "dependencyInstallAttempt": "BLOCKED in AI container: npm offline cache is incomplete (ENOTCACHED); no strict TypeScript pass is claimed here",
-    "strictTypecheckReplay": "pending Workflow 1 StackBlitz"
+    "strictTypecheckReplay": "PASS in Workflow 1 StackBlitz: 0 errors"
   },
   "remaining": [
-    "rerun npm run expo:typecheck in StackBlitz against the residual auth-narrowing correction; mark strict TypeScript passed only if clean",
-    "run focused dependency-backed Phase 2 tests in small groups and repair any deterministic failures",
-    "run Expo variants/forward/Doctor and clean CNG validation",
-    "install Functions dependencies and run full Functions plus Firestore rules tests",
+    "rerun npm run migration:phase2i:test in StackBlitz against the corrected mixed Node/Vitest harness and mark Phase 2B-2K focused tests complete only if clean",
+    "run Expo Doctor and clean isolated CNG/prebuild validation",
+    "run full Functions plus Firestore rules tests",
     "complete Mac native compile/launch, EAS, real-device, provider/store/privacy and authorized Firebase deployment evidence"
   ],
   "phase2L": "blocked",
   "strictTypecheckCorrective": {
-    "status": "implemented_pending_stackblitz_replay",
+    "status": "validated_pass",
     "principles": [
       "keep strict TypeScript enabled",
       "no ts-ignore blanket suppression",
@@ -193,10 +228,11 @@
       "web auth implementation invariant narrowing"
     ],
     "residualAuthNarrowing": {
-      "status": "implemented_pending_final_stackblitz_replay",
+      "status": "validated_pass",
       "source": "src/runtime/auth/AuthSessionProvider.web.tsx",
       "change": "resolve authService.implementation through typed getRequiredWebAuthImplementation() before creating memoized closures",
-      "runtimeBehavior": "unchanged; retains existing fail-fast error if the active web auth adapter is unexpectedly unavailable"
+      "runtimeBehavior": "unchanged; retains existing fail-fast error if the active web auth adapter is unexpectedly unavailable",
+      "validation": "StackBlitz npm run expo:typecheck passed with 0 errors"
     }
   }
 }

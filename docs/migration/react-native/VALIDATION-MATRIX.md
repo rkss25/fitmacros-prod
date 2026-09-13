@@ -6,19 +6,26 @@
 | --- | --- | --- |
 | Root `package-lock.json` reconciliation | **PASS** | StackBlitz regenerated the lock from accepted `package.json`; top-level declarations match 40/40 runtime and 13/13 dev dependencies. SHA-256 `9a7702c96da80317e6f05edea0e97a82992317fd162a6a5efdf90f0bc4b53fae`. |
 | Clean root install | **PASS** | `npm ci --registry=https://registry.npmjs.org` installs 972 packages / audits 973. Reported vulnerabilities remain a separate review item; no force-fix was applied. |
-| Expo development web runtime after native-provider boundary fix | **PASS — observed StackBlitz** | Router-server and web bundles complete and the application reaches `Running application "main"`; prior Firebase default-app and RevenueCat native-provider web leak do not recur. |
-| Public-asset validator correction | **PASS** | Required root assets, 110 canonical food icons, registry/disk parity, non-empty files and all 147 public files are checked without the WebContainer-sensitive recursive copy probe. |
-| Corrected `npm run web:build` | **PASS — StackBlitz** | Public content/SEO/assets, Expo web source, static export, 110 static routes, service-worker stamp and final Expo web export validation pass. |
-| Phase 2A–2K source validation | **PASS** | Aggregate source validation reached Phase 2I before the long npm-chain process stalled; Phase 2J and 2K were then run independently and passed. The corrective delivery re-runs the aggregate source gate successfully. |
-| `npm run expo:forward:validate` | **PASS** | Expo-only forward architecture remains intact after the strict TypeScript correction. |
-| First dependency-backed `npm run expo:typecheck` | **FAIL — 76 errors / 30 files** | Deterministic strict TypeScript failures exposed platform declaration gaps, narrow JS-inferred helper signatures, native SDK/type compatibility issues and a few localized callback/union/accessibility problems. |
-| Strict TypeScript corrective source | **IMPLEMENTED — REPLAY PENDING** | Declaration bridges + shared JSDoc contracts + localized API/type corrections are implemented. Source/forward validators pass locally; authoritative `npm run expo:typecheck` must be rerun in StackBlitz. |
-| First corrective `npm run expo:typecheck` replay | **FAIL — 2 errors / 1 file** | StackBlitz reduced the original 76/30 failure to two nullable-capture errors in `AuthSessionProvider.web.tsx`; no other prior TypeScript error recurred. |
-| Residual web-auth narrowing correction | **IMPLEMENTED — FINAL REPLAY PENDING** | Active web auth implementation is now resolved through a typed fail-fast helper, preserving runtime behavior while giving memoized closures a non-null `AuthServiceImplementation`. |
-| Phase 2 focused dependency-backed tests | **PENDING** | Run only after strict TypeScript is clean; isolate phase test scripts rather than relying on one giant nested npm chain during triage. |
-| Phase 2L entry | **BLOCKED** | CNG/native/EAS/device/provider/store/privacy/Functions/rules/deployment evidence remains open. |
+| Functions dependency install | **PASS for validation workspace** | `npm --prefix functions ci --registry=https://registry.npmjs.org` installs 252 packages / audits 253; reported 4 vulnerabilities remain a separate review item. |
+| Expo development web runtime | **PASS — StackBlitz** | Router-server/web bundles complete and the application reaches `Running application "main"`; prior Firebase default-app and native RevenueCat web leak do not recur. |
+| Corrected `npm run web:build` | **PASS — StackBlitz** | Public content/SEO/assets, 110 food icons / 147 readable public files, Expo static export of 110 routes, service-worker stamp and final Expo web export validation pass. |
+| Phase 2A–2K source validation | **PASS** | Aggregate source validation is green; Phase 2J and 2K also passed independently after the StackBlitz long-chain stall. |
+| Final `npm run expo:typecheck` | **PASS — 0 errors** | StackBlitz progression: 76 errors / 30 files → 2 errors / 1 file → clean `tsc --noEmit`. |
+| Phase 2B focused tests | **PASS** | 10/10 Functions-side Node tests + 12/12 app-side Vitest tests. |
+| Phase 2C focused tests | **PASS** | 12/12. |
+| Phase 2D focused tests | **PASS** | 9/9. |
+| Phase 2E focused tests | **PASS** | 3/3. |
+| Phase 2F focused tests | **PASS** | 5/5. |
+| Phase 2G focused tests | **PASS** | 7/7. |
+| Phase 2H focused tests | **PASS** | 16/16 app-side + 38/38 Functions-side. |
+| Phase 2I focused tests | **HARNESS CORRECTED — REPLAY PENDING** | Existing command ran the three app-side RevenueCat suites (9/9) but silently omitted `functions/revenueCatBillingHelpers.test.js` because Vitest excludes `functions/**`. `migration:phase2i:test` now runs that file through `node --test` before the same three Vitest files. |
+| Phase 2J focused tests | **PASS** | 4/4 Functions-side + 3/3 app-side. |
+| Phase 2K focused tests | **PASS** | 2/2. |
+| `npm run expo:variants:validate` | **PASS** | Development, preview and production identities/versions/runtime-update policy validate. |
+| `npm run expo:forward:validate` | **PASS** | Expo Router/runtime/build ownership remains intact; Vite/Capacitor application ownership remains retired. |
+| Phase 2L entry | **BLOCKED** | Corrected Phase 2I replay, Doctor/CNG, full Functions/rules, native/EAS/device/provider/store/privacy/deployment evidence remain open. |
 
-Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; superseded root-lock/typecheck notes should be interpreted against this current entry.
+Full machine-readable provenance: `evidence/validation/post-phase2k-workflow1-2026-09-13.json`. Earlier phase rows below are historical checkpoint records; superseded root-lock/typecheck/test notes should be interpreted against this current entry.
 
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 
