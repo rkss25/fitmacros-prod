@@ -1,3 +1,7 @@
+## 2026-09-14 Vercel dependency-install corrective — root lockfile canonicalized
+
+Vercel production deployment reached `npm ci` and failed before build because its clean installer rejected the root lockfile as missing `expo-image-picker@57.0.17`. The accepted source already declared the dependency and contained a manually appended package record, but the lockfile was not in npm's canonical generated shape. The root lockfile has now been regenerated with npm's package-lock-only writer, with no dependency-version change. `npm ci --ignore-scripts --dry-run` succeeds against the corrected lockfile, and the aggregate Phase 2A–2M source, repository-hygiene and Expo-forward validators remain green. This is a deployment/install corrective only; Phase 2M native/runtime/provider/store evidence remains OPEN.
+
 ## 2026-09-14 Phase 2M source preparation — implementation-complete / validation-deferred checkpoint
 
 Increment 3 source preparation is complete. A dedicated `migration:phase2m:source:validate` gate now chains the accepted Phase 2A–2L/Increment 2 source validators and verifies durable user-facing copy, active parity repositories, release-configuration fail-closed policy, release-checklist ownership and an explicitly OPEN Phase 2M evidence state.

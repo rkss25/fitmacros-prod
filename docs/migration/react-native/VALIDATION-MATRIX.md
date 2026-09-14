@@ -1,3 +1,16 @@
+## 2026-09-14 — Vercel root lockfile corrective validation
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| Vercel clean install at GitHub commit `9d19790` | **FAIL — diagnosed** | `npm ci` reported `Missing: expo-image-picker@57.0.17 from lock file`; build did not reach Expo export. |
+| `npm install --package-lock-only --ignore-scripts --no-audit --no-fund` | **PASS** | Rewrote only root lock metadata into npm-canonical shape; dependency versions unchanged. |
+| `npm ci --ignore-scripts --dry-run` | **PASS** | Corrected lockfile is accepted by the repository's npm 10.9.2 clean-install resolver. |
+| `npm run migration:phase2a2m:source:validate` | **PASS** | Accepted Phase 2 source implementation remains intact after lock correction. |
+| `npm run repo:hygiene:validate` | **PASS** | No transient/generated source introduced. |
+| `npm run expo:forward:validate` | **PASS** | Expo/Vercel forward ownership unchanged. |
+| Full dependency installation / web build in AI container | **BLOCKED — environment transport timeout** | A full install attempt did not complete in the sandbox; no web-build PASS is inferred here. Vercel redeploy is the authoritative online install/build replay. |
+| Phase 2M runtime/release gate | **OPEN** | This corrective does not satisfy native/device/provider/store evidence. |
+
 ## 2026-09-14 — Phase 2M source-preparation validation
 
 | Gate | Result | Notes |

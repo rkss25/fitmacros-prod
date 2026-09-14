@@ -1,3 +1,10 @@
+## 2026-09-14 — Vercel npm lockfile canonicalization corrective
+
+- Diagnosed the Vercel install failure at commit `9d19790`: `package.json` declared `expo-image-picker ~57.0.17`, but the committed lockfile shape had been hand-appended/non-canonical and Vercel's clean `npm ci` rejected it as missing.
+- Regenerated only the root `package-lock.json` with npm's lockfile writer (`npm install --package-lock-only --ignore-scripts --no-audit --no-fund`), preserving all dependency versions and the accepted `expo-image-picker@57.0.17` / `react-native-google-mobile-ads@16.3.4` pins.
+- Verified `npm ci --ignore-scripts --dry-run` succeeds against the corrected lockfile and replayed the aggregate Phase 2A–2M source validator, repository hygiene and Expo-forward validation successfully.
+- No application/runtime behavior, Firebase backend, Brain/domain logic, UI, routes, provider configuration, native generated roots or deployment target changed. Phase 2M runtime/release evidence remains open.
+
 ## 2026-09-14 — Phase 2M Increment 3 source preparation
 
 - Added `migration:phase2m:source:validate` / aggregate Phase 2A–2M source-preparation validation, explicitly separate from the real native release gate.
