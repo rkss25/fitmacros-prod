@@ -17,7 +17,7 @@ export type ConsentServiceImplementation = Readonly<{
     | 'rejectNonEssentialConsent'
     | 'saveConsentPreferences'
   >;
-  storage: Pick<ConsentStorageModule, 'setConsentStorageScope' | 'readStoredConsentState' | 'writeStoredConsentState'>;
+  storage?: Pick<ConsentStorageModule, 'setConsentStorageScope' | 'readStoredConsentState' | 'writeStoredConsentState'>;
 }>;
 
 export type ConsentService = PlatformServiceAdapter<ConsentServiceImplementation>;

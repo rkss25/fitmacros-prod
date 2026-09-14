@@ -1,0 +1,16 @@
+appId: app.fitmacros.app.dev
+name: Phase 2M authenticated core navigation
+---
+- launchApp
+- openLink: "fitmacros-dev://today"
+- assertVisible: "Today"
+- tapOn: "History tab"
+- assertVisible: "History"
+- tapOn: "Quick Log tab"
+- assertVisible: "Quick Log"
+- tapOn: "Insights tab"
+- assertVisible: "Insights"
+- tapOn: "Meals tab"
+- assertVisible: "Meals"
+- tapOn: "Today tab"
+- assertVisible: "Today"

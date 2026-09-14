@@ -1,0 +1,9 @@
+appId: app.fitmacros.app.dev
+name: Phase 2M auth entry smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Sign in to continue"
+- assertVisible: "Continue with Google"
+- assertVisible: "Continue with Facebook"
+- assertVisible: "Email"

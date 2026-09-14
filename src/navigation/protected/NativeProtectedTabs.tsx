@@ -29,7 +29,6 @@ export default function NativeProtectedTabs() {
           backgroundColor: theme.colors.systemBackground,
           paddingLeft: insets.left,
           paddingRight: insets.right,
-          paddingTop: insets.top,
         },
         tabBarActiveTintColor: theme.colors.accentStrong,
         tabBarHideOnKeyboard: true,

@@ -33,27 +33,6 @@ for (const [service, base] of adapterPairs) {
   assert(exists(nativeFile), `Missing ${service} native adapter: ${nativeFile}`);
 }
 
-for (const contract of [
-  'src/platform/serviceAdapter.ts',
-  'src/platform/index.ts',
-  'src/platform/auth/authService.contract.ts',
-  'src/platform/billing/billingService.contract.ts',
-  'src/platform/analytics/analyticsService.contract.ts',
-  'src/platform/ads/adsService.contract.ts',
-  'src/platform/camera/cameraService.contract.ts',
-  'src/platform/consent/consentService.contract.ts',
-  'src/platform/haptics/hapticsService.contract.ts',
-  'src/platform/notifications/notificationsService.contract.ts',
-  'src/platform/storage/storageService.contract.ts',
-  'src/platform/links/linksService.contract.ts',
-  'src/platform/bot-protection/botProtectionService.contract.ts',
-  'src/platform/observability/observabilityService.contract.ts',
-  'src/platform/observability/observabilitySink.ts',
-  'src/data/contracts/firebaseDataService.ts',
-]) {
-  assert(exists(contract), `Missing shared service contract: ${contract}`);
-}
-
 const sharedContractFiles = [
   'src/platform/serviceAdapter.ts',
   'src/platform/index.ts',
@@ -73,6 +52,10 @@ const sharedContractFiles = [
   'src/data/contracts/firebaseDataService.ts',
 ];
 
+for (const contract of sharedContractFiles) {
+  assert(exists(contract), `Missing shared service contract: ${contract}`);
+}
+
 const forbiddenSharedRuntimeTokens = [
   "from 'firebase/",
   'from "firebase/',
@@ -83,6 +66,8 @@ const forbiddenSharedRuntimeTokens = [
   'expo-haptics',
   'expo-notifications',
   'react-native-firebase',
+  'react-native-purchases',
+  'react-native-google-mobile-ads',
   'Platform.OS',
   'window.',
   'document.',
@@ -106,7 +91,6 @@ const forbiddenNativeTokens = [
   '@/lib/firebase/auth',
   '@/lib/firebase/paddleBilling',
   '@/lib/ads/adsense',
-  '@/lib/observability/analytics',
   '@/lib/observability/sentry',
   '@/features/public/lib/publicBotProtection',
   '@/features/assisted-entry/scannerCameraAccess',
@@ -116,14 +100,13 @@ const forbiddenNativeTokens = [
   'document.',
   'navigator.',
   'localStorage.',
-  'Platform.OS',
 ];
 
 for (const file of nativeFiles) {
   if (!exists(file)) continue;
   const source = read(file);
   for (const token of forbiddenNativeTokens) {
-    assert(!source.includes(token), `${file} must not leak the current browser/Capacitor provider into Expo native (${token}).`);
+    assert(!source.includes(token), `${file} must not leak a web/Capacitor provider into Expo native (${token}).`);
   }
 }
 
@@ -131,10 +114,13 @@ const webFiles = adapterPairs.map(([, base]) => `${base}.web.ts`);
 const forbiddenWebTokens = [
   '@capacitor/',
   '@revenuecat/purchases-capacitor',
-  'react-native-firebase',
+  '@react-native-firebase/',
+  'react-native-purchases',
+  'react-native-google-mobile-ads',
   'expo-camera',
   'expo-haptics',
   'expo-notifications',
+  'expo-tracking-transparency',
   'Platform.OS',
 ];
 
@@ -147,10 +133,11 @@ for (const file of webFiles) {
 }
 
 const authWeb = read('src/platform/auth/authService.web.ts');
-assert(authWeb.includes("from '@/lib/firebase/auth'"), 'Web auth adapter must delegate to the current verified Firebase JS Auth owner.');
+assert(authWeb.includes("from '@/lib/firebase/auth'"), 'Web auth adapter must preserve Firebase JS Auth ownership.');
 const authNative = read('src/platform/auth/authService.native.ts');
-assert(authNative.includes("provider: 'react-native-firebase-auth'"), 'Native auth adapter must reserve React Native Firebase Auth as the target provider.');
-assert(authNative.includes('implementation,'), 'Native auth adapter must expose the Phase 1D compile-safe implementation shell.');
+assert(authNative.includes("from '@react-native-firebase/auth'"), 'Native auth adapter must use React Native Firebase Auth.');
+assert(authNative.includes("provider: 'react-native-firebase-auth'"), 'Native auth adapter must report React Native Firebase Auth as active provider.');
+assert(authNative.includes("mode: 'active'"), 'Native auth adapter must report active provider mode.');
 
 const dataWeb = read('src/data/firebase/firebaseDataService.web.ts');
 for (const owner of [
@@ -168,78 +155,78 @@ for (const owner of [
   assert(dataWeb.includes(`/firebase/${owner}'`), `Web Firebase data adapter must delegate to existing owner ${owner}.`);
 }
 const dataNative = read('src/data/firebase/firebaseDataService.native.ts');
-assert(dataNative.includes('NATIVE_FIREBASE_PROVIDER'), 'Native Firebase data boundary must reserve the Phase 1D React Native Firebase provider plan.');
-assert(dataNative.includes('createPendingNativeFirebaseRepositories()'), 'Native Firebase data adapter must expose the Phase 1D compile-safe repository shell.');
+assert(dataNative.includes('NATIVE_FIREBASE_PROVIDER'), 'Native Firebase data boundary must use the shared native Firebase provider plan.');
+assert(dataNative.includes("mode: 'active'"), 'Native Firebase data adapter must report current active mode.');
+assert(dataNative.includes('available: true'), 'Native Firebase data adapter must report current availability.');
+assert(dataNative.includes('createPendingNativeFirebaseRepositories()'), 'Native Firebase data adapter must retain explicit fallbacks only for secondary capabilities that remain unimplemented.');
 
 const billingWeb = read('src/platform/billing/billingService.web.ts');
 assert(billingWeb.includes("from '@/lib/firebase/paddleBilling'"), 'Web billing adapter must preserve Paddle ownership.');
 const billingNative = read('src/platform/billing/billingService.native.ts');
-assert(billingNative.includes("provider: 'revenuecat-react-native'"), 'Native billing adapter must reserve RevenueCat React Native as the target provider.');
-assert(!billingNative.includes('revenueCatNativeBilling'), 'Expo native billing adapter must not reuse the current Capacitor RevenueCat implementation.');
+assert(billingNative.includes("provider: 'revenuecat-react-native'"), 'Native billing adapter must use RevenueCat React Native.');
 
 const adsWeb = read('src/platform/ads/adsService.web.ts');
 assert(adsWeb.includes("from '@/lib/ads/adsense'"), 'Web ads adapter must preserve AdSense ownership.');
 const adsNative = read('src/platform/ads/adsService.native.ts');
-assert(adsNative.includes("provider: 'admob'"), 'Native ads adapter must reserve AdMob as the future provider.');
+assert(adsNative.includes("provider: 'admob-native'"), 'Native ads adapter must report the active AdMob provider.');
+assert(adsNative.includes("mode: 'active'"), 'Native ads adapter must report active mode.');
+
+const consentNative = read('src/platform/consent/consentService.native.ts');
+assert(consentNative.includes("provider: 'shared-consent-runtime-native-persistence'"), 'Native consent adapter must reflect the active shared runtime/native persistence architecture.');
+assert(consentNative.includes("mode: 'active'"), 'Native consent adapter must not retain the stale pending Phase 1 status.');
+assert(!consentNative.includes('storageService'), 'Native consent platform service must not duplicate persistence owned by useConsentPreferences.native.');
+
+const hapticsNative = read('src/platform/haptics/hapticsService.native.ts');
+assert(hapticsNative.includes("provider: 'expo-haptics'"), 'Native haptics adapter must preserve Expo Haptics ownership.');
+
+const notificationsNative = read('src/platform/notifications/notificationsService.native.ts');
+assert(notificationsNative.includes("provider: 'expo-notifications'"), 'Native notifications adapter must preserve Expo Notifications ownership.');
+
+const analyticsNative = read('src/platform/analytics/analyticsService.native.ts');
+assert(analyticsNative.includes("provider: 'firebase-analytics-native'"), 'Native analytics adapter must preserve RNFirebase Analytics ownership.');
+
+const observabilityWeb = read('src/platform/observability/observabilityService.web.ts');
+assert(observabilityWeb.includes("from '@/lib/observability/sentry'"), 'Web observability adapter must preserve the current Sentry owner.');
+const observabilityNative = read('src/platform/observability/observabilityService.native.ts');
+assert(observabilityNative.includes("provider: 'firebase-crashlytics-native'"), 'Native observability adapter must preserve RNFirebase Crashlytics ownership.');
+assert(observabilityNative.includes("mode: 'active'"), 'Native observability adapter must report active mode.');
 
 const botProtectionWeb = read('src/platform/bot-protection/botProtectionService.web.ts');
 assert(botProtectionWeb.includes("provider: 'cloudflare-turnstile'"), 'Web bot-protection adapter must preserve Cloudflare Turnstile ownership.');
 const botProtectionNative = read('src/platform/bot-protection/botProtectionService.native.ts');
 assert(botProtectionNative.includes("provider: 'turnstile-web-only'"), 'Native bot-protection adapter must explicitly exclude Turnstile browser runtime.');
 
-const observabilityWeb = read('src/platform/observability/observabilityService.web.ts');
-assert(observabilityWeb.includes("from '@/lib/observability/sentry'"), 'Web observability adapter must preserve the current Sentry owner.');
-const observabilityNative = read('src/platform/observability/observabilityService.native.ts');
-assert(observabilityNative.includes("provider: 'native-observability-pending'"), 'Native observability adapter must remain provider-pending until the native observability phase.');
-const observabilitySink = read('src/platform/observability/observabilitySink.ts');
-assert(!observabilitySink.includes('window.') && !observabilitySink.includes('document.'), 'Shared observability sink must remain browser-neutral.');
-
-const cameraWeb = read('src/platform/camera/cameraService.web.ts');
-assert(cameraWeb.includes('scannerCameraAccess'), 'Web camera adapter must delegate to the current browser camera owner.');
 const cameraNative = read('src/platform/camera/cameraService.native.ts');
-assert(cameraNative.includes("provider: 'expo-camera'"), 'Native camera adapter must reserve expo-camera as the target provider.');
+assert(cameraNative.includes("provider: 'expo-camera'"), 'Native camera adapter must preserve Expo Camera ownership.');
+
+const storageNative = read('src/platform/storage/storageService.native.ts');
+assert(storageNative.includes("provider: 'async-storage'"), 'Native storage adapter must preserve AsyncStorage ownership.');
 
 const linksNative = read('src/platform/links/linksService.native.ts');
-assert(linksNative.includes("from 'expo-linking'"), 'Native link adapter should use the already-installed Expo Linking provider.');
-
-for (const legacyArea of ['src/app', 'src/features', 'src/stores', 'src/core', 'src/domain']) {
-  if (!exists(legacyArea)) continue;
-  const stack = [path.join(root, legacyArea)];
-  while (stack.length) {
-    const current = stack.pop();
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-      const absolute = path.join(current, entry.name);
-      if (entry.isDirectory()) {
-        stack.push(absolute);
-      } else if (/\.(js|jsx|ts|tsx)$/.test(entry.name)) {
-        const relative = path.relative(root, absolute).replaceAll(path.sep, '/');
-        const source = fs.readFileSync(absolute, 'utf8');
-        assert(!source.includes('@/platform/'), `${relative} must not start consuming Phase 1B.4 platform services before feature/runtime migration is authorized.`);
-        assert(!source.includes('@/data/firebase/'), `${relative} must not start consuming Phase 1B.4 Firebase adapters before feature/runtime migration is authorized.`);
-      }
-    }
-  }
-}
+assert(linksNative.includes("from 'expo-linking'"), 'Native link adapter must preserve Expo Linking ownership.');
 
 const packageJson = JSON.parse(read('package.json'));
-for (const deferredDependency of [
+for (const activeDependency of [
   '@react-native-firebase/app',
   '@react-native-firebase/auth',
   '@react-native-firebase/firestore',
+  '@react-native-firebase/analytics',
+  '@react-native-firebase/crashlytics',
   '@react-native-async-storage/async-storage',
-  'expo-secure-store',
   'expo-camera',
   'expo-haptics',
   'expo-notifications',
   'react-native-purchases',
+  'react-native-google-mobile-ads',
 ]) {
-  assert(!packageJson.dependencies?.[deferredDependency], `Phase 1B.4 must not install deferred native provider package ${deferredDependency}.`);
+  assert(Boolean(packageJson.dependencies?.[activeDependency]), `Current native provider dependency must remain declared: ${activeDependency}.`);
 }
 
 if (failures.length) {
-  console.error(`Expo Phase 1B.4 platform service adapter validation failed (${failures.length}):`);
+  console.error(`Expo platform service adapter validation failed (${failures.length}):`);
   failures.forEach((message) => console.error(`- ${message}`));
   process.exit(1);
 }
 
-console.log('Expo Phase 1B.4 platform service adapter validation passed.');
+console.log('Expo platform service adapter validation passed against the current Phase 2 runtime.');
+console.log('Verified: shared contracts remain provider-neutral, web/native providers stay isolated, active native adapters report current providers, and secondary Firebase fallbacks remain explicit.');

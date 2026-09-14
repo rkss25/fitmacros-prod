@@ -1,5 +1,34 @@
+## 2026-09-14 Phase 2M source-preparation risks
+
+| Risk | Severity | Mitigation / current disposition | Closure evidence |
+| --- | --- | --- | --- |
+| Source-complete label is mistaken for native release PASS | Critical | all Phase 2M docs/evidence use `SOURCE PREPARATION COMPLETE` and keep runtime/release gate OPEN | Workflow 2 evidence matrix fully closed |
+| Production billing silently falls back to Test Store | Critical | source validator guards production Test Store block + platform public SDK key requirement | production EAS/store sandbox/internal verification |
+| Live AdMob requests start with partial live configuration | High | source validator guards explicit live enablement + app ID + unit ID requirement | device UMP/ATT/test/live verification |
+| User sees migration/development copy in normal routes | Medium | public and not-found native flows use durable product language; source gate rejects known migration copy | native/web route smoke |
+
+## 2026-09-14 Increment 2 parity risks
+
+| Risk | Severity | Mitigation / current disposition | Closure evidence |
+| --- | --- | --- | --- |
+| New image-picker native dependency invalidates prior compile proof | High | Pin Expo-compatible `expo-image-picker ~57.0.17`; keep CNG permission config in source; do not reuse Stage 6 compile as current proof | clean iOS/Android CNG compile + launch in Workflow 2 |
+| Native profile-photo implementation drifts from web document contract | High | preserve bounded embedded `photoURL` + self-hosted avatar references; no new Storage/schema owner | web/native account can read same avatar/photo records; device QA |
+| Native no-Origin HTTPS support weakens browser request protection | High | only allow missing Origin for `platform=ios/android`; affected endpoints immediately require Firebase bearer auth; browser Origin policy unchanged | full Functions suite + deployed native smoke |
+| Deletion grace state hydrates normal product data before restore decision | High | protected native runtime checks lifecycle before normal store bootstrap | device login/delete/restore/relaunch QA |
+| Pending-repository cleanup creates dead infrastructure | Medium | Brain memory/session warmup/admin remain pending unless an actual native consumer requires them | consumer audit recorded in Increment 2 doc |
+| Native secondary-route discoverability remains fragmented | Medium | navigation-owned More/settings surfaces canonical existing routes without new `/more` URL | device navigation/back/accessibility QA |
+
 # fitmacros React Native migration risk register
 
+## 2026-09-14 Phase 2L Increment 1 risk update
+
+| Risk | Severity | Current treatment | Closure evidence |
+| --- | --- | --- | --- |
+| Stale migration validators could reject valid Phase 2 native ownership or encourage rollback to the Phase 1 compile shell | High | Phase 1D and platform-adapter validators now assert the current provider architecture while preserving web/native boundary guards | Current source validators PASS; future provider changes must update the same guards deliberately |
+| Native server-owned Function operations could be mistaken for Firestore-offline-capable mutations | High | `nativeHttp.native.ts` explicitly declares network-required/no-durable-queue semantics and returns `native_function_network_required` on transport failure | Workflow 2 airplane-mode/network-recovery QA plus product-screen retry/error UX review |
+| A speculative background/health/watch dependency could expand first-release scope and destabilize CNG/store/privacy work | Medium/High | Phase 2L validator rejects the currently identified speculative dependency classes; no such dependency added | Explicit user-approved product requirement plus dedicated architecture/privacy/build evidence before adding one |
+| Consent could split into duplicate native state/persistence models | High | Native consent service now exposes the same shared runtime but leaves persistence with the existing Phase 2J hook/AsyncStorage/Firestore path | Focused tests + device consent persistence/analytics/ads gating QA in Workflow 2 |
+| Secondary native Firebase fallbacks could be mistaken for Phase 2L requirements and implemented blindly | Medium | Seven remaining capabilities stay explicit pending seams and are deferred to consumer/parity audit | Increment 2 consumer-level implementation decisions and focused validators |
 
 ## 2026-09-13 Stage 6 validation risks
 
@@ -427,3 +456,14 @@ Likelihood and impact are qualitative: Low / Medium / High / Critical impact whe
 | RevenueCat webhook configuration/delivery is incomplete | Medium until production setup | Critical | preserve authorized/idempotent webhook owner; verify dashboard auth, Firebase deployment and Firestore propagation before release | purchase succeeds in store but shared entitlement never updates | 2I/backend release |
 | `react-native-purchases` is treated as OTA-safe against an old binary | Medium until validation/release | Critical | classify Phase 2I as native dependency/CNG change; regenerate lock and build fresh binary | EAS Update tries to execute SDK against binary built before Phase 2I | 2I/release |
 | Deferred lock hides dependency incompatibility | Medium until reconciliation | High | regenerate root lock from accepted package.json and run strict/Expo/CNG/native gates before release | npm install/Expo doctor/prebuild reveals incompatible dependency graph | 2I/validation |
+
+## 2026-09-14 — Phase 2 final-gate risks
+
+| Risk | Severity | Current mitigation / closure criterion |
+| --- | --- | --- |
+| Source-complete state is mistaken for Phase 2M release acceptance | High | `migration:phase2m:release:gate` is fail-closed and reads the required machine-readable evidence ledger; Phase 2/2M docs remain explicitly OPEN until every required row passes. |
+| Native E2E requires credentials and tempts introduction of a production auth bypass | High | Maestro authenticated flows require an already-signed-in development test account. Source validation rejects embedded credential/bypass markers. Closure requires real provider/session QA, not a test-only production shortcut. |
+| Historical native compile evidence is reused after the `expo-image-picker` dependency change | High | Final evidence ledger requires fresh current CNG/native builds. Stage 6 compile results remain historical only. |
+| Registry/network outage masks dependency-backed regressions | Medium | Current AI-container `npm ci` is recorded BLOCKED on `EAI_AGAIN`; no TypeScript/Vitest/build PASS is inferred. Workflow 2 must perform the clean install and full dependency-backed gates. |
+| Manual/store/provider evidence drifts out of sync with source | High | The final evidence ledger owns explicit rows for auth/links, RevenueCat, notifications/observability, AdMob/privacy, EAS/signing, internal distribution and store privacy/metadata; final gate cannot pass while any row is not `passed`. |
+

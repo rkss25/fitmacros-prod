@@ -1,4 +1,45 @@
+## 2026-09-14 — Phase 2M Increment 3 source preparation
+
+- Added `migration:phase2m:source:validate` / aggregate Phase 2A–2M source-preparation validation, explicitly separate from the real native release gate.
+- Guarded accepted Increment 2 native profile-photo/quota/account-lifecycle/More ownership and preserved audited deferred Brain-memory/session-warmup/Admin seams.
+- Added source checks that production RevenueCat cannot fall back to Test Store and live AdMob requires explicit live enablement plus App ID and placement unit ID.
+- Removed user-facing migration-phase copy from the native public route surface.
+- Replaced the Expo `Universal route foundation` not-found placeholder with a normal `Page not found` state and Home recovery action.
+- Added Phase 2M durable docs/evidence and updated status, checkpoints, validation matrix, parity matrix, risk register, release checklist, master plan, development rules and internal Wiki.
+- Phase 2M remains OPEN. No native build/device/accessibility/provider/store/internal-test gate was relabeled as passed and no Firebase deployment was performed.
+- A clean `npm ci --ignore-scripts` retry was attempted in this AI workspace but did not complete before the environment transport timeout; the partial `node_modules` tree was removed, so dependency-backed test/typecheck status remains blocked rather than inferred.
+
+## 2026-09-14 — Phase 2L completion Increment 2 native parity
+
+- Added native Profile avatar/photo parity using `expo-image-picker` and the existing Expo image-manipulation dependency while preserving the shared bounded `photoURL`/preset-avatar contract.
+- Activated native `profileImages`, `usageQuota`, and `accountLifecycle` repositories; narrowed compile-safe pending seams to Brain memory, session warmup, admin claims and admin API after real consumer audit.
+- Added Function-backed native quota behavior without copying browser `localStorage` cache semantics.
+- Added native account deletion/status/restore screens and protected-runtime restore guard before normal user-store bootstrap.
+- Added navigation-owned native More/settings discoverability over existing canonical destinations; no `/more` route and no PWA install prompt were introduced.
+- Hardened affected quota/account-lifecycle Functions for the established authenticated native no-Origin request shape while preserving browser Origin allowlists and Firebase bearer auth.
+- Added Increment 2 source validator, focused repository tests, native endpoint Origin/auth guard tests, migration evidence/docs, privacy map and release-checklist updates.
+- Validation: parity source gate PASS; aggregate Phase 2A–2L source gate PASS; repo hygiene PASS; Expo-forward PASS; Phase 1L/1M source gates PASS; native endpoint Origin/auth tests PASS 5/5. Dependency-backed app tests/strict TypeScript and clean current CNG/native runtime remain deferred in this AI workspace/Workflow 2.
+- No Firebase deployment was performed. `expo-image-picker` changes native build inputs, so the prior Stage 6 compile is historical rather than proof of this newest repository.
+
 # Changelog
+
+## 2026-09-14 - Phase 2L Increment 1 offline/runtime policy corrective
+
+- Reconciled `nativeFirebasePlan.ts` and historical Phase 1D/platform-adapter validators with the actual Phase 2 runtime: RNFirebase app/auth/Firestore are active, web/native provider boundaries remain enforced, and unused RNFirebase Functions/Storage packages are not installed merely for symmetry.
+- Added a narrow Phase 2L source validator plus aggregate/focused validation scripts. The validator enforces RNFirebase/native offline ownership, rejects PWA service-worker/cache semantics in native files, protects against speculative background/health/watch dependencies, and keeps the seven secondary native Firebase capability gaps explicit for the next parity increment.
+- Made authenticated native Firebase Function transport explicitly online-required: transport failure now returns retryable `native_function_network_required`; no durable mutation queue or background worker was introduced.
+- Reconciled `consentService.native.ts` with the already-active Phase 2J consent architecture. It now exposes the shared consent runtime as active while persistence stays with `useConsentPreferences.native` + AsyncStorage + the existing Firestore preference contract, avoiding duplicate consent state/storage ownership.
+- Added focused source tests for the current native Firebase plan and native consent service, plus durable Phase 2L docs/evidence and migration status/checkpoint/validation/risk/parity/ADR updates.
+- `npm run migration:phase1d:source:validate` and `npm run migration:phase2l:source:validate` pass. Dependency-backed Vitest/strict TypeScript and real native network-loss/recovery remain pending/deferred until a complete dependency/runtime environment is available. No Firebase deployment, dependency addition, generated native-root change, Brain/domain behavior change, UI redesign, or speculative health/background feature was made.
+
+## 2026-09-14 - Workflow 1 React Native completion handoff
+
+- Added a fresh code-audited Workflow 1 completion handoff for the final Stage 6 repository. Aggregate Phase 2A-2K source validation, repository hygiene, Expo-forward architecture, Phase 1L source compile-gate validation and Phase 1M source cutover-readiness validation pass in the handoff environment.
+- Added `docs/migration/react-native/WORKFLOW1-REACT-NATIVE-COMPLETION-AUDIT-2026-09-14.md` and matching machine-readable audit evidence.
+- Added `docs/migration/react-native/CONTINUATION-PROMPT-WORKFLOW1-RN-COMPLETION-2026-09-14.md` to guide the next office session toward code-audit-first React Native source completion while deferring native runtime/provider/store configuration until Workflow 2 at home.
+- Recorded the current source findings: core native Firebase repositories are active, while `brainMemory`, `profileImages`, `sessionWarmup`, `usageQuota`, `adminClaims`, `accountLifecycle` and `adminApi` remain compile-safe pending fallbacks requiring consumer-level classification before Phase 2M; the dedicated native consent service status is stale relative to the active Phase 2J consent runtime; native Profile avatar/account-lifecycle parity remains a high-priority audit item.
+- Reaffirmed the authoritative Phase 2L policy: do not add speculative background, HealthKit/Health Connect, widget, Live Activity or watch code merely to advance phase numbering. Phase 2M remains an external/native evidence gate and is not marked passed.
+- No runtime/product UI, Brain/domain behavior, Firebase backend, billing, ads, auth, navigation, dependency, lockfile, generated native root or deployment configuration was changed in this handoff.
 
 ## 2026-09-13 — Workflow 2 Stage 6 compile gates complete / launch handoff checkpoint
 
@@ -603,3 +644,15 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Hardened the isolated native prebuild validator to require the expected variant scheme (`fitmacros-dev`, `fitmacros-preview`, or `fitmacros`) and RevenueCat-safe `singleTop` in the generated Android manifest before a CNG prebuild can pass.
 - Strengthened Phase 2I / Expo foundation source guards for the compatibility plugin and generated-manifest validation contract.
 - No application feature logic, billing entitlement logic, Firebase runtime, UI, package dependency, or lockfile behavior changed. Workflow 1 prebuild replay remains the acceptance gate.
+
+## 2026-09-14 — Phase 2 final source completion / Phase 2M executable gate
+
+- Added repository-owned Maestro Phase 2M smoke flows for signed-out auth entry, authenticated primary navigation, Profile/avatar/More/account-entry parity and representative scanner/notifications/Premium/Projection surfaces, camera-permission fallback, and Android airplane-mode shell recovery.
+- Added source validation protecting the Maestro suite from embedded credentials or a production authentication bypass.
+- Added `docs/migration/react-native/evidence/phase2m/release-gate.json` and a fail-closed `migration:phase2m:release:gate` command covering the final dependency/test/native/device/accessibility/provider/store/backend/distribution/submission evidence.
+- Added `PHASE-2-FINAL-SOURCE-COMPLETION.md` and `PHASE-2M-RELEASE-GATE.md` so source completion and final release acceptance cannot be conflated.
+- Reconciled the high-level native release checklist so already-implemented RevenueCat/analytics/crash/notifications/AdMob source ownership is marked as source-complete while real store/provider/privacy/device verification remains open.
+- Aggregate `migration:phase2a2m:source:validate` and the new Phase 2M E2E source guard pass.
+- A clean dependency install attempt in the AI container was blocked by npm registry DNS `EAI_AGAIN`; the incomplete `node_modules` tree was removed and no dependency-backed TypeScript/Vitest/native-build result is claimed.
+- No Firebase deployment, store submission, EAS release, provider-console mutation, Brain/domain formula change or unrelated product refactor was performed.
+

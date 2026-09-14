@@ -523,6 +523,23 @@ Complete the parity matrix, run full web/PWA/integration/native smoke evidence, 
 
 Complete native navigation, keyboard, sheets/composers, gestures, lists, charts, camera, native auth/deep links, RevenueCat, notifications, analytics/crash reporting, AdMob when separately approved, real-device QA, signing, EAS/store release. Phase 2 is not a second rewrite.
 
+#### Phase 2L — Offline, background and future health integration
+
+- Native offline behavior belongs to RNFirebase Firestore persistence/local state rather than the PWA service-worker model.
+- Background processing is added only for a demonstrated product requirement and must respect OS scheduling limits.
+- HealthKit/Health Connect, widgets, Live Activities, Apple Watch and Wear OS are later capabilities unless the user explicitly brings them into scope.
+- The first mobile release must not be blocked by speculative future integrations.
+
+The 2026-09-14 Increment 1 source policy records current RNFirebase ownership, keeps server-owned Function operations network-required without inventing a durable background queue, and reconciles the native consent adapter with the already-active Phase 2J runtime. Runtime network-loss/recovery evidence remains deferred to Workflow 2.
+
+#### Phase 2M — Native release gate
+
+The 2026-09-14 Increment 2 first-release parity pass activates native Profile avatar/photo, Function-backed usage quota and account lifecycle, adds navigation-owned More/settings discoverability, and records Brain-memory/session-warmup/Admin as audited non-consumers/platform-specialized seams rather than blindly implementing them. `expo-image-picker` changes the native build input, so prior compile proof must be refreshed in Workflow 2. No Firebase deployment was performed.
+
+Phase 2M remains an evidence gate. Source preparation may happen in Workflow 1, but native install/launch, real-device behavior, accessibility, signing/deep links, provider/store/privacy configuration, internal testing and final release readiness cannot be marked passed without the corresponding Workflow 2/EAS/store evidence.
+
+As of the 2026-09-14 Increment 3 checkpoint, Workflow 1 source preparation is complete: release-parity owners are guarded, production RevenueCat/AdMob fail-closed source policy is checked, and user-facing migration placeholders were removed from normal native public/not-found flows. This does not change the Phase 2M exit gate; runtime/native/device/provider/store/accessibility/internal-distribution evidence remains open.
+
 ### Historical internal checkpoint mapping
 
 The already-approved internal labels `1B.1`–`1B.6` are retained only for traceability:

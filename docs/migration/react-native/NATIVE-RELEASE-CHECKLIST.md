@@ -1,3 +1,59 @@
+## 2026-09-14 Phase 2 final source-completion checkpoint
+
+- [x] Phase 2A–2L native product source implementation remains present and protected by the aggregate source validator.
+- [x] First-release parity gaps for native Profile avatar/photo, backend-authoritative quota, account lifecycle and native More/settings are implemented.
+- [x] Phase 2M now owns repository Maestro smoke flows for signed-out auth entry plus authenticated core-navigation/profile/account/integration surfaces.
+- [x] Phase 2M now owns a machine-readable release-evidence ledger and executable gate that cannot pass while required evidence remains pending/blocked/deferred.
+- [x] Production RevenueCat and live AdMob source configuration remain fail-closed.
+- [x] No speculative background-task, health, widget, Live Activity or watch dependency was introduced for Phase 2L.
+- [ ] Clean dependency install, strict TypeScript and dependency-backed unit/integration suites pass on the newest repository.
+- [ ] Fresh CNG + current iOS/Android compile/install/launch pass after the latest native dependency set.
+- [ ] Maestro authenticated/signed-out suites and scripted simulator/device core flows pass.
+- [ ] Real-device accessibility/performance/permission/network-loss lifecycle QA passes.
+- [ ] Auth/link, RevenueCat/store, notifications/observability, AdMob/privacy and EAS/signing provider evidence passes.
+- [ ] Current Functions/rules suites pass and any required Firebase deployment is explicitly authorized and post-deploy verified.
+- [ ] TestFlight and Play internal testing pass.
+- [ ] The Phase 2M release-evidence ledger is fully PASS and production submission is explicitly approved.
+
+**Source implementation is complete; Phase 2M and overall Phase 2 remain open until the release evidence above passes.**
+
+## 2026-09-14 Phase 2M source-preparation checkpoint
+
+- [x] Phase 2A–2L + first-release native parity source chain has an aggregate source-preparation guard.
+- [x] Normal native public and not-found flows no longer expose migration-phase placeholder copy.
+- [x] Production RevenueCat source policy fails closed without platform public SDK keys and does not use Test Store fallback.
+- [x] Live AdMob source policy fails closed unless live mode + platform App ID + placement unit ID are present.
+- [x] Native privacy source map includes native profile-photo picker/camera access.
+- [ ] Install dependencies and replay strict TypeScript + focused app tests in the current accepted repository.
+- [ ] Run clean CNG + current iOS/Android compile/launch after the new image-picker native dependency.
+- [ ] Complete simulator + current/representative real-device product-flow QA.
+- [ ] Complete VoiceOver/TalkBack, dynamic type, reduced motion and touch-target QA.
+- [ ] Verify EAS credentials/builds, signing, Universal/App Links and provider configuration.
+- [ ] Verify RevenueCat real products, purchase/restore and webhook propagation.
+- [ ] Verify Expo Notifications/APNs/FCM, Analytics/Crashlytics consent delivery, and AdMob/UMP/ATT/privacy behavior.
+- [ ] Replay the full Functions suite and perform any Firebase deployment only after explicit authorization.
+- [ ] Complete TestFlight and Play internal testing.
+- [ ] Explicitly close Phase 2M and approve production store submission.
+
+**Phase 2M remains open.**
+
+## 2026-09-14 Increment 2 source-completion checkpoint
+
+- [x] Native Profile exposes avatar/photo choose/take/preset/remove source behavior through the shared profile contract.
+- [x] Native profile-photo quota remains server-authoritative; no `localStorage` quota cache is copied into native.
+- [x] Native account lifecycle exposes deletion status, grace/immediate deletion and restore through existing Functions.
+- [x] Normal native protected bootstrap is gated while an account deletion grace period awaits restore/sign-out.
+- [x] Native More/settings exposes existing account/support/legal/app destinations without inventing `/more` or exposing PWA install.
+- [x] Brain memory/session warmup/Admin pending seams have a documented consumer-level disposition rather than blind implementation.
+- [ ] Install accepted dependencies and replay Increment 2 focused app tests + strict TypeScript.
+- [ ] Run clean CNG and current iOS/Android development compile/launch with `expo-image-picker` linked and permissions generated.
+- [ ] Verify photo-library/camera permission denied/allowed/cancel/save/remove/preset flows on iOS and Android.
+- [ ] Verify deletion grace/immediate/restore/relaunch/sign-out behavior against deployed Functions on devices.
+- [ ] Replay full Functions suite, then deploy affected Functions only after explicit user authorization.
+- [ ] Run VoiceOver/TalkBack, dynamic text and touch-target QA for Profile/More/delete/restore surfaces.
+
+**Phase 2M remains open.** This source checkpoint is not native release acceptance.
+
 # fitmacros Phase 2 native release checklist
 
 ## 2026-09-13 full implementation audit checkpoint
@@ -166,29 +222,29 @@ Phase 2H source audit: real native Barcode Scan and Meal Scan use Expo Camera, c
 
 ## RevenueCat/store billing
 
-- [ ] RevenueCat React Native SDK replaces Capacitor billing plugin in active native architecture.
-- [ ] entitlement `premium` confirmed.
-- [ ] offering `default` confirmed.
-- [ ] `$rc_monthly` / `$rc_annual` package mapping confirmed.
+- [x] RevenueCat React Native SDK replaces Capacitor billing plugin in active native architecture.
+- [x] source contract uses entitlement `premium`.
+- [x] source contract uses offering `default`.
+- [x] source contract uses `$rc_monthly` / `$rc_annual` package mapping.
 - [ ] real App Store / Play products are configured.
-- [ ] Firebase UID is used as RevenueCat app user ID where approved.
-- [ ] backend webhook normalization and Firestore entitlement ownership pass.
+- [x] Firebase UID is used as RevenueCat app user ID.
+- [x] backend webhook normalization and Firestore entitlement ownership are implemented in source; live propagation remains a release-evidence item.
 - [ ] purchase/restore/sandbox/internal-track cases pass.
 
 ## Analytics/crashes/notifications/consent
 
-- [ ] shared analytics schema maps to native provider under consent.
-- [ ] no duplicate analytics provider delivery.
-- [ ] native crash/ANR reporting is configured with privacy/release rules.
-- [ ] notification purpose/preferences/permission timing/back-end send path are approved.
-- [ ] tokens are cleaned up on sign-out/account deletion when required.
+- [x] shared analytics schema maps to native provider under consent in source.
+- [x] native source architecture prevents duplicate analytics-provider ownership.
+- [x] native crash reporting is configured in source with privacy/release rules.
+- [x] notification purpose/preferences/permission timing/back-end send path are implemented in source.
+- [x] notification tokens are cleaned up on sign-out/account deletion in source.
 - [ ] App Store privacy and Play Data Safety disclosures match actual SDK behavior.
 
 ## Native ads
 
-- [ ] AdMob is explicitly approved under current ads program before implementation/use.
+- [x] AdMob source implementation is accepted under the current ads program.
 - [ ] platform-specific ad unit IDs are correct.
-- [ ] Premium and consent suppression happens before requests.
+- [x] Premium and consent suppression happens before native ad requests in source.
 - [ ] ATT/IDFA/Google consent/test-device/store privacy requirements pass.
 
 ## Accessibility/device QA

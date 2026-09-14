@@ -1,5 +1,9 @@
 import { useEffect, type PropsWithChildren } from 'react';
 
+import { LoadingIndicator } from '@/components/primitives';
+import AccountDeletionRestoreNativeScreen from '@/features/account/AccountDeletionRestoreNativeScreen';
+import useAccountDeletionGuard from '@/lib/hooks/useAccountDeletionGuard.native';
+
 import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
 import { usePlanKey, useStartBillingListenerAction, useStopBillingListenerAction } from '@/stores/billingStore.selectors';
 import { useClearDailyLogAction, useLoadDayEntriesAction, useLoadDaySummaryAction } from '@/stores/dailyLogStore.selectors';
@@ -38,6 +42,16 @@ export default function NativeProductRuntime({ children }: PropsWithChildren) {
   const stopBillingListener = useStopBillingListenerAction();
   const uid = session.user?.uid || '';
   const plan = usePlanKey() || 'free';
+  const {
+    accountDeletionStatusChecked,
+    accountDeletionPending,
+    accountDeleted,
+    accountDeletionExpiresAtMs,
+    accountDeletionError,
+    canBootstrapUserState,
+    restorePendingDeletion,
+    restorePendingDeletionBusy,
+  } = useAccountDeletionGuard({ authReady: session.authReady, user: session.user });
 
   useEffect(() => {
     if (!uid) {
@@ -73,6 +87,12 @@ export default function NativeProductRuntime({ children }: PropsWithChildren) {
   }, [uid]);
 
   useEffect(() => {
+    if (accountDeleted) {
+      void session.logout();
+    }
+  }, [accountDeleted, session.logout]);
+
+  useEffect(() => {
     const clearUserScopedState = () => {
       stopBillingListener();
       clearProfile();
@@ -88,7 +108,7 @@ export default function NativeProductRuntime({ children }: PropsWithChildren) {
     // reuse cached product data that belonged to the previous Firebase UID.
     clearUserScopedState();
 
-    if (!uid) {
+    if (!uid || !canBootstrapUserState) {
       return clearUserScopedState;
     }
 
@@ -108,6 +128,7 @@ export default function NativeProductRuntime({ children }: PropsWithChildren) {
     clearTarget,
     clearTemplates,
     clearWeightLogs,
+    canBootstrapUserState,
     loadActiveTarget,
     loadDayEntries,
     loadDaySummary,
@@ -117,6 +138,40 @@ export default function NativeProductRuntime({ children }: PropsWithChildren) {
     stopBillingListener,
     uid,
   ]);
+
+  if (uid && !accountDeletionStatusChecked) {
+    return (
+      <LoadingIndicator
+        accessibilityLabel="Checking account status"
+        label="Checking account status…"
+        size="large"
+        style={{ flex: 1 }}
+      />
+    );
+  }
+
+  if (accountDeletionPending) {
+    return (
+      <AccountDeletionRestoreNativeScreen
+        expiresAtMs={accountDeletionExpiresAtMs}
+        error={accountDeletionError}
+        restoring={restorePendingDeletionBusy}
+        onRestore={restorePendingDeletion}
+        onLogout={() => session.logout()}
+      />
+    );
+  }
+
+  if (accountDeleted) {
+    return (
+      <LoadingIndicator
+        accessibilityLabel="Signing out deleted account"
+        label="Signing out…"
+        size="large"
+        style={{ flex: 1 }}
+      />
+    );
+  }
 
   return children;
 }

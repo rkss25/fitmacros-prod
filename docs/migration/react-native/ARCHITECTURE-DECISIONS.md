@@ -1,4 +1,42 @@
+## ADR — 2026-09-14 Phase 2M is an evidence gate, not a source-feature phase
+
+**Decision:** Treat Workflow 1 Increment 3 as Phase 2M source preparation only. Add source guards, remove genuine user-facing migration placeholders, protect production fail-closed configuration and update release evidence, but do not invent native capabilities or mark Phase 2M passed.
+
+**Rationale:** The master plan defines Phase 2M around native builds/devices, accessibility, providers/stores, internal distribution and production release verification. Those claims require Workflow 2/EAS/store evidence. Source-only work can make the repository ready for that campaign but cannot replace it.
+
+**Result:** `migration:phase2m:source:validate` is explicitly a preparation gate. The release checklist and evidence JSON retain all runtime/external rows as OPEN/DEFERRED.
+
+## ADR — 2026-09-14 Increment 2 first-release native parity boundaries
+
+**Decision:** Close Profile avatar/photo, Function-backed quota, account lifecycle and More/settings discoverability using existing shared contracts and server authority. Do not activate Brain-memory/session-warmup/Admin repositories without a real native consumer.
+
+**Rationale:** The migration master plan requires product parity but explicitly permits platform specialization. Repository pending markers are not themselves product requirements. Activating only verified consumers avoids duplicate business logic and dead native infrastructure.
+
+**Profile-photo boundary:** Native uses Expo picker/manipulator but preserves the existing bounded embedded/self-hosted `photoURL` representation and shared profile store. No new Storage/schema owner is introduced in this increment.
+
+**Account/quota boundary:** Firebase Functions remain authoritative. Native HTTPS calls identify platform and may omit browser Origin only when they still pass Firebase bearer authentication.
+
+**Navigation boundary:** More/settings is a native navigation affordance over existing canonical routes, not a new `/more` URL or a copied web install menu.
+
+**Validation consequence:** `expo-image-picker` changes native dependency/CNG inputs; prior Stage 6 compile proof is historical and must be refreshed in Workflow 2.
+
 # fitmacros React Native migration architecture decisions
+
+## ADR — 2026-09-14 — Phase 2L native offline policy stays RNFirebase-first and does not invent background queues
+
+**Decision:** Native Firestore-backed data continues to use React Native Firebase/native Firestore persistence and local state. Server-owned Firebase Function operations remain online-required authenticated HTTPS operations. The client does not add a durable mutation queue/background worker merely to make those server operations appear offline-capable.
+
+**Why:** The authoritative Phase 2L plan explicitly separates native offline behavior from the PWA service worker and allows background work only for a real product requirement. Current fitmacros security/data architecture intentionally keeps several mutations/provider operations server-owned, so silently queuing them on-device would introduce new conflict, idempotency, lifecycle and privacy behavior outside the approved product contract.
+
+**Consequences:** Transport failure for native Function operations is normalized to `native_function_network_required` with retryable semantics. Real network-loss/recovery UX remains a Workflow 2 runtime gate. No background, health, widget, Live Activity or watch dependency is added.
+
+## ADR — 2026-09-14 — Native consent service reflects the active Phase 2J runtime without taking persistence ownership
+
+**Decision:** `consentService.native.ts` is active and exposes the existing shared consent runtime. It does not implement a second native storage layer. `useConsentPreferences.native` remains the native persistence coordinator through AsyncStorage and the existing Firestore preference contract.
+
+**Why:** Phase 2J already implemented working native consent behavior; the old service status was stale migration metadata. Duplicating persistence inside the service would create competing state/storage owners and increase privacy risk.
+
+**Consequences:** Provider/status metadata now matches runtime truth, shared consent semantics remain unchanged, and native persistence/device behavior still requires Workflow 2 evidence.
 
 ## 2026-09-13 Phase 2K — native AdMob source implementation complete
 
@@ -873,3 +911,16 @@ Browser Origin is not an authentication primitive and is not reliably present on
 **Web rule:** Paddle remains web/PWA-only. Native files do not initialize Paddle checkout/portal, and web files do not initialize the RevenueCat native SDK.
 
 **Validation rule:** this ADR records source architecture only. Store products/keys, native builds, real transactions/restores and webhook delivery remain deferred evidence until actually proven.
+
+## ADR — 2026-09-14 — Phase 2M native E2E uses real development sessions, not an auth bypass
+
+**Decision:** Phase 2M owns Maestro flows under `.maestro/phase2m/`. The signed-out flow may clear local app state and verify the authentication entry surface. Authenticated flows require a persisted real development test-account session and must not introduce a production auth bypass, hard-coded UID, token or credential into application source or test files.
+
+**Why:** The release gate must test the actual auth/session boundary. A test-only production bypass would invalidate the very identity/runtime behavior Phase 2M is supposed to prove.
+
+## ADR — 2026-09-14 — Phase 2M closure is machine-readable and fail-closed
+
+**Decision:** `docs/migration/react-native/evidence/phase2m/release-gate.json` is the final Phase 2 evidence ledger and `scripts/validate-phase2m-release-gate.mjs` is the executable closure guard. Any required status other than `passed` keeps the gate open. Even when all rows become passed, the ledger itself must be explicitly changed to `PASS` after review before the command succeeds.
+
+**Why:** Phase 2M combines automated tests with device/account/store evidence. A fail-closed ledger prevents a later session from inferring release readiness from source validators or historical native builds.
+

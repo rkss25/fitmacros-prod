@@ -1,4 +1,48 @@
+## 2026-09-14 — Phase 2M source-preparation checkpoint
+
+**Checkpoint:** `phase2m_source_preparation_complete_runtime_gate_open`  
+**Classification:** SOURCE PREPARATION COMPLETE — runtime/release evidence deferred
+
+- Full accepted Phase 2A–2L + Increment 2 source chain is protected by a Phase 2M preparation validator.
+- Native public/not-found product flows no longer expose migration-phase placeholder copy.
+- Production RevenueCat and live AdMob fail-closed source policies are explicitly guarded.
+- Release/privacy/checkpoint/parity/risk evidence is updated.
+- Phase 2M itself remains OPEN; no native/device/accessibility/provider/store/deployment gate is relabeled as passed.
+
+## 2026-09-14 — Phase 2L completion Increment 2 / first-release native parity checkpoint
+
+**Checkpoint:** `phase2l_increment2_native_release_parity_source_complete`  
+**Classification:** IMPLEMENTED — runtime validation deferred
+
+- Native Profile avatar/photo workflow is present with Expo image picker/manipulator and the existing shared profile-photo contract.
+- Native usage quota and account lifecycle repositories are active through authenticated server-owned Function contracts.
+- Account deletion grace-period restore blocks normal protected bootstrap until resolved.
+- Native More/settings is discoverable from the protected navigation shell without creating `/more`; Admin/Wiki remain web-focused.
+- Remaining pending repositories are only Brain memory, session warmup, admin claims and admin API after consumer-level audit.
+- Source gates pass; focused native endpoint Origin/auth text guard passes 5/5.
+- New native dependency/CNG/runtime/device evidence remains deferred to Workflow 2; Firebase deployment was not performed; Phase 2M remains open.
+
 # fitmacros React Native migration checkpoints
+
+## 2026-09-14 Phase 2L Increment 1 source checkpoint
+
+Status: `source_policy_implemented_runtime_validation_deferred`.
+
+The narrow Phase 2L source corrective is implemented without adding speculative native capabilities. Current RNFirebase app/auth/Firestore ownership is recorded accurately; native Function transport is explicitly network-required with no durable offline queue; native source is guarded against PWA service-worker/cache ownership; and no background/health/watch/widget/Live Activity dependency is present.
+
+The stale native consent adapter status is reconciled with Phase 2J without creating a second state/persistence owner. The seven consumer-audited secondary native Firebase fallbacks remain explicit for the next parity increment.
+
+Source gates: `migration:phase1d:source:validate` **PASS** and `migration:phase2l:source:validate` **PASS**. Focused dependency-backed tests/strict TypeScript remain pending replay in an environment with a complete dependency install. Network-loss/recovery is **DEFERRED — Workflow 2**. Phase 2M is still OPEN.
+
+## 2026-09-14 Workflow 1 source-completion checkpoint
+
+The user has elected to finish the remaining React Native source development during the office/StackBlitz workflow and defer native runtime/configuration evidence until returning home. This intentionally supersedes the older procedural "do not begin Phase 2L until runtime smoke" stop boundary for **source sequencing only**; no deferred evidence is relabeled as passed.
+
+The final Stage 6 source was re-audited. Aggregate Phase 2A-2K source validation, repository hygiene, Expo-forward ownership, Phase 1L source compile-gate validation and Phase 1M source cutover-readiness validation all pass. Existing real iOS and Android compile evidence remains PASS. Install/launch smoke and external release evidence remain deferred.
+
+Phase 2L must stay narrow and product-driven. No speculative background/HealthKit/Health Connect/widget/watch work is authorized. The next code pass must audit real native offline/network-loss requirements and then classify the remaining pending native Firebase repository members by actual consumer and first-release parity need. Highest-confidence audit targets are profile avatar/photo, account lifecycle, Brain-memory persistence, session lifecycle, usage-quota ownership and the stale native consent service status.
+
+Phase 2M may be prepared at source level but cannot be closed in Workflow 1. See `WORKFLOW1-REACT-NATIVE-COMPLETION-AUDIT-2026-09-14.md`.
 
 ## 2026-09-13 Workflow 2 Stage 6 compile gates green / launch evidence pending
 
@@ -276,3 +320,18 @@ Phase 2D establishes the native Gesture Handler/Keyboard Controller runtime boun
 - Prebuild validator strengthened: generated Android manifest must contain both `singleTop` and the expected variant scheme before the gate passes.
 - Acceptance state: **source corrective implemented; Workflow 1 isolated prebuild replay pending**.
 - Phase 2L: **blocked**.
+
+## 2026-09-14 — Phase 2 final source-completion checkpoint
+
+**Checkpoint:** `phase2_source_implementation_complete_release_gate_open`  
+**Classification:** SOURCE IMPLEMENTATION COMPLETE — Phase 2M release evidence open
+
+- Phase 2A–2L source implementation and Increment 2 first-release parity remain protected by the aggregate source gate.
+- Phase 2M now owns Maestro smoke-flow source for auth entry, authenticated core navigation, Profile/account, representative integration, camera-permission and Android offline-shell surfaces.
+- Phase 2M now owns a machine-readable final evidence ledger plus a fail-closed executable release gate.
+- `migration:phase2m:e2e:source:validate` — **PASS**.
+- `migration:phase2a2m:source:validate` — **PASS**.
+- Clean dependency install in this AI environment — **BLOCKED** by npm registry DNS `EAI_AGAIN`; partial `node_modules` removed.
+- `migration:phase2m:release:gate` — **OPEN by design**, with 17 required evidence rows still blocked/deferred after source validation.
+- No Firebase deployment, EAS submission, store mutation or production submission was performed.
+

@@ -183,6 +183,14 @@ const config: ExpoConfig = {
         barcodeScannerEnabled: true,
       },
     ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Allow fitmacros to access your photos so you can choose a profile photo.',
+        cameraPermission: 'Allow fitmacros to use your camera so you can take a profile photo.',
+        microphonePermission: false,
+      },
+    ],
     ...nativeAuthPlugins,
   ],
   extra: {

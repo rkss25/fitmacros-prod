@@ -1,6 +1,9 @@
 import * as billingModule from '@/lib/firebase/billingRepo.native';
 import * as dailyLogsModule from '@/lib/firebase/dailyLogRepo.native';
 import * as foodImagesModule from '@/lib/firebase/foodImageRepo.native';
+import * as profileImagesModule from '@/lib/firebase/profilePhotoRepo.native';
+import * as usageQuotaModule from '@/lib/firebase/usageQuotaApi.native';
+import * as accountLifecycleModule from '@/features/account/lib/accountDeletionApi.native';
 import * as onboardingModule from '@/lib/firebase/onboardingRepo.native';
 import * as profileModule from '@/lib/firebase/profileRepo.native';
 import * as programPhaseModule from '@/lib/firebase/programPhaseRepo.native';
@@ -34,10 +37,13 @@ const implementation = Object.freeze({
   templates: templatesModule,
   billingEntitlements: billingModule,
   weightLogs: weightLogsModule,
+  profileImages: profileImagesModule,
   programPhase: programPhaseModule,
+  usageQuota: usageQuotaModule,
   autoLog: autoLogModule,
   publicSubmissions: publicSubmissionsModule,
   scanner: scannerModule,
+  accountLifecycle: accountLifecycleModule,
   welcomeEmail: welcomeEmailModule,
 }) as unknown as FirebaseDataRepositories;
 
@@ -47,7 +53,7 @@ const firebaseDataService: FirebaseDataService = createPlatformServiceAdapter({
     provider: NATIVE_FIREBASE_PROVIDER,
     mode: 'active',
     available: true,
-    reason: 'Core native profile/onboarding/targets/daily-log/history/templates/entitlement/weight/program-phase repositories plus authenticated scanner, food-image, feedback and welcome-email Function contracts are active. Later-phase profile-image/admin-native-specialized repositories remain isolated behind their own pending adapters until their controlling phases.',
+    reason: 'Core RNFirebase repositories plus native profile-image, usage-quota, account-lifecycle, scanner and other authenticated server-owned Function contracts are active. Brain-memory/session-warmup/admin capabilities remain explicit pending adapters until verified native consumers require them.',
   }),
   implementation,
 });

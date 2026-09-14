@@ -121,9 +121,19 @@ for (const forbidden of ['@react-native-firebase/', 'react-native-firebase', 'Pl
 }
 
 const nativeData = read('src/data/firebase/firebaseDataService.native.ts');
-assert(nativeData.includes('createPendingNativeFirebaseRepositories()'), 'Native data adapter must provide a non-null compile-safe repository implementation shell.');
-assert(nativeData.includes("mode: 'pending'"), 'Native data adapter must remain explicitly pending until provider activation.');
-assert(nativeData.includes('available: false'), 'Native data adapter must not claim live provider availability.');
+assert(nativeData.includes('createPendingNativeFirebaseRepositories()'), 'Native data adapter must keep explicit pending fallbacks for secondary capabilities that are not yet native-activated.');
+assert(nativeData.includes("mode: 'active'"), 'Native data adapter must report the current active RNFirebase/server-contract provider state.');
+assert(nativeData.includes('available: true'), 'Native data adapter must report current provider availability.');
+for (const activeOwner of [
+  '@/lib/firebase/profileRepo.native',
+  '@/lib/firebase/onboardingRepo.native',
+  '@/lib/firebase/dailyLogRepo.native',
+  '@/lib/firebase/targetRepo.native',
+  '@/lib/firebase/templateRepo.native',
+  '@/lib/firebase/billingRepo.native',
+]) {
+  assert(nativeData.includes(activeOwner), `Native data adapter must preserve current active repository owner ${activeOwner}.`);
+}
 for (const forbidden of ["from 'firebase/", 'window.', 'document.', 'navigator.', 'localStorage.', '@capacitor/']) {
   assert(!nativeData.includes(forbidden), `Native data adapter must remain browser/Capacitor-free (${forbidden}).`);
 }
@@ -138,8 +148,11 @@ for (const moduleName of [
 ]) {
   assert(nativePlan.includes(moduleName), `Native Firebase plan must name provider module ${moduleName}.`);
 }
-assert(nativePlan.includes('liveProviderInstalled: false'), 'Phase 1D must not falsely claim React Native Firebase is installed.');
-assert(nativePlan.includes('compileContractAvailable: true'), 'Phase 1D native compile contract must be explicit.');
+assert(nativePlan.includes('liveProviderInstalled: true'), 'Native Firebase plan must describe the current installed RNFirebase runtime rather than the historical Phase 1 compile shell.');
+assert(nativePlan.includes('phase2ProviderFlowsActive: true'), 'Native Firebase plan must record that Phase 2 provider flows are active.');
+assert(nativePlan.includes('functionsTransportRequiresNetwork: true'), 'Native Firebase plan must explicitly classify server-owned Function transport as network-required.');
+assert(nativePlan.includes('functionsDurableOfflineQueueEnabled: false'), 'Native Firebase plan must not claim an invented durable Function queue.');
+assert(nativePlan.includes('compileContractAvailable: true'), 'Native Firebase compile contract must remain explicit.');
 
 const authContract = read('src/platform/auth/authService.contract.ts');
 assert(!authContract.includes("typeof import('@/lib/firebase/auth')"), 'Auth contract must not derive its public shape from the web Firebase implementation.');
@@ -315,10 +328,14 @@ for (const moduleName of [
   '@react-native-firebase/app',
   '@react-native-firebase/auth',
   '@react-native-firebase/firestore',
+]) {
+  assert(Boolean(packageJson.dependencies?.[moduleName]), `Current native runtime must declare active provider dependency ${moduleName}.`);
+}
+for (const deferredModule of [
   '@react-native-firebase/functions',
   '@react-native-firebase/storage',
 ]) {
-  assert(!packageJson.dependencies?.[moduleName], `Phase 1D compile-shell state must not falsely install ${moduleName} without native-provider validation.`);
+  assert(!packageJson.dependencies?.[deferredModule], `Do not install unused native Firebase module ${deferredModule} until a verified native consumer requires it.`);
 }
 
 if (failures.length) {
@@ -327,5 +344,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Phase 1D data/Firebase/environment source validation passed.');
-console.log('Verified: provider-neutral contracts, Firebase JS web delegation/emulators, browser-free native compile shells, stable Functions endpoints, Expo client env bridging with temporary VITE alias compatibility, Expo alias parity, and server env separation.');
+console.log('Phase 1D data/Firebase/environment source validation passed against the current Phase 2 runtime.');
+console.log('Verified: provider-neutral contracts, Firebase JS web ownership, active RNFirebase native ownership, explicit secondary pending seams, stable server-owned Function contracts, Expo client env bridging, and server env separation.');

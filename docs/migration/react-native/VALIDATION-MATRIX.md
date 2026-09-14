@@ -1,4 +1,51 @@
+## 2026-09-14 — Phase 2M source-preparation validation
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2m:source:validate` | **PASS** | accumulated Phase 2A–2L + Increment 2 parity + Phase 2M source-prep guards |
+| migration-placeholder scan for normal native public/not-found flows | **PASS** | durable product copy only in touched user-facing routes |
+| production RevenueCat fail-closed source policy | **PASS** | Test Store blocked in production; platform public SDK key required |
+| live AdMob fail-closed source policy | **PASS** | explicit live toggle + App ID + placement unit ID required |
+| clean root dependency install (`npm ci --ignore-scripts`) | **BLOCKED — AI workspace timeout** | install did not complete; partial `node_modules` removed; no dependency-backed PASS inferred |
+| Phase 2M native build/device/accessibility/store/provider evidence | **DEFERRED — Workflow 2** | not inferable from source |
+| Firebase deployment | **NOT PERFORMED** | full Functions replay + explicit authorization required |
+| Phase 2M release gate | **OPEN** | source preparation is not release acceptance |
+
+## 2026-09-14 — Increment 2 native parity validation
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm run migration:phase2:parity:source:validate` | **PASS** | profile/avatar, backend quota, account lifecycle, More/settings, pending-repository dispositions |
+| `npm run migration:phase2a2l:source:validate` | **PASS** | accumulated Phase 2A–2L source chain including Increment 2 parity |
+| `node --test functions/nativeEndpointOriginGuards.test.js` | **PASS — 5/5** | affected native no-Origin endpoints retain Firebase bearer-auth guard |
+| `npm run repo:hygiene:validate` | **PASS** | repository-owned hygiene gate |
+| `npm run expo:forward:validate` | **PASS** | Expo-forward ownership unchanged |
+| `npm run migration:phase1l:source:validate` | **PASS** | source/evidence ownership only |
+| `npm run migration:phase1m:source:validate` | **PASS** | three external/runtime evidence rows remain open |
+| Increment 2 app-side focused Vitest | **BLOCKED — AI workspace** | root dependency install is not available; tests are authored for replay |
+| Strict project TypeScript | **BLOCKED — AI workspace** | root dependency install is not available; do not infer PASS |
+| Clean CNG/native build with `expo-image-picker` | **DEFERRED — Workflow 2** | Stage 6 compile evidence predates this native dependency |
+| Real-device avatar/account deletion/restore | **DEFERRED — Workflow 2** | iOS/Android runtime evidence required |
+| Full Functions suite + deployment | **DEFERRED / NOT DEPLOYED** | replay suite first; deployment requires explicit authorization |
+| Phase 2M | **OPEN** | release evidence gate cannot pass in Workflow 1 |
+
 # fitmacros migration validation matrix
+
+## 2026-09-14 Phase 2L Increment 1 validation
+
+| Gate | Result | Evidence / interpretation |
+| --- | --- | --- |
+| Historical Phase 1D data/Firebase source validator | **PASS** | Modernized to validate current Phase 2 RNFirebase ownership instead of requiring native providers to remain absent/pending. |
+| Current platform service adapter validator | **PASS** | Shared contracts remain provider-neutral; web/native provider isolation remains enforced; current native providers are recognized. |
+| `npm run migration:phase2l:source:validate` | **PASS** | RNFirebase/native offline ownership, explicit network-required Function semantics, no native PWA service-worker ownership, no speculative background/health/watch dependency, active consent architecture, and explicit secondary pending seams verified. |
+| `npm run migration:phase2a2l:source:validate` | **PASS** | Full Phase 2A–2K source chain plus the new Phase 2L source policy passes without rolling back accepted work. |
+| Repo hygiene / Expo-forward / Phase 1L source / Phase 1M source | **PASS** | Current source remains Expo-only forward, generated roots stay absent, and existing compile/cutover source guards remain green. |
+| Focused Phase 2L tests | **BLOCKED IN AI WORKSPACE / REPLAY REQUIRED** | Source tests were added. The workspace dependency install did not complete and `vitest` was unavailable; no test PASS is claimed. |
+| Strict `npm run expo:typecheck` | **BLOCKED IN AI WORKSPACE / REPLAY REQUIRED** | The incomplete dependency install left required type packages and `expo/tsconfig.base` unavailable. No PASS inferred from syntax/source validation. |
+| Changed TS source syntax transpile | **PASS** | All changed/new TypeScript files transpile without syntax diagnostics using the available TypeScript compiler. |
+| Native airplane-mode / network-loss / recovery | **DEFERRED — Workflow 2** | Requires simulator/device/runtime evidence. Server-owned Function operations are intentionally online-only and return a retryable network-required error instead of being queued. |
+| Background / health / watch integration | **NOT IN FIRST-RELEASE SCOPE** | No demonstrated product requirement and no dependency/source added. |
+| Phase 2M release gate | **OPEN** | Device/accessibility/store/provider/privacy/release evidence remains required. |
 
 ## 2026-09-13 post-Phase-2K Workflow 1 validation progress
 
@@ -1206,3 +1253,17 @@ Do not rerun historical recursive phase chains. After Vercel reports the correct
 | Android RevenueCat launch mode | CORRECTIVE IMPLEMENTED | Existing CNG plugin keeps `MainActivity` on `singleTop` per RevenueCat purchase-resume guidance. |
 | Android custom URI scheme | CORRECTIVE IMPLEMENTED / REPLAY REQUIRED | Same plugin now adds `VIEW` + `DEFAULT` + `BROWSABLE` filter for the configured fitmacros scheme; prebuild validator now rejects missing scheme or missing `singleTop`. |
 | Phase 2L | BLOCKED | Complete corrected CNG replay and remaining native/device/provider gates first. |
+
+## 2026-09-14 — Phase 2 final source-completion validation
+
+| Gate | Result | Evidence / interpretation |
+| --- | --- | --- |
+| Phase 2M E2E source guard | PASS | `.maestro/phase2m/**` covers signed-out auth entry and authenticated navigation/Profile-account/integration smoke without credentials or an auth bypass. |
+| Aggregate Phase 2A–2M source validation | PASS | `npm run migration:phase2a2m:source:validate`. |
+| Clean dependency install in AI container | BLOCKED | npm registry tarball resolution returned `EAI_AGAIN`; incomplete `node_modules` removed. |
+| Strict TypeScript + dependency-backed app tests | DEFERRED — Workflow 2 | Requires successful current dependency install. |
+| Current CNG + iOS/Android compile/install/launch | DEFERRED — Workflow 2 | Must be refreshed after `expo-image-picker`; historical Stage 6 compile evidence is not reused as current proof. |
+| Maestro runtime | DEFERRED — Workflow 2 | Repository flow source is present; execution requires installed development builds and a persisted test-account session for authenticated flows. |
+| Real-device/accessibility/provider/store/backend/internal testing | DEFERRED / external | Recorded individually in `evidence/phase2m/release-gate.json`. |
+| Phase 2M executable release gate | OPEN / expected non-zero | Gate correctly refuses PASS while 17 required rows remain blocked/deferred. |
+

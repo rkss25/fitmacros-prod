@@ -1,5 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
+import { Button, Text } from '@/components/primitives';
+import { spacingTokens } from '@/design/tokens';
 import RouteSeo from '@/web/seo/RouteSeo';
 
 import type { RouteShellKind } from './shells/routeShellTypes';
@@ -9,48 +12,34 @@ type RoutePlaceholderProps = {
   shell: RouteShellKind;
 };
 
-export default function RoutePlaceholder({ path, shell }: RoutePlaceholderProps) {
+export default function RoutePlaceholder({ path }: RoutePlaceholderProps) {
   return (
     <>
       <RouteSeo path={path} />
       <View style={styles.container}>
-        <Text accessibilityRole="header" style={styles.brand}>
-          fitmacros
+        <Text variant="label" tone="accent">fitmacros</Text>
+        <Text accessibilityRole="header" variant="screenTitle">Page not found</Text>
+        <Text tone="secondary" style={styles.detail}>
+          The page you're looking for isn't available.
         </Text>
-        <Text style={styles.title}>Universal route foundation</Text>
-        <Text style={styles.path}>{path}</Text>
-        <Text style={styles.detail}>
-          Phase 1F preserves the {shell} route contract in Expo Router. Product UI remains on the legacy/reference implementation until its authorized migration phase.
-        </Text>
+        <Button accessibilityLabel="Go to fitmacros home" onPress={() => router.replace('/')}>
+          Go home
+        </Button>
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  brand: {
-    fontSize: 28,
-    fontWeight: '700',
-  },
   container: {
     alignItems: 'center',
     flex: 1,
+    gap: spacingTokens.md,
     justifyContent: 'center',
-    padding: 24,
+    padding: spacingTokens.xxl,
   },
   detail: {
-    fontSize: 13,
-    marginTop: 10,
     maxWidth: 520,
     textAlign: 'center',
-  },
-  path: {
-    fontFamily: 'monospace',
-    fontSize: 14,
-    marginTop: 10,
-  },
-  title: {
-    fontSize: 16,
-    marginTop: 12,
   },
 });

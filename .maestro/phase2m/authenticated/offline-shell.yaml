@@ -1,0 +1,12 @@
+appId: app.fitmacros.app.dev
+name: Phase 2M Android offline shell recovery smoke
+---
+- launchApp
+- openLink: "fitmacros-dev://today"
+- assertVisible: "Today"
+- setAirplaneMode: enabled
+- assertVisible: "Today"
+- launchApp
+- assertVisible: "Today"
+- setAirplaneMode: disabled
+- assertVisible: "Today"

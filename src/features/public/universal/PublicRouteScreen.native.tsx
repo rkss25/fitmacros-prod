@@ -3,6 +3,7 @@ import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text } from '@/components/primitives';
 import { spacingTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
+import DeleteAccountNativeScreen from '@/features/account/DeleteAccountNativeScreen';
 import { getArticleBySlug } from '@/features/public/articles/articleRegistry';
 import { getSeoRoute } from '@/web/seo/routeManifest';
 import RouteSeo from '@/web/seo/RouteSeo';
@@ -13,6 +14,10 @@ type PublicRouteScreenProps = {
 
 export default function PublicRouteScreen({ path }: PublicRouteScreenProps) {
   const theme = useFitmacrosTheme();
+
+  if (path === '/delete-account') {
+    return <DeleteAccountNativeScreen />;
+  }
   const article = path.startsWith('/articles/')
     ? getArticleBySlug(path.slice('/articles/'.length))
     : null;
@@ -35,7 +40,7 @@ export default function PublicRouteScreen({ path }: PublicRouteScreenProps) {
             <Text key={paragraph} tone="secondary">{paragraph}</Text>
           ))}
           <Text variant="bodySmall" tone="muted">
-            Phase 1G keeps the canonical public website on Expo static web output. Native public-marketing presentation remains intentionally lightweight; store-ready native navigation and link handling are completed in Phase 2.
+            View the full public page on fitmacros.app.
           </Text>
           <Button
             accessibilityLabel="Open this page on fitmacros.app"

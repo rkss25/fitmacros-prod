@@ -182,8 +182,21 @@
     "migration:phase2k:source:validate": "node ./scripts/validate-phase2k-native-admob.mjs",
     "migration:phase2k:test": "vitest run src/lib/ads/nativeAdPolicy.test.ts --pool=forks --poolOptions.forks.singleFork=true",
     "migration:phase2k:validate": "npm run migration:phase2k:source:validate && npm run migration:phase2k:test && npm run expo:typecheck",
+    "migration:phase2l:source:validate": "npm run migration:phase1d:source:validate && node ./scripts/validate-phase2l-offline-future-native.mjs",
+    "migration:phase2l:test": "vitest run src/data/firebase/nativeFirebasePlan.test.ts src/data/firebase/firebaseDataService.native.test.js src/platform/consent/consentService.native.test.ts --pool=forks --poolOptions.forks.singleFork=true",
+    "migration:phase2l:validate": "npm run migration:phase2l:source:validate && npm run migration:phase2l:test && npm run expo:typecheck",
+    "migration:phase2a2l:source:validate": "npm run migration:phase2a2k:source:validate && npm run migration:phase2l:source:validate && npm run migration:phase2:parity:source:validate",
     "migration:phase2a2k:source:validate": "npm run migration:phase2a2j:source:validate && npm run migration:phase2k:source:validate",
-    "migration:phase2a2k:validate": "npm run migration:phase2a2j:validate && npm run migration:phase2k:validate"
+    "migration:phase2a2k:validate": "npm run migration:phase2a2j:validate && npm run migration:phase2k:validate",
+    "migration:phase2:parity:source:validate": "node ./scripts/validate-phase2-native-release-parity.mjs",
+    "migration:phase2:parity:test": "vitest run src/data/firebase/firebaseDataService.native.test.js src/lib/firebase/profilePhotoRepo.native.test.ts src/lib/firebase/usageQuotaApi.native.test.ts src/features/account/lib/accountDeletionApi.native.test.ts src/navigation/protected/protectedNavigationConfig.test.ts --pool=forks --poolOptions.forks.singleFork=true",
+    "migration:phase2:parity:validate": "npm run migration:phase2:parity:source:validate && npm run migration:phase2:parity:test && npm run expo:typecheck",
+    "migration:phase2m:source:validate": "npm run migration:phase2a2l:source:validate && npm run migration:phase2m:e2e:source:validate && node ./scripts/validate-phase2m-source-preparation.mjs",
+    "migration:phase2a2m:source:validate": "npm run migration:phase2m:source:validate",
+    "migration:phase2m:e2e:source:validate": "node ./scripts/validate-phase2m-e2e-source.mjs",
+    "native:e2e:maestro:auth-entry": "maestro test .maestro/phase2m/auth-entry.yaml",
+    "native:e2e:maestro:authenticated": "maestro test .maestro/phase2m/authenticated",
+    "migration:phase2m:release:gate": "npm run migration:phase2m:source:validate && node ./scripts/validate-phase2m-release-gate.mjs"
   },
   "dependencies": {
     "@expo/ui": "~57.0.17",
@@ -225,7 +238,8 @@
     "@react-native-firebase/crashlytics": "26.4.0",
     "expo-notifications": "~57.0.17",
     "react-native-google-mobile-ads": "16.3.4",
-    "expo-tracking-transparency": "~57.0.1"
+    "expo-tracking-transparency": "~57.0.1",
+    "expo-image-picker": "~57.0.17"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.3",

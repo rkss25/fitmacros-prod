@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { typographyTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
 
+import NativeMoreMenu from './NativeMoreMenu';
 import { protectedNativeStackScreens } from './protectedNavigationConfig';
 
 export default function NativeProtectedStack() {
@@ -27,13 +28,14 @@ export default function NativeProtectedStack() {
             backgroundColor: theme.colors.surface,
           },
           headerTintColor: theme.colors.text,
+          headerRight: () => <NativeMoreMenu />,
           headerTitleStyle: {
             fontSize: typographyTokens.sizes.titleMd,
             fontWeight: typographyTokens.weights.semibold,
           },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: true, title: 'fitmacros' }} />
         {protectedNativeStackScreens.map((screen) => (
           <Stack.Screen
             key={screen.routeName}

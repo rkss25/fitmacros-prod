@@ -20,6 +20,7 @@ import {
 } from '@/features/profile/lib/profileForm';
 import { formatIsoDate, parseIsoDate } from '@/features/native/lib/nativeFeatureUtils';
 import { NativeMacroGrid, NativeMetricGrid, NativeScreenHeader } from '@/features/native/components/NativeScreenComponents';
+import ProfileAvatarEditor from './ProfileAvatarEditor';
 import useConsentPreferences from '@/lib/hooks/useConsentPreferences';
 
 const SEX_OPTIONS = [{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }] as const;
@@ -33,6 +34,7 @@ export default function ProfileNativeScreen() {
   const session = useAuthSession();
   const profileRecord = useProfileStore((state) => state.profile);
   const saveProfile = useProfileStore((state) => state.saveProfile);
+  const saveProfilePhoto = useProfileStore((state) => state.saveProfilePhoto);
   const profileSaving = useProfileStore((state) => Boolean(state.profileSaving));
   const activeTarget = useTargetStore((state) => state.activeTarget);
   const saveTarget = useTargetStore((state) => state.saveTarget);
@@ -66,7 +68,14 @@ export default function ProfileNativeScreen() {
   const busy = profileSaving || targetSaving;
   return (
     <FormScrollView contentContainerStyle={styles.content}>
-      <NativeScreenHeader title="Profile" subtitle="Your body data and active nutrition targets." />
+      <NativeScreenHeader title="Profile" subtitle="Your body data, profile photo, privacy choices, and active nutrition targets." />
+      <ProfileAvatarEditor
+        uid={session.user?.uid || ''}
+        displayName={String(savedProfile.displayName || savedProfile.preferredName || '')}
+        photoReference={String((profileRecord as any)?.photoURL || '')}
+        disabled={profileSaving}
+        onSavePhoto={(reference, focus) => saveProfilePhoto(session.user?.uid || '', reference, focus)}
+      />
       <Card style={styles.stack}>
         <Text variant="sectionTitle">Information</Text>
         <Input label="Name" keyboardIntent="name" value={String(infoForm.displayName || '')} onChangeText={(value) => setInfoForm((current) => ({ ...current, displayName: value }))} />

@@ -1,4 +1,37 @@
+## 2026-09-14 Phase 2M source-preparation status
+
+| Area | Source status | Phase 2M runtime/release evidence |
+| --- | --- | --- |
+| Native first-release product source | **IMPLEMENTATION COMPLETE FOR CURRENT APPROVED SCOPE** | device/runtime validation remains open |
+| Native public/not-found flows | **DURABLE PRODUCT COPY** | route/device smoke remains open |
+| Native release config fail-closed policy | **SOURCE GUARDED** | production provider/store validation remains open |
+| Accessibility | source labels/touch primitives present in touched scope | VoiceOver/TalkBack/dynamic type/reduced-motion evidence open |
+| Distribution | EAS/CNG source configuration present | EAS dev/preview, TestFlight and Play internal evidence open |
+| Phase 2M | **SOURCE PREPARATION COMPLETE** | **OPEN — not passed** |
+
+## 2026-09-14 Increment 2 first-release native parity additions
+
+| Area | Web/current contract | Native Increment 2 | Status | Remaining evidence |
+| --- | --- | --- | --- | --- |
+| Profile avatar/photo | preset avatar, custom bounded photo, remove/update profile `photoURL` | native picker/camera + image preparation + same profile store/document contract | **SOURCE PARITY IMPLEMENTED** | clean CNG + device permission/photo QA |
+| Profile-photo quota | server authority with browser convenience cache | direct authenticated Functions authority; no browser cache clone | **SOURCE PARITY IMPLEMENTED** | full Functions/deployed-device proof |
+| Account deletion | status, grace/immediate request, restore | native status/request/restore + protected restore guard | **SOURCE PARITY IMPLEMENTED** | deployed Functions + device lifecycle QA |
+| More/settings | account/support/legal utility navigation | navigation-owned native More surface; no PWA install prompt and no `/more` route | **SOURCE PARITY IMPLEMENTED** | device navigation/accessibility QA |
+| Brain memory | persisted web Brain-memory consumer exists where used | no current native Today/Insights/runtime consumer | **AUDITED — NOT ACTIVATED** | revisit only if a real native consumer requires durable memory |
+| Session warmup | browser lifecycle/recovery helper | native AuthSession/NativeProductRuntime own startup instead | **AUDITED — NOT COPIED** | native lifecycle QA |
+| Admin/Wiki | full web operational/knowledge surfaces | opens fitmacros.app | **INTENTIONAL PLATFORM SPECIALIZATION** | no native console required for first release |
+
 # fitmacros React Native migration parity matrix
+
+## 2026-09-14 Phase 2L Increment 1 parity note
+
+| Area | Web/PWA | Native | Current status |
+| --- | --- | --- | --- |
+| Offline shell/data model | PWA service worker + web Firebase behavior | RNFirebase/native Firestore local persistence; no service-worker reuse | Source architecture aligned; device network-loss/recovery deferred |
+| Server-owned Function mutations | Browser authenticated/backend contracts | Authenticated native HTTPS Function contracts; network required; no durable offline queue | Source policy explicit; device retry/error behavior deferred |
+| Consent semantics | Shared consent runtime + web persistence/profile sync | Same shared runtime + AsyncStorage/profile persistence through `useConsentPreferences.native` | Stale service metadata corrected; no duplicate state owner |
+| Background/health/watch capabilities | not part of current first-release web contract | intentionally absent | Correct per Phase 2L; future product capability only |
+| Secondary Firebase repositories | full web/reference owners | seven explicit pending native seams | Deferred to consumer-level native parity Increment 2 |
 
 ## 2026-09-13 Phase 2K — native AdMob source implementation complete
 
@@ -748,3 +781,10 @@ Phase 1K changes deployment/build ownership only. It does not change product beh
 | Legacy retirement | none yet | Vite/Capacitor retained | blocked until stable Expo production verification |
 
 This checkpoint changes deployment ownership, not feature/business behavior. Native feature/provider completion remains Phase 2, and actual iOS/Android development compile/launch evidence remains required before the Phase 1 hard exit is formally closed.
+
+## 2026-09-14 — Phase 2 final source-completion parity status
+
+Phase 2 product source parity is now classified **implemented** through Phase 2L, including the audited native Profile avatar/photo, server-authoritative quota, account deletion/status/restore and navigation-owned More/settings corrections. Phase 2M source support is also implemented through repository-owned Maestro smoke flows and an executable release-evidence gate.
+
+This does not convert runtime parity into PASS. Current simulator/device behavior, provider/store configuration, accessibility, performance, network loss/recovery, production billing/ads/push/observability delivery and internal distribution remain Phase 2M evidence items. Admin/Wiki remain intentionally web-focused per the authoritative plan; Brain-memory/session-warmup native repositories remain intentionally unactivated because the current native product runtime has no verified consumer requiring them for first release.
+

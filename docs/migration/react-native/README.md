@@ -1,5 +1,11 @@
 # fitmacros React Native universal migration
 
+## 2026-09-14 daytime completion handoff
+
+The active office strategy is now **finish remaining React Native source implementation first, validate/configure later at home**. Start with `WORKFLOW1-REACT-NATIVE-COMPLETION-AUDIT-2026-09-14.md` and `CONTINUATION-PROMPT-WORKFLOW1-RN-COMPLETION-2026-09-14.md`. The accepted Stage 6 native compile evidence remains valid; install/launch, EAS, real-device, provider/store/privacy and authorized deployment gates remain deferred to Workflow 2.
+
+Phase 2L is not permission to add speculative health/watch/background features. Audit actual RNFirebase offline/network-loss behavior and current native consumers first. Before Phase 2M, explicitly classify and close only required first-release native parity gaps, including the remaining pending native repository members and the stale native consent service status.
+
 
 > **Current native migration checkpoint (2026-09-13):** Phase 2A-2K are source-implemented and the full cross-phase audit is complete. Stages 1-5 are green/understood. Stage 6 now has **real application compile PASS on both iOS and Android** from the disposable no-space validation workflow: exact iOS scheme `fitmacrosdev` builds successfully, and Android `:app:assembleDebug` completes after the exact `react-native-google-mobile-ads@16.3.4` compatibility pin. Android AVD `Medium_Phone` also boots as `emulator-5554`; APK install/route smoke and iOS simulator launch remain pending. EAS, real-device/provider/signing/link/store/performance/accessibility/privacy and authorized Firebase deployment evidence remain open. Phase 2L is still blocked.
 

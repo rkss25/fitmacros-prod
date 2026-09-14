@@ -1,0 +1,45 @@
+{
+  "phase": "2L completion / first-release parity",
+  "increment": 2,
+  "date": "2026-09-14",
+  "workflow": "Workflow 1 — StackBlitz/GitHub-backed source implementation",
+  "status": "implemented_runtime_validation_deferred",
+  "activatedNativeRepositories": ["profileImages", "usageQuota", "accountLifecycle"],
+  "remainingPendingNativeRepositories": ["brainMemory", "sessionWarmup", "adminClaims", "adminApi"],
+  "nativeProfilePhoto": {
+    "imagePicker": "expo-image-picker~57.0.17",
+    "preparation": "expo-image-manipulator",
+    "documentContractChanged": false,
+    "firebaseStorageOwnershipAdded": false,
+    "maxEmbeddedBytes": 573440
+  },
+  "accountLifecycle": {
+    "status": true,
+    "graceDeletion": true,
+    "immediateDeletion": true,
+    "restore": true,
+    "runtimeBootstrapGuard": true,
+    "serverAuthority": "Firebase Functions"
+  },
+  "navigation": {
+    "nativeMoreSurface": true,
+    "createsMoreRoute": false,
+    "includesPwaInstallPrompt": false,
+    "adminWikiRemainWebFocused": true
+  },
+  "validation": {
+    "migration:phase2:parity:source:validate": "PASS",
+    "migration:phase2a2l:source:validate": "PASS",
+    "repo:hygiene:validate": "PASS",
+    "expo:forward:validate": "PASS",
+    "migration:phase1l:source:validate": "PASS",
+    "migration:phase1m:source:validate": "PASS_RUNTIME_EVIDENCE_ROWS_STILL_OPEN",
+    "functions/nativeEndpointOriginGuards.test.js": "PASS_5_OF_5",
+    "dependencyBackedTests": "BLOCKED_AI_WORKSPACE_ROOT_DEPENDENCIES_UNAVAILABLE",
+    "strictTypeScript": "BLOCKED_AI_WORKSPACE_ROOT_DEPENDENCIES_UNAVAILABLE",
+    "cleanCngNativeBuild": "DEFERRED_WORKFLOW_2",
+    "realDeviceAvatarAccountLifecycle": "DEFERRED_WORKFLOW_2",
+    "firebaseFunctionsDeployment": "NOT_PERFORMED_EXPLICIT_AUTHORIZATION_REQUIRED",
+    "phase2M": "OPEN"
+  }
+}

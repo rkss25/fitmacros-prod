@@ -1,0 +1,14 @@
+appId: app.fitmacros.app.dev
+name: Phase 2M profile and account parity smoke
+---
+- launchApp
+- openLink: "fitmacros-dev://profile"
+- assertVisible: "Profile"
+- assertVisible: "Profile photo"
+- assertVisible: "Choose photo"
+- assertVisible: "Take photo"
+- tapOn: "Open more navigation"
+- assertVisible: "More"
+- assertVisible: "Delete Account"
+- tapOn: "Delete Account"
+- assertVisible: "Delete account"

@@ -6060,7 +6060,7 @@ exports.checkUsageQuota = onRequest(
   { region: REGION },
   async (req, res) => {
     const quotaConfig = readScannerRequestConfig('usage_quota');
-    if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, quotaConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -6086,7 +6086,7 @@ exports.reserveUsageQuota = onRequest(
   { region: REGION },
   async (req, res) => {
     const quotaConfig = readScannerRequestConfig('usage_quota');
-    if (!assertProtectedRequestOrigin(req, res, quotaConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, quotaConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     const authToken = await authenticateHttpRequest(req);
     if (!authToken?.uid) {
@@ -8813,7 +8813,7 @@ exports.getAccountDeletionStatus = onRequest(
   { region: REGION },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     let authToken;
     try {
@@ -8860,7 +8860,7 @@ exports.requestAccountDeletion = onRequest(
   { region: REGION },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     let authToken;
     try {
@@ -8976,7 +8976,7 @@ exports.restoreAccountDeletion = onRequest(
   { region: REGION },
   async (req, res) => {
     const submissionConfig = readPublicSubmissionConfig();
-    if (!assertProtectedRequestOrigin(req, res, submissionConfig)) return;
+    if (!assertProtectedRequestOrigin(req, res, submissionConfig, { allowMissingOrigin: isNativeAppRequest(req) })) return;
 
     let authToken;
     try {
