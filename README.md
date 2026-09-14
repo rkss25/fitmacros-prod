@@ -1,7 +1,7 @@
 # fitmacros
 
 
-> **Current native migration checkpoint (2026-09-13):** Phase 2A through Phase 2K remain source-implemented and the migration is in its post-Phase-2K validation campaign. The previously stale root lock has now been reconciled from accepted `package.json`, and Vercel clean `npm ci` succeeds. The first web replay exposed a native-provider leak through the base protected route; a web-safe `NativeProductRuntime.web.tsx` corrective boundary is now implemented and source-validated. Re-run `npm run web:build` / `npm run dev` in the dependency-capable Workflow 1 environment, then continue dependency-backed/Doctor/CNG/Functions/rules validation and later Mac/EAS/device/provider/store/privacy evidence. **Do not begin Phase 2L yet.**
+> **Current native migration checkpoint (2026-09-13):** Phase 2A through Phase 2K remain source-implemented and the migration is in its post-Phase-2K validation campaign. Root dependency/lock, strict TypeScript, focused Phase 2 tests, Expo web/PWA, isolated CNG and Stage 5 backend tests are green/understood. Stage 6 now proves **real development application compile PASS on both iOS and Android** from the disposable no-space validation workflow; Android `Medium_Phone` also boots as `emulator-5554`. APK install/route smoke and iOS simulator launch remain pending, followed by EAS/real-device/provider/store/privacy and explicitly authorized deployment evidence. **Do not begin Phase 2L yet.**
 
 
 ## Current universal migration checkpoint — 2026-09-13
@@ -10,7 +10,7 @@ The **forward repository is now Expo-owned**. Expo Router is the sole applicatio
 
 Rollback is preserved separately in the frozen `fitmacros-phase1-legacy-rollback-2026-09-09.zip` artifact, which the user successfully built in StackBlitz. See `docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md`. Do not restore legacy runtime ownership to this forward repository.
 
-**Phase 2A–2K source implementation is now the latest audited checkpoint.** The native product includes real RN feature screens plus native navigation, forms/composers, virtualized lists, motion/haptics, SVG charts, Expo Camera assisted entry, RevenueCat billing, Firebase Analytics/Crashlytics, Expo Notifications/native consent, and AdMob under the shared Premium/consent policy. Formal dependency/native/signing/provider/EAS/store/device/performance/accessibility/privacy evidence remains open. See `docs/migration/react-native/FULL-IMPLEMENTATION-AUDIT-2026-09-13.md`; do not continue to Phase 2L before `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md` is executed.
+**Phase 2A–2K source implementation is now the latest audited checkpoint.** The native product includes real RN feature screens plus native navigation, forms/composers, virtualized lists, motion/haptics, SVG charts, Expo Camera assisted entry, RevenueCat billing, Firebase Analytics/Crashlytics, Expo Notifications/native consent, and AdMob under the shared Premium/consent policy. Native compilation is now proven on both platforms, but install/launch, EAS, signing/provider/store/device/performance/accessibility/privacy and authorized deployment evidence remain open. See `docs/migration/react-native/POST-PHASE2K-STAGE6-VALIDATION-AUDIT-2026-09-13.md`; do not continue to Phase 2L before the remaining validation campaign is executed.
 
 ## Source of truth
 

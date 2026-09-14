@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-09-13 — Workflow 2 Stage 6 compile gates complete / launch handoff checkpoint
+
+- Replayed the approved Android AdMob compatibility correction in a clean disposable no-space validation copy: `npm ci` resolved `react-native-google-mobile-ads@16.3.4`, and `npm run native:compile:android` completed `:app:assembleDebug` with **BUILD SUCCESSFUL in 2m 25s**, **708 actionable tasks**, and the fitmacros isolated-CNG compile pass line. Together with the already-proven exact-scheme `fitmacrosdev` Xcode build, both real development application compile gates are now **PASS**.
+- Started Android runtime preparation without touching the GitHub-linked source path. AVD `Medium_Phone` booted and `adb devices` reported `emulator-5554	device`. The first APK-install attempt did not have a preserved compile workspace because `/tmp/fitmacros-android-install-build.log` had not yet been created, so no APK path existed; this is recorded as a procedural incomplete step, not an app failure.
+- Durable migration docs/evidence now distinguish compile PASS from launch proof and set the next action to preserved Android compile -> APK install -> package verification -> Metro/dev-client -> `/today` smoke, followed by equivalent iOS simulator install/launch. EAS, real-device/provider/store/privacy and authorized Firebase deployment remain pending; Phase 2L remains blocked.
+- No product/runtime UI, Brain/domain logic, Firebase backend, auth, routing, RevenueCat behavior, AdMob policy/placements, native generated roots, Java/Kotlin/Gradle/Expo versions, or deployment target was changed in this documentation/handoff checkpoint.
+
+## 2026-09-13 — Workflow 2 Stage 6 Android AdMob Kotlin compatibility corrective
+
+- Confirmed the corrected iOS compile harness builds the real `fitmacrosdev` application scheme; the no-space validation workspace completed with `BUILD SUCCEEDED`, so the iOS development application compile gate is PASS. The original GitHub-linked repo path remains unchanged; the no-space copy is validation-only because Expo Constants fails when the source path contains spaces.
+- Android CNG/Gradle reached the real dependency compile and failed specifically at `:react-native-google-mobile-ads:compileDebugKotlin`: Google Mobile Ads SDK `25.4.0` contains Kotlin metadata `2.3.0`, while the Expo SDK 57 stack compiles with Kotlin `2.1.20`. Java 25 is not the demonstrated cause.
+- Applied the smallest compatibility correction by pinning `react-native-google-mobile-ads` exactly to `16.3.4`, the last line before 16.4.0 upgraded Android Google Mobile Ads to `25.4.0`. Updated the root lock and Phase 2K source validator/evidence to match. No ad policy, placement, consent, Premium gating, Firebase, RevenueCat, routing, UI, Brain/domain, generated native-root, Gradle, Kotlin, Java, or Expo version was changed.
+- Android application compile must be replayed from the no-space validation workspace before PASS. iOS simulator/Android emulator launch, EAS/device/provider/store/privacy evidence and authorized Firebase deployment remain pending. Phase 2L remains blocked.
+
+## 2026-09-13 — Workflow 2 Stage 6 iOS application-scheme harness correction
+
+- Replayed `npm run native:compile:ios` on the Mac after the isolated workspace input fix. Expo prebuild, Firebase/native config resolution, CocoaPods, Hermes/native dependency resolution and Xcode all ran; an initial Hermes artifact download failed only because Maven returned `No route to host`, and the exact artifact subsequently returned HTTP 200.
+- The retry ended with Xcode `BUILD SUCCEEDED`, but log inspection proved the harness had built CocoaPods dependency scheme `abseil`, not the generated `fitmacrosdev` application scheme. That result is explicitly classified as a validation-harness false positive and is **not** recorded as an iOS application compile pass.
+- Corrected only the iOS scheme-selection path in `scripts/compile-expo-native-development.mjs`: compilation now derives the required application scheme from the generated `.xcworkspace` basename, verifies that exact scheme exists in `xcodebuild -list`, and fails instead of falling back to an arbitrary pod scheme.
+- No application/runtime, Firebase backend, RevenueCat, AdMob, auth, routing, UI, dependency, lockfile or generated native-root change is included. The next acceptance action is a corrected Mac replay showing `-scheme fitmacrosdev` and `BUILD SUCCEEDED`; Phase 2L remains blocked.
+
+## 2026-09-13 — Workflow 2 Stage 5 validation close and native compile-harness correction
+
+- Recorded authoritative Local Mac Stage 5 evidence: Functions **133/133** passed and the Firestore emulator/rules suite **43/43** passed with exit code 0 under Node `22.23.1` and Firebase CLI `15.24.0`; no Firebase deployment occurred.
+- Verified the Mac native prerequisite toolchain is available: Xcode `26.6`, iOS 26.5 simulators, CocoaPods `1.16.2`, Android SDK/ADB and Java.
+- Corrected only the isolated native compile harness so its temporary CNG workspace copies `config/firebase/` and `plugins/`, both required by `app.config.ts`. This aligns compile preparation with the already-correct isolated prebuild harness.
+- No runtime/product, Firebase backend, RevenueCat, AdMob, auth, routing, UI, dependency or lockfile change is included. Stage 6 iOS/Android compile/launch evidence remains pending; Phase 2L remains blocked.
+
 ## 2026-09-13 — post-Phase-2K native validation infrastructure corrective
 
 - Workflow 1 replay confirmed the Expo SDK 57 direct patch alignment: clean `npm ci`, strict TypeScript, Phase 2H source audit, app variants, Expo-only forward validation, full Expo web static export, and `npx expo install --check` all pass.

@@ -1,5 +1,17 @@
 # fitmacros React Native migration status
 
+## 2026-09-13 post-Phase-2K Workflow 2 Stage 6 compile-complete / launch-pending status
+
+The validation campaign remains on **Workflow 2 — Local Mac** using the GitHub-synchronized `main` repository as source of truth. Stage 5 backend safety is green: Functions passed **133/133** and the Firestore emulator/rules suite passed **43/43** with exit code 0 under Node `22.23.1` and Firebase CLI `15.24.0`; no Firebase resource was deployed.
+
+Stage 6 now has real application compile evidence on **both platforms**. After correcting the isolated compile workspace inputs and exact workspace-scheme selection, `fitmacrosdev` compiled successfully with Xcode in a disposable no-space validation copy and produced `fitmacrosdev.app`. The source repo itself remains at its GitHub-linked path; a no-space validation copy is used because Expo Constants currently fails when the source path contains spaces.
+
+Android initially failed at `:react-native-google-mobile-ads:compileDebugKotlin` because `react-native-google-mobile-ads` `16.5.0` pulled Google Mobile Ads Android SDK `25.4.0`, whose Kotlin metadata is `2.3.0`, while Expo SDK 57 compiles with Kotlin `2.1.20`. The approved minimal corrective pins `react-native-google-mobile-ads` exactly to `16.3.4`. A clean `npm ci` in the no-space validation copy resolved `16.3.4`, and `npm run native:compile:android` then completed `:app:assembleDebug` with **BUILD SUCCESSFUL in 2m 25s**, **708 actionable tasks**, and the harness line `fitmacros android development compile gate passed in an isolated CNG workspace.`
+
+Android launch preparation also progressed: the available AVD is `Medium_Phone`, it booted successfully, and `adb devices` reported `emulator-5554	device`. The following APK install attempt did **not** prove a runtime failure; it referenced `/tmp/fitmacros-android-install-build.log` before a preserved compile had been run, so no `NATIVE_DIR`/APK path existed. APK install, Metro/dev-client startup and `/today` route smoke remain pending. iOS simulator install/launch also remains pending.
+
+**Current gate:** iOS development application compile **PASS**; Android development application compile **PASS**; Android emulator boot **PASS**; Android APK install/route smoke **PENDING**; iOS simulator install/route smoke **PENDING**. EAS development builds, real-device/provider/store/privacy evidence and any authorized Firebase deployment remain open. Phase 2L stays blocked. See `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md`, `POST-PHASE2K-STAGE6-VALIDATION-AUDIT-2026-09-13.md`, and `evidence/validation/post-phase2k-workflow2-2026-09-13.json`.
+
 ## 2026-09-13 post-Phase-2K validation — focused tests and strict TypeScript green; Expo Doctor patch alignment corrective pending replay
 
 Workflow 1 has cleared the root dependency-lock, web/PWA, source-audit, strict-TypeScript and focused Phase 2 test prerequisites. Clean root install succeeds, `npm run web:build` passes through Expo static export of 110 routes, `npm run dev` reaches the running web application without the prior Firebase default-app/native RevenueCat web leak, and `npm run expo:typecheck` / `tsc --noEmit` passes with zero errors.

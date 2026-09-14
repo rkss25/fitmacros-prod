@@ -21,10 +21,12 @@
     ]
   },
   "dependencies": {
-    "react-native-google-mobile-ads": "16.5.0",
+    "react-native-google-mobile-ads": "16.3.4",
     "expo-tracking-transparency": "~57.0.1",
-    "lockfileReconciled": false,
-    "freshNativeBinaryRequired": true
+    "lockfileReconciled": true,
+    "freshNativeBinaryRequired": true,
+    "originalSourceImplementationVersion": "16.5.0",
+    "compatibilityPinReason": "Post-Phase-2K Stage 6 Android compile proved Google Mobile Ads SDK 25.4.0 metadata requires Kotlin 2.3 while Expo SDK 57 uses Kotlin 2.1.20; pinning react-native-google-mobile-ads 16.3.4 keeps Android Google Mobile Ads SDK on the pre-25.4.0 line."
   },
   "firebase": {
     "phase2kFirebaseSourceChanged": false,
@@ -34,9 +36,10 @@
   "validation": {
     "sourceAudit": "pass",
     "dependencyBacked": "deferred",
-    "nativeBuild": "deferred",
+    "nativeBuild": "ios_pass_android_replay_pending_after_admob_compatibility_pin",
     "deviceConsentAdsQa": "deferred",
-    "storePrivacyPolicy": "deferred"
+    "storePrivacyPolicy": "deferred",
+    "stage6CompatibilityCorrection": "react-native-google-mobile-ads pinned from 16.5.0 to 16.3.4 after Android compile exposed Kotlin metadata 2.3.0 vs compiler 2.1.20 incompatibility"
   },
   "inputArtifact": {
     "filename": "fitmacros-phase2j-native-observability-notifications-source-2026-09-13.zip",

@@ -2,17 +2,15 @@
 
 ## Current campaign progress — 2026-09-13
 
-Stage 1 root dependency/lock reconciliation is operational in Workflow 1: clean root install succeeds and the accepted dependency set is installed. A new Doctor-driven patch-alignment corrective now changes five Expo SDK 57 direct dependencies and corresponding direct lock entries, so the previous lock hash is historical and a fresh online install/lock verification is required before Stage 1 can be considered current again.
+Stages 1–4 are now established as green/understood at the accepted post-Phase-2K checkpoint: the root dependency graph/lock is reconciled, strict TypeScript and focused Phase 2B–2K tests pass, Expo SDK 57 patch alignment and nested CLI alignment are resolved, the deterministic Doctor findings are clean/understood, isolated development CNG generation passes, and the Expo web/PWA development + static-export replay is green. External Doctor network/API checks remain informational/inconclusive rather than repository blockers.
 
-Stage 4 web/PWA replay is green on the pre-alignment checkpoint. The native-provider route-graph leak and StackBlitz-sensitive synthetic public-copy probe are corrected; `npm run web:build` passes through Expo static export of 110 routes and final export validation; `npm run dev` reaches the running web application without the previous Firebase/RevenueCat boundary failure. Because Expo/router/camera/dev-client/linking patches changed, web/type/source checks must be replayed after install before carrying this evidence forward to the new checkpoint.
+Stage 5 backend safety is **PASS** under Workflow 2 / Local Mac evidence. `npm --prefix functions test` passed **133/133** tests. The Firestore emulator/rules suite passed **43/43** tests with exit code 0 on Firebase CLI `15.24.0`, Node `22.23.1`, and the local Firestore emulator. The direct `npm run test:rules` wrapper currently hits an executable-bit/launch ergonomics issue for `scripts/run-firebase-cli.sh`; running the same pinned-node Vitest payload through `bash scripts/run-firebase-cli.sh emulators:exec ...` executed the authoritative suite successfully. No Firebase deployment was performed.
 
-Stage 2 strict TypeScript is **PASS** on the pre-alignment checkpoint. StackBlitz progressed from 76 errors across 30 files, to two residual web-auth narrowing errors, to a clean `npm run expo:typecheck` / `tsc --noEmit` result with zero errors.
+Stage 6 prerequisites are available on the Workflow 2 Mac: Xcode `26.6`, iOS 26.5 simulators, CocoaPods `1.16.2`, Android SDK/ADB, Node `22.23.1`, Firebase CLI `15.24.0`, and Java are present. The compile harness now carries the required `config/firebase/` and `plugins/` inputs and requires the exact generated application scheme. The real `fitmacrosdev` iOS application compile passed in a disposable no-space validation copy; the original GitHub-linked repo path remains unchanged because Expo Constants currently fails when the source path contains spaces. Android's initial Google Mobile Ads Kotlin blocker was corrected with the exact `react-native-google-mobile-ads@16.3.4` compatibility pin. A clean `npm ci` confirmed `16.3.4`, and `npm run native:compile:android` completed with Gradle **BUILD SUCCESSFUL in 2m 25s**, **708 actionable tasks**, and the fitmacros isolated-CNG pass line. **iOS compile is PASS; Android compile is PASS; app install/launch checks remain pending.**
 
-Focused Phase 2 dependency-backed tests are green through **Phase 2K**. The corrected Phase 2I mixed harness replay executed 4/4 Functions RevenueCat helper tests plus 9/9 app-side RevenueCat tests. Functions dependencies are installed successfully for validation.
+Android launch preparation has started: AVD `Medium_Phone` booted and `adb devices` reported `emulator-5554	device`. The first APK-install command did not have a preserved native compile workspace because `/tmp/fitmacros-android-install-build.log` had not been created; therefore no APK path existed. Treat this as an incomplete procedural step, not a runtime failure.
 
-Stage 3 Expo dependency/config work is now active. The first current `npm run native:doctor` reached 17/21 checks: two explicit external network/API checks failed; the `.expo` warning conflicts with canonical repository ignore/absence and requires direct Git tracking inspection; and the deterministic dependency check expects `expo ~57.0.22`, `expo-dev-client ~57.0.19`, `expo-linking ~57.0.10`, `expo-router ~57.0.21`, and `expo-camera ~57.0.5`. This corrective repository aligns exactly those five package declarations, direct lock entries and source-validator expectations.
-
-**Next action:** in StackBlitz run a clean online install and verify the regenerated/installed dependency graph, then rerun `npm run expo:typecheck`, the affected source gates, `npm run web:build`, `npx expo install --check`, and `npm run native:doctor`. Also inspect `.expo` with `git check-ignore -v .expo .expo/* || true` and `git ls-files .expo`. Only after deterministic local Doctor/dependency findings are clean or understood should `npm run native:prebuild:development` run. Do not begin Phase 2L. Stage 5–11 remain open for Functions/rules, native compile/launch, EAS, real-device, provider/store/privacy and authorized deployment evidence. See `evidence/validation/post-phase2k-workflow1-2026-09-13.json`.
+**Next action:** resume Android launch proof first. If needed, boot `Medium_Phone`; then run `FITMACROS_KEEP_NATIVE_COMPILE_TEMP=1 npm run native:compile:android 2>&1 | tee /tmp/fitmacros-android-install-build.log`, derive the preserved workspace path, install `android/app/build/outputs/apk/debug/app-debug.apk`, verify package `app.fitmacros.app.dev`, start the dev client/Metro in a second terminal, and run `npm run native:smoke:android -- /today`. Only after Android runtime smoke is recorded should the session perform equivalent iOS simulator install/launch evidence. Do not begin Phase 2L and do not deploy Firebase merely because compile/backend gates passed. See `evidence/validation/post-phase2k-workflow2-2026-09-13.json`.
 
 Date: 2026-09-13  
 Purpose: validate the accumulated accepted Phase 2A–2K source implementation before any further migration-phase implementation.
@@ -122,29 +120,31 @@ Confirm no new console/accessibility noise in touched universal/platform boundar
 
 ## Stage 5 — Functions and Firestore safety
 
-```bash
-npm --prefix functions test
-npm run test:rules
-```
+Current evidence: **PASS** on 2026-09-13 under Workflow 2 / Local Mac.
+
+- `npm --prefix functions test`: **133/133 passed**.
+- Firestore emulator/rules suite: **43/43 passed**, exit code 0.
+- Firebase CLI: `15.24.0`; pinned Node: `22.23.1`.
+- `npm run test:rules` still exposes a wrapper executable-bit/launch ergonomics issue for `scripts/run-firebase-cli.sh`; the same authoritative pinned-node Vitest payload was executed through `bash scripts/run-firebase-cli.sh emulators:exec ...` and passed. This does not change the rules result.
 
 Do not deploy merely because tests pass. Deployment is a separate production mutation requiring explicit authorization.
 
-The pending backend source includes native magic-link/action settings, native Function transport used by feature/scanner paths, notification preference/token/push behavior, and related accepted Functions changes. These must be tested together before deployment.
+The pending backend source includes native magic-link/action settings, native Function transport used by feature/scanner paths, notification preference/token/push behavior, and related accepted Functions changes. Stage 5 proves the current source/tests; production deployment remains pending and separate.
 
 ## Stage 6 — local native compile/launch (Workflow 2 / Mac)
 
-After the exact reconciled repository is synchronized to the Mac:
+The synchronized Mac toolchain is available: Xcode `26.6`, iOS 26.5 simulators, CocoaPods `1.16.2`, Android SDK/ADB, Node `22.23.1`, Firebase CLI `15.24.0`, and Java.
+
+Before the first compile replay, the isolated compile harness was corrected to copy the repository-owned `config/firebase/` and `plugins/` directories required by `app.config.ts`. This aligns the compile workspace with the already-correct isolated prebuild workspace; it does not change application/native product behavior.
+
+Run:
 
 ```bash
-npm ci --registry=https://registry.npmjs.org
-npm --prefix functions ci --registry=https://registry.npmjs.org
-npm run native:doctor
-npm run native:prebuild:development
 npm run native:compile:ios
 npm run native:compile:android
 ```
 
-Record compile separately from install/launch. Then launch the development client on representative simulator/emulator/device targets and record observed runtime results.
+Record compile separately from install/launch. The iOS application compile is **PASS** and the Android application compile is **PASS** after the AdMob 16.3.4 compatibility pin. Android emulator boot is also proven (`Medium_Phone` -> `emulator-5554`), but APK install and route smoke are still pending because the first install attempt did not preserve the compile workspace/artifact. Use the preservation workflow before installing. iOS simulator install/launch remains pending. A compile pass or emulator boot must not be relabeled as application runtime proof.
 
 ## Stage 7 — EAS development builds
 

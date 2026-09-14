@@ -1,11 +1,11 @@
 # fitmacros React Native universal migration
 
 
-> **Current native migration checkpoint (2026-09-13):** Phase 2A–2K are source-implemented and the full cross-phase audit is complete. The accumulated source validator passes, but dependency/lock, CNG/native/EAS, provider/signing/link/store/device/performance/accessibility/privacy and pending Firebase deployment evidence remain open. The next authorized activity is the post-Phase-2K validation campaign, not Phase 2L implementation.
+> **Current native migration checkpoint (2026-09-13):** Phase 2A-2K are source-implemented and the full cross-phase audit is complete. Stages 1-5 are green/understood. Stage 6 now has **real application compile PASS on both iOS and Android** from the disposable no-space validation workflow: exact iOS scheme `fitmacrosdev` builds successfully, and Android `:app:assembleDebug` completes after the exact `react-native-google-mobile-ads@16.3.4` compatibility pin. Android AVD `Medium_Phone` also boots as `emulator-5554`; APK install/route smoke and iOS simulator launch remain pending. EAS, real-device/provider/signing/link/store/performance/accessibility/privacy and authorized Firebase deployment evidence remain open. Phase 2L is still blocked.
 
 This directory is the durable, repository-contained control plane for the approved migration to one universal Expo + React Native + React Native Web application.
 
-The forward repository is Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing, while deferred native compile/launch evidence remains explicitly open. Phase 2A through Phase 2K now have source implementations: identity/build, auth/links, native shell, keyboard/forms/composers, virtualized lists, real-feature integration, motion/haptics, SVG charts, Expo Camera assisted entry, RevenueCat billing, native analytics/crash/notifications/consent, and AdMob. The full implementation audit confirms the source architecture is strong but formal dependency/native/store/device/performance/accessibility/privacy/Firebase-deployment gates remain open. Validation must now precede Phase 2L.
+The forward repository is Expo-owned. Phase 1's forward web checkpoint is accepted for sequencing. Phase 2A through Phase 2K now have source implementations: identity/build, auth/links, native shell, keyboard/forms/composers, virtualized lists, real-feature integration, motion/haptics, SVG charts, Expo Camera assisted entry, RevenueCat billing, native analytics/crash/notifications/consent, and AdMob. The full implementation audit confirms the source architecture is strong; dependency/web/type/CNG and Stage 5 backend evidence are green/understood, and Stage 6 now proves both real development application compile gates. iOS `fitmacrosdev` and Android `:app:assembleDebug` both pass in the no-space validation workflow; the Android `Medium_Phone` emulator has booted, while APK install/route smoke and the iOS simulator launch still remain pending. EAS, store/device/performance/accessibility/privacy and authorized Firebase deployment gates remain open. Validation must continue before Phase 2L.
 
 ## Read order for every migration session
 
@@ -30,22 +30,25 @@ The forward repository is Expo-owned. Phase 1's forward web checkpoint is accept
 19. `docs/migration/react-native/PHASE-2E-LISTS-SCROLLING-PERFORMANCE.md`
 20. `docs/migration/react-native/PHASE-2A-2E-NATIVE-FEATURE-INTEGRATION-CORRECTIVE.md`
 21. `docs/migration/react-native/PHASE-2F-NATIVE-ANIMATION-TOUCH-HAPTICS.md`
-22. `docs/migration/react-native/PHASE-2H-NATIVE-CAMERA-SCANNER.md`
-23. `docs/migration/react-native/PHASE-2I-NATIVE-BILLING.md`
-24. `docs/migration/react-native/PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md`
-25. `docs/migration/react-native/PHASE-2K-NATIVE-ADMOB.md`
-26. `docs/migration/react-native/FULL-IMPLEMENTATION-AUDIT-2026-09-13.md`
-27. `docs/migration/react-native/POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md`
-28. `docs/migration/react-native/STATUS.md`
-29. `docs/migration/react-native/MASTER-PLAN.md`
-30. `docs/migration/react-native/BASELINE-INVENTORY.md`
-31. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
-32. `docs/migration/react-native/PARITY-MATRIX.md`
-33. `docs/migration/react-native/RISK-REGISTER.md`
-34. `docs/migration/react-native/VALIDATION-MATRIX.md`
-35. `docs/migration/react-native/CHECKPOINTS.md`
-36. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
-37. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
+22. `docs/migration/react-native/PHASE-2G-NATIVE-CHARTS.md`
+23. `docs/migration/react-native/PHASE-2H-NATIVE-CAMERA-SCANNER.md`
+24. `docs/migration/react-native/PHASE-2I-NATIVE-BILLING.md`
+25. `docs/migration/react-native/PHASE-2J-NATIVE-OBSERVABILITY-NOTIFICATIONS-CONSENT.md`
+26. `docs/migration/react-native/PHASE-2K-NATIVE-ADMOB.md`
+27. `docs/migration/react-native/FULL-IMPLEMENTATION-AUDIT-2026-09-13.md`
+28. `docs/migration/react-native/POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md`
+29. `docs/migration/react-native/POST-PHASE2K-STAGE6-VALIDATION-AUDIT-2026-09-13.md`
+30. `docs/migration/react-native/CONTINUATION-PROMPT-STAGE6-LAUNCH-2026-09-13.md`
+31. `docs/migration/react-native/STATUS.md`
+32. `docs/migration/react-native/MASTER-PLAN.md`
+33. `docs/migration/react-native/BASELINE-INVENTORY.md`
+34. `docs/migration/react-native/ARCHITECTURE-DECISIONS.md`
+35. `docs/migration/react-native/PARITY-MATRIX.md`
+36. `docs/migration/react-native/RISK-REGISTER.md`
+37. `docs/migration/react-native/VALIDATION-MATRIX.md`
+38. `docs/migration/react-native/CHECKPOINTS.md`
+39. `docs/migration/react-native/FOUNDATION-INTEGRATION-GATE.md` when historical internal foundation-gate evidence is relevant.
+40. The docs and code owners relevant to the exact authorized master-plan phase/sub-checkpoint.
 
 ## Files
 
@@ -78,6 +81,8 @@ The forward repository is Expo-owned. Phase 1's forward web checkpoint is accept
 | `PHASE-2K-NATIVE-ADMOB.md` | Phase 2K source ledger for AdMob, UMP, ATT and shared Premium/consent gating. |
 | `FULL-IMPLEMENTATION-AUDIT-2026-09-13.md` | Cross-phase Phase 2A–2K code/source audit, rating, gaps and stop boundary. |
 | `POST-PHASE2K-VALIDATION-PLAN-2026-09-13.md` | Staged dependency, test, CNG, web, Firebase, native, EAS, provider and device validation campaign required before Phase 2L. |
+| `POST-PHASE2K-STAGE6-VALIDATION-AUDIT-2026-09-13.md` | Current Workflow 2 validation audit: Stage 5 backend PASS, iOS/Android compile PASS, Android emulator boot PASS, launch/EAS/device/external gates still pending. |
+| `CONTINUATION-PROMPT-STAGE6-LAUNCH-2026-09-13.md` | Exact handoff prompt for the next session, preserving source-of-truth, no-space validation-copy workflow, current evidence and next launch-validation actions. |
 | `LEGACY-RETIREMENT-MANIFEST.md` | Post-stability retirement inventory; intentionally blocked until Expo production cutover is explicitly approved and verified stable. |
 | `MASTER-PLAN.md` | Machine-readable operational version of the approved migration plan. |
 | `STATUS.md` | Single authoritative migration status ledger and next authorized checkpoint. |

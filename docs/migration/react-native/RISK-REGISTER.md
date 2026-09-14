@@ -1,6 +1,17 @@
 # fitmacros React Native migration risk register
 
 
+## 2026-09-13 Stage 6 validation risks
+
+| Risk | Current status | Impact | Mitigation / disposition | Trigger / warning sign |
+| --- | --- | --- | --- | --- |
+| Expo Constants build phase fails from source paths containing spaces | **Confirmed environment/tooling constraint** | High for local iOS compile | keep the GitHub-linked repo path unchanged; create a disposable no-space validation copy for native compile/install evidence | `EXConstants` phase/Xcode 65 only when source path contains spaces |
+| Google Mobile Ads 25.4.0 Kotlin metadata exceeds Expo SDK 57 compiler line | **Mitigated by compatibility pin** | High | pin `react-native-google-mobile-ads` exactly to `16.3.4`; revisit only with an audited Expo/Kotlin/toolchain upgrade | `compileDebugKotlin` metadata `2.3.0`, expected `2.1.0` |
+| Successful compile is mistaken for launch/runtime proof | **Open** | High | keep compile, emulator boot, install, route smoke, EAS and real-device evidence as separate gates | docs mark Stage 6 complete before APK/app installation and route smoke |
+| Preserved native artifact path is missing during install | **Procedural / open** | Low/Medium | rerun compile with `FITMACROS_KEEP_NATIVE_COMPILE_TEMP=1` and capture the preservation log before deriving APK/app path | empty `NATIVE_DIR`, missing `app-debug.apk` |
+| Android D8/deprecation/SDK-XML warnings trigger broad opportunistic upgrades | **Monitor only** | Medium/High | record warnings; do not change Java/Gradle/Google SDK/Amazon SDK unless a reproducible blocker is demonstrated | warning-only build still succeeds but a future session treats warnings as failed gate |
+
+
 ## 2026-09-13 full Phase 2A–2K implementation audit checkpoint
 
 A cross-phase source/code audit has been completed on the accepted Phase 2K repository. Overall implementation rating: **8.8/10**. `npm run migration:phase2a2k:source:validate` passes. The audit confirms real Expo/React Native ownership and real native product integration through Phase 2K, while also identifying the intentionally stale root dependency lock, missing current native/EAS/device evidence, pending Firebase deployment/provider configuration, secondary native repository parity questions and a stale native consent adapter status.

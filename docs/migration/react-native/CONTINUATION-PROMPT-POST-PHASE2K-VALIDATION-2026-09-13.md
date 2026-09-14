@@ -1,5 +1,7 @@
 # Continuation prompt — validate the accepted Phase 2A–2K checkpoint before further development
 
+> **Superseded handoff:** use `CONTINUATION-PROMPT-STAGE6-LAUNCH-2026-09-13.md` for the next session. This file is retained as historical context only.
+
 Continue the existing fitmacros Universal React Native migration.
 
 This is a continuation of an in-progress migration. Do not restart, redesign from scratch, reconstruct work from older repositories, or roll back approved work.

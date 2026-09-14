@@ -1,5 +1,17 @@
 # fitmacros React Native migration checkpoints
 
+## 2026-09-13 Workflow 2 Stage 6 compile gates green / launch evidence pending
+
+The post-Phase-2K validation campaign remains on the synchronized Local Mac repository. Stage 5 is **PASS** with Functions **133/133** and Firestore emulator/rules **43/43**; no Firebase deployment occurred.
+
+Stage 6 compile evidence is now green on both platforms. The corrected harness built workspace/scheme `fitmacrosdev`, produced `fitmacrosdev.app`, and ended with Xcode `BUILD SUCCEEDED` in a disposable no-space validation copy. The GitHub-linked source repo path remains unchanged; the no-space copy is validation-only because Expo Constants currently fails when the source path contains spaces.
+
+On Android, the prior Kotlin blocker was resolved by the approved exact `react-native-google-mobile-ads@16.3.4` compatibility pin. A clean validation copy confirmed the package resolves to `16.3.4`; `npm run native:compile:android` then completed `:app:assembleDebug` with **BUILD SUCCESSFUL in 2m 25s**, **708 actionable tasks**, and the fitmacros isolated-CNG compile pass line. The build still emits upstream/deprecation/D8 warnings, but none failed the compile gate and no opportunistic toolchain upgrade is authorized from warnings alone.
+
+Runtime evidence is only partially started. The `Medium_Phone` AVD booted and appeared as `emulator-5554	device`. The first APK install attempt was procedural-only and incomplete because `/tmp/fitmacros-android-install-build.log` had not been created by a `FITMACROS_KEEP_NATIVE_COMPILE_TEMP=1` compile, leaving no preserved APK path. This is **not** an application runtime failure. Android APK install + `/today` route smoke and iOS simulator install + route smoke remain pending.
+
+**Current gate:** iOS compile **PASS**; Android compile **PASS**; Android emulator boot **PASS**; both platform app install/launch smoke evidence **PENDING**; EAS/device/provider/store/privacy and authorized Firebase deployment evidence remain open. Phase 2L remains blocked.
+
 ## 2026-09-13 post-Phase-2K validation corrective checkpoint
 
 Workflow 1 now has a reconciled root dependency graph, working Expo web development runtime, passing production static export, passing Phase 2A–2K source validation, clean strict TypeScript, and green focused dependency-backed tests through Phase 2K. The corrected Phase 2I harness replay executed 4/4 Functions RevenueCat tests plus 9/9 app-side RevenueCat tests, closing the focused Phase 2B–2K test layer.

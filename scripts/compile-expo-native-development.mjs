@@ -82,6 +82,8 @@ const copyEntries = [
   'package.json',
   'package-lock.json',
   'tsconfig.json',
+  'config/firebase',
+  'plugins',
   'src',
   'public',
 ];
@@ -144,14 +146,19 @@ try {
 
     const parsed = JSON.parse(listResult.stdout || '{}');
     const schemes = parsed.workspace?.schemes || parsed.project?.schemes || [];
-    const scheme = schemes.find((value) => !String(value).startsWith('Pods-'));
-    if (!scheme) throw new Error('Unable to resolve an application scheme from the generated iOS workspace.');
+    const expectedScheme = path.basename(workspaceName, '.xcworkspace');
+    if (!schemes.includes(expectedScheme)) {
+      throw new Error(
+        `Generated iOS workspace is missing the expected application scheme ${expectedScheme}. `
+        + `Available schemes: ${schemes.join(', ') || '(none)'}.`,
+      );
+    }
 
     run('xcodebuild', [
       '-workspace',
       workspacePath,
       '-scheme',
-      scheme,
+      expectedScheme,
       '-configuration',
       'Debug',
       '-sdk',
