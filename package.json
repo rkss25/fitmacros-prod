@@ -193,6 +193,8 @@
     "migration:phase2:parity:validate": "npm run migration:phase2:parity:source:validate && npm run migration:phase2:parity:test && npm run expo:typecheck",
     "migration:phase2m:source:validate": "npm run migration:phase2a2l:source:validate && npm run migration:phase2m:e2e:source:validate && node ./scripts/validate-phase2m-source-preparation.mjs",
     "migration:phase2a2m:source:validate": "npm run migration:phase2m:source:validate",
+    "uiux:source:validate": "node ./scripts/validate-authenticated-mobile-uiux.mjs && node ./scripts/validate-uiux-web-visual-parity.mjs",
+    "uiux:web:parity:validate": "node ./scripts/validate-uiux-web-visual-parity.mjs",
     "migration:phase2m:e2e:source:validate": "node ./scripts/validate-phase2m-e2e-source.mjs",
     "native:e2e:maestro:auth-entry": "maestro test .maestro/phase2m/auth-entry.yaml",
     "native:e2e:maestro:authenticated": "maestro test .maestro/phase2m/authenticated",

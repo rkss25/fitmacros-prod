@@ -37,6 +37,7 @@ export default function SearchFilterQuickAddHeader({
   return (
     <Card
       variant="subtle"
+      data-uiux-search-toolbar="true"
       className={[styles.card, cardClassName].filter(Boolean).join(' ')}
       style={cardStyle}
     >

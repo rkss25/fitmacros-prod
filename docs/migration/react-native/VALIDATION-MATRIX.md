@@ -1,3 +1,15 @@
+## 2026-09-14 — Workflow 2 first current local-Mac replay
+
+| Gate | Result | Notes |
+| --- | --- | --- |
+| `npm ci` | **PASS** | 972 packages installed; npm reported 7 audit findings (5 moderate, 2 high). No `npm audit fix` / `--force` was run. |
+| `npm run expo:deps:check` | **PASS** | Expo reports dependencies are up to date. |
+| `npm run expo:typecheck` | **FAIL — corrective implemented** | 12 errors in `DeleteAccountNativeScreen.tsx` and `NativeMoreMenu.tsx`; corrected by explicit step-union typing, typed More-menu items, and supported absolute-fill style ownership. Replay required on the local Mac. |
+| `npm run migration:phase2a2m:source:validate` | **PASS** | Accepted Phase 2 source architecture/parity remains intact. |
+| `npm run repo:hygiene:validate` | **FAIL — local Git cleanup required** | Root `.DS_Store` is still tracked in the GitHub-linked repository even though `.gitignore` already ignores it. Clean handoff excludes it; run `git rm -f .DS_Store` and commit the deletion. |
+| `npm run expo:forward:validate` | **PASS** | Expo-only forward architecture remains intact. |
+| Phase 2M release gate | **OPEN** | Native build/device/accessibility/provider/store/backend/distribution evidence remains pending. |
+
 ## 2026-09-14 — Vercel root lockfile corrective validation
 
 | Gate | Result | Notes |

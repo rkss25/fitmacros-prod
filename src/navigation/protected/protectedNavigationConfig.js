@@ -1,9 +1,9 @@
 export const primaryProtectedTabs = Object.freeze([
-  Object.freeze({ key: 'dashboard', label: 'Today', path: '/today', routeName: 'today' }),
-  Object.freeze({ key: 'history', label: 'History', path: '/history', routeName: 'history' }),
-  Object.freeze({ key: 'quickLog', label: 'Quick Log', path: '/quick-log', routeName: 'quick-log' }),
-  Object.freeze({ key: 'insights', label: 'Insights', path: '/insights', routeName: 'insights' }),
-  Object.freeze({ key: 'templates', label: 'Meals', path: '/meals', routeName: 'meals' }),
+  Object.freeze({ key: 'dashboard', label: 'Today', path: '/today', routeName: 'today', icon: 'today' }),
+  Object.freeze({ key: 'history', label: 'History', path: '/history', routeName: 'history', icon: 'history' }),
+  Object.freeze({ key: 'quickLog', label: 'Log', path: '/quick-log', routeName: 'quick-log', icon: 'log' }),
+  Object.freeze({ key: 'insights', label: 'Insights', path: '/insights', routeName: 'insights', icon: 'insights' }),
+  Object.freeze({ key: 'templates', label: 'Meals', path: '/meals', routeName: 'meals', icon: 'meals' }),
 ]);
 
 export const protectedNativeStackScreens = Object.freeze([

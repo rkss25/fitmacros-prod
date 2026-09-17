@@ -20,29 +20,29 @@ export default function NativeProtectedStack() {
         screenOptions={{
           animation: 'default',
           contentStyle: {
-            backgroundColor: theme.colors.systemBackground,
+            backgroundColor: theme.semantic.canvas,
           },
           gestureEnabled: true,
           headerShadowVisible: false,
           headerStyle: {
-            backgroundColor: theme.colors.surface,
+            backgroundColor: theme.semantic.canvas,
           },
           headerTintColor: theme.colors.text,
           headerRight: () => <NativeMoreMenu />,
           headerTitleStyle: {
-            fontSize: typographyTokens.sizes.titleMd,
+            fontSize: typographyTokens.sizes.navigationTitle,
             fontWeight: typographyTokens.weights.semibold,
           },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: true, title: 'fitmacros' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'fitmacros' }} />
         {protectedNativeStackScreens.map((screen) => (
           <Stack.Screen
             key={screen.routeName}
             name={screen.routeName}
             options={{
               contentStyle: {
-                backgroundColor: theme.colors.systemBackground,
+                backgroundColor: theme.semantic.canvas,
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,

@@ -6,7 +6,7 @@ name: Phase 2M camera permission fallback smoke
     permissions:
       camera: deny
 - openLink: "fitmacros-dev://quick-log"
-- assertVisible: "Quick Log"
+- assertVisible: "Log"
 - tapOn: "Barcode Scan"
 - assertVisible: "Barcode Scanner"
 - assertVisible: "Camera permission is needed to scan automatically. You can still enter the barcode manually."

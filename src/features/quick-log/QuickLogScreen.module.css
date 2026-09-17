@@ -13,3 +13,17 @@
 .templateIcon {
   --log-section-icon-color: var(--accent);
 }
+
+.mobileActions { display: none; }
+@media (max-width: 767px) {
+  .mobileActions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .mobileActions button { display: flex; min-width: 0; min-height: 76px; flex-direction: column; justify-content: center; align-items: center; gap: 9px; background: var(--main-background); border: 1px solid var(--divider); border-radius: 15px; color: var(--text-primary); padding: 10px 4px; cursor: pointer; font: inherit; font-size: 11px; font-weight: 650; }
+  .mobileActions button svg { color: var(--accent-strong); }
+  .mobileActions button span { white-space: nowrap; }
+  .mobileActions button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .mobileActions button:disabled { opacity: .55; cursor: default; }
+}
+@media (max-width: 355px) {
+  .mobileActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mobileActions button { min-height: 54px; flex-direction: row; font-size: 12px; }
+}

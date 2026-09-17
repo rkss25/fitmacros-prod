@@ -1,6 +1,6 @@
 import { controlTokens } from '../../design/tokens';
 
-export const buttonVariants = ['primary', 'secondary', 'bordered', 'plain', 'premium'] as const;
+export const buttonVariants = ['primary', 'secondary', 'bordered', 'plain', 'premium', 'danger'] as const;
 export type ButtonVariant = (typeof buttonVariants)[number];
 
 export const buttonSizes = ['small', 'normal', 'medium', 'large', 'toast'] as const;
@@ -17,6 +17,15 @@ export const textVariants = [
   'cardTitle',
   'metric',
   'button',
+  'navigationTitle',
+  'screenHeading',
+  'sectionHeading',
+  'rowTitle',
+  'rowDetail',
+  'metricPrimary',
+  'metricSecondary',
+  'controlLabel',
+  'tabLabel',
 ] as const;
 export type TextVariant = (typeof textVariants)[number];
 
@@ -29,6 +38,11 @@ export type TextTone =
   | 'danger'
   | 'success'
   | 'premium';
+
+export const iconSizeRoles = ['small', 'standard', 'action', 'navigation'] as const;
+export type IconSizeRole = (typeof iconSizeRoles)[number];
+export const iconStrokeRoles = ['regular', 'strong'] as const;
+export type IconStrokeRole = (typeof iconStrokeRoles)[number];
 
 export function normalizeButtonVariant(value?: string): ButtonVariant {
   if (value === 'ghost') return 'plain';

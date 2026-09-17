@@ -3,7 +3,7 @@ name: Phase 2M native integration surfaces smoke
 ---
 - launchApp
 - openLink: "fitmacros-dev://quick-log"
-- assertVisible: "Quick Log"
+- assertVisible: "Log"
 - assertVisible: "Barcode Scan"
 - assertVisible: "Meal Scan"
 - openLink: "fitmacros-dev://notifications"

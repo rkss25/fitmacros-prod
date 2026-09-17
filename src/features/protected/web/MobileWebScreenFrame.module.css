@@ -1,0 +1,7 @@
+.frame { min-width: 0; }
+.heading { display: none; }
+@media (max-width: 767px) {
+  .heading { display: grid; gap: 3px; padding: 22px 0 2px; }
+  .title { margin: 0; color: var(--text-primary); font-size: 26px; line-height: 1.2; font-weight: 750; letter-spacing: -0.035em; }
+  .subtitle { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.45; }
+}

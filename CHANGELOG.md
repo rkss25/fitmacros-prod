@@ -1,3 +1,30 @@
+# Changelog
+
+## 2026-09-16 — Authenticated mobile-web visual parity corrective (after UI-10)
+
+- Corrected the actual review-surface mismatch: protected `.web.tsx` routes still rendered legacy layouts even after the native UI-1–UI-10 source redesign. Added a mobile-only web presentation layer over the existing web feature owners instead of replacing their store/domain/interaction logic.
+- Added shared screen identity/title framing, mobile-first header/tab/surface/food-row grouping semantics, a compact Today macro summary with the existing dashboard model and add-food navigation, and discovery-first Log quick actions reusing existing barcode/photo/manual/saved-meal flows.
+- Mobile More now uses a full-viewport settings-style surface with appropriate modal focus/scroll behavior; desktop retains the previous connected-menu layout and presentation semantics.
+- Preserved desktop and public/onboarding CSS scope, canonical routes, native sources, billing/Firebase/Brain ownership and all existing logging/analytics persistence semantics. Added a dedicated web parity source validator and extended the aggregate UI/UX source gate.
+- Source checks are not screenshots or device evidence. Authenticated mobile-browser visual QA, dependency-backed type/test/build, iOS/Android runtime/accessibility and Phase 2M provider/store/release gates remain OPEN until actually verified.
+
+## 2026-09-15 - Authenticated mobile UI/UX UI-1 through UI-10 source implementation
+
+- Implemented the approved authenticated-mobile UI/UX master plan as an additive, shared-component-first evolution of the existing Expo/React Native architecture rather than a clean-sheet rewrite.
+- Added semantic mobile surface, typography, density, icon and state roles; grouped/list/summary composition primitives; and compatibility-preserving Card/Button refinements.
+- Refined native protected navigation to one authoritative title hierarchy, icon+label tabs, the visible `Log` label on the preserved `/quick-log` route, and a full settings-style More surface.
+- Restructured native Today, Log, Meals, History, Insights, Projection, Profile, Notifications, Premium, deletion/restore, Feedback, Install and web-handoff presentation according to UI-4 through UI-9 while preserving existing domain/store/Firebase/provider ownership.
+- Added the UI/UX source-contract validator, synchronized native Maestro `Log` expectations, embedded the authoritative UI/UX v2 master-plan PDF in project documentation, and recorded Phase 2M runtime/provider/store/release evidence as still OPEN/DEFERRED.
+- No Firebase deployment, provider/store mutation, dependency addition, Brain/domain rewrite, route-topology rewrite, or generated native-root change is part of this UI/UX source campaign.
+
+## 2026-09-14 — Workflow 2 strict-TypeScript and repository-hygiene corrective
+
+- Replayed the accepted Phase 2M source checkpoint on the local Mac after a successful clean `npm ci` (972 packages) and `expo install --check` dependency validation.
+- Corrected strict TypeScript inference in the native account-deletion state machine by typing the step union explicitly instead of allowing `useState` to narrow permanently to `"info"`.
+- Corrected native More-menu typing by defining a shared item/section shape with optional `danger`, and replaced the unavailable `StyleSheet.absoluteFillObject` type surface with the supported `StyleSheet.absoluteFill`.
+- Repository hygiene additionally exposed a tracked root `.DS_Store`; the file is already ignored and is intentionally absent from this clean handoff. The GitHub-linked working copy must remove that tracked artifact once with `git rm -f .DS_Store`.
+- No product behavior, Firebase backend, Brain/domain logic, route contract, billing/ads policy, dependency version, or native provider configuration changed. Phase 2M runtime/release evidence remains OPEN.
+
 ## 2026-09-14 — Vercel npm lockfile canonicalization corrective
 
 - Diagnosed the Vercel install failure at commit `9d19790`: `package.json` declared `expo-image-picker ~57.0.17`, but the committed lockfile shape had been hand-appended/non-canonical and Vercel's clean `npm ci` rejected it as missing.

@@ -29,7 +29,7 @@ if (!failures.length) {
   }
 
   const navigation = read(flows.navigation);
-  for (const token of ['fitmacros-dev://today', 'History tab', 'Quick Log tab', 'Insights tab', 'Meals tab', 'Today tab']) {
+  for (const token of ['fitmacros-dev://today', 'History tab', 'Log tab', 'Insights tab', 'Meals tab', 'Today tab']) {
     assert(navigation.includes(token), `Authenticated navigation Maestro flow must include ${token}.`);
   }
 

@@ -1,0 +1,34 @@
+.summary { display: none; }
+@media (max-width: 767px) {
+  .summary {
+    display: grid; gap: 18px; padding: 21px 18px 19px;
+    border: 1px solid color-mix(in srgb, var(--divider) 55%, transparent);
+    border-radius: 20px; background: var(--main-background); color: var(--text-primary);
+  }
+  .headingRow, .energyRow, .macroHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .eyebrow { font-size: 12px; color: var(--text-secondary); font-weight: 650; letter-spacing: .01em; }
+  .addButton { min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; background: var(--color-brand-accent); color: var(--color-brand-accent-contrast); }
+  .addButton:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+  .addButton:disabled { opacity: .55; cursor: default; }
+  .energyRow { align-items: end; }
+  .energyAmount, .remaining { display: grid; gap: 4px; min-width: 0; }
+  .number { font-size: clamp(32px, 10vw, 42px); line-height: 1; font-weight: 750; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .unit, .remaining span { color: var(--text-secondary); font-size: 12px; line-height: 1.3; }
+  .remaining { text-align: right; }
+  .remaining strong { font-size: 23px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .energyTrack, .macroTrack { overflow: hidden; background: color-mix(in srgb, var(--divider) 56%, transparent); border-radius: 999px; }
+  .energyTrack { height: 7px; margin-top: -6px; }
+  .energyTrack > span, .macroTrack > span { display: block; height: 100%; border-radius: inherit; transition: width 180ms ease-out; }
+  .energyTrack > span { background: var(--color-brand-accent-strong); }
+  .macros { display: grid; gap: 15px; padding-top: 16px; border-top: 1px solid var(--divider); }
+  .macro { display: grid; gap: 8px; }
+  .macroHeading { font-size: 13px; line-height: 1.35; }
+  .macroLabel { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+  .macroLabel i { width: 8px; height: 8px; border-radius: 50%; background: var(--macro-color); }
+  .macroValue { color: var(--text-primary); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .macroTrack { height: 5px; }
+  .macroTrack > span { background: var(--macro-color); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .energyTrack > span, .macroTrack > span { transition: none; }
+}

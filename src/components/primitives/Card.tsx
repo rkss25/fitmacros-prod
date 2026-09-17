@@ -9,7 +9,7 @@ import {
 import { radiusTokens, spacingTokens } from '../../design/tokens';
 import { useFitmacrosTheme } from '../../design/ThemeProvider';
 
-export type CardVariant = 'default' | 'subtle' | 'flat' | 'hero' | 'soft' | 'dashed' | 'outline';
+export type CardVariant = 'default' | 'subtle' | 'flat' | 'hero' | 'soft' | 'dashed' | 'outline' | 'grouped' | 'emphasis';
 
 export type CardProps = Omit<ViewProps, 'style'> & {
   variant?: CardVariant;
@@ -53,6 +53,18 @@ function getVariantStyle(
   };
 
   switch (variant) {
+    case 'grouped':
+      return {
+        backgroundColor: theme.semantic.groupSurface,
+        borderColor: 'transparent',
+        borderWidth: 0,
+      };
+    case 'emphasis':
+      return {
+        backgroundColor: theme.semantic.raisedSurface,
+        borderColor: theme.colors.divider,
+        borderWidth: 1,
+      };
     case 'subtle':
       return {
         backgroundColor: theme.colors.surface,

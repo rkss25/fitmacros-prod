@@ -49,7 +49,7 @@ export default function GuidanceSummaryCard({
     : {};
 
   return (
-    <Card variant="subtle" padding="0" className={[styles.card, className].filter(Boolean).join(' ')}>
+    <Card variant="subtle" padding="0" data-uiux-guidance="true" className={[styles.card, className].filter(Boolean).join(' ')}>
       <HeaderElement
         className={[styles.header, canExpand ? styles.headerInteractive : ''].filter(Boolean).join(' ')}
         {...headerProps}

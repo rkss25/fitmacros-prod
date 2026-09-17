@@ -193,7 +193,7 @@ export default function FoodEntryRow({
   };
 
   return (
-    <div className={rowClassName} title={resolvedTitle} style={rowVars}>
+    <div className={rowClassName} title={resolvedTitle} style={rowVars} data-uiux-food-row="true">
       <FoodEntryDetailsPopup
         title={resolvedTitle}
         category={category}

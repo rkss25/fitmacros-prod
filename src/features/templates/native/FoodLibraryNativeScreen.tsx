@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { VirtualizedScreenList } from '@/components/lists';
 import AdPlacement from '@/components/ads/AdPlacement';
-import { Button, Card, ComposerContent, ComposerShell, DateTimeField, Input, Select, Text } from '@/components/primitives';
-import { spacingTokens } from '@/design/tokens';
+import { Button, ComposerContent, ComposerShell, DateTimeField, Input, Select, Text } from '@/components/primitives';
+import { mobileLayoutTokens, spacingTokens } from '@/design/tokens';
 import { ENTRY_SOURCE_TYPES } from '@/domain/dailyLogs';
 import { AUTO_LOG_TIMING_MODES } from '@/domain/templates';
 import { getTodayKey } from '@/lib/utils/date';
@@ -13,7 +13,13 @@ import { useDailyLogStore } from '@/stores/dailyLogStore';
 import { useTemplateStore } from '@/stores/templateStore';
 import { triggerNativeHaptic } from '@/platform/haptics/hapticsService.native';
 import { formatMacroSummary } from '@/features/native/lib/nativeFeatureUtils';
-import { NativeEmptyState, NativeErrorCard, NativeScreenHeader } from '@/features/native/components/NativeScreenComponents';
+import {
+  ContextualActionButton,
+  ListRow,
+  NativeEmptyState,
+  NativeErrorCard,
+  StatusBadge,
+} from '@/features/native/components/NativeScreenComponents';
 import { BarcodeScannerNativeComposer } from '@/features/assisted-entry/native/BarcodeScannerNativeComposer';
 import { MealScannerNativeComposer } from '@/features/assisted-entry/native/MealScannerNativeComposer';
 import type { NativeScannerResult } from '@/features/assisted-entry/native/scannerNativeProcessing';
@@ -29,7 +35,22 @@ const AUTO_LOG_OPTIONS = [
   { label: 'Use meal default time', value: AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT },
   { label: 'Custom time', value: AUTO_LOG_TIMING_MODES.CUSTOM_TIME },
 ] as const;
-type MealForm = { name: string; category: string; description: string; defaultServings: string; kcal: string; proteinG: string; carbsG: string; fatG: string; autoLogMode: string; scheduledMinuteOfDay: string; foodImage: Record<string, unknown> | null; pendingFoodImage: Record<string, unknown> | null };
+
+type MealForm = {
+  name: string;
+  category: string;
+  description: string;
+  defaultServings: string;
+  kcal: string;
+  proteinG: string;
+  carbsG: string;
+  fatG: string;
+  autoLogMode: string;
+  scheduledMinuteOfDay: string;
+  foodImage: Record<string, unknown> | null;
+  pendingFoodImage: Record<string, unknown> | null;
+};
+
 const EMPTY_FORM: MealForm = { name: '', category: 'snack', description: '', defaultServings: '1', kcal: '', proteinG: '', carbsG: '', fatG: '', autoLogMode: 'off', scheduledMinuteOfDay: '720', foodImage: null, pendingFoodImage: null };
 
 export default function FoodLibraryNativeScreen() {
@@ -52,6 +73,10 @@ export default function FoodLibraryNativeScreen() {
   const [formError, setFormError] = useState('');
   const [barcodeOpen, setBarcodeOpen] = useState(false);
   const [mealScanOpen, setMealScanOpen] = useState(false);
+
+  useEffect(() => {
+    if (uid) void loadTemplates(uid, { quiet: true });
+  }, [loadTemplates, uid]);
 
   function startCreate() { setEditing(null); setForm(EMPTY_FORM); setFormError(''); setOpen(true); }
   function startEdit(template: Record<string, any>) {
@@ -86,17 +111,12 @@ export default function FoodLibraryNativeScreen() {
       foodImage: (next.foodImage as Record<string, unknown> | null) || null,
       pendingFoodImage: (next.pendingFoodImage as Record<string, unknown> | null) || null,
     });
-    setFormError('');
-    setBarcodeOpen(false);
-    setMealScanOpen(false);
-    setOpen(true);
+    setFormError(''); setBarcodeOpen(false); setMealScanOpen(false); setOpen(true);
   }
 
   function payload(foodImage: Record<string, unknown> | null = form.foodImage) {
     const enabled = form.autoLogMode !== 'off';
-    const timingMode = form.autoLogMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME
-      ? AUTO_LOG_TIMING_MODES.CUSTOM_TIME
-      : AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT;
+    const timingMode = form.autoLogMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME ? AUTO_LOG_TIMING_MODES.CUSTOM_TIME : AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT;
     return {
       name: form.name,
       category: form.category,
@@ -114,12 +134,11 @@ export default function FoodLibraryNativeScreen() {
         endDate: '',
         daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
         timingMode,
-        scheduledMinuteOfDay: timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME
-          ? Number(form.scheduledMinuteOfDay || 720)
-          : null,
+        scheduledMinuteOfDay: timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME ? Number(form.scheduledMinuteOfDay || 720) : null,
       },
     };
   }
+
   async function save() {
     if (!uid) return;
     if (!form.name.trim()) { setFormError('Enter a meal name.'); return; }
@@ -140,16 +159,13 @@ export default function FoodLibraryNativeScreen() {
     }
     const result = editing?.id ? await updateTemplate(uid, String(editing.id), payload(persistedFoodImage)) : await addTemplate(uid, payload(persistedFoodImage));
     if (!result) {
-      if (uploadedFoodImageForThisSave && persistedFoodImage) {
-        void firebaseDataService.implementation?.foodImages.deleteFoodImage(persistedFoodImage);
-      }
+      if (uploadedFoodImageForThisSave && persistedFoodImage) void firebaseDataService.implementation?.foodImages.deleteFoodImage(persistedFoodImage);
       setFormError(templateError || 'Unable to save this meal.');
       return;
     }
     void triggerNativeHaptic('success');
     setOpen(false); setEditing(null); setForm(EMPTY_FORM); setFormError('');
   }
-
 
   async function logTemplate(template: Record<string, any>) {
     if (!uid) return;
@@ -163,27 +179,55 @@ export default function FoodLibraryNativeScreen() {
     if (removed) void triggerNativeHaptic('success');
   }
 
+  function confirmDelete(template: Record<string, any>) {
+    const name = String(template.name || 'this meal');
+    Alert.alert('Delete saved meal?', `${name} will be removed from your library. Existing logged entries will stay in your history.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => void deleteTemplate(String(template.id || '')) },
+    ]);
+  }
+
   return (
     <>
       <VirtualizedScreenList
         data={templates}
         performanceProfile="feed"
         keyExtractor={(item: any, index) => String(item?.id || `${item?.name || 'template'}-${index}`)}
-        renderItem={({ item }: any) => (
-          <Card style={styles.card}>
-            <View style={styles.copy}>
-              <Text variant="cardTitle">{String(item.name || 'Saved meal')}</Text>
-              <Text variant="caption" tone="secondary">{String(item.category || 'meal')} · {formatMacroSummary(item)}</Text>
+        renderItem={({ item }: any) => {
+          const name = String(item.name || 'Saved meal');
+          const autoLogEnabled = Boolean(item?.recurringLog?.enabled);
+          return (
+            <ListRow
+              title={name}
+              subtitle={`${String(item.category || 'meal')} · ${formatMacroSummary(item)}`}
+              onPress={() => startEdit(item)}
+              trailing={(
+                <View style={styles.rowActions}>
+                  {autoLogEnabled ? <StatusBadge label="Auto-log" active /> : null}
+                  <Button accessibilityLabel={`Log ${name}`} size="small" disabled={entryLogging} onPress={() => void logTemplate(item)}>+</Button>
+                  <ContextualActionButton
+                    label={`Actions for ${name}`}
+                    actions={[
+                      { label: 'Edit', onPress: () => startEdit(item) },
+                      { label: 'Delete', destructive: true, disabled: deleting, onPress: () => confirmDelete(item) },
+                    ]}
+                  />
+                </View>
+              )}
+            />
+          );
+        }}
+        ListHeaderComponent={(
+          <View style={styles.header}>
+            <View style={styles.primaryActions}>
+              <Button onPress={startCreate}>New meal</Button>
+              <Button size="small" variant="secondary" onPress={() => setBarcodeOpen(true)}>Barcode Scan</Button>
+              <Button size="small" variant="secondary" onPress={() => setMealScanOpen(true)}>Meal Scan</Button>
             </View>
-            <View style={styles.actions}>
-              <Button size="small" disabled={entryLogging} onPress={() => void logTemplate(item)}>Log</Button>
-              <Button size="small" variant="secondary" onPress={() => startEdit(item)}>Edit</Button>
-              <Button size="small" variant="secondary" disabled={deleting} onPress={() => void deleteTemplate(String(item.id || ''))}>Delete</Button>
-            </View>
-          </Card>
+            <NativeErrorCard message={templateError} onRetry={() => void loadTemplates(uid, { force: true })} />
+          </View>
         )}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListHeaderComponent={<View style={styles.header}><NativeScreenHeader title="Meals" subtitle="Saved meals you can reuse and log quickly." action={<Button onPress={startCreate}>New meal</Button>} /><AdPlacement placementKey="templatesMain" /><View style={styles.scannerActions}><Button size="small" variant="secondary" onPress={() => setBarcodeOpen(true)}>Barcode Scan</Button><Button size="small" variant="secondary" onPress={() => setMealScanOpen(true)}>Meal Scan</Button></View><NativeErrorCard message={templateError} onRetry={() => void loadTemplates(uid, { force: true })} /></View>}
+        ListFooterComponent={<View style={styles.footer}><AdPlacement placementKey="templatesMain" /></View>}
         ListEmptyComponent={!loading ? <NativeEmptyState title="No saved meals" message="Create a reusable meal and log it with one tap." action={<Button onPress={startCreate}>Create meal</Button>} /> : null}
         contentContainerStyle={styles.content}
       />
@@ -219,11 +263,9 @@ export default function FoodLibraryNativeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacingTokens.page, paddingBottom: spacingTokens.xxl * 2 },
+  content: { paddingHorizontal: mobileLayoutTokens.pageGutter, paddingTop: spacingTokens.lg, paddingBottom: spacingTokens.xxl * 2 },
   header: { gap: spacingTokens.lg, marginBottom: spacingTokens.md },
-  card: { gap: spacingTokens.md },
-  scannerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacingTokens.sm },
-  copy: { gap: spacingTokens.xs },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacingTokens.sm },
-  separator: { height: spacingTokens.sm },
+  primaryActions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacingTokens.sm },
+  rowActions: { alignItems: 'center', flexDirection: 'row', gap: spacingTokens.xs },
+  footer: { marginTop: spacingTokens.xl },
 });

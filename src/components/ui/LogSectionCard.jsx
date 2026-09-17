@@ -70,11 +70,13 @@ export default function LogSectionCard({
   return (
     <Card
       variant="subtle"
+      data-uiux-grouped-section="true"
       padding="0"
       className={joinClassNames(styles.card, topRightMeta ? styles.hasTopRightMeta : '', compact ? styles.compact : '', disabled ? styles.disabled : '', className)}
     >
       {topRightMeta ? <div className={styles.topRightMeta}>{topRightMeta}</div> : null}
       <div
+        data-uiux-group-header="true"
         className={joinClassNames(styles.header, canToggle ? styles.headerInteractive : '')}
         role={canToggle ? 'button' : undefined}
         tabIndex={canToggle ? 0 : undefined}
@@ -85,6 +87,7 @@ export default function LogSectionCard({
       >
         {Icon ? (
           <div
+            data-uiux-group-icon="true"
             className={joinClassNames(styles.iconWrap, iconClassName)}
             style={iconColor ? { '--log-section-icon-color': iconColor } : undefined}
             aria-hidden="true"
@@ -182,7 +185,7 @@ export default function LogSectionCard({
 
       <DisclosureMotion open={expanded} className={styles.bodyMotion}>
         {children ? (
-          <div className={joinClassNames(styles.body, bodyClassName)}>{children}</div>
+          <div data-uiux-group-body="true" className={joinClassNames(styles.body, bodyClassName)}>{children}</div>
         ) : emptyText ? (
           <div className={styles.emptyRow}>
             <span>{emptyText}</span>

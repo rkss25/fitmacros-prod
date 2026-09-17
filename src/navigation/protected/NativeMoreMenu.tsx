@@ -1,47 +1,73 @@
 import { useState } from 'react';
-import { Modal, Pressable as NativePressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Card, Pressable, Text } from '@/components/primitives';
-import { radiusTokens, spacingTokens } from '@/design/tokens';
+import { Button, Text } from '@/components/primitives';
+import { mobileLayoutTokens, spacingTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
+import {
+  GroupedSection,
+  SettingsRow,
+} from '@/features/native/components/NativeScreenComponents';
 import { triggerNativeHaptic } from '@/platform/haptics/hapticsService.native';
 import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
 import { AUTHENTICATED_MORE_PATH_BY_SCREEN } from './authenticatedMoreRoutes';
 
-const NATIVE_MORE_SECTIONS = Object.freeze([
+type NativeMoreItem = Readonly<{
+  label: string;
+  path: string;
+  detail?: string;
+  danger?: boolean;
+}>;
+
+type NativeMoreSection = Readonly<{
+  label: string;
+  detail?: string;
+  items: ReadonlyArray<NativeMoreItem>;
+}>;
+
+const NATIVE_MORE_SECTIONS: ReadonlyArray<NativeMoreSection> = Object.freeze([
   Object.freeze({
-    label: 'APP',
+    label: 'Account',
     items: Object.freeze([
-      Object.freeze({ label: 'Profile', path: '/profile' }),
-      Object.freeze({ label: 'Premium', path: '/premium' }),
-      Object.freeze({ label: 'Notifications', path: '/notifications' }),
-      Object.freeze({ label: 'Projection simulator', path: '/projection-simulator' }),
+      Object.freeze({ label: 'Profile', detail: 'Body, goal, photo, and account details', path: '/profile' }),
+      Object.freeze({ label: 'Nutrition targets', detail: 'Calories and macro targets', path: '/profile' }),
+      Object.freeze({ label: 'Premium', detail: 'Plans, benefits, and restore', path: '/premium' }),
     ]),
   }),
   Object.freeze({
-    label: 'HELP & SUPPORT',
+    label: 'Preferences',
     items: Object.freeze([
-      Object.freeze({ label: 'Support Center', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.support }),
-      Object.freeze({ label: 'Troubleshooting', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.troubleshooting }),
-      Object.freeze({ label: 'FAQ', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.faq }),
+      Object.freeze({ label: 'Notifications', detail: 'Reminders and account alerts', path: '/notifications' }),
+      Object.freeze({ label: 'Privacy', detail: 'Review fitmacros privacy information', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.privacy }),
+    ]),
+  }),
+  Object.freeze({
+    label: 'Planning',
+    items: Object.freeze([
+      Object.freeze({ label: 'Projection simulator', detail: 'Explore nutrition scenarios', path: '/projection-simulator' }),
+    ]),
+  }),
+  Object.freeze({
+    label: 'Support',
+    items: Object.freeze([
+      Object.freeze({ label: 'Help & troubleshooting', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.support }),
+      Object.freeze({ label: 'Feedback', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.feedback }),
       Object.freeze({ label: 'Status', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.status }),
     ]),
   }),
   Object.freeze({
-    label: 'CONTACT',
-    items: Object.freeze([
-      Object.freeze({ label: 'Contact', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.contact }),
-      Object.freeze({ label: 'Feedback', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.feedback }),
-    ]),
-  }),
-  Object.freeze({
-    label: 'LEGAL & ACCOUNT',
+    label: 'Legal',
     items: Object.freeze([
       Object.freeze({ label: 'Terms of Service', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.terms }),
       Object.freeze({ label: 'Privacy Policy', path: AUTHENTICATED_MORE_PATH_BY_SCREEN.privacy }),
-      Object.freeze({ label: 'Delete Account', path: AUTHENTICATED_MORE_PATH_BY_SCREEN['delete-account'], danger: true }),
+    ]),
+  }),
+  Object.freeze({
+    label: 'Account actions',
+    items: Object.freeze([
+      Object.freeze({ label: 'Delete Account', detail: 'Deletion, grace period, and restore', path: AUTHENTICATED_MORE_PATH_BY_SCREEN['delete-account'], danger: true }),
     ]),
   }),
 ]);
@@ -69,91 +95,57 @@ export default function NativeMoreMenu() {
           void triggerNativeHaptic('selection');
         }}
       >
-        More
+        •••
       </Button>
       <Modal
-        animationType="fade"
-        transparent
+        animationType="slide"
+        presentationStyle="pageSheet"
         visible={open}
-        statusBarTranslucent
         onRequestClose={() => setOpen(false)}
       >
-        <View style={styles.modalRoot}>
-          <NativePressable
-            accessibilityLabel="Close more navigation"
-            accessibilityRole="button"
-            onPress={() => setOpen(false)}
-            style={[styles.backdrop, { backgroundColor: theme.colors.overlayBackdrop }]}
-          />
-          <Card
-            accessibilityViewIsModal
-            style={[
-              styles.panel,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.divider,
-                marginTop: Math.max(insets.top + spacingTokens.lg, spacingTokens.xl),
-                marginBottom: Math.max(insets.bottom + spacingTokens.lg, spacingTokens.xl),
-              },
-            ]}
-          >
-            <View style={styles.header}>
-              <View style={styles.headerCopy}>
-                <Text variant="screenTitle">More</Text>
-                <Text variant="caption" tone="secondary">Account, support, and fitmacros utilities.</Text>
-              </View>
-              <Button size="small" variant="plain" onPress={() => setOpen(false)}>Close</Button>
+        <View style={[styles.modalRoot, { backgroundColor: theme.semantic.canvas, paddingTop: insets.top }] }>
+          <View style={[styles.header, { borderBottomColor: theme.semantic.separator }] }>
+            <View style={styles.headerCopy}>
+              <Text variant="navigationTitle">Settings</Text>
+              <Text variant="rowDetail" tone="secondary">Account, preferences, support, and fitmacros utilities.</Text>
             </View>
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-              {NATIVE_MORE_SECTIONS.map((section) => (
-                <View key={section.label} style={styles.section}>
-                  <Text variant="micro" tone="muted">{section.label}</Text>
-                  <View style={styles.rows}>
-                    {section.items.map((item) => (
-                      <Pressable
-                        key={item.label}
-                        accessibilityLabel={item.label}
-                        onPress={() => navigate(String(item.path))}
-                        style={({ pressed }) => [
-                          styles.row,
-                          {
-                            backgroundColor: pressed ? theme.colors.surfaceSubtle : 'transparent',
-                            borderBottomColor: theme.colors.divider,
-                          },
-                        ]}
-                      >
-                        <Text tone={item.danger ? 'danger' : 'primary'}>{item.label}</Text>
-                        <Text tone="muted">›</Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              ))}
-              <View style={styles.section}>
-                <Text variant="micro" tone="muted">SETTINGS</Text>
-                <View style={styles.rows}>
-                  <Pressable
-                    accessibilityLabel="Sign out"
-                    onPress={() => {
-                      setOpen(false);
-                      void triggerNativeHaptic('selection');
-                      void session.logout();
-                    }}
-                    style={({ pressed }) => [
-                      styles.row,
-                      {
-                        backgroundColor: pressed ? theme.colors.surfaceSubtle : 'transparent',
-                        borderBottomColor: theme.colors.divider,
-                      },
-                    ]}
-                  >
-                    <Text tone="danger">Sign out</Text>
-                    <Text tone="muted">›</Text>
-                  </Pressable>
-                </View>
-              </View>
-            </ScrollView>
-          </Card>
+            <Button size="small" variant="plain" onPress={() => setOpen(false)}>Done</Button>
+          </View>
+          <ScrollView
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: Math.max(insets.bottom + spacingTokens.xl, spacingTokens.xxl) },
+            ]}
+            showsVerticalScrollIndicator={false}
+          >
+            {NATIVE_MORE_SECTIONS.map((section) => (
+              <GroupedSection key={section.label} title={section.label} detail={section.detail}>
+                {section.items.map((item, index) => (
+                  <SettingsRow
+                    key={`${section.label}-${item.label}`}
+                    title={item.label}
+                    subtitle={item.detail}
+                    destructive={item.danger}
+                    onPress={() => navigate(item.path)}
+                    showSeparator={index < section.items.length - 1}
+                  />
+                ))}
+              </GroupedSection>
+            ))}
+            <GroupedSection title="Session">
+              <SettingsRow
+                title="Sign out"
+                destructive
+                accessory="none"
+                showSeparator={false}
+                onPress={() => {
+                  setOpen(false);
+                  void triggerNativeHaptic('selection');
+                  void session.logout();
+                }}
+              />
+            </GroupedSection>
+          </ScrollView>
         </View>
       </Modal>
     </>
@@ -168,34 +160,21 @@ export const nativeMoreMenuContract = Object.freeze({
 });
 
 const styles = StyleSheet.create({
-  modalRoot: { flex: 1, justifyContent: 'flex-start' },
-  backdrop: { ...StyleSheet.absoluteFillObject },
-  panel: {
-    alignSelf: 'center',
-    borderRadius: radiusTokens.lg,
-    borderWidth: 1,
-    maxHeight: '88%',
-    maxWidth: 520,
-    overflow: 'hidden',
-    width: '92%',
-  },
+  modalRoot: { flex: 1 },
   header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacingTokens.md,
-    justifyContent: 'space-between',
-    padding: spacingTokens.lg,
-  },
-  headerCopy: { flex: 1, gap: spacingTokens.xs },
-  scrollContent: { paddingBottom: spacingTokens.lg },
-  section: { gap: spacingTokens.xs, paddingHorizontal: spacingTokens.lg, paddingTop: spacingTokens.md },
-  rows: { gap: 0 },
-  row: {
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
+    gap: spacingTokens.md,
     justifyContent: 'space-between',
-    minHeight: 48,
-    paddingHorizontal: spacingTokens.sm,
+    minHeight: 64,
+    paddingHorizontal: mobileLayoutTokens.pageGutter,
+    paddingVertical: spacingTokens.sm,
+  },
+  headerCopy: { flex: 1, gap: 2 },
+  scrollContent: {
+    gap: mobileLayoutTokens.sectionTransition,
+    paddingHorizontal: mobileLayoutTokens.pageGutter,
+    paddingTop: spacingTokens.lg,
   },
 });

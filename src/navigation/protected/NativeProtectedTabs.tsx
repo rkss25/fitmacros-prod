@@ -5,6 +5,8 @@ import { typographyTokens } from '@/design/tokens';
 import { useFitmacrosTheme } from '@/design/ThemeProvider';
 import { triggerNativeHaptic } from '@/platform/haptics/hapticsService.native';
 
+import NativeMoreMenu from './NativeMoreMenu';
+import NativeTabIcon, { type NativeTabIconName } from './NativeTabIcon';
 import { primaryProtectedTabs } from './protectedNavigationConfig';
 
 export default function NativeProtectedTabs() {
@@ -22,11 +24,19 @@ export default function NativeProtectedTabs() {
       }}
       screenOptions={{
         freezeOnBlur: true,
-        headerShown: false,
+        headerShown: true,
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: theme.semantic.canvas },
+        headerTintColor: theme.colors.text,
+        headerTitleStyle: {
+          fontSize: typographyTokens.sizes.navigationTitle,
+          fontWeight: typographyTokens.weights.semibold,
+        },
+        headerRight: () => <NativeMoreMenu />,
         lazy: true,
         popToTopOnBlur: false,
         sceneStyle: {
-          backgroundColor: theme.colors.systemBackground,
+          backgroundColor: theme.semantic.canvas,
           paddingLeft: insets.left,
           paddingRight: insets.right,
         },
@@ -34,12 +44,14 @@ export default function NativeProtectedTabs() {
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: {
-          fontSize: typographyTokens.sizes.micro,
+          fontSize: typographyTokens.sizes.tabLabel,
           fontWeight: typographyTokens.weights.semibold,
         },
         tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.divider,
+          backgroundColor: theme.semantic.groupSurface,
+          borderTopColor: theme.semantic.separator,
+          minHeight: 56 + insets.bottom,
+          paddingTop: 4,
         },
       }}
     >
@@ -50,6 +62,9 @@ export default function NativeProtectedTabs() {
           options={{
             title: tab.label,
             tabBarAccessibilityLabel: `${tab.label} tab`,
+            tabBarIcon: ({ color, size }) => (
+              <NativeTabIcon name={tab.icon as NativeTabIconName} color={color} size={Math.min(size, 22)} />
+            ),
           }}
         />
       ))}

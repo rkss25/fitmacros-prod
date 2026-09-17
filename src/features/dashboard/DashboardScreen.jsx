@@ -3,6 +3,7 @@ import AdPlacement from '../../components/ads/AdPlacement.web';
 import MealCategoryLogCard from './components/MealCategoryLogCard';
 import TodayGuidanceCard from './components/TodayGuidanceCard';
 import TodaySummaryHeroCard from './components/TodaySummaryHeroCard';
+import TodayMobileSummary from './components/TodayMobileSummary';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useProfileLoadStatus,
@@ -49,7 +50,7 @@ import useDashboardEntriesController from './lib/useDashboardEntriesController';
 import screenStyles from '../../components/layout/ScreenScaffold.module.css';
 import styles from './DashboardScreen.module.css';
 
-export default function DashboardScreen() {
+export default function DashboardScreen({ onAddFood } = {}) {
   const user = useAuthUser();
   const profileRecord = useProfileRecord();
   const profileLoading = useProfileLoading();
@@ -196,16 +197,22 @@ export default function DashboardScreen() {
   return (
     <section className={screenStyles.page}>
       <div className={styles.sections}>
-        <TodaySummaryHeroCard
+        <TodayMobileSummary
+          totals={totals}
+          target={target}
+          remainingCalories={remainingCalories}
+          macroCards={macroCards}
+          pending={todayHeroPending}
+          onAddFood={onAddFood}
+        />
+        <div className={styles.desktopHero}><TodaySummaryHeroCard
           loggedCalories={totals.kcal}
           remainingCalories={remainingCalories}
           targetCalories={target.kcal}
           burnedCalories={burnedCalories}
           macroCards={macroCards}
           loading={todayHeroPending}
-        />
-
-        <AdPlacement placementKey="dashboardMain" />
+        /></div>
 
         <div className={styles.followUpContent}>
           <TodayGuidanceCard
@@ -229,6 +236,7 @@ export default function DashboardScreen() {
             </div>
           </section>
         </div>
+        <AdPlacement placementKey="dashboardMain" />
       </div>
     </section>
   );

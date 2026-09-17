@@ -34,6 +34,7 @@ const Card = forwardRef(function Card(
     <div
       ref={ref}
       {...restProps}
+      data-uiux-card={variant}
       className={cardClassName}
       style={{
         '--card-padding': padding,

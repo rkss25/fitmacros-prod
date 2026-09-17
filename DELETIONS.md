@@ -1,5 +1,9 @@
 # fitmacros deletion ledger
 
+## 2026-09-14 — Local tracked artifact cleanup
+
+Workflow 2 validation found a root `.DS_Store` still tracked by Git even though `.gitignore` already excludes `.DS_Store`. The clean handoff omits this generated macOS artifact. The GitHub-linked local repository must remove it once with `git rm -f .DS_Store` so `repo:hygiene:validate` can pass and future macOS metadata stays ignored. No product source or runtime behavior is removed.
+
 ## 2026-09-10 — Expo-only forward runtime retirement
 
 By explicit corrective user instruction, the forward repository retired transitional React/Vite/Capacitor application ownership after a separate frozen legacy rollback repository had been created and successfully build-verified in StackBlitz.

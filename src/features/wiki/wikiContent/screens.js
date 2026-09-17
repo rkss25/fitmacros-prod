@@ -11,14 +11,14 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Expo Router is the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app. Protected web routes still render inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical browser navigation. Phase 2C adds a native-only protected Stack-over-Tabs shell: Today, History, Quick Log, Insights and Meals are primary tabs inside the invisible (tabs) route group, while Profile, Premium, Notifications, Projection, Feedback, Install, Admin and Wiki remain secondary protected stack destinations. Canonical URLs do not change. The protected feature bodies are still compile-safe React Native surfaces pending their later native UX phases and device evidence. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
+          text: 'Expo Router is the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app. Protected web routes still render inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical browser navigation. Phase 2C adds a native-only protected Stack-over-Tabs shell: Today, History, Log, Insights and Meals are primary tabs inside the invisible (tabs) route group, while Profile, Premium, Notifications, Projection, Feedback, Install, Admin and Wiki remain secondary protected stack destinations. Canonical URLs do not change. The protected feature bodies now use the approved authenticated-mobile semantic UI/composition system; device/runtime/accessibility evidence remains separate from source completion. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
             ['src/app/**', 'Expo Router route tree for the universal migration. Public/auth/onboarding paths keep their canonical contracts; protected native primary routes now live under the invisible (protected)/(tabs) group without changing URLs, while secondary protected destinations remain stack siblings. Web counterparts remain under the same route tree through .web files.'],
-            ['src/navigation/protected/NativeProtectedTabs.tsx', 'Phase 2C native primary-tab owner for Today, History, Quick Log, Insights and Meals. It preserves visited tab state and delegates route state to Expo Router rather than Zustand activeTab state.'],
+            ['src/navigation/protected/NativeProtectedTabs.tsx', 'Phase 2C native primary-tab owner for Today, History, Log, Insights and Meals. It preserves visited tab state and delegates route state to Expo Router rather than Zustand activeTab state.'],
             ['src/navigation/protected/NativeProtectedStack.tsx', 'Phase 2C native protected stack owner for secondary destinations, native back gestures, safe-area framing and themed status-bar content.'],
             ['src/navigation/routes/routeContract.ts', 'Canonical route contract shared with Expo Router and route-aware application services.'],
             ['src/web/seo/routeManifest.js', 'Current public/utility/protected indexability, sitemap, and metadata contract for Expo web.'],
@@ -58,7 +58,7 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Primary navigation is intentionally small and should not become a drawer for every route. On web, the existing authenticated shell owns the bottom navigation/More experience. On native, Phase 2C exposes only Today, History, Quick Log, Insights and Meals as primary tabs; secondary destinations live in the surrounding protected stack. Admin-only rows and direct destinations must remain claim-gated and must not leak to regular users.',
+          text: 'Primary navigation is intentionally small and should not become a drawer for every route. On web, the existing authenticated shell owns the bottom navigation/More experience. On native, Phase 2C exposes only Today, History, Log, Insights and Meals as primary tabs; secondary destinations live in the surrounding protected stack. Admin-only rows and direct destinations must remain claim-gated and must not leak to regular users.',
         },
         {
           type: 'list',

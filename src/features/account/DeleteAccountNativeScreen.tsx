@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, FormScrollView, Text } from '@/components/primitives';
-import { spacingTokens } from '@/design/tokens';
-import { NativeScreenHeader } from '@/features/native/components/NativeScreenComponents';
+import { mobileLayoutTokens, spacingTokens } from '@/design/tokens';
+import { useFitmacrosTheme } from '@/design/ThemeProvider';
+import { GroupedSection, ListRow } from '@/features/native/components/NativeScreenComponents';
 import { requestAccountDeletion } from '@/features/account/lib/accountDeletionApi.native';
 import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
 import { triggerNativeHaptic } from '@/platform/haptics/hapticsService.native';
@@ -14,11 +15,14 @@ const STEPS = Object.freeze({
   CONFIRM_IMMEDIATE: 'confirm_immediate',
   CONFIRM_GRACE: 'confirm_grace',
   DONE: 'done',
-});
+} as const);
+
+type DeleteAccountStep = (typeof STEPS)[keyof typeof STEPS];
 
 export default function DeleteAccountNativeScreen() {
   const session = useAuthSession();
-  const [step, setStep] = useState(STEPS.INFO);
+  const theme = useFitmacrosTheme();
+  const [step, setStep] = useState<DeleteAccountStep>(STEPS.INFO);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [doneMessage, setDoneMessage] = useState('');
@@ -42,16 +46,16 @@ export default function DeleteAccountNativeScreen() {
     setStep(STEPS.DONE);
     setProcessing(false);
     void triggerNativeHaptic('success');
-    setTimeout(() => {
-      void session.logout().catch(() => {});
-    }, 1200);
+    setTimeout(() => { void session.logout().catch(() => {}); }, 1200);
   }
 
   if (!session.user) {
     return (
       <FormScrollView contentContainerStyle={styles.content}>
-        <NativeScreenHeader title="Delete account" subtitle="You need to be signed in to request account deletion." />
-        <Card><Text>Sign in first, then return here to manage account deletion.</Text></Card>
+        <Card variant="emphasis" style={styles.stack}>
+          <Text variant="sectionHeading">Sign in required</Text>
+          <Text variant="rowDetail" tone="secondary">Sign in first, then return here to manage account deletion.</Text>
+        </Card>
       </FormScrollView>
     );
   }
@@ -59,10 +63,10 @@ export default function DeleteAccountNativeScreen() {
   if (step === STEPS.DONE) {
     return (
       <FormScrollView contentContainerStyle={styles.content}>
-        <NativeScreenHeader title="Request received" subtitle="Your account deletion request was accepted." />
-        <Card style={styles.stack}>
+        <Card variant="emphasis" style={styles.stack}>
+          <Text variant="screenHeading">Request received</Text>
           <Text>{doneMessage}</Text>
-          <Text variant="caption" tone="secondary">If you remain on this screen briefly, sign-out will complete automatically.</Text>
+          <Text variant="rowDetail" tone="secondary">Sign-out will complete automatically in a moment.</Text>
         </Card>
       </FormScrollView>
     );
@@ -70,60 +74,72 @@ export default function DeleteAccountNativeScreen() {
 
   return (
     <FormScrollView contentContainerStyle={styles.content}>
-      <NativeScreenHeader
-        title="Delete account"
-        subtitle="Permanently remove your fitmacros account and personal data."
-      />
-      <Card style={styles.stack}>
-        {step === STEPS.INFO ? (
-          <>
-            <Text>Deleting your account removes saved history, targets, templates, and profile data. If you have an active Premium subscription, cancel it first before deleting the account.</Text>
-            <Button fullWidth onPress={() => setStep(STEPS.CHOOSE)}>Continue</Button>
-          </>
-        ) : null}
+      {step === STEPS.INFO ? (
+        <>
+          <Card variant="emphasis" style={[styles.stack, { backgroundColor: theme.semantic.dangerSurface }] }>
+            <Text variant="sectionHeading" tone="danger">Permanent account action</Text>
+            <Text variant="screenHeading">Delete your fitmacros account</Text>
+            <Text variant="rowDetail" tone="secondary">Deleting your account removes saved history, targets, templates, and profile data.</Text>
+          </Card>
+          <GroupedSection title="Before you continue">
+            <ListRow title="Premium subscription" subtitle="If you have an active subscription, cancel it through your app-store account before deleting fitmacros." accessory="none" />
+            <ListRow title="Your data" subtitle="History, targets, saved meals, and profile data are included in the deletion request." accessory="none" showSeparator={false} />
+          </GroupedSection>
+          <Button fullWidth variant="danger" onPress={() => setStep(STEPS.CHOOSE)}>Continue to deletion options</Button>
+        </>
+      ) : null}
 
-        {step === STEPS.CHOOSE ? (
-          <>
-            <Text variant="sectionTitle">Choose deletion timing</Text>
-            <Button fullWidth variant="secondary" onPress={() => setStep(STEPS.CONFIRM_GRACE)}>7-day grace period</Button>
-            <Text variant="caption" tone="secondary">Hide the account now and keep a restore window before permanent deletion.</Text>
-            <Button fullWidth variant="secondary" onPress={() => setStep(STEPS.CONFIRM_IMMEDIATE)}>Delete immediately</Button>
-            <Text variant="caption" tone="secondary">Permanently delete the account right away. This cannot be undone.</Text>
-          </>
-        ) : null}
+      {step === STEPS.CHOOSE ? (
+        <GroupedSection title="Choose deletion timing" detail="You can keep a short restore window or delete immediately.">
+          <ListRow
+            title="7-day grace period"
+            subtitle="Hide the account now and keep a restore window before permanent deletion."
+            onPress={() => setStep(STEPS.CONFIRM_GRACE)}
+          />
+          <ListRow
+            title="Delete immediately"
+            subtitle="Permanently delete the account right away. This cannot be undone."
+            destructive
+            onPress={() => setStep(STEPS.CONFIRM_IMMEDIATE)}
+            showSeparator={false}
+          />
+        </GroupedSection>
+      ) : null}
 
-        {step === STEPS.CONFIRM_GRACE ? (
-          <>
-            <Text>Your account will enter a 7-day deletion grace period. You will be signed out, and signing in again during the grace period will offer a restore action.</Text>
-            {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
-            <View style={styles.actions}>
-              <Button fullWidth disabled={processing} onPress={() => void handleDelete('grace')}>
-                {processing ? 'Processing…' : 'Start grace period'}
-              </Button>
-              <Button fullWidth variant="secondary" disabled={processing} onPress={() => setStep(STEPS.CHOOSE)}>Back</Button>
-            </View>
-          </>
-        ) : null}
+      {step === STEPS.CONFIRM_GRACE ? (
+        <Card variant="emphasis" style={styles.stack}>
+          <Text variant="sectionHeading">Start the 7-day grace period?</Text>
+          <Text variant="rowDetail" tone="secondary">Your account will be hidden and you will be signed out. Signing in again during the grace period will offer a restore action.</Text>
+          {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
+          <View style={styles.actions}>
+            <Button fullWidth disabled={processing} onPress={() => void handleDelete('grace')}>{processing ? 'Processing…' : 'Start grace period'}</Button>
+            <Button fullWidth variant="secondary" disabled={processing} onPress={() => setStep(STEPS.CHOOSE)}>Back</Button>
+          </View>
+        </Card>
+      ) : null}
 
-        {step === STEPS.CONFIRM_IMMEDIATE ? (
-          <>
-            <Text>This immediately deletes your account data and signs you out. Make sure any active Premium subscription is canceled first. This action cannot be undone.</Text>
-            {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
-            <View style={styles.actions}>
-              <Button fullWidth disabled={processing} onPress={() => void handleDelete('immediate')}>
-                {processing ? 'Deleting…' : 'Delete permanently'}
-              </Button>
-              <Button fullWidth variant="secondary" disabled={processing} onPress={() => setStep(STEPS.CHOOSE)}>Back</Button>
-            </View>
-          </>
-        ) : null}
-      </Card>
+      {step === STEPS.CONFIRM_IMMEDIATE ? (
+        <Card variant="emphasis" style={[styles.stack, { backgroundColor: theme.semantic.dangerSurface }] }>
+          <Text variant="sectionHeading" tone="danger">Delete permanently?</Text>
+          <Text variant="rowDetail">This immediately starts permanent account deletion and signs you out. This action cannot be undone.</Text>
+          {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
+          <View style={styles.actions}>
+            <Button fullWidth variant="danger" disabled={processing} onPress={() => void handleDelete('immediate')}>{processing ? 'Deleting…' : 'Delete permanently'}</Button>
+            <Button fullWidth variant="secondary" disabled={processing} onPress={() => setStep(STEPS.CHOOSE)}>Back</Button>
+          </View>
+        </Card>
+      ) : null}
     </FormScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacingTokens.lg, padding: spacingTokens.page, paddingBottom: spacingTokens.xxl * 2 },
+  content: {
+    gap: spacingTokens.xl,
+    paddingHorizontal: mobileLayoutTokens.pageGutter,
+    paddingTop: spacingTokens.lg,
+    paddingBottom: spacingTokens.xxl * 2,
+  },
   stack: { gap: spacingTokens.md },
   actions: { gap: spacingTokens.sm },
 });

@@ -81,6 +81,13 @@ function getVariantPalette(
   colors: ReturnType<typeof useFitmacrosTheme>['colors']
 ) {
   switch (variant) {
+    case 'danger':
+      return {
+        background: colors.danger,
+        pressedBackground: colors.danger,
+        foreground: '#FFFFFF',
+        border: 'transparent',
+      };
     case 'premium':
       return {
         background: colors.premium,

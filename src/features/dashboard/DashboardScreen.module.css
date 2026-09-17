@@ -39,3 +39,10 @@
     gap: 18px !important;
   }
 }
+
+@media (max-width: 767px) {
+  .desktopHero { display: none; }
+  .sections { gap: 20px !important; }
+  .followUpContent { gap: 23px !important; }
+  .mealGrid { gap: 0; }
+}

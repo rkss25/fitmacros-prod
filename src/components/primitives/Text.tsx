@@ -117,4 +117,49 @@ const variantStyles = StyleSheet.create<Record<TextVariant, TextStyle>>({
     fontWeight: weights.semibold,
     lineHeight: lineHeight(sizes.label, lineHeightMultipliers.tight),
   },
+  navigationTitle: {
+    fontSize: sizes.navigationTitle,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.navigationTitle, lineHeightMultipliers.snug),
+  },
+  screenHeading: {
+    fontSize: sizes.screenHeading,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.screenHeading, lineHeightMultipliers.snug),
+  },
+  sectionHeading: {
+    fontSize: sizes.label,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.label, lineHeightMultipliers.tight),
+  },
+  rowTitle: {
+    fontSize: sizes.rowTitle,
+    fontWeight: weights.medium,
+    lineHeight: lineHeight(sizes.rowTitle, lineHeightMultipliers.snug),
+  },
+  rowDetail: {
+    fontSize: sizes.rowDetail,
+    fontWeight: weights.regular,
+    lineHeight: lineHeight(sizes.rowDetail, lineHeightMultipliers.body),
+  },
+  metricPrimary: {
+    fontSize: sizes.metric,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.metric, lineHeightMultipliers.tight),
+  },
+  metricSecondary: {
+    fontSize: sizes.label,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.label, lineHeightMultipliers.tight),
+  },
+  controlLabel: {
+    fontSize: sizes.label,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.label, lineHeightMultipliers.tight),
+  },
+  tabLabel: {
+    fontSize: sizes.tabLabel,
+    fontWeight: weights.semibold,
+    lineHeight: lineHeight(sizes.tabLabel, lineHeightMultipliers.tight),
+  },
 });

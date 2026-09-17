@@ -7,6 +7,8 @@ import {
   darkColorTokens,
   lightColorTokens,
   macroColorTokens,
+  mobileLayoutTokens,
+  iconTokens,
   motionTokens,
   radiusTokens,
   spacingTokens,
@@ -50,6 +52,11 @@ describe('universal design tokens', () => {
     expect(typographyTokens.sizes.body).toBe(16);
     expect(controlTokens.inputHeight).toBe(46);
     expect(controlTokens.minimumTouchTarget).toBe(44);
+    expect(controlTokens.preferredRowTouchTarget).toBe(48);
+    expect(mobileLayoutTokens.pageGutterCompact).toBe(16);
+    expect(mobileLayoutTokens.pageGutter).toBe(18);
+    expect(mobileLayoutTokens.pageGutterWide).toBe(24);
+    expect(iconTokens.sizes.navigation).toBe(24);
     expect(motionTokens.durationMs.standard).toBe(180);
     expect(breakpointTokens.mobileWide).toBe(640);
     expect(breakpointTokens.tablet).toBe(768);
@@ -61,6 +68,10 @@ describe('universal design tokens', () => {
     expect(theme.colors.accent).toBe('#00e676');
     expect(theme.colors.accentSoft).toBe('rgba(0, 230, 118, 0.12)');
     expect(theme.colors.macros).toBe(macroColorTokens);
+    expect(theme.semantic.canvas).toBe(darkColorTokens.systemBackground);
+    expect(theme.semantic.groupSurface).toBe(darkColorTokens.surface);
+    expect(theme.semantic.separator).toBe(darkColorTokens.divider);
+    expect(theme.semantic.focusRing).toBe(accentTokens.green.strong);
     expect(withAlpha('#00e676', 0.12)).toBe('rgba(0, 230, 118, 0.12)');
   });
 });

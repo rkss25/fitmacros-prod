@@ -9,6 +9,8 @@ import {
   getButtonVisualHeight,
   normalizeButtonSize,
   normalizeButtonVariant,
+  textVariants,
+  iconSizeRoles,
 } from './primitiveContracts';
 
 describe('universal primitive contracts', () => {
@@ -26,6 +28,18 @@ describe('universal primitive contracts', () => {
     expect(getButtonVisualHeight('medium')).toBe(44);
     expect(getMinimumHitSlop(32)).toEqual({ top: 6, right: 6, bottom: 6, left: 6 });
     expect(getMinimumHitSlop(44)).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+  });
+
+
+  it('exposes the authenticated mobile semantic text and icon roles additively', () => {
+    expect(textVariants).toContain('navigationTitle');
+    expect(textVariants).toContain('screenHeading');
+    expect(textVariants).toContain('rowTitle');
+    expect(textVariants).toContain('rowDetail');
+    expect(textVariants).toContain('metricPrimary');
+    expect(textVariants).toContain('tabLabel');
+    expect(textVariants).toContain('screenTitle');
+    expect(iconSizeRoles).toEqual(['small', 'standard', 'action', 'navigation']);
   });
 
   it('provides consistent default accessibility state and label fallbacks', () => {

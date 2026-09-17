@@ -167,6 +167,9 @@ export default function MoreOverlay() {
   const [onboardingDisplayName, setOnboardingDisplayName] = useState('');
   const [profilePhotoSrc, setProfilePhotoSrc] = useState('');
   const [layoutVars, setLayoutVars] = useState(null);
+  const [mobileSettingsPresentation, setMobileSettingsPresentation] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(max-width: 767px)').matches)
+  );
   const [accentHiddenCounts, setAccentHiddenCounts] = useState({ left: 0, right: Math.max(0, accentOptions.length - 3) });
   const scrollBodyRef = useRef(null);
   const panelRef = useRef(null);
@@ -175,6 +178,15 @@ export default function MoreOverlay() {
   const accentClickSuppressedRef = useRef(false);
   const installSurfaceRecordedRef = useRef(false);
   const accentClickSuppressTimerRef = useRef(null);
+  useEffect(() => {
+    const media = typeof window !== 'undefined' ? window.matchMedia?.('(max-width: 767px)') : null;
+    if (!media) return undefined;
+    const sync = () => setMobileSettingsPresentation(media.matches);
+    sync();
+    media.addEventListener?.('change', sync);
+    return () => media.removeEventListener?.('change', sync);
+  }, []);
+
   const open = useMoreOverlayOpen();
   const overlayPresent = open;
   const closeMoreOverlay = useCloseMoreOverlayAction();
@@ -586,22 +598,36 @@ export default function MoreOverlay() {
         triggerGap: 'var(--more-overlay-trigger-gap, 12px)',
         style: {},
       })}
-      panelProps={getConnectedMenuPanelAttributes({
-        variant: CONNECTED_MENU_VARIANTS.more,
-        placement: 'bottom',
-      })}
+      panelProps={{
+        ...getConnectedMenuPanelAttributes({
+          variant: CONNECTED_MENU_VARIANTS.more,
+          placement: 'bottom',
+        }),
+        'aria-modal': mobileSettingsPresentation || undefined,
+      }}
       panelRef={panelRef}
       panelAs="aside"
       panelRole="dialog"
-      panelAriaLabel="More navigation menu"
+      panelAriaLabel={mobileSettingsPresentation ? 'Settings' : 'More navigation menu'}
       role={undefined}
       ariaLabel="More navigation"
       ariaModal={false}
+      lockBodyScroll={mobileSettingsPresentation}
+      trapFocus={mobileSettingsPresentation}
       backdropAriaLabel="Close more menu"
       closeOnBackdrop={open}
       closeOnEscape={open}
     >
         <div ref={scrollBodyRef} className={styles.scrollBody}>
+          <div className={styles.mobileHeader}>
+            <div className={styles.mobileHeaderText}>
+              <span className={styles.mobileHeaderEyebrow}>fitmacros</span>
+              <h2>Settings</h2>
+            </div>
+            <button type="button" className={styles.mobileClose} onClick={closeMoreOverlay} aria-label="Close settings">
+              <appIcons.actions.close size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
           <SpecialMenuItem
             title={greeting}
             subtitle="View Profile"

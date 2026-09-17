@@ -108,6 +108,23 @@ export const spacingTokens = {
   section: 18,
 } as const;
 
+/**
+ * Semantic mobile layout roles for the authenticated native redesign.
+ * Legacy spacingTokens values remain unchanged so older consumers do not
+ * receive an app-wide visual rewrite before their screen phase migrates them.
+ */
+export const mobileLayoutTokens = {
+  pageGutterCompact: 16,
+  pageGutter: 18,
+  pageGutterWide: 24,
+  rowMinHeight: 48,
+  rowMinHeightAbsolute: 44,
+  rowPaddingX: 16,
+  rowPaddingY: 12,
+  sectionTransition: 20,
+  groupGap: 12,
+} as const;
+
 export const radiusTokens = {
   xs: 4,
   sm: 6,
@@ -123,13 +140,18 @@ export const typographyTokens = {
   sizes: {
     micro: 11,
     caption: 12,
+    rowDetail: 13,
     label: 14,
     body: 16,
+    rowTitle: 16,
     titleSm: 16,
     titleMd: 18,
+    navigationTitle: 18,
     titleLg: 20,
+    screenHeading: 20,
     metric: 28,
     display: 32,
+    tabLabel: 11,
   },
   weights: {
     regular: '400',
@@ -157,6 +179,7 @@ export const typographyTokens = {
 
 export const controlTokens = {
   minimumTouchTarget: 44,
+  preferredRowTouchTarget: 48,
   inputHeight: 46,
   buttonHeights: {
     small: 32,
@@ -178,6 +201,20 @@ export const controlTokens = {
  * These breakpoints codify the recurring approved legacy CSS thresholds.
  * They are migration tokens, not a new responsive redesign contract.
  */
+
+export const iconTokens = {
+  sizes: {
+    small: 16,
+    standard: 20,
+    action: 22,
+    navigation: 24,
+  },
+  strokeWidths: {
+    regular: 2,
+    strong: 2.25,
+  },
+} as const;
+
 export const breakpointTokens = {
   compact: 420,
   mobile: 520,

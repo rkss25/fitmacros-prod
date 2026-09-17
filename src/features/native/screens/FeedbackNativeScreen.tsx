@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import firebaseDataService from '@/data/firebase/firebaseDataService';
-import { Button, Card, FormScrollView, Input, Select, Text } from '@/components/primitives';
-import { spacingTokens } from '@/design/tokens';
+import { Button, FormScrollView, Input, Select, Text } from '@/components/primitives';
+import { mobileLayoutTokens, spacingTokens } from '@/design/tokens';
 import { useAuthSession } from '@/runtime/auth/AuthSessionContext';
 import { useProfileStore } from '@/stores/profileStore';
 import { triggerNativeHaptic } from '@/platform/haptics/hapticsService.native';
 import { feedbackTypeOptions } from '@/features/public/lib/publicSubmissionSubjects';
 import { validateFeedbackSubmission } from '@/features/public/lib/publicSubmissionValidation';
-import { NativeScreenHeader } from '@/features/native/components/NativeScreenComponents';
+import { GroupedSection } from '@/features/native/components/NativeScreenComponents';
 
 const OPTIONS = feedbackTypeOptions.map((value) => ({ label: value, value }));
 
@@ -41,18 +41,28 @@ export default function FeedbackNativeScreen() {
 
   return (
     <FormScrollView contentContainerStyle={styles.content}>
-      <NativeScreenHeader title="Feedback" subtitle="Tell us what felt unclear, broken, or worth improving." />
-      <Card style={styles.stack}>
-        <Input label="Name" value={name} editable={false} />
-        <Input label="Email" value={email} editable={false} keyboardIntent="email" />
-        <Select label="Feedback type" value={feedbackType} options={OPTIONS} onValueChange={setFeedbackType} />
-        <Input label="Message" value={message} onChangeText={setMessage} multiline numberOfLines={6} helperText="Please include enough detail for us to understand what happened or what you would like improved." />
-        {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
-        {notice ? <Text tone="success" accessibilityRole="alert">{notice}</Text> : null}
-        <Button fullWidth disabled={submitting} onPress={() => void submit()}>{submitting ? 'Sending…' : 'Submit feedback'}</Button>
-      </Card>
+      <Text variant="rowDetail" tone="secondary">Tell us what felt unclear, broken, or worth improving.</Text>
+      <GroupedSection title="Your feedback">
+        <View style={styles.formGroup}>
+          <Input label="Name" value={name} editable={false} />
+          <Input label="Email" value={email} editable={false} keyboardIntent="email" />
+          <Select label="Feedback type" value={feedbackType} options={OPTIONS} onValueChange={setFeedbackType} />
+          <Input label="Message" value={message} onChangeText={setMessage} multiline numberOfLines={6} helperText="Please include enough detail for us to understand what happened or what you would like improved." />
+        </View>
+      </GroupedSection>
+      {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
+      {notice ? <Text tone="success" accessibilityRole="alert">{notice}</Text> : null}
+      <Button fullWidth disabled={submitting} onPress={() => void submit()}>{submitting ? 'Sending…' : 'Submit feedback'}</Button>
     </FormScrollView>
   );
 }
 
-const styles = StyleSheet.create({ content: { gap: spacingTokens.lg, padding: spacingTokens.page, paddingBottom: spacingTokens.xxl * 2 }, stack: { gap: spacingTokens.md } });
+const styles = StyleSheet.create({
+  content: {
+    gap: spacingTokens.xl,
+    paddingHorizontal: mobileLayoutTokens.pageGutter,
+    paddingTop: spacingTokens.lg,
+    paddingBottom: spacingTokens.xxl * 2,
+  },
+  formGroup: { gap: spacingTokens.md, padding: spacingTokens.md },
+});

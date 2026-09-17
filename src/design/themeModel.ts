@@ -19,6 +19,18 @@ export type FitmacrosTheme = {
     accentSoft: string;
     macros: typeof macroColorTokens;
   };
+  semantic: {
+    canvas: string;
+    groupSurface: string;
+    raisedSurface: string;
+    separator: string;
+    pressedSurface: string;
+    selectedSurface: string;
+    dangerSurface: string;
+    disabledSurface: string;
+    disabledText: string;
+    focusRing: string;
+  };
   shadows: (typeof shadowIntentTokens)[ThemeMode];
 };
 
@@ -39,6 +51,18 @@ export function createFitmacrosTheme(
       accentContrast: accent.contrast,
       accentSoft: withAlpha(accent.base, 0.12),
       macros: macroColorTokens,
+    },
+    semantic: {
+      canvas: baseColors.systemBackground,
+      groupSurface: baseColors.surface,
+      raisedSurface: baseColors.surface,
+      separator: baseColors.divider,
+      pressedSurface: baseColors.surfaceSubtle,
+      selectedSurface: withAlpha(accent.base, mode === 'dark' ? 0.14 : 0.1),
+      dangerSurface: withAlpha(baseColors.danger, mode === 'dark' ? 0.14 : 0.08),
+      disabledSurface: baseColors.surfaceStrong,
+      disabledText: baseColors.textDisabled,
+      focusRing: accent.strong,
     },
     shadows: shadowIntentTokens[mode],
   };

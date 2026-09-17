@@ -10,6 +10,7 @@ import ScreenCrashBoundary from '@/components/system/ScreenCrashBoundary';
 import ExpoProtectedNavigationProvider from '@/navigation/protected/ExpoProtectedNavigationProvider.web';
 
 import styles from './AuthenticatedWebShell.module.css';
+import './AuthenticatedMobileParity.web.css';
 
 type AuthenticatedWebShellProps = PropsWithChildren;
 
@@ -26,7 +27,7 @@ export default function AuthenticatedWebShell({ children }: AuthenticatedWebShel
   return (
     <ExpoProtectedNavigationProvider>
       <PremiumPromptProvider>
-        <div className={styles.shell} data-authenticated-runtime="expo-router">
+        <div className={styles.shell} data-authenticated-runtime="expo-router" data-uiux-web-parity="true">
           <a href="#main-content" className="fitmacros-skip-nav">
             Skip to main content
           </a>

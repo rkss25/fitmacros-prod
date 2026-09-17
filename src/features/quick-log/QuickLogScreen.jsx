@@ -79,10 +79,10 @@ const QUICK_LOG_TEMPLATES_EXPANDED_STORAGE_KEY =
   'fitmacros.quickLog.templatesExpanded';
 
 const sourceFilterOptions = [
-  { key: 'templates', label: 'Templates' },
+  { key: 'templates', label: 'Saved meals' },
   { key: 'recent', label: 'Recent' },
   { key: 'favorites', label: 'Favorites' },
-  { key: 'curated', label: 'Curated' },
+  { key: 'curated', label: 'Foods' },
 ];
 
 const categoryOptions = [
@@ -92,7 +92,7 @@ const categoryOptions = [
   { key: 'snack', label: 'Snack', icon: appIcons.meals.snack },
 ];
 
-export default function QuickLogScreen() {
+export default function QuickLogScreen({ onOpenMeals } = {}) {
   const user = useAuthUser();
   const templates = useTemplates();
   const templatesLoading = useTemplatesLoading();
@@ -130,6 +130,12 @@ export default function QuickLogScreen() {
 
   const [searchText, setSearchText] = useState('');
   const [activeSource, setActiveSource] = useState('templates');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches) {
+      setActiveSource('recent');
+    }
+  }, []);
   const [activeCategory, setActiveCategory] = useState('');
   const [recentExpanded, setRecentExpanded] = useState(() => {
     if (typeof window === 'undefined') {
@@ -524,6 +530,26 @@ export default function QuickLogScreen() {
 
   return (
     <section className={screenStyles.page}>
+      <div className={styles.mobileActions} aria-label="Quick logging actions">
+        <button type="button" onClick={() => openScanner('barcode')} disabled={disableSections}>
+          <appIcons.quickLog.barcode size={21} strokeWidth={2} aria-hidden="true" />
+          <span>Barcode</span>
+        </button>
+        <button type="button" onClick={() => openScanner('food_photo')} disabled={disableSections}>
+          <appIcons.quickLog.scan size={21} strokeWidth={2} aria-hidden="true" />
+          <span>Meal photo</span>
+        </button>
+        <button type="button" onClick={() => openQuickAdd()} disabled={disableSections}>
+          <appIcons.actions.add size={21} strokeWidth={2} aria-hidden="true" />
+          <span>Manual</span>
+        </button>
+        {onOpenMeals ? (
+          <button type="button" onClick={onOpenMeals} disabled={disableSections}>
+            <appIcons.navigation.templates size={21} strokeWidth={2} aria-hidden="true" />
+            <span>Meals</span>
+          </button>
+        ) : null}
+      </div>
       <div className={screenStyles.stickyStack}>
         <SearchFilterQuickAddHeader
           searchPlaceholder="Search foods"
@@ -537,7 +563,6 @@ export default function QuickLogScreen() {
           quickAddMenuItems={quickAddMenuItems}
           quickAddTriggerTitle="Add food"
         />
-        <AdPlacement placementKey="quickLogAfterSticky" />
       </div>
 
       <div className={screenStyles.sections}>
@@ -885,6 +910,7 @@ export default function QuickLogScreen() {
         ) : null}
       </div>
 
+      <AdPlacement placementKey="quickLogAfterSticky" />
       {premiumPromptModal}
 
 
