@@ -1,35 +1,49 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useAuthUser } from '../../../stores/authStore.selectors';
-import { useSavedProfile } from '../../../stores/profileStore.selectors';
-import { useResolveFeedbackAction } from '../../../stores/uiStore.selectors';
-import { getPublicSubmissionProfileAlias, getSignedInPublicSubmissionName } from '../lib/publicSubmissionIdentity';
-import PublicPageFormShell from './PublicPageFormShell';
-import PublicSupportSubmissionForm from './PublicSupportSubmissionForm';
-import { submitContactInquiry } from '../lib/publicSubmissionApi';
-import botProtectionService from '../../../platform/bot-protection/botProtectionService.web';
-import { serializePublicSubmissionAttachments } from '../lib/publicSubmissionAttachments';
-import { validateContactSubmission } from '../lib/publicSubmissionValidation';
-import { contactTopicOptions } from '../lib/publicSubmissionSubjects';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuthUser } from "../../../stores/authStore.selectors";
+import { useSavedProfile } from "../../../stores/profileStore.selectors";
+import { useResolveFeedbackAction } from "../../../stores/uiStore.selectors";
+import {
+  getPublicSubmissionProfileAlias,
+  getSignedInPublicSubmissionName,
+} from "../lib/publicSubmissionIdentity";
+import PublicPageFormShell from "./PublicPageFormShell";
+import PublicSupportSubmissionForm from "./PublicSupportSubmissionForm";
+import { submitContactInquiry } from "../lib/publicSubmissionApi";
+import botProtectionService from "../../../platform/bot-protection/botProtectionService.web";
+import { serializePublicSubmissionAttachments } from "../lib/publicSubmissionAttachments";
+import { validateContactSubmission } from "../lib/publicSubmissionValidation";
+import { contactTopicOptions } from "../lib/publicSubmissionSubjects";
 
-export default function ContactForm() {
+export default function ContactForm({ presentation = "default" }) {
   const user = useAuthUser();
   const savedProfile = useSavedProfile();
   const resolveFeedback = useResolveFeedbackAction();
   const isLoggedIn = Boolean(user);
-  const turnstileConfigured = Boolean(botProtectionService.implementation?.isConfigured());
-  const signedInEmail = String(user?.email || '').trim();
+  const turnstileConfigured = Boolean(
+    botProtectionService.implementation?.isConfigured(),
+  );
+  const signedInEmail = String(user?.email || "").trim();
   const profileAlias = getPublicSubmissionProfileAlias(savedProfile);
-  const signedInName = getSignedInPublicSubmissionName({ alias: profileAlias, email: signedInEmail });
+  const signedInName = getSignedInPublicSubmissionName({
+    alias: profileAlias,
+    email: signedInEmail,
+  });
   const initialState = useMemo(
-    () => ({ name: isLoggedIn ? signedInName : '', email: isLoggedIn ? signedInEmail : '', topic: '', message: '', honeypot: '' }),
-    [isLoggedIn, signedInEmail, signedInName]
+    () => ({
+      name: isLoggedIn ? signedInName : "",
+      email: isLoggedIn ? signedInEmail : "",
+      topic: "",
+      message: "",
+      honeypot: "",
+    }),
+    [isLoggedIn, signedInEmail, signedInName],
   );
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [attachments, setAttachments] = useState([]);
-  const [attachmentError, setAttachmentError] = useState('');
-  const [turnstileToken, setTurnstileToken] = useState('');
+  const [attachmentError, setAttachmentError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const botProtectionRef = useRef(null);
 
@@ -52,18 +66,24 @@ export default function ContactForm() {
     event.preventDefault();
     const submission = {
       ...values,
-      name: String(isLoggedIn ? signedInName : values.name || '').trim(),
-      email: String(isLoggedIn ? signedInEmail : values.email || '').trim(),
+      name: String(isLoggedIn ? signedInName : values.name || "").trim(),
+      email: String(isLoggedIn ? signedInEmail : values.email || "").trim(),
     };
     const nextErrors = validateContactSubmission(submission);
     setErrors(nextErrors);
-    setAttachmentError('');
+    setAttachmentError("");
     if (Object.keys(nextErrors).length) return;
     let serializedAttachments = [];
     try {
-      serializedAttachments = await serializePublicSubmissionAttachments(attachments);
+      serializedAttachments =
+        await serializePublicSubmissionAttachments(attachments);
     } catch (attachmentIssue) {
-      setAttachmentError(String(attachmentIssue?.message || 'One of the attachments could not be prepared.'));
+      setAttachmentError(
+        String(
+          attachmentIssue?.message ||
+            "One of the attachments could not be prepared.",
+        ),
+      );
       return;
     }
 
@@ -72,33 +92,79 @@ export default function ContactForm() {
       try {
         resolvedTurnstileToken = await botProtectionRef.current?.execute();
       } catch {
-        resolvedTurnstileToken = '';
+        resolvedTurnstileToken = "";
       }
 
       if (!resolvedTurnstileToken) {
-        setTurnstileToken('');
-        resolveFeedback({ variant: 'error', message: 'Please complete bot protection before submitting.' });
+        setTurnstileToken("");
+        resolveFeedback({
+          variant: "error",
+          message: "Please complete bot protection before submitting.",
+        });
         return;
       }
     }
 
     setSubmitting(true);
-    const result = await submitContactInquiry({ ...submission, attachments: serializedAttachments, turnstileToken: resolvedTurnstileToken });
+    const result = await submitContactInquiry({
+      ...submission,
+      attachments: serializedAttachments,
+      turnstileToken: resolvedTurnstileToken,
+    });
     setSubmitting(false);
     if (!result.ok) {
-      resolveFeedback({ variant: 'error', message: result.error || 'Unable to send your message right now.' });
-      setTurnstileToken('');
+      resolveFeedback({
+        variant: "error",
+        message: result.error || "Unable to send your message right now.",
+      });
+      setTurnstileToken("");
       setTurnstileResetSignal((value) => value + 1);
       return;
     }
 
-    resolveFeedback({ variant: 'success', message: 'Your message was sent.' });
-    setValues((current) => ({ ...initialState, name: isLoggedIn ? current.name : '', email: isLoggedIn ? signedInEmail : current.email }));
+    resolveFeedback({ variant: "success", message: "Your message was sent." });
+    setValues((current) => ({
+      ...initialState,
+      name: isLoggedIn ? current.name : "",
+      email: isLoggedIn ? signedInEmail : current.email,
+    }));
     setAttachments([]);
-    setTurnstileToken('');
+    setTurnstileToken("");
     setTurnstileResetSignal((value) => value + 1);
   }
 
+  const form = (
+    <PublicSupportSubmissionForm
+      values={values}
+      errors={errors}
+      submitting={submitting}
+      submitLabel="Submit"
+      onChange={handleChange}
+      onSubmit={handleSubmit}
+      categoryName="topic"
+      categoryOptions={contactTopicOptions}
+      categoryError={errors.topic}
+      attachmentError={attachmentError}
+      attachments={attachments}
+      onAttachmentsChange={setAttachments}
+      onAttachmentErrorChange={setAttachmentError}
+      botProtectionRef={botProtectionRef}
+      botAction="contact_submit"
+      onTurnstileTokenChange={setTurnstileToken}
+      turnstileResetSignal={turnstileResetSignal}
+      isIdentityLocked={isLoggedIn}
+    />
+  );
+  if (presentation === "modern")
+    return (
+      <div className="contact-form">
+        <h2>Let’s connect.</h2>
+        <p>
+          Send your question to fitmacros. Include a screenshot when it helps.
+        </p>
+        {form}
+      </div>
+    );
   return (
     <PublicPageFormShell
       spacing="publicNonHero"
@@ -109,26 +175,7 @@ export default function ContactForm() {
       formTitle="Send us a message"
       formDescription="Keep it clear and include a screenshot when it helps."
     >
-      <PublicSupportSubmissionForm
-        values={values}
-        errors={errors}
-        submitting={submitting}
-        submitLabel="Submit"
-        onChange={handleChange}
-        onSubmit={handleSubmit}
-        categoryName="topic"
-        categoryOptions={contactTopicOptions}
-        categoryError={errors.topic}
-        attachmentError={attachmentError}
-        attachments={attachments}
-        onAttachmentsChange={setAttachments}
-        onAttachmentErrorChange={setAttachmentError}
-        botProtectionRef={botProtectionRef}
-        botAction="contact_submit"
-        onTurnstileTokenChange={setTurnstileToken}
-        turnstileResetSignal={turnstileResetSignal}
-        isIdentityLocked={isLoggedIn}
-      />
+      {form}
     </PublicPageFormShell>
   );
 }

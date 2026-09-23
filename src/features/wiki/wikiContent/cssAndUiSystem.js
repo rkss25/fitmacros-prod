@@ -9,6 +9,20 @@ export const cssAndUiSystemArticle = {
   keywords: ['css', 'tokens', 'typography', 'spacing', 'theme', 'accent', 'motion', 'transition', 'screen scaffold', 'button', 'icon button', 'variants', 'color codes', 'semantic roles'],
   sections: [
     {
+      id: 'public-website-modern-design',
+      title: 'Public Website Design Boundary — September 2026',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The approved public marketing design lives in src/features/public/modern and is scoped to .fm-public-design. Expo Router remains the sole router. PublicSiteChrome.web.tsx owns the new public shell and session-aware redirects; /login delegates to the preserved PublicAuthEntryChrome.web.tsx. PublicRouteScreen.web.tsx retains RouteSeo and the canonical structured-data builder. Authenticated CSS, React Native screens, stores, Firebase and billing are not redesigned by this public-only integration.',
+        },
+        {
+          type: 'paragraph',
+          text: 'The public contact page uses ContactForm with presentation="modern" while retaining the existing submission, attachment and bot-protection controller. Cookie preferences use the established consent hook. Product previews and the food logging demonstration use synthetic local state only. Article content remains in the canonical registry. The modern legal JSON snapshots are covered by tests against TermsScreen and PrivacyScreen; update both representations together if an authorized legal change is made.',
+        },
+      ],
+    },
+    {
       id: 'css-ownership-model',
       title: 'CSS Ownership Model',
       body: [

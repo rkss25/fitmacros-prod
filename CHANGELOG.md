@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-09-23 — Approved public website design integration
+
+- Ported the approved Sites public design into the existing Expo Router web presentation: all 17 public pages, 16 canonical articles, food imagery, responsive navigation, product previews and local logging demonstration.
+- Kept Expo/React Native/Firebase, package manifests and lockfiles, Vercel build configuration, authenticated/native screens, login UI, billing, account deletion and domain logic unchanged. The original public shell is preserved as `PublicAuthEntryChrome.web.tsx` for login.
+- Isolated the new design under `.fm-public-design`. Canonical articles, route metadata and structured-data builders remain repository-owned. Legal snapshots are checked against the original policy sections.
+- Connected the approved contact layout to the existing production contact controller and the cookie preferences to the existing consent service. Removed isolated-preview self-links and deployment-only disclaimers; product demonstrations remain clearly synthetic/local-only.
+- Added focused integration tests and handoff evidence under `docs/public-website/`. Full baseline test/type failures are documented separately from integration checks; browser/device/provider validation is not implied.
+
 ## 2026-09-16 — Authenticated mobile-web visual parity corrective (after UI-10)
 
 - Corrected the actual review-surface mismatch: protected `.web.tsx` routes still rendered legacy layouts even after the native UI-1–UI-10 source redesign. Added a mobile-only web presentation layer over the existing web feature owners instead of replacing their store/domain/interaction logic.
@@ -689,4 +697,3 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Aggregate `migration:phase2a2m:source:validate` and the new Phase 2M E2E source guard pass.
 - A clean dependency install attempt in the AI container was blocked by npm registry DNS `EAI_AGAIN`; the incomplete `node_modules` tree was removed and no dependency-backed TypeScript/Vitest/native-build result is claimed.
 - No Firebase deployment, store submission, EAS release, provider-console mutation, Brain/domain formula change or unrelated product refactor was performed.
-
