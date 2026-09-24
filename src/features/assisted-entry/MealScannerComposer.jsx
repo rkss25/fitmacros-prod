@@ -1,3 +1,4 @@
+import ScannerSurface from './universal/ScannerSurface';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -484,64 +485,14 @@ export default function MealScannerComposer({
     : null;
   const showCameraRecovery = Boolean(error && !hasCapturedPhoto && statusText === STATUS.unavailable);
 
-  return (
-      <CameraComposerView
-        open={open}
-        onClose={handleClose}
-        title=""
-        ariaLabel="Meal Scanner"
-        showHeader={false}
-        variant="mealScan"
-        onCancel={handleClose}
-        onConfirm={handleUsePhoto}
-        cancelTitle="Close meal scanner"
-        confirmTitle="Use photo"
-        loadingTitle="Estimating…"
-        successTitle="Ready"
-        confirmState="idle"
-        confirmDisabled={false}
-        interactionLocked={confirmState === 'loading' || statusText === STATUS.estimating}
-        videoRef={videoRef}
-        frozenFrame={capturedPreviewUrl}
-        frozenFrameAlt="Captured meal photo preview"
-        status={statusText}
-        statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-        error={error}
-        busy={busy || confirmState === 'loading'}
-        unavailable={showCameraRecovery}
-        previewStyle={previewStyle}
-        showFocusGuide={!hasReadyResult}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        showZoomControls={!hasCapturedPhoto}
-        zoomPresets={zoomPresets}
-        zoomControlsActive={zoomControlsActive}
-        zoomDisabled={busy || confirmState === 'loading'}
-        onZoomPreset={applyZoom}
-        showFlashToggle={!hasCapturedPhoto}
-        flashEnabled={cameraFlashEnabled}
-        flashSupported={cameraFlashSupported}
-        flashDisabled={busy || confirmState === 'loading'}
-        onToggleFlash={handleToggleFlash}
-        showCameraSwitch={!hasCapturedPhoto}
-        cameraSwitchSupported={cameraSwitchSupported}
-        cameraSwitchDisabled={busy || confirmState === 'loading'}
-        onSwitchCamera={handleSwitchCamera}
-        onTapFocus={handleTapFocus}
-        showCaptureButton={!hasCapturedPhoto}
-        onCapture={handleCapturePhoto}
-        captureTitle="Capture meal photo"
-        captureDisabled={busy || confirmState === 'loading'}
-        showRetakeButton={Boolean(error && hasCapturedPhoto && !hasReadyResult && !busy && confirmState !== 'loading')}
-        onRetake={handleRetakePhoto}
-        retakeTitle="Retake meal photo"
-        retakeDisabled={busy || confirmState === 'loading'}
-        fallbackActionLabel={showCameraRecovery ? 'Refresh camera' : ''}
-        onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
-      />
-  );
+  return <ScannerSurface open={open} mode="meal" onClose={handleClose}
+    preview={<div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd} onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); handleTapFocus({ x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }); }}><video ref={videoRef} autoPlay playsInline muted aria-label="Meal scanner camera preview" style={{ width: '100%', height: '100%', objectFit: 'cover', display: hasCapturedPhoto ? 'none' : 'block', ...previewStyle }} />{capturedPreviewUrl ? <img src={capturedPreviewUrl} alt="Captured meal preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : null}</div>}
+    status={statusText} error={error} busy={busy || confirmState === 'loading'} result={pendingResult}
+    onConfirm={hasReadyResult ? handleUsePhoto : handleCapturePhoto} confirmDisabled={hasCapturedPhoto && !hasReadyResult}
+    onRetake={hasCapturedPhoto ? handleRetakePhoto : undefined}
+    permissionAction={showCameraRecovery ? { label: 'Refresh camera', onPress: handleCameraRefresh } : undefined}
+    cameraActions={!hasCapturedPhoto ? [{ label: 'Flip', onPress: handleSwitchCamera, disabled: !cameraSwitchSupported }, { label: cameraFlashEnabled ? 'Torch off' : 'Torch on', onPress: handleToggleFlash, disabled: !cameraFlashSupported }, { label: 'Zoom −', onPress: () => applyZoom(zoomValue - 0.25) }, { label: 'Zoom +', onPress: () => applyZoom(zoomValue + 0.25) }] : []} />;
+
 }
 
 function buildZoomPresets(capabilities, currentZoom = 1) {

@@ -1,3 +1,4 @@
+import { getDevicePreferenceStorage } from '@/platform/storage/devicePreferences';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { featureKeys } from '../../../domain/features';
@@ -74,19 +75,13 @@ export function useHistoryScreenController({
   });
   const [sortOrder, setSortOrder] = useState('desc');
   const [expandedDayId, setExpandedDayId] = useState(() => {
-    if (typeof window === 'undefined') {
-      return null;
-    }
 
-    return window.localStorage.getItem(HISTORY_EXPANDED_DAY_STORAGE_KEY);
+    return getDevicePreferenceStorage()?.getItem(HISTORY_EXPANDED_DAY_STORAGE_KEY);
   });
   const [resultsExpanded, setResultsExpanded] = useState(() => {
-    if (typeof window === 'undefined') {
-      return true;
-    }
 
     return (
-      window.localStorage.getItem(HISTORY_RESULTS_EXPANDED_STORAGE_KEY) !==
+      getDevicePreferenceStorage()?.getItem(HISTORY_RESULTS_EXPANDED_STORAGE_KEY) !==
       'false'
     );
   });
@@ -148,30 +143,24 @@ export function useHistoryScreenController({
   }, [historyDays, selectedRange]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
 
-    window.localStorage.setItem(
+    getDevicePreferenceStorage()?.setItem(
       HISTORY_RESULTS_EXPANDED_STORAGE_KEY,
       String(resultsExpanded)
     );
   }, [resultsExpanded]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') {
-      return;
-    }
 
     if (expandedDayId) {
-      window.localStorage.setItem(
+      getDevicePreferenceStorage()?.setItem(
         HISTORY_EXPANDED_DAY_STORAGE_KEY,
         expandedDayId
       );
       return;
     }
 
-    window.localStorage.removeItem(HISTORY_EXPANDED_DAY_STORAGE_KEY);
+    getDevicePreferenceStorage()?.removeItem(HISTORY_EXPANDED_DAY_STORAGE_KEY);
   }, [expandedDayId]);
 
   const normalizedDateRange = useMemo(() => {
@@ -241,7 +230,6 @@ export function useHistoryScreenController({
 
   useEffect(() => {
     if (
-      typeof window === 'undefined' ||
       !user?.uid ||
       historyLoading ||
       !historyLoadAttempted ||
@@ -281,7 +269,7 @@ export function useHistoryScreenController({
       });
     };
 
-    if (typeof window.requestIdleCallback === 'function') {
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
       const idleId = window.requestIdleCallback(runPrefetch, { timeout: 600 });
       return () => {
         cancelled = true;
@@ -289,10 +277,10 @@ export function useHistoryScreenController({
       };
     }
 
-    const timeoutId = window.setTimeout(runPrefetch, 120);
+    const timeoutId = setTimeout(runPrefetch, 120);
     return () => {
       cancelled = true;
-      window.clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
     };
   }, [
     historyEntriesByDay,
@@ -474,6 +462,8 @@ export function useHistoryScreenController({
   }
 
   function handleRangeSelect(value) {
+    const option = primaryRangeOptions.find(item => item.value === value);
+    if (option?.locked) { handleLockedRangeSelect(option); return; }
     clearHistoryError();
     setSelectedRange(value);
     setSelectedDayId('all');
@@ -484,6 +474,7 @@ export function useHistoryScreenController({
   }
 
   function handleCustomRangeApply(nextRange) {
+    if (!hasUnlimitedHistory) { handleLockedRangeSelect({ label: 'Custom' }); return; }
     clearHistoryError();
     setSelectedRange('custom');
     setSelectedDayId('all');
@@ -589,6 +580,7 @@ export function useHistoryScreenController({
   }
 
   async function handleAdjustmentSave() {
+    if (!hasAdjustmentAccess) { openPremiumPrompt(featureKeys.historyAdjustment); return; }
     if (!user?.uid || !adjustmentEditorDayId || adjustmentSubmitting) {
       return;
     }
@@ -615,7 +607,7 @@ export function useHistoryScreenController({
 
       if (savedEntry) {
         setAdjustmentSubmitState('success');
-        window.setTimeout(() => {
+        setTimeout(() => {
           setAdjustmentEditorDayId('');
           setAdjustmentDraft(buildEmptyHistoryAdjustmentDraft());
           setAdjustmentCaloriesManuallyEdited(false);
@@ -640,6 +632,7 @@ export function useHistoryScreenController({
   }
 
   async function handleAdjustmentDelete(dayId) {
+    if (!hasAdjustmentAccess) { openPremiumPrompt(featureKeys.historyAdjustment); return; }
     if (!user?.uid || !expandedAdjustmentEntry?.id) {
       return;
     }

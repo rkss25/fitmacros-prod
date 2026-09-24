@@ -1,3 +1,4 @@
+import ScannerSurface from '../universal/ScannerSurface';
 import { useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { CameraView, type CameraType } from 'expo-camera';
@@ -119,58 +120,15 @@ export function MealScannerNativeComposer({ open, onClose, onResult }: Props) {
   const denied = permission && !permission.granted;
   const showLiveCamera = canUseCamera && !capturedUri;
 
-  return (
-    <ComposerShell open={open} title="Meal Scanner" onClose={onClose} dragToDismiss={!busy}>
-      <ComposerContent>
-        {showLiveCamera ? (
-          <View style={styles.cameraFrame}>
-            <CameraView
-              ref={cameraRef}
-              accessibilityLabel="Meal scanner camera preview"
-              style={StyleSheet.absoluteFill}
-              facing={facing}
-              enableTorch={torch && facing === 'back'}
-              zoom={zoom}
-              onMountError={(event) => setCameraError(String(event?.message || 'Camera unavailable.'))}
-            />
-          </View>
-        ) : null}
-        {capturedUri ? <Image source={{ uri: capturedUri }} accessibilityLabel="Captured meal preview" style={styles.preview} resizeMode="cover" /> : null}
+  return <ScannerSurface open={open} mode="meal" onClose={onClose}
+    preview={showLiveCamera ? <CameraView ref={cameraRef} accessibilityLabel="Meal scanner camera preview" style={StyleSheet.absoluteFill} facing={facing} enableTorch={torch && facing === 'back'} zoom={zoom} onMountError={event => setCameraError(String(event?.message || 'Camera unavailable.'))} /> : capturedUri ? <Image source={{ uri: capturedUri }} accessibilityLabel="Captured meal preview" style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+    status={!appActive ? 'Camera paused while fitmacros is in the background.' : denied ? 'Allow camera access to scan a meal.' : ''}
+    error={error || cameraError} busy={busy} result={pendingResult}
+    onConfirm={pendingResult ? useResult : () => { void captureAndEstimate(); }} confirmDisabled={!pendingResult && !showLiveCamera}
+    onRetake={capturedUri ? retake : undefined}
+    permissionAction={denied ? { label: permission?.canAskAgain ? 'Allow camera' : 'Open settings', onPress: () => { if (permission?.canAskAgain) void requestPermission(); else void openSettings(); } } : undefined}
+    cameraActions={showLiveCamera ? [{ label: 'Flip', onPress: () => setFacing(value => value === 'back' ? 'front' : 'back') }, { label: torch ? 'Torch off' : 'Torch on', onPress: () => setTorch(value => !value), disabled: facing !== 'back' }, { label: 'Zoom −', onPress: () => setZoom(value => Math.max(0, value - 0.1)) }, { label: 'Zoom +', onPress: () => setZoom(value => Math.min(1, value + 0.1)) }] : []} />;
 
-        {!appActive && open ? <Text tone="secondary">Camera paused while fitmacros is in the background.</Text> : null}
-        {denied ? (
-          <View style={styles.stack}>
-            <Text tone="secondary">Camera permission is required for Meal Scan.</Text>
-            {permission?.canAskAgain ? <Button variant="secondary" onPress={() => void requestPermission()}>Allow camera</Button> : <Button variant="secondary" onPress={() => void openSettings()}>Open settings</Button>}
-          </View>
-        ) : null}
-        {cameraError ? <Text tone="danger" accessibilityRole="alert">{cameraError}</Text> : null}
-        {busy ? <Text tone="secondary">Estimating meal…</Text> : null}
-        {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
-        <NativeScannerResultCard result={pendingResult} />
-
-        {showLiveCamera ? (
-          <>
-            <View style={styles.actions}>
-              <Button size="small" variant="secondary" onPress={() => setFacing((value) => value === 'back' ? 'front' : 'back')}>Flip</Button>
-              {facing === 'back' ? <Button size="small" variant="secondary" onPress={() => setTorch((value) => !value)}>{torch ? 'Torch off' : 'Torch on'}</Button> : null}
-              <Button size="small" variant="secondary" onPress={() => setZoom((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10))}>Zoom −</Button>
-              <Button size="small" variant="secondary" onPress={() => setZoom((value) => Math.min(1, Math.round((value + 0.1) * 10) / 10))}>Zoom +</Button>
-            </View>
-            <Button fullWidth disabled={busy} onPress={() => void captureAndEstimate()}>{busy ? 'Estimating…' : 'Capture meal'}</Button>
-          </>
-        ) : null}
-
-        {capturedUri && !pendingResult ? <Button variant="secondary" disabled={busy} onPress={retake}>Retake</Button> : null}
-        {pendingResult ? (
-          <View style={styles.actions}>
-            <Button variant="secondary" onPress={retake}>Retake</Button>
-            <Button onPress={useResult}>Use estimate</Button>
-          </View>
-        ) : null}
-      </ComposerContent>
-    </ComposerShell>
-  );
 }
 
 const styles = StyleSheet.create({

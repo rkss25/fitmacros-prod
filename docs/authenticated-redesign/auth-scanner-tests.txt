@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+ RUN  v3.2.7 /workspace/scratch/dbae2c17ec81/fitmacros-authenticated
+
+ ✓ src/features/profile/ProfileScreen.test.jsx (2 tests) 4ms
+ ✓ src/features/quick-log/QuickLogScreen.source.test.jsx (1 test) 3ms
+ ✓ src/features/assisted-entry/BarcodeScannerComposer.test.jsx (2 tests) 738ms
+   ✓ BarcodeScannerComposer > restarts the scanner immediately when retaking after a failed barcode lookup  530ms
+ ✓ src/features/assisted-entry/MealScannerComposer.test.jsx (5 tests) 2437ms
+   ✓ MealScannerComposer > uses the shared accessible scanner heading  427ms
+   ✓ MealScannerComposer > disables retake while a captured photo is still being estimated  651ms
+   ✓ MealScannerComposer > restarts the camera immediately when retaking after a failed meal estimate  474ms
+   ✓ MealScannerComposer > passes the captured Meal Scanner photo into the result for the composer photo section  455ms
+   ✓ MealScannerComposer > locks close and confirm actions while a meal scan is estimating  428ms
+
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+   Start at  09:33:18
+   Duration  4.63s (transform 736ms, setup 284ms, collect 2.72s, tests 3.18s, environment 2.28s, prepare 239ms)
+

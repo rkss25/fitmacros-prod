@@ -1,3 +1,4 @@
+import ScannerSurface from './universal/ScannerSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 
@@ -350,55 +351,13 @@ export default function BarcodeScannerComposer({
     startScanner();
   }
 
-  return (
-    <CameraComposerView
-      open={open}
-      onClose={handleClose}
-      title=""
-      ariaLabel="Barcode Scanner"
-      showHeader={false}
-      variant="barcode"
-      onCancel={handleClose}
-      onConfirm={handleConfirm}
-      confirmTitle="Confirm barcode"
-      loadingTitle="Looking up…"
-      successTitle="Ready"
-      confirmState="idle"
-      confirmDisabled={confirmDisabled}
-      interactionLocked={statusText === STATUS.lookup || statusText === STATUS.scanning || confirmState === 'loading'}
-      videoRef={videoRef}
-      frozenFrame={frozenFrame}
-      frozenFrameAlt="Detected barcode preview"
-      status={statusText}
-      statusContent={hasReadyResult ? <ScannerResultSummary result={pendingResult} /> : null}
-      error={error}
-      busy={scannerBusy || confirmState === 'loading'}
-      unavailable={statusText === STATUS.unavailable}
-      showFocusGuide={!hasReadyResult}
-      showRetakeButton={Boolean(error && frozenFrame && !hasReadyResult && !scannerBusy && confirmState !== 'loading')}
-      onRetake={handleRetakeScan}
-      retakeTitle="Retake barcode scan"
-      retakeDisabled={scannerBusy || confirmState === 'loading'}
-      fallbackActionLabel={statusText === STATUS.unavailable ? 'Refresh camera' : ''}
-      onFallbackAction={statusText === STATUS.unavailable ? handleRetakeScan : undefined}
-      overlay={(
-        <div className={styles.barcodeFieldOverlay}>
-          <SearchField
-            id="barcode-scanner-barcode-input"
-            value={manualBarcode}
-            onChange={handleManualBarcodeChange}
-            onClear={() => handleManualBarcodeChange('')}
-            placeholder="scan barcode or enter number"
-            ariaLabel="Barcode"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            disabled={statusText === STATUS.lookup || statusText === STATUS.scanning || confirmState === 'loading'}
-            variant="cameraOverlay"
-          />
-        </div>
-      )}
-    />
-  );
+  return <ScannerSurface open={open} mode="barcode" onClose={handleClose}
+    preview={<div style={{ position: 'relative', width: '100%', height: '100%' }}><video ref={videoRef} autoPlay playsInline muted aria-label="Barcode camera preview" style={{ width: '100%', height: '100%', objectFit: 'cover', display: frozenFrame ? 'none' : 'block' }} />{frozenFrame ? <img src={frozenFrame} alt="Detected barcode preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : null}</div>}
+    status={statusText} error={error} busy={scannerBusy || confirmState === 'loading'} result={pendingResult}
+    manualBarcode={manualBarcode} onBarcodeChange={handleManualBarcodeChange} onConfirm={handleConfirm} confirmDisabled={confirmDisabled}
+    onRetake={hasReadyResult || error ? handleRetakeScan : undefined}
+    permissionAction={statusText === STATUS.unavailable ? { label: 'Refresh camera', onPress: handleRetakeScan } : undefined} />;
+
 }
 
 async function buildBarcodeFoodImageDraft(file) {

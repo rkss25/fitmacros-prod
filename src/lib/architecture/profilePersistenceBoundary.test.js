@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const projectRoot = process.cwd();
 const guardedFiles = [
-  path.join(projectRoot, 'src', 'features', 'profile', 'ProfileScreen.jsx'),
+  path.join(projectRoot, 'src', 'features', 'profile', 'useProfileController.js'),
   path.join(projectRoot, 'src', 'features', 'profile', 'OnboardingFlowScreen.jsx'),
 ];
 

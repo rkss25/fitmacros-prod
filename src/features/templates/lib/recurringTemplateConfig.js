@@ -1,3 +1,4 @@
+import { AUTO_LOG_TIMING_MODES } from '../../../domain/templates';
 import { getTodayKey } from '../../../lib/utils/date';
 
 export const DEFAULT_RECURRING_DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6];
@@ -15,6 +16,8 @@ export const RECURRING_DAY_OPTIONS = [
 export function createInitialRecurringForm(todayKey = getTodayKey()) {
   return {
     enabled: true,
+    timingMode: AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT,
+    scheduledMinuteOfDay: 480,
     isInfinite: true,
     startDate: todayKey,
     endDate: '',
@@ -59,6 +62,8 @@ export function buildRecurringFormFromTemplate(
     enabled:
       recurringLog.enabled === undefined ? true : Boolean(recurringLog.enabled),
     isInfinite,
+    timingMode: recurringLog.timingMode || AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT,
+    scheduledMinuteOfDay: Number.isInteger(recurringLog.scheduledMinuteOfDay) ? recurringLog.scheduledMinuteOfDay : 480,
     startDate,
     endDate: isInfinite ? '' : String(recurringLog.endDate || '').trim(),
     daysOfWeek: normalizeRecurringDaysOfWeek(recurringLog.daysOfWeek),
@@ -167,6 +172,8 @@ export function buildRecurringPayloadFromForm(form) {
 
   return {
     enabled: true,
+    timingMode: form.timingMode || AUTO_LOG_TIMING_MODES.CATEGORY_DEFAULT,
+    scheduledMinuteOfDay: form.timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME ? form.scheduledMinuteOfDay : null,
     isInfinite: form.isInfinite !== false,
     startDate: String(form.startDate || '').trim(),
     endDate:
@@ -178,6 +185,10 @@ export function buildRecurringPayloadFromForm(form) {
 export function getRecurringValidationError(form) {
   if (!form.enabled) {
     return '';
+  }
+
+  if (form.timingMode === AUTO_LOG_TIMING_MODES.CUSTOM_TIME && (!Number.isInteger(form.scheduledMinuteOfDay) || form.scheduledMinuteOfDay < 0 || form.scheduledMinuteOfDay > 1439)) {
+    return 'Choose a valid time for auto-log.';
   }
 
   if (!String(form.startDate || '').trim()) {

@@ -6,7 +6,7 @@ export function buildTodayGuidanceModel({
   todayEntriesCount = 0,
   templates = [],
   historyDays = [],
-  todayDayId = null,
+  todayDayId = /** @type {string | null} */ (null),
   engineOutput = null,
 } = {}) {
   return buildTodaySurfacePresentation({

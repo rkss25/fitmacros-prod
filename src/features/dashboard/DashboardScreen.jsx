@@ -1,9 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import TodaySurface from './universal/TodaySurface';
+import { useEffect, useMemo, useState } from 'react';
 import AdPlacement from '../../components/ads/AdPlacement.web';
-import MealCategoryLogCard from './components/MealCategoryLogCard';
-import TodayGuidanceCard from './components/TodayGuidanceCard';
-import TodaySummaryHeroCard from './components/TodaySummaryHeroCard';
-import TodayMobileSummary from './components/TodayMobileSummary';
 import { useAuthUser } from '../../stores/authStore.selectors';
 import {
   useProfileLoadStatus,
@@ -47,11 +44,11 @@ import {
 import { buildTodayGuidanceModel } from './lib/todayGuidance';
 import { trackBrainSurfaceSuppression } from '../../lib/observability/brainTelemetry';
 import useDashboardEntriesController from './lib/useDashboardEntriesController';
-import screenStyles from '../../components/layout/ScreenScaffold.module.css';
-import styles from './DashboardScreen.module.css';
 
-export default function DashboardScreen({ onAddFood } = {}) {
+/** @param {{ onAddFood?: () => void }} props */
+export default function DashboardScreen({ onAddFood = () => {} } = {}) {
   const user = useAuthUser();
+  const [favoriteBusyId, setFavoriteBusyId] = useState('');
   const profileRecord = useProfileRecord();
   const profileLoading = useProfileLoading();
   const profileLoadStatus = useProfileLoadStatus();
@@ -181,9 +178,12 @@ export default function DashboardScreen({ onAddFood } = {}) {
       return;
     }
 
+    if (favoriteBusyId) return;
+    setFavoriteBusyId(template.id);
     const nextFavorite = template.favorite !== true;
     const updated = await setTemplateFavorite(user.uid, template.id, nextFavorite);
 
+    setFavoriteBusyId('');
     resolveFeedback({
       variant: updated ? 'success' : 'error',
       message: updated
@@ -195,49 +195,24 @@ export default function DashboardScreen({ onAddFood } = {}) {
   }
 
   return (
-    <section className={screenStyles.page}>
-      <div className={styles.sections}>
-        <TodayMobileSummary
-          totals={totals}
-          target={target}
-          remainingCalories={remainingCalories}
-          macroCards={macroCards}
-          pending={todayHeroPending}
-          onAddFood={onAddFood}
-        />
-        <div className={styles.desktopHero}><TodaySummaryHeroCard
-          loggedCalories={totals.kcal}
-          remainingCalories={remainingCalories}
-          targetCalories={target.kcal}
-          burnedCalories={burnedCalories}
-          macroCards={macroCards}
-          loading={todayHeroPending}
-        /></div>
-
-        <div className={styles.followUpContent}>
-          <TodayGuidanceCard
-            insights={dashboardInsights}
-            emptyTitle="No today guidance yet"
-          />
-
-          <section className={styles.mealSection} aria-label="Logged foods by meal">
-            <div className={styles.mealGrid} aria-busy={todayEntriesPending}>
-              {mealCategoryGroups.map((mealGroup) => (
-                <MealCategoryLogCard
-                  key={mealGroup.key}
-                  mealGroup={mealGroup}
-                  loading={todayEntriesPending}
-                  deleteAction={deleteAction}
-                  templatesById={templatesById}
-                  onTemplateFavoriteToggle={handleTemplateFavoriteToggle}
-                  onDeleteEntry={handleDeleteEntry}
-                />
-              ))}
-            </div>
-          </section>
-        </div>
-        <AdPlacement placementKey="dashboardMain" />
-      </div>
-    </section>
+    <TodaySurface
+      dateLabel={new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}
+      totals={totals}
+      target={target}
+      remainingCalories={remainingCalories}
+      burnedCalories={burnedCalories}
+      groups={mealCategoryGroups}
+      guidance={dashboardInsights}
+      templatesById={templatesById}
+      pending={todayHeroPending}
+      entriesPending={todayEntriesPending}
+      busyEntryId={deleteAction.activeKey}
+      favoriteBusyId={favoriteBusyId}
+      error={todayError}
+      onAddFood={onAddFood}
+      onDelete={(entry) => handleDeleteEntry(entry, deleteAction.visibleItems.findIndex((item) => item.id === entry.id))}
+      onFavorite={handleTemplateFavoriteToggle}
+      footer={<AdPlacement placementKey="dashboardMain" />}
+    />
   );
 }

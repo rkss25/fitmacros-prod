@@ -1,3 +1,4 @@
+import ScannerSurface from '../universal/ScannerSurface';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CameraView, type BarcodeScanningResult } from 'expo-camera';
@@ -89,60 +90,16 @@ export function BarcodeScannerNativeComposer({ open, onClose, onResult }: Props)
 
   const denied = permission && !permission.granted;
 
-  return (
-    <ComposerShell open={open} title="Barcode Scanner" onClose={onClose} dragToDismiss={!busy}>
-      <ComposerContent>
-        {canUseCamera && !pendingResult ? (
-          <View style={styles.cameraFrame}>
-            <CameraView
-              accessibilityLabel="Barcode camera preview"
-              style={StyleSheet.absoluteFill}
-              facing="back"
-              enableTorch={torch}
-              barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
-              onBarcodeScanned={busy ? undefined : handleBarcodeScanned}
-              onMountError={(event) => setCameraError(String(event?.message || 'Camera unavailable.'))}
-            />
-            <View pointerEvents="none" style={styles.scanGuide} />
-          </View>
-        ) : null}
+  return <ScannerSurface open={open} mode="barcode" onClose={onClose}
+    preview={canUseCamera && !pendingResult ? <CameraView accessibilityLabel="Barcode camera preview" style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }} onBarcodeScanned={busy ? undefined : handleBarcodeScanned} onMountError={event => setCameraError(String(event?.message || 'Camera unavailable.'))} /> : null}
+    status={!appActive ? 'Camera paused while fitmacros is in the background.' : denied ? 'Allow camera access, or enter the barcode manually.' : ''}
+    error={error || cameraError} busy={busy} result={pendingResult} manualBarcode={manualBarcode}
+    onBarcodeChange={value => { setManualBarcode(normalizeScannerBarcode(value)); setError(''); }}
+    onConfirm={pendingResult ? useResult : () => { void lookup(manualBarcode); }}
+    onRetake={pendingResult || error ? scanAgain : undefined}
+    permissionAction={denied ? { label: permission?.canAskAgain ? 'Allow camera' : 'Open settings', onPress: () => { if (permission?.canAskAgain) void requestPermission(); else void openSettings(); } } : undefined}
+    cameraActions={canUseCamera ? [{ label: torch ? 'Torch off' : 'Torch on', onPress: () => setTorch(value => !value) }] : []} />;
 
-        {!appActive && open ? <Text tone="secondary">Camera paused while fitmacros is in the background.</Text> : null}
-        {denied ? (
-          <View style={styles.stack}>
-            <Text tone="secondary">Camera permission is needed to scan automatically. You can still enter the barcode manually.</Text>
-            {permission?.canAskAgain ? <Button variant="secondary" onPress={() => void requestPermission()}>Allow camera</Button> : <Button variant="secondary" onPress={() => void openSettings()}>Open settings</Button>}
-          </View>
-        ) : null}
-        {cameraError ? <Text tone="danger" accessibilityRole="alert">{cameraError} Enter the barcode manually below.</Text> : null}
-        {busy ? <Text tone="secondary">Looking up product…</Text> : null}
-        {error ? <Text tone="danger" accessibilityRole="alert">{error}</Text> : null}
-
-        <NativeScannerResultCard result={pendingResult} />
-
-        {!pendingResult ? (
-          <>
-            <Input
-              label="Barcode"
-              keyboardIntent="integer"
-              value={manualBarcode}
-              onChangeText={(value) => { setManualBarcode(normalizeScannerBarcode(value)); setError(''); }}
-              helperText="Scan a package barcode or enter the digits manually."
-            />
-            <View style={styles.actions}>
-              {canUseCamera ? <Button size="small" variant="secondary" onPress={() => setTorch((value) => !value)}>{torch ? 'Torch off' : 'Torch on'}</Button> : null}
-              <Button size="small" disabled={busy} onPress={() => void lookup(manualBarcode)}>{busy ? 'Looking up…' : 'Look up'}</Button>
-            </View>
-          </>
-        ) : (
-          <View style={styles.actions}>
-            <Button variant="secondary" onPress={scanAgain}>Scan again</Button>
-            <Button onPress={useResult}>Use result</Button>
-          </View>
-        )}
-      </ComposerContent>
-    </ComposerShell>
-  );
 }
 
 const styles = StyleSheet.create({

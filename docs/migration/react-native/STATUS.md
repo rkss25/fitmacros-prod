@@ -608,3 +608,8 @@ Current source evidence on this repository: `npm run migration:phase2m:e2e:sourc
 
 **Current truth:** Phase 2 source implementation is complete. **Overall Phase 2 and Phase 2M are not yet PASS.** The next execution environment is Workflow 2 — Local Mac using this exact repository.
 
+
+
+## 2026-09-24 — User-authorized authenticated redesign source handoff
+
+The user authorized a shared React Native product experience, including reorganized navigation and feature discovery. See `docs/authenticated-redesign/STATUS.md`, `HANDOFF.md` and `VALIDATION.md`. The four visible sections are Today, Food, Progress and You on all platforms; existing route and platform-service boundaries remain. This source work does not close Phase 2M, native compilation/device/provider/store/privacy gates or existing failing tests. Public marketing and canonical Brain/backend/rules/indexes remain unchanged.

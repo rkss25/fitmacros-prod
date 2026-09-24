@@ -1,0 +1,183 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> fitmacros@0.0.0 release:plan
+> node ./scripts/plan-release.mjs .gitignore CHANGELOG.md README.md docs/authenticated-redesign/CHANGE-INVENTORY.md docs/authenticated-redesign/HANDOFF.md docs/authenticated-redesign/STATUS.md docs/authenticated-redesign/VALIDATION.md docs/authenticated-redesign/auth-android-delivery.txt docs/authenticated-redesign/auth-audit-current.json docs/authenticated-redesign/auth-build-delivery.txt docs/authenticated-redesign/auth-dependencies-offline.txt docs/authenticated-redesign/auth-functions-audit-current.json docs/authenticated-redesign/auth-functions-verified.txt docs/authenticated-redesign/auth-ios-delivery.txt docs/authenticated-redesign/auth-lint-delivery.txt docs/authenticated-redesign/auth-public-current.txt docs/authenticated-redesign/auth-release-plan.txt docs/authenticated-redesign/auth-scanner-tests.txt docs/authenticated-redesign/auth-shared-delivery.txt docs/authenticated-redesign/auth-source-delivery.txt docs/authenticated-redesign/auth-typecheck-delivery.txt docs/authenticated-redesign/boundary-tests.json docs/authenticated-redesign/full-suite-results.json docs/migration/react-native/STATUS.md package-lock.json package.json scripts/authenticated-preview/TodayPreview.tsx scripts/authenticated-preview/foodImagePreview.ts scripts/build-authenticated-preview.mjs scripts/validate-authenticated-mobile-uiux.mjs scripts/validate-uiux-web-visual-parity.mjs scripts/vitest-authenticated-design.config.mjs src/app/(protected)/(tabs)/history.web.tsx src/app/(protected)/(tabs)/insights.web.tsx src/app/(protected)/(tabs)/meals.web.tsx src/app/(protected)/(tabs)/quick-log.web.tsx src/app/(protected)/(tabs)/today.web.tsx src/app/(protected)/_layout.tsx src/app/(protected)/feedback.web.tsx src/app/(protected)/notifications.web.tsx src/app/(protected)/premium.web.tsx src/app/(protected)/profile.web.tsx src/app/(protected)/projection-simulator.web.tsx src/design/foodIconAssets.js src/design/foodIconAssets.native.ts src/domain/templateUsageLimits.js src/features/account/DeleteAccountNativeScreen.tsx src/features/account/universal/DeleteAccountFlow.tsx src/features/assisted-entry/BarcodeScannerComposer.jsx src/features/assisted-entry/BarcodeScannerComposer.test.jsx src/features/assisted-entry/MealScannerComposer.jsx src/features/assisted-entry/MealScannerComposer.test.jsx src/features/assisted-entry/native/BarcodeScannerNativeComposer.tsx src/features/assisted-entry/native/MealScannerNativeComposer.tsx src/features/assisted-entry/universal/ScannerSurface.spec.tsx src/features/assisted-entry/universal/ScannerSurface.tsx src/features/dashboard/DashboardScreen.jsx src/features/dashboard/lib/todayGuidance.js src/features/dashboard/native/DashboardNativeScreen.tsx src/features/dashboard/universal/TodaySurface.spec.tsx src/features/dashboard/universal/TodaySurface.tsx src/features/feedback/universal/FeedbackScreen.jsx src/features/feedback/universal/FeedbackSecurity.native.jsx src/features/feedback/universal/FeedbackSecurity.web.jsx src/features/feedback/universal/feedbackPlatform.native.js src/features/feedback/universal/feedbackPlatform.web.js src/features/history/HistoryScreen.jsx src/features/history/lib/useHistoryScreenController.js src/features/history/native/HistoryNativeScreen.tsx src/features/history/universal/JournalScreen.jsx src/features/history/useJournalController.js src/features/insights/InsightsScreen.jsx src/features/insights/native/InsightsNativeScreen.tsx src/features/insights/universal/ProgressScreen.jsx src/features/insights/universal/useProgressEngine.native.js src/features/insights/universal/useProgressEngine.web.js src/features/native/screens/FeedbackNativeScreen.tsx src/features/native/screens/NotificationsNativeScreen.tsx src/features/native/screens/PremiumNativeScreen.tsx src/features/notifications/NotificationsScreen.jsx src/features/notifications/universal/NotificationsScreen.tsx src/features/notifications/universal/useNotificationExperience.native.ts src/features/notifications/universal/useNotificationExperience.ts src/features/notifications/universal/useNotificationExperience.web.ts src/features/premium/PremiumPlansScreen.jsx src/features/premium/universal/PremiumScreen.jsx src/features/premium/universal/useBillingExperience.native.ts src/features/premium/universal/useBillingExperience.web.js src/features/profile/ProfileScreen.jsx src/features/profile/ProfileScreen.test.jsx src/features/profile/native/ProfileNativeScreen.tsx src/features/profile/universal/YouScreen.jsx src/features/profile/universal/profilePlatform.native.js src/features/profile/universal/profilePlatform.web.js src/features/profile/useProfileController.js src/features/projection/ProjectionSimulatorScreen.jsx src/features/projection/lib/projectionReportHtml.js src/features/projection/lib/projectionReportPdf.js src/features/projection/lib/projectionReportPdf.native.ts src/features/projection/native/ProjectionSimulatorNativeScreen.tsx src/features/projection/universal/PlanningScreen.jsx src/features/protected/design/AuthenticatedPalette.ts src/features/protected/design/AuthenticatedTheme.tsx src/features/protected/design/PreferenceHydration.jsx src/features/protected/design/PreferenceHydration.native.jsx src/features/protected/universal/AuthenticatedWebShell.module.css src/features/protected/universal/AuthenticatedWebShell.web.tsx src/features/protected/universal/ExperienceFrame.tsx src/features/protected/universal/ExperiencePrimitives.tsx src/features/protected/universal/ExperienceSettings.tsx src/features/protected/universal/SharedExperience.spec.jsx src/features/protected/universal/useExperiencePremiumPrompt.jsx src/features/quick-log/QuickLogScreen.jsx src/features/quick-log/QuickLogScreen.source.test.jsx src/features/quick-log/components/QuickAddComposer.jsx src/features/quick-log/native/QuickLogNativeScreen.tsx src/features/quick-log/universal/FoodLogScreen.jsx src/features/quick-log/universal/FoodScanners.native.jsx src/features/quick-log/universal/FoodScanners.web.jsx src/features/quick-log/universal/MealForm.jsx src/features/quick-log/universal/pickFoodPhoto.native.ts src/features/quick-log/universal/pickFoodPhoto.web.js src/features/quick-log/useFoodLogController.js src/features/templates/FoodLibraryScreen.jsx src/features/templates/lib/recurringTemplateConfig.js src/features/templates/native/FoodLibraryNativeScreen.tsx src/features/templates/universal/SavedMealsScreen.jsx src/features/templates/useSavedMealsController.js src/features/wiki/wikiContent/screens.js src/lib/architecture/brainCoachingWindowBoundary.test.js src/lib/architecture/profilePersistenceBoundary.test.js src/lib/firebase/foodImagePersistence.js src/lib/firebase/foodImageRepo.js src/lib/firebase/foodImageRepo.native.ts src/lib/hooks/useDeferredRemovalAction.js src/lib/hooks/useScrollReveal.native.js src/navigation/protected/NativeProtectedStack.tsx src/navigation/protected/NativeProtectedTabs.tsx src/navigation/protected/NativeTabIcon.tsx src/navigation/protected/experienceNavigation.ts src/platform/storage/devicePreferences.js src/platform/storage/devicePreferences.native.ts src/platform/storage/devicePreferences.spec.ts src/runtime/auth/useProductUser.native.ts src/runtime/auth/useProductUser.web.js src/stores/passiveReadUxSourceGuard.test.js src/stores/uiStore.helpers.js vitest.config.js
+
+fitmacros release plan
+======================
+Changed files analyzed: 148
+
+Deployment decision:
+- Firestore rules/indexes deploy: No
+- Firebase backend deploy: No
+- Full Firebase deploy: No
+- Vercel web deploy: YES
+- Native binary/build required: YES
+- Native validation required: YES
+- EAS Update candidate: No
+- Dependency install required: YES
+- No runtime deploy: No
+
+Recommended validation:
+  npm run validate
+  npm run web:build
+  npm run migration:phase1l:validate
+  npm run native:doctor
+  npm run native:prebuild:clean
+  npm run native:compile:ios
+  npm run native:compile:android
+
+Classified changes:
+Web-only:
+  - src/app/(protected)/(tabs)/history.web.tsx
+  - src/app/(protected)/(tabs)/insights.web.tsx
+  - src/app/(protected)/(tabs)/meals.web.tsx
+  - src/app/(protected)/(tabs)/quick-log.web.tsx
+  - src/app/(protected)/(tabs)/today.web.tsx
+  - src/app/(protected)/feedback.web.tsx
+  - src/app/(protected)/notifications.web.tsx
+  - src/app/(protected)/premium.web.tsx
+  - src/app/(protected)/profile.web.tsx
+  - src/app/(protected)/projection-simulator.web.tsx
+  - src/features/feedback/universal/feedbackPlatform.web.js
+  - src/features/feedback/universal/FeedbackSecurity.web.jsx
+  - src/features/insights/universal/useProgressEngine.web.js
+  - src/features/notifications/universal/useNotificationExperience.web.ts
+  - src/features/premium/universal/useBillingExperience.web.js
+  - src/features/profile/universal/profilePlatform.web.js
+  - src/features/protected/universal/AuthenticatedWebShell.web.tsx
+  - src/features/quick-log/universal/FoodScanners.web.jsx
+  - src/features/quick-log/universal/pickFoodPhoto.web.js
+  - src/runtime/auth/useProductUser.web.js
+Universal runtime:
+  - src/app/(protected)/_layout.tsx
+  - src/design/foodIconAssets.js
+  - src/domain/templateUsageLimits.js
+  - src/features/account/DeleteAccountNativeScreen.tsx
+  - src/features/account/universal/DeleteAccountFlow.tsx
+  - src/features/assisted-entry/BarcodeScannerComposer.jsx
+  - src/features/assisted-entry/MealScannerComposer.jsx
+  - src/features/assisted-entry/native/BarcodeScannerNativeComposer.tsx
+  - src/features/assisted-entry/native/MealScannerNativeComposer.tsx
+  - src/features/assisted-entry/universal/ScannerSurface.tsx
+  - src/features/dashboard/DashboardScreen.jsx
+  - src/features/dashboard/lib/todayGuidance.js
+  - src/features/dashboard/native/DashboardNativeScreen.tsx
+  - src/features/dashboard/universal/TodaySurface.tsx
+  - src/features/feedback/universal/FeedbackScreen.jsx
+  - src/features/history/HistoryScreen.jsx
+  - src/features/history/lib/useHistoryScreenController.js
+  - src/features/history/native/HistoryNativeScreen.tsx
+  - src/features/history/universal/JournalScreen.jsx
+  - src/features/history/useJournalController.js
+  - src/features/insights/InsightsScreen.jsx
+  - src/features/insights/native/InsightsNativeScreen.tsx
+  - src/features/insights/universal/ProgressScreen.jsx
+  - src/features/native/screens/FeedbackNativeScreen.tsx
+  - src/features/native/screens/NotificationsNativeScreen.tsx
+  - src/features/native/screens/PremiumNativeScreen.tsx
+  - src/features/notifications/NotificationsScreen.jsx
+  - src/features/notifications/universal/NotificationsScreen.tsx
+  - src/features/notifications/universal/useNotificationExperience.ts
+  - src/features/premium/PremiumPlansScreen.jsx
+  - src/features/premium/universal/PremiumScreen.jsx
+  - src/features/profile/native/ProfileNativeScreen.tsx
+  - src/features/profile/ProfileScreen.jsx
+  - src/features/profile/universal/YouScreen.jsx
+  - src/features/profile/useProfileController.js
+  - src/features/projection/lib/projectionReportHtml.js
+  - src/features/projection/lib/projectionReportPdf.js
+  - src/features/projection/native/ProjectionSimulatorNativeScreen.tsx
+  - src/features/projection/ProjectionSimulatorScreen.jsx
+  - src/features/projection/universal/PlanningScreen.jsx
+  - src/features/protected/design/AuthenticatedPalette.ts
+  - src/features/protected/design/AuthenticatedTheme.tsx
+  - src/features/protected/design/PreferenceHydration.jsx
+  - src/features/protected/universal/AuthenticatedWebShell.module.css
+  - src/features/protected/universal/ExperienceFrame.tsx
+  - src/features/protected/universal/ExperiencePrimitives.tsx
+  - src/features/protected/universal/ExperienceSettings.tsx
+  - src/features/protected/universal/useExperiencePremiumPrompt.jsx
+  - src/features/quick-log/components/QuickAddComposer.jsx
+  - src/features/quick-log/native/QuickLogNativeScreen.tsx
+  - src/features/quick-log/QuickLogScreen.jsx
+  - src/features/quick-log/universal/FoodLogScreen.jsx
+  - src/features/quick-log/universal/MealForm.jsx
+  - src/features/quick-log/useFoodLogController.js
+  - src/features/templates/FoodLibraryScreen.jsx
+  - src/features/templates/lib/recurringTemplateConfig.js
+  - src/features/templates/native/FoodLibraryNativeScreen.tsx
+  - src/features/templates/universal/SavedMealsScreen.jsx
+  - src/features/templates/useSavedMealsController.js
+  - src/features/wiki/wikiContent/screens.js
+  - src/lib/firebase/foodImagePersistence.js
+  - src/lib/firebase/foodImageRepo.js
+  - src/lib/hooks/useDeferredRemovalAction.js
+  - src/navigation/protected/experienceNavigation.ts
+  - src/navigation/protected/NativeProtectedStack.tsx
+  - src/navigation/protected/NativeProtectedTabs.tsx
+  - src/navigation/protected/NativeTabIcon.tsx
+  - src/platform/storage/devicePreferences.js
+  - src/stores/uiStore.helpers.js
+Native JS/TS:
+  - src/design/foodIconAssets.native.ts
+  - src/features/feedback/universal/feedbackPlatform.native.js
+  - src/features/feedback/universal/FeedbackSecurity.native.jsx
+  - src/features/insights/universal/useProgressEngine.native.js
+  - src/features/notifications/universal/useNotificationExperience.native.ts
+  - src/features/premium/universal/useBillingExperience.native.ts
+  - src/features/profile/universal/profilePlatform.native.js
+  - src/features/projection/lib/projectionReportPdf.native.ts
+  - src/features/protected/design/PreferenceHydration.native.jsx
+  - src/features/quick-log/universal/FoodScanners.native.jsx
+  - src/features/quick-log/universal/pickFoodPhoto.native.ts
+  - src/lib/firebase/foodImageRepo.native.ts
+  - src/lib/hooks/useScrollReveal.native.js
+  - src/platform/storage/devicePreferences.native.ts
+  - src/runtime/auth/useProductUser.native.ts
+Dependencies:
+  - package-lock.json
+  - package.json
+Tests:
+  - src/features/assisted-entry/BarcodeScannerComposer.test.jsx
+  - src/features/assisted-entry/MealScannerComposer.test.jsx
+  - src/features/assisted-entry/universal/ScannerSurface.spec.tsx
+  - src/features/dashboard/universal/TodaySurface.spec.tsx
+  - src/features/profile/ProfileScreen.test.jsx
+  - src/features/protected/universal/SharedExperience.spec.jsx
+  - src/features/quick-log/QuickLogScreen.source.test.jsx
+  - src/lib/architecture/brainCoachingWindowBoundary.test.js
+  - src/lib/architecture/profilePersistenceBoundary.test.js
+  - src/platform/storage/devicePreferences.spec.ts
+  - src/stores/passiveReadUxSourceGuard.test.js
+Docs:
+  - CHANGELOG.md
+  - docs/authenticated-redesign/auth-android-delivery.txt
+  - docs/authenticated-redesign/auth-audit-current.json
+  - docs/authenticated-redesign/auth-build-delivery.txt
+  - docs/authenticated-redesign/auth-dependencies-offline.txt
+  - docs/authenticated-redesign/auth-functions-audit-current.json
+  - docs/authenticated-redesign/auth-functions-verified.txt
+  - docs/authenticated-redesign/auth-ios-delivery.txt
+  - docs/authenticated-redesign/auth-lint-delivery.txt
+  - docs/authenticated-redesign/auth-public-current.txt
+  - docs/authenticated-redesign/auth-release-plan.txt
+  - docs/authenticated-redesign/auth-scanner-tests.txt
+  - docs/authenticated-redesign/auth-shared-delivery.txt
+  - docs/authenticated-redesign/auth-source-delivery.txt
+  - docs/authenticated-redesign/auth-typecheck-delivery.txt
+  - docs/authenticated-redesign/boundary-tests.json
+  - docs/authenticated-redesign/CHANGE-INVENTORY.md
+  - docs/authenticated-redesign/full-suite-results.json
+  - docs/authenticated-redesign/HANDOFF.md
+  - docs/authenticated-redesign/STATUS.md
+  - docs/authenticated-redesign/VALIDATION.md
+  - docs/migration/react-native/STATUS.md
+  - README.md
+Scripts:
+  - scripts/authenticated-preview/foodImagePreview.ts
+  - scripts/authenticated-preview/TodayPreview.tsx
+  - scripts/build-authenticated-preview.mjs
+  - scripts/validate-authenticated-mobile-uiux.mjs
+  - scripts/validate-uiux-web-visual-parity.mjs
+  - scripts/vitest-authenticated-design.config.mjs

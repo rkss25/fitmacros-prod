@@ -5,7 +5,7 @@ const filesWithPassiveReadUi = [
   'src/stores/dailyLogStore.readActions.js',
   'src/stores/templateStore.readActions.js',
   'src/features/history/lib/useHistoryScreenController.js',
-  'src/features/quick-log/QuickLogScreen.jsx',
+  'src/features/quick-log/useFoodLogController.js',
 ];
 
 const noisyPassiveReadCopy = [
@@ -35,7 +35,7 @@ describe('passive read UX source guards', () => {
       'utf8'
     );
     const quickLogScreen = fs.readFileSync(
-      'src/features/quick-log/QuickLogScreen.jsx',
+      'src/features/quick-log/useFoodLogController.js',
       'utf8'
     );
 

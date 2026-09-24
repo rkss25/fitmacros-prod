@@ -1,84 +1,21 @@
 import fs from 'node:fs';
-
-function source(path) {
-  if (!fs.existsSync(path)) throw new Error(`Missing web visual parity file: ${path}`);
-  return fs.readFileSync(path, 'utf8');
-}
 function includes(path, markers) {
-  const text = source(path);
-  for (const marker of markers) {
-    if (!text.includes(marker)) throw new Error(`${path} is missing ${JSON.stringify(marker)}`);
-  }
-  return text;
+  const source = fs.readFileSync(path, 'utf8');
+  for (const marker of markers) if (!source.includes(marker)) throw new Error(`${path} must retain ${JSON.stringify(marker)}`);
+  return source;
 }
-
-const shell = includes('src/features/protected/universal/AuthenticatedWebShell.web.tsx', [
-  "import './AuthenticatedMobileParity.web.css'", 'data-uiux-web-parity="true"', '<TopNav />', '<MoreOverlay />', '<BottomNav />',
-]);
-if (shell.includes('NativeProtectedTabs')) throw new Error('Web parity must retain the web shell and platform boundary.');
-const webStyles = includes('src/features/protected/universal/AuthenticatedMobileParity.web.css', [
-  '@media (max-width: 767px)', '[data-uiux-web-parity', '[data-uiux-screen', '[data-uiux-grouped-section',
-  '[data-uiux-food-row', '[data-uiux-guidance', '[data-uiux-search-toolbar', ':focus-visible',
-  '@media (prefers-reduced-motion: reduce)',
-]);
-const prefix = webStyles.slice(0, webStyles.indexOf('@media (max-width: 767px)'));
-if (prefix.includes('[data-uiux-')) throw new Error('Web parity must not restyle desktop outside mobile media queries.');
-includes('src/features/protected/web/MobileWebScreenFrame.tsx', [
-  'data-uiux-screen={screen}', 'styles.heading', '{children}',
-]);
-includes('src/features/protected/web/MobileWebScreenFrame.module.css', [
-  '.heading { display: none; }', '@media (max-width: 767px)',
-]);
-
+const shell = includes('src/features/protected/universal/AuthenticatedWebShell.web.tsx', ['<AuthenticatedTheme', '<ExperienceFrame', '<ExperienceSettings', 'ExpoProtectedNavigationProvider', 'ScreenCrashBoundary', 'ContentFrame', 'data-authenticated-runtime="expo-router"']);
+if (/<TopNav|<BottomNav|<MoreOverlay/.test(shell)) throw new Error('Web must use the same navigation presentation as native.');
 const routes = [
-  ['today', 'today', 'Today', 'DashboardScreen'],
-  ['history', 'history', 'History', 'HistoryScreen'],
-  ['quick-log', 'log', 'Log', 'QuickLogScreen'],
-  ['insights', 'insights', 'Insights', 'InsightsScreen'],
-  ['meals', 'meals', 'Meals', 'FoodLibraryScreen'],
+ ['(tabs)/quick-log', 'FoodLogScreen'], ['(tabs)/meals', 'SavedMealsScreen'], ['(tabs)/history', 'JournalScreen'], ['(tabs)/insights', 'ProgressScreen'],
+ ['projection-simulator', 'PlanningScreen'], ['profile', 'YouScreen'], ['premium', 'PremiumScreen'], ['notifications', 'NotificationsScreen'], ['feedback', 'FeedbackScreen'],
 ];
-for (const [path, key, title, component] of routes) {
-  includes(`src/app/(protected)/(tabs)/${path}.web.tsx`, [
-    'MobileWebScreenFrame', `screen="${key}"`, `title="${title}"`, `<${component}`,
-  ]);
-}
-for (const [path, key] of [
-  ['profile', 'profile'], ['notifications', 'notifications'], ['premium', 'premium'],
-  ['projection-simulator', 'projection'], ['install-app', 'install'],
-]) {
-  includes(`src/app/(protected)/${path}.web.tsx`, ['MobileWebScreenFrame', `screen="${key}"`]);
-}
-includes('src/components/ui/Card.jsx', ['data-uiux-card={variant}', '...restProps']);
-includes('src/components/ui/LogSectionCard.jsx', [
-  'data-uiux-grouped-section="true"', 'data-uiux-group-header="true"', 'data-uiux-group-body="true"',
-]);
-includes('src/components/ui/FoodEntryRow.jsx', ['data-uiux-food-row="true"']);
-includes('src/components/ui/GuidanceSummaryCard.jsx', ['data-uiux-guidance="true"']);
-includes('src/components/ui/SearchFilterQuickAddHeader.jsx', ['data-uiux-search-toolbar="true"']);
-includes('src/features/dashboard/DashboardScreen.jsx', [
-  '<TodayMobileSummary', 'onAddFood={onAddFood}', 'buildTodayGuidanceModel', 'buildDashboardMealCategoryGroups',
-  '<AdPlacement placementKey="dashboardMain" />',
-]);
-includes('src/features/dashboard/components/TodayMobileSummary.jsx', [
-  'data-uiux-today-summary="true"', 'macroCards', 'remainingCalories', 'onClick={onAddFood}',
-]);
-includes('src/features/dashboard/components/TodayMobileSummary.module.css', [
-  '.summary { display: none; }', '@media (max-width: 767px)',
-]);
-includes('src/features/dashboard/DashboardScreen.module.css', ['.desktopHero { display: none; }']);
-includes('src/features/quick-log/QuickLogScreen.jsx', [
-  "label: 'Recent'", "label: 'Favorites'", "label: 'Saved meals'", 'styles.mobileActions',
-  "openScanner('barcode')", "openScanner('food_photo')", 'onOpenMeals',
-  '<AdPlacement placementKey="quickLogAfterSticky" />',
-]);
-includes('src/features/more/MoreOverlay.jsx', [
-  'mobileSettingsPresentation', "'aria-modal': mobileSettingsPresentation || undefined", 'trapFocus={mobileSettingsPresentation}', 'styles.mobileHeader',
-  'Close settings', 'navigateToMoreScreen',
-]);
-includes('src/features/more/MoreOverlay.module.css', [
-  '@media (max-width: 767px)', 'height: 100dvh !important', '.panelMeasuring { visibility: visible; opacity: 1; }',
-  '.menuSectionRows', '.mobileClose:focus-visible',
-]);
-console.log('Authenticated mobile-web visual-parity source validation: PASS.');
-console.log('Verified protected-only mobile CSS, desktop-compatible routes, Today summary, Log actions, shared row/group semantics and responsive settings presentation.');
-console.log('Source evidence only: authenticated browser screenshots, iOS/Android device renders, dependency-backed builds and accessibility QA are NOT implied.');
+for (const [route, screen] of routes) includes(`src/app/(protected)/${route}.web.tsx`, [screen]);
+includes('src/app/(protected)/(tabs)/today.web.tsx', ['<DashboardScreen', 'router.navigate']);
+includes('src/features/dashboard/DashboardScreen.jsx', ['<TodaySurface', 'buildTodayGuidanceModel', 'buildDashboardMealCategoryGroups']);
+includes('src/features/protected/universal/ExperiencePrimitives.tsx', ["from 'react-native'", 'maxWidth: 560', '<Modal', 'KeyboardAvoidingView', 'accessibilityLabel']);
+includes('src/features/premium/universal/useBillingExperience.web.js', ['createPremiumPortalSession', 'handleStartCheckout', 'checkoutDisabled']);
+includes('src/features/feedback/universal/feedbackPlatform.web.js', ['serializePublicSubmissionAttachments', 'submitFeedback']);
+includes('src/features/protected/universal/AuthenticatedSessionRuntime.web.tsx', ['children']);
+console.log('Web/PWA shared authenticated presentation ownership: PASS.');
+console.log('One navigation model and shared React Native screens at all widths. This is source evidence, not screenshot or device validation.');

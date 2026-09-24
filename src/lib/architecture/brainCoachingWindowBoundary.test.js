@@ -10,11 +10,11 @@ function read(relativePath) {
 
 describe('Brain canonical coaching-window architecture boundary', () => {
   it('keeps the Insights reporting range out of the shared Brain engine input', () => {
-    const source = read('src/features/insights/InsightsScreen.jsx');
+    const source = read('src/features/insights/universal/useProgressEngine.web.js');
     const callMatch = source.match(/useCoreEngineOutput\(\{([\s\S]*?)\}\);/);
 
     expect(callMatch).toBeTruthy();
-    expect(callMatch[1]).toContain('userId:');
+    expect(callMatch[1]).toMatch(/\buserId\b/);
     expect(callMatch[1]).not.toContain('activeRange');
     expect(callMatch[1]).not.toContain('historyDays');
   });

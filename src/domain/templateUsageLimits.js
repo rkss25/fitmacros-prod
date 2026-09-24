@@ -2,6 +2,7 @@ import { FREE_TEMPLATE_LIMIT, FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT } from './fe
 
 const STORAGE_KEY = 'fitmacros.templateManagementUsage';
 
+/** @returns {Pick<Storage, 'getItem' | 'setItem'> | null} */
 function getStorage(environment = globalThis) {
   try {
     const storage = environment?.localStorage;
@@ -36,8 +37,7 @@ export function getTemplateManagementWeekKey(referenceDate = new Date()) {
   return `${normalizedDate.getUTCFullYear()}-W${String(weekNumber).padStart(2, '0')}`;
 }
 
-function readStoredUsage() {
-  const storage = getStorage();
+function readStoredUsage(storage = getStorage()) {
 
   if (!storage) {
     return null;
@@ -65,8 +65,7 @@ function readStoredUsage() {
   }
 }
 
-function writeStoredUsage(value) {
-  const storage = getStorage();
+function writeStoredUsage(value, storage = getStorage()) {
 
   if (!storage) {
     return;
@@ -77,10 +76,11 @@ function writeStoredUsage(value) {
 
 export function getTemplateManagementUsageState(
   referenceDate = new Date(),
-  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
+  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT,
+  storage = getStorage()
 ) {
   const weekKey = getTemplateManagementWeekKey(referenceDate);
-  const stored = readStoredUsage();
+  const stored = readStoredUsage(storage);
 
   if (!stored || stored.weekKey !== weekKey) {
     return {
@@ -105,15 +105,16 @@ export function getTemplateManagementUsageState(
 
 export function consumeTemplateManagementUsage(
   referenceDate = new Date(),
-  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
+  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT,
+  storage = getStorage()
 ) {
-  const current = getTemplateManagementUsageState(referenceDate, limit);
+  const current = getTemplateManagementUsageState(referenceDate, limit, storage);
   const nextCount = Math.min(current.count + 1, limit);
 
   writeStoredUsage({
     weekKey: current.weekKey,
     count: nextCount,
-  });
+  }, storage);
 
   return {
     ...current,
@@ -132,7 +133,8 @@ export function getTemplateLibraryLimitPromptCopy(limit = FREE_TEMPLATE_LIMIT) {
 }
 
 export function getTemplateManagementLimitPromptCopy(
-  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT
+  limit = FREE_TEMPLATE_MANAGEMENT_WEEKLY_LIMIT,
+  storage = getStorage()
 ) {
   return {
     title: 'Weekly template management limit reached',
