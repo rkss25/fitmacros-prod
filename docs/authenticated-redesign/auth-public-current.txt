@@ -1,0 +1,12 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+ RUN  v3.2.7 /workspace/scratch/dbae2c17ec81/fitmacros-authenticated
+
+ ✓ src/features/public/modern/contactIntegration.spec.jsx (3 tests) 252ms
+ ✓ src/features/public/modern/publicIntegration.spec.jsx (62 tests) 1173ms
+
+ Test Files  2 passed (2)
+      Tests  65 passed (65)
+   Start at  09:28:49
+   Duration  2.80s (transform 392ms, setup 154ms, collect 942ms, tests 1.42s, environment 1.04s, prepare 165ms)
+

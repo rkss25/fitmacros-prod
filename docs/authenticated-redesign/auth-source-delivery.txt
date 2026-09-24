@@ -1,0 +1,9 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> fitmacros@0.0.0 uiux:source:validate
+> node ./scripts/validate-authenticated-mobile-uiux.mjs && node ./scripts/validate-uiux-web-visual-parity.mjs
+
+Shared authenticated UI source ownership and retained capability checks: PASS.
+Source evidence only; provider/device/visual acceptance remains separate.
+Web/PWA shared authenticated presentation ownership: PASS.
+One navigation model and shared React Native screens at all widths. This is source evidence, not screenshot or device validation.
