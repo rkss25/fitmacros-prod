@@ -39,13 +39,39 @@ vi.mock('./scannerCaptureProcessors', () => ({
   normalizeScannerBarcode: (value) => String(value || '').replace(/[^0-9]/g, '').slice(0, 32),
 }));
 
+vi.mock('../../components/ui/CameraComposerView', () => ({
+  default: function MockCameraComposerView(props) {
+    if (props.videoRef) {
+      props.videoRef.current = {
+        videoWidth: 1280,
+        videoHeight: 720,
+      };
+    }
 
+    return props.open ? (
+      <section aria-label={props.ariaLabel || props.title}>
+        <p>{props.status}</p>
+        {props.error ? <p>{props.error}</p> : null}
+        {props.overlay}
+        {props.showRetakeButton ? (
+          <button type="button" onClick={props.onRetake} disabled={props.retakeDisabled}>
+            Retake
+          </button>
+        ) : null}
+        {props.fallbackActionLabel ? (
+          <button type="button" onClick={props.onFallbackAction}>
+            {props.fallbackActionLabel}
+          </button>
+        ) : null}
+        <button type="button" onClick={props.onConfirm}>Confirm barcode</button>
+      </section>
+    ) : null;
+  },
+}));
 
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 1280 });
-  Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 960 });
   decodeCallbacks.length = 0;
   startScannerCameraDecodeMock.mockImplementation(async ({ onDecode }) => {
     decodeCallbacks.push(onDecode);
@@ -90,11 +116,11 @@ describe('BarcodeScannerComposer', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Scan again' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Retake' })).toBeInTheDocument();
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Scan again' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Retake' }));
       await Promise.resolve();
     });
 
@@ -103,10 +129,10 @@ describe('BarcodeScannerComposer', () => {
     });
   });
 
-  it('uses the shared accessible scanner heading', async () => {
+  it('uses an accessible scanner label while hiding the composer title row', async () => {
     render(<BarcodeScannerComposer open onClose={vi.fn()} onResult={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { name: 'Scan a barcode' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Barcode Scanner' })).toBeInTheDocument();
     await waitFor(() => {
       expect(startScannerCameraDecodeMock).toHaveBeenCalledTimes(1);
     });

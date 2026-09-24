@@ -8,7 +8,7 @@ const profileScreenPath = path.join(
   'src',
   'features',
   'profile',
-  'useProfileController.js'
+  'ProfileScreen.jsx'
 );
 
 describe('ProfileScreen guidance surface', () => {
@@ -25,10 +25,8 @@ describe('ProfileScreen guidance surface', () => {
 
     expect(sourceText).toContain('ONBOARDING_RECORD_RECOVERY_RETRY_DELAYS_MS');
     expect(sourceText).toContain('onboardingRecordRetryToken');
-    expect(sourceText).toContain('subscribeProfileSessionRecovery');
-    const adapter = fs.readFileSync('src/features/profile/universal/profilePlatform.web.js', 'utf8');
-    expect(adapter).toContain('subscribeFirebaseSession');
-    expect(adapter).toContain('FIREBASE_SESSION_STATUS.firestoreReady');
+    expect(sourceText).toContain('subscribeFirebaseSession');
+    expect(sourceText).toContain('FIREBASE_SESSION_STATUS.firestoreReady');
     expect(sourceText).toContain('ONBOARDING_RECORD_READ_STATUS.FAILED');
   });
 });

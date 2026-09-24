@@ -1,12 +1,5 @@
 # Changelog
 
-## 2026-09-24 — Shared authenticated experience redesign
-
-- Reorganized the authenticated product into Today, Food, Progress and You with one React Native shell and shared screen hierarchy across web/PWA/iOS/Android; preserved canonical routes and public marketing.
-- Added shared food/meal/journal/progress/planning/profile/billing/settings/feedback/notification and scanner presentation, retaining domain logic and platform service adapters. Preserved recurring schedules, quotas, entitlement checks, photos and confirmation flows.
-- Added native persistent preferences, explicit platform auth-user selection, bundled food icons, and Expo print/share/file attachment dependencies. Native binaries require rebuilds.
-- Added shared-controller interaction tests and documented validation/remaining failures in `docs/authenticated-redesign/`. No deployment or Phase 2M/device acceptance is implied.
-
 ## 2026-09-23 — Approved public website design integration
 
 - Ported the approved Sites public design into the existing Expo Router web presentation: all 17 public pages, 16 canonical articles, food imagery, responsive navigation, product previews and local logging demonstration.

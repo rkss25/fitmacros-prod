@@ -148,6 +148,3 @@ export async function deleteFoodImage(foodImage: Record<string, unknown> | strin
     return false;
   }
 }
-
-export { getPersistedFoodImagePath, recordHasPersistedFoodImage, createFoodImagePersistenceError, createFoodImageSaveError } from './foodImagePersistence';
-export function hasFoodImageUploadBlob(value: Record<string, unknown> | null = null) { return Boolean(value?.imageBase64); }

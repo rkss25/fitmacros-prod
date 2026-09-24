@@ -11,18 +11,18 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Expo Router is the sole forward router. The shared ExperienceFrame exposes Today, Food, Progress and You across web, PWA, iOS and Android. Canonical route URLs remain unchanged. Internal native tabs preserve route state with their legacy tab bar hidden; surrounding stacks retain secondary destinations and back behavior. Public/auth/onboarding and administrative feature bodies keep their existing boundaries. Device/runtime acceptance remains separate from source implementation.',
+          text: 'Expo Router is the sole forward application router. Public, auth/onboarding, and protected route groups live under src/app. Protected web routes still render inside AuthenticatedSessionRuntime.web.tsx and AuthenticatedWebShell.web.tsx, with ExpoProtectedNavigationProvider.web.tsx owning canonical browser navigation. Phase 2C adds a native-only protected Stack-over-Tabs shell: Today, History, Log, Insights and Meals are primary tabs inside the invisible (tabs) route group, while Profile, Premium, Notifications, Projection, Feedback, Install, Admin and Wiki remain secondary protected stack destinations. Canonical URLs do not change. The protected feature bodies now use the approved authenticated-mobile semantic UI/composition system; device/runtime/accessibility evidence remains separate from source completion. The old React/Vite/Capacitor runtime exists only in the separate frozen rollback repository.',
         },
         {
           type: 'table',
           columns: ['File', 'Primary responsibility'],
           rows: [
             ['src/app/**', 'Expo Router route tree for the universal migration. Public/auth/onboarding paths keep their canonical contracts; protected native primary routes now live under the invisible (protected)/(tabs) group without changing URLs, while secondary protected destinations remain stack siblings. Web counterparts remain under the same route tree through .web files.'],
-            ['src/navigation/protected/NativeProtectedTabs.tsx', 'Internal native tab-state owner; its bar is hidden because ExperienceFrame owns shared visible navigation.'],
+            ['src/navigation/protected/NativeProtectedTabs.tsx', 'Phase 2C native primary-tab owner for Today, History, Log, Insights and Meals. It preserves visited tab state and delegates route state to Expo Router rather than Zustand activeTab state.'],
             ['src/navigation/protected/NativeProtectedStack.tsx', 'Phase 2C native protected stack owner for secondary destinations, native back gestures, safe-area framing and themed status-bar content.'],
             ['src/navigation/routes/routeContract.ts', 'Canonical route contract shared with Expo Router and route-aware application services.'],
             ['src/web/seo/routeManifest.js', 'Current public/utility/protected indexability, sitemap, and metadata contract for Expo web.'],
-            ['src/features/protected/universal/AuthenticatedWebShell.web.tsx', 'Expo-owned web session shell containing the shared ExperienceFrame, Settings and direct route content.'],
+            ['src/features/protected/universal/AuthenticatedWebShell.web.tsx', 'Expo-owned authenticated web shell for top/bottom navigation, content frame, More overlay and direct route content.'],
             ['src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx', 'Canonical protected web navigation owner using Expo Router.'],
           ],
         },
@@ -45,7 +45,7 @@ export const screensArticle = {
             ['/profile', 'profile', 'Profile, target, account, and settings surface.'],
             ['/premium', 'premium', 'Premium plan, checkout, native restore, and billing copy surface.'],
             ['/notifications', 'notifications', 'Notification surface.'],
-            ['/projection-simulator', 'projectionSimulator', 'Plan ahead destination in Progress, retaining Premium access checks.'],
+            ['/projection-simulator', 'projectionSimulator', 'Hidden premium planning destination.'],
             ['/admin', 'admin', 'Hidden admin dashboard destination.'],
             ['/wiki', 'wiki', 'Hidden admin-only internal documentation destination.'],
           ],
@@ -58,7 +58,7 @@ export const screensArticle = {
       body: [
         {
           type: 'paragraph',
-          text: 'Primary navigation uses Today (daily view and Journal), Food (logging and saved meals), Progress (insights and planning), and You (profile and Premium). Settings exposes utility and account actions. The same model is used on every platform. Administrative destinations remain claim-gated.',
+          text: 'Primary navigation is intentionally small and should not become a drawer for every route. On web, the existing authenticated shell owns the bottom navigation/More experience. On native, Phase 2C exposes only Today, History, Log, Insights and Meals as primary tabs; secondary destinations live in the surrounding protected stack. Admin-only rows and direct destinations must remain claim-gated and must not leak to regular users.',
         },
         {
           type: 'list',

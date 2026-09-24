@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Action, Copy, Sheet } from '@/features/protected/universal/ExperiencePrimitives';
-import MealComposerForm from '../universal/MealForm';
+import BottomComposer from '../../../components/ui/BottomComposer';
+import MealComposerForm from '../../../components/ui/MealComposerForm';
+import ComposerActionBar from '../../../components/ui/ComposerActionBar';
 import { ENTRY_SOURCE_TYPES } from '../../../domain/dailyLogs';
 import { featureKeys } from '../../../domain/features';
 import { feedbackToastMaster } from '../../../stores/uiStore.helpers';
@@ -52,9 +53,6 @@ export default function QuickAddComposer({
   initialFormKey = '',
   composerTitle = 'Quick add',
 }) {
-  const [photoPreparing, setPhotoPreparing] = useState(false);
-  const [formMessage, setFormMessage] = useState('');
-  const reportFeedback = (next) => { setFormMessage(next?.message || ''); resolveFeedback?.(next); };
   const [submitState, setSubmitState] = useState('idle');
   const [form, setForm] = useState(initialQuickAddForm);
   const [caloriesManuallyEdited, setCaloriesManuallyEdited] = useState(false);
@@ -120,11 +118,11 @@ export default function QuickAddComposer({
       return undefined;
     }
 
-    const resetTimer = setTimeout(() => {
+    const resetTimer = window.setTimeout(() => {
       resetFormState();
     }, 0);
 
-    return () => clearTimeout(resetTimer);
+    return () => window.clearTimeout(resetTimer);
   }, [open, resetFormState]);
 
   useEffect(() => {
@@ -219,7 +217,7 @@ export default function QuickAddComposer({
     const validationMessage = validateForm();
 
     if (validationMessage) {
-      reportFeedback({
+      resolveFeedback?.({
         variant: 'error',
         message: validationMessage,
       });
@@ -228,8 +226,6 @@ export default function QuickAddComposer({
 
     const todayKey = getTodayKey();
     const servings = Number(form.servings || '1');
-    if (submitState === 'loading' || photoPreparing || isBusy || !userId) return;
-    setFormMessage('');
     setSubmitState('loading');
 
     if (form.saveAsTemplate && atTemplateLimit) {
@@ -238,7 +234,7 @@ export default function QuickAddComposer({
         getTemplateLibraryLimitPromptCopy(templateLimit)
       );
       setSubmitState('idle');
-      reportFeedback({
+      resolveFeedback?.({
         variant: 'info',
         message: feedbackToastMaster.upgradeToSaveTemplates.message,
       });
@@ -254,7 +250,7 @@ export default function QuickAddComposer({
       uploadedFoodImageForThisSave = resolvedFoodImage.uploaded;
     } catch (error) {
       setSubmitState('idle');
-      reportFeedback({
+      resolveFeedback?.({
         variant: 'error',
         message: error?.message || 'Unable to save this food photo.',
       });
@@ -269,7 +265,7 @@ export default function QuickAddComposer({
           deleteFoodImage(foodImage).catch(() => {});
         }
         setSubmitState('idle');
-        reportFeedback({
+        resolveFeedback?.({
           variant: 'error',
           message: feedbackToastMaster.templateSaveFailed.message,
         });
@@ -288,7 +284,7 @@ export default function QuickAddComposer({
 
       if (!createdEntry) {
         setSubmitState('idle');
-        reportFeedback({
+        resolveFeedback?.({
           variant: 'error',
           message: feedbackToastMaster.mealSaveFailed.message,
         });
@@ -298,7 +294,7 @@ export default function QuickAddComposer({
       if (!recordHasPersistedFoodImage(createdEntry, foodImage)) {
         setSubmitState('idle');
         const error = createFoodImagePersistenceError();
-        reportFeedback({
+        resolveFeedback?.({
           variant: 'error',
           message: error.message,
         });
@@ -306,8 +302,8 @@ export default function QuickAddComposer({
       }
 
       setSubmitState('success');
-      setTimeout(() => {
-        reportFeedback({
+      window.setTimeout(() => {
+        resolveFeedback?.({
           variant: 'success',
           message: feedbackToastMaster.mealSavedAndLogged.message,
         });
@@ -337,7 +333,7 @@ export default function QuickAddComposer({
         deleteFoodImage(foodImage).catch(() => {});
       }
       setSubmitState('idle');
-      reportFeedback({
+      resolveFeedback?.({
         variant: 'error',
         message: feedbackToastMaster.mealSaveFailed.message,
       });
@@ -347,7 +343,7 @@ export default function QuickAddComposer({
     if (!recordHasPersistedFoodImage(createdEntry, foodImage)) {
       setSubmitState('idle');
       const error = createFoodImagePersistenceError();
-      reportFeedback({
+      resolveFeedback?.({
         variant: 'error',
         message: error.message,
       });
@@ -355,8 +351,8 @@ export default function QuickAddComposer({
     }
 
     setSubmitState('success');
-    setTimeout(() => {
-      reportFeedback({
+    window.setTimeout(() => {
+      resolveFeedback?.({
         variant: 'success',
         message: feedbackToastMaster.mealSaved.message,
       });
@@ -364,8 +360,53 @@ export default function QuickAddComposer({
     }, 340);
   }
 
-  const busy = photoPreparing || isBusy || submitState === 'loading';
-  return <Sheet open={open} title={composerTitle} onClose={handleClose} busy={busy} footer={<><Copy>{formMessage}</Copy><Action primary label={busy ? 'Logging…' : submitState === 'success' ? 'Logged' : 'Log food'} disabled={busy || submitState === 'success'} onPress={handleSave} /><Action label="Cancel" disabled={busy} onPress={handleClose} /></>}>
-    <MealComposerForm onPhotoBusyChange={setPhotoPreparing} form={form} onFieldChange={updateField} disabled={busy} recommendedCalories={recommendedCalories} showSaveAsTemplate saveAsTemplateChecked={form.saveAsTemplate && !atTemplateLimit} onToggleSaveAsTemplate={handleSaveAsTemplateToggle} saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(templatesCount, templateLimit)} />
-  </Sheet>;
+  return (
+    <BottomComposer
+      open={open}
+      onClose={handleClose}
+      title={composerTitle}
+      subtitle="Quick add a one-off meal now. Turn on Save as template to reuse it later."
+      width="460px"
+      showCloseButton={false}
+      closeOnBackdrop={false}
+      headerAlign="center"
+      surface="card"
+      footer={
+        <ComposerActionBar
+          onCancel={handleClose}
+          onConfirm={handleSave}
+          cancelTitle="Cancel"
+          confirmTitle="Log food"
+          loadingTitle="Logging…"
+          successTitle="Logged"
+          disabled={isBusy}
+          confirmState={submitState}
+        />
+      }
+    >
+      <MealComposerForm
+        form={form}
+        onFieldChange={updateField}
+        categoryOptions={mealComposerCategoryOptions}
+        onCancel={handleClose}
+        onSave={handleSave}
+        disabled={isBusy}
+        submitState={submitState}
+        saveTitle="Log food"
+        savingTitle="Logging…"
+        successTitle="Logged"
+        recommendedCalories={recommendedCalories}
+        showSaveAsTemplate
+        saveAsTemplateChecked={form.saveAsTemplate && !atTemplateLimit}
+        onToggleSaveAsTemplate={handleSaveAsTemplateToggle}
+        saveAsTemplateDisabled={isBusy}
+        saveAsTemplateInfoText={getTemplateLibraryUsageHelperText(
+          templatesCount,
+          templateLimit
+        )}
+        description=""
+        showActionBar={false}
+      />
+    </BottomComposer>
+  );
 }

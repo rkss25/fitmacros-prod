@@ -22,9 +22,9 @@ export default function useDeferredRemovalAction({
   const errorTimeoutRef = useRef(0);
 
   const clearAllTimers = useCallback(() => {
-    clearTimeout(successTimeoutRef.current);
-    clearTimeout(removalTimeoutRef.current);
-    clearTimeout(errorTimeoutRef.current);
+    window.clearTimeout(successTimeoutRef.current);
+    window.clearTimeout(removalTimeoutRef.current);
+    window.clearTimeout(errorTimeoutRef.current);
   }, []);
 
   useEffect(() => clearAllTimers, [clearAllTimers]);
@@ -83,7 +83,7 @@ export default function useDeferredRemovalAction({
     }
 
     setState('error');
-    errorTimeoutRef.current = setTimeout(() => {
+    errorTimeoutRef.current = window.setTimeout(() => {
       clear();
       onAfterError?.();
     }, errorVisibilityMs);
@@ -94,12 +94,12 @@ export default function useDeferredRemovalAction({
     setRemovingKey('');
     setState('success');
 
-    successTimeoutRef.current = setTimeout(() => {
+    successTimeoutRef.current = window.setTimeout(() => {
       const keyToRemove = activeKeyRef.current;
       setState('removing');
       setRemovingKey(keyToRemove);
 
-      removalTimeoutRef.current = setTimeout(() => {
+      removalTimeoutRef.current = window.setTimeout(() => {
         clear();
         onAfterSuccess?.();
       }, removalVisibilityMs);

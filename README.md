@@ -1,7 +1,5 @@
 # fitmacros
 
-Authenticated redesign source handoff (2026-09-24): see [implementation and continuation notes](docs/authenticated-redesign/HANDOFF.md) and [verification / remaining gates](docs/authenticated-redesign/VALIDATION.md). The shared experience uses Today, Food, Progress and You on web/PWA/iOS/Android.
-
 
 > **Current native migration checkpoint (2026-09-13):** Phase 2A through Phase 2K remain source-implemented and the migration is in its post-Phase-2K validation campaign. Root dependency/lock, strict TypeScript, focused Phase 2 tests, Expo web/PWA, isolated CNG and Stage 5 backend tests are green/understood. Stage 6 now proves **real development application compile PASS on both iOS and Android** from the disposable no-space validation workflow; Android `Medium_Phone` also boots as `emulator-5554`. APK install/route smoke and iOS simulator launch remain pending, followed by EAS/real-device/provider/store/privacy and explicitly authorized deployment evidence. **Do not begin Phase 2L yet.**
 

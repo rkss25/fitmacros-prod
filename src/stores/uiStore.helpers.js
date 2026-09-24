@@ -1,4 +1,3 @@
-import { getDevicePreferenceStorage } from '../platform/storage/devicePreferences';
 import { safeReadStoredValue, safeWriteStoredValue } from '../lib/runtime/storageGuards';
 import { isValidAccent, isValidTheme } from '../lib/runtime/stateValidation';
 
@@ -179,7 +178,6 @@ export function sanitizeActiveHeroWidgetIds(ids) {
 
 function readStoredValue(key, options = {}) {
   return safeReadStoredValue(key, {
-    storage: getDevicePreferenceStorage(),
     fallback: '',
     context: {
       storeName: 'uiStore',
@@ -190,7 +188,6 @@ function readStoredValue(key, options = {}) {
 
 function writeStoredValue(key, value) {
   return safeWriteStoredValue(key, value, {
-    storage: getDevicePreferenceStorage(),
     context: {
       storeName: 'uiStore',
     },

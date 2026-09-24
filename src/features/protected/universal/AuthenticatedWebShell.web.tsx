@@ -1,11 +1,11 @@
 import { useEffect, type PropsWithChildren } from 'react';
-import { router, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 
+import BottomNav from '@/components/layout/BottomNav';
 import ContentFrame from '@/components/layout/ContentFrame';
+import TopNav from '@/components/layout/TopNav';
 import PremiumPromptProvider from '@/components/premium/PremiumPromptProvider';
-import AuthenticatedTheme from '../design/AuthenticatedTheme';
-import ExperienceFrame from './ExperienceFrame';
-import ExperienceSettings from './ExperienceSettings';
+import MoreOverlay from '@/features/more/MoreOverlay';
 import ScreenCrashBoundary from '@/components/system/ScreenCrashBoundary';
 import ExpoProtectedNavigationProvider from '@/navigation/protected/ExpoProtectedNavigationProvider.web';
 
@@ -25,14 +25,14 @@ export default function AuthenticatedWebShell({ children }: AuthenticatedWebShel
   }, []);
 
   return (
-    <AuthenticatedTheme><ExpoProtectedNavigationProvider>
+    <ExpoProtectedNavigationProvider>
       <PremiumPromptProvider>
-        <div className={styles.shell} data-authenticated-runtime="expo-router" data-uiux-web-parity="true" data-shared-today={pathname === '/today' ? 'true' : undefined}>
+        <div className={styles.shell} data-authenticated-runtime="expo-router" data-uiux-web-parity="true">
           <a href="#main-content" className="fitmacros-skip-nav">
             Skip to main content
           </a>
-          <ExperienceFrame pathname={pathname} navigate={path => router.navigate(path as never)} settings={<ExperienceSettings />}>
           <ContentFrame routeKey={pathname} keepTopNavVisible={pathname === '/wiki'}>
+            <TopNav />
             <div data-authenticated-route-content="true">
               <ScreenCrashBoundary
                 boundaryName={`expo_route_${pathname}`}
@@ -44,9 +44,10 @@ export default function AuthenticatedWebShell({ children }: AuthenticatedWebShel
               </ScreenCrashBoundary>
             </div>
           </ContentFrame>
-          </ExperienceFrame>
+          <MoreOverlay />
+          <BottomNav />
         </div>
       </PremiumPromptProvider>
-    </ExpoProtectedNavigationProvider></AuthenticatedTheme>
+    </ExpoProtectedNavigationProvider>
   );
 }

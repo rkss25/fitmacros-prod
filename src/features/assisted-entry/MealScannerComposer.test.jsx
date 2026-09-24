@@ -32,7 +32,39 @@ vi.mock('./scannerCameraAccess', () => ({
   startScannerCameraStream: startScannerCameraStreamMock,
 }));
 
+vi.mock('../../components/ui/CameraComposerView', () => ({
+  default: function MockCameraComposerView(props) {
+    if (props.videoRef) {
+      props.videoRef.current = {
+        videoWidth: 1280,
+        videoHeight: 960,
+      };
+    }
 
+    return props.open ? (
+      <section aria-label={props.ariaLabel || props.title}>
+        <p>{props.status}</p>
+        {props.error ? <p>{props.error}</p> : null}
+        {props.showCaptureButton ? (
+          <button type="button" onClick={props.onCapture} disabled={props.captureDisabled}>
+            Capture
+          </button>
+        ) : null}
+        {props.showRetakeButton ? (
+          <button type="button" onClick={props.onRetake} disabled={props.retakeDisabled}>
+            Retake
+          </button>
+        ) : null}
+        {!props.interactionLocked ? (
+          <button type="button" onClick={props.onCancel}>{props.cancelTitle || 'Cancel'}</button>
+        ) : null}
+        {!props.interactionLocked ? (
+          <button type="button" onClick={props.onConfirm}>Use photo</button>
+        ) : null}
+      </section>
+    ) : null;
+  },
+}));
 
 const sourceFile = new File(['scan'], 'scan.jpg', { type: 'image/jpeg' });
 const optimizedBlob = new Blob(['optimized'], { type: 'image/webp' });
@@ -52,8 +84,6 @@ afterEach(() => {
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 1280 });
-  Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 960 });
   vi.stubGlobal('URL', {
     ...URL,
     createObjectURL: vi.fn(() => 'blob:captured-meal-scan'),
@@ -77,16 +107,16 @@ beforeEach(() => {
 });
 
 describe('MealScannerComposer', () => {
-  it('uses the shared accessible scanner heading', async () => {
+  it('uses an accessible scanner label while hiding the composer title row', async () => {
     render(<MealScannerComposer open onClose={vi.fn()} onCapture={vi.fn()} onResult={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { name: 'Scan your meal' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Meal Scanner' })).toBeInTheDocument();
     await waitFor(() => {
       expect(startScannerCameraStreamMock).toHaveBeenCalledTimes(1);
     });
   });
 
-  it('disables retake while a captured photo is still being estimated', async () => {
+  it('hides retake while a captured photo is still being estimated', async () => {
     const onCapture = vi.fn(() => new Promise(() => {}));
 
     render(
@@ -98,12 +128,12 @@ describe('MealScannerComposer', () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Capture meal' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
 
     await waitFor(() => {
       expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: 'Retake' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('button', { name: 'Retake' })).not.toBeInTheDocument();
   });
 
   it('restarts the camera immediately when retaking after a failed meal estimate', async () => {
@@ -123,7 +153,7 @@ describe('MealScannerComposer', () => {
       expect(startScannerCameraStreamMock).toHaveBeenCalledTimes(1);
     });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Capture meal' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Retake' })).toBeInTheDocument();
@@ -155,12 +185,12 @@ describe('MealScannerComposer', () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Capture meal' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
     await waitFor(() => {
       expect(screen.getByText('Ready.')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Use estimate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use photo' }));
 
     expect(onResult).toHaveBeenCalledWith(expect.objectContaining({
       foodImage: expect.objectContaining({
@@ -185,15 +215,14 @@ describe('MealScannerComposer', () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Capture meal' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Capture' }));
 
     await waitFor(() => {
       expect(screen.getByText('Estimating meal…')).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('button', { name: 'Use estimate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close meal scanner' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use photo' })).not.toBeInTheDocument();
     expect(screen.queryByText('Close meal scan?')).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });

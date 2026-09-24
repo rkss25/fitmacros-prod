@@ -33,4 +33,3 @@ credentials.json
 *.p8
 *.p12
 *.mobileprovision
-.preview-authenticated/

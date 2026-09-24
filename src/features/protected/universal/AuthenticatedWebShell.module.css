@@ -9,17 +9,3 @@
   grid-template-rows: minmax(0, 1fr);
   overflow: clip;
 }
-
-/* Today now owns its spacing in React Native on every viewport. */
-.shell [data-authenticated-content-frame='true'] {
-  max-width: 560px;
-  padding-left: max(0px, var(--safe-area-left));
-  padding-right: max(0px, var(--safe-area-right));
-  padding-bottom: 24px;
-}
-
-.shell :global(.fitmacros-content-frame) {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-}
