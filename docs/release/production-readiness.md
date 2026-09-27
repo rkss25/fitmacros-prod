@@ -192,3 +192,7 @@ Production QA found an unnecessary full-screen loader on initial `/login` entry 
 ## 2026-09-13 Universal React Native Phase 2J–2K source checkpoint
 
 Native analytics/Crashlytics/notifications/consent (Phase 2J) and native AdMob (Phase 2K) are implemented at source level under the user-authorized validation deferral. This is not runtime/release evidence. Phase 2J changes Firebase Functions and therefore requires a tested backend deployment before native notification registration/delivery can be relied upon. Both phases add native dependencies and require root lock reconciliation plus fresh CNG/native builds. Real-device notification delivery, consent behavior, UMP/ATT, AdMob test/live configuration, accessibility and App Store/Play privacy disclosures remain open release gates.
+
+## 2026-09-27 Modernization Preview auth-boundary navigation corrective
+
+The browser Preview launcher now crosses the production/Preview isolation boundary with full-document navigation. This prevents an Expo Router transition from tearing down the production `AuthSessionProvider` while the outgoing Admin route is still rendering. Direct `/modernization` browser loads are recognized by the root layout before production auth runtime mounts, and web Close Preview returns to `/admin` through a fresh document navigation. The Preview remains deterministic/local-only and does not authenticate or consume production auth state.

@@ -68,6 +68,7 @@ for (const absolute of previewFiles) {
 if (exists('src/app/_layout.tsx')) {
   const layout = read('src/app/_layout.tsx');
   if (!layout.includes("segments[0] === '(modernization-preview)'")) fail('Root layout does not isolate the Modernization Preview route group.');
+  if (!layout.includes("window.location.pathname === '/modernization'")) fail('Root layout must recognize the direct browser /modernization path before production auth runtime can mount.');
   if (!layout.includes('modernizationPreview ? <AppStack /> : <ProductionRuntime />')) fail('Root layout does not bypass production auth/theme/platform runtime inside Preview.');
 }
 
@@ -181,6 +182,21 @@ const adminSources = [
 ];
 for (const file of adminSources) {
   if (!exists(file) || !read(file).includes('Modernization')) fail(`Admin launcher wiring is missing from ${file}.`);
+}
+if (exists('src/app/(protected)/admin.web.tsx')) {
+  const adminWebRoute = read('src/app/(protected)/admin.web.tsx');
+  if (!adminWebRoute.includes("window.location.assign('/modernization')")) {
+    fail('Admin web launcher must cross into the isolated Modernization Preview with a full document navigation, not an Expo Router transition that can tear down AuthSessionProvider around the outgoing Admin tree.');
+  }
+  if (adminWebRoute.includes("router.push('/modernization')") || adminWebRoute.includes("router.replace('/modernization')")) {
+    fail('Admin web launcher must not use an in-app Expo Router transition to enter the isolated Modernization Preview.');
+  }
+}
+if (exists('src/modernization-preview/PreviewRouteEntry.tsx')) {
+  const previewEntry = read('src/modernization-preview/PreviewRouteEntry.tsx');
+  if (!previewEntry.includes("window.location.assign('/admin')")) {
+    fail('Preview web close path must leave the isolated Preview with a full document navigation so production auth runtime restarts cleanly.');
+  }
 }
 
 if (exists('src/modernization-preview/state/types.ts')) {

@@ -25,7 +25,8 @@ function ProductionRuntime() {
 
 export default function RootLayout() {
   const segments = useSegments();
-  const modernizationPreview = segments[0] === '(modernization-preview)';
+  const modernizationPreview = segments[0] === '(modernization-preview)'
+    || (typeof window !== 'undefined' && window.location.pathname === '/modernization');
 
   return (
     <NativeInteractionProvider>

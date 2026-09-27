@@ -1,3 +1,12 @@
+# Changelog
+
+## 2026-09-27 — Modernization Preview auth-boundary navigation corrective
+
+- Fixed the blank-screen Admin → Modernization transition caused by the root layout removing `AuthSessionProvider` while the outgoing authenticated Admin tree was still mounted.
+- Web entry now uses a full-document navigation to `/modernization`; the root layout also recognizes the direct browser Preview pathname before production runtime can mount.
+- Web Close Preview now returns to `/admin` through a full-document navigation so production auth/runtime restarts cleanly.
+- The Preview remains a deterministic shell only: no production authentication, Firebase/store mutation, billing, Brain/domain execution, shared-component redesign, or screen composition changed.
+
 # 2026-09-27 — Modernization Preview CanvasKit CSP runtime corrective
 
 - Fixed the deployed Modernization Preview blank screen caused by production Content Security Policy blocking CanvasKit WebAssembly compilation after `/canvaskit.wasm` loaded successfully.

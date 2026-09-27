@@ -170,3 +170,9 @@ The Preview may simulate these approved target behaviors only through temporary 
 ## Next Stage A work
 
 Subsequent Preview sessions should compose and visually correct the approved screen states against the shared foundation rather than create replacement foundations. Priority is screen-by-screen mockup fidelity and interaction review while keeping shared components canonical. Production authenticated migration must not begin until the complete Preview has been reviewed and explicitly approved.
+
+## Preview auth-boundary navigation corrective — 27 September 2026
+
+The Modernization Preview remains a shell-only deterministic runtime. Browser entry from authenticated Admin now uses a full-document navigation to `/modernization` instead of an in-app Expo Router transition. This prevents the root layout from removing `AuthSessionProvider` while the outgoing Admin tree is still mounted during the route transition, which previously triggered `useAuthSession must be used inside AuthSessionProvider` before the Preview could commit. The root layout also recognizes the direct browser `/modernization` pathname immediately, so production auth/theme/platform runtime is bypassed on Preview boot even before grouped route segments settle. Closing the Preview on web performs the reciprocal full-document navigation to `/admin`, allowing the normal production runtime to restart cleanly.
+
+No Preview screen, fixture, shared component, icon, Firebase/store path, billing integration, Brain/domain logic, or production authenticated feature behavior changed in this corrective.
