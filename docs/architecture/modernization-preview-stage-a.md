@@ -113,6 +113,8 @@ Stage A introduces the modernization chart stack as pinned dependencies:
 
 For web/PWA, the `/modernization` route is intentionally client-bootstrapped. Expo static export evaluates route modules in Node, so the route does **not** statically import React Native Skia. After hydration it dynamically imports `LoadSkiaWeb`, initializes CanvasKit from `/canvaskit.wasm`, and only then dynamically imports the Skia-dependent Preview implementation from outside the Expo Router app directory. `scripts/setup-skia-web.mjs` prepares the locked CanvasKit WASM for dev and web export; it is no longer a package `postinstall` side effect.
 
+Production web CSP now grants the narrow `script-src 'wasm-unsafe-eval'` capability required for CanvasKit WebAssembly compilation. The main application policy does **not** add general `'unsafe-eval'`; both `vercel.json` and `vercel.expo-preview.json` carry the same scoped allowance, and the Modernization Preview source validator guards it.
+
 The dependency lock was reconciled and validated with an offline `npm install --package-lock-only --ignore-scripts --offline` replay. Actual CanvasKit/browser rendering still requires a dependency-installed runtime and remains a separate validation gate.
 
 ## Source validation completed in this implementation environment

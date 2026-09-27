@@ -127,6 +127,24 @@ if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {
   if (!webRoute.includes("import('@/modernization-preview/PreviewRouteEntry')")) fail('Preview web route must load a component outside the Expo app directory after CanvasKit is ready.');
 }
 
+for (const vercelConfigPath of ['vercel.json', 'vercel.expo-preview.json']) {
+  if (!exists(vercelConfigPath)) {
+    fail(`Missing Preview web security config: ${vercelConfigPath}`);
+    continue;
+  }
+  const vercelConfig = JSON.parse(read(vercelConfigPath));
+  const mainCsp = (vercelConfig.headers || [])
+    .find((entry) => entry.source === '/((?!__/auth).*)')
+    ?.headers?.find((header) => header.key === 'Content-Security-Policy')
+    ?.value || '';
+  if (!mainCsp.includes("script-src 'self' 'wasm-unsafe-eval'")) {
+    fail(`${vercelConfigPath} must allow WebAssembly compilation with 'wasm-unsafe-eval' so React Native Skia CanvasKit can initialize in the hydrated Modernization Preview.`);
+  }
+  if (mainCsp.includes("script-src 'self' 'unsafe-eval'")) {
+    fail(`${vercelConfigPath} main application CSP must not broaden the Preview fix to general 'unsafe-eval'.`);
+  }
+}
+
 if (exists('package.json')) {
   const pkg = JSON.parse(read('package.json'));
   const deps = pkg.dependencies || {};

@@ -27,3 +27,31 @@
 {"_e":"metro:bundling:started","_t":1790522431561,"id":"n","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
 {"_e":"metro:bundling:done","_t":1790522432658,"id":"n","total":1,"ms":1096.845}
 {"_e":"metro:client_log","_t":1790522432835,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}
+{"_e":"root:init","_t":1790526370423,"format":"v0-jsonl","version":"57.0.24"}
+{"_e":"env:mode","_t":1790526370423,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1790526370425,"mode":"development","files":["../../../.env.development","../../../.env"],"env":{}}
+{"_e":"devserver:start","_t":1790526370840,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../src/app","serverComponents":false,"serverActions":false,"serverRendering":true,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1790526370985,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1790526371108,"plugins":[]}
+{"_e":"metro:instantiate","_t":1790526375188,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1790526375259,"id":"2","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790526375259,"id":"3","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:started","_t":1790526375283,"id":"5","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790526375283,"id":"6","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:started","_t":1790526375300,"id":"8","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790526375300,"id":"9","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:done","_t":1790526404634,"id":"3","total":5517,"ms":29376.665}
+{"_e":"metro:bundling:done","_t":1790526404716,"id":"6","total":1,"ms":29434.16}
+{"_e":"metro:bundling:done","_t":1790526404768,"id":"9","total":1,"ms":29469.845}
+{"_e":"metro:bundling:done","_t":1790526411180,"id":"2","total":7243,"ms":35923.314999}
+{"_e":"metro:bundling:done","_t":1790526411180,"id":"5","total":1,"ms":35899.29}
+{"_e":"metro:bundling:done","_t":1790526411180,"id":"8","total":1,"ms":35882.335}
+{"_e":"metro:bundling:started","_t":1790526412057,"id":"e","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790526416488,"id":"g","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790526416488,"id":"h","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:done","_t":1790526416583,"id":"h","total":1,"ms":95.36}
+{"_e":"metro:bundling:done","_t":1790526416867,"id":"g","total":1,"ms":379.505}
+{"_e":"metro:bundling:started","_t":1790526418723,"id":"k","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:done","_t":1790526431773,"id":"e","total":7233,"ms":19716.405}
+{"_e":"metro:bundling:done","_t":1790526432797,"id":"k","total":1,"ms":14074.765}
+{"_e":"metro:client_log","_t":1790526432996,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}

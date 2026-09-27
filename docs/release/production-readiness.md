@@ -1,3 +1,7 @@
+## 2026-09-27 Modernization Preview CanvasKit CSP runtime corrective
+
+The deployed Modernization Preview reached `/canvaskit.wasm`, but the production browser CSP blocked WebAssembly compilation and left the Preview blank. The main application CSP in both Vercel configs now includes the narrow `script-src 'wasm-unsafe-eval'` capability required by React Native Skia CanvasKit while retaining `script-src-attr 'none'` and avoiding general `'unsafe-eval'` on the main application surface. This is a Preview runtime-enablement correction only; it does not change production product logic or close any deferred native/device/runtime acceptance gates.
+
 ## 2026-09-27 Modernization Preview mockup composition checkpoint
 
 The isolated Modernization Preview now contains the approved v1.4 mockup-driven screen/state compositions and the completed canonical shared-component inventory. This remains Preview-only work and does not advance production release readiness or close production functional/domain/platform gaps. The implementation requires runtime visual acceptance in browser/PWA and iOS/Android before any phased production migration can treat it as the approved visual/interaction reference. See `docs/architecture/modernization-preview-mockup-coverage.md`.

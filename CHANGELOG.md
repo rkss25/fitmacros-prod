@@ -1,3 +1,10 @@
+# 2026-09-27 — Modernization Preview CanvasKit CSP runtime corrective
+
+- Fixed the deployed Modernization Preview blank screen caused by production Content Security Policy blocking CanvasKit WebAssembly compilation after `/canvaskit.wasm` loaded successfully.
+- Added the narrow `script-src 'wasm-unsafe-eval'` capability to the main application CSP in both `vercel.json` and `vercel.expo-preview.json`; general `'unsafe-eval'` was not added to the main application policy.
+- Extended `scripts/validate-modernization-preview.mjs` to guard the required CanvasKit CSP allowance and reject broadening the main application policy to general `'unsafe-eval'`.
+- Updated Modernization Preview architecture and production-readiness documentation. No Preview visual composition, shared components, icons, production business logic, Firebase, billing, Brain/domain behavior, or unrelated routes were changed.
+
 # 2026-09-27 — Modernization Preview web export corrective
 
 - Fixed the Vercel/Expo static-export crash caused by CanvasKit being initialized while Expo Router prerendered `/modernization` in Node. The web Preview route now bootstraps Skia only after browser hydration, then dynamically imports the Skia-dependent Preview.
