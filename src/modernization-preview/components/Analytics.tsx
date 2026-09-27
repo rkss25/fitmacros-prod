@@ -1,0 +1,357 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewIcons } from '../foundation/icons';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { TrendChartShell, type PreviewChartSeries } from '../charts/TrendChartShell';
+import { HeroCard, SectionCard } from './Cards';
+import { RangeSelector } from './Controls';
+import { PreviewText } from './PreviewText';
+
+export function MetricRing({
+  label,
+  value,
+  color,
+  size = 68,
+  suffix = '%',
+  displayValue,
+  subValue,
+  labelInside = false,
+  strokeWidth,
+}: {
+  label: string;
+  value: number;
+  color: string;
+  size?: number;
+  suffix?: string;
+  displayValue?: string;
+  subValue?: string;
+  labelInside?: boolean;
+  strokeWidth?: number;
+}) {
+  const theme = usePreviewTheme();
+  const stroke = strokeWidth ?? Math.max(5, Math.round(size * 0.085));
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progress = Math.max(0, Math.min(1, value / 100));
+  return (
+    <View accessibilityLabel={`${label} ${displayValue || `${Math.round(value)}${suffix}`}`} style={styles.metricRingWrap}>
+      <View style={{ width: size, height: size }}>
+        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={theme.colors.divider} strokeWidth={stroke} fill="none" />
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke={color}
+            strokeWidth={stroke}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={`${circumference * progress} ${circumference}`}
+            rotation={-90}
+            origin={`${size / 2}, ${size / 2}`}
+          />
+        </Svg>
+        <View style={styles.metricRingValue}>
+          <PreviewText variant="label" style={[styles.ringPrimary, size >= 110 && styles.ringPrimaryLarge]}>{displayValue || `${Math.round(value)}${suffix}`}</PreviewText>
+          {subValue ? <PreviewText variant="caption" tone="muted" style={styles.ringSub}>{subValue}</PreviewText> : null}
+          {labelInside ? <PreviewText variant="caption" tone="muted" style={styles.ringSub}>{label}</PreviewText> : null}
+        </View>
+      </View>
+      {!labelInside ? <PreviewText variant="caption" style={styles.ringLabel}>{label}</PreviewText> : null}
+    </View>
+  );
+}
+
+export function NutritionSummaryHero({
+  calories,
+  protein,
+  carbs,
+  fats,
+  targets,
+  burned = 888,
+}: {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+  targets: { calories: number; proteinG: number; carbsG: number; fatG: number };
+  burned?: number;
+}) {
+  const theme = usePreviewTheme();
+  const Eaten = previewIcons.eaten;
+  const Burned = previewIcons.burned;
+  const remaining = Math.max(0, targets.calories - calories + burned);
+  const calorieProgress = targets.calories > 0 ? Math.min(100, Math.max(0, (calories / targets.calories) * 100)) : 0;
+  const macroRings = [
+    { label: 'Protein', value: protein, target: targets.proteinG, color: theme.metrics.protein },
+    { label: 'Carbs', value: carbs, target: targets.carbsG, color: theme.metrics.carbs },
+    { label: 'Fats', value: fats, target: targets.fatG, color: theme.metrics.fats },
+  ];
+  return (
+    <HeroCard style={styles.nutritionHero}>
+      <View style={styles.calorieRow}>
+        <View style={styles.calorieRingCell}>
+          <MetricRing label="kcal left" value={calorieProgress} displayValue={remaining.toLocaleString()} suffix="" color={theme.metrics.calories} size={124} strokeWidth={9} labelInside />
+        </View>
+        <View style={[styles.energySide, { borderLeftColor: theme.colors.divider }]}>
+          <View style={styles.energyMetric}>
+            <View style={styles.energyLabel}><Eaten size={16} color={theme.metrics.eaten} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>eaten</PreviewText></View>
+            <PreviewText variant="hero" style={styles.energyValue}>{calories.toLocaleString()}</PreviewText>
+            <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
+          </View>
+          <View style={[styles.energyDivider, { backgroundColor: theme.colors.divider }]} />
+          <View style={styles.energyMetric}>
+            <View style={styles.energyLabel}><Burned size={16} color={theme.metrics.burned} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>burned</PreviewText></View>
+            <PreviewText variant="hero" style={styles.energyValue}>{burned.toLocaleString()}</PreviewText>
+            <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
+          </View>
+        </View>
+      </View>
+      <View style={[styles.heroDivider, { backgroundColor: theme.colors.divider }]} />
+      <View style={styles.macroRingRow}>
+        {macroRings.map((metric) => (
+          <MetricRing
+            key={metric.label}
+            label={metric.label}
+            value={metric.target ? metric.value / metric.target * 100 : 0}
+            displayValue={`${Math.round(metric.value)}`}
+            subValue={`/ ${metric.target} g`}
+            suffix=""
+            color={metric.color}
+            size={68}
+            strokeWidth={6}
+          />
+        ))}
+      </View>
+    </HeroCard>
+  );
+}
+
+export function MetricBar({
+  label,
+  value,
+  target,
+  color,
+  icon,
+  valueLabel,
+  targetLabel,
+}: {
+  label: string;
+  value: number;
+  target: number;
+  color: string;
+  icon?: ReactNode;
+  valueLabel?: string;
+  targetLabel?: string;
+}) {
+  const theme = usePreviewTheme();
+  const progress = target > 0 ? Math.max(0, Math.min(1, value / target)) : 0;
+  return (
+    <View style={styles.metricBarStack} accessibilityLabel={`${label}: ${valueLabel || value} of ${targetLabel || target}`}>
+      <View style={styles.metricBarHeader}>
+        <View style={styles.metricBarLabel}>{icon}<PreviewText variant="caption" style={styles.metricBarLabelText}>{label}</PreviewText></View>
+        <PreviewText variant="label" style={styles.metricBarValue}>{valueLabel || value}</PreviewText>
+        <PreviewText variant="caption" tone="muted" style={styles.metricBarTarget}>of {targetLabel || target}</PreviewText>
+        <PreviewText variant="caption" style={styles.metricBarPercent}>{Math.round(progress * 100)}%</PreviewText>
+      </View>
+      <View style={[styles.metricBarTrack, { backgroundColor: theme.colors.surfaceSecondary }]}>
+        <View style={[styles.metricBarFill, { backgroundColor: color, width: `${progress * 100}%` }]} />
+      </View>
+    </View>
+  );
+}
+
+export type InsightsProgressDimension = { label: string; score: number; detail?: string };
+
+function polarToCartesian(center: number, radius: number, angleDegrees: number) {
+  const angle = (angleDegrees - 90) * Math.PI / 180;
+  return { x: center + radius * Math.cos(angle), y: center + radius * Math.sin(angle) };
+}
+
+function describeArc(center: number, radius: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(center, radius, endAngle);
+  const end = polarToCartesian(center, radius, startAngle);
+  const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+  return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`;
+}
+
+function OverallScoreGauge({ score }: { score: number }) {
+  const theme = usePreviewTheme();
+  const size = 118;
+  const center = size / 2;
+  const radius = 46;
+  const start = -120;
+  const sweep = 240;
+  const clamped = Math.max(0, Math.min(100, score));
+  const end = start + sweep;
+  const progressEnd = start + sweep * (clamped / 100);
+  return (
+    <View style={styles.scoreGauge} accessibilityLabel={`Overall progress score ${Math.round(score)} out of 100`}>
+      <View style={{ width: size, height: size }}>
+        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+          <Path d={describeArc(center, radius, start, end)} fill="none" stroke={theme.colors.divider} strokeWidth={9} strokeLinecap="round" />
+          <Path d={describeArc(center, radius, start, progressEnd)} fill="none" stroke={theme.accent.foreground} strokeWidth={9} strokeLinecap="round" />
+        </Svg>
+        <View style={styles.scoreGaugeCopy}>
+          <PreviewText variant="hero" style={styles.scoreNumber}>{Math.round(score)}</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.scoreSub}>/100</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.scoreSub}>Overall score</PreviewText>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+export function InsightsOverallProgressHero({
+  score,
+  status,
+  currentWeight,
+  targetWeight,
+  dimensions,
+  note,
+}: {
+  score: number;
+  status: string;
+  currentWeight: string;
+  targetWeight: string;
+  dimensions: ReadonlyArray<InsightsProgressDimension>;
+  note?: string;
+}) {
+  const theme = usePreviewTheme();
+  const StatusIcon = previewIcons.status;
+  const Weight = previewIcons.weight;
+  return (
+    <HeroCard style={styles.progressHero}>
+      <PreviewText variant="caption" tone="muted" style={styles.eyebrow}>OVERALL PROGRESS</PreviewText>
+      <View style={styles.progressTop}>
+        <OverallScoreGauge score={score} />
+        <View style={styles.progressContext}>
+          <View style={[styles.progressStatus, { backgroundColor: theme.accent.surface }]}>
+            <View style={styles.progressStatusTitle}>
+              <StatusIcon size={16} color={theme.accent.foreground} />
+              <PreviewText variant="label" style={[styles.progressStatusLabel, { color: theme.accent.foreground }]}>{status}</PreviewText>
+            </View>
+            {note ? <PreviewText variant="caption" tone="muted" style={styles.progressStatusNote}>{note}</PreviewText> : null}
+          </View>
+          <View style={[styles.weightContext, { borderColor: theme.colors.divider }]}>
+            <Weight size={17} color={theme.accent.foreground} />
+            <View style={styles.weightPair}>
+              <View style={styles.weightValueBlock}>
+                <PreviewText variant="label" style={styles.weightValue}>{currentWeight}</PreviewText>
+                <PreviewText variant="caption" tone="muted" style={styles.weightCaption}>Current weight</PreviewText>
+              </View>
+              <PreviewText variant="section" tone="muted" style={styles.weightArrow}>→</PreviewText>
+              <View style={styles.weightValueBlock}>
+                <PreviewText variant="label" style={styles.weightValue}>{targetWeight}</PreviewText>
+                <PreviewText variant="caption" tone="muted" style={styles.weightCaption}>Target weight</PreviewText>
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View style={[styles.heroDivider, { backgroundColor: theme.colors.divider }]} />
+      <View style={styles.ringRow}>
+        {dimensions.map((dimension) => (
+          <View key={dimension.label} style={styles.dimensionItem}>
+            <MetricRing label={dimension.label} value={dimension.score} color={theme.accent.foreground} size={58} strokeWidth={5} />
+            {dimension.detail ? <PreviewText variant="caption" tone="muted" style={styles.dimensionDetail}>{dimension.detail}</PreviewText> : null}
+          </View>
+        ))}
+      </View>
+    </HeroCard>
+  );
+}
+
+export type TrendKpi = { label: string; value: string };
+
+export function InsightsTrendExplorer<Metric extends string>({
+  metric,
+  metrics,
+  onMetricChange,
+  series,
+  labels,
+  summary,
+  kpis,
+}: {
+  metric: Metric;
+  metrics: ReadonlyArray<{ value: Metric; label: string }>;
+  onMetricChange: (metric: Metric) => void;
+  series: PreviewChartSeries[];
+  labels: string[];
+  summary: string;
+  kpis: ReadonlyArray<TrendKpi>;
+}) {
+  return (
+    <SectionCard title="Trends" style={styles.trendCard}>
+      <RangeSelector<Metric> accessibilityLabel="Trend metric" value={metric} onChange={onMetricChange} options={metrics} />
+      <TrendChartShell title={`${metric} trend`} labels={labels} summary={summary} series={series} embedded height={145} hideTitle />
+      <View style={styles.kpiFooter}>
+        {kpis.map((item, index) => (
+          <View key={item.label} style={[styles.kpi, index > 0 ? styles.kpiDivider : null]}>
+            <PreviewText variant="label" style={styles.kpiValue}>{item.value}</PreviewText>
+            <PreviewText variant="caption" tone="muted" style={styles.kpiLabel}>{item.label}</PreviewText>
+          </View>
+        ))}
+      </View>
+    </SectionCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  metricRingWrap: { flex: 1, minWidth: 58, alignItems: 'center', gap: 3 },
+  metricRingValue: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  ringPrimary: { fontSize: 12.5, lineHeight: 15, fontWeight: '700' },
+  ringPrimaryLarge: { fontSize: 27, lineHeight: 29 },
+  ringSub: { fontSize: 8.5, lineHeight: 10.5 },
+  ringLabel: { textAlign: 'center', fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
+  metricBarStack: { gap: 3, paddingVertical: 1 },
+  metricBarHeader: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metricBarLabel: { width: 76, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metricBarLabelText: { fontSize: 10, lineHeight: 13 },
+  metricBarValue: { flex: 1, fontSize: 11.5, lineHeight: 15 },
+  metricBarTarget: { minWidth: 74, textAlign: 'right', fontSize: 9.5, lineHeight: 12 },
+  metricBarPercent: { width: 30, textAlign: 'right', fontWeight: '700', fontSize: 9.5 },
+  metricBarTrack: { height: 6, marginLeft: 81, marginRight: 34, borderRadius: previewRadii.pill, overflow: 'hidden' },
+  metricBarFill: { height: '100%', borderRadius: previewRadii.pill },
+  progressHero: { gap: 7 },
+  eyebrow: { fontSize: 9, lineHeight: 12, letterSpacing: 0.45, fontWeight: '700' },
+  progressTop: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  scoreGauge: { flexShrink: 0, alignItems: 'center' },
+  scoreGaugeCopy: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingTop: 8 },
+  scoreNumber: { fontSize: 28, lineHeight: 29 },
+  scoreSub: { fontSize: 8.5, lineHeight: 10.5 },
+  progressContext: { flex: 1, gap: 6, minWidth: 160 },
+  progressStatus: { borderRadius: 9, padding: 8, gap: 2 },
+  progressStatusTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  progressStatusLabel: { fontSize: 10.5, lineHeight: 13 },
+  progressStatusNote: { fontSize: 9, lineHeight: 12 },
+  weightContext: { flexDirection: 'row', alignItems: 'center', gap: 6, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  weightPair: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  weightValueBlock: { minWidth: 58 },
+  weightValue: { fontSize: 10.5, lineHeight: 13 },
+  weightCaption: { fontSize: 8.4, lineHeight: 10.5 },
+  weightArrow: { fontSize: 13 },
+  heroDivider: { height: StyleSheet.hairlineWidth },
+  ringRow: { flexDirection: 'row', justifyContent: 'space-around', gap: 4 },
+  dimensionItem: { flex: 1, alignItems: 'center', gap: 1, minWidth: 72 },
+  dimensionDetail: { textAlign: 'center', fontSize: 8.3, lineHeight: 10.5 },
+  trendCard: { gap: 6 },
+  kpiFooter: { flexDirection: 'row', gap: 0, paddingTop: 2 },
+  kpi: { flex: 1, minWidth: 72, alignItems: 'center', gap: 1, paddingHorizontal: 5 },
+  kpiDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: 'rgba(120,128,123,0.28)' },
+  kpiValue: { fontSize: 11.5, lineHeight: 14 },
+  kpiLabel: { fontSize: 8.5, lineHeight: 11 },
+  nutritionHero: { gap: 6 },
+  calorieRow: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-around', gap: 8 },
+  calorieRingCell: { flex: 1.15, alignItems: 'center' },
+  energySide: { flex: 0.85, minWidth: 108, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 10, justifyContent: 'center', gap: 6 },
+  energyMetric: { gap: 0 },
+  energyLabel: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  energyValue: { fontSize: 21, lineHeight: 23 },
+  energyHelper: { fontSize: 9.2, lineHeight: 11.5 },
+  energyDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+  macroRingRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', gap: 4 },
+});

@@ -1,0 +1,49 @@
+import { forwardRef, type ComponentProps } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { PreviewText } from './PreviewText';
+
+type NativeTextInputProps = ComponentProps<typeof TextInput>;
+
+export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
+  label?: string;
+  helper?: string;
+  error?: string;
+}>(({ label, helper, error, style, ...props }, ref) => {
+  const theme = usePreviewTheme();
+  return (
+    <View style={styles.stack}>
+      {label ? <PreviewText variant="label">{label}</PreviewText> : null}
+      <TextInput
+        ref={ref}
+        {...props}
+        placeholderTextColor={theme.colors.textSoft}
+        accessibilityLabel={props.accessibilityLabel || label}
+        style={[
+          styles.input,
+          {
+            color: theme.colors.text,
+            backgroundColor: theme.colors.surface,
+            borderColor: error ? theme.status.error : theme.colors.border,
+          },
+          style,
+        ]}
+      />
+      {error ? <PreviewText variant="caption" tone="danger">{error}</PreviewText> : helper ? <PreviewText variant="caption" tone="muted">{helper}</PreviewText> : null}
+    </View>
+  );
+});
+FormControl.displayName = 'FormControl';
+
+const styles = StyleSheet.create({
+  stack: { gap: previewSpacing.xxs },
+  input: {
+    minHeight: previewControlSizes.input,
+    borderRadius: previewRadii.md,
+    borderWidth: 1,
+    paddingHorizontal: previewSpacing.sm,
+    fontSize: previewTypography.size.body,
+  },
+});

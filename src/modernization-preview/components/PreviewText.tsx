@@ -1,0 +1,37 @@
+import type { ComponentProps } from 'react';
+import { Text, StyleSheet } from 'react-native';
+
+import { previewTypography } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+
+type NativeTextProps = ComponentProps<typeof Text>;
+export type PreviewTextVariant = 'caption' | 'detail' | 'body' | 'label' | 'section' | 'title' | 'hero';
+
+export function PreviewText({
+  variant = 'body',
+  tone = 'primary',
+  style,
+  ...props
+}: NativeTextProps & { variant?: PreviewTextVariant; tone?: 'primary' | 'muted' | 'accent' | 'danger' }) {
+  const theme = usePreviewTheme();
+  const color = tone === 'accent'
+    ? theme.accent.foreground
+    : tone === 'danger'
+      ? theme.status.error
+      : tone === 'muted'
+        ? theme.colors.textMuted
+        : theme.colors.text;
+
+  return <Text {...props} style={[styles.base, styles[variant], { color }, style]} />;
+}
+
+const styles = StyleSheet.create({
+  base: { fontFamily: undefined },
+  caption: { fontSize: previewTypography.size.caption, lineHeight: 17, fontWeight: previewTypography.weight.medium },
+  detail: { fontSize: previewTypography.size.detail, lineHeight: 19, fontWeight: previewTypography.weight.regular },
+  body: { fontSize: previewTypography.size.body, lineHeight: previewTypography.lineHeight.body, fontWeight: previewTypography.weight.regular },
+  label: { fontSize: previewTypography.size.label, lineHeight: 19, fontWeight: previewTypography.weight.semibold },
+  section: { fontSize: previewTypography.size.section, lineHeight: 23, fontWeight: previewTypography.weight.semibold },
+  title: { fontSize: previewTypography.size.title, lineHeight: previewTypography.lineHeight.title, fontWeight: previewTypography.weight.bold },
+  hero: { fontSize: previewTypography.size.hero, lineHeight: previewTypography.lineHeight.hero, fontWeight: previewTypography.weight.bold },
+});

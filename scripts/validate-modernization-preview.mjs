@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const failures = [];
+const fail = (message) => failures.push(message);
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
+const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
+
+const required = [
+  'src/modernization-preview/PreviewRoot.tsx',
+  'src/modernization-preview/PreviewNavigator.tsx',
+  'src/modernization-preview/PreviewRouteEntry.tsx',
+  'src/modernization-preview/foundation/tokens.ts',
+  'src/modernization-preview/foundation/theme.ts',
+  'src/modernization-preview/foundation/icons.tsx',
+  'src/modernization-preview/state/types.ts',
+  'src/modernization-preview/state/fixtures.ts',
+  'src/modernization-preview/state/previewReducer.ts',
+  'src/modernization-preview/state/onboardingModel.ts',
+  'src/modernization-preview/state/PreviewStateProvider.tsx',
+  'src/modernization-preview/components/Shells.tsx',
+  'src/modernization-preview/components/Overlays.tsx',
+  'src/modernization-preview/components/PreviewOverlayHost.tsx',
+  'src/modernization-preview/components/Status.tsx',
+  'src/modernization-preview/components/FoodWorkspace.tsx',
+  'src/modernization-preview/components/Analytics.tsx',
+  'src/modernization-preview/components/Simulator.tsx',
+  'src/modernization-preview/components/ProfileMorePremium.tsx',
+  'src/modernization-preview/components/Auth.tsx',
+  'src/modernization-preview/components/index.ts',
+  'src/modernization-preview/charts/TrendChartShell.tsx',
+  'src/app/(modernization-preview)/modernization.tsx',
+  'src/app/(modernization-preview)/modernization.web.tsx',
+  'scripts/setup-skia-web.mjs',
+];
+for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
+
+function walk(directory) {
+  const result = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) result.push(...walk(absolute));
+    else if (/\.(?:ts|tsx|js|jsx)$/.test(entry.name)) result.push(absolute);
+  }
+  return result;
+}
+
+const previewRoot = path.join(root, 'src/modernization-preview');
+const previewFiles = exists('src/modernization-preview') ? walk(previewRoot) : [];
+const forbiddenImports = [
+  '@/stores/', '../stores/', '../../stores/',
+  '@/data/firebase', '@/lib/firebase', 'firebase/', '@react-native-firebase',
+  '@/core/engine', '../core/engine', '../../core/engine',
+  '@/runtime/auth', '@/lib/billing', '@/platform/auth', 'react-native-purchases',
+  'recharts',
+];
+for (const absolute of previewFiles) {
+  const relative = path.relative(root, absolute);
+  const source = fs.readFileSync(absolute, 'utf8');
+  for (const token of forbiddenImports) if (source.includes(token)) fail(`${relative} violates Preview isolation with forbidden dependency token: ${token}`);
+  if (source.includes("from 'expo-router'") && relative !== 'src/modernization-preview/PreviewRouteEntry.tsx') {
+    fail(`${relative} imports expo-router; Preview-owned navigation must remain local except the narrow route entry adapter.`);
+  }
+}
+
+if (exists('src/app/_layout.tsx')) {
+  const layout = read('src/app/_layout.tsx');
+  if (!layout.includes("segments[0] === '(modernization-preview)'")) fail('Root layout does not isolate the Modernization Preview route group.');
+  if (!layout.includes('modernizationPreview ? <AppStack /> : <ProductionRuntime />')) fail('Root layout does not bypass production auth/theme/platform runtime inside Preview.');
+}
+
+if (exists('src/modernization-preview/foundation/tokens.ts')) {
+  const tokens = read('src/modernization-preview/foundation/tokens.ts');
+  for (const value of ['#FCFCF9', '#163B30', '#3F7565', '#596B9A', '#8D5262', '#C47F50', '#B56C6C', '#83985D', '#8B7187']) {
+    if (!tokens.includes(value)) fail(`Locked Preview Foundation color is missing: ${value}`);
+  }
+}
+
+if (exists('src/modernization-preview/foundation/icons.tsx')) {
+  const icons = read('src/modernization-preview/foundation/icons.tsx');
+  const canonicalIconKeys = [
+    'topSearch', 'topNotifications', 'home', 'history', 'add', 'insights', 'more', 'overflow', 'back', 'calendar',
+    'expand', 'collapse', 'edit', 'delete', 'signOut', 'profile', 'account', 'subscription', 'premium', 'settings', 'theme',
+    'systemTheme', 'lightTheme', 'darkTheme', 'accent', 'cookies', 'support', 'faq', 'troubleshooting', 'status', 'contact',
+    'feedback', 'terms', 'privacy', 'magicEmail', 'photo', 'barcode', 'voice', 'manual', 'favorite', 'autoLog', 'guide',
+    'calories', 'eaten', 'burned', 'protein', 'carbs', 'fats', 'weight', 'activity', 'goal', 'exportPdf', 'reset',
+    'restorePurchase', 'info',
+  ];
+  for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Lucide registry is missing semantic key: ${key}`);
+  for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles']) {
+    if (!icons.includes(icon)) fail(`Canonical Lucide registry is missing expected Lucide glyph: ${icon}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/index.ts')) {
+  const inventory = read('src/modernization-preview/components/index.ts');
+  const canonicalComponents = [
+    'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection',
+    'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
+    'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator',
+    'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
+    'RecordRowShell', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
+    'BottomSheetShell', 'ComposerLayout', 'AnchoredPopover', 'CameraCaptureShell',
+    'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
+    'AsyncActionState', 'ToastHost', 'AppStateView',
+    'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
+    'SimulatorOutlookHero', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
+    'ProfileSection', 'MoreSection', 'PremiumQuotaComparison', 'PremiumPlanSelector',
+    'ProviderAuthButton',
+  ];
+  for (const component of canonicalComponents) if (!inventory.includes(component)) fail(`Canonical shared component inventory is missing: ${component}`);
+}
+
+if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
+  const chart = read('src/modernization-preview/charts/TrendChartShell.tsx');
+  if (!chart.includes("from 'victory-native'")) fail('Shared Preview chart foundation is not using Victory Native XL.');
+  if (!chart.includes('CartesianChart') || !chart.includes('<Line')) fail('Shared Preview chart foundation is missing CartesianChart/Line primitives.');
+}
+
+if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {
+  const webRoute = read('src/app/(modernization-preview)/modernization.web.tsx');
+  if (!webRoute.includes('WithSkiaWeb')) fail('Preview web route is missing deferred React Native Skia loading.');
+  if (!webRoute.includes("import('@/modernization-preview/PreviewRouteEntry')")) fail('Preview web route must load a component outside the Expo app directory after CanvasKit is ready.');
+}
+
+if (exists('package.json')) {
+  const pkg = JSON.parse(read('package.json'));
+  const deps = pkg.dependencies || {};
+  for (const [name, version] of Object.entries({
+    '@shopify/react-native-skia': '2.12.0',
+    'victory-native': '42.0.1',
+    'lucide-react-native': '0.577.0',
+  })) if (deps[name] !== version) fail(`package.json must pin ${name} to ${version}; found ${deps[name] || 'missing'}.`);
+  if (!pkg.scripts?.['skia:web:setup']) fail('Missing skia:web:setup script.');
+  if (!pkg.scripts?.['modernization:preview:source:validate']) fail('Missing Modernization Preview source validation script.');
+}
+
+if (exists('package-lock.json')) {
+  const lock = JSON.parse(read('package-lock.json'));
+  const rootDeps = lock.packages?.['']?.dependencies || {};
+  for (const [name, version] of Object.entries({
+    '@shopify/react-native-skia': '2.12.0',
+    'victory-native': '42.0.1',
+    'lucide-react-native': '0.577.0',
+  })) {
+    if (rootDeps[name] !== version) fail(`package-lock root must pin ${name} to ${version}; found ${rootDeps[name] || 'missing'}.`);
+    if (lock.packages?.[`node_modules/${name}`]?.version !== version) fail(`package-lock package record for ${name}@${version} is missing.`);
+  }
+  for (const requiredPackage of ['canvaskit-wasm', 'react-reconciler', 'd3-zoom', 'its-fine']) {
+    if (!lock.packages?.[`node_modules/${requiredPackage}`]) fail(`package-lock is missing Preview chart dependency ${requiredPackage}.`);
+  }
+}
+
+const adminSources = [
+  'src/features/admin/AdminScreen.jsx',
+  'src/features/native/screens/WebFocusedUtilityNativeScreen.tsx',
+  'src/app/(protected)/admin.web.tsx',
+  'src/app/(protected)/admin.tsx',
+];
+for (const file of adminSources) {
+  if (!exists(file) || !read(file).includes('Modernization')) fail(`Admin launcher wiring is missing from ${file}.`);
+}
+
+if (exists('src/modernization-preview/state/types.ts')) {
+  const types = read('src/modernization-preview/state/types.ts');
+  const templateBlock = types.match(/export type PreviewFoodTemplate = \{([\s\S]*?)\n\};/)?.[1] || '';
+  if (/\bcategory\s*:/.test(templateBlock)) fail('Preview food templates must remain category-neutral; category belongs to log/schedule occurrences.');
+  if (!types.includes('autoLogOccurrences: PreviewAutoLogOccurrence[]')) fail('Preview Auto-Log model must support multiple occurrences.');
+}
+
+
+if (exists('src/modernization-preview/state/fixtures.ts')) {
+  const fixtures = read('src/modernization-preview/state/fixtures.ts');
+  for (const scenario of [
+    'baseline-free', 'premium-trial', 'empty-new-user', 'rich-history', 'sparse-weight',
+    'auto-log-configured', 'async-error-quota', 'theme-accent-review', 'destructive-review',
+  ]) if (!fixtures.includes(`key: '${scenario}'`)) fail(`Preview fixture catalog is missing deterministic scenario: ${scenario}`);
+  if (fixtures.includes('structuredClone')) fail('Preview fixtures use structuredClone, which is avoided for cross-runtime compatibility.');
+}
+
+if (exists('src/modernization-preview/state/onboardingModel.ts')) {
+  const onboarding = read('src/modernization-preview/state/onboardingModel.ts');
+  if (!onboarding.includes('thresholdKg = 0.5')) fail('Preview onboarding goal inference no longer mirrors the verified production 0.5kg threshold.');
+  for (const message of ['Enter your name.', 'Set your birth date.', 'Set your height.', 'Set your current weight.', 'Set your target weight.', 'Choose your activity level.']) {
+    if (!onboarding.includes(message)) fail(`Preview onboarding model is missing verified production validation copy: ${message}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/Shells.tsx')) {
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  if (!shells.includes("key === 'ArrowDown'") || !shells.includes("key === 'ArrowUp'") || !shells.includes("key === 'Enter'")) {
+    fail('Authenticated Preview search must support keyboard result navigation and activation.');
+  }
+  if (!shells.includes('hardwareBackPress')) fail('DeepPageShell must support native back behavior.');
+}
+
+if (exists('src/modernization-preview/components/Overlays.tsx')) {
+  const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  if (!overlays.includes("event.key === 'Escape'") || !overlays.includes('hardwareBackPress')) {
+    fail('Preview overlay shells must support Escape and native-back dismissal.');
+  }
+}
+
+if (exists('src/modernization-preview/screens/PreviewDeepPageScreen.tsx')) {
+  const deep = read('src/modernization-preview/screens/PreviewDeepPageScreen.tsx');
+  if (!deep.includes('<AppStateView')) fail('Preview Review Controls must consume the shared AppStateView primitive.');
+}
+
+if (exists('src/modernization-preview/state/types.ts') && exists('src/modernization-preview/state/previewReducer.ts')) {
+  const types = read('src/modernization-preview/state/types.ts');
+  const reducer = read('src/modernization-preview/state/previewReducer.ts');
+  for (const token of ['autoLogStartDate', 'autoLogEndDate', 'autoLogDays']) if (!types.includes(token)) fail(`Preview Auto-Log temporary schedule state is missing: ${token}`);
+  if (!reducer.includes("case 'SAVE_AUTO_LOG'")) fail('Preview Auto-Log schedule mutations are not reducer-owned.');
+  if (!types.includes('assistedUsage:')) fail('Preview assisted-entry quota simulation state is missing.');
+  if (!reducer.includes("case 'INCREMENT_ASSISTED_USAGE'")) fail('Preview assisted-entry usage mutations are not reducer-owned.');
+}
+
+if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
+  const food = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
+  if (!food.includes('PremiumFeatureGate')) fail('Preview Food Auto-Log does not expose the approved Premium gate for Free state.');
+  if (!food.includes('assistedLimits')) fail('Preview Food assisted-entry quota simulation is missing.');
+}
+
+if (exists('src/modernization-preview/screens/PreviewDeepPageScreen.tsx')) {
+  const deep = read('src/modernization-preview/screens/PreviewDeepPageScreen.tsx');
+  if (deep.includes('GenericDeepPage')) fail('Preview secondary deep pages must be explicit compositions rather than a generic placeholder page.');
+  for (const component of ['NotificationsPage', 'CookiePreferencesPage', 'SupportCenterPage', 'TroubleshootingPage', 'FaqPage', 'StatusPage', 'ContactPage', 'FeedbackPage', 'LegalContentPage']) {
+    if (!deep.includes(`function ${component}`)) fail(`Preview secondary destination implementation is missing: ${component}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
+  const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  for (const forbiddenLocal of ['function AutoLogComposer(', 'function EditScenarioComposer(']) {
+    if (host.includes(forbiddenLocal)) fail(`PreviewOverlayHost still owns premature screen-local implementation: ${forbiddenLocal}`);
+  }
+  for (const shared of ["from './FoodWorkspace'", "from './Simulator'"]) if (!host.includes(shared)) fail(`PreviewOverlayHost is not consuming canonical shared composer module: ${shared}`);
+}
+
+const sharedConsumers = [
+  ['src/modernization-preview/screens/PreviewFoodScreen.tsx', ['FoodWorkspace', 'QuickLogActionDock']],
+  ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['InsightsOverallProgressHero', 'InsightsTrendExplorer', 'SimulatorOutlookHero', 'ScenarioSummaryCard']],
+  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', ['MetricBar']],
+  ['src/modernization-preview/screens/PreviewMoreScreen.tsx', ['MoreSection']],
+  ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx', ['ProfileSection', 'PremiumQuotaComparison', 'PremiumPlanSelector', 'AsyncActionState']],
+  ['src/modernization-preview/screens/PreviewLoginScreen.tsx', ['ProviderAuthButton']],
+];
+for (const [file, components] of sharedConsumers) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  for (const component of components) if (!source.includes(component)) fail(`${file} does not consume canonical shared component ${component}.`);
+}
+
+if (exists('src/modernization-preview/components/Shells.tsx')) {
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  if (!shells.includes('export function PublicSiteChrome')) fail('PublicSiteChrome canonical shell is missing.');
+  if (!shells.includes("display-mode: standalone")) fail('AuthLoginShell does not distinguish regular browser web from installed-PWA standalone mode.');
+}
+
+if (failures.length) {
+  console.error(`Modernization Preview source validation failed (${failures.length}):`);
+  failures.forEach((message) => console.error(`- ${message}`));
+  process.exit(1);
+}
+
+console.log(`Modernization Preview source validation passed (${previewFiles.length} isolated Preview source files checked).`);

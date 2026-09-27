@@ -1,0 +1,112 @@
+import type { PropsWithChildren, ReactNode } from 'react';
+import { StyleSheet, View, type ViewProps } from 'react-native';
+
+import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { PreviewText } from './PreviewText';
+
+export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
+  const theme = usePreviewTheme();
+  return (
+    <View
+      {...props}
+      style={[
+        styles.surface,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        theme.shadows.subtle,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
+  const theme = usePreviewTheme();
+  return (
+    <View
+      {...props}
+      style={[
+        styles.hero,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        theme.shadows.subtle,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function SectionCard({
+  title,
+  subtitle,
+  trailing,
+  icon,
+  children,
+  compact = false,
+  style,
+  ...props
+}: PropsWithChildren<ViewProps & { title?: string; subtitle?: string; trailing?: ReactNode; icon?: ReactNode; compact?: boolean }>) {
+  const theme = usePreviewTheme();
+  return (
+    <View
+      {...props}
+      style={[
+        styles.section,
+        compact && styles.compactSection,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        style,
+      ]}
+    >
+      {(title || trailing || icon) ? (
+        <View style={styles.header}>
+          {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
+          <View style={styles.headerCopy}>
+            {title ? <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText> : null}
+            {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
+          </View>
+          {trailing}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  surface: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: previewSpacing.sm,
+  },
+  hero: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: previewSpacing.sm,
+    gap: previewSpacing.xs,
+  },
+  section: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: previewSpacing.sm,
+    gap: 6,
+  },
+  compactSection: {
+    paddingVertical: previewSpacing.xs,
+    paddingHorizontal: previewSpacing.sm,
+    gap: previewSpacing.xxs,
+  },
+  header: {
+    minHeight: 26,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: previewSpacing.xs,
+  },
+  headerCopy: { flex: 1, gap: 0 },
+  headerIcon: { flexShrink: 0 },
+  sectionTitle: { fontSize: 14.5, lineHeight: 19, fontWeight: '700' },
+  subtitle: { fontSize: 10.5, lineHeight: 14 },
+});

@@ -1,0 +1,43 @@
+import { StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+
+import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
+import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
+import PreviewNavigator from './PreviewNavigator';
+import { ClosePreviewControl } from './components/Shells';
+import { PreviewOverlayHost } from './components/PreviewOverlayHost';
+import { ToastHost } from './components/Feedback';
+
+export default function PreviewRoot({ onClose }: { onClose: () => void }) {
+  return (
+    <PreviewStateProvider>
+      <PreviewThemeRuntime onClose={onClose} />
+    </PreviewStateProvider>
+  );
+}
+
+function PreviewThemeRuntime({ onClose }: { onClose: () => void }) {
+  const { state } = usePreviewState();
+  const mode = state.phase === 'login' ? 'light' : state.themeMode;
+  const accent = state.phase === 'login' ? 'forest' : state.accent;
+  return (
+    <PreviewThemeProvider mode={mode} accent={accent}>
+      <PreviewSurface onClose={onClose} />
+    </PreviewThemeProvider>
+  );
+}
+
+function PreviewSurface({ onClose }: { onClose: () => void }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+      <PreviewNavigator />
+      <PreviewOverlayHost />
+      <ToastHost />
+      <ClosePreviewControl onClose={onClose} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ root: { flex: 1, position: 'relative', overflow: 'hidden' } });

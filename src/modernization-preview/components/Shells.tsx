@@ -1,0 +1,363 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { previewIcons } from '../foundation/icons';
+import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { PREVIEW_PRIMARY_ROUTES, PREVIEW_SEARCH_INDEX } from '../navigation/routes';
+import type { PreviewPrimaryRoute } from '../state/types';
+import { usePreviewState } from '../state/PreviewStateProvider';
+import { PreviewText } from './PreviewText';
+import { IconButton } from './Button';
+import { SearchField } from './Controls';
+
+const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
+const PREVIEW_CONTROL_RESERVED_TOP = 38;
+
+export function BrandLockup({ compact = false }: { compact?: boolean }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={styles.brandRow} accessibilityLabel="fitmacros">
+      <Image source={fitmacrosMark} style={[styles.brandMark, compact && styles.brandMarkCompact]} resizeMode="contain" />
+      {!compact ? <PreviewText variant="section" style={[styles.brandWordmark, { color: theme.colors.text }]}>fitmacros</PreviewText> : null}
+    </View>
+  );
+}
+
+export function ClosePreviewControl({ onClose }: { onClose: () => void }) {
+  const theme = usePreviewTheme();
+  const Close = previewIcons.close;
+  const insets = useSafeAreaInsets();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Close Modernization Preview and return to Admin"
+      onPress={onClose}
+      style={({ pressed }) => [
+        styles.closePreview,
+        {
+          top: Math.max(5, insets.top + 3),
+          backgroundColor: theme.colors.surfaceRaised,
+          borderColor: theme.colors.border,
+        },
+        theme.shadows.raised,
+        pressed && { transform: [{ scale: 1.035 }] },
+      ]}
+    >
+      <Close size={14} color={theme.colors.neutralIcon} />
+      <PreviewText variant="caption" style={styles.closePreviewText}>Close Preview</PreviewText>
+    </Pressable>
+  );
+}
+
+function useStandaloneDisplayMode() {
+  const [standalone, setStandalone] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+    const query = window.matchMedia?.('(display-mode: standalone)');
+    const update = () => setStandalone(Boolean(query?.matches));
+    update();
+    query?.addEventListener?.('change', update);
+    return () => query?.removeEventListener?.('change', update);
+  }, []);
+  return standalone;
+}
+
+export function PublicSiteChrome({ children }: { children: ReactNode }) {
+  const theme = usePreviewTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
+      <View style={[styles.publicTopNav, { paddingTop: insets.top, borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.canvas }]}>
+        <BrandLockup />
+        <View style={styles.publicNavLinks} accessibilityLabel="Preview public navigation">
+          {['Product', 'How it works', 'Pricing'].map((label) => <PreviewText key={label} variant="caption" tone="muted">{label}</PreviewText>)}
+        </View>
+      </View>
+      <View style={styles.publicChromeBody}>{children}</View>
+    </View>
+  );
+}
+
+export function AuthLoginShell({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const standaloneWeb = useStandaloneDisplayMode();
+  const { width } = useWindowDimensions();
+  const content = (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[
+        styles.loginContent,
+        {
+          paddingTop: Math.max(74, insets.top + PREVIEW_CONTROL_RESERVED_TOP + 28),
+          paddingBottom: Math.max(28, insets.bottom + 20),
+          paddingHorizontal: width >= 720 ? previewSpacing.xl : previewSpacing.md,
+        },
+      ]}
+    >
+      <View style={styles.loginInner}>{children}</View>
+    </ScrollView>
+  );
+  return Platform.OS === 'web' && !standaloneWeb ? <PublicSiteChrome>{content}</PublicSiteChrome> : content;
+}
+
+export function AuthenticatedTopNav() {
+  const theme = usePreviewTheme();
+  const { dispatch } = usePreviewState();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeResultIndex, setActiveResultIndex] = useState(0);
+  const Search = previewIcons.topSearch;
+  const Bell = previewIcons.topNotifications;
+  const Close = previewIcons.close;
+
+  const results = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return PREVIEW_SEARCH_INDEX.slice(0, 6);
+    return PREVIEW_SEARCH_INDEX.filter((item) => {
+      const haystack = [item.label, item.description, ...item.keywords].join(' ').toLowerCase();
+      return haystack.includes(normalized);
+    }).slice(0, 7);
+  }, [query]);
+
+  useEffect(() => setActiveResultIndex(0), [query]);
+
+  const closeSearch = () => { setSearching(false); setQuery(''); setActiveResultIndex(0); };
+  const activateResult = (index = activeResultIndex) => {
+    const item = results[index] || results[0];
+    if (!item) return;
+    dispatch({ type: 'NAVIGATE', route: item.route });
+    closeSearch();
+  };
+  const handleSearchKey = (key: string) => {
+    if (key === 'ArrowDown') setActiveResultIndex((current) => results.length ? Math.min(current + 1, results.length - 1) : 0);
+    else if (key === 'ArrowUp') setActiveResultIndex((current) => Math.max(current - 1, 0));
+    else if (key === 'Enter') activateResult();
+  };
+
+  const horizontalInset = width >= 720 ? previewSpacing.lg : previewSpacing.sm;
+  return (
+    <View
+      style={[
+        styles.topNav,
+        {
+          minHeight: 52 + insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+          paddingTop: insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+          paddingHorizontal: horizontalInset,
+          backgroundColor: theme.colors.canvas,
+          borderBottomColor: theme.colors.divider,
+        },
+      ]}
+    >
+      {searching ? (
+        <>
+          <IconButton label="Close search" onPress={closeSearch} icon={<Close size={21} color={theme.colors.neutralIcon} />} />
+          <View style={styles.topSearchField}>
+            <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
+          </View>
+          <View
+            style={[
+              styles.searchResults,
+              {
+                top: insets.top + PREVIEW_CONTROL_RESERVED_TOP + 49,
+                backgroundColor: theme.colors.surfaceRaised,
+                borderColor: theme.colors.border,
+              },
+              theme.shadows.raised,
+            ]}
+          >
+            <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
+            {results.length === 0 ? (
+              <PreviewText variant="detail" tone="muted">No matching Preview destinations.</PreviewText>
+            ) : results.map((item, index) => {
+              const Icon = previewIcons[item.icon];
+              const selected = index === activeResultIndex;
+              return (
+                <Pressable
+                  key={item.route}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  onPress={() => activateResult(index)}
+                  onHoverIn={() => setActiveResultIndex(index)}
+                  style={({ pressed }) => [
+                    styles.searchResultRow,
+                    { borderBottomColor: theme.colors.divider, backgroundColor: selected ? theme.accent.surface : 'transparent' },
+                    pressed && { opacity: 0.68 },
+                  ]}
+                >
+                  <View style={[styles.searchResultIcon, { backgroundColor: theme.accent.surface }]}><Icon size={17} color={theme.accent.foreground} /></View>
+                  <View style={styles.searchResultCopy}>
+                    <PreviewText variant="label">{item.label}</PreviewText>
+                    <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
+                  </View>
+                  <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : (
+        <>
+          <BrandLockup />
+          <View style={styles.topNavActions}>
+            <IconButton label="Search" onPress={() => setSearching(true)} icon={<Search size={21} color={theme.colors.neutralIcon} />} />
+            <IconButton label="Notifications" onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })} icon={<Bell size={21} color={theme.colors.neutralIcon} />} />
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimaryRoute }) {
+  const theme = usePreviewTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { dispatch } = usePreviewState();
+  const navWidth = width >= 720 ? 520 : undefined;
+  return (
+    <View pointerEvents="box-none" style={[styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
+      <View style={[styles.bottomNav, { width: navWidth, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+        {PREVIEW_PRIMARY_ROUTES.map((item) => {
+          const active = activeRoute === item.route;
+          const Icon = previewIcons[item.icon];
+          const isAdd = item.route === 'food';
+          const color = active ? theme.accent.foreground : theme.colors.neutralIcon;
+          return (
+            <Pressable
+              key={item.route}
+              accessibilityRole="tab"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: active }}
+              onPress={() => dispatch({ type: 'NAVIGATE', route: item.route })}
+              style={({ pressed }) => [styles.bottomItem, pressed && { transform: [{ scale: 1.045 }] }]}
+            >
+              {isAdd ? (
+                <View style={[styles.addCircle, { backgroundColor: theme.accent.base }]}><Icon size={25} color="#FFFFFF" strokeWidth={2.2} /></View>
+              ) : <Icon size={22} color={color} strokeWidth={2} />}
+              {!isAdd ? <PreviewText variant="caption" style={[styles.bottomLabel, { color }]}>{item.label}</PreviewText> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export function AuthenticatedScreenShell({ children, activeRoute, floatingAction, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; floatingAction?: ReactNode; bottomDock?: ReactNode }) {
+  const theme = usePreviewTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const contentWidth = width >= 720 ? 520 : undefined;
+  return (
+    <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
+      <AuthenticatedTopNav />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.screenContent,
+          {
+            paddingBottom: (bottomDock ? 154 : 100) + insets.bottom,
+            width: contentWidth,
+            alignSelf: 'center',
+          },
+        ]}
+      >
+        {children}
+      </ScrollView>
+      {floatingAction ? <View style={[styles.floatingAction, { bottom: 77 + insets.bottom }]}>{floatingAction}</View> : null}
+      {bottomDock ? <View style={[styles.bottomDockWrap, { bottom: 72 + insets.bottom, maxWidth: contentWidth }]}>{bottomDock}</View> : null}
+      <FloatingBottomNav activeRoute={activeRoute} />
+    </View>
+  );
+}
+
+export function DeepPageShell({ title, children }: { title: string; children: ReactNode }) {
+  const theme = usePreviewTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { state, dispatch } = usePreviewState();
+  const Back = previewIcons.back;
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || state.overlay) return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      dispatch({ type: 'BACK' });
+      return true;
+    });
+    return () => subscription.remove();
+  }, [dispatch, state.overlay]);
+
+  return (
+    <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
+      <View
+        style={[
+          styles.deepHeader,
+          {
+            minHeight: 52 + insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+            paddingTop: insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+            borderBottomColor: theme.colors.divider,
+          },
+        ]}
+      >
+        <IconButton label="Back" onPress={() => dispatch({ type: 'BACK' })} icon={<Back size={21} color={theme.accent.foreground} />} />
+        <PreviewText variant="section" style={styles.deepTitle}>{title}</PreviewText>
+        <View style={styles.deepSpacer} />
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.deepContent,
+          {
+            width: width >= 720 ? 520 : '100%',
+            paddingBottom: Math.max(28, insets.bottom + 20),
+          },
+        ]}
+      >
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  brandMark: { width: 27, height: 27 },
+  brandMarkCompact: { width: 23, height: 23 },
+  brandWordmark: { fontSize: 16.5, lineHeight: 20, fontWeight: '700', letterSpacing: -0.25 },
+  closePreview: { position: 'absolute', zIndex: 10000, alignSelf: 'center', minHeight: 30, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  closePreviewText: { fontSize: 10.5, lineHeight: 13, fontWeight: '700' },
+  loginContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
+  loginInner: { width: '100%', maxWidth: 430, gap: previewSpacing.md },
+  publicChromeRoot: { flex: 1 },
+  publicChromeBody: { flex: 1 },
+  publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
+  publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
+  topNav: { borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 7, zIndex: 150 },
+  topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
+  topSearchField: { flex: 1, marginLeft: 2 },
+  searchResults: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, maxHeight: 370, borderWidth: 1, borderRadius: 14, padding: previewSpacing.xs, gap: 2, zIndex: 300 },
+  searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
+  searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
+  searchResultIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  searchResultCopy: { flex: 1 },
+  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.sm },
+  bottomNav: { width: '100%', maxWidth: 520, minHeight: 60, borderWidth: 1, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4 },
+  bottomItem: { minWidth: 54, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  bottomLabel: { fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
+  addCircle: { width: 43, height: 43, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginTop: -15 },
+  screenRoot: { flex: 1, position: 'relative' },
+  screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.sm, paddingTop: 7, gap: 7 },
+  floatingAction: { position: 'absolute', right: previewSpacing.md, zIndex: 2500 },
+  bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
+  deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, flexDirection: 'row', alignItems: 'flex-end', zIndex: 100 },
+  deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },
+  deepSpacer: { width: previewControlSizes.minimumTouch },
+  deepContent: { flexGrow: 1, alignSelf: 'center', paddingHorizontal: previewSpacing.sm, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
+});
