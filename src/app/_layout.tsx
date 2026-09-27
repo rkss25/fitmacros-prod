@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FitmacrosThemeProvider } from '@/design/ThemeProvider';
@@ -7,17 +7,30 @@ import NativeInteractionProvider from '@/runtime/native/NativeInteractionProvide
 import WebPlatformBootstrap from '@/web/pwa/WebPlatformBootstrap';
 import NativePlatformBootstrap from '@/runtime/platform/NativePlatformBootstrap';
 
+function AppStack() {
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
+
+function ProductionRuntime() {
+  return (
+    <FitmacrosThemeProvider>
+      <AuthSessionProvider>
+        <WebPlatformBootstrap />
+        <NativePlatformBootstrap />
+        <AppStack />
+      </AuthSessionProvider>
+    </FitmacrosThemeProvider>
+  );
+}
+
 export default function RootLayout() {
+  const segments = useSegments();
+  const modernizationPreview = segments[0] === '(modernization-preview)';
+
   return (
     <NativeInteractionProvider>
       <SafeAreaProvider>
-        <FitmacrosThemeProvider>
-          <AuthSessionProvider>
-            <WebPlatformBootstrap />
-            <NativePlatformBootstrap />
-            <Stack screenOptions={{ headerShown: false }} />
-          </AuthSessionProvider>
-        </FitmacrosThemeProvider>
+        {modernizationPreview ? <AppStack /> : <ProductionRuntime />}
       </SafeAreaProvider>
     </NativeInteractionProvider>
   );

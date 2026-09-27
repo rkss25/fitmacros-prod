@@ -1,4 +1,14 @@
+## 2026-09-27 Modernization Preview mockup composition checkpoint
+
+The isolated Modernization Preview now contains the approved v1.4 mockup-driven screen/state compositions and the completed canonical shared-component inventory. This remains Preview-only work and does not advance production release readiness or close production functional/domain/platform gaps. The implementation requires runtime visual acceptance in browser/PWA and iOS/Android before any phased production migration can treat it as the approved visual/interaction reference. See `docs/architecture/modernization-preview-mockup-coverage.md`.
+
 # fitmacros production readiness baseline
+
+## 2026-09-27 Modernization Preview Stage A source checkpoint
+
+The UI/UX Modernization Preview foundation is now implemented as an isolated dummy-data runtime under `src/modernization-preview/**`, entered through a narrow Admin launcher and separate `/modernization` route group. The Preview explicitly bypasses production authenticated theme/auth/platform bootstraps and does not use Firebase, production stores, billing, Brain/core-engine calculations, or real user mutations. Victory Native XL + React Native Skia is established for Preview charts with a CanvasKit web setup path; production Recharts/native chart paths remain unchanged until an explicitly approved migration phase.
+
+This checkpoint **does not advance production release readiness or close Phase 2M/native/provider/store evidence**. Preview source validation and existing source regression validators pass, and the dependency lock is structurally reconciled; dependency-backed type/test/build, actual browser/PWA CanvasKit rendering, iOS/Android compile/device behavior, keyboard/screen-reader QA and other runtime evidence remain open. The Modernization Preview must be completed and explicitly approved before production authenticated migration begins. See `docs/architecture/modernization-preview-stage-a.md`.
 
 ## 2026-09-13 post-Phase-2K validation update
 

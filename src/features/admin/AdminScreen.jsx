@@ -985,7 +985,7 @@ function AdminAccessMessage({ title, description, status = 'neutral' }) {
   );
 }
 
-export default function AdminScreen() {
+export default function AdminScreen({ onOpenModernization }) {
   const adminClaims = useAdminClaims();
   const adminClaimsStatus = useAdminClaimsStatus();
   const adminPlanSimulationMode = useAdminPlanSimulationMode();
@@ -1498,6 +1498,14 @@ export default function AdminScreen() {
             {growthKpiItems.map((item) => (
               <MiniStatCard key={item.key} icon={item.icon} label={item.label} value={item.value} />
             ))}
+          </div>
+        </section>
+
+        <section className={styles.overviewSubsection} aria-labelledby="admin-modernization-title">
+          <h2 id="admin-modernization-title" className={styles.subsectionTitle}>Modernization</h2>
+          <p className={styles.subsectionHelper}>Open the isolated Modernization Preview. It uses deterministic temporary data and does not authenticate, write production data, run billing, or execute production Brain decisions.</p>
+          <div>
+            <Button onClick={onOpenModernization} disabled={!onOpenModernization}>Open Modernization Preview</Button>
           </div>
         </section>
 

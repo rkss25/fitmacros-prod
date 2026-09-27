@@ -1,3 +1,24 @@
+## 2026-09-27 — Modernization Preview mockup-driven composition checkpoint
+
+- Completed the approved v1.4 mockup-driven consumer compositions inside the isolated Modernization Preview rather than applying them to production authenticated screens.
+- Completed the canonical shared-component inventory before final screen composition; Food, Insights, Simulator, Profile, More and Premium screens now consume the shared domain-aware components instead of maintaining equivalent screen-local implementations.
+- Implemented/reviewable Preview states for Home Nutrients/Weight, search-active, Food Details, History review/Day Details/Adjustment/Add Food, complete Food Quick Log/Photo/Barcode/Voice/Manual/Auto-Log/Manage flows, Insights/Simulator/Edit Scenario, Login, More, Profile and Go Premium.
+- Added shared chart point markers/grid treatment while retaining Victory Native XL + React Native Skia as the canonical Preview chart path.
+- Added `docs/architecture/modernization-preview-mockup-coverage.md` to map each locked reference to its Preview entry point and interaction trigger.
+- Production auth, Firebase, billing, Brain/domain calculation, production stores and authenticated production screens remain untouched by the mockup compositions.
+- Source validation is not visual/device acceptance; browser/PWA CanvasKit rendering, screenshot comparison, iOS/Android builds/devices and accessibility QA remain open.
+
+# fitmacros redesign status
+
+## 2026-09-27 — Modernization Preview Stage A foundation source checkpoint
+
+- Established the isolated `src/modernization-preview/**` runtime and `/modernization` route group required by UI/UX Modernization Masterplan v1.4. The Preview bypasses production auth/theme/platform bootstraps and uses deterministic in-memory state only.
+- Added the narrow Admin Modernization launcher, always-visible `Close Preview`, simulated Login -> existing-sequence Onboarding -> authenticated Preview flow, canonical Top/Bottom/Deep-page shells, theme/accent/metric foundations, Lucide registry, shared cards/controls/rows/overlays/feedback, and Preview fixture/scenario architecture.
+- Hardened Preview Onboarding against the verified current production sequence with matching required-step validation and weight-driven goal inference, while keeping all answers temporary. Added Arrow/Enter/Escape global-search behavior, shared web/native overlay dismissal, native deep-page Back handling, direct loading/empty/error primitive review, and the destructive/confirmation fixture.
+- Added Victory Native XL + React Native Skia as the shared modernization chart foundation, including CanvasKit web setup/deferred Skia loading. This is the Preview chart implementation path; Recharts remains untouched in production until Production Migration.
+- Source validators and existing routing/design-system/authenticated parity/Brain/web source regression gates pass. Dependency-backed type/test/build, browser/PWA CanvasKit rendering, native compile/device and accessibility evidence remain open and must not be inferred from source validation.
+- Production authenticated screens, Firebase, production stores, billing, Brain/domain calculations, food/history/profile mutations and public-page visuals were not modernized by this checkpoint. FG-01 through FG-10 remain production migration work.
+
 ## 2026-07-08 — Camera status/quick-filter polish
 
 ## 2026-07-10 — AdSense runtime hardening, cleanup audit, and quick-filter width stabilization

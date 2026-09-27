@@ -1,4 +1,26 @@
+## 2026-09-27 — Modernization Preview approved mockup composition
+
+- Completed the mockup-driven Stage A consumer Preview on top of the isolated modernization foundation; approved masterplan images are reference material only and are recreated through real React Native UI rather than embedded screenshots.
+- Completed/consumed the canonical shared component inventory across Food, analytics, Simulator, Profile, More, Premium, overlays, rows, shells, controls and feedback before final screen composition.
+- Added full Preview coverage for the approved Home, History, Food, Insights/Simulator, Login, More, Profile and Premium states plus inherited DeepPageShell compositions for unmocked authenticated child pages.
+- Refined shared compact filters, cards, rows, Guide, navigation, Login/More presentation, camera/composer states and Victory Native XL + React Native Skia chart presentation (including check-in/actual point markers and grid treatment).
+- Added `docs/architecture/modernization-preview-mockup-coverage.md` and updated Stage A/status/readiness documentation.
+- No production authenticated redesign, Firebase/user-data mutation, production authentication, billing, Brain/domain calculation or production chart migration was included. Runtime visual/device acceptance remains open.
+
 # Changelog
+
+## 2026-09-27 — Modernization Preview Stage A foundation
+
+- Hardened the isolated Preview onboarding to mirror the verified production step validation copy and current weight-driven goal inference while remaining fully local.
+- Added keyboard navigation/activation for authenticated Preview global search, shared Escape/native-back overlay dismissal, and native back handling for deep pages.
+- Completed the deterministic review catalog with destructive/confirmation coverage and made loading/empty/error states directly reviewable through the canonical `AppStateView`.
+
+- Added an isolated `src/modernization-preview/**` runtime and separate Expo Router `/modernization` route group. Preview entry bypasses production auth/theme/web/native bootstraps and uses deterministic in-memory state only; production Firebase/stores/billing/Brain and authenticated screen behavior remain untouched.
+- Added the narrow Admin Modernization launcher, always-visible Close Preview control, simulated Google/Facebook/Magic Email Login, existing-sequence Preview Onboarding, authenticated Preview shell/navigation, deep-page shell, theme/accent/metric design foundation, Lucide semantic icon registry, shared cards/forms/controls/rows/overlays/feedback and fixture/scenario state architecture.
+- Added reusable Preview chart foundations on Victory Native XL + React Native Skia and CanvasKit web setup/deferred loading. Production Recharts/native chart implementations are intentionally not migrated in this stage.
+- Reconciled the root dependency lock for the new chart/icon packages, added Stage A source validation and reducer test entry points, and integrated CanvasKit setup into dev/web-export/postinstall workflows.
+- Source regression validation passes for Preview isolation, Expo routing, Phase 1E design-system contracts, authenticated mobile UI/UX, mobile-web visual parity, Brain/domain runtime compatibility (31 scenarios), and Expo web source foundations. Dependency-backed type/test/build, browser/PWA rendering, native/device and accessibility validation remain open.
+- Added `docs/architecture/modernization-preview-stage-a.md` and updated redesign/release status. FG-01 through FG-10 remain deferred production migration work.
 
 ## 2026-09-23 — Approved public website design integration
 

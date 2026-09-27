@@ -9,6 +9,8 @@ The current codebase is always the implementation source of truth. Documentation
 | `dev-rule/development-workflows.md` | Canonical Workflow 1/2/3 definitions, StackBlitz sync helpers, and environment/handoff mechanics. |
 | `dev-rule/development-session-rules.md` | Governing source-of-truth, implementation, delivery, validation, deployment, and safety rules; references the canonical workflow definitions. |
 | `architecture/repository-structure.md` | Repository ownership boundaries and cleanup rules. |
+| `architecture/modernization-preview-stage-a.md` | Stage A isolated Modernization Preview source boundary, shared foundation, validation state, and deferred production gaps. |
+| `architecture/modernization-preview-mockup-coverage.md` | Approved mockup/state coverage, navigation triggers, shared-component ownership, and Preview-only interaction coverage. |
 | `migration/react-native/PHASE-1A-CLOSURE.md` | Phase 1A seven-item closure ledger, immutable baseline evidence, and external safety gates. |
 | `migration/react-native/PHASE-1B-FOUNDATION.md` | Real nine-item Phase 1B Expo foundation ledger, Git/CNG ownership-transfer gate, app variants, Node pin, and acceptance commands. |
 | `migration/react-native/PHASE-1E-J-CODE-AUDIT.md` | Direct code-review record supporting the accepted Phase 1E–1J checkpoint and separating product findings from harness artifacts. |

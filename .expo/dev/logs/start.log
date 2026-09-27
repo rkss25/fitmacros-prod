@@ -1,0 +1,29 @@
+{"_e":"root:init","_t":1790522319594,"format":"v0-jsonl","version":"57.0.24"}
+{"_e":"env:mode","_t":1790522319594,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1790522319596,"mode":"development","files":["../../../.env.development","../../../.env"],"env":{}}
+{"_e":"devserver:start","_t":1790522319971,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../../../src/app","serverComponents":false,"serverActions":false,"serverRendering":true,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1790522320099,"serverRoot":"../../..","projectRoot":"../../..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1790522320199,"plugins":[]}
+{"_e":"metro:instantiate","_t":1790522323856,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1790522323900,"id":"2","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790522323901,"id":"3","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:started","_t":1790522323987,"id":"5","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790522323988,"id":"6","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:started","_t":1790522323993,"id":"8","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790522323993,"id":"9","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:done","_t":1790522349117,"id":"3","total":5523,"ms":25218.08}
+{"_e":"metro:bundling:done","_t":1790522349201,"id":"6","total":1,"ms":25214.699999}
+{"_e":"metro:bundling:done","_t":1790522349253,"id":"9","total":1,"ms":25261.505}
+{"_e":"metro:bundling:done","_t":1790522357286,"id":"2","total":7247,"ms":33387.96}
+{"_e":"metro:bundling:done","_t":1790522357286,"id":"5","total":1,"ms":33300.745}
+{"_e":"metro:bundling:done","_t":1790522357286,"id":"8","total":1,"ms":33294.784999}
+{"_e":"metro:bundling:started","_t":1790522357375,"id":"c","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:done","_t":1790522373088,"id":"c","total":7247,"ms":15714.265001}
+{"_e":"metro:client_log","_t":1790522373298,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}
+{"_e":"metro:bundling:started","_t":1790522429215,"id":"i","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:started","_t":1790522429215,"id":"j","platform":"web","environment":"node","entry":"node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js"}
+{"_e":"metro:bundling:done","_t":1790522429302,"id":"j","total":1,"ms":86.44}
+{"_e":"metro:bundling:done","_t":1790522429470,"id":"i","total":1,"ms":255.029999}
+{"_e":"metro:bundling:started","_t":1790522431561,"id":"n","platform":"web","environment":null,"entry":"node_modules/expo-router/entry.js"}
+{"_e":"metro:bundling:done","_t":1790522432658,"id":"n","total":1,"ms":1096.845}
+{"_e":"metro:client_log","_t":1790522432835,"level":"log","data":["Running application \"main\" with appParams:\n","{\"hydrate\": undefined, \"rootTag\": \"#root\"}","\nDevelopment-level warnings: ON.\nPerformance optimizations: OFF."]}

@@ -4,14 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "expo start --web",
+    "dev": "npm run skia:web:setup && expo start --web",
     "build": "node ./scripts/build-expo-web.mjs",
     "lint": "node ./scripts/run-eslint.mjs .",
     "lint:typography": "node ./scripts/check-typography-guardrails.mjs",
     "ci:validate": "npm run expo:forward:validate && node ./scripts/validate-phase1m-cutover-readiness.mjs && tsc --noEmit",
     "preview": "node ./scripts/serve-static-web.mjs",
     "expo:start": "expo start --dev-client",
-    "expo:web": "expo start --web",
+    "expo:web": "npm run skia:web:setup && expo start --web",
     "expo:config": "expo config --type public",
     "expo:deps:check": "expo install --check",
     "expo:doctor": "npx expo-doctor",
@@ -198,7 +198,12 @@
     "migration:phase2m:e2e:source:validate": "node ./scripts/validate-phase2m-e2e-source.mjs",
     "native:e2e:maestro:auth-entry": "maestro test .maestro/phase2m/auth-entry.yaml",
     "native:e2e:maestro:authenticated": "maestro test .maestro/phase2m/authenticated",
-    "migration:phase2m:release:gate": "npm run migration:phase2m:source:validate && node ./scripts/validate-phase2m-release-gate.mjs"
+    "migration:phase2m:release:gate": "npm run migration:phase2m:source:validate && node ./scripts/validate-phase2m-release-gate.mjs",
+    "skia:web:setup": "node ./scripts/setup-skia-web.mjs",
+    "postinstall": "node ./scripts/setup-skia-web.mjs",
+    "modernization:preview:source:validate": "node ./scripts/validate-modernization-preview.mjs",
+    "modernization:preview:test": "vitest run src/modernization-preview/state --pool=forks --poolOptions.forks.singleFork=true",
+    "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:test && npm run expo:typecheck"
   },
   "dependencies": {
     "@expo/ui": "~57.0.17",
@@ -241,7 +246,10 @@
     "expo-notifications": "~57.0.17",
     "react-native-google-mobile-ads": "16.3.4",
     "expo-tracking-transparency": "~57.0.1",
-    "expo-image-picker": "~57.0.17"
+    "expo-image-picker": "~57.0.17",
+    "@shopify/react-native-skia": "2.12.0",
+    "lucide-react-native": "0.577.0",
+    "victory-native": "42.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.3",

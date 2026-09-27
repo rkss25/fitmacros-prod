@@ -1,0 +1,170 @@
+# Modernization Preview — Stage A foundation
+
+Updated: 2026-09-27
+
+## Status
+
+Stage A establishes the isolated Modernization Preview foundation required by the fitmacros UI/UX Modernization Masterplan v1.4. It is a **Preview-only source implementation**. It does not restyle production authenticated screens and it does not close any production migration, native-device, provider, store, billing, Firebase, Brain, or release-readiness gate.
+
+The Preview is launched from Admin and enters a separate `/modernization` Expo Router route group. Its runtime intentionally bypasses the production authenticated theme, auth-session, web bootstrap, and native platform bootstrap providers. The only production-facing product change is the narrow Admin launcher and root route-boundary wiring needed to enter/exit the isolated Preview.
+
+## Runtime isolation contract
+
+Preview code lives under `src/modernization-preview/**` with only narrow Expo Router entry adapters under `src/app/(modernization-preview)/**`.
+
+The Preview must not import or execute:
+
+- production stores;
+- Firebase or React Native Firebase;
+- production authentication/session logic;
+- RevenueCat/Paddle/billing runtime;
+- production Brain/core-engine calculations;
+- production food/history/profile mutation paths;
+- Recharts.
+
+`src/app/_layout.tsx` detects the `(modernization-preview)` route group before production providers are mounted. Preview keeps only platform-safe interaction and safe-area roots shared with the rest of the Expo application.
+
+The Preview owns its own reducer/context state. All simulated login, onboarding, food logs, weight check-ins, template enable/disable/delete, multi-occurrence Auto-Log configuration, profile edits, Simulator edits, theme/accent changes, fixture selection, overlays and feedback are local in-memory state. Relaunching the Preview intentionally starts again at Preview Login and recreates deterministic fixture state.
+
+## Implemented Stage A architecture
+
+### Foundation
+
+`src/modernization-preview/foundation/**` defines the modernization-specific preview foundation without changing production tokens:
+
+- approved public-derived light palette;
+- authenticated Light/Dark/System appearance mapping;
+- Forest, Indigo and Burgundy authenticated accent families;
+- locked Calories/Eaten/Burned, Protein, Carbs and Fats semantic colors;
+- shared spacing, radius, control-size, typography and elevation roles;
+- canonical Lucide React Native semantic icon registry.
+
+The current calm success/warning/error/info values are **Preview candidates** and must still receive runtime visual/contrast review before any production promotion. Metric and accent hue identities remain fixed by the masterplan.
+
+Dark mode preserves the locked Accent family for filled controls (`Base` / `Hover` / `Pressed`) while using contrast-tuned, same-hue Accent foreground/surface presentation for icons, text, chart lines and quiet tinted surfaces. This keeps the locked color identity intact without forcing the light-theme Soft token onto dark surfaces. The contrast-tuned values remain Preview-foundation presentation values until browser/native visual and accessibility review is complete.
+
+### Structural primitives and shells
+
+The Preview now has shared foundations for:
+
+- `Button` / `IconButton` and form controls;
+- `SurfaceCard`, `HeroCard`, `SectionCard`;
+- `SegmentedControl`, `QuickFilterRow`, `RangeSelector`, `DateNavigator`, `SearchField`;
+- `RecordRowShell` plus food/weight domain row wrappers;
+- `ExpandableSection` / `GuideSection`;
+- `BottomSheetShell`, `ComposerLayout`, `AnchoredPopover`, `CameraCaptureShell`;
+- `AppStateView`, toast/feedback primitives;
+- `AuthLoginShell`, `AuthenticatedScreenShell`, `AuthenticatedTopNav`, `FloatingBottomNav`, `DeepPageShell`;
+- always-visible `Close Preview` infrastructure.
+
+Overlays are rendered inside the Preview root rather than through a separate native `Modal` root so the `Close Preview` control remains above Preview-owned overlays.
+
+### Preview navigation and flow
+
+The current Preview flow is:
+
+`Admin -> Modernization -> Preview Login -> Preview Onboarding -> Authenticated Preview`
+
+Preview Login simulates Google, Facebook and Magic Email only; it creates no account/session and validates no credentials.
+
+Preview Onboarding reproduces the verified production sequence:
+
+`name -> gender -> dateOfBirth -> heightCm -> currentWeightKg -> targetWeightKg -> goal -> activityLevel -> personalizing -> recommendedPlan -> savingPlan -> welcome`
+
+Temporary onboarding values are used to seed later Preview profile/simulator state. The Preview mirrors the current production required-step validation messages and the existing weight-driven goal inference rule (0.5 kg threshold) without importing production stores or onboarding services.
+
+Authenticated Preview navigation implements the canonical Home / History / center + Food / Insights / More topology. Deep destinations use Preview-owned history and the shared `DeepPageShell` rather than the authenticated Top/Bottom navigation.
+
+The Top Navigation uses neutral Search and Bell icons and an in-place Preview search index for screens/features/settings/content only. It does not search the food database. Keyboard-capable platforms support Arrow Up/Down result movement, Enter activation and Escape dismissal. The floating Bottom Navigation uses neutral inactive destinations, Accent active destination styling, and an always Accent-filled center Plus. Preview-owned overlays support Escape on web and native hardware-back dismissal; deep pages also handle native back through the shared shell.
+
+### Deterministic fixtures and simulated future capability
+
+The local Preview model is intentionally able to demonstrate approved future behavior even where production migration is deferred. It includes:
+
+- category-neutral food templates with category selected on individual log events;
+- multiple Auto-Log occurrences for one template;
+- explicit timestamped weight check-ins;
+- simulated Voice/Photo/Barcode handoff into the shared Manual form;
+- dummy authenticated global-search index;
+- dummy Brain-owned-looking Insights outputs that are clearly Preview fixture data rather than production Brain calculations;
+- temporary theme/accent state;
+- fixture scenarios for baseline Free, Premium/trial, empty/new user, rich history, sparse weight, Auto-Log configured, async/error/quota, theme/accent review, and destructive/confirmation review.
+
+These simulations do **not** implement the corresponding production domain migrations.
+
+
+## Mockup-driven Preview composition completion — 27 September 2026
+
+The Stage A implementation now goes beyond the initial foundation checkpoint. The approved v1.4 consumer mockup states have been recreated as real Preview UI compositions using the shared component inventory rather than embedded screenshots or screen-local visual forks. Coverage includes Home Nutrients/Weight, global search-active, Food Details, History review/Day Details/Adjustment/Add Food, the complete Food Quick Log/Photo/Barcode/Voice/Manual/Auto-Log/Manage experience, Insights, Simulator/Edit Scenario, Login, More, Profile and Go Premium. Unmocked More child pages inherit the same shared Foundation/DeepPageShell contracts.
+
+The complete coverage/entry-point map is recorded in `docs/architecture/modernization-preview-mockup-coverage.md`. The Preview remains an implementation/reference environment, not a claim of pixel-level runtime acceptance: actual browser/PWA and native screenshot review is still required before visual approval.
+
+The shared-system cleanup completed before final screen composition. Canonical domain-aware components now own Food workspace/Auto-Log, analytics rings/bars/Insights, Simulator, Profile/More/Premium and provider-auth presentation; screens consume those contracts instead of keeping equivalent local copies.
+
+## Cross-platform chart foundation
+
+Stage A introduces the modernization chart stack as pinned dependencies:
+
+- `victory-native@42.0.1`;
+- `@shopify/react-native-skia@2.12.0`;
+- `lucide-react-native@0.577.0` for the canonical native/universal icon registry.
+
+`TrendChartShell` and `ProjectionPathChart` provide the shared Preview chart contract. Screen compositions supply data/labels/series semantics; the shared chart layer does not calculate Brain, nutrition, weight or Simulator values.
+
+For web/PWA, the `/modernization` web route defers loading the Preview implementation through `WithSkiaWeb` so Skia-dependent modules outside the Expo Router app directory are evaluated only after CanvasKit is ready. `scripts/setup-skia-web.mjs` copies the locked CanvasKit WASM from the installed package into `public/canvaskit.wasm`; dev, web export and postinstall paths invoke that setup.
+
+The dependency lock was reconciled and validated with an offline `npm install --package-lock-only --ignore-scripts --offline` replay. Actual CanvasKit/browser rendering still requires a dependency-installed runtime and remains a separate validation gate.
+
+## Source validation completed in this implementation environment
+
+PASS:
+
+- `node scripts/validate-modernization-preview.mjs`;
+- `node scripts/validate-expo-routing.mjs`;
+- `node scripts/validate-phase1e-design-system.mjs`;
+- `node scripts/validate-authenticated-mobile-uiux.mjs`;
+- `node scripts/validate-uiux-web-visual-parity.mjs`;
+- `node scripts/validate-brain-runtime-compatibility.mjs` — 31 canonical named scenarios;
+- `node scripts/validate-expo-web-foundation.mjs --source-only`;
+- package-lock offline package-lock-only reconciliation;
+- syntax/transpile validation of changed/new TypeScript/TSX/JSX sources, including the Preview onboarding model and shell hardening;
+- Node syntax checks for new/changed `.mjs` validation/build scripts.
+
+These passes prove source contracts only.
+
+## Validation still open
+
+This implementation environment does not contain the repository dependency tree and cannot resolve npm registry DNS. Therefore the following are **not** claimed as passed here:
+
+- dependency-backed `npm ci` installation;
+- repository `npm run expo:typecheck` with the pinned local TypeScript/dependency graph;
+- Preview reducer Vitest execution;
+- Expo web dev/runtime rendering;
+- CanvasKit WASM load/performance/responsive inspection in a browser;
+- installed PWA validation;
+- iOS/Android compile, simulator/device render and native back/safe-area/keyboard behavior;
+- real keyboard/focus/screen-reader/accessibility QA;
+- real camera/audio/provider/billing behavior (not used by Preview, but still separate production gates).
+
+Run these gates in StackBlitz/Workflow 1 or the local Mac/native workflow once dependencies and target runtimes are available. Do not infer them from source validation.
+
+## Production migration gaps remain deferred
+
+Stage A does not close the masterplan's confirmed production gaps. The following remain Production Migration work:
+
+- FG-01 food category ownership;
+- FG-02 multi-occurrence Auto-Log;
+- FG-03 user-facing weight check-in lifecycle;
+- FG-04 production Voice Log capability;
+- FG-05 authenticated global search;
+- FG-06 canonical Brain Overall Progress Score/Progress Status contract;
+- FG-07 post-Premium template Enabled/Disabled lifecycle;
+- FG-08 Quick Log Recent entitlement/eligibility behavior;
+- FG-09 cross-platform authenticated appearance persistence;
+- FG-10 full production chart migration to Victory Native XL + React Native Skia.
+
+The Preview may simulate these approved target behaviors only through temporary deterministic state. Production domain/store/server/provider ownership remains unchanged until the later explicitly approved migration phases.
+
+## Next Stage A work
+
+Subsequent Preview sessions should compose and visually correct the approved screen states against the shared foundation rather than create replacement foundations. Priority is screen-by-screen mockup fidelity and interaction review while keeping shared components canonical. Production authenticated migration must not begin until the complete Preview has been reviewed and explicitly approved.
