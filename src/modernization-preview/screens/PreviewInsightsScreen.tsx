@@ -107,18 +107,6 @@ export default function PreviewInsightsScreen() {
           />
           <GuideSection primaryTitle="You're making good progress!" primaryDetail="Your recent data shows steady progress toward your nutrition and weight goals." items={['Your logging coverage is strong enough to reveal useful patterns.', 'Your calorie intake has stayed close to target on most logged days.', 'Keep aiming for steady adherence rather than perfect days.']} />
         </>
-      ) : !state.premium ? (
-        <SectionCard title="Simulator is a Premium feature" icon={<previewIcons.premium size={19} color={theme.accent.foreground} />}>
-          <PreviewText variant="detail" tone="muted">Explore what-if scenarios, compare projected weight paths, and export a simulation report with Premium.</PreviewText>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <View style={{ flex: 1, minWidth: 160 }}><PreviewText variant="label">14-day free trial</PreviewText><PreviewText variant="caption" tone="muted">Review Premium without changing production billing.</PreviewText></View>
-            <View><PreviewText variant="label">$4.99/mo</PreviewText><PreviewText variant="caption" tone="muted">or $39.99/year</PreviewText></View>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1 }}><Button fullWidth onPress={() => dispatch({ type: 'NAVIGATE', route: 'premium' })}>Go Premium</Button></View>
-            <Button variant="secondary" onPress={() => dispatch({ type: 'SET_SCENARIO', scenario: 'premium-trial' })}>Preview Premium</Button>
-          </View>
-        </SectionCard>
       ) : (
         <>
           <SimulatorOutlookHero

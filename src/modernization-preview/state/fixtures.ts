@@ -409,7 +409,7 @@ export function createInitialPreviewState(): PreviewState {
     historyCustomRange: { start: '2026-09-01', end: '2026-09-27' },
     insightsRange: '1M',
     insightsCustomRange: { start: '2026-09-01', end: '2026-09-27' },
-    themeMode: 'system',
+    themeMode: 'light',
     accent: 'forest',
     scenario: 'baseline-free',
     premium: false,

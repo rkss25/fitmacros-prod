@@ -79,6 +79,21 @@ if (exists('src/modernization-preview/foundation/tokens.ts')) {
   }
 }
 
+
+if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/modernization-preview/state/fixtures.ts')) {
+  const themeSource = read('src/modernization-preview/foundation/theme.ts');
+  const fixtures = read('src/modernization-preview/state/fixtures.ts');
+  for (const forbiddenSurface of ['#111916', '#17221E', '#1C2924', '#21302A', '#25362F']) {
+    if (themeSource.includes(forbiddenSurface)) fail(`Authenticated appearance surfaces must be neutral and independent from the Forest accent; legacy green-tinted surface remains: ${forbiddenSurface}`);
+  }
+  if (!fixtures.includes("themeMode: 'light'")) fail('Modernization Preview baseline must open in the approved Light appearance for direct mockup review.');
+}
+
+if (exists('src/modernization-preview/components/Cards.tsx')) {
+  const cards = read('src/modernization-preview/components/Cards.tsx');
+  if (!cards.includes('height: 286')) fail('Canonical HeroCard must enforce one shared outer height across Nutrients, Weight, History, Insights and Simulator hero uses.');
+}
+
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
   const canonicalIconKeys = [
@@ -255,7 +270,7 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const food = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  if (!food.includes('PremiumFeatureGate')) fail('Preview Food Auto-Log does not expose the approved Premium gate for Free state.');
+  if (food.includes('PremiumFeatureGate')) fail('Modernization Preview must remain freely navigable; Auto-Log review cannot be blocked by the production Premium gate.');
   if (!food.includes('assistedLimits')) fail('Preview Food assisted-entry quota simulation is missing.');
 }
 

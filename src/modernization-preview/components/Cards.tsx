@@ -78,20 +78,22 @@ export function SectionCard({
 const styles = StyleSheet.create({
   surface: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: previewSpacing.sm,
+    borderRadius: 18,
+    padding: previewSpacing.md,
   },
   hero: {
+    height: 286,
     borderWidth: 1,
-    borderRadius: 14,
-    padding: previewSpacing.sm,
-    gap: previewSpacing.xs,
+    borderRadius: 18,
+    padding: previewSpacing.md,
+    gap: previewSpacing.sm,
+    overflow: 'hidden',
   },
   section: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: previewSpacing.sm,
-    gap: 6,
+    borderRadius: 18,
+    padding: previewSpacing.md,
+    gap: previewSpacing.sm,
   },
   compactSection: {
     paddingVertical: previewSpacing.xs,
@@ -99,7 +101,7 @@ const styles = StyleSheet.create({
     gap: previewSpacing.xxs,
   },
   header: {
-    minHeight: 26,
+    minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -107,6 +109,6 @@ const styles = StyleSheet.create({
   },
   headerCopy: { flex: 1, gap: 0 },
   headerIcon: { flexShrink: 0 },
-  sectionTitle: { fontSize: 14.5, lineHeight: 19, fontWeight: '700' },
-  subtitle: { fontSize: 10.5, lineHeight: 14 },
+  sectionTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  subtitle: { fontSize: 12, lineHeight: 16 },
 });

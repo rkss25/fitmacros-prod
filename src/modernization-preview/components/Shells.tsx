@@ -13,7 +13,7 @@ import { IconButton } from './Button';
 import { SearchField } from './Controls';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
-const PREVIEW_CONTROL_RESERVED_TOP = 38;
+const PREVIEW_CONTROL_RESERVED_TOP = 0;
 
 export function BrandLockup({ compact = false }: { compact?: boolean }) {
   const theme = usePreviewTheme();
@@ -67,13 +67,16 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
       <View style={[styles.publicTopNav, { paddingTop: insets.top, borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.canvas }]}>
         <BrandLockup />
-        <View style={styles.publicNavLinks} accessibilityLabel="Preview public navigation">
-          {['Product', 'How it works', 'Pricing'].map((label) => <PreviewText key={label} variant="caption" tone="muted">{label}</PreviewText>)}
-        </View>
+        {width >= 720 ? (
+          <View style={styles.publicNavLinks} accessibilityLabel="Preview public navigation">
+            {['Product', 'How it works', 'Pricing'].map((label) => <PreviewText key={label} variant="caption" tone="muted">{label}</PreviewText>)}
+          </View>
+        ) : null}
       </View>
       <View style={styles.publicChromeBody}>{children}</View>
     </View>
@@ -91,7 +94,7 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
       contentContainerStyle={[
         styles.loginContent,
         {
-          paddingTop: Math.max(74, insets.top + PREVIEW_CONTROL_RESERVED_TOP + 28),
+          paddingTop: Math.max(42, insets.top + 24),
           paddingBottom: Math.max(28, insets.bottom + 20),
           paddingHorizontal: width >= 720 ? previewSpacing.xl : previewSpacing.md,
         },
@@ -139,14 +142,14 @@ export function AuthenticatedTopNav() {
     else if (key === 'Enter') activateResult();
   };
 
-  const horizontalInset = width >= 720 ? previewSpacing.lg : previewSpacing.sm;
+  const horizontalInset = width >= 720 ? previewSpacing.lg : previewSpacing.md;
   return (
     <View
       style={[
         styles.topNav,
         {
-          minHeight: 52 + insets.top + PREVIEW_CONTROL_RESERVED_TOP,
-          paddingTop: insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+          minHeight: 58 + insets.top,
+          paddingTop: insets.top,
           paddingHorizontal: horizontalInset,
           backgroundColor: theme.colors.canvas,
           borderBottomColor: theme.colors.divider,
@@ -163,7 +166,7 @@ export function AuthenticatedTopNav() {
             style={[
               styles.searchResults,
               {
-                top: insets.top + PREVIEW_CONTROL_RESERVED_TOP + 49,
+                top: insets.top + 56,
                 backgroundColor: theme.colors.surfaceRaised,
                 borderColor: theme.colors.border,
               },
@@ -218,7 +221,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { dispatch } = usePreviewState();
-  const navWidth = width >= 720 ? 520 : undefined;
+  const navWidth = width >= 720 ? 430 : undefined;
   return (
     <View pointerEvents="box-none" style={[styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
       <View style={[styles.bottomNav, { width: navWidth, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
@@ -234,6 +237,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
               accessibilityLabel={item.label}
               accessibilityState={{ selected: active }}
               onPress={() => dispatch({ type: 'NAVIGATE', route: item.route })}
+              hitSlop={6}
               style={({ pressed }) => [styles.bottomItem, pressed && { transform: [{ scale: 1.045 }] }]}
             >
               {isAdd ? (
@@ -252,7 +256,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const contentWidth = width >= 720 ? 520 : undefined;
+  const contentWidth = width >= 720 ? 430 : undefined;
   return (
     <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
@@ -262,7 +266,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
         contentContainerStyle={[
           styles.screenContent,
           {
-            paddingBottom: (bottomDock ? 154 : 100) + insets.bottom,
+            paddingBottom: (bottomDock ? 166 : 112) + insets.bottom,
             width: contentWidth,
             alignSelf: 'center',
           },
@@ -299,8 +303,8 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         style={[
           styles.deepHeader,
           {
-            minHeight: 52 + insets.top + PREVIEW_CONTROL_RESERVED_TOP,
-            paddingTop: insets.top + PREVIEW_CONTROL_RESERVED_TOP,
+            minHeight: 58 + insets.top,
+            paddingTop: insets.top,
             borderBottomColor: theme.colors.divider,
           },
         ]}
@@ -315,7 +319,7 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         contentContainerStyle={[
           styles.deepContent,
           {
-            width: width >= 720 ? 520 : '100%',
+            width: width >= 720 ? 430 : '100%',
             paddingBottom: Math.max(28, insets.bottom + 20),
           },
         ]}
@@ -331,7 +335,7 @@ const styles = StyleSheet.create({
   brandMark: { width: 27, height: 27 },
   brandMarkCompact: { width: 23, height: 23 },
   brandWordmark: { fontSize: 16.5, lineHeight: 20, fontWeight: '700', letterSpacing: -0.25 },
-  closePreview: { position: 'absolute', zIndex: 10000, alignSelf: 'center', minHeight: 30, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  closePreview: { position: 'absolute', zIndex: 10000, alignSelf: 'center', minHeight: 32, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
   closePreviewText: { fontSize: 10.5, lineHeight: 13, fontWeight: '700' },
   loginContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   loginInner: { width: '100%', maxWidth: 430, gap: previewSpacing.md },
@@ -339,7 +343,7 @@ const styles = StyleSheet.create({
   publicChromeBody: { flex: 1 },
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
-  topNav: { borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 7, zIndex: 150 },
+  topNav: { minHeight: 66, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 10, zIndex: 150 },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
   topSearchField: { flex: 1, marginLeft: 2 },
   searchResults: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, maxHeight: 370, borderWidth: 1, borderRadius: 14, padding: previewSpacing.xs, gap: 2, zIndex: 300 },
@@ -347,14 +351,14 @@ const styles = StyleSheet.create({
   searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
   searchResultIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   searchResultCopy: { flex: 1 },
-  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.sm },
-  bottomNav: { width: '100%', maxWidth: 520, minHeight: 60, borderWidth: 1, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4 },
-  bottomItem: { minWidth: 54, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  bottomLabel: { fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
-  addCircle: { width: 43, height: 43, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginTop: -15 },
+  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
+  bottomNav: { width: '100%', maxWidth: 430, minHeight: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
+  bottomItem: { minWidth: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
+  addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: -18 },
   screenRoot: { flex: 1, position: 'relative' },
-  screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.sm, paddingTop: 7, gap: 7 },
-  floatingAction: { position: 'absolute', right: previewSpacing.md, zIndex: 2500 },
+  screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
+  floatingAction: { position: 'absolute', left: previewSpacing.md, right: previewSpacing.md, zIndex: 2500, alignItems: 'center' },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, flexDirection: 'row', alignItems: 'flex-end', zIndex: 100 },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },

@@ -6,7 +6,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewRoute } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
-import { HeroCard } from '../components/Cards';
+import { SurfaceCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
 import { RecordRowShell } from '../components/Records';
 import { SelectionChips } from '../components/Controls';
@@ -54,7 +54,7 @@ export default function PreviewMoreScreen() {
 
   return (
     <AuthenticatedScreenShell activeRoute="more">
-      <HeroCard style={styles.profileCard}>
+      <SurfaceCard style={styles.profileCard}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open Profile"
@@ -71,10 +71,10 @@ export default function PreviewMoreScreen() {
           </View>
           <Forward size={16} color={theme.colors.neutralIcon} />
         </Pressable>
-      </HeroCard>
+      </SurfaceCard>
 
       {!state.premium ? (
-        <HeroCard style={[styles.premiumCard, { backgroundColor: theme.accent.surface, borderColor: theme.accent.soft }]}>
+        <SurfaceCard style={[styles.premiumCard, { backgroundColor: theme.accent.surface, borderColor: theme.accent.soft }]}>
           <View style={styles.premiumRow}>
             <View style={[styles.crownCircle, { backgroundColor: theme.colors.surfaceRaised }]}><previewIcons.premium size={20} color={theme.accent.foreground} /></View>
             <View style={styles.profileCopy}>
@@ -83,7 +83,7 @@ export default function PreviewMoreScreen() {
             </View>
             <Button size="small" onPress={() => dispatch({ type: 'NAVIGATE', route: 'premium' })}>View Premium</Button>
           </View>
-        </HeroCard>
+        </SurfaceCard>
       ) : null}
 
       <MoreSection title="Settings">
@@ -151,21 +151,21 @@ export default function PreviewMoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: { padding: 10 },
-  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  avatar: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  profileCard: { padding: 16, borderRadius: 18 },
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   profileCopy: { flex: 1, gap: 0 },
-  profileName: { fontSize: 14, lineHeight: 18 },
-  profileMeta: { fontSize: 9.5, lineHeight: 12 },
-  premiumCard: { padding: 9 },
-  premiumRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  profileName: { fontSize: 17, lineHeight: 22 },
+  profileMeta: { fontSize: 11.5, lineHeight: 15 },
+  premiumCard: { padding: 14, borderRadius: 18 },
+  premiumRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   crownCircle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  premiumTitle: { fontSize: 13.5, lineHeight: 17 },
-  premiumDetail: { fontSize: 9, lineHeight: 12 },
-  rowIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  settingBlock: { minHeight: 45, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 3 },
+  premiumTitle: { fontSize: 16, lineHeight: 21 },
+  premiumDetail: { fontSize: 11, lineHeight: 15 },
+  rowIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  settingBlock: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 3 },
   settingLabel: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  settingText: { fontSize: 11.5, lineHeight: 15 },
+  settingText: { fontSize: 14, lineHeight: 18 },
   themeChips: { maxWidth: 210 },
   swatchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   swatchButton: { width: 25, height: 25, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

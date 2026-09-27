@@ -88,7 +88,7 @@ export const previewRadii = Object.freeze({
   md: 8,
   lg: 10,
   xl: 12,
-  card: 12,
+  card: 18,
   pill: 999,
 });
 
@@ -109,13 +109,13 @@ export const previewControlSizes = Object.freeze({
 export const previewTypography = Object.freeze({
   size: {
     caption: 12,
-    detail: 13,
+    detail: 14,
     body: 15,
     button: 15,
-    label: 13,
-    section: 17,
-    title: 22,
-    hero: 28,
+    label: 14,
+    section: 18,
+    title: 24,
+    hero: 30,
   },
   lineHeight: {
     tight: 18,

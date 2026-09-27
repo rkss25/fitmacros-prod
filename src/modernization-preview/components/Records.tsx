@@ -113,13 +113,13 @@ export function FoodThumbnail({ label, size = 42 }: { label: string; size?: numb
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: previewControlSizes.preferredRow, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, borderBottomWidth: StyleSheet.hairlineWidth },
-  compactRow: { minHeight: 43, paddingVertical: 4 },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  compactRow: { minHeight: 56, paddingVertical: 7 },
   leading: { flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 0 },
   trailing: { flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center' },
-  rowTitle: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
-  rowDetail: { fontSize: 9.8, lineHeight: 13 },
+  rowTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
+  rowDetail: { fontSize: 11.5, lineHeight: 15 },
   metricDot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },

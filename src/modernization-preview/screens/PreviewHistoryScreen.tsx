@@ -40,6 +40,9 @@ export default function PreviewHistoryScreen() {
       activeRoute="history"
       floatingAction={state.historyMode === 'adjustment' ? (
         <Button
+          fullWidth
+          size="large"
+          style={{ maxWidth: 290, borderRadius: 999 }}
           onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}
           icon={<Add size={18} color="#FFFFFF" />}
         >

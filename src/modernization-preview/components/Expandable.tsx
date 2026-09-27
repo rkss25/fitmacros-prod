@@ -84,17 +84,17 @@ export function GuideSection({
 }
 
 const styles = StyleSheet.create({
-  section: { borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
-  header: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: previewSpacing.sm },
+  section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
+  header: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: previewSpacing.md },
   headerIcon: { width: 20, alignItems: 'center' },
-  title: { flex: 1, fontSize: 14.5, lineHeight: 19, fontWeight: '700' },
-  body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingTop: 7, paddingBottom: 9, gap: 5 },
-  primaryInsight: { borderRadius: 9, padding: 8, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  title: { flex: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
+  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   insightIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   primaryCopy: { flex: 1, gap: 1 },
-  primaryTitle: { fontSize: 11.5, lineHeight: 15 },
-  primaryDetail: { fontSize: 10, lineHeight: 13 },
+  primaryTitle: { fontSize: 13, lineHeight: 17 },
+  primaryDetail: { fontSize: 11.5, lineHeight: 16 },
   guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 4 },
   bullet: { width: 5, height: 5, borderRadius: 3, marginTop: 5 },
-  guideText: { flex: 1, fontSize: 10, lineHeight: 13.5 },
+  guideText: { flex: 1, fontSize: 11.5, lineHeight: 16 },
 });

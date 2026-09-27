@@ -12,7 +12,6 @@ import { PreviewText } from '../components/PreviewText';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton, CircularActionButton } from '../components/Button';
 import { FoodWorkspace, QuickLogActionDock } from '../components/FoodWorkspace';
-import { PremiumFeatureGate } from '../components/ProfileMorePremium';
 
 type MealFilter = 'All' | 'Breakfast' | 'Lunch' | 'Dinner' | 'Meals';
 type QuickSource = 'All' | 'Recent' | 'Favorites' | 'Templates' | 'System';
@@ -54,7 +53,6 @@ export default function PreviewFoodScreen() {
       if (mealFilter !== 'All' && mealFilter !== 'Meals' && !item.autoLogOccurrences.some((occ) => occ.category === mealFilter)) return false;
       return true;
     }
-    if (!state.premium && item.source === 'recent') return false;
     if (sourceFilter === 'Recent' && item.source !== 'recent') return false;
     if (sourceFilter === 'Favorites' && !item.favorite) return false;
     if (sourceFilter === 'Templates' && item.source !== 'template') return false;
@@ -94,14 +92,6 @@ export default function PreviewFoodScreen() {
         secondaryOptions={secondaryOptions}
         onSecondaryFilterChange={(value) => state.foodMode === 'quick-log' ? setSourceFilter(value as QuickSource) : setEnabledFilter(value as EnabledFilter)}
       >
-        {state.foodMode === 'auto-log' && !state.premium ? (
-          <PremiumFeatureGate
-            title="Auto-Log is a Premium feature"
-            description="Schedule foods to log automatically at the meal, time and servings you choose."
-            onGoPremium={() => dispatch({ type: 'NAVIGATE', route: 'premium' })}
-            onPreviewPremium={() => dispatch({ type: 'SET_SCENARIO', scenario: 'premium-trial' })}
-          />
-        ) : (
         <SectionCard title="Available Foods" icon={<previewIcons.eaten size={18} color={theme.accent.foreground} />} trailing={<CountPill>{visible.length}</CountPill>}>
           {visible.length === 0 ? <PreviewText variant="detail" tone="muted">No foods match these filters.</PreviewText> : visible.map((item) => {
             let trailing = null;
@@ -121,7 +111,6 @@ export default function PreviewFoodScreen() {
             return <FoodEntryRow key={item.id} food={item} trailing={trailing} />;
           })}
         </SectionCard>
-        )}
       </FoodWorkspace>
     </AuthenticatedScreenShell>
   );

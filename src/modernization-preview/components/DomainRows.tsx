@@ -28,7 +28,7 @@ export function FoodEntryRow({
   return (
     <RecordRowShell
       compact={compact}
-      leading={<FoodThumbnail label={food.name} size={compact ? 37 : 40} />}
+      leading={<FoodThumbnail label={food.name} size={compact ? 42 : 46} />}
       title={food.name}
       detail={detail}
       onPress={onPress}
@@ -81,6 +81,6 @@ const styles = StyleSheet.create({
   weightDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   weightDotInner: { width: 7, height: 7, borderRadius: 4 },
   bold: { fontWeight: '700' },
-  foodMeta: { fontSize: 9.4, lineHeight: 12.5 },
-  dailyMeta: { fontSize: 9.5, lineHeight: 13 },
+  foodMeta: { fontSize: 10.5, lineHeight: 14 },
+  dailyMeta: { fontSize: 10.5, lineHeight: 14 },
 });

@@ -121,8 +121,8 @@ export function NutritionSummaryHero({
             subValue={`/ ${metric.target} g`}
             suffix=""
             color={metric.color}
-            size={68}
-            strokeWidth={6}
+            size={78}
+            strokeWidth={7}
           />
         ))}
       </View>
@@ -256,7 +256,7 @@ export function InsightsOverallProgressHero({
       <View style={styles.ringRow}>
         {dimensions.map((dimension) => (
           <View key={dimension.label} style={styles.dimensionItem}>
-            <MetricRing label={dimension.label} value={dimension.score} color={theme.accent.foreground} size={58} strokeWidth={5} />
+            <MetricRing label={dimension.label} value={dimension.score} color={theme.accent.foreground} size={64} strokeWidth={6} />
             {dimension.detail ? <PreviewText variant="caption" tone="muted" style={styles.dimensionDetail}>{dimension.detail}</PreviewText> : null}
           </View>
         ))}
@@ -303,55 +303,55 @@ export function InsightsTrendExplorer<Metric extends string>({
 const styles = StyleSheet.create({
   metricRingWrap: { flex: 1, minWidth: 58, alignItems: 'center', gap: 3 },
   metricRingValue: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  ringPrimary: { fontSize: 12.5, lineHeight: 15, fontWeight: '700' },
-  ringPrimaryLarge: { fontSize: 27, lineHeight: 29 },
-  ringSub: { fontSize: 8.5, lineHeight: 10.5 },
-  ringLabel: { textAlign: 'center', fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
-  metricBarStack: { gap: 3, paddingVertical: 1 },
+  ringPrimary: { fontSize: 15, lineHeight: 18, fontWeight: '700' },
+  ringPrimaryLarge: { fontSize: 30, lineHeight: 32 },
+  ringSub: { fontSize: 10, lineHeight: 12 },
+  ringLabel: { textAlign: 'center', fontSize: 11.5, lineHeight: 15, fontWeight: '600' },
+  metricBarStack: { gap: 6, paddingVertical: 5 },
   metricBarHeader: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metricBarLabel: { width: 76, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metricBarLabelText: { fontSize: 10, lineHeight: 13 },
-  metricBarValue: { flex: 1, fontSize: 11.5, lineHeight: 15 },
-  metricBarTarget: { minWidth: 74, textAlign: 'right', fontSize: 9.5, lineHeight: 12 },
-  metricBarPercent: { width: 30, textAlign: 'right', fontWeight: '700', fontSize: 9.5 },
-  metricBarTrack: { height: 6, marginLeft: 81, marginRight: 34, borderRadius: previewRadii.pill, overflow: 'hidden' },
+  metricBarLabel: { width: 86, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metricBarLabelText: { fontSize: 12, lineHeight: 15 },
+  metricBarValue: { flex: 1, fontSize: 13, lineHeight: 17 },
+  metricBarTarget: { minWidth: 86, textAlign: 'right', fontSize: 10.5, lineHeight: 14 },
+  metricBarPercent: { width: 34, textAlign: 'right', fontWeight: '700', fontSize: 10.5 },
+  metricBarTrack: { height: 7, marginLeft: 91, marginRight: 38, borderRadius: previewRadii.pill, overflow: 'hidden' },
   metricBarFill: { height: '100%', borderRadius: previewRadii.pill },
-  progressHero: { gap: 7 },
-  eyebrow: { fontSize: 9, lineHeight: 12, letterSpacing: 0.45, fontWeight: '700' },
-  progressTop: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  progressHero: { gap: 10 },
+  eyebrow: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.45, fontWeight: '700' },
+  progressTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   scoreGauge: { flexShrink: 0, alignItems: 'center' },
   scoreGaugeCopy: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingTop: 8 },
-  scoreNumber: { fontSize: 28, lineHeight: 29 },
-  scoreSub: { fontSize: 8.5, lineHeight: 10.5 },
+  scoreNumber: { fontSize: 32, lineHeight: 34 },
+  scoreSub: { fontSize: 9.5, lineHeight: 12 },
   progressContext: { flex: 1, gap: 6, minWidth: 160 },
-  progressStatus: { borderRadius: 9, padding: 8, gap: 2 },
+  progressStatus: { borderRadius: 12, padding: 11, gap: 4 },
   progressStatusTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  progressStatusLabel: { fontSize: 10.5, lineHeight: 13 },
-  progressStatusNote: { fontSize: 9, lineHeight: 12 },
+  progressStatusLabel: { fontSize: 12.5, lineHeight: 16 },
+  progressStatusNote: { fontSize: 10.5, lineHeight: 14 },
   weightContext: { flexDirection: 'row', alignItems: 'center', gap: 6, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
   weightPair: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   weightValueBlock: { minWidth: 58 },
-  weightValue: { fontSize: 10.5, lineHeight: 13 },
-  weightCaption: { fontSize: 8.4, lineHeight: 10.5 },
+  weightValue: { fontSize: 12.5, lineHeight: 16 },
+  weightCaption: { fontSize: 9.5, lineHeight: 12 },
   weightArrow: { fontSize: 13 },
   heroDivider: { height: StyleSheet.hairlineWidth },
   ringRow: { flexDirection: 'row', justifyContent: 'space-around', gap: 4 },
   dimensionItem: { flex: 1, alignItems: 'center', gap: 1, minWidth: 72 },
-  dimensionDetail: { textAlign: 'center', fontSize: 8.3, lineHeight: 10.5 },
-  trendCard: { gap: 6 },
+  dimensionDetail: { textAlign: 'center', fontSize: 9.5, lineHeight: 12 },
+  trendCard: { gap: 10 },
   kpiFooter: { flexDirection: 'row', gap: 0, paddingTop: 2 },
   kpi: { flex: 1, minWidth: 72, alignItems: 'center', gap: 1, paddingHorizontal: 5 },
   kpiDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: 'rgba(120,128,123,0.28)' },
-  kpiValue: { fontSize: 11.5, lineHeight: 14 },
-  kpiLabel: { fontSize: 8.5, lineHeight: 11 },
-  nutritionHero: { gap: 6 },
-  calorieRow: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-around', gap: 8 },
+  kpiValue: { fontSize: 13, lineHeight: 17 },
+  kpiLabel: { fontSize: 9.5, lineHeight: 12 },
+  nutritionHero: { gap: 10 },
+  calorieRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: 12, flex: 1 },
   calorieRingCell: { flex: 1.15, alignItems: 'center' },
-  energySide: { flex: 0.85, minWidth: 108, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 10, justifyContent: 'center', gap: 6 },
+  energySide: { flex: 0.85, minWidth: 118, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 14, justifyContent: 'center', gap: 10 },
   energyMetric: { gap: 0 },
   energyLabel: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  energyValue: { fontSize: 21, lineHeight: 23 },
-  energyHelper: { fontSize: 9.2, lineHeight: 11.5 },
+  energyValue: { fontSize: 24, lineHeight: 27 },
+  energyHelper: { fontSize: 10.5, lineHeight: 13 },
   energyDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  macroRingRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', gap: 4 },
+  macroRingRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', gap: 8 },
 });

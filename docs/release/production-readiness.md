@@ -196,3 +196,8 @@ Native analytics/Crashlytics/notifications/consent (Phase 2J) and native AdMob (
 ## 2026-09-27 Modernization Preview auth-boundary navigation corrective
 
 The browser Preview launcher now crosses the production/Preview isolation boundary with full-document navigation. This prevents an Expo Router transition from tearing down the production `AuthSessionProvider` while the outgoing Admin route is still rendering. Direct `/modernization` browser loads are recognized by the root layout before production auth runtime mounts, and web Close Preview returns to `/admin` through a fresh document navigation. The Preview remains deterministic/local-only and does not authenticate or consume production auth state.
+
+
+### Modernization Preview visual-conformance corrective — 2026-09-27
+
+Source corrective completed for the isolated Preview foundation: neutral Light/Dark appearance ownership, accent-only Forest/Indigo/Burgundy semantics, canonical shared HeroCard/shell/tab geometry, production-derived onboarding composition, freely inspectable Auto-Log/Simulator states, and strengthened primary-nav interaction targets. This does not authorize production authenticated-screen migration; deployed visual/runtime review remains required before the Preview can be accepted.

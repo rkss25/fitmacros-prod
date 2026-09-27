@@ -1,3 +1,12 @@
+## 2026-09-27 — Modernization Preview visual-conformance corrective
+
+- Corrected the Modernization Preview foundation so Light/Dark own neutral surfaces independently from Forest/Indigo/Burgundy accent families; the Preview baseline now opens in Light appearance for direct comparison with the approved mockups.
+- Re-established hard shared geometry contracts for the authenticated shell, canonical HeroCard, page-level segmented tabs, quick filters, date/range controls, rows, expandable sections, and floating bottom navigation.
+- Rebuilt Preview onboarding around the existing production onboarding composition contract instead of the previously invented generic wizard, while preserving isolated dummy state.
+- Removed Preview-only Premium blocking from Auto-Log and Simulator so all approved modernization states remain freely reviewable without production entitlement dependencies.
+- Corrected Adjustment `Add food` placement to the shared centered floating action treatment and increased row/card hierarchy to match the approved mockup proportions.
+- Preserved the working isolated `/modernization` runtime, CanvasKit/Skia setup, local Preview state, navigation architecture, production-auth boundary, and Close Preview behavior.
+
 # Changelog
 
 ## 2026-09-27 — Modernization Preview auth-boundary navigation corrective

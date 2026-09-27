@@ -167,7 +167,7 @@ function WeightHero({ range, current, target }: { range: Range; current: number;
         embedded
         title="Weight progress"
         labels={labels}
-        height={180}
+        height={176}
         series={[
           { key: 'checked', label: 'Checked-in', color: theme.accent.foreground, showPoints: true, values: [80.4, 79.8, 79.4, 78.9, 78.6, 78.4, current] },
           { key: 'projected', label: 'Projected', color: theme.status.success, values: [79.8, 79.0, 78.3, 77.5, 76.8, 76.2, 75.6] },
@@ -203,5 +203,5 @@ const styles = StyleSheet.create({
   weightSummaryRow: { flexDirection: 'row', alignItems: 'stretch' },
   summaryKpi: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 1 },
   summaryDivider: { width: StyleSheet.hairlineWidth, marginVertical: 4 },
-  summaryValue: { fontSize: 24, lineHeight: 28 },
+  summaryValue: { fontSize: 26, lineHeight: 30 },
 });
