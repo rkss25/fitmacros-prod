@@ -1,0 +1,35 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.expo/
+.metro-cache/
+/ios
+/android
+*.log
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+android/app/build
+android/capacitor-cordova-android-plugins/build
+android/.gradle
+android/build
+.DS_Store
+android/local.properties
+android/.idea/workspace.xml
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+# Local-only environment overrides. Tracked baseline .env files are intentionally preserved for the current fitmacros workflow.
+.env.local
+.env.*.local
+functions/.env.local
+functions/.env.*.local
+
+# Native signing credentials are managed remotely by EAS and must never be committed.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
