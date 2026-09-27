@@ -23,6 +23,10 @@ if (!existsSync(source)) {
 }
 
 mkdirSync(dirname(destination), { recursive: true });
-copyFileSync(source, destination);
+const sourceBytes = statSync(source).size;
+const destinationBytes = existsSync(destination) ? statSync(destination).size : -1;
+if (destinationBytes !== sourceBytes) {
+  copyFileSync(source, destination);
+}
 const bytes = statSync(destination).size;
-console.log(`[skia:web] CanvasKit ready: public/canvaskit.wasm (${bytes} bytes).`);
+console.log(`[skia:web] CanvasKit ready: public/canvaskit.wasm (${bytes} bytes${destinationBytes === sourceBytes ? ', unchanged' : ''}).`);

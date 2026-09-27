@@ -121,7 +121,9 @@ if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
 
 if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {
   const webRoute = read('src/app/(modernization-preview)/modernization.web.tsx');
-  if (!webRoute.includes('WithSkiaWeb')) fail('Preview web route is missing deferred React Native Skia loading.');
+  if (webRoute.includes("import { WithSkiaWeb")) fail('Preview web route must not statically import WithSkiaWeb because Expo static rendering evaluates route modules in Node.');
+  if (!webRoute.includes("await import('@shopify/react-native-skia/lib/module/web')")) fail('Preview web route must defer React Native Skia loading until the hydrated browser runtime.');
+  if (!webRoute.includes('LoadSkiaWeb')) fail('Preview web route must initialize CanvasKit before importing the Skia-dependent Preview implementation.');
   if (!webRoute.includes("import('@/modernization-preview/PreviewRouteEntry')")) fail('Preview web route must load a component outside the Expo app directory after CanvasKit is ready.');
 }
 

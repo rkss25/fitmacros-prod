@@ -1,3 +1,11 @@
+# 2026-09-27 — Modernization Preview web export corrective
+
+- Fixed the Vercel/Expo static-export crash caused by CanvasKit being initialized while Expo Router prerendered `/modernization` in Node. The web Preview route now bootstraps Skia only after browser hydration, then dynamically imports the Skia-dependent Preview.
+- Removed the duplicate CanvasKit `postinstall` setup; web/dev commands prepare CanvasKit explicitly once in their own execution paths.
+- Reduced the Vercel deployment-critical build path to CanvasKit preparation, SEO generation, Expo export, service-worker stamping, and final export validation; source/hardening validators remain available through their dedicated commands.
+- Pinned the root Node runtime to the Node 22 major (`22.x`) so Vercel does not silently advance the build to a future Node major.
+- No public-page design, production authenticated behavior, Firebase logic, billing, Brain/domain logic, or Modernization Preview visual composition was changed.
+
 ## 2026-09-27 — Modernization Preview approved mockup composition
 
 - Completed the mockup-driven Stage A consumer Preview on top of the isolated modernization foundation; approved masterplan images are reference material only and are recreated through real React Native UI rather than embedded screenshots.

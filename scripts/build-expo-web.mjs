@@ -38,12 +38,10 @@ if (!existsSync(expoCli)) {
 const environmentBridge = applyExpoPublicEnvironmentAliases(process.env);
 console.log(`[web:build] client environment bridge: ${environmentBridge.applied.length} EXPO_PUBLIC_* aliases populated from existing client-safe VITE_* values.`);
 
-// Keep the production-candidate web pipeline linear. Each substantive check runs once.
+// Keep Vercel's deployment-critical path intentionally small. Source/hardening
+// validators remain available through their dedicated validation commands and CI.
 runNode('Skia CanvasKit', ['./scripts/setup-skia-web.mjs']);
-runNode('public content', ['./scripts/validate-public-content.mjs', '--content-only']);
 runNode('SEO assets', ['./scripts/generate-seo-assets.mjs']);
-runNode('public assets', ['./scripts/validate-expo-public-assets.mjs']);
-runNode('Expo web source', ['./scripts/validate-expo-web-foundation.mjs', '--source-only']);
 run('Expo static export', process.execPath, [expoCli, 'export', '--platform', 'web']);
 runNode('service-worker build stamp', ['./scripts/stamp-service-worker-build.mjs']);
 runNode('Expo web export', ['./scripts/validate-expo-web-foundation.mjs']);

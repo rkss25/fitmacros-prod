@@ -200,7 +200,6 @@
     "native:e2e:maestro:authenticated": "maestro test .maestro/phase2m/authenticated",
     "migration:phase2m:release:gate": "npm run migration:phase2m:source:validate && node ./scripts/validate-phase2m-release-gate.mjs",
     "skia:web:setup": "node ./scripts/setup-skia-web.mjs",
-    "postinstall": "node ./scripts/setup-skia-web.mjs",
     "modernization:preview:source:validate": "node ./scripts/validate-modernization-preview.mjs",
     "modernization:preview:test": "vitest run src/modernization-preview/state --pool=forks --poolOptions.forks.singleFork=true",
     "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:test && npm run expo:typecheck"
@@ -267,7 +266,7 @@
     "vitest": "^3.2.4"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "packageManager": "npm@10.9.2",
   "main": "expo-router/entry",

@@ -111,7 +111,7 @@ Stage A introduces the modernization chart stack as pinned dependencies:
 
 `TrendChartShell` and `ProjectionPathChart` provide the shared Preview chart contract. Screen compositions supply data/labels/series semantics; the shared chart layer does not calculate Brain, nutrition, weight or Simulator values.
 
-For web/PWA, the `/modernization` web route defers loading the Preview implementation through `WithSkiaWeb` so Skia-dependent modules outside the Expo Router app directory are evaluated only after CanvasKit is ready. `scripts/setup-skia-web.mjs` copies the locked CanvasKit WASM from the installed package into `public/canvaskit.wasm`; dev, web export and postinstall paths invoke that setup.
+For web/PWA, the `/modernization` route is intentionally client-bootstrapped. Expo static export evaluates route modules in Node, so the route does **not** statically import React Native Skia. After hydration it dynamically imports `LoadSkiaWeb`, initializes CanvasKit from `/canvaskit.wasm`, and only then dynamically imports the Skia-dependent Preview implementation from outside the Expo Router app directory. `scripts/setup-skia-web.mjs` prepares the locked CanvasKit WASM for dev and web export; it is no longer a package `postinstall` side effect.
 
 The dependency lock was reconciled and validated with an offline `npm install --package-lock-only --ignore-scripts --offline` replay. Actual CanvasKit/browser rendering still requires a dependency-installed runtime and remains a separate validation gate.
 
