@@ -148,6 +148,12 @@ export const previewElevation = Object.freeze({
   },
 });
 
+export const previewLayout = Object.freeze({
+  authenticatedMaxWidth: 960,
+  bottomNavMaxWidth: 620,
+  topNavHeight: 58,
+});
+
 export const previewHeroGeometry = Object.freeze({
   breakpoint: 720,
   compactHeight: 300,

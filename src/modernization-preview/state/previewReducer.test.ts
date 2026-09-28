@@ -24,6 +24,21 @@ describe('Modernization Preview reducer', () => {
     expect(initial.foodLogs).toHaveLength(createInitialPreviewState().foodLogs.length);
   });
 
+
+  it('keeps More and its deep routes navigable through the shared preview router', () => {
+    let state = createInitialPreviewState();
+    state = previewReducer(state, { type: 'NAVIGATE', route: 'more' });
+    expect(state.phase).toBe('authenticated');
+    expect(state.route).toBe('more');
+
+    state = previewReducer(state, { type: 'NAVIGATE', route: 'support' });
+    expect(state.route).toBe('support');
+    expect(state.routeHistory.at(-1)).toBe('more');
+
+    state = previewReducer(state, { type: 'BACK' });
+    expect(state.route).toBe('more');
+  });
+
   it('supports independent theme/accent and scenario review state', () => {
     let state = createInitialPreviewState();
     state = previewReducer(state, { type: 'SET_THEME', mode: 'dark' });

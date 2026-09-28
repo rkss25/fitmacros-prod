@@ -1,3 +1,13 @@
+## 2026-09-28 — Shared-component convergence + More-route corrective
+
+- Stabilized Home shared ownership before cross-screen alignment: calendar content now opens through the canonical React Native `Modal` portal instead of participating in the fixed-height Date Navigator/Range Selector tree, so opening a date picker cannot resize/corrupt the six-slot control.
+- Canonical logged-entry removal now lives in `RecordRemoveAction` and uses Minus for Food, Weight and History logged-entry contexts. Confirmation remains mandatory and destructive semantics stay in the shared confirmation flow.
+- Authenticated Preview buttons now take their flat/pill geometry and primary/secondary/destructive treatment from one shared `Button`; screen-local button radii/gradient/embossed fills were removed.
+- Expanded Search is owned entirely by `AuthenticatedTopNav`: results span the full authenticated working-space width, visually continue the Top Nav surface, and use the same border language without inheriting screen-content gutters. Normal/search header geometry remains fixed.
+- The retired Preview bottom-sheet implementation was removed. Normal detail/composer experiences use the same modal-window/composer foundation; camera remains a purpose-specific full-screen interface.
+- `AuthenticatedScreenShell`, shared layout maxima, `RecordRowShell`, `MoreSection`, modal/button primitives and removal actions are now used as the alignment owners across existing Preview screens. More routing already existed in the reducer/navigator; this checkpoint strengthens the More composition and adds explicit More -> deep page -> Back regression coverage.
+- `src/modernization-preview/**` remains the single clean Preview source tree. Production authenticated UI, Firebase, billing, Brain/domain logic, production stores and real-user data remain unchanged. Browser/PWA/iOS/Android runtime and visual acceptance remain open.
+
 ## 2026-09-28 — Home shared-modal/calendar + canonical geometry corrective
 
 - Default and active Search now reserve identical fixed Top Nav geometry so entering Search cannot lift the authenticated content; result expansion remains below that fixed header.

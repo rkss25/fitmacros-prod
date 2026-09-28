@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
@@ -11,8 +11,8 @@ import { HeroCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
 import { ExpandableSection, GuideSection } from '../components/Expandable';
 import { FoodEntryRow, WeightEntryRow } from '../components/DomainRows';
-import { RecordList } from '../components/Records';
-import { Button, CircularActionButton } from '../components/Button';
+import { RecordList, RecordRemoveAction } from '../components/Records';
+import { Button } from '../components/Button';
 import { NutritionSummaryHero } from '../components/Analytics';
 import { TrendChartShell } from '../charts/TrendChartShell';
 import type { DateRangeValue } from '../components/DatePickerLauncher';
@@ -56,8 +56,6 @@ export default function PreviewHomeScreen() {
   }, [sortedAllWeights]);
 
 
-  const Delete = previewIcons.delete;
-  const Remove = previewIcons.remove;
   const FoodLogIcon = previewIcons.mealLog;
   const Scale = previewIcons.weight;
 
@@ -103,12 +101,9 @@ export default function PreviewHomeScreen() {
                   food={log}
                   logged={log}
                   trailing={state.homeDate === TODAY ? (
-                    <CircularActionButton
-                      label={`Delete ${log.name}`}
-                      tone="danger"
-                      size={28}
+                    <RecordRemoveAction
+                      label={`Remove ${log.name}`}
                       onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
-                      icon={<Remove size={16} color="#FFFFFF" strokeWidth={2.6} />}
                     />
                   ) : undefined}
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
@@ -163,12 +158,9 @@ export default function PreviewHomeScreen() {
                   item={item}
                   previousWeightKg={previousWeightById.get(item.id)}
                   trailing={(
-                    <CircularActionButton
-                      label={`Delete ${item.weightKg.toFixed(1)} kg check-in`}
-                      tone="danger"
-                      size={28}
+                    <RecordRemoveAction
+                      label={`Remove ${item.weightKg.toFixed(1)} kg check-in`}
                       onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: `${item.weightKg.toFixed(1)} kg check-in`, action: 'delete-weight-checkin', checkInId: item.id } })}
-                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
                     />
                   )}
                 />
@@ -338,5 +330,5 @@ const styles = StyleSheet.create({
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },
   summaryValueWide: { fontSize: 21, lineHeight: 24 },
   summaryUnit: { fontSize: 9.5, lineHeight: 12 },
-  logWeightButton: { height: 44, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.lg },
+  logWeightButton: { height: 44, paddingHorizontal: previewSpacing.lg },
 });

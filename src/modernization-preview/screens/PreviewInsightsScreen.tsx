@@ -9,7 +9,6 @@ import type { PreviewInsightsMode, PreviewRangeSelection } from '../state/types'
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SegmentedControl, RangeSelector } from '../components/Controls';
 import { SectionCard } from '../components/Cards';
-import { Button } from '../components/Button';
 import { PreviewText } from '../components/PreviewText';
 import { GuideSection } from '../components/Expandable';
 import { ProjectionPathChart, type PreviewChartSeries } from '../charts/TrendChartShell';

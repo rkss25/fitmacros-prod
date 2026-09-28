@@ -12,19 +12,19 @@ The approved masterplan images are **visual references only**. They are not embe
 
 | Approved state | Preview implementation | How to reach/review it |
 | --- | --- | --- |
-| Home — Nutrients | `PreviewHomeScreen` + canonical fixed HeroCard, shared native date pill, persistent collapsed Guide highlight, semantic Food Log rows | Complete Preview onboarding → Home → Nutrients |
+| Home — Nutrients | `PreviewHomeScreen` + canonical responsive HeroCard, shared Date Navigator + compact calendar modal, persistent collapsed Guide highlight, canonical Food Log rows | Complete Preview onboarding → Home → Nutrients |
 | Home — Weight | `PreviewHomeScreen` + canonical fixed HeroCard, shared native range pill, labeled/legend chart, Guide, paged Weight Log + Log weight action | Home → Weight |
-| Food Details bottom sheet | Shared `BottomSheetShell` + read-only food details composition | Home Nutrients → tap a food name/image |
+| Food Details popup | Shared `ModalWindowShell` + rich food details composition | Home Nutrients → tap a food name/image |
 | Top Navigation — search active | Shared `AuthenticatedTopNav` in-place search/results | Tap Search in any primary authenticated Preview destination |
 | History — review | `PreviewHistoryScreen` + range summary + Daily Breakdown | Bottom nav → History → History |
-| History — Day Details | Shared read-only day-details bottom sheet | History → tap a Daily Breakdown detail action |
+| History — Day Details | Shared read-only day-details popup modal | History → tap a Daily Breakdown detail action |
 | History — Adjustment | `PreviewHistoryScreen` Adjustment composition | History → Adjustment |
 | Adjustment — Add Food | Shared large bottom-sheet workspace with live totals/filter/multi-add | History → Adjustment → Add food |
 | Food — Quick Log | `PreviewFoodScreen` + shared `FoodWorkspace`/row/action dock | Center + → Quick Log |
 | Quick Log — meal category picker | Shared non-modal `AnchoredPopover` + `MealCategoryPicker` | Quick Log → tap a row + |
 | Quick Log — Photo | Shared `CameraCaptureShell` photo variant | Quick Log → Photo |
 | Quick Log — Barcode | Shared `CameraCaptureShell` barcode variant | Quick Log → Barcode |
-| Quick Log — Voice | Shared Voice capture bottom sheet | Quick Log → Voice |
+| Quick Log — Voice | Shared Voice capture popup modal | Quick Log → Voice |
 | Quick Log — Manual review/create | Shared `ComposerLayout` Manual food form | Quick Log → Manual, or complete Photo/Barcode/Voice simulation |
 | Food — Auto-Log | Same `FoodWorkspace` + Auto-Log filters/toggles | Use Premium fixture → Food → Auto-Log |
 | Auto-Log configuration | Shared `AutoLogComposer` | Auto-Log → enable an unscheduled template or edit via configured state |
@@ -67,7 +67,7 @@ Mockup composition remains shared-component-first. The canonical Preview invento
 - form controls, segmented controls, quick filters, search, ranges and date navigation;
 - authenticated/public/login/deep-page shells and navigation;
 - structural/domain record rows;
-- bottom sheets, composers, anchored popovers and camera capture;
+- popup modals, composers, anchored popovers and camera capture;
 - Food workspace/action dock/Auto-Log composer;
 - loading/empty/error/toast/async feedback;
 - metric rings/bars and Victory Native XL + React Native Skia chart shells;

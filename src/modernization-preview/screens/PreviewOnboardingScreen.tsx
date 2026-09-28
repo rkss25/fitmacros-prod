@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewOnboardingDraft } from '../state/types';
@@ -104,7 +104,7 @@ export default function PreviewOnboardingScreen() {
 
         {!automatic ? (
           <View style={styles.actionRail}>
-            <Button fullWidth size="large" style={styles.primaryButton} onPress={step === 11 ? () => dispatch({ type: 'COMPLETE_ONBOARDING' }) : next}>
+            <Button fullWidth size="large" onPress={step === 11 ? () => dispatch({ type: 'COMPLETE_ONBOARDING' }) : next}>
               {step === 11 ? 'Enter fitmacros' : 'Continue'}
             </Button>
           </View>
@@ -225,5 +225,4 @@ const styles = StyleSheet.create({
   welcomeIcon: { width: 82, height: 82, borderRadius: 41, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center', maxWidth: 320 },
   actionRail: { paddingTop: 8, paddingBottom: 4 },
-  primaryButton: { borderRadius: previewRadii.pill },
 });

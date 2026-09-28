@@ -2,11 +2,11 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory } from '../state/types';
-import { AnchoredPopover, BottomSheetShell, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalWindowShell } from './Overlays';
+import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
@@ -94,9 +94,9 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
   const displayLogs = logs.length ? logs : state.foodLogs.slice(0, 4).map((item, index) => ({ ...item, id: `${date}-sample-${index}`, timestamp: `${date}T${String(12 + index).padStart(2, '0')}:15:00.000Z` }));
   const totals = displayLogs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
   return (
-    <BottomSheetShell
+    <ModalWindowShell
       title={formatDate(date)}
-      height="large"
+      maxWidth={640}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={<Button fullWidth onPress={() => { dispatch({ type: 'SET_ADJUSTMENT_DATE', date }); dispatch({ type: 'SET_HISTORY_MODE', mode: 'adjustment' }); }}>Adjustment</Button>}
     >
@@ -120,7 +120,7 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
           metadata={<PreviewText variant="caption" tone="muted">{log.calories} kcal · P {log.proteinG}g · C {log.carbsG}g · F {log.fatG}g</PreviewText>}
         />
       ))}
-    </BottomSheetShell>
+    </ModalWindowShell>
   );
 }
 
@@ -134,7 +134,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
   const totals = logs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
   const Add = previewIcons.add;
   return (
-    <BottomSheetShell title={formatDate(date)} height="large" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
+    <ComposerLayout title={`Add food · ${formatDate(date)}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
       <View style={styles.metricSummaryRow}>
         <MetricSummary label="Calories" value={totals.calories.toLocaleString()} color={theme.metrics.calories} />
         <MetricSummary label="Protein" value={`${totals.protein}g`} color={theme.metrics.protein} />
@@ -167,7 +167,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
           ) : null}
         </View>
       ))}
-    </BottomSheetShell>
+    </ComposerLayout>
   );
 }
 
@@ -399,7 +399,7 @@ function VoiceCapture() {
     setTimeout(() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'voice' } }), 700);
   };
   return (
-    <BottomSheetShell title="Log Food with Voice" height="medium" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
+    <ComposerLayout title="Log Food with Voice" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
       <View style={styles.voiceContent}>
         <PreviewText variant="detail" tone="muted" style={styles.center}>Tell us what you ate or drank. We'll identify it and estimate the nutrition details for your review.</PreviewText>
         <View style={[styles.voiceCircleOuter, { backgroundColor: `${theme.accent.base}14` }]}>
@@ -426,7 +426,7 @@ function VoiceCapture() {
         ) : null}
         <PreviewText variant="caption" tone="muted">{phase === 'recording' ? 'Tap to stop' : 'Preparing your food details…'}</PreviewText>
       </View>
-    </BottomSheetShell>
+    </ComposerLayout>
   );
 }
 
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
   sheetSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingTop: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
-  modalActionButton: { flex: 1, borderRadius: previewRadii.pill },
-  confirmationAction: { flex: 1, borderRadius: previewRadii.pill },
+  modalActionButton: { flex: 1 },
+  confirmationAction: { flex: 1 },
   confirmationCopy: { textAlign: 'center', lineHeight: 18 },
 });

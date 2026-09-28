@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewIcons } from '../foundation/icons';
-import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_PRIMARY_ROUTES, PREVIEW_SEARCH_INDEX } from '../navigation/routes';
@@ -69,7 +69,6 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
       <View style={[styles.publicTopNav, { paddingTop: insets.top, borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.canvas }]}>
@@ -88,7 +87,6 @@ export function PublicSiteChrome({ children }: { children: ReactNode }) {
 export function AuthLoginShell({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const standaloneWeb = useStandaloneDisplayMode();
-  const { width } = useWindowDimensions();
   const content = (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -166,16 +164,16 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
   };
 
   const horizontalInset = width >= 720 ? previewSpacing.sm : previewSpacing.md;
-  const searchTop = insets.top + 58;
+  const searchTop = insets.top + previewLayout.topNavHeight;
   const resultMaxHeight = Math.max(180, Math.min(Math.round(height * 0.75), height - searchTop - 12));
-  const workspaceMaxWidth = 960;
+  const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
 
   return (
     <View
       style={[
         styles.topNav,
         {
-          height: 58 + insets.top,
+          height: previewLayout.topNavHeight + insets.top,
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.divider,
         },
@@ -190,7 +188,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
             style={[
               styles.topNavWorkspace,
               {
-                height: 58 + insets.top,
+                height: previewLayout.topNavHeight + insets.top,
                 paddingTop: insets.top,
                 paddingHorizontal: horizontalInset,
                 maxWidth: workspaceMaxWidth,
@@ -204,16 +202,16 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
             </View>
           </View>
           {query.trim() ? (
-            <View pointerEvents="box-none" style={[styles.searchResultsPositioner, { top: searchTop, paddingHorizontal: horizontalInset }]}>
+            <View pointerEvents="box-none" style={[styles.searchResultsPositioner, { top: searchTop }]}>
               <Animated.View
                 entering={FadeIn.duration(motion.fast)}
                 style={[
                   styles.searchResults,
                   {
                     maxHeight: resultMaxHeight,
-                    maxWidth: workspaceMaxWidth - horizontalInset * 2,
+                    maxWidth: workspaceMaxWidth,
                     backgroundColor: theme.colors.surface,
-                    borderBottomColor: theme.colors.border,
+                    borderColor: theme.colors.divider,
                   },
                 ]}
               >
@@ -281,7 +279,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
           style={[
             styles.topNavWorkspace,
             {
-              height: 58 + insets.top,
+              height: previewLayout.topNavHeight + insets.top,
               paddingTop: insets.top,
               paddingHorizontal: horizontalInset,
               maxWidth: workspaceMaxWidth,
@@ -307,7 +305,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   const { dispatch } = usePreviewState();
   return (
     <View pointerEvents="box-none" style={[styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
-      <View style={[styles.bottomNav, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+      <View style={[styles.bottomNav, { maxWidth: previewLayout.bottomNavMaxWidth, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
         {PREVIEW_PRIMARY_ROUTES.map((item) => {
           const active = activeRoute === item.route;
           const Icon = previewIcons[item.icon];
@@ -338,7 +336,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
 export function AuthenticatedScreenShell({ children, activeRoute, floatingAction, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; floatingAction?: ReactNode; bottomDock?: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const contentWidth = 960;
+  const contentWidth = previewLayout.authenticatedMaxWidth;
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchDismissSignal, setSearchDismissSignal] = useState(0);
   const dismissSearchFromScroll = () => {
@@ -376,7 +374,6 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
 export function DeepPageShell({ title, children }: { title: string; children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state, dispatch } = usePreviewState();
   const Back = previewIcons.back;
 
@@ -395,16 +392,18 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         style={[
           styles.deepHeader,
           {
-            minHeight: 58 + insets.top,
+            minHeight: previewLayout.topNavHeight + insets.top,
             paddingTop: insets.top,
             borderBottomColor: theme.colors.divider,
             backgroundColor: theme.colors.surface,
           },
         ]}
       >
-        <IconButton label="Back" onPress={() => dispatch({ type: 'BACK' })} icon={<Back size={21} color={theme.accent.foreground} />} />
-        <PreviewText variant="section" style={styles.deepTitle}>{title}</PreviewText>
-        <View style={styles.deepSpacer} />
+        <View style={[styles.deepHeaderWorkspace, { maxWidth: previewLayout.authenticatedMaxWidth }]}>
+          <IconButton label="Back" onPress={() => dispatch({ type: 'BACK' })} icon={<Back size={21} color={theme.accent.foreground} />} />
+          <PreviewText variant="section" style={styles.deepTitle}>{title}</PreviewText>
+          <View style={styles.deepSpacer} />
+        </View>
       </View>
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -412,7 +411,8 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         contentContainerStyle={[
           styles.deepContent,
           {
-            width: width >= 720 ? 430 : '100%',
+            width: '100%',
+            maxWidth: previewLayout.authenticatedMaxWidth,
             paddingBottom: Math.max(28, insets.bottom + 20),
           },
         ]}
@@ -436,17 +436,17 @@ const styles = StyleSheet.create({
   publicChromeBody: { flex: 1 },
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
-  topNav: { minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative' },
+  topNav: { minHeight: previewLayout.topNavHeight, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative', flexShrink: 0 },
   topNavSearching: { alignItems: 'center' },
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
-  topNavDefaultRow: { width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
-  searchTopRow: { flex: 1, width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
+  searchTopRow: { flex: 1, width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   topSearchField: { flex: 1, minWidth: 0 },
   searchTopDismissBackdrop: { ...StyleSheet.absoluteFillObject, zIndex: 1, backgroundColor: 'transparent' },
   searchDismissBackdrop: { position: 'absolute', left: 0, right: 0, zIndex: 250, backgroundColor: 'transparent' },
-  searchResultsPositioner: { position: 'absolute', left: 0, right: 0, zIndex: 300, alignItems: 'center' },
-  searchResults: { width: '100%', borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.sm, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, overflow: 'hidden' },
+  searchResultsPositioner: { position: 'absolute', left: 0, right: 0, width: '100%', alignSelf: 'center', zIndex: 300, alignItems: 'stretch' },
+  searchResults: { width: '100%', borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, overflow: 'hidden', alignSelf: 'center' },
   searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
   searchResultScroll: { width: '100%' },
   searchResultContent: { gap: 4, paddingBottom: 2 },
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   showAllSearch: { alignSelf: 'center', minHeight: 30, borderRadius: previewRadii.pill, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   showAllSearchText: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
-  bottomNav: { width: '100%', maxWidth: 620, height: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
+  bottomNav: { width: '100%', height: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
   bottomItem: { minWidth: 58, height: 66, alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
@@ -467,7 +467,8 @@ const styles = StyleSheet.create({
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   floatingAction: { position: 'absolute', left: previewSpacing.md, right: previewSpacing.md, zIndex: 2500, alignItems: 'center' },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
-  deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, flexDirection: 'row', alignItems: 'flex-end', zIndex: 100 },
+  deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
+  deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },
   deepSpacer: { width: previewControlSizes.minimumTouch },
   deepContent: { flexGrow: 1, alignSelf: 'center', paddingHorizontal: previewSpacing.sm, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },

@@ -1,3 +1,14 @@
+## 2026-09-28 — Modernization Preview shared-component convergence + More-route corrective
+
+- Corrected calendar-control corruption by rendering the shared compact calendar through the canonical React Native `Modal` window boundary; Date Navigator/Range Selector triggers stay fixed-size and no longer host popup layout.
+- Added canonical `RecordRemoveAction` ownership and aligned Home Food, Home Weight and History logged-entry removal on the same confirmation-gated Minus action.
+- Flattened authenticated Preview button ownership into the shared `Button`: pill geometry, primary/secondary/destructive appearance and press feedback are centralized; screen-local button radii and decorative gradient/embossed fills were removed.
+- Reworked expanded Search as one continuous `AuthenticatedTopNav` surface at the full authenticated working-space width, with shared border treatment and no nested screen-content gutter.
+- Retired the unused Preview `BottomSheetShell`; normal details/composers now use the shared modal-window/composer family while camera remains purpose-specific.
+- Centralized authenticated workspace/top-nav/bottom-nav dimensions in `previewLayout`, aligned deep pages to the same responsive working space, and strengthened More with shared row composition plus explicit More -> deep route -> Back reducer coverage.
+- Extended Modernization Preview validation to guard shared shell consumption across Home/History/Food/Insights/More, canonical logged-entry remove ownership, flat shared buttons, modal portals, integrated Search geometry and More route composition.
+- Production authenticated UI and product/domain/data systems remain untouched; final browser/PWA/native visual/runtime acceptance is still required.
+
 # Changelog
 
 ## 2026-09-28 — Modernization Preview Home shared-modal/calendar + canonical-geometry corrective

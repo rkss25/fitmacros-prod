@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Animated, BackHandler, ImageBackground, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { BackHandler, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn } from 'react-native-reanimated';
 
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
@@ -31,92 +31,24 @@ function useOverlayDismiss(onDismiss: () => void) {
   }, [onDismiss]);
 }
 
-export function BottomSheetShell({
-  title,
-  children,
-  onClose,
-  height = 'medium',
-  dim = true,
-  footer,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  height?: 'compact' | 'medium' | 'large';
-  dim?: boolean;
-  footer?: ReactNode;
-}) {
-  const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
-  const { height: viewportHeight } = useWindowDimensions();
-  const translateY = useRef(new Animated.Value(0)).current;
-  useOverlayDismiss(onClose);
-  const maxHeight = height === 'large' ? viewportHeight * 0.88 : height === 'compact' ? viewportHeight * 0.46 : viewportHeight * 0.68;
-  const panResponder = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 4 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
-    onPanResponderMove: (_event, gesture) => translateY.setValue(Math.max(0, gesture.dy)),
-    onPanResponderRelease: (_event, gesture) => {
-      if (gesture.dy > 86 || gesture.vy > 1.05) {
-        if (motion.reducedMotion) {
-          onClose();
-          return;
-        }
-        Animated.timing(translateY, { toValue: Math.max(240, viewportHeight * 0.65), duration: motion.standard, useNativeDriver: true }).start(onClose);
-        return;
-      }
-      if (motion.reducedMotion) {
-        translateY.setValue(0);
-        return;
-      }
-      Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start();
-    },
-    onPanResponderTerminate: () => {
-      if (motion.reducedMotion) {
-        translateY.setValue(0);
-        return;
-      }
-      Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start();
-    },
-  }), [motion.reducedMotion, motion.standard, onClose, translateY, viewportHeight]);
-
-  return (
-    <View style={styles.overlayRoot} pointerEvents="box-none">
-      {dim ? <Pressable accessibilityLabel="Dismiss overlay" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
-      <Animated.View accessibilityViewIsModal style={[styles.sheet, { maxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border, transform: [{ translateY }] }, theme.shadows.raised]}>
-        <View accessibilityLabel="Drag down to close" style={styles.handleTouchArea} {...panResponder.panHandlers}>
-          <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
-        </View>
-        {title ? (
-          <View style={styles.sheetHeader}>
-            <PreviewText variant="section" style={styles.sheetTitle}>{title}</PreviewText>
-          </View>
-        ) : null}
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-        {footer ? <View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
-      </Animated.View>
-    </View>
-  );
-}
-
-
 export function ConfirmationDialogShell({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   useOverlayDismiss(onClose);
   return (
-    <Reanimated.View entering={FadeIn.duration(motion.standard)} style={styles.dialogOverlay}>
-      <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
-      <View
-        accessibilityViewIsModal
-        style={[styles.dialogPanel, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}
-      >
-        <PreviewText variant="section" style={styles.dialogTitle}>{title}</PreviewText>
-        <View style={styles.dialogBody}>{children}</View>
-        <View style={styles.dialogActions}>{actions}</View>
-      </View>
-    </Reanimated.View>
+    <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
+      <Reanimated.View entering={FadeIn.duration(motion.standard)} style={styles.dialogOverlay}>
+        <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
+        <View
+          accessibilityViewIsModal
+          style={[styles.dialogPanel, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}
+        >
+          <PreviewText variant="section" style={styles.dialogTitle}>{title}</PreviewText>
+          <View style={styles.dialogBody}>{children}</View>
+          <View style={styles.dialogActions}>{actions}</View>
+        </View>
+      </Reanimated.View>
+    </Modal>
   );
 }
 
@@ -150,37 +82,39 @@ function CenteredModalShell({
   const Close = previewIcons.close;
   useOverlayDismiss(onClose);
   return (
-    <View style={styles.composerOverlay} pointerEvents="box-none">
-      {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
-      <Reanimated.View
-        accessibilityViewIsModal
-        entering={FadeIn.duration(motion.standard)}
-        style={[
-          styles.composerPanel,
-          { maxWidth, maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-          theme.shadows.raised,
-        ]}
-      >
-        {title || showCloseButton ? (
-          <View style={styles.composerHeader}>
-            <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
-            {showCloseButton ? (
-              <IconButton
-                label={closeLabel}
-                framed
-                size={36}
-                onPress={onClose}
-                icon={<Close size={18} color={theme.colors.neutralIcon} />}
-              />
-            ) : null}
-          </View>
-        ) : null}
-        <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={styles.composerContent} showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-        {footer ? <View style={[styles.composerFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
-      </Reanimated.View>
-    </View>
+    <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
+      <View style={styles.composerOverlay} pointerEvents="box-none">
+        {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
+        <Reanimated.View
+          accessibilityViewIsModal
+          entering={FadeIn.duration(motion.standard)}
+          style={[
+            styles.composerPanel,
+            { maxWidth, maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+            theme.shadows.raised,
+          ]}
+        >
+          {title || showCloseButton ? (
+            <View style={styles.composerHeader}>
+              <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
+              {showCloseButton ? (
+                <IconButton
+                  label={closeLabel}
+                  framed
+                  size={36}
+                  onPress={onClose}
+                  icon={<Close size={18} color={theme.colors.neutralIcon} />}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={styles.composerContent} showsVerticalScrollIndicator={false}>
+            {children}
+          </ScrollView>
+          {footer ? <View style={[styles.composerFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
+        </Reanimated.View>
+      </View>
+    </Modal>
   );
 }
 
@@ -298,13 +232,7 @@ const styles = StyleSheet.create({
   composerScroll: { flexShrink: 1 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
   composerFooter: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
-  sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderWidth: 1, borderBottomWidth: 0, borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' },
-  handleTouchArea: { minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 44, height: 4, borderRadius: 2 },
-  sheetHeader: { minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, gap: previewSpacing.xs },
-  sheetTitle: { flex: 1 },
-  sheetContent: { paddingHorizontal: previewSpacing.sm, paddingBottom: previewSpacing.md, gap: previewSpacing.xs },
-  footer: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
   popover: { position: 'absolute', minWidth: 188, borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },
   popoverLeft: { left: previewSpacing.md },

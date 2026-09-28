@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -11,7 +12,7 @@ import { MetricBar, NutritionSummaryHero } from '../components/Analytics';
 import { PreviewText } from '../components/PreviewText';
 import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
 import { Button, CircularActionButton } from '../components/Button';
-import { RecordList } from '../components/Records';
+import { RecordList, RecordRemoveAction } from '../components/Records';
 
 type HistoryRange = PreviewRangeSelection;
 type SummaryMode = 'total' | 'average';
@@ -21,7 +22,6 @@ export default function PreviewHistoryScreen() {
   const { state, dispatch } = usePreviewState();
   const [visibleDays, setVisibleDays] = useState(10);
   const [summaryMode, setSummaryMode] = useState<SummaryMode>('total');
-  const Delete = previewIcons.delete;
   const Forward = previewIcons.forward;
   const Add = previewIcons.add;
 
@@ -43,7 +43,7 @@ export default function PreviewHistoryScreen() {
         <Button
           fullWidth
           size="large"
-          style={{ maxWidth: 290, borderRadius: 999 }}
+          style={{ maxWidth: 290 }}
           onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}
           icon={<Add size={18} color="#FFFFFF" />}
         >
@@ -94,7 +94,10 @@ export default function PreviewHistoryScreen() {
                 )}
               />
             ))}
-            {visibleDays < dailyData.length ? <Button variant="tertiary" size="small" onPress={() => setVisibleDays((current) => Math.min(current + 10, dailyData.length))}>Load more</Button> : null}
+            <View style={styles.paginationActions}>
+              {visibleDays > 10 ? <Button variant="tertiary" size="small" onPress={() => setVisibleDays(10)}>Show Less</Button> : null}
+              {visibleDays < dailyData.length ? <Button variant="tertiary" size="small" onPress={() => setVisibleDays((current) => Math.min(current + 10, dailyData.length))}>Show More</Button> : null}
+            </View>
           </SectionCard>
         </>
       ) : (
@@ -127,12 +130,9 @@ export default function PreviewHistoryScreen() {
                   food={log}
                   logged={log}
                   trailing={(
-                    <CircularActionButton
-                      label={`Delete ${log.name}`}
-                      tone="danger"
-                      size={28}
+                    <RecordRemoveAction
+                      label={`Remove ${log.name}`}
                       onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
-                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
                     />
                   )}
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
@@ -216,3 +216,7 @@ function formatLongDate(dateKey: string) {
 function formatShortDate(dateKey: string) {
   return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
+
+const styles = StyleSheet.create({
+  paginationActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+});

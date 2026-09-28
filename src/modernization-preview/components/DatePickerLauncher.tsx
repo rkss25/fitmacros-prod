@@ -307,7 +307,7 @@ function todayKey() {
 
 const styles = StyleSheet.create({
   footerActions: { flexDirection: 'row', gap: previewSpacing.xs },
-  footerButton: { flex: 1, borderRadius: previewRadii.pill },
+  footerButton: { flex: 1 },
   rangeFields: { flexDirection: 'row', gap: previewSpacing.xs },
   rangeField: { flex: 1, minWidth: 0, minHeight: 54, borderWidth: 1, borderRadius: 12, paddingHorizontal: previewSpacing.sm, paddingVertical: 7, justifyContent: 'center', gap: 1 },
   rangeFieldLabel: { fontSize: 9.5, lineHeight: 12 },

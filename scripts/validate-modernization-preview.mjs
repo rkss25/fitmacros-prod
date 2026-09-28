@@ -172,9 +172,8 @@ for (const legacyPicker of ['src/modernization-preview/components/NativeDatePick
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  if (!overlays.includes('PanResponder.create')) fail('BottomSheetShell must support handle-bar drag-down dismissal for non-composer detail sheets.');
-  const bottomSheetBlock = overlays.match(/export function BottomSheetShell\([\s\S]*?export function ConfirmationDialogShell/)?.[0] || '';
-  if (bottomSheetBlock.includes('label="Close"')) fail('BottomSheetShell must not render the removed X close control.');
+  if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
+  if (!overlays.includes("import { BackHandler, ImageBackground, Modal,") || !overlays.includes('<Modal transparent visible')) fail('Shared Preview modal shells must portal through React Native Modal so nested calendar/composer content cannot corrupt trigger geometry.');
   if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
   if (!overlays.includes('export function ModalWindowShell') || !overlays.includes('showCloseButton')) fail('Shared centered modal window with an explicit X close control is missing.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
@@ -208,8 +207,9 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   for (const token of ["alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop', 'activeResultIndex === resultIndex', 'searchResultHighlight', 'dismissSearchFromScroll', 'onSearchStateChange']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
   if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
   if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
-  if (!shells.includes('const contentWidth = 960') || !shells.includes('const workspaceMaxWidth = 960') || !shells.includes('topNavWorkspace') || !shells.includes('maxWidth: 620')) fail('Authenticated Preview web sizing must keep both content and Top Nav/Search inside the production responsive workspace rather than spanning the desktop viewport.');
-  if (!shells.includes('height: 58 + insets.top') || shells.includes("topNavSearching: { alignItems: 'center', borderBottomWidth: 0 }")) fail('Top Nav default/search states must reserve identical outer height and border geometry to prevent vertical page movement.');
+  if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, deep pages, Top Nav/Search and Bottom Nav on shared responsive workspace tokens.');
+  if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || shells.includes("topNavSearching: { alignItems: 'center', borderBottomWidth: 0 }")) fail('Top Nav default/search states must reserve identical token-owned outer height and border geometry to prevent vertical page movement.');
+  if (!shells.includes('borderLeftWidth: 1') || !shells.includes('borderRightWidth: 1') || !shells.includes('borderBottomWidth: 1') || shells.includes('searchResultsPositioner, { top: searchTop, paddingHorizontal: horizontalInset }')) fail('Expanded Search results must form one full-workspace bordered Top Nav surface rather than inheriting screen-content gutters.');
 }
 
 
@@ -219,9 +219,25 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   if (records.includes('LinearTransition') || records.includes('layout={')) fail('Record rows/lists must not use geometry-warping layout transitions.');
 }
 
+if (exists('src/modernization-preview/components/Button.tsx')) {
+  const buttons = read('src/modernization-preview/components/Button.tsx');
+  for (const token of ['authenticatedRadius', 'borderRadius: previewRadii.pill', "variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius"]) if (!buttons.includes(token)) fail(`Canonical flat authenticated Button contract is missing: ${token}`);
+  for (const forbidden of ['PrimaryButtonFill', 'LinearGradient', 'previewPrimaryHighlight']) if (buttons.includes(forbidden)) fail(`Authenticated Button must stay flat and shared rather than restoring embossed/gradient treatment: ${forbidden}`);
+}
+
+if (exists('src/modernization-preview/components/Records.tsx')) {
+  const records = read('src/modernization-preview/components/Records.tsx');
+  for (const token of ['export function RecordRemoveAction', 'previewIcons.remove', 'CircularActionButton']) if (!records.includes(token)) fail(`Canonical logged-entry remove action is missing: ${token}`);
+}
+for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'src/modernization-preview/screens/PreviewHistoryScreen.tsx']) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  if (!source.includes('RecordRemoveAction')) fail(`${file} must consume the canonical minus remove action for logged records.`);
+}
+
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', 'borderRadius: previewRadii.pill']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
   for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'FoodMetricTile', 'foodMetricRow', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
@@ -258,8 +274,8 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
     'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
-    'RecordRowShell', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
-    'BottomSheetShell', 'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
+    'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
+    'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
     'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
@@ -454,6 +470,13 @@ for (const [file, components] of sharedConsumers) {
   for (const component of components) if (!source.includes(component)) fail(`${file} does not consume canonical shared component ${component}.`);
 }
 
+if (exists('src/modernization-preview/PreviewNavigator.tsx') && exists('src/modernization-preview/state/previewReducer.test.ts')) {
+  const navigator = read('src/modernization-preview/PreviewNavigator.tsx');
+  const reducerTest = read('src/modernization-preview/state/previewReducer.test.ts');
+  if (!navigator.includes("case 'more': return <PreviewMoreScreen />")) fail('Primary More route must resolve to PreviewMoreScreen.');
+  for (const token of ["route: 'more'", "route: 'support'", "type: 'BACK'", "toBe('more')"]) if (!reducerTest.includes(token)) fail(`More/deep-route regression coverage is missing: ${token}`);
+}
+
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('export function PublicSiteChrome')) fail('PublicSiteChrome canonical shell is missing.');
@@ -464,6 +487,30 @@ if (failures.length) {
   console.error(`Modernization Preview source validation failed (${failures.length}):`);
   failures.forEach((message) => console.error(`- ${message}`));
   process.exit(1);
+}
+
+
+// Cross-screen shared-shell / shared-action convergence contracts.
+for (const [file, screenName] of [
+  ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'Home'],
+  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', 'History'],
+  ['src/modernization-preview/screens/PreviewFoodScreen.tsx', 'Food'],
+  ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', 'Insights'],
+  ['src/modernization-preview/screens/PreviewMoreScreen.tsx', 'More'],
+]) {
+  const source = read(file);
+  if (!source.includes('AuthenticatedScreenShell')) fail(`${screenName} must consume the canonical AuthenticatedScreenShell.`);
+}
+for (const [file, screenName] of [
+  ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'Home'],
+  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', 'History'],
+]) {
+  const source = read(file);
+  if (!source.includes('RecordRemoveAction')) fail(`${screenName} logged entries must consume the canonical RecordRemoveAction.`);
+}
+const moreScreen = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
+for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell', "dispatch({ type: 'NAVIGATE', route })"]) {
+  if (!moreScreen.includes(token)) fail(`More shared-screen/route contract is missing: ${token}`);
 }
 
 console.log(`Modernization Preview source validation passed (${previewFiles.length} isolated Preview source files checked).`);

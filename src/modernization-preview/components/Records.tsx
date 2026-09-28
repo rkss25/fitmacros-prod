@@ -6,6 +6,7 @@ import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { CircularActionButton } from './Button';
 import { PreviewText } from './PreviewText';
 
 const FOOD_ART: Record<string, number> = {
@@ -95,6 +96,20 @@ export function RecordRowShell({
     >
       {Content}
     </Pressable>
+  );
+}
+
+
+export function RecordRemoveAction({ label, onPress, size = 28 }: { label: string; onPress: () => void; size?: number }) {
+  const Remove = previewIcons.remove;
+  return (
+    <CircularActionButton
+      label={label}
+      tone="danger"
+      size={size}
+      onPress={onPress}
+      icon={<Remove size={Math.max(15, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.6} />}
+    />
   );
 }
 

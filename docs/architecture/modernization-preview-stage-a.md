@@ -12,17 +12,17 @@ The Preview is launched from Admin and enters a separate `/modernization` Expo R
 
 The deployed Home review identified remaining shared-layer mismatches after the first conformance pass. Search now stays inside the Top Nav visual system instead of presenting a raised result window: the search field is pill-shaped, the external close control is vertically centered with deliberate spacing, result titles use regular weight, rows remain neutral with no default highlighted result, and the result surface flows directly from the Top Nav.
 
-Shared `SegmentedControl` now owns a gently animated sliding selection pill so page-level tab fills move rather than pop. `RangeSelector` treats Calendar as a literal sixth equal slot; selecting a quick range or Calendar moves the same Accent pill to that slot and clears the other selection. `DateNavigator` uses the same six-slot geometry: a neutral HeroCard-colored arena spans the first five slots and internally centers previous/date/next, while Calendar occupies the sixth slot at exactly the same control height/shape as the range Calendar. Web native date launchers place a real `input[type=date]` over that hit target and invoke `showPicker()` from the user click where supported.
+Shared `SegmentedControl` owns the moving selection pill while `RangeSelector` treats Calendar as a literal sixth equal slot. `DateNavigator` uses the same six-slot geometry: a neutral date arena spans the first five slots and Calendar occupies the sixth slot at the same control height/shape. Calendar triggers are presentation-only controls; the shared `DatePickerLauncher` opens its compact single-date/range calendar through the canonical modal-window portal, so popup content never participates in or resizes the fixed control tree.
 
-Weight Log rows now follow the Food Log composition contract: a visible bordered weight wrapper on the left, adjacent date/time and directional change details, and the destructive delete action retained on the far right. `Log weight` is a separate flat, text-only, full-width 44px pill. The brighter Light appearance, invariant authenticated shell, fixed HeroCard geometry, title-adjacent CountPills, collapsed Guide highlight, semantic logged-food metric row and shared drag-handle composer behavior remain intact.
+Weight Log rows follow the same canonical logged-entry shell as Food: shared visual slot, adjacent details and the shared confirmation-gated Minus action on the far right. `Log weight` is a separate flat, text-only, full-width pill. The neutral Light appearance, invariant authenticated shell, responsive canonical HeroCard geometry, title-adjacent CountPills, collapsed Guide highlight and semantic logged-food metric row remain intact.
 
 ## 2026-09-28 Home shared-contract corrective
 
-The Home Preview now treats the approved Home mockups as hard shared-component contracts rather than screen-local styling hints. Light appearance uses brighter neutral canvas/surface roles while Forest/Indigo/Burgundy remain accents only. `AuthenticatedScreenShell` owns invariant width/gutters; `HeroCard` owns one fixed external geometry; the existing page-tab height remains unchanged; Nutrients date navigation and Weight quick ranges share one fixed-height rounded date/range-control family with integrated platform-native calendar actions.
+The Home Preview treats the approved Home mockups as shared-component contracts rather than screen-local styling hints. Light appearance uses neutral canvas/surface roles while Forest/Indigo/Burgundy remain accents only. `AuthenticatedScreenShell` owns responsive workspace/gutters; `HeroCard` owns one responsive geometry contract per breakpoint; the existing page-tab height remains unchanged; Nutrients date navigation and Weight quick ranges share one fixed-height rounded date/range-control family with a canonical Calendar trigger.
 
 Shared Search keeps a constant 1px focus border that changes to Accent, shows no results for an empty query, uses framed circular close/clear controls, and uses a web 16px interactive-input font to prevent iOS Safari focus zoom without enlarging general typography. Expandable headers place a compact count pill beside the title; Guide preserves its primary bulb-highlight while collapsed. Logged-food rows now keep time/category on line two and all four nutrition metrics on line three using the locked semantic metric colors. Weight Home uses the canonical HeroCard with balanced summary KPIs, x/y chart labels, a bottom legend, thin Actual/Projected point lines, a thin dashed Target line, five-at-a-time Weight Log review, and a separate `Log weight` pill action.
 
-Shared bottom-sheet composers no longer render a generic close-X; the handle supports drag-down dismissal, with backdrop/Escape/native-back dismissal retained where appropriate. Date and date-range selection no longer use Preview bottom-sheet overlay types and instead cross a platform-native date-picker boundary. These changes remain Preview-only; runtime visual approval on browser/PWA and native devices is still open.
+Normal Preview composers/details use the shared centered modal-window family with the same header/X/footer geometry and backdrop/Escape/native-back dismissal. The retired Preview bottom-sheet implementation is no longer part of the shared inventory. Date and date-range selection use the shared compact calendar modal so fitmacros controls the presentation consistently across web/PWA/native Preview targets. These changes remain Preview-only; runtime visual approval on browser/PWA and native devices is still open.
 
 ## Runtime isolation contract
 
@@ -68,12 +68,12 @@ The Preview now has shared foundations for:
 - `SegmentedControl`, `QuickFilterRow`, `RangeSelector`, `DateNavigator`, `SearchField`;
 - `RecordRowShell` plus food/weight domain row wrappers;
 - `ExpandableSection` / `GuideSection`;
-- `BottomSheetShell`, `ComposerLayout`, `AnchoredPopover`, `CameraCaptureShell`;
+- `ModalWindowShell`, `ModalComposerShell`, `ComposerLayout`, `AnchoredPopover`, `CameraCaptureShell`;
 - `AppStateView`, toast/feedback primitives;
 - `AuthLoginShell`, `AuthenticatedScreenShell`, `AuthenticatedTopNav`, `FloatingBottomNav`, `DeepPageShell`;
 - always-visible `Close Preview` infrastructure.
 
-Overlays are rendered inside the Preview root rather than through a separate native `Modal` root so the `Close Preview` control remains above Preview-owned overlays.
+Normal centered Preview dialogs/composers render through the shared React Native `Modal` portal so they are independent of fixed-height trigger/layout trees. Preview Escape/native-back/backdrop dismissal remains centralized; camera stays purpose-specific.
 
 ### Preview navigation and flow
 

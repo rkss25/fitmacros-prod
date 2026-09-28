@@ -54,23 +54,20 @@ export default function PreviewMoreScreen() {
 
   return (
     <AuthenticatedScreenShell activeRoute="more">
-      <SurfaceCard style={styles.profileCard}>
-        <Pressable
-          accessibilityRole="button"
+      <SurfaceCard>
+        <RecordRowShell
+          leading={(
+            <View style={[styles.avatar, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
+              <PreviewText variant="title" style={{ color: theme.accent.foreground }}>{state.profile.name.slice(0, 1).toUpperCase()}</PreviewText>
+            </View>
+          )}
+          title={state.profile.name}
+          detail={state.premium ? 'Premium Plan' : 'Free Plan'}
+          metadata={<PreviewText variant="caption" tone="accent" style={styles.profileMeta}>Profile & Targets</PreviewText>}
+          trailing={<Forward size={16} color={theme.colors.neutralIcon} />}
           accessibilityLabel="Open Profile"
           onPress={() => dispatch({ type: 'NAVIGATE', route: 'profile' })}
-          style={({ pressed }) => [styles.profileRow, pressed && { opacity: 0.72 }]}
-        >
-          <View style={[styles.avatar, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
-            <PreviewText variant="title" style={{ color: theme.accent.foreground }}>{state.profile.name.slice(0, 1).toUpperCase()}</PreviewText>
-          </View>
-          <View style={styles.profileCopy}>
-            <PreviewText variant="section" style={styles.profileName}>{state.profile.name}</PreviewText>
-            <PreviewText variant="caption" tone="muted" style={styles.profileMeta}>{state.premium ? 'Premium Plan' : 'Free Plan'}</PreviewText>
-            <PreviewText variant="caption" tone="accent" style={styles.profileMeta}>Profile & Targets</PreviewText>
-          </View>
-          <Forward size={16} color={theme.colors.neutralIcon} />
-        </Pressable>
+        />
       </SurfaceCard>
 
       {!state.premium ? (
@@ -151,13 +148,11 @@ export default function PreviewMoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: { padding: 16, borderRadius: 18 },
-  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   profileCopy: { flex: 1, gap: 0 },
   profileName: { fontSize: 17, lineHeight: 22 },
   profileMeta: { fontSize: 11.5, lineHeight: 15 },
-  premiumCard: { padding: 14, borderRadius: 18 },
+  premiumCard: { padding: 14 },
   premiumRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   crownCircle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   premiumTitle: { fontSize: 16, lineHeight: 21 },
