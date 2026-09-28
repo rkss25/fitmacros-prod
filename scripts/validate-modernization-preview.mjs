@@ -131,12 +131,13 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['useSlidingIndex', 'segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot']) {
+  for (const token of ['segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot']) {
     if (!controls.includes(token)) fail(`Shared Home control contract is missing: ${token}`);
   }
   if (!controls.includes('flex: 5') || !controls.includes('flex: 3')) fail('DateNavigator must preserve the five-slot neutral date arena with centered left/date/right content.');
   if (!controls.includes('options.length + 1')) fail('Weight range selector must treat Calendar as the sixth selectable slot.');
   if (!controls.includes('borderRadius: previewRadii.pill')) fail('Search/date/range controls must use the shared pill geometry.');
+  if (controls.includes('Animated.timing(animatedIndex') || controls.includes('useSlidingIndex')) fail('Shared tabs/ranges must not use the rejected slow sliding-selection animation.');
 }
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
@@ -161,6 +162,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const bottomSheetBlock = overlays.match(/export function BottomSheetShell\([\s\S]*?export function ConfirmationDialogShell/)?.[0] || '';
   if (bottomSheetBlock.includes('label="Close"')) fail('BottomSheetShell must not render the removed X close control.');
   if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
+  if (!overlays.includes('export function ModalWindowShell') || !overlays.includes('showCloseButton')) fail('Shared centered modal window with an explicit X close control is missing.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
 }
 
@@ -186,6 +188,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   for (const token of ["alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop', 'activeResultIndex === resultIndex', 'searchResultHighlight', 'dismissSearchFromScroll', 'onSearchStateChange']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
   if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
   if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
+  if (!shells.includes('const contentWidth = 960') || !shells.includes('maxWidth: 620')) fail('Authenticated Preview web sizing must mirror the production responsive content/nav maxima instead of forcing a 430px phone column on desktop.');
 }
 
 
@@ -197,7 +200,8 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', 'borderRadius: previewRadii.pill']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'FoodMetricTile', 'foodMetricTileHeader']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
 
@@ -217,7 +221,9 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
     'restorePurchase', 'info', 'imagePlaceholder',
   ];
   for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Lucide registry is missing semantic key: ${key}`);
-  for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles']) {
+  if (!icons.includes('mealLog: Utensils')) fail('Meal/Food Log must use the canonical Lucide Utensils icon rather than UtensilsCrossed.');
+  if (icons.includes('mealLog: UtensilsCrossed')) fail('Meal/Food Log still uses the rejected crossed-utensils icon.');
+  for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles', 'Utensils']) {
     if (!icons.includes(icon)) fail(`Canonical Lucide registry is missing expected Lucide glyph: ${icon}`);
   }
 }
@@ -230,7 +236,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
-    'BottomSheetShell', 'ComposerLayout', 'AnchoredPopover', 'CameraCaptureShell',
+    'BottomSheetShell', 'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
     'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',

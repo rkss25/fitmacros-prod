@@ -128,26 +128,51 @@ type ComposerShellProps = {
   dim?: boolean;
 };
 
-export function ModalComposerShell({ title, children, onClose, footer, dim = true }: ComposerShellProps) {
+type CenteredModalShellProps = ComposerShellProps & {
+  showCloseButton?: boolean;
+  closeLabel?: string;
+  maxWidth?: number;
+};
+
+function CenteredModalShell({
+  title,
+  children,
+  onClose,
+  footer,
+  dim = true,
+  showCloseButton = false,
+  closeLabel = 'Close',
+  maxWidth = 560,
+}: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
+  const Close = previewIcons.close;
   useOverlayDismiss(onClose);
   return (
     <View style={styles.composerOverlay} pointerEvents="box-none">
-      {dim ? <Pressable accessibilityLabel="Dismiss composer" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
+      {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
       <Reanimated.View
         accessibilityViewIsModal
         entering={FadeIn.duration(motion.fast)}
         style={[
           styles.composerPanel,
-          { maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+          { maxWidth, maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
           theme.shadows.raised,
         ]}
       >
-        {title ? (
+        {title || showCloseButton ? (
           <View style={styles.composerHeader}>
             <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
+            {showCloseButton ? (
+              <IconButton
+                label={closeLabel}
+                framed
+                size={36}
+                onPress={onClose}
+                icon={<Close size={18} color={theme.colors.neutralIcon} />}
+              />
+            ) : null}
           </View>
         ) : null}
         <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={styles.composerContent} showsVerticalScrollIndicator={false}>
@@ -157,6 +182,14 @@ export function ModalComposerShell({ title, children, onClose, footer, dim = tru
       </Reanimated.View>
     </View>
   );
+}
+
+export function ModalComposerShell(props: ComposerShellProps) {
+  return <CenteredModalShell {...props} />;
+}
+
+export function ModalWindowShell(props: ComposerShellProps & { closeLabel?: string; maxWidth?: number }) {
+  return <CenteredModalShell {...props} showCloseButton closeLabel={props.closeLabel} maxWidth={props.maxWidth} />;
 }
 
 export function ComposerLayout(props: ComposerShellProps) {

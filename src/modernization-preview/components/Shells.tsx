@@ -279,12 +279,10 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
 export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimaryRoute }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { dispatch } = usePreviewState();
-  const navWidth = width >= 720 ? 430 : undefined;
   return (
     <View pointerEvents="box-none" style={[styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
-      <View style={[styles.bottomNav, { width: navWidth, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+      <View style={[styles.bottomNav, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
         {PREVIEW_PRIMARY_ROUTES.map((item) => {
           const active = activeRoute === item.route;
           const Icon = previewIcons[item.icon];
@@ -315,7 +313,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
 export function AuthenticatedScreenShell({ children, activeRoute, floatingAction, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; floatingAction?: ReactNode; bottomDock?: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const contentWidth = 430;
+  const contentWidth = 960;
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchDismissSignal, setSearchDismissSignal] = useState(0);
   const dismissSearchFromScroll = () => {
@@ -433,7 +431,7 @@ const styles = StyleSheet.create({
   showAllSearch: { alignSelf: 'center', minHeight: 30, borderRadius: previewRadii.pill, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   showAllSearchText: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
-  bottomNav: { width: '100%', maxWidth: 430, height: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
+  bottomNav: { width: '100%', maxWidth: 620, height: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
   bottomItem: { minWidth: 58, height: 66, alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },

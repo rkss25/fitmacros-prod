@@ -229,3 +229,8 @@ The browser Preview launcher now crosses the production/Preview isolation bounda
 ### Modernization Preview visual-conformance corrective — 2026-09-27
 
 Source corrective completed for the isolated Preview foundation: neutral Light/Dark appearance ownership, accent-only Forest/Indigo/Burgundy semantics, canonical shared HeroCard/shell/tab geometry, production-derived onboarding composition, freely inspectable Auto-Log/Simulator states, and strengthened primary-nav interaction targets. This does not authorize production authenticated-screen migration; deployed visual/runtime review remains required before the Preview can be accepted.
+
+
+## 2026-09-28 Modernization Preview desktop/modal corrective readiness note
+
+Source guards now protect the responsive Preview web sizing, immediate tab/range selection behavior, canonical `Utensils` meal-log icon, pill-shaped destructive confirmation actions, and centered Food Details modal-window contract with semantic bordered nutrition tiles. These changes are isolated to the Modernization Preview and do not alter production authenticated UI or product/domain behavior. Deployed desktop/mobile visual QA remains required; source validation alone is not visual acceptance.

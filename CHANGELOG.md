@@ -811,3 +811,12 @@ Recorded exact-baseline validation at `8b51ec5465b22f3d07060d04f37852649a5cdcd8`
 - Aggregate `migration:phase2a2m:source:validate` and the new Phase 2M E2E source guard pass.
 - A clean dependency install attempt in the AI container was blocked by npm registry DNS `EAI_AGAIN`; the incomplete `node_modules` tree was removed and no dependency-backed TypeScript/Vitest/native-build result is claimed.
 - No Firebase deployment, store submission, EAS release, provider-console mutation, Brain/domain formula change or unrelated product refactor was performed.
+
+## 2026-09-28 — Modernization Preview desktop scale + interaction polish corrective
+
+- Replaced the forced 430px authenticated Preview desktop column with the production web sizing contract: content may grow to 960px while the floating Bottom Nav may grow to 620px; mobile naturally remains viewport-sized.
+- Removed the rejected sliding selection animation from shared segmented/range controls so tabs change immediately while retaining ordinary press feedback.
+- Corrected the shared Meal/Food Log semantic glyph from crossed utensils to Lucide `Utensils`.
+- Made destructive confirmation actions pill-shaped while retaining the filled destructive `Delete` treatment.
+- Rebuilt Food Details from a bottom sheet into the shared centered modal-window pattern with an explicit upper-right X and semantic calorie/protein/carbs/fat bordered metric tiles with matching Lucide icons.
+- Production authenticated screens, Firebase, billing, Brain/domain logic and real user data remain untouched; deployed Preview visual acceptance remains required.

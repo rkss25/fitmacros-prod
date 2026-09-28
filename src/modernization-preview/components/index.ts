@@ -7,7 +7,7 @@ export { FormControl } from './FormControl';
 export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell } from './Shells';
 export { RecordRowShell } from './Records';
 export { FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
-export { BottomSheetShell, ComposerLayout, AnchoredPopover, CameraCaptureShell } from './Overlays';
+export { BottomSheetShell, ComposerLayout, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { QuickLogActionDock, FoodWorkspace, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { AppStateView, ToastHost } from './Feedback';
 export { MetricRing, MetricBar, NutritionSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';

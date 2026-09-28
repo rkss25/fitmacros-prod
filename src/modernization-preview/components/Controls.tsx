@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
-import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -12,22 +11,6 @@ import { NativeDateRangeLauncher, NativeSingleDateLauncher } from './NativeDateP
 import type { DateRangeValue } from './NativeDatePickerLauncher.types';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
-
-function useSlidingIndex(index: number) {
-  const animatedIndex = useRef(new Animated.Value(index)).current;
-  const motion = usePreviewMotion();
-  useEffect(() => {
-    const animation = Animated.timing(animatedIndex, {
-      toValue: index,
-      duration: motion.deliberate,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [animatedIndex, index, motion.deliberate]);
-  return animatedIndex;
-}
 
 export function SegmentedControl<T extends string>({
   value,
@@ -45,7 +28,6 @@ export function SegmentedControl<T extends string>({
   const theme = usePreviewTheme();
   const [width, setWidth] = useState(0);
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
-  const animatedIndex = useSlidingIndex(selectedIndex);
   const padding = compact ? 3 : 4;
   const slotWidth = options.length && width ? (width - padding * 2) / options.length : 0;
 
@@ -61,7 +43,7 @@ export function SegmentedControl<T extends string>({
       ]}
     >
       {slotWidth > 0 ? (
-        <Animated.View
+        <View
           pointerEvents="none"
           style={[
             styles.segmentedIndicator,
@@ -70,7 +52,7 @@ export function SegmentedControl<T extends string>({
               width: Math.max(0, slotWidth - 2),
               left: padding + 1,
               backgroundColor: theme.accent.base,
-              transform: [{ translateX: Animated.multiply(animatedIndex, slotWidth) }],
+              transform: [{ translateX: selectedIndex * slotWidth }],
             },
           ]}
         />
@@ -184,7 +166,6 @@ export function RangeSelector<T extends string>({
   const hasCalendar = Boolean(onCalendar || onCustomRangeChange);
   const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
-  const animatedIndex = useSlidingIndex(selectedIndex);
   const totalSlots = options.length + 1;
   const slotWidth = width ? (width - 6) / totalSlots : 0;
   if (!hasCalendar) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
@@ -209,14 +190,14 @@ export function RangeSelector<T extends string>({
       style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}
     >
       {slotWidth > 0 ? (
-        <Animated.View
+        <View
           pointerEvents="none"
           style={[
             styles.rangeIndicator,
             {
               width: Math.max(0, slotWidth - 2),
               backgroundColor: theme.accent.base,
-              transform: [{ translateX: Animated.multiply(animatedIndex, slotWidth) }],
+              transform: [{ translateX: selectedIndex * slotWidth }],
             },
           ]}
         />

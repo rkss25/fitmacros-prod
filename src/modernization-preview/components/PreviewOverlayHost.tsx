@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory } from '../state/types';
-import { AnchoredPopover, BottomSheetShell, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell } from './Overlays';
+import { AnchoredPopover, BottomSheetShell, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
@@ -51,8 +51,13 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const log = state.foodLogs.find((item) => item.id === logId);
   const template = log ? state.foodTemplates.find((item) => item.id === log.templateId) : undefined;
   if (!log) return null;
+  const Calories = previewIcons.calories;
+  const Protein = previewIcons.protein;
+  const Carbs = previewIcons.carbs;
+  const Fat = previewIcons.fats;
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   return (
-    <BottomSheetShell title="" height="medium" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
+    <ModalWindowShell title="Food details" closeLabel="Close food details" maxWidth={520} onClose={close}>
       <View style={styles.foodDetailTop}>
         <FoodThumbnail label={log.name} size={76} />
         <View style={styles.foodDetailCopy}>
@@ -60,16 +65,16 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
           <PreviewText variant="caption" tone="muted">{template?.description || 'Logged food'}</PreviewText>
         </View>
       </View>
-      <View style={styles.metricSummaryRow}>
-        <MetricSummary label="Calories" value={`${log.calories}`} color={theme.metrics.calories} />
-        <MetricSummary label="Protein" value={`${log.proteinG}g`} color={theme.metrics.protein} />
-        <MetricSummary label="Carbs" value={`${log.carbsG}g`} color={theme.metrics.carbs} />
-        <MetricSummary label="Fat" value={`${log.fatG}g`} color={theme.metrics.fats} />
+      <View style={styles.foodMetricGrid}>
+        <FoodMetricTile icon={<Calories size={17} color={theme.metrics.calories} />} label="Calories" value={`${log.calories} kcal`} color={theme.metrics.calories} />
+        <FoodMetricTile icon={<Protein size={17} color={theme.metrics.protein} />} label="Protein" value={`${log.proteinG} g`} color={theme.metrics.protein} />
+        <FoodMetricTile icon={<Carbs size={17} color={theme.metrics.carbs} />} label="Carbs" value={`${log.carbsG} g`} color={theme.metrics.carbs} />
+        <FoodMetricTile icon={<Fat size={17} color={theme.metrics.fats} />} label="Fat" value={`${log.fatG} g`} color={theme.metrics.fats} />
       </View>
       <DetailLine label="Serving" value={template?.serving || '1 serving'} />
       <DetailLine label="Logged as" value={log.category} />
       <DetailLine label="Logged at" value={formatDateTime(log.timestamp)} />
-    </BottomSheetShell>
+    </ModalWindowShell>
   );
 }
 
@@ -185,6 +190,18 @@ function WeightCheckInComposer() {
     </ComposerLayout>
   );
 }
+function FoodMetricTile({ icon, label, value, color }: { icon: ReactNode; label: string; value: string; color: string }) {
+  return (
+    <View style={[styles.foodMetricTile, { borderColor: color }]}>
+      <View style={styles.foodMetricTileHeader}>
+        {icon}
+        <PreviewText variant="caption" tone="muted">{label}</PreviewText>
+      </View>
+      <PreviewText variant="label" style={{ color }}>{value}</PreviewText>
+    </View>
+  );
+}
+
 function MetricSummary({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <View style={styles.metricSummary}>
@@ -469,10 +486,13 @@ const styles = StyleSheet.create({
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
   foodDetailCopy: { flex: 1, gap: 2 },
   metricSummaryRow: { flexDirection: 'row', gap: previewSpacing.xs, justifyContent: 'space-between' },
+  foodMetricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
+  foodMetricTile: { flexGrow: 1, flexBasis: '46%', minWidth: 118, borderWidth: 1, borderRadius: 12, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs, gap: 4 },
+  foodMetricTileHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metricSummary: { flex: 1, minWidth: 62, alignItems: 'center', gap: 2, paddingVertical: previewSpacing.xs },
   detailLine: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.24)' },
   sheetSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingTop: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
-  confirmationAction: { flex: 1 },
+  confirmationAction: { flex: 1, borderRadius: previewRadii.pill },
   confirmationCopy: { textAlign: 'center', lineHeight: 18 },
 });

@@ -467,3 +467,8 @@ ActionMenu and More remain on the shared ConnectedMenu variant helper, but the v
 ### 2026-07-08 — Scanner result rounded-edge correction
 
 Scanner result presentation now keeps the camera composer, status surface, and metric frames on the shared rounded-edge system. `src/components/ui/InAppCameraPanel.module.css` uses `--radius-app-card` for rich scanner status surfaces, while `src/features/assisted-entry/ScannerResultSummary.module.css` uses the same result radius plus `--radius-sm` for the small transparent L-corner metric marks. Metric cells remain neutral with no independent filled mini-card background.
+
+
+### Modernization Preview desktop/modal corrective — 2026-09-28
+
+The isolated Preview now uses the production web shell maxima (960px authenticated content and 620px floating Bottom Nav) instead of forcing desktop browsers into a phone-width 430px column. Shared tab/range selection no longer slides; selection changes immediately with only local press feedback. Meal/Food Log uses Lucide `Utensils`. Confirmation actions are pill-shaped, and Food Details is a centered responsive modal window with an upper-right X plus semantic bordered metric tiles and icons. This remains Preview-only; deployed browser/mobile visual review is required before acceptance.
