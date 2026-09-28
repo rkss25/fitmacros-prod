@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewSpacing } from '../foundation/tokens';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewInsightsMode, PreviewRangeSelection } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
-import { SegmentedControl, RangeSelector } from '../components/Controls';
+import { SegmentedControl, RangeSelector, CountPill } from '../components/Controls';
 import { SectionCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
 import { GuideSection } from '../components/Expandable';
@@ -119,7 +119,7 @@ export default function PreviewInsightsScreen() {
             ]}
             onExport={() => dispatch({ type: 'SET_TOAST', message: 'PDF report ready.', tone: 'success' })}
           />
-          <SectionCard title="Projected Weight" trailing={<View style={[styles.horizonPill, { backgroundColor: theme.colors.surfaceSoft }]}><PreviewText variant="caption">{state.simulator.horizonWeeks} weeks⌄</PreviewText></View>}>
+          <SectionCard title="Projected Weight" trailing={<CountPill tone="neutral">{state.simulator.horizonWeeks} weeks</CountPill>}>
             <ProjectionPathChart
               title="Weight projection"
               labels={['0', '2', '4', '6', '8', '10', '12']}
@@ -166,7 +166,6 @@ function recoveryLabel(value: number) { return value >= 0.85 ? 'Normal' : value 
 function titleCase(value: string) { return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 
 const styles = StyleSheet.create({
-  horizonPill: { borderRadius: previewRadii.pill, paddingHorizontal: 9, paddingVertical: 5 },
   influenceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
   influenceItem: { minWidth: 108, flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
   influenceIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },

@@ -7,7 +7,7 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
-import { CountPill } from './Controls';
+import { SectionHeading } from './Cards';
 
 export function ExpandableSection({
   title,
@@ -48,9 +48,7 @@ export function ExpandableSection({
         style={({ pressed }) => [styles.header, pressed && { opacity: 0.82 }]}
       >
         <View style={styles.headerLeading}>
-          {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
-          <PreviewText variant="section" style={styles.title}>{title}</PreviewText>
-          {typeof count === 'number' ? <CountPill>{count}</CountPill> : null}
+          <SectionHeading title={title} icon={icon} count={count} />
         </View>
         <View style={styles.headerTrailing}>
           {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
@@ -123,8 +121,6 @@ const styles = StyleSheet.create({
   header: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: previewSpacing.md },
   headerLeading: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 },
   headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerIcon: { width: 20, alignItems: 'center' },
-  title: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },

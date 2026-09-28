@@ -58,7 +58,7 @@ export function AsyncActionState({
   const label = status === 'loading' ? loading : status === 'success' ? success : error;
 
   return (
-    <View accessibilityRole="status" accessibilityLiveRegion="polite" style={[styles.asyncState, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSoft }]}> 
+    <View accessibilityLiveRegion="polite" style={[styles.asyncState, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSoft }]}> 
       <Icon size={18} color={color} />
       <PreviewText variant="detail" style={{ color }}>{label}</PreviewText>
     </View>

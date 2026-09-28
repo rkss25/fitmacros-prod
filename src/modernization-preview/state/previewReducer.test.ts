@@ -25,6 +25,27 @@ describe('Modernization Preview reducer', () => {
   });
 
 
+  it('preserves manual photo and details through logging without a saved template', () => {
+    const initial = createInitialPreviewState();
+    const next = previewReducer(initial, {
+      type: 'SAVE_MANUAL_FOOD', name: 'Lunch bowl', description: 'Rice and vegetables',
+      details: 'Estimated for the weighed cooked portion.', serving: '250 g', photoAttached: true,
+      calories: 400, proteinG: 20, carbsG: 50, fatG: 12, category: 'Lunch', saveAsTemplate: false,
+    });
+    expect(next.foodTemplates).toEqual(initial.foodTemplates);
+    expect(next.foodLogs[0]).toMatchObject({ name: 'Lunch bowl', serving: '250 g', photoAttached: true, details: 'Estimated for the weighed cooked portion.' });
+    expect(initial.foodLogs).toHaveLength(next.foodLogs.length - 1);
+  });
+
+  it('keeps a record until confirmation and preserves it when confirmation closes', () => {
+    const initial = createInitialPreviewState();
+    const log = initial.foodLogs[0];
+    const opened = previewReducer(initial, { type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } });
+    expect(opened.foodLogs).toEqual(initial.foodLogs);
+    const cancelled = previewReducer(opened, { type: 'SET_OVERLAY', overlay: null });
+    expect(cancelled.foodLogs).toEqual(initial.foodLogs);
+  });
+
   it('keeps More and its deep routes navigable through the shared preview router', () => {
     let state = createInitialPreviewState();
     state = previewReducer(state, { type: 'NAVIGATE', route: 'more' });

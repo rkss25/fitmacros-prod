@@ -10,7 +10,9 @@ import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialog
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
-import { FoodThumbnail, RecordRowShell, WeightThumbnail } from './Records';
+import { FoodThumbnail, WeightThumbnail, RecordList } from './Records';
+import { FoodEntryRow } from './DomainRows';
+import { SectionCard } from './Cards';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker, MEAL_CATEGORY_OPTIONS } from './FoodWorkspace';
 import { EditScenarioComposer } from './Simulator';
@@ -62,7 +64,7 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   return (
     <ModalWindowShell title="Food details" closeLabel="Close food details" maxWidth={560} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={84} />
+        <FoodThumbnail label={log.name} size={84} placeholder={!log.photoAttached} photoAttached={log.photoAttached} />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
@@ -106,20 +108,9 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
         <MetricSummary label="Carbs" value={`${totals.carbs}g`} color={theme.metrics.carbs} />
         <MetricSummary label="Fat" value={`${totals.fats}g`} color={theme.metrics.fats} />
       </View>
-      <View style={styles.sheetSectionHeader}>
-        <previewIcons.mealLog size={18} color={theme.accent.foreground} />
-        <PreviewText variant="section" style={{ flex: 1 }}>Foods logged</PreviewText>
-        <PreviewText variant="caption" tone="accent">{displayLogs.length}</PreviewText>
-      </View>
-      {displayLogs.map((log) => (
-        <RecordRowShell
-          key={log.id}
-          leading={<FoodThumbnail label={log.name} />}
-          title={log.name}
-          detail={`${formatTime(log.timestamp)} · ${log.category}`}
-          metadata={<PreviewText variant="caption" tone="muted">{log.calories} kcal · P {log.proteinG}g · C {log.carbsG}g · F {log.fatG}g</PreviewText>}
-        />
-      ))}
+      <SectionCard title="Foods logged" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={displayLogs.length}>
+        <RecordList items={displayLogs} keyExtractor={(log) => log.id} emptyText="No foods logged." renderItem={(log) => <FoodEntryRow food={log} logged={log} />} />
+      </SectionCard>
     </ModalWindowShell>
   );
 }
@@ -142,18 +133,10 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
         <MetricSummary label="Fat" value={`${totals.fats}g`} color={theme.metrics.fats} />
       </View>
       <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
-      <View style={styles.sheetSectionHeader}>
-        <previewIcons.mealLog size={18} color={theme.accent.foreground} />
-        <PreviewText variant="section" style={{ flex: 1 }}>Available Foods</PreviewText>
-        <PreviewText variant="caption" tone="accent">{visible.length}</PreviewText>
-      </View>
-      {visible.map((food) => (
+      <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
+      <RecordList items={visible} keyExtractor={(food) => food.id} resetKey={query} emptyText="No foods match this search." renderItem={(food) => (
         <View key={food.id}>
-          <RecordRowShell
-            leading={<FoodThumbnail label={food.name} />}
-            title={food.name}
-            detail={`${food.serving} · ${food.calories} kcal`}
-            metadata={<PreviewText variant="caption" tone="muted">{`P ${food.proteinG}g · C ${food.carbsG}g · F ${food.fatG}g`}</PreviewText>}
+          <FoodEntryRow food={food}
             trailing={<CircularActionButton label={`Add ${food.name}`} tone="accent" size={30} onPress={() => setPendingFoodId((current) => current === food.id ? null : food.id)} icon={<Add size={17} color="#FFFFFF" />} />}
           />
           {pendingFoodId === food.id ? (
@@ -166,7 +149,8 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
             </View>
           ) : null}
         </View>
-      ))}
+      )} />
+      </SectionCard>
     </ComposerLayout>
   );
 }
@@ -292,7 +276,8 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
   }, [existing, source]);
   const [name, setName] = useState(preset.name);
   const [description, setDescription] = useState(preset.description);
-  const [serving] = useState(preset.serving);
+  const [serving, setServing] = useState(preset.serving);
+  const [photoAttached, setPhotoAttached] = useState(existing?.photoAttached || source === 'photo');
   const [calories, setCalories] = useState(String(preset.calories));
   const [protein, setProtein] = useState(String(preset.proteinG));
   const [carbs, setCarbs] = useState(String(preset.carbsG));
@@ -306,6 +291,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
     name,
     description,
     details,
+    photoAttached,
     serving,
     calories: Number(calories) || 0,
     proteinG: Number(protein) || 0,
@@ -320,7 +306,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
       title={sourceLabel}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={existing ? (
-        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
+        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
       ) : chooseCategory ? (
         <View style={styles.categoryFooter}>
           <PreviewText variant="label">Log this food as</PreviewText>
@@ -335,10 +321,10 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Change food photo"
-          onPress={() => dispatch({ type: 'SET_TOAST', message: 'Choose or take a photo.', tone: 'info' })}
+          onPress={() => setPhotoAttached((value) => !value)}
           style={styles.manualPhoto}
         >
-          <FoodThumbnail label={name || (source === 'barcode' ? 'Protein Yogurt' : 'Food')} size={88} />
+          <FoodThumbnail label={name || (source === 'barcode' ? 'Protein Yogurt' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} />
           <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><previewIcons.photo size={14} color={theme.accent.foreground} /></View>
         </Pressable>
         <View style={styles.manualTopCopy}>
@@ -357,6 +343,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
         </View>
       </View>
 
+      <FormControl label="Default serving weight / portion" value={serving} onChangeText={setServing} placeholder="e.g. 150 g" />
       <FormControl
         label="Full Details (Optional)"
         value={details}
@@ -380,7 +367,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
 function NutritionEditCell({ label, suffix, value, onChange, color }: { label: string; suffix: string; value: string; onChange: (value: string) => void; color: string }) {
   return (
     <View style={styles.nutritionEditCell}>
-      <FormControl value={value} onChangeText={onChange} keyboardType="decimal-pad" style={styles.nutritionInput} />
+      <FormControl accessibilityLabel={label} value={value} onChangeText={onChange} keyboardType="decimal-pad" style={styles.nutritionInput} />
       <PreviewText variant="caption" style={{ color }}>{label}</PreviewText>
       <PreviewText variant="caption" tone="muted">{suffix}</PreviewText>
     </View>
@@ -534,7 +521,6 @@ const styles = StyleSheet.create({
   foodDetailsNarrative: { borderWidth: 1, borderRadius: 12, padding: previewSpacing.sm, gap: 4 },
   foodDetailsNarrativeText: { lineHeight: 19 },
   metricSummary: { flex: 1, minWidth: 62, alignItems: 'center', gap: 2, paddingVertical: previewSpacing.xs },
-  sheetSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingTop: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },

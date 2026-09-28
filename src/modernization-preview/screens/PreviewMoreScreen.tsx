@@ -36,7 +36,7 @@ export default function PreviewMoreScreen() {
   const { state, dispatch } = usePreviewState();
   const Forward = previewIcons.forward;
 
-  const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: keyof typeof previewIcons, tintKey = route) => {
+  const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: keyof typeof previewIcons, tintKey: string = route) => {
     const Icon = previewIcons[icon];
     const tint = ROW_TINTS[tintKey] || { bg: theme.accent.surface, fg: theme.accent.foreground };
     return (

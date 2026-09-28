@@ -6,12 +6,11 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewAutoLogOccurrence, PreviewFoodMode, PreviewFoodTemplate } from '../state/types';
 import { Button, IconButton } from './Button';
-import { SectionCard } from './Cards';
 import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips } from './Controls';
 import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
 import { PreviewText } from './PreviewText';
-import { FoodThumbnail, RecordRowShell } from './Records';
+import { FoodEntryRow } from './DomainRows';
 
 export type FoodWorkspaceFilterOption<T extends string> = { value: T; label: string };
 
@@ -182,13 +181,7 @@ export function AutoLogComposer({
       onClose={onClose}
       footer={<Button fullWidth disabled={!canSave} onPress={() => onSave({ occurrences, startDate: startDate.trim(), endDate: endDate.trim(), days })}>Save Auto-Log</Button>}
     >
-      <View style={[styles.composerFoodSummary, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-        <FoodThumbnail label={template.name} size={48} />
-        <View style={{ flex: 1 }}>
-          <PreviewText variant="label">{template.name}</PreviewText>
-          <PreviewText variant="caption" tone="muted">{template.serving} · {template.calories} kcal · {template.proteinG}g P · {template.carbsG}g C · {template.fatG}g F</PreviewText>
-        </View>
-      </View>
+      <FoodEntryRow food={template} />
 
       <View style={styles.composerSection}>
         <PreviewText variant="label">Date range</PreviewText>
@@ -256,6 +249,5 @@ const styles = StyleSheet.create({
   mealPickerCompact: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   mealPickerRow: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: previewRadii.md, paddingHorizontal: 9 },
   mealPickerDot: { width: 7, height: 7, borderRadius: 4 },
-  composerFoodSummary: { borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
   composerSection: { gap: previewSpacing.xs },
 });

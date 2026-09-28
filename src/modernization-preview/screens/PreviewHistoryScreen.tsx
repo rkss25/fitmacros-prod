@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewHistoryMode, PreviewRangeSelection } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
-import { SegmentedControl, RangeSelector, DateNavigator, CountPill } from '../components/Controls';
+import { SegmentedControl, RangeSelector, DateNavigator } from '../components/Controls';
 import { HeroCard, SectionCard } from '../components/Cards';
 import { MetricBar, NutritionSummaryHero } from '../components/Analytics';
 import { PreviewText } from '../components/PreviewText';
 import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
-import { Button, CircularActionButton } from '../components/Button';
+import { PageAction, CircularActionButton } from '../components/Button';
 import { RecordList, RecordRemoveAction } from '../components/Records';
 
 type HistoryRange = PreviewRangeSelection;
@@ -20,10 +19,8 @@ type SummaryMode = 'total' | 'average';
 export default function PreviewHistoryScreen() {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
-  const [visibleDays, setVisibleDays] = useState(10);
   const [summaryMode, setSummaryMode] = useState<SummaryMode>('total');
   const Forward = previewIcons.forward;
-  const Add = previewIcons.add;
 
   const dailyData = useMemo(() => buildDailyBreakdown(state.foodLogs), [state.foodLogs]);
   const adjustmentLogs = state.foodLogs
@@ -37,20 +34,7 @@ export default function PreviewHistoryScreen() {
   }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
 
   return (
-    <AuthenticatedScreenShell
-      activeRoute="history"
-      floatingAction={state.historyMode === 'adjustment' ? (
-        <Button
-          fullWidth
-          size="large"
-          style={{ maxWidth: 290 }}
-          onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}
-          icon={<Add size={18} color="#FFFFFF" />}
-        >
-          Add food
-        </Button>
-      ) : undefined}
-    >
+    <AuthenticatedScreenShell activeRoute="history">
       <SegmentedControl<PreviewHistoryMode>
         accessibilityLabel="History mode"
         value={state.historyMode}
@@ -74,11 +58,10 @@ export default function PreviewHistoryScreen() {
           <SectionCard
             title="Daily Breakdown"
             icon={<previewIcons.calendar size={17} color={theme.accent.foreground} />}
-            trailing={<CountPill>{Math.min(visibleDays, dailyData.length)}</CountPill>}
+            count={dailyData.length}
           >
-            {dailyData.slice(0, visibleDays).map((day) => (
+            <RecordList items={dailyData} keyExtractor={(day) => day.dateKey} emptyText="No days logged." pageSize={10} renderItem={(day) => (
               <DailyBreakdownRow
-                key={day.dateKey}
                 date={day.label}
                 foods={day.foods}
                 calories={day.calories}
@@ -93,11 +76,7 @@ export default function PreviewHistoryScreen() {
                   />
                 )}
               />
-            ))}
-            <View style={styles.paginationActions}>
-              {visibleDays > 10 ? <Button variant="tertiary" size="small" onPress={() => setVisibleDays(10)}>Show Less</Button> : null}
-              {visibleDays < dailyData.length ? <Button variant="tertiary" size="small" onPress={() => setVisibleDays((current) => Math.min(current + 10, dailyData.length))}>Show More</Button> : null}
-            </View>
+            )} />
           </SectionCard>
         </>
       ) : (
@@ -119,7 +98,7 @@ export default function PreviewHistoryScreen() {
             burned={0}
             targets={state.profile.nutritionTargets}
           />
-          <SectionCard title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} trailing={<CountPill>{adjustmentLogs.length}</CountPill>}>
+          <SectionCard title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} count={adjustmentLogs.length}>
             <RecordList
               items={adjustmentLogs}
               keyExtractor={(log) => log.id}
@@ -140,6 +119,7 @@ export default function PreviewHistoryScreen() {
               )}
             />
           </SectionCard>
+          <PageAction onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}>Add food</PageAction>
         </>
       )}
     </AuthenticatedScreenShell>
@@ -216,7 +196,3 @@ function formatLongDate(dateKey: string) {
 function formatShortDate(dateKey: string) {
   return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
-
-const styles = StyleSheet.create({
-  paginationActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-});

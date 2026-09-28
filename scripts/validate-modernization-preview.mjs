@@ -192,11 +192,11 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}', 'buildWeightChartSeries']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', 'PageAction', 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}', 'buildWeightChartSeries']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
   if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
   if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
   if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
-  const logWeightBlock = home.match(/<Button[\s\S]*?>\s*Log weight\s*<\/Button>/)?.[0] || '';
+  const logWeightBlock = home.match(/<PageAction[\s\S]*?>\s*Log weight\s*<\/PageAction>/)?.[0] || '';
   if (logWeightBlock.includes('icon=')) fail('Log weight must remain a flat text-only pill without an icon.');
 }
 
@@ -485,13 +485,6 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   if (widthHookCount < 3) fail('PublicSiteChrome, AuthLoginShell and AuthenticatedTopNav must each own the responsive width value they read at runtime.');
 }
 
-if (failures.length) {
-  console.error(`Modernization Preview source validation failed (${failures.length}):`);
-  failures.forEach((message) => console.error(`- ${message}`));
-  process.exit(1);
-}
-
-
 // Cross-screen shared-shell / shared-action convergence contracts.
 for (const [file, screenName] of [
   ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'Home'],
@@ -514,5 +507,28 @@ const moreScreen = read('src/modernization-preview/screens/PreviewMoreScreen.tsx
 for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell', "dispatch({ type: 'NAVIGATE', route })"]) {
   if (!moreScreen.includes(token)) fail(`More shared-screen/route contract is missing: ${token}`);
 }
+
+// Guard consumer convergence, including contracts that the old validator only checked by name.
+for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx']) {
+  const source = read(`src/modernization-preview/${file}`);
+  if (!source.includes('<PageAction')) fail(`${file} must use the shared in-flow PageAction.`);
+  if (source.includes('floatingAction=')) fail(`${file} must not float terminal page actions over navigation.`);
+}
+const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');
+for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
+  if (!read(`src/modernization-preview/${file}`).includes('<RecordList')) fail(`${file} must share list reveal/pagination.`);
+}
+const controlsSource = read('src/modernization-preview/components/Controls.tsx');
+if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsSource.includes('flexGrow: 0, flexShrink: 0')) fail('Quick filters must reserve a fixed, non-growing viewport.');
+const overlaySource = read('src/modernization-preview/components/Overlays.tsx');
+if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('return <ModalWindowShell title={title}')) fail('Confirmations must consume ModalWindowShell.');
+
+if (failures.length) {
+  console.error(`Modernization Preview source validation failed (${failures.length}):`);
+  failures.forEach((message) => console.error(`- ${message}`));
+  process.exit(1);
+}
+
 
 console.log(`Modernization Preview source validation passed (${previewFiles.length} isolated Preview source files checked).`);

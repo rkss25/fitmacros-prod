@@ -42,6 +42,7 @@ export type PreviewFoodTemplate = {
   name: string;
   description: string;
   details?: string;
+  photoAttached?: boolean;
   serving: string;
   calories: number;
   proteinG: number;
@@ -65,6 +66,7 @@ export type PreviewFoodLog = {
   name: string;
   description?: string;
   details?: string;
+  photoAttached?: boolean;
   serving?: string;
   category: MealCategory;
   timestamp: string;

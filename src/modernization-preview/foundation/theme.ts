@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {
   previewAccentFamilies,
   previewElevation,
@@ -81,7 +82,10 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     colors,
     metrics,
     status: previewStatusColors[mode],
-    shadows: dark
+    shadows: Platform.OS === 'web' ? {
+      subtle: { boxShadow: `0px 4px 12px rgba(11, 33, 25, ${dark ? 0.22 : 0.075})` },
+      raised: { boxShadow: `0px 8px 22px rgba(11, 33, 25, ${dark ? 0.34 : 0.12})` },
+    } : dark
       ? {
           subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.22 },
           raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.34 },

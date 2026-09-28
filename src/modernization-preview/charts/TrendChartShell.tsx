@@ -157,7 +157,7 @@ export function TrendChartShell({
         ) : null}
         <View style={[styles.chartColumn, showYAxis && styles.chartColumnWithYAxis]}>
           <View style={[styles.chartStage, { height }]}>
-            <View pointerEvents="none" style={styles.gridOverlay}>
+            <View style={[styles.gridOverlay, { pointerEvents: "none" }]}>
               {yTicks.map((_, line) => <View key={`h-${line}`} style={[styles.gridHorizontal, { top: `${(line / (yTicks.length - 1)) * 100}%`, backgroundColor: theme.colors.divider }]} />)}
               {[0, 1, 2, 3, 4, 5, 6].map((line) => <View key={`v-${line}`} style={[styles.gridVertical, { left: `${line * 16.66}%`, backgroundColor: theme.colors.divider }]} />)}
             </View>
@@ -189,8 +189,8 @@ export function TrendChartShell({
                         ) : (
                           <Line points={seriesPoints} color={item.color} strokeWidth={1.55} curveType="natural" />
                         )}
-                        {item.showPoints ? seriesPoints.map((point, pointIndex) => (
-                          <SkiaCircle key={`${item.key}-point-${pointIndex}`} cx={point.x} cy={point.y} r={2.8} color={item.color} />
+                        {item.showPoints ? seriesPoints.filter((point) => typeof point.y === 'number' && Number.isFinite(point.y)).map((point, pointIndex) => (
+                          <SkiaCircle key={`${item.key}-point-${pointIndex}`} cx={point.x} cy={point.y ?? 0} r={2.8} color={item.color} />
                         )) : null}
                       </Fragment>
                     );
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   chartColumn: { flex: 1, minWidth: 0 },
   chartColumnWithYAxis: { marginLeft: 1 },
   chartStage: { position: 'relative', overflow: 'hidden' },
-  gridOverlay: { ...StyleSheet.absoluteFillObject, left: 6, right: 6, top: 8, bottom: 8, opacity: 0.48 },
+  gridOverlay: { ...StyleSheet.absoluteFill, left: 6, right: 6, top: 8, bottom: 8, opacity: 0.48 },
   gridHorizontal: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },
   xLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 2, paddingTop: 2 },

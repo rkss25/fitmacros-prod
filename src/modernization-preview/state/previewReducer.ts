@@ -46,8 +46,8 @@ export type PreviewAction =
   | { type: 'DELETE_TEMPLATE'; templateId: string }
   | { type: 'TOGGLE_AUTO_LOG'; templateId: string }
   | { type: 'SAVE_AUTO_LOG'; templateId: string; enabled: boolean; occurrences?: PreviewAutoLogOccurrence[]; startDate?: string; endDate?: string; days?: string[] }
-  | { type: 'SAVE_MANUAL_FOOD'; templateId?: string; name: string; description: string; details?: string; serving: string; calories: number; proteinG: number; carbsG: number; fatG: number; category: MealCategory; saveAsTemplate: boolean }
-  | { type: 'UPDATE_TEMPLATE'; templateId: string; patch: Partial<Pick<PreviewState['foodTemplates'][number], 'name' | 'description' | 'details' | 'serving' | 'calories' | 'proteinG' | 'carbsG' | 'fatG'>> }
+  | { type: 'SAVE_MANUAL_FOOD'; templateId?: string; name: string; description: string; details?: string; photoAttached?: boolean; serving: string; calories: number; proteinG: number; carbsG: number; fatG: number; category: MealCategory; saveAsTemplate: boolean }
+  | { type: 'UPDATE_TEMPLATE'; templateId: string; patch: Partial<Pick<PreviewState['foodTemplates'][number], 'name' | 'description' | 'details' | 'photoAttached' | 'serving' | 'calories' | 'proteinG' | 'carbsG' | 'fatG'>> }
   | { type: 'UPDATE_PROFILE'; key: Exclude<keyof PreviewState['profile'], 'nutritionTargets'>; value: string | number }
   | { type: 'UPDATE_NUTRITION_TARGETS'; targets: PreviewState['profile']['nutritionTargets'] }
   | { type: 'UPDATE_SIMULATOR'; key: keyof PreviewState['simulator']; value: string | number }
@@ -278,6 +278,10 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             id: `preview-log-${state.nextId}`,
             templateId: template.id,
             name: template.name,
+            description: template.description,
+            details: template.details,
+            serving: template.serving,
+            photoAttached: template.photoAttached,
             category: action.category,
             timestamp: previewTimestamp(state.nextId),
             calories: template.calories,
@@ -305,6 +309,10 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             id: `preview-history-log-${state.nextId}`,
             templateId: template.id,
             name: template.name,
+            description: template.description,
+            details: template.details,
+            serving: template.serving,
+            photoAttached: template.photoAttached,
             category: action.category,
             timestamp,
             calories: template.calories,
@@ -386,6 +394,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         name: action.name || 'Preview Food',
         description: action.description,
         details: action.details,
+        photoAttached: action.photoAttached,
         serving: action.serving || '1 serving',
         calories: Math.max(0, action.calories),
         proteinG: Math.max(0, action.proteinG),
@@ -415,6 +424,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           name: template.name,
           description: template.description,
           details: template.details,
+          photoAttached: template.photoAttached,
           serving: template.serving,
           category: action.category,
           timestamp: previewTimestamp(state.nextId),

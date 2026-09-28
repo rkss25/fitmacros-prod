@@ -55,8 +55,7 @@ export function SegmentedControl<T extends string>({
     >
       {slotWidth > 0 ? (
         <Animated.View
-          pointerEvents="none"
-          style={[
+          style={[{ pointerEvents: "none" },
             styles.segmentedIndicator,
             compact && styles.segmentedCompactIndicator,
             {
@@ -113,6 +112,7 @@ export function QuickFilterRow<T extends string>({
   return (
     <ScrollView
       horizontal
+      style={styles.quickFilterViewport}
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
       showsHorizontalScrollIndicator={false}
@@ -133,7 +133,7 @@ export function QuickFilterRow<T extends string>({
                 backgroundColor: selected ? theme.accent.base : theme.colors.surfaceSoft,
                 borderColor: selected ? theme.accent.base : 'transparent',
               },
-              pressed && { opacity: 0.74, transform: [{ scale: 1.025 }] },
+              pressed && { opacity: 0.74 },
               option.disabled && { opacity: 0.42 },
             ]}
           >
@@ -213,8 +213,7 @@ export function RangeSelector<T extends string>({
     >
       {slotWidth > 0 ? (
         <Animated.View
-          pointerEvents="none"
-          style={[
+          style={[{ pointerEvents: "none" },
             styles.rangeIndicator,
             {
               width: Math.max(0, slotWidth - 2),
@@ -344,7 +343,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
   const Close = previewIcons.close;
   return (
     <View style={styles.searchWrap}>
-      <View pointerEvents="none" style={styles.searchIcon}><Search size={17} color={theme.colors.neutralIcon} /></View>
+      <View style={[styles.searchIcon, { pointerEvents: "none" }]}><Search size={17} color={theme.colors.neutralIcon} /></View>
       <FormControl
         value={value}
         onChangeText={onChangeText}
@@ -460,9 +459,10 @@ const styles = StyleSheet.create({
   segmentCompact: { minHeight: 30, paddingHorizontal: 8 },
   segmentLabel: { fontSize: 13, lineHeight: 15, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   segmentCompactLabel: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  quickFilterViewport: { height: 38, minHeight: 38, maxHeight: 38, flexGrow: 0, flexShrink: 0 },
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
-  quickFilter: { minHeight: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
+  quickFilter: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },

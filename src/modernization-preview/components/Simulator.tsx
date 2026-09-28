@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { previewIcons, type PreviewSemanticIconName } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -45,6 +45,8 @@ export function SimulatorOutlookHero({
   disclaimer?: string;
 }) {
   const theme = usePreviewTheme();
+  const { width } = useWindowDimensions();
+  const compact = width < 720;
   const Export = previewIcons.exportPdf;
   const Status = previewIcons.status;
   const Info = previewIcons.info;
@@ -54,14 +56,14 @@ export function SimulatorOutlookHero({
         <PreviewText variant="caption" tone="muted" style={styles.eyebrow}>SIMULATION OUTLOOK</PreviewText>
         <Button variant="tertiary" size="small" onPress={onExport} icon={<Export size={15} color={theme.accent.foreground} />}>Export PDF</Button>
       </View>
-      <View style={styles.outlookPrimary}>
+      <View style={[styles.outlookPrimary, compact && styles.outlookPrimaryCompact]}>
         <View style={styles.weightProjection}>
           <View><PreviewText variant="hero" style={styles.outlookWeight}>{currentWeight}</PreviewText><PreviewText variant="caption" tone="muted">Current weight</PreviewText></View>
           <PreviewText variant="title" tone="muted">→</PreviewText>
           <View><PreviewText variant="hero" style={styles.outlookWeight}>{projectedWeight}</PreviewText><PreviewText variant="caption" tone="muted">Projected weight</PreviewText></View>
         </View>
         <View style={[styles.reachability, { backgroundColor: theme.accent.surface }]}>
-          <View style={styles.reachabilityTitle}><Status size={17} color={theme.accent.foreground} /><PreviewText variant="label" style={{ color: theme.accent.foreground }}>{status}</PreviewText></View>
+          <View style={styles.reachabilityTitle}><Status size={17} color={theme.accent.foreground} /><PreviewText variant="label" style={{ color: theme.accent.foreground, flexShrink: 1 }}>{status}</PreviewText></View>
           <PreviewText variant="caption" tone="muted">Based on the current scenario and assumptions.</PreviewText>
         </View>
       </View>
@@ -201,21 +203,22 @@ export function EditScenarioComposer({
 }
 
 const styles = StyleSheet.create({
-  outlookHero: { gap: 7 },
+  outlookHero: { justifyContent: 'space-between', gap: 7 },
   heroLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: previewSpacing.sm },
   eyebrow: { fontSize: 9, lineHeight: 12, letterSpacing: 0.4, fontWeight: '700' },
   outlookPrimary: { flexDirection: 'row', alignItems: 'stretch', gap: 7 },
-  weightProjection: { flex: 1.2, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  outlookPrimaryCompact: { flexDirection: 'column' },
+  weightProjection: { flex: 1.2, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
   outlookWeight: { fontSize: 20, lineHeight: 23 },
   reachability: { flex: 0.9, minWidth: 0, borderRadius: previewRadii.lg, padding: 8, gap: 3 },
   reachabilityTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   divider: { height: StyleSheet.hairlineWidth },
   kpiGrid: { flexDirection: 'row', gap: 4 },
-  summaryGrid: { flexDirection: 'row', gap: 3 },
-  kpi: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1 },
+  summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  kpi: { flex: 1, minWidth: 82, alignItems: 'center', gap: 1 },
   kpiIcon: { width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
   kpiValue: { textAlign: 'center', fontSize: 10.5, lineHeight: 13 },
-  kpiLabel: { textAlign: 'center', fontSize: 8.2, lineHeight: 10.5 },
+  kpiLabel: { textAlign: 'center', fontSize: 10.5, lineHeight: 14 },
   disclaimer: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: previewRadii.md, paddingHorizontal: previewSpacing.xs, paddingVertical: 7 },
   twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
   flexField: { flex: 1, minWidth: 145 },

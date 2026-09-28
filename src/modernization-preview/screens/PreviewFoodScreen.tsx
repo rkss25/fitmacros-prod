@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodMode } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
-import { CountPill, SwitchControl } from '../components/Controls';
+import { SwitchControl } from '../components/Controls';
 import { SectionCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
+import { RecordList } from '../components/Records';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton, CircularActionButton } from '../components/Button';
 import { FoodWorkspace, QuickLogActionDock } from '../components/FoodWorkspace';
@@ -92,8 +93,8 @@ export default function PreviewFoodScreen() {
         secondaryOptions={secondaryOptions}
         onSecondaryFilterChange={(value) => state.foodMode === 'quick-log' ? setSourceFilter(value as QuickSource) : setEnabledFilter(value as EnabledFilter)}
       >
-        <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} trailing={<CountPill>{visible.length}</CountPill>}>
-          {visible.length === 0 ? <PreviewText variant="detail" tone="muted">No foods match these filters.</PreviewText> : visible.map((item) => {
+        <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
+          <RecordList items={visible} keyExtractor={(item) => item.id} resetKey={`${state.foodMode}-${search}-${mealFilter}-${sourceFilter}-${enabledFilter}`} emptyText="No foods match these filters." renderItem={(item) => {
             let trailing = null;
             if (state.foodMode === 'quick-log') {
               const actionState = state.quickLogAction?.templateId === item.id ? state.quickLogAction.status : null;
@@ -108,8 +109,13 @@ export default function PreviewFoodScreen() {
               else dispatch({ type: 'TOGGLE_AUTO_LOG', templateId: item.id });
             }} />;
             if (state.foodMode === 'manage') trailing = <IconButton label={`Manage ${item.name}`} onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manage-menu', templateId: item.id } })} icon={<More size={19} color={theme.accent.foreground} />} />;
-            return <FoodEntryRow key={item.id} food={item} trailing={trailing} />;
-          })}
+            return <FoodEntryRow food={item} trailing={trailing} supportingContent={state.foodMode === 'auto-log' ? (
+              <View>
+                <PreviewText variant="caption" tone="muted">{item.autoLogOccurrences.length ? item.autoLogOccurrences.map((occ) => `${occ.category} · ${occ.time}`).join(' / ') : 'No schedule configured'}</PreviewText>
+                {item.autoLogDays?.length ? <PreviewText variant="caption" tone="muted">{item.autoLogDays.join(' · ')}</PreviewText> : null}
+              </View>
+            ) : state.foodMode === 'manage' ? <PreviewText variant="caption" tone="muted">{item.enabled ? 'Enabled' : 'Disabled'}</PreviewText> : undefined} onPress={state.foodMode === 'auto-log' ? () => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'auto-log', templateId: item.id } }) : undefined} />;
+          }} />
         </SectionCard>
       </FoodWorkspace>
     </AuthenticatedScreenShell>

@@ -32,24 +32,7 @@ function useOverlayDismiss(onDismiss: () => void) {
 }
 
 export function ConfirmationDialogShell({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
-  const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
-  useOverlayDismiss(onClose);
-  return (
-    <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
-      <Reanimated.View entering={FadeIn.duration(motion.standard)} style={styles.dialogOverlay}>
-        <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
-        <View
-          accessibilityViewIsModal
-          style={[styles.dialogPanel, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}
-        >
-          <PreviewText variant="section" style={styles.dialogTitle}>{title}</PreviewText>
-          <View style={styles.dialogBody}>{children}</View>
-          <View style={styles.dialogActions}>{actions}</View>
-        </View>
-      </Reanimated.View>
-    </Modal>
-  );
+  return <ModalWindowShell title={title} onClose={onClose} maxWidth={360} footer={<View style={styles.dialogActions}>{actions}</View>}>{children}</ModalWindowShell>;
 }
 
 type ComposerShellProps = {
@@ -83,14 +66,14 @@ function CenteredModalShell({
   useOverlayDismiss(onClose);
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
-      <View style={styles.composerOverlay} pointerEvents="box-none">
+      <View style={[styles.composerOverlay, { pointerEvents: "box-none" }]}>
         {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
         <Reanimated.View
           accessibilityViewIsModal
           entering={FadeIn.duration(motion.standard)}
           style={[
             styles.composerPanel,
-            { maxWidth, maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+            { maxWidth, maxHeight: Math.max(180, viewportHeight - previewSpacing.lg * 2), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
             theme.shadows.raised,
           ]}
         >
@@ -134,7 +117,7 @@ export function AnchoredPopover({ children, onDismiss, align = 'right', top = 11
   const theme = usePreviewTheme();
   useOverlayDismiss(onDismiss);
   return (
-    <View style={styles.overlayRoot} pointerEvents="box-none">
+    <View style={[styles.overlayRoot, { pointerEvents: "box-none" }]}>
       <Pressable accessibilityLabel="Close menu" onPress={onDismiss} style={StyleSheet.absoluteFill} />
       <View style={[styles.popover, align === 'right' ? styles.popoverRight : styles.popoverLeft, { top, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
         {children}
@@ -219,13 +202,9 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
 }
 
 const styles = StyleSheet.create({
-  overlayRoot: { ...StyleSheet.absoluteFillObject, zIndex: 5000, justifyContent: 'flex-end' },
-  dialogOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 5300, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.lg },
-  dialogPanel: { width: '100%', maxWidth: 360, borderWidth: 1, borderRadius: 20, padding: previewSpacing.md, gap: previewSpacing.sm },
-  dialogTitle: { textAlign: 'center' },
-  dialogBody: { gap: previewSpacing.xs },
+  overlayRoot: { ...StyleSheet.absoluteFill, zIndex: 5000, justifyContent: 'flex-end' },
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
-  composerOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
+  composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
   composerTitle: { flex: 1 },
@@ -236,9 +215,9 @@ const styles = StyleSheet.create({
   popover: { position: 'absolute', minWidth: 188, borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },
   popoverLeft: { left: previewSpacing.md },
-  cameraRoot: { ...StyleSheet.absoluteFillObject, zIndex: 5200, paddingTop: 54, paddingBottom: 16, paddingHorizontal: previewSpacing.md, justifyContent: 'space-between', backgroundColor: '#162019', overflow: 'hidden' },
+  cameraRoot: { ...StyleSheet.absoluteFill, zIndex: 5200, paddingTop: 54, paddingBottom: 16, paddingHorizontal: previewSpacing.md, justifyContent: 'space-between', backgroundColor: '#162019', overflow: 'hidden' },
   cameraBackgroundImage: { opacity: 1 },
-  cameraDim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(5,15,10,0.34)' },
+  cameraDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,15,10,0.34)' },
   cameraHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
   cameraHeaderCopy: { flex: 1, alignItems: 'center' },
   cameraHeaderSpacer: { width: previewControlSizes.minimumTouch },

@@ -12,7 +12,7 @@ import { PreviewText } from '../components/PreviewText';
 import { ExpandableSection, GuideSection } from '../components/Expandable';
 import { FoodEntryRow, WeightEntryRow } from '../components/DomainRows';
 import { RecordList, RecordRemoveAction } from '../components/Records';
-import { Button } from '../components/Button';
+import { PageAction } from '../components/Button';
 import { NutritionSummaryHero } from '../components/Analytics';
 import { TrendChartShell } from '../charts/TrendChartShell';
 import type { DateRangeValue } from '../components/DatePickerLauncher';
@@ -167,15 +167,11 @@ export default function PreviewHomeScreen() {
               )}
             />
           </ExpandableSection>
-          <Button
-            variant="flat-primary"
-            size="normal"
-            fullWidth
-            style={styles.logWeightButton}
+          <PageAction
             onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'weight-checkin' } })}
           >
             Log weight
-          </Button>
+          </PageAction>
         </>
       )}
       </View>
@@ -330,5 +326,4 @@ const styles = StyleSheet.create({
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },
   summaryValueWide: { fontSize: 21, lineHeight: 24 },
   summaryUnit: { fontSize: 9.5, lineHeight: 12 },
-  logWeightButton: { height: 44, paddingHorizontal: previewSpacing.lg },
 });

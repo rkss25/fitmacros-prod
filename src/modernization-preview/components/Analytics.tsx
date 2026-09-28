@@ -50,8 +50,7 @@ export function MetricRing({
             fill="none"
             strokeLinecap="round"
             strokeDasharray={`${circumference * progress} ${circumference}`}
-            rotation={-90}
-            origin={`${size / 2}, ${size / 2}`}
+            transform={`rotate(-90 ${size / 2} ${size / 2})`}
           />
         </Svg>
         <View style={styles.metricRingValue}>
@@ -310,7 +309,7 @@ export function InsightsTrendExplorer<Metric extends string>({
 
 const styles = StyleSheet.create({
   metricRingWrap: { flex: 1, minWidth: 58, alignItems: 'center', gap: 3 },
-  metricRingValue: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  metricRingValue: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   ringPrimary: { fontSize: 15, lineHeight: 18, fontWeight: '700' },
   ringPrimaryLarge: { fontSize: 30, lineHeight: 32 },
   ringSub: { fontSize: 10, lineHeight: 12 },
@@ -328,7 +327,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.45, fontWeight: '700' },
   progressTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   scoreGauge: { flexShrink: 0, alignItems: 'center' },
-  scoreGaugeCopy: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingTop: 8 },
+  scoreGaugeCopy: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingTop: 8 },
   scoreNumber: { fontSize: 32, lineHeight: 34 },
   scoreSub: { fontSize: 9.5, lineHeight: 12 },
   progressContext: { flex: 1, gap: 6, minWidth: 160 },

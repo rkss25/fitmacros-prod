@@ -76,6 +76,11 @@ export function Button({
   );
 }
 
+/** Terminal page action, in the normal workspace flow above navigation. */
+export function PageAction({ children, onPress, disabled }: { children: ReactNode; onPress: () => void; disabled?: boolean }) {
+  return <Button variant="flat-primary" fullWidth onPress={onPress} disabled={disabled}>{children}</Button>;
+}
+
 export function IconButton({
   icon,
   label,

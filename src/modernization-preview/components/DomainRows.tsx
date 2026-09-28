@@ -5,23 +5,23 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodLog, PreviewFoodTemplate, PreviewWeightCheckIn } from '../state/types';
 import { PreviewText } from './PreviewText';
-import { FoodThumbnail, RecordRowShell, WeightThumbnail } from './Records';
+import { FoodThumbnail, RecordRowShell, RecordVisualSlot, WeightThumbnail } from './Records';
 
 export function FoodEntryRow({
   food,
   logged,
   trailing,
   onPress,
-  compact = false,
+  supportingContent,
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
   trailing?: ReactNode;
   onPress?: () => void;
-  compact?: boolean;
+  supportingContent?: ReactNode;
 }) {
   const theme = usePreviewTheme();
-  const template = 'serving' in food ? food : undefined;
+  const template = 'source' in food ? food : undefined;
   const calories = food.calories;
   const detail = logged
     ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
@@ -42,14 +42,13 @@ export function FoodEntryRow({
 
   return (
     <RecordRowShell
-      compact={compact}
-      leading={<FoodThumbnail label={food.name} size={compact ? 42 : 46} placeholder={Boolean(logged)} />}
+      leading={<FoodThumbnail label={food.name} size={46} placeholder={Boolean(logged) && !food.photoAttached} photoAttached={food.photoAttached} />}
       title={food.name}
       detail={detail}
       onPress={onPress}
-      metadata={loggedNutrition}
+      metadata={<>{loggedNutrition}{supportingContent}</>}
       trailing={trailing ?? (logged ? undefined : <PreviewText variant="label">{calories}</PreviewText>)}
-      card={Boolean(logged)}
+      card
     />
   );
 }
@@ -80,13 +79,15 @@ export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: Pre
 }
 
 export function DailyBreakdownRow({ date, foods, calories, macros, trailing }: { date: string; foods: number; calories: number; macros: string; trailing?: ReactNode }) {
+  const theme = usePreviewTheme();
   return (
     <RecordRowShell
+      leading={<RecordVisualSlot label="Logged date"><previewIcons.calendar size={20} color={theme.colors.neutralIcon} /></RecordVisualSlot>}
       title={date}
       detail={`Logged ${foods} foods`}
       metadata={<PreviewText variant="caption" tone="muted" style={styles.dailyMeta}><PreviewText variant="caption" style={styles.bold}>{calories.toLocaleString()} kcal</PreviewText>  ·  {macros}</PreviewText>}
       trailing={trailing}
-      compact
+      card
     />
   );
 }

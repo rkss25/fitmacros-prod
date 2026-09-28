@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-nat
 
 import { previewHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { CountPill } from './Controls';
 import { PreviewText } from './PreviewText';
 
 export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
@@ -41,16 +42,25 @@ export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewPr
   );
 }
 
+export function SectionHeading({ title, icon, count }: { title: string; icon?: ReactNode; count?: number }) {
+  return <View style={styles.headingLeading}>
+    {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
+    <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText>
+    {typeof count === 'number' ? <CountPill>{count}</CountPill> : null}
+  </View>;
+}
+
 export function SectionCard({
   title,
   subtitle,
+  count,
   trailing,
   icon,
   children,
   compact = false,
   style,
   ...props
-}: PropsWithChildren<ViewProps & { title?: string; subtitle?: string; trailing?: ReactNode; icon?: ReactNode; compact?: boolean }>) {
+}: PropsWithChildren<ViewProps & { title?: string; subtitle?: string; count?: number; trailing?: ReactNode; icon?: ReactNode; compact?: boolean }>) {
   const theme = usePreviewTheme();
   return (
     <View
@@ -64,9 +74,8 @@ export function SectionCard({
     >
       {(title || trailing || icon) ? (
         <View style={styles.header}>
-          {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
           <View style={styles.headerCopy}>
-            {title ? <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText> : null}
+            {title ? <SectionHeading title={title} icon={icon} count={count} /> : null}
             {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
           </View>
           {trailing}
@@ -108,8 +117,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: previewSpacing.xs,
   },
+  headingLeading: { flexDirection: 'row', alignItems: 'center', gap: 7, minWidth: 0 },
   headerCopy: { flex: 1, gap: 0 },
   headerIcon: { flexShrink: 0 },
-  sectionTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   subtitle: { fontSize: 12, lineHeight: 16 },
 });

@@ -204,7 +204,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
             </View>
           </View>
           {query.trim() ? (
-            <View pointerEvents="box-none" style={[styles.searchResultsPositioner, { top: searchTop }]}>
+            <View style={[{ pointerEvents: "box-none" }, styles.searchResultsPositioner, { top: searchTop }]}>
               <Animated.View
                 entering={FadeIn.duration(motion.fast)}
                 style={[
@@ -245,10 +245,8 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
                         >
                           {highlighted ? (
                             <Animated.View
-                              pointerEvents="none"
-                              entering={FadeIn.duration(motion.fast)}
                               exiting={FadeOut.duration(motion.fast)}
-                              style={[styles.searchResultHighlight, { backgroundColor: theme.colors.surfaceSoft }]}
+                              style={[{ pointerEvents: "none" },styles.searchResultHighlight, { backgroundColor: theme.colors.surfaceSoft }]}
                             />
                           ) : null}
                           <View style={styles.searchResultIcon}><Icon size={17} color={theme.colors.neutralIcon} /></View>
@@ -306,7 +304,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
   return (
-    <View pointerEvents="box-none" style={[styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
+    <View style={[{ pointerEvents: "box-none" }, styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
       <View style={[styles.bottomNav, { maxWidth: previewLayout.bottomNavMaxWidth, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
         {PREVIEW_PRIMARY_ROUTES.map((item) => {
           const active = activeRoute === item.route;
@@ -335,7 +333,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   );
 }
 
-export function AuthenticatedScreenShell({ children, activeRoute, floatingAction, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; floatingAction?: ReactNode; bottomDock?: ReactNode }) {
+export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; bottomDock?: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = previewLayout.authenticatedMaxWidth;
@@ -366,7 +364,6 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
       >
         {children}
       </ScrollView>
-      {floatingAction ? <View style={[styles.floatingAction, { bottom: 77 + insets.bottom }]}>{floatingAction}</View> : null}
       {bottomDock ? <View style={[styles.bottomDockWrap, { bottom: 72 + insets.bottom, maxWidth: contentWidth }]}>{bottomDock}</View> : null}
       <FloatingBottomNav activeRoute={activeRoute} />
     </View>
@@ -445,7 +442,7 @@ const styles = StyleSheet.create({
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
   searchTopRow: { flex: 1, width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   topSearchField: { flex: 1, minWidth: 0 },
-  searchTopDismissBackdrop: { ...StyleSheet.absoluteFillObject, zIndex: 1, backgroundColor: 'transparent' },
+  searchTopDismissBackdrop: { ...StyleSheet.absoluteFill, zIndex: 1, backgroundColor: 'transparent' },
   searchDismissBackdrop: { position: 'absolute', left: 0, right: 0, zIndex: 250, backgroundColor: 'transparent' },
   searchResultsPositioner: { position: 'absolute', left: 0, right: 0, width: '100%', alignSelf: 'center', zIndex: 300, alignItems: 'stretch' },
   searchResults: { width: '100%', borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, overflow: 'hidden', alignSelf: 'center' },
@@ -453,7 +450,7 @@ const styles = StyleSheet.create({
   searchResultScroll: { width: '100%' },
   searchResultContent: { gap: 4, paddingBottom: 2 },
   searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: 10, borderRadius: previewRadii.pill, position: 'relative', overflow: 'hidden' },
-  searchResultHighlight: { ...StyleSheet.absoluteFillObject, borderRadius: previewRadii.pill },
+  searchResultHighlight: { ...StyleSheet.absoluteFill, borderRadius: previewRadii.pill },
   searchResultIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   searchResultTitle: { fontWeight: '400' },
   searchResultCopy: { flex: 1 },
@@ -467,7 +464,6 @@ const styles = StyleSheet.create({
   addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
-  floatingAction: { position: 'absolute', left: previewSpacing.md, right: previewSpacing.md, zIndex: 2500, alignItems: 'center' },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
