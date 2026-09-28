@@ -1,3 +1,7 @@
+## 2026-09-28 — Login-shell runtime blocker corrective
+
+The deployed shared-component convergence checkpoint exposed a blank-screen runtime regression before the Preview could render: `PublicSiteChrome` and `AuthLoginShell` referenced responsive `width` without owning it through `useWindowDimensions()`. The missing hooks are restored, and the Preview source validator now guards responsive width ownership across those shells plus `AuthenticatedTopNav`. This is a narrow Preview runtime corrective only; the underlying shared-component convergence work is preserved and production authenticated/domain/data paths remain untouched. Deployed browser/PWA confirmation is still required.
+
 ## 2026-09-28 — Shared-component convergence + More-route corrective
 
 - Stabilized Home shared ownership before cross-screen alignment: calendar content now opens through the canonical React Native `Modal` portal instead of participating in the fixed-height Date Navigator/Range Selector tree, so opening a date picker cannot resize/corrupt the six-slot control.

@@ -1,3 +1,10 @@
+## 2026-09-28 — Modernization Preview login-shell runtime blocker corrective
+
+- Fixed the deployed blank-screen regression introduced during the shared-shell convergence pass: `PublicSiteChrome` and `AuthLoginShell` again read responsive `width` from `useWindowDimensions()` before using it for browser-nav visibility and login-shell padding.
+- Added a Modernization Preview source guard requiring responsive width ownership in `PublicSiteChrome`, `AuthLoginShell`, and `AuthenticatedTopNav`, preventing this exact undefined-dimension runtime regression from silently passing the Preview validator again.
+- Scope is intentionally limited to the Preview shell/runtime blocker plus validation/documentation; no production authenticated UI, Firebase, billing, Brain/domain logic, stores, or real-user data paths were changed.
+- Deployed browser/PWA confirmation remains required after republishing this corrected checkpoint.
+
 ## 2026-09-28 — Modernization Preview shared-component convergence + More-route corrective
 
 - Corrected calendar-control corruption by rendering the shared compact calendar through the canonical React Native `Modal` window boundary; Date Navigator/Range Selector triggers stay fixed-size and no longer host popup layout.

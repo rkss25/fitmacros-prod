@@ -1,3 +1,7 @@
+## 2026-09-28 Modernization Preview login-shell runtime blocker corrective
+
+The deployed shared-component convergence checkpoint was **not runtime-acceptable** because `PublicSiteChrome` / `AuthLoginShell` referenced an undefined `width`, producing a blank Preview before login-shell rendering. The corrective restores `useWindowDimensions()` ownership in both shells and adds a source regression guard for this class of dimension-reference failure. This does not advance production release readiness; republished browser/PWA runtime confirmation remains required, and production authenticated UI, Firebase, billing, Brain/domain logic, stores and real-user data are unchanged.
+
 ## 2026-09-28 Modernization Preview shared-component convergence checkpoint
 
 The isolated Modernization Preview has completed a shared-component convergence corrective after Home review exposed screen-local drift. Calendar popups now render through the shared React Native `Modal` window boundary instead of inside fixed date/range controls; logged-entry remove actions are canonical Minus actions; authenticated buttons own flat pill geometry centrally; expanded Search owns the full authenticated working-space surface; normal Preview composers/details share the modal-window family; and the old Preview bottom-sheet implementation has been retired. The existing More route path is guarded explicitly through reducer/navigation regression coverage and More now consumes the shared authenticated shell/row/section primitives.

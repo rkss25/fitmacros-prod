@@ -69,6 +69,7 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
       <View style={[styles.publicTopNav, { paddingTop: insets.top, borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.canvas }]}>
@@ -87,6 +88,7 @@ export function PublicSiteChrome({ children }: { children: ReactNode }) {
 export function AuthLoginShell({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const standaloneWeb = useStandaloneDisplayMode();
+  const { width } = useWindowDimensions();
   const content = (
     <ScrollView
       keyboardShouldPersistTaps="handled"

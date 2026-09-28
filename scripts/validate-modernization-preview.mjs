@@ -481,6 +481,8 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('export function PublicSiteChrome')) fail('PublicSiteChrome canonical shell is missing.');
   if (!shells.includes("display-mode: standalone")) fail('AuthLoginShell does not distinguish regular browser web from installed-PWA standalone mode.');
+  const widthHookCount = (shells.match(/const \{ width(?:, height)? \} = useWindowDimensions\(\);/g) || []).length;
+  if (widthHookCount < 3) fail('PublicSiteChrome, AuthLoginShell and AuthenticatedTopNav must each own the responsive width value they read at runtime.');
 }
 
 if (failures.length) {
