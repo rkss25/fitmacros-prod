@@ -8,6 +8,14 @@ Stage A establishes the isolated Modernization Preview foundation required by th
 
 The Preview is launched from Admin and enters a separate `/modernization` Expo Router route group. Its runtime intentionally bypasses the production authenticated theme, auth-session, web bootstrap, and native platform bootstrap providers. The only production-facing product change is the narrow Admin launcher and root route-boundary wiring needed to enter/exit the isolated Preview.
 
+## 2026-09-28 Home deployed-review interaction/detail corrective
+
+The deployed Home review identified remaining shared-layer mismatches after the first conformance pass. Search now stays inside the Top Nav visual system instead of presenting a raised result window: the search field is pill-shaped, the external close control is vertically centered with deliberate spacing, result titles use regular weight, rows remain neutral with no default highlighted result, and the result surface flows directly from the Top Nav.
+
+Shared `SegmentedControl` now owns a gently animated sliding selection pill so page-level tab fills move rather than pop. `RangeSelector` treats Calendar as a literal sixth equal slot; selecting a quick range or Calendar moves the same Accent pill to that slot and clears the other selection. `DateNavigator` uses the same six-slot geometry: a neutral HeroCard-colored arena spans the first five slots and internally centers previous/date/next, while Calendar occupies the sixth slot at exactly the same control height/shape as the range Calendar. Web native date launchers place a real `input[type=date]` over that hit target and invoke `showPicker()` from the user click where supported.
+
+Weight Log rows now follow the Food Log composition contract: a visible bordered weight wrapper on the left, adjacent date/time and directional change details, and the destructive delete action retained on the far right. `Log weight` is a separate flat, text-only, full-width 44px pill. The brighter Light appearance, invariant authenticated shell, fixed HeroCard geometry, title-adjacent CountPills, collapsed Guide highlight, semantic logged-food metric row and shared drag-handle composer behavior remain intact.
+
 ## 2026-09-28 Home shared-contract corrective
 
 The Home Preview now treats the approved Home mockups as hard shared-component contracts rather than screen-local styling hints. Light appearance uses brighter neutral canvas/surface roles while Forest/Indigo/Burgundy remain accents only. `AuthenticatedScreenShell` owns invariant width/gutters; `HeroCard` owns one fixed external geometry; the existing page-tab height remains unchanged; Nutrients date navigation and Weight quick ranges share one fixed-height rounded date/range-control family with integrated platform-native calendar actions.

@@ -155,6 +155,15 @@ export default function PreviewHomeScreen() {
                 key={item.id}
                 item={item}
                 previousWeightKg={previousWeightById.get(item.id)}
+                trailing={(
+                  <CircularActionButton
+                    label={`Delete ${item.weightKg.toFixed(1)} kg check-in`}
+                    tone="danger"
+                    size={28}
+                    onPress={() => dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId: item.id })}
+                    icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                  />
+                )}
               />
             ))}
             {visibleWeightCount < filteredWeights.length ? (
@@ -169,10 +178,11 @@ export default function PreviewHomeScreen() {
             ) : null}
           </ExpandableSection>
           <Button
-            size="small"
+            variant="flat-primary"
+            size="normal"
+            fullWidth
             style={styles.logWeightButton}
             onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'weight-checkin' } })}
-            icon={<Scale size={16} color="#FFFFFF" />}
           >
             Log weight
           </Button>
@@ -277,5 +287,5 @@ const styles = StyleSheet.create({
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },
   summaryUnit: { fontSize: 9.5, lineHeight: 12 },
   loadMoreButton: { alignSelf: 'center', borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.md },
-  logWeightButton: { alignSelf: 'center', minWidth: 150, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.lg },
+  logWeightButton: { height: 44, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.lg },
 });

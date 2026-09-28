@@ -1,3 +1,11 @@
+## 2026-09-28 — Home deployed-review corrective
+
+- Applied the full Home feedback set from deployed visual review rather than only the date controls. Search now reads as part of Top Nav: pill field, balanced circular close/clear controls, neutral regular-weight results, no default highlighted row and no floating-card result treatment.
+- Shared page tabs now move one Accent selection pill gently between items. Weight range uses six equal logical slots with Calendar as the sixth selectable item; Nutrients mirrors the same geometry with a neutral five-slot date arena and equal-size Calendar slot.
+- Web Calendar now uses the actual native HTML date input over the Calendar hit target and explicitly opens the browser picker on click. Native/date-range boundaries remain Preview-owned and do not reintroduce fitmacros date composers.
+- Weight Log now uses a bordered left-side weight wrapper, adjacent supporting details, preserved delete action, five-at-a-time review and a flat full-width text-only Log weight pill. Light appearance is brighter while structural surfaces remain neutral.
+- Runtime screenshot/device acceptance is still required; this checkpoint is source-complete only.
+
 ## 2026-09-28 — Modernization Preview Home conformance corrective
 
 - Home shared contracts are corrected source-first: invariant authenticated shell width, centered bottom-nav `+`, brighter neutral Light appearance, empty-until-typed Search, 1px Accent focus treatment, framed Search close/clear controls, and web input sizing that avoids iOS focus zoom.

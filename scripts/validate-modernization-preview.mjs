@@ -125,6 +125,23 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
   for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);
   if (!rows.includes('previousWeightKg')) fail('WeightEntryRow must present trend direction/value relative to the previous check-in.');
+  if (!rows.includes('weightPrimary') || !rows.includes('borderWidth: 1')) fail('WeightEntryRow must keep the weight value inside its own visible bordered wrapper.');
+}
+
+if (exists('src/modernization-preview/components/Controls.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  for (const token of ['useSlidingIndex', 'segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot']) {
+    if (!controls.includes(token)) fail(`Shared Home control contract is missing: ${token}`);
+  }
+  if (!controls.includes('flex: 5') || !controls.includes('flex: 3')) fail('DateNavigator must preserve the five-slot neutral date arena with centered left/date/right content.');
+  if (!controls.includes('options.length + 1')) fail('Weight range selector must treat Calendar as the sixth selectable slot.');
+  if (!controls.includes('borderRadius: previewRadii.pill')) fail('Search/date/range controls must use the shared pill geometry.');
+}
+
+if (exists('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx')) {
+  const webPicker = read('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx');
+  if (!webPicker.includes("type: 'date'") || !webPicker.includes('showPicker')) fail('Web calendar controls must expose a real native HTML date picker trigger.');
+  if (!webPicker.includes('onClick') || !webPicker.includes('onPointerDown')) fail('Web calendar controls must open from the actual calendar hit target and expose active state.');
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
@@ -141,8 +158,17 @@ if (exists('src/modernization-preview/state/types.ts')) {
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['visibleWeightCount', 'Load more', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  for (const token of ['visibleWeightCount', 'Load more', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'DELETE_WEIGHT_CHECKIN']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
   if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
+  const logWeightBlock = home.match(/<Button[\s\S]*?>\s*Log weight\s*<\/Button>/)?.[0] || '';
+  if (logWeightBlock.includes('icon=')) fail('Log weight must remain a flat text-only pill without an icon.');
+}
+
+if (exists('src/modernization-preview/components/Shells.tsx')) {
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  if (!shells.includes('setActiveResultIndex(-1)')) fail('Search must not preselect or visually highlight a result by default.');
+  if (!shells.includes('searchResultTitle') || !shells.includes("fontWeight: '400'")) fail('Search result titles must remain visually neutral rather than bold.');
+  if (!shells.includes('topNavSearching') || !shells.includes('marginLeft: 10')) fail('Active Search must keep the close control vertically centered with deliberate spacing from the pill field.');
 }
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {

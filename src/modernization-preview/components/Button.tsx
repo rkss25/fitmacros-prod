@@ -6,7 +6,7 @@ import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
-export type PreviewButtonVariant = 'primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive';
+export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
 
 const heights: Record<PreviewButtonSize, number> = {
@@ -63,7 +63,7 @@ export function Button({
   const [hovered, setHovered] = useState(false);
   const height = Math.max(previewControlSizes.minimumTouch, heights[size]);
 
-  const palette = variant === 'primary'
+  const palette = variant === 'primary' || variant === 'flat-primary'
     ? { background: theme.accent.base, border: theme.accent.base, text: '#FFFFFF' }
     : variant === 'public-primary'
       ? { background: previewPublicPalette.forest, border: previewPublicPalette.forest, text: '#FFFFFF' }
@@ -85,7 +85,8 @@ export function Button({
         { minHeight: height, backgroundColor: palette.background, borderColor: palette.border, opacity: disabled ? 0.5 : 1 },
         fullWidth && styles.fullWidth,
         pressed && !disabled && { transform: [{ scale: 1.012 }] },
-        pressed && variant !== 'primary' && variant !== 'public-primary' && { opacity: 0.76 },
+        pressed && variant !== 'primary' && variant !== 'public-primary' && variant !== 'flat-primary' && { opacity: 0.76 },
+        pressed && variant === 'flat-primary' && { backgroundColor: theme.accent.pressed },
         pressed && variant === 'public-primary' && { backgroundColor: previewPublicPalette.forestDeep },
         style,
       ]}

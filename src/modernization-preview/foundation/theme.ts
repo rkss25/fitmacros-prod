@@ -41,18 +41,18 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
         scrim: 'rgba(0, 0, 0, 0.58)',
       }
     : {
-        canvas: '#FCFDFB',
+        canvas: '#FFFFFF',
         surface: '#FFFFFF',
-        surfaceSoft: '#F8FAF7',
-        surfaceSecondary: '#F2F5F1',
+        surfaceSoft: '#FBFCFA',
+        surfaceSecondary: '#F6F8F5',
         surfaceRaised: '#FFFFFF',
-        text: '#202824',
-        textMuted: '#66706A',
-        textSoft: '#8A938E',
-        border: '#E1E6E0',
-        divider: '#EDF0EC',
-        neutralIcon: '#5F6963',
-        scrim: 'rgba(28, 34, 31, 0.30)',
+        text: '#1F2823',
+        textMuted: '#626D66',
+        textSoft: '#88918B',
+        border: '#E3E8E2',
+        divider: '#EEF1ED',
+        neutralIcon: '#5C6760',
+        scrim: 'rgba(28, 34, 31, 0.28)',
       };
 
   return Object.freeze({

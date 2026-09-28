@@ -63,10 +63,9 @@ export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: Pre
   const changeLabel = `${delta > 0.01 ? '+' : delta < -0.01 ? '−' : ''}${Math.abs(delta).toFixed(1)} kg`;
 
   return (
-    <View style={[styles.weightRow, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-      <View style={styles.weightPrimary}>
+    <View style={[styles.weightRow, { borderBottomColor: theme.colors.divider }]}>
+      <View style={[styles.weightPrimary, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
         <PreviewText variant="label" style={styles.weightValue}>{item.weightKg.toFixed(1)} kg</PreviewText>
-        <PreviewText variant="caption" tone="muted">Check-in</PreviewText>
       </View>
       <View style={styles.weightSupporting}>
         <PreviewText variant="caption" tone="muted" style={styles.weightDateTime}>{formatShortDate(item.timestamp)} · {formatTime(item.timestamp)}</PreviewText>
@@ -113,12 +112,12 @@ const styles = StyleSheet.create({
   nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 1 },
   nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   dailyMeta: { fontSize: 10.5, lineHeight: 14 },
-  weightRow: { minHeight: 62, width: '100%', borderWidth: 1, borderRadius: previewRadii.lg, paddingHorizontal: previewSpacing.sm, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  weightPrimary: { minWidth: 88, gap: 1 },
-  weightValue: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
-  weightSupporting: { flex: 1, alignItems: 'flex-end', gap: 3 },
-  weightDateTime: { fontSize: 10.5, lineHeight: 14, textAlign: 'right' },
+  weightRow: { minHeight: 64, width: '100%', borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
+  weightPrimary: { width: 82, height: 48, flexShrink: 0, borderWidth: 1, borderRadius: previewRadii.md, alignItems: 'center', justifyContent: 'center' },
+  weightValue: { fontSize: 15, lineHeight: 19, fontWeight: '700' },
+  weightSupporting: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', gap: 4 },
+  weightDateTime: { fontSize: 10.5, lineHeight: 14, textAlign: 'left' },
   weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   weightChange: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  weightTrailing: { flexShrink: 0 },
+  weightTrailing: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
 });

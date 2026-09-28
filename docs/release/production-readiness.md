@@ -1,3 +1,9 @@
+## 2026-09-28 Modernization Preview Home deployed-review corrective checkpoint
+
+The isolated Preview now includes the complete Home/shared corrective set from deployed review: neutral blended Search, moving page-tab selection indicators, six-slot Nutrients/Weight date-range geometry with equal Calendar treatment, a hardened web native-date click path, bordered Weight Log value wrappers with preserved delete actions, and a flat text-only full-width Log weight action. The Light appearance is brighter while Accent ownership remains limited to interactive/selected states.
+
+This remains **Preview-only source work**. Production authenticated screens and product/domain systems are unchanged. Source validation and TypeScript syntax transpilation can verify structure, but the calendar-open behavior, tab motion, visual spacing and final Home composition still require deployed browser/PWA plus native-device acceptance before being marked visually approved.
+
 ## 2026-09-28 Modernization Preview Home conformance checkpoint
 
 The isolated Modernization Preview Home shared-layer corrective is source-complete. It fixes the Home shell width contract, bottom-navigation center action placement, Search focus/results behavior, Light neutral appearance, unified date/range controls with platform-native calendar selection, expandable count/Guide behavior, canonical logged-food nutrition hierarchy, Weight Hero chart presentation, Weight Log pagination/row treatment, and shared drag-handle composer dismissal. The page-level tab height was intentionally left unchanged.

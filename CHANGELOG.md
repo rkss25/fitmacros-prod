@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-28 — Modernization Preview Home interaction/detail corrective
+
+- Completed the remaining Home/shared corrections raised during deployed visual review: active Search now uses a properly spaced pill field with vertically centered circular close control, neutral blended results, no default highlighted row and regular-weight result titles.
+- Reworked shared segmented tabs to use a gently sliding Accent selection pill instead of an instant appearing/disappearing fill.
+- Rebuilt the Home date/range family around one six-slot contract: Weight treats Calendar as the sixth quick-range item, while Nutrients uses a neutral HeroCard-colored five-slot date arena plus an equal-size sixth Calendar slot. Calendar is neutral when inactive and receives the same Accent pill treatment only while active/custom-selected.
+- Hardened the web native date bridge so the real HTML date input occupies the calendar hit target and explicitly invokes the browser picker from the user click; single-date and staged custom-range flows remain outside fitmacros composers.
+- Refined Weight Log rows to mirror Food Log composition with a visible bordered weight wrapper, adjacent date/time + trend/change details and preserved delete action. The separate Log weight action is now a flat, text-only, full-width 44px pill.
+- Brightened the Light appearance further while preserving neutral structural surfaces, fixed the section count to remain visibly pill-shaped, and retained the existing fixed HeroCard/shell/bottom-nav/Guide/food-row/chart contracts.
+- Updated Preview source guards for the six-slot calendar contract, moving tab indicators, neutral Search results, Weight Log delete/wrapper treatment and flat Log weight action.
+
 ## 2026-09-28 — Modernization Preview date/range control corrective
 
 - Kept Nutrients date navigation neutral inside the shared 44px pill instead of Accent-filling the date label.

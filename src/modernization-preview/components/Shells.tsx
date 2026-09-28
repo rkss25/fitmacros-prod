@@ -113,7 +113,7 @@ export function AuthenticatedTopNav() {
   const { width } = useWindowDimensions();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
-  const [activeResultIndex, setActiveResultIndex] = useState(0);
+  const [activeResultIndex, setActiveResultIndex] = useState(-1);
   const Search = previewIcons.topSearch;
   const Bell = previewIcons.topNotifications;
   const Close = previewIcons.close;
@@ -127,18 +127,18 @@ export function AuthenticatedTopNav() {
     }).slice(0, 7);
   }, [query]);
 
-  useEffect(() => setActiveResultIndex(0), [query]);
+  useEffect(() => setActiveResultIndex(-1), [query]);
 
-  const closeSearch = () => { setSearching(false); setQuery(''); setActiveResultIndex(0); };
+  const closeSearch = () => { setSearching(false); setQuery(''); setActiveResultIndex(-1); };
   const activateResult = (index = activeResultIndex) => {
-    const item = results[index] || results[0];
+    const item = results[index >= 0 ? index : 0] || results[0];
     if (!item) return;
     dispatch({ type: 'NAVIGATE', route: item.route });
     closeSearch();
   };
   const handleSearchKey = (key: string) => {
-    if (key === 'ArrowDown') setActiveResultIndex((current) => results.length ? Math.min(current + 1, results.length - 1) : 0);
-    else if (key === 'ArrowUp') setActiveResultIndex((current) => Math.max(current - 1, 0));
+    if (key === 'ArrowDown') setActiveResultIndex((current) => results.length ? Math.min(Math.max(current, -1) + 1, results.length - 1) : -1);
+    else if (key === 'ArrowUp') setActiveResultIndex((current) => current <= 0 ? -1 : current - 1);
     else if (key === 'Enter') activateResult();
   };
 
@@ -154,11 +154,12 @@ export function AuthenticatedTopNav() {
           backgroundColor: theme.colors.canvas,
           borderBottomColor: theme.colors.divider,
         },
+        searching && styles.topNavSearching,
       ]}
     >
       {searching ? (
         <>
-          <IconButton framed size={36} label="Close search" onPress={closeSearch} icon={<Close size={18} color={theme.colors.neutralIcon} />} />
+          <IconButton framed size={40} label="Close search" onPress={closeSearch} icon={<Close size={18} color={theme.colors.neutralIcon} />} />
           <View style={styles.topSearchField}>
             <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
           </View>
@@ -167,11 +168,11 @@ export function AuthenticatedTopNav() {
               style={[
                 styles.searchResults,
                 {
-                  top: insets.top + 56,
-                  backgroundColor: theme.colors.surfaceRaised,
-                  borderColor: theme.colors.border,
+                  top: insets.top + 58,
+                  backgroundColor: theme.colors.canvas,
+                  borderBottomColor: theme.colors.divider,
+                  paddingHorizontal: horizontalInset,
                 },
-                theme.shadows.raised,
               ]}
             >
               <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
@@ -186,16 +187,15 @@ export function AuthenticatedTopNav() {
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     onPress={() => activateResult(index)}
-                    onHoverIn={() => setActiveResultIndex(index)}
                     style={({ pressed }) => [
                       styles.searchResultRow,
-                      { borderBottomColor: theme.colors.divider, backgroundColor: selected ? theme.accent.surface : 'transparent' },
-                      pressed && { opacity: 0.68 },
+                      { borderBottomColor: theme.colors.divider, backgroundColor: 'transparent' },
+                      pressed && { backgroundColor: theme.colors.surfaceSoft },
                     ]}
                   >
-                    <View style={[styles.searchResultIcon, { backgroundColor: theme.accent.surface }]}><Icon size={17} color={theme.accent.foreground} /></View>
+                    <View style={styles.searchResultIcon}><Icon size={17} color={theme.colors.neutralIcon} /></View>
                     <View style={styles.searchResultCopy}>
-                      <PreviewText variant="label">{item.label}</PreviewText>
+                      <PreviewText variant="detail" style={styles.searchResultTitle}>{item.label}</PreviewText>
                       <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
                     </View>
                     <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
@@ -346,16 +346,18 @@ const styles = StyleSheet.create({
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
   topNav: { minHeight: 66, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingBottom: 10, zIndex: 150 },
+  topNavSearching: { alignItems: 'center', paddingBottom: 8 },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
-  topSearchField: { flex: 1, marginLeft: 2 },
-  searchResults: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, maxHeight: 370, borderWidth: 1, borderRadius: 14, padding: previewSpacing.xs, gap: 2, zIndex: 300 },
+  topSearchField: { flex: 1, marginLeft: 10 },
+  searchResults: { position: 'absolute', left: 0, right: 0, maxHeight: 370, borderBottomWidth: StyleSheet.hairlineWidth, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, gap: 2, zIndex: 300 },
   searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
-  searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
-  searchResultIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4, borderRadius: 0 },
+  searchResultIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  searchResultTitle: { fontWeight: '400' },
   searchResultCopy: { flex: 1 },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
-  bottomNav: { width: '100%', maxWidth: 430, minHeight: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
-  bottomItem: { minWidth: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  bottomNav: { width: '100%', maxWidth: 430, height: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
+  bottomItem: { minWidth: 58, height: 66, alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },

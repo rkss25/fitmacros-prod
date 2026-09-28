@@ -1,7 +1,7 @@
-import { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewMotion, previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -11,6 +11,19 @@ import { NativeDateRangeLauncher, NativeSingleDateLauncher } from './NativeDateP
 import type { DateRangeValue } from './NativeDatePickerLauncher.types';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
+
+function useSlidingIndex(index: number) {
+  const animatedIndex = useRef(new Animated.Value(index)).current;
+  useEffect(() => {
+    Animated.timing(animatedIndex, {
+      toValue: index,
+      duration: previewMotion.deliberate,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [animatedIndex, index]);
+  return animatedIndex;
+}
 
 export function SegmentedControl<T extends string>({
   value,
@@ -26,16 +39,38 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel: string;
 }) {
   const theme = usePreviewTheme();
+  const [width, setWidth] = useState(0);
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const animatedIndex = useSlidingIndex(selectedIndex);
+  const padding = compact ? 3 : 4;
+  const slotWidth = options.length && width ? (width - padding * 2) / options.length : 0;
+
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[
         styles.segmentedOuter,
         compact && styles.segmentedCompactOuter,
         { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border },
       ]}
     >
+      {slotWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.segmentedIndicator,
+            compact && styles.segmentedCompactIndicator,
+            {
+              width: Math.max(0, slotWidth - 2),
+              left: padding + 1,
+              backgroundColor: theme.accent.base,
+              transform: [{ translateX: Animated.multiply(animatedIndex, slotWidth) }],
+            },
+          ]}
+        />
+      ) : null}
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -48,8 +83,7 @@ export function SegmentedControl<T extends string>({
             style={({ pressed }) => [
               styles.segment,
               compact && styles.segmentCompact,
-              selected && { backgroundColor: theme.accent.base },
-              pressed && { opacity: 0.74, transform: [{ scale: 1.015 }] },
+              pressed && { opacity: 0.72 },
               option.disabled && { opacity: 0.42 },
             ]}
           >
@@ -141,56 +175,75 @@ export function RangeSelector<T extends string>({
 }) {
   const theme = usePreviewTheme();
   const Calendar = previewIcons.calendar;
-  if (!onCalendar && !onCustomRangeChange) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
+  const [width, setWidth] = useState(0);
+  const [calendarActive, setCalendarActive] = useState(false);
+  const hasCalendar = Boolean(onCalendar || onCustomRangeChange);
+  const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
+  const animatedIndex = useSlidingIndex(selectedIndex);
+  const totalSlots = options.length + 1;
+  const slotWidth = width ? (width - 6) / totalSlots : 0;
+  if (!hasCalendar) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
 
-  const calendarTrigger = (open: () => void, pickerActive = false) => {
-    const active = customSelected || pickerActive;
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Choose custom date range"
-        accessibilityState={{ selected: active }}
-        onPress={open}
-        style={({ pressed }) => [
-          styles.unifiedCalendarAction,
-          { backgroundColor: active ? theme.accent.base : 'transparent' },
-          pressed && { backgroundColor: theme.accent.base, transform: [{ scale: 1.025 }] },
-        ]}
-      >
-        {({ pressed }) => <Calendar size={17} color={active || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
-      </Pressable>
-    );
-  };
+  const calendarTrigger = (open: () => void) => (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel="Choose custom date range"
+      accessibilityState={{ selected: customSelected || calendarActive }}
+      onPress={open}
+      style={({ pressed }) => [styles.rangeOption, pressed && { opacity: 0.72 }]}
+    >
+      <Calendar size={17} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
+    </Pressable>
+  );
 
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}
     >
+      {slotWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.rangeIndicator,
+            {
+              width: Math.max(0, slotWidth - 2),
+              backgroundColor: theme.accent.base,
+              transform: [{ translateX: Animated.multiply(animatedIndex, slotWidth) }],
+            },
+          ]}
+        />
+      ) : null}
       {options.map((option) => {
-        const selected = option.value === value && !customSelected;
+        const selected = option.value === value && !customSelected && !calendarActive;
         return (
           <Pressable
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled: option.disabled }}
             disabled={option.disabled}
-            onPress={() => onChange(option.value)}
-            style={({ pressed }) => [
-              styles.rangeOption,
-              selected && { backgroundColor: theme.accent.base },
-              pressed && { opacity: 0.76, transform: [{ scale: 1.02 }] },
-              option.disabled && { opacity: 0.42 },
-            ]}
+            onPress={() => {
+              setCalendarActive(false);
+              onChange(option.value);
+            }}
+            style={({ pressed }) => [styles.rangeOption, pressed && { opacity: 0.72 }, option.disabled && { opacity: 0.42 }]}
           >
             <PreviewText variant="caption" numberOfLines={1} style={[styles.rangeOptionLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}>{option.label}</PreviewText>
           </Pressable>
         );
       })}
       {onCustomRangeChange && customRange ? (
-        <NativeDateRangeLauncher value={customRange} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onCustomRangeChange}>
-          {(open, active) => calendarTrigger(open, active)}
+        <NativeDateRangeLauncher
+          value={customRange}
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          onChange={onCustomRangeChange}
+          onActiveChange={setCalendarActive}
+        >
+          {(open) => calendarTrigger(open)}
         </NativeDateRangeLauncher>
       ) : calendarTrigger(onCalendar || (() => undefined))}
     </View>
@@ -222,39 +275,49 @@ export function DateNavigator({
   const Previous = previewIcons.previous;
   const Next = previewIcons.next;
   const Calendar = previewIcons.calendar;
+  const [calendarActive, setCalendarActive] = useState(false);
 
-  const calendarTrigger = (open: () => void, active = false) => (
+  const calendarTrigger = (open: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Choose date"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: calendarActive }}
       onPress={open}
       style={({ pressed }) => [
-        styles.unifiedCalendarAction,
-        { backgroundColor: active ? theme.accent.base : 'transparent' },
-        pressed && { backgroundColor: theme.accent.base, transform: [{ scale: 1.025 }] },
+        styles.dateCalendarAction,
+        { backgroundColor: calendarActive || pressed ? theme.accent.base : 'transparent' },
       ]}
     >
-      {({ pressed }) => <Calendar size={17} color={active || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
+      {({ pressed }) => <Calendar size={17} color={calendarActive || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
     </Pressable>
   );
 
   return (
     <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
-      <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
-        <Previous size={18} color={theme.colors.neutralIcon} />
-      </Pressable>
-      <View style={styles.dateCenterPill}>
-        <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
+      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface }]}> 
+        <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
+          <Previous size={18} color={theme.colors.neutralIcon} />
+        </Pressable>
+        <View style={styles.dateCenterPill}>
+          <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
+          <Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
+        </Pressable>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
-        <Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
-      </Pressable>
-      {onDateChange && selectedDate ? (
-        <NativeSingleDateLauncher value={selectedDate} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onDateChange}>
-          {(open, active) => calendarTrigger(open, active)}
-        </NativeSingleDateLauncher>
-      ) : onCalendar ? calendarTrigger(onCalendar) : null}
+      <View style={styles.dateCalendarSlot}>
+        {onDateChange && selectedDate ? (
+          <NativeSingleDateLauncher
+            value={selectedDate}
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
+            onChange={onDateChange}
+            onActiveChange={setCalendarActive}
+          >
+            {(open) => calendarTrigger(open)}
+          </NativeSingleDateLauncher>
+        ) : onCalendar ? calendarTrigger(onCalendar) : null}
+      </View>
     </View>
   );
 }
@@ -301,7 +364,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
 export function CountPill({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}>
+    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}> 
       <PreviewText variant="caption" style={[styles.pillText, { color: tone === 'accent' ? theme.accent.foreground : theme.colors.textMuted }]}>{children}</PreviewText>
     </View>
   );
@@ -371,12 +434,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: previewRadii.pill,
     padding: 4,
-    gap: 4,
+    position: 'relative',
+    overflow: 'hidden',
   },
-  segmentedCompactOuter: { height: 38, padding: 3, gap: 3 },
+  segmentedCompactOuter: { height: 38, padding: 3 },
+  segmentedIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: previewRadii.pill },
+  segmentedCompactIndicator: { top: 3, bottom: 3 },
   segment: {
     minHeight: 36,
     flex: 1,
+    zIndex: 1,
     borderRadius: previewRadii.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -388,19 +455,22 @@ const styles = StyleSheet.create({
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
   quickFilter: { minHeight: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
-  unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, gap: 3 },
-  rangeOption: { flex: 1, minWidth: 42, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
+  rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill },
+  rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   rangeOptionLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  unifiedCalendarAction: { width: 36, height: 36, flexShrink: 0, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
-  dateArrowAction: { width: 34, height: 36, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
-  dateCenterPill: { flex: 1, minWidth: 0, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
+  dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderRadius: previewRadii.pill, overflow: 'hidden' },
+  dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
+  dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
+  dateArrowAction: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
+  dateCenterPill: { flex: 3, minWidth: 0, height: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
   dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
   searchWrap: { position: 'relative' },
-  searchIcon: { position: 'absolute', left: 14, top: 15, zIndex: 2 },
+  searchIcon: { position: 'absolute', left: 15, top: 15, zIndex: 2 },
   clearIcon: { position: 'absolute', right: 7, top: 7, zIndex: 2 },
-  searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: 15 },
-  pill: { minHeight: 20, minWidth: 24, borderRadius: previewRadii.pill, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontSize: 10, lineHeight: 12, fontWeight: '700' },
+  searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: previewRadii.pill },
+  pill: { minHeight: 18, minWidth: 30, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
+  pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center' },

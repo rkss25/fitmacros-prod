@@ -35,9 +35,10 @@ function NativePickerFrame({ title, children, onDismiss }: { title: string; chil
   );
 }
 
-export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onChange, children }: SingleDateLauncherProps) {
+export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onChange, onActiveChange, children }: SingleDateLauncherProps) {
   const theme = usePreviewTheme();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => { setOpenState(next); onActiveChange?.(next); };
   const picker = open ? (
     <DateTimePicker
       value={parseDate(value)}
@@ -64,9 +65,10 @@ export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onCh
   );
 }
 
-export function NativeDateRangeLauncher({ value, minimumDate, maximumDate, onChange, children }: DateRangeLauncherProps) {
+export function NativeDateRangeLauncher({ value, minimumDate, maximumDate, onChange, onActiveChange, children }: DateRangeLauncherProps) {
   const theme = usePreviewTheme();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => { setOpenState(next); onActiveChange?.(next); };
   const [stage, setStage] = useState<'start' | 'end'>('start');
   const [draftStart, setDraftStart] = useState(value.start);
   const pickerValue = stage === 'start' ? draftStart : value.end;
