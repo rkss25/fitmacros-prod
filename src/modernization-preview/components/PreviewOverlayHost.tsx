@@ -56,24 +56,33 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const Carbs = previewIcons.carbs;
   const Fat = previewIcons.fats;
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
+  const description = log.description || template?.description || 'Logged food';
+  const serving = log.serving || template?.serving || '1 serving';
+  const details = log.details || template?.details || buildFoodDetailExplanation(log.name, description, serving);
   return (
-    <ModalWindowShell title="Food details" closeLabel="Close food details" maxWidth={520} onClose={close}>
+    <ModalWindowShell title="Food details" closeLabel="Close food details" maxWidth={560} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={76} />
+        <FoodThumbnail label={log.name} size={84} />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
-          <PreviewText variant="caption" tone="muted">{template?.description || 'Logged food'}</PreviewText>
+          <PreviewText variant="detail" tone="muted">{description}</PreviewText>
         </View>
       </View>
-      <View style={styles.foodMetricGrid}>
-        <FoodMetricTile icon={<Calories size={17} color={theme.metrics.calories} />} label="Calories" value={`${log.calories} kcal`} color={theme.metrics.calories} />
-        <FoodMetricTile icon={<Protein size={17} color={theme.metrics.protein} />} label="Protein" value={`${log.proteinG} g`} color={theme.metrics.protein} />
-        <FoodMetricTile icon={<Carbs size={17} color={theme.metrics.carbs} />} label="Carbs" value={`${log.carbsG} g`} color={theme.metrics.carbs} />
-        <FoodMetricTile icon={<Fat size={17} color={theme.metrics.fats} />} label="Fat" value={`${log.fatG} g`} color={theme.metrics.fats} />
+      <View style={styles.foodMetricRow}>
+        <FoodMetricTile icon={<Calories size={16} color={theme.metrics.calories} />} label="Calories" value={`${log.calories} kcal`} color={theme.metrics.calories} />
+        <FoodMetricTile icon={<Protein size={16} color={theme.metrics.protein} />} label="Protein" value={`${log.proteinG} g`} color={theme.metrics.protein} />
+        <FoodMetricTile icon={<Carbs size={16} color={theme.metrics.carbs} />} label="Carbs" value={`${log.carbsG} g`} color={theme.metrics.carbs} />
+        <FoodMetricTile icon={<Fat size={16} color={theme.metrics.fats} />} label="Fat" value={`${log.fatG} g`} color={theme.metrics.fats} />
       </View>
-      <DetailLine label="Serving" value={template?.serving || '1 serving'} />
-      <DetailLine label="Logged as" value={log.category} />
-      <DetailLine label="Logged at" value={formatDateTime(log.timestamp)} />
+      <View style={styles.foodMetaGrid}>
+        <FoodMetaItem label="Default serving" value={serving} />
+        <FoodMetaItem label="Category" value={log.category} />
+        <FoodMetaItem label="Logged" value={formatDateTime(log.timestamp)} wide />
+      </View>
+      <View style={[styles.foodDetailsNarrative, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
+        <PreviewText variant="label">Details</PreviewText>
+        <PreviewText variant="detail" tone="muted" style={styles.foodDetailsNarrativeText}>{details}</PreviewText>
+      </View>
     </ModalWindowShell>
   );
 }
@@ -168,8 +177,24 @@ function WeightCheckInComposer() {
   const [weight, setWeight] = useState(String(state.profile.currentWeightKg));
   const [photoAttached, setPhotoAttached] = useState(false);
   const Photo = previewIcons.photo;
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
+  const submit = () => {
+    const value = Number(weight);
+    if (!Number.isFinite(value) || value <= 0) return;
+    dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value, photoAttached });
+    close();
+  };
   return (
-    <ComposerLayout title="Weight Check-In" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
+    <ComposerLayout
+      title="Weight Check-In"
+      onClose={close}
+      footer={(
+        <View style={styles.modalActionRow}>
+          <Button variant="secondary" style={styles.modalActionButton} onPress={close}>Cancel</Button>
+          <Button style={styles.modalActionButton} onPress={submit}>Check-in</Button>
+        </View>
+      )}
+    >
       <PreviewText variant="caption" tone="muted">Record a timestamped weight check-in. A photo is optional.</PreviewText>
       <View style={styles.weightCheckInTop}>
         <Pressable
@@ -186,18 +211,26 @@ function WeightCheckInComposer() {
           <PreviewText variant="caption" tone="muted">{photoAttached ? 'Photo attached to this check-in.' : 'Tap the visual to add an optional photo.'}</PreviewText>
         </View>
       </View>
-      <Button fullWidth onPress={() => { const value = Number(weight); if (Number.isFinite(value) && value > 0) { dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value, photoAttached }); dispatch({ type: 'SET_OVERLAY', overlay: null }); } }}>Save Check-In</Button>
     </ComposerLayout>
   );
 }
 function FoodMetricTile({ icon, label, value, color }: { icon: ReactNode; label: string; value: string; color: string }) {
   return (
-    <View style={[styles.foodMetricTile, { borderColor: color }]}>
+    <View style={[styles.foodMetricTile, { borderColor: color }]}> 
       <View style={styles.foodMetricTileHeader}>
         {icon}
-        <PreviewText variant="caption" tone="muted">{label}</PreviewText>
+        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMetricLabel}>{label}</PreviewText>
       </View>
-      <PreviewText variant="label" style={{ color }}>{value}</PreviewText>
+      <PreviewText variant="label" numberOfLines={1} style={[styles.foodMetricValue, { color }]}>{value}</PreviewText>
+    </View>
+  );
+}
+
+function FoodMetaItem({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+  return (
+    <View style={[styles.foodMetaItem, wide && styles.foodMetaItemWide]}>
+      <PreviewText variant="caption" tone="muted" style={styles.foodMetaLabel}>{label}</PreviewText>
+      <PreviewText variant="label" numberOfLines={wide ? 2 : 1} style={styles.foodMetaValue}>{value}</PreviewText>
     </View>
   );
 }
@@ -211,8 +244,9 @@ function MetricSummary({ label, value, color }: { label: string; value: string; 
   );
 }
 
-function DetailLine({ label, value }: { label: string; value: string }) {
-  return <View style={styles.detailLine}><PreviewText variant="caption" tone="muted">{label}</PreviewText><PreviewText variant="label">{value}</PreviewText></View>;
+
+function buildFoodDetailExplanation(name: string, description: string, serving: string) {
+  return `Nutrition is based on the saved ${serving} serving for ${name}${description ? ` (${description.toLowerCase()})` : ''}. Portion size, preparation method, sauces, oils and brand differences can change the estimate.`;
 }
 
 function formatDate(date: string) {
@@ -251,10 +285,10 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
   const existing = templateId ? state.foodTemplates.find((item) => item.id === templateId) : undefined;
   const preset = useMemo(() => {
     if (existing) return existing;
-    if (source === 'photo') return { name: 'Chicken & Rice Bowl', description: 'Grilled chicken, brown rice and broccoli', serving: '1 bowl', calories: 520, proteinG: 42, carbsG: 55, fatG: 14 };
-    if (source === 'barcode') return { name: 'Protein Yogurt', description: 'High-protein vanilla yogurt', serving: '1 cup', calories: 160, proteinG: 20, carbsG: 12, fatG: 3 };
-    if (source === 'voice') return { name: 'Turkey Sandwich', description: 'Turkey, lettuce and tomato on whole-grain bread', serving: '1 sandwich', calories: 430, proteinG: 30, carbsG: 46, fatG: 12 };
-    return { name: '', description: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+    if (source === 'photo') return { name: 'Chicken & Rice Bowl', description: 'Grilled chicken, brown rice and broccoli', details: 'Estimated from the identified chicken, brown rice and broccoli portions in the captured meal photo. Review serving size and preparation if oils, sauces or extras were used.', serving: '1 bowl', calories: 520, proteinG: 42, carbsG: 55, fatG: 14 };
+    if (source === 'barcode') return { name: 'Protein Yogurt', description: 'High-protein vanilla yogurt', details: 'Nutrition was read from the matched packaged-food profile for one cup. Confirm the serving size against the label if the container contains multiple servings.', serving: '1 cup', calories: 160, proteinG: 20, carbsG: 12, fatG: 3 };
+    if (source === 'voice') return { name: 'Turkey Sandwich', description: 'Turkey, lettuce and tomato on whole-grain bread', details: 'Estimated from the described sandwich ingredients and a one-sandwich serving. Condiments, cheese, bread size and extra fillings can change the result.', serving: '1 sandwich', calories: 430, proteinG: 30, carbsG: 46, fatG: 12 };
+    return { name: '', description: '', details: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0 };
   }, [existing, source]);
   const [name, setName] = useState(preset.name);
   const [description, setDescription] = useState(preset.description);
@@ -263,7 +297,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
   const [protein, setProtein] = useState(String(preset.proteinG));
   const [carbs, setCarbs] = useState(String(preset.carbsG));
   const [fat, setFat] = useState(String(preset.fatG));
-  const [details, setDetails] = useState('');
+  const [details, setDetails] = useState(preset.details || '');
   const [saveAsTemplate, setSaveAsTemplate] = useState(true);
   const [chooseCategory, setChooseCategory] = useState(false);
   const sourceLabel = existing ? 'Edit Food' : 'Add Food';
@@ -271,6 +305,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
     type: 'SAVE_MANUAL_FOOD',
     name,
     description,
+    details,
     serving,
     calories: Number(calories) || 0,
     proteinG: Number(protein) || 0,
@@ -285,7 +320,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
       title={sourceLabel}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={existing ? (
-        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
+        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
       ) : chooseCategory ? (
         <View style={styles.categoryFooter}>
           <PreviewText variant="label">Log this food as</PreviewText>
@@ -486,13 +521,23 @@ const styles = StyleSheet.create({
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
   foodDetailCopy: { flex: 1, gap: 2 },
   metricSummaryRow: { flexDirection: 'row', gap: previewSpacing.xs, justifyContent: 'space-between' },
-  foodMetricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  foodMetricTile: { flexGrow: 1, flexBasis: '46%', minWidth: 118, borderWidth: 1, borderRadius: 12, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs, gap: 4 },
-  foodMetricTileHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  foodMetricRow: { flexDirection: 'row', gap: 6 },
+  foodMetricTile: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 8, gap: 3 },
+  foodMetricTileHeader: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0 },
+  foodMetricLabel: { flexShrink: 1, fontSize: 9.5, lineHeight: 12 },
+  foodMetricValue: { fontSize: 12, lineHeight: 15, fontWeight: '700' },
+  foodMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
+  foodMetaItem: { flex: 1, minWidth: 118, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.20)', paddingTop: 8, gap: 1 },
+  foodMetaItemWide: { flexBasis: '100%' },
+  foodMetaLabel: { fontSize: 9.5, lineHeight: 12 },
+  foodMetaValue: { fontSize: 12, lineHeight: 16 },
+  foodDetailsNarrative: { borderWidth: 1, borderRadius: 12, padding: previewSpacing.sm, gap: 4 },
+  foodDetailsNarrativeText: { lineHeight: 19 },
   metricSummary: { flex: 1, minWidth: 62, alignItems: 'center', gap: 2, paddingVertical: previewSpacing.xs },
-  detailLine: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.24)' },
   sheetSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingTop: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
+  modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
+  modalActionButton: { flex: 1, borderRadius: previewRadii.pill },
   confirmationAction: { flex: 1, borderRadius: previewRadii.pill },
   confirmationCopy: { textAlign: 'center', lineHeight: 18 },
 });

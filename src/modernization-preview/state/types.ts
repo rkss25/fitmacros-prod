@@ -41,6 +41,7 @@ export type PreviewFoodTemplate = {
   id: string;
   name: string;
   description: string;
+  details?: string;
   serving: string;
   calories: number;
   proteinG: number;
@@ -62,6 +63,9 @@ export type PreviewFoodLog = {
   id: string;
   templateId: string;
   name: string;
+  description?: string;
+  details?: string;
+  serving?: string;
   category: MealCategory;
   timestamp: string;
   calories: number;

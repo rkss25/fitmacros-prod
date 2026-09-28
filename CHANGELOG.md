@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-09-28 — Modernization Preview Home shared-modal/calendar + canonical-geometry corrective
+
+- Removed the remaining Home search-state geometry drift by reserving the same fixed Top Nav height/border in default and active Search states; search results still extend below that invariant header instead of moving the authenticated page.
+- Centralized one responsive HeroCard height contract for the Preview (300px compact / 380px wide) so Nutrients and Weight, and other canonical HeroCard consumers, keep the same geometry at a given breakpoint while still using more space on larger screens.
+- Neutralized the Light structural palette further so canvas/section/entry surfaces read neutral rather than green-tinted; Forest remains an interaction/accent color instead of a page-surface color.
+- Restored the Nutrients Calendar trigger to the same filled Accent selection language as the quick-range Calendar while active, and shortened shared tab/range indicator movement to a 70ms Reduce Motion-aware selection token with corrected mobile text centering.
+- Replaced the platform/browser date-picker bridge with one compact shared React Native calendar popup built on the canonical modal-window shell, giving web/PWA/iOS/Android the same Preview date/date-range interaction and avoiding oversized OS picker presentation. The old platform-specific Preview picker files were removed rather than retained as a parallel path.
+- Made Weight range changes visibly animate chart geometry by supplying genuinely range-specific Actual/Projected series while keeping a stable Target-centered Y-domain; the chart shell remains mounted and interpolates values instead of fading the whole HeroCard.
+- Expanded Food Details into the intended information view: photo, name/description, a single-row semantic Calories/Protein/Carbs/Fat summary, default serving, category, logged timestamp, and persisted/manual AI-detail explanation. Manual food logs now retain description/details/serving even when they are not saved as templates.
+- Reused the canonical centered modal/composer shell for Weight Check-In, including the shared upper-right close control and exactly `Cancel` / `Check-in` footer actions. Food-log removal now uses the shared Minus semantic while remaining confirmation-gated.
+- Production authenticated UI, Firebase, billing, Brain/domain logic, production stores and real-user data remain untouched. Runtime visual/native acceptance remains pending.
+
 ## 2026-09-28 — Modernization Preview Light-theme energy + motion-discipline corrective
 
 - Rebalanced the authenticated Preview Light appearance around a warm neutral canvas, crisp white Hero surfaces, quieter section surfaces, muted entry surfaces, clearer thin borders, and slightly stronger semantic metric presentation. Accent ownership remains unchanged; structural surfaces are still neutral.

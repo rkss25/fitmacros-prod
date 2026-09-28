@@ -1,3 +1,9 @@
+## 2026-09-28 Modernization Preview Home shared-modal/calendar + canonical-geometry checkpoint
+
+The isolated Preview now reserves invariant Search header geometry, uses one responsive HeroCard size contract, carries a more neutral Light structural palette, restores fast filled Calendar selection, and replaces the oversized platform/browser picker path with one shared compact calendar popup built on the canonical React Native modal-window shell. Weight chart ranges now feed distinct series into the existing mounted-chart interpolation path, Food Details carries the richer food-information contract including persisted explanation/details, Weight Check-In reuses the same modal shell with X and `Cancel` / `Check-in`, and Food Log removal uses the shared Minus semantic. The obsolete platform-specific Preview date-picker files were removed so there is one date-selection owner.
+
+This is **Preview-only source evidence**, not production or native-runtime acceptance. Production authenticated UI, stores, Firebase, billing, Brain/domain logic and real user data are unchanged. The shared calendar, HeroCard breakpoint geometry, Search stability, chart interpolation, modal behavior and mobile alignment still require deployed browser/PWA plus iOS/Android device review before visual/runtime acceptance.
+
 ## 2026-09-28 Modernization Preview Light-theme/motion-discipline checkpoint
 
 The isolated Modernization Preview now uses a stronger but still calm Light-theme tonal hierarchy and stricter motion discipline: warm neutral canvas, differentiated Hero/section/entry surfaces, clearer thin borders, modestly stronger Light-mode metric presentation, 90ms interaction feedback, 140ms modal transitions, and 180ms chart-data interpolation. Expandable content no longer fades/reflows, and shared record pagination uses `Show More` / `Show Less`. No duplicate modernization implementation path was added.

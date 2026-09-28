@@ -175,7 +175,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
       style={[
         styles.topNav,
         {
-          minHeight: 58 + insets.top,
+          height: 58 + insets.top,
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.divider,
         },
@@ -190,7 +190,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
             style={[
               styles.topNavWorkspace,
               {
-                minHeight: 58 + insets.top,
+                height: 58 + insets.top,
                 paddingTop: insets.top,
                 paddingHorizontal: horizontalInset,
                 maxWidth: workspaceMaxWidth,
@@ -281,7 +281,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
           style={[
             styles.topNavWorkspace,
             {
-              minHeight: 58 + insets.top,
+              height: 58 + insets.top,
               paddingTop: insets.top,
               paddingHorizontal: horizontalInset,
               maxWidth: workspaceMaxWidth,
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
   topNav: { minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative' },
-  topNavSearching: { alignItems: 'center', borderBottomWidth: 0 },
+  topNavSearching: { alignItems: 'center' },
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },

@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
 
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
@@ -24,14 +24,15 @@ export function SurfaceCard({ children, style, ...props }: PropsWithChildren<Vie
 
 export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
   const theme = usePreviewTheme();
+  const { width } = useWindowDimensions();
+  const height = width >= previewHeroGeometry.breakpoint ? previewHeroGeometry.wideHeight : previewHeroGeometry.compactHeight;
   return (
     <View
       {...props}
       style={[
         styles.hero,
-        { backgroundColor: theme.colors.surfaceHero, borderColor: theme.colors.borderStrong },
+        { height, backgroundColor: theme.colors.surfaceHero, borderColor: theme.colors.borderStrong },
         theme.shadows.raised,
-        styles.heroGeometry,
         style,
       ]}
     >
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
     gap: previewSpacing.sm,
     overflow: 'hidden',
   },
-  heroGeometry: { height: 286 },
   section: {
     borderWidth: 1,
     borderRadius: 18,

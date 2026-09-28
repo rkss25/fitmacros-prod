@@ -46,6 +46,7 @@ export function usePreviewMotion() {
   const reducedMotion = usePreviewReducedMotion();
   return useMemo(() => ({
     reducedMotion,
+    selection: reducedMotion ? 0 : previewMotion.selection,
     fast: reducedMotion ? 0 : previewMotion.fast,
     standard: reducedMotion ? 0 : previewMotion.standard,
     deliberate: reducedMotion ? 0 : previewMotion.deliberate,

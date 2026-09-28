@@ -1,3 +1,14 @@
+## 2026-09-28 — Home shared-modal/calendar + canonical geometry corrective
+
+- Default and active Search now reserve identical fixed Top Nav geometry so entering Search cannot lift the authenticated content; result expansion remains below that fixed header.
+- All Preview `HeroCard` consumers now share one responsive height contract (300px compact / 380px wide), preventing Nutrients/Weight page jumps while allowing a larger desktop composition.
+- Light structural surfaces were neutralized further; Forest is reserved for accents and selected/interactive states rather than tinting the application canvas and card hierarchy.
+- Shared selection motion now uses a dedicated 70ms Reduce Motion-aware token. Mobile tab/range labels use true centered text metrics. Nutrients Calendar again receives the filled Accent selected treatment while its compact calendar is open.
+- The old platform/browser picker bridge was removed in favor of one shared compact React Native calendar popup on the canonical modal-window shell for single-date and custom-range selection. This intentionally supersedes the earlier Preview-only native-picker requirement to support the approved cross-platform-consistency direction.
+- Weight chart fixture series now genuinely differ by range and interpolate inside a stable Target-centered domain, making the existing Victory Native XL/Skia geometry transition visible without fading/remounting the chart.
+- Food Details now serves as the richer food-information popup: photo, name/description, one-row semantic macro summary, default serving, category, logged time and retained AI/manual Details explanation. Weight Check-In shares the same popup architecture with X plus exactly `Cancel` / `Check-in`. Food rows use Minus for the confirmation-gated remove action.
+- The modernization source remains isolated under the existing `src/modernization-preview/**` tree; production authenticated UI and product/domain/data paths remain unchanged. Browser/PWA/iOS/Android visual/runtime acceptance is still required.
+
 ## 2026-09-28 — Modernization Preview Light-theme energy + motion-discipline corrective
 
 - Rebalanced the authenticated Preview Light appearance around a warm neutral canvas, crisp white Hero surfaces, quieter section surfaces, muted entry surfaces, clearer thin borders, and slightly stronger semantic metric presentation. Accent ownership remains unchanged; structural surfaces are still neutral.

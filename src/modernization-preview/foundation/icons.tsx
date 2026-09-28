@@ -92,6 +92,7 @@ export const previewIcons = Object.freeze({
   forward: ChevronRight,
   edit: PencilLine,
   delete: Trash2,
+  remove: Minus,
   signOut: LogOut,
   profile: UserRound,
   account: BadgeUser,

@@ -15,7 +15,7 @@ import { RecordList } from '../components/Records';
 import { Button, CircularActionButton } from '../components/Button';
 import { NutritionSummaryHero } from '../components/Analytics';
 import { TrendChartShell } from '../charts/TrendChartShell';
-import type { DateRangeValue } from '../components/NativeDatePickerLauncher.types';
+import type { DateRangeValue } from '../components/DatePickerLauncher';
 import type { PreviewWeightCheckIn } from '../state/types';
 
 type HomeMode = 'nutrients' | 'weight';
@@ -57,6 +57,7 @@ export default function PreviewHomeScreen() {
 
 
   const Delete = previewIcons.delete;
+  const Remove = previewIcons.remove;
   const FoodLogIcon = previewIcons.mealLog;
   const Scale = previewIcons.weight;
 
@@ -107,7 +108,7 @@ export default function PreviewHomeScreen() {
                       tone="danger"
                       size={28}
                       onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
-                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                      icon={<Remove size={16} color="#FFFFFF" strokeWidth={2.6} />}
                     />
                   ) : undefined}
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
@@ -196,13 +197,10 @@ function WeightHero({ range, customRange, current, target, progress }: { range: 
   const isWide = width >= 720;
   const labels = buildWeightChartLabels(range, customRange);
   const selectedRangeLabel = formatSelectedWeightRange(range, customRange);
-  const actualValues = [80.4, 79.8, 79.4, 78.9, 78.6, 78.4, current];
-  const projectedValues = [79.9, 79.3, 78.7, 78.1, 77.5, 76.9, 76.3];
-  const halfSpan = Math.max(
-    1,
-    ...actualValues.map((value) => Math.abs(value - target)),
-    ...projectedValues.map((value) => Math.abs(value - target)),
-  ) * 1.05;
+  const { actualValues, projectedValues } = buildWeightChartSeries(range, customRange, current, target);
+  // Keep the chart scale stable across quick-range changes so line interpolation is visible,
+  // while reserving equal space above and below Target so it never becomes the floor row.
+  const halfSpan = Math.max(6, Math.abs(current - target) + 6);
   const chartDomain: readonly [number, number] = [Math.max(0, target - halfSpan), target + halfSpan];
   const transitionKey = `${range}-${customRange.start}-${customRange.end}`;
 
@@ -251,6 +249,24 @@ function SummaryKpi({ label, value, unit, valueColor, wide = false }: { label: s
       </View>
     </View>
   );
+}
+
+function buildWeightChartSeries(range: WeightRange, customRange: DateRangeValue, current: number, target: number) {
+  const rangeProfiles: Record<QuickRange, number[]> = {
+    '1W': [79.0, 78.9, 78.8, 78.6, 78.5, 78.3, current],
+    '1M': [80.4, 80.0, 79.7, 79.3, 79.0, 78.6, current],
+    '3M': [82.2, 81.7, 81.1, 80.5, 79.8, 79.0, current],
+    '6M': [83.5, 82.9, 82.2, 81.4, 80.5, 79.3, current],
+    '1Y': [84.0, 83.4, 82.7, 81.8, 80.7, 79.3, current],
+  };
+  const customSpanDays = Math.max(1, Math.round((new Date(`${customRange.end}T12:00:00Z`).getTime() - new Date(`${customRange.start}T12:00:00Z`).getTime()) / 86400000));
+  const customProfile = customSpanDays <= 14 ? rangeProfiles['1W'] : customSpanDays <= 60 ? rangeProfiles['1M'] : customSpanDays <= 150 ? rangeProfiles['3M'] : customSpanDays <= 270 ? rangeProfiles['6M'] : rangeProfiles['1Y'];
+  const actualValues = [...(range === 'custom' ? customProfile : rangeProfiles[range])];
+  actualValues[actualValues.length - 1] = current;
+  const projectedEnd = Math.max(target + 1.2, current - 2.4);
+  const projectedStart = Math.max(current + 0.4, actualValues[0] - 0.3);
+  const projectedValues = actualValues.map((_, index) => projectedStart + (projectedEnd - projectedStart) * (index / (actualValues.length - 1)));
+  return { actualValues, projectedValues };
 }
 
 function filterWeightsForRange(items: PreviewWeightCheckIn[], range: WeightRange, customRange: DateRangeValue) {
@@ -308,7 +324,7 @@ function formatHomeDate(dateKey: string) {
 const styles = StyleSheet.create({
   modeContent: { gap: previewSpacing.sm },
   weightHero: { gap: 10 },
-  weightHeroWide: { height: 380, gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
+  weightHeroWide: { gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
   weightRangeHeader: { minHeight: 20, alignItems: 'center', justifyContent: 'center', paddingTop: 1 },
   weightRangeHeaderWide: { minHeight: 24 },
   weightRangeText: { fontSize: 11.5, lineHeight: 15, fontWeight: '600', textAlign: 'center' },

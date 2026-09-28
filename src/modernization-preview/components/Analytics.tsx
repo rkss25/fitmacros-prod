@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   kpiValue: { fontSize: 13, lineHeight: 17 },
   kpiLabel: { fontSize: 9.5, lineHeight: 12 },
   nutritionHero: { gap: 10 },
-  nutritionHeroWide: { height: 330, gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
+  nutritionHeroWide: { gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
   calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flex: 1 },
   calorieTriptychWide: { paddingHorizontal: 22 },
   remainingRingCell: { flex: 1.25, minWidth: 132, alignItems: 'center', justifyContent: 'center' },

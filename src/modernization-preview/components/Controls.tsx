@@ -9,8 +9,7 @@ import { usePreviewMotion } from '../foundation/motion';
 import { PreviewText } from './PreviewText';
 import { FormControl } from './FormControl';
 import { IconButton } from './Button';
-import { NativeDateRangeLauncher, NativeSingleDateLauncher } from './NativeDatePickerLauncher';
-import type { DateRangeValue } from './NativeDatePickerLauncher.types';
+import { DateRangeLauncher, SingleDateLauncher, type DateRangeValue } from './DatePickerLauncher';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
 
@@ -36,8 +35,8 @@ export function SegmentedControl<T extends string>({
   const slotWidth = options.length && width ? (width - padding * 2) / options.length : 0;
 
   useEffect(() => {
-    animatedIndex.value = withTiming(selectedIndex, { duration: motion.fast });
-  }, [animatedIndex, motion.fast, selectedIndex]);
+    animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
+  }, [animatedIndex, motion.selection, selectedIndex]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: animatedIndex.value * slotWidth }],
@@ -184,8 +183,8 @@ export function RangeSelector<T extends string>({
   const slotWidth = width ? (width - 6) / totalSlots : 0;
 
   useEffect(() => {
-    animatedIndex.value = withTiming(selectedIndex, { duration: motion.fast });
-  }, [animatedIndex, motion.fast, selectedIndex]);
+    animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
+  }, [animatedIndex, motion.selection, selectedIndex]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: animatedIndex.value * slotWidth }],
@@ -244,7 +243,7 @@ export function RangeSelector<T extends string>({
         );
       })}
       {onCustomRangeChange && customRange ? (
-        <NativeDateRangeLauncher
+        <DateRangeLauncher
           value={customRange}
           minimumDate={minimumDate}
           maximumDate={maximumDate}
@@ -252,7 +251,7 @@ export function RangeSelector<T extends string>({
           onActiveChange={setCalendarActive}
         >
           {(open) => calendarTrigger(open)}
-        </NativeDateRangeLauncher>
+        </DateRangeLauncher>
       ) : calendarTrigger(onCalendar || (() => undefined))}
     </View>
   );
@@ -291,9 +290,13 @@ export function DateNavigator({
       accessibilityLabel="Choose date"
       accessibilityState={{ selected: calendarActive }}
       onPress={open}
-      style={({ pressed }) => [styles.dateCalendarAction, pressed && { opacity: 0.68 }]}
+      style={({ pressed }) => [
+        styles.dateCalendarAction,
+        { backgroundColor: calendarActive ? theme.accent.base : 'transparent' },
+        pressed && { opacity: 0.72 },
+      ]}
     >
-      {({ pressed }) => <Calendar size={17} color={calendarActive || pressed ? theme.accent.base : theme.colors.neutralIcon} />}
+      <Calendar size={17} color={calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
     </Pressable>
   );
 
@@ -312,7 +315,7 @@ export function DateNavigator({
       </View>
       <View style={styles.dateCalendarSlot}>
         {onDateChange && selectedDate ? (
-          <NativeSingleDateLauncher
+          <SingleDateLauncher
             value={selectedDate}
             minimumDate={minimumDate}
             maximumDate={maximumDate}
@@ -320,7 +323,7 @@ export function DateNavigator({
             onActiveChange={setCalendarActive}
           >
             {(open) => calendarTrigger(open)}
-          </NativeSingleDateLauncher>
+          </SingleDateLauncher>
         ) : onCalendar ? calendarTrigger(onCalendar) : null}
       </View>
     </View>
@@ -455,15 +458,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: previewSpacing.sm,
   },
   segmentCompact: { minHeight: 30, paddingHorizontal: 8 },
-  segmentLabel: { fontSize: 13, lineHeight: 16, fontWeight: '700' },
-  segmentCompactLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
+  segmentLabel: { fontSize: 13, lineHeight: 15, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  segmentCompactLabel: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
   quickFilter: { minHeight: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  rangeOptionLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  rangeOptionLabel: { fontSize: 11, lineHeight: 13, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
   dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
   dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },

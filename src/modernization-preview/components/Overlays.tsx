@@ -185,7 +185,7 @@ function CenteredModalShell({
 }
 
 export function ModalComposerShell(props: ComposerShellProps) {
-  return <CenteredModalShell {...props} />;
+  return <CenteredModalShell {...props} showCloseButton closeLabel={`Close ${props.title.toLowerCase()}`} />;
 }
 
 export function ModalWindowShell(props: ComposerShellProps & { closeLabel?: string; maxWidth?: number }) {

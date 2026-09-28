@@ -148,8 +148,15 @@ export const previewElevation = Object.freeze({
   },
 });
 
+export const previewHeroGeometry = Object.freeze({
+  breakpoint: 720,
+  compactHeight: 300,
+  wideHeight: 380,
+});
+
 export const previewMotion = Object.freeze({
-  // Motion is intentionally short. It should communicate continuity, never delay interaction.
+  // Selection movement is nearly immediate; longer timings are reserved for modal/data communication.
+  selection: 70,
   fast: 90,
   standard: 140,
   deliberate: 180,

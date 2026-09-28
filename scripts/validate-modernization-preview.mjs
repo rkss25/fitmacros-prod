@@ -26,6 +26,7 @@ const required = [
   'src/modernization-preview/components/Status.tsx',
   'src/modernization-preview/components/FoodWorkspace.tsx',
   'src/modernization-preview/components/Analytics.tsx',
+  'src/modernization-preview/components/DatePickerLauncher.tsx',
   'src/modernization-preview/components/Simulator.tsx',
   'src/modernization-preview/components/ProfileMorePremium.tsx',
   'src/modernization-preview/components/Auth.tsx',
@@ -87,14 +88,14 @@ if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/moder
     if (themeSource.includes(forbiddenSurface)) fail(`Authenticated appearance surfaces must be neutral and independent from the Forest accent; legacy green-tinted surface remains: ${forbiddenSurface}`);
   }
   if (!fixtures.includes("themeMode: 'light'")) fail('Modernization Preview baseline must open in the approved Light appearance for direct mockup review.');
-  for (const token of ["canvas: '#F8F9F5'", "surfaceSection: '#FCFDFB'", "surfaceEntry: '#F5F7F3'", "borderStrong: '#C6D1C8'", "calories: '#C8713E'"]) {
+  for (const token of ["canvas: '#F7F7F5'", "surfaceSection: '#FBFBF9'", "surfaceEntry: '#F7F7F4'", "surfaceSecondary: '#EFEFEB'", "borderStrong: '#C8CEC9'", "calories: '#C8713E'"]) {
     if (!themeSource.includes(token)) fail(`Light appearance tonal-hierarchy contract is missing: ${token}`);
   }
 }
 
 if (exists('src/modernization-preview/components/Cards.tsx')) {
   const cards = read('src/modernization-preview/components/Cards.tsx');
-  if (!cards.includes('height: 286')) fail('Canonical HeroCard must enforce one shared outer height across Nutrients, Weight, History, Insights and Simulator hero uses.');
+  for (const token of ['previewHeroGeometry', 'compactHeight', 'wideHeight']) if (!cards.includes(token)) fail(`Canonical responsive HeroCard geometry is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
@@ -112,7 +113,7 @@ if (exists('src/modernization-preview/components/FormControl.tsx')) {
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['unifiedDateControl', 'NativeSingleDateLauncher', 'NativeDateRangeLauncher']) if (!controls.includes(token)) fail(`Shared date/range control contract is missing: ${token}`);
+  for (const token of ['unifiedDateControl', 'SingleDateLauncher', 'DateRangeLauncher']) if (!controls.includes(token)) fail(`Shared date/range control contract is missing: ${token}`);
   if (!controls.includes('height: 44')) fail('Shared date navigator and quick-range control must use the same fixed 44px outer height.');
   if (controls.includes("dateCenterPill, { backgroundColor: theme.accent.base }")) fail('Nutrients date label must remain neutral inside the shared date-navigation pill.');
   if (controls.includes("customSelected ? theme.accent.base : theme.accent.surface")) fail('Calendar actions must not keep the old greenish accent-surface background when inactive.');
@@ -135,7 +136,7 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot', 'withTiming(selectedIndex', 'motion.fast']) {
+  for (const token of ['segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot', 'withTiming(selectedIndex', 'motion.selection']) {
     if (!controls.includes(token)) fail(`Shared Home control contract is missing: ${token}`);
   }
   if (!controls.includes('flex: 5') || !controls.includes('flex: 3')) fail('DateNavigator must preserve the five-slot neutral date arena with centered left/date/right content.');
@@ -146,7 +147,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ['fast: 90', 'standard: 140', 'deliberate: 180']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
@@ -158,11 +159,15 @@ if (exists('src/modernization-preview/foundation/motion.ts')) {
   fail('Preview motion accessibility foundation is missing.');
 }
 
-if (exists('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx')) {
-  const webPicker = read('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx');
-  if (!webPicker.includes("type: 'date'") || !webPicker.includes('showPicker')) fail('Web calendar controls must expose a real native HTML date picker trigger.');
-  if (!webPicker.includes('hiddenNativeInputStyle') || !webPicker.includes("pointerEvents: 'none'") || !webPicker.includes('openNativePicker(inputRef.current)')) fail('Web calendar controls must launch the hidden native date input synchronously from the visible calendar control.');
-  if (webPicker.includes('requestAnimationFrame(() => openNativePicker')) fail('Web calendar picker launch must remain inside the originating user/native event rather than being deferred through requestAnimationFrame.');
+if (exists('src/modernization-preview/components/DatePickerLauncher.tsx')) {
+  const datePicker = read('src/modernization-preview/components/DatePickerLauncher.tsx');
+  for (const token of ['ModalWindowShell', 'SingleDateLauncher', 'DateRangeLauncher', 'buildMonthGrid', 'Choose date', 'Choose date range', '>Cancel<', "mode === 'range' ? 'Apply' : 'Done'"]) {
+    if (!datePicker.includes(token)) fail(`Shared cross-platform date-picker contract is missing: ${token}`);
+  }
+  if (datePicker.includes('DateTimePicker') || datePicker.includes("type: 'date'") || datePicker.includes('showPicker')) fail('Modernization Preview date selection must use the shared fitmacros calendar popup rather than platform-sized native picker UI.');
+}
+for (const legacyPicker of ['src/modernization-preview/components/NativeDatePickerLauncher.native.tsx', 'src/modernization-preview/components/NativeDatePickerLauncher.web.tsx', 'src/modernization-preview/components/NativeDatePickerLauncher.types.ts']) {
+  if (exists(legacyPicker)) fail(`Legacy platform-specific Preview date picker must be removed after shared calendar migration: ${legacyPicker}`);
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
@@ -177,12 +182,18 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 
 if (exists('src/modernization-preview/state/types.ts')) {
   const previewTypes = read('src/modernization-preview/state/types.ts');
-  if (previewTypes.includes("type: 'date-picker'") || previewTypes.includes("type: 'date-range'")) fail('Preview date/calendar selection must use native platform picker boundaries, not composer overlays.');
+  if (previewTypes.includes("type: 'date-picker'") || previewTypes.includes("type: 'date-range'")) fail('Preview date/calendar selection must stay local to the shared date-picker launcher rather than entering global Preview overlay state.');
+}
+if (exists('src/modernization-preview/state/types.ts') && exists('src/modernization-preview/state/previewReducer.ts')) {
+  const previewTypes = read('src/modernization-preview/state/types.ts');
+  const reducer = read('src/modernization-preview/state/previewReducer.ts');
+  if (!previewTypes.includes('details?: string')) fail('Food template/log model must support persisted food detail/explanation text.');
+  if (!reducer.includes('details: action.details') || !reducer.includes('details: template.details')) fail('Manual food details must persist through saved templates and logged records.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}', 'buildWeightChartSeries']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
   if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
   if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
   if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
@@ -198,6 +209,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
   if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
   if (!shells.includes('const contentWidth = 960') || !shells.includes('const workspaceMaxWidth = 960') || !shells.includes('topNavWorkspace') || !shells.includes('maxWidth: 620')) fail('Authenticated Preview web sizing must keep both content and Top Nav/Search inside the production responsive workspace rather than spanning the desktop viewport.');
+  if (!shells.includes('height: 58 + insets.top') || shells.includes("topNavSearching: { alignItems: 'center', borderBottomWidth: 0 }")) fail('Top Nav default/search states must reserve identical outer height and border geometry to prevent vertical page movement.');
 }
 
 
@@ -210,7 +222,8 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', 'borderRadius: previewRadii.pill']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'FoodMetricTile', 'foodMetricTileHeader']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'FoodMetricTile', 'foodMetricRow', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
 
@@ -223,13 +236,14 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
   const canonicalIconKeys = [
     'topSearch', 'topNotifications', 'home', 'history', 'add', 'insights', 'more', 'overflow', 'back', 'calendar',
-    'expand', 'collapse', 'edit', 'delete', 'signOut', 'profile', 'account', 'subscription', 'premium', 'settings', 'theme',
+    'expand', 'collapse', 'edit', 'delete', 'remove', 'signOut', 'profile', 'account', 'subscription', 'premium', 'settings', 'theme',
     'systemTheme', 'lightTheme', 'darkTheme', 'accent', 'cookies', 'support', 'faq', 'troubleshooting', 'status', 'contact',
     'feedback', 'terms', 'privacy', 'magicEmail', 'photo', 'barcode', 'voice', 'manual', 'favorite', 'autoLog', 'guide',
     'calories', 'eaten', 'burned', 'protein', 'carbs', 'fats', 'weight', 'activity', 'goal', 'exportPdf', 'reset',
     'restorePurchase', 'info', 'imagePlaceholder',
   ];
   for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Lucide registry is missing semantic key: ${key}`);
+  if (!icons.includes('remove: Minus')) fail('Logged-food remove action must use the canonical Lucide Minus semantic icon.');
   if (!icons.includes('mealLog: Utensils')) fail('Meal/Food Log must use the canonical Lucide Utensils icon rather than UtensilsCrossed.');
   if (icons.includes('mealLog: UtensilsCrossed')) fail('Meal/Food Log still uses the rejected crossed-utensils icon.');
   for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles', 'Utensils']) {
@@ -242,7 +256,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
   const canonicalComponents = [
     'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection',
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
-    'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator',
+    'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
     'BottomSheetShell', 'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
