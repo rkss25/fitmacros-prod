@@ -1,3 +1,12 @@
+## 2026-09-28 — Home responsive workspace + chart-axis corrective
+
+- Top Nav and expanded Search now share the same 960px desktop working-space maximum as authenticated Home content; the chrome surface may span the viewport, but interactive navigation/search content no longer does.
+- Nutrients Hero now presents Eaten on the left, Remaining in the center as the dominant ring/value, and Burned on the right with smaller side values. Desktop ring sizing scales responsively while mobile keeps the same structure.
+- Shared segmented/range selection indicators move with a short Reduce Motion-aware timing instead of popping between states. Nutrients Date Navigator gains the requested thin inner-pill border, while the Calendar trigger no longer receives a large filled pill state.
+- Canonical record pagination now uses `Load More` plus `Load Less` and still defaults to five rows.
+- Weight Hero gains a larger desktop geometry, five visible Y-axis levels, and a Target-centered Y-domain so the Target line sits around the chart midpoint rather than the floor. Shared chart data can interpolate briefly when series values change; the chart/card is not faded or remounted.
+- This remains isolated Preview work. Deployed browser/PWA/native visual acceptance and native date-picker confirmation remain separate gates.
+
 ## 2026-09-28 — Home professional-polish regression corrective
 
 - Corrected the deployed motion regression by removing whole-content and geometry-changing animations from Home/shared structures. Expand/collapse and record cards no longer stretch text or card edges; restrained motion remains only where it communicates state without slowing the UI.

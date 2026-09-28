@@ -1,3 +1,9 @@
+## 2026-09-28 Modernization Preview responsive workspace / chart-axis checkpoint
+
+The isolated Modernization Preview Home now constrains desktop Top Nav/Search content to the authenticated 960px workspace, uses the corrected Eaten / Remaining / Burned Nutrients Hero composition, restores only a short Reduce Motion-aware moving selection indicator, supports `Load More` / `Load Less`, and uses a responsive Weight Hero with a five-level Target-centered Y-domain plus non-fade chart value interpolation support. These are Preview-only UI corrections and do not modify production authenticated runtime, Firebase, billing, Brain/domain logic or real-user data.
+
+Source validators can confirm architecture and syntax, but this checkpoint still requires deployed browser/PWA visual review. Date-picker opening and rendered chart motion must be confirmed in the actual target runtime before visual/interaction acceptance.
+
 ## 2026-09-28 Modernization Preview Home professional-polish regression corrective checkpoint
 
 The isolated Modernization Preview Home/shared layer has been corrected after deployed review showed that the previous motion pass was too broad. Full-content/chart fades and layout transitions that could stretch text or card borders are removed; remaining motion is short and interaction-specific. Search uses outside/scroll dismissal rather than a left close X, no-photo logged records use the shared Lucide Image placeholder, confirmation Delete is filled/destructive, shared form composers use a centered responsive popup-modal shell, and the fixed Weight Hero now distributes its period/KPI/chart/legend space correctly.
