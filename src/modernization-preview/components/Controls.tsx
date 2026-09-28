@@ -7,6 +7,8 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { FormControl } from './FormControl';
 import { IconButton } from './Button';
+import { NativeDateRangeLauncher, NativeSingleDateLauncher } from './NativeDatePickerLauncher';
+import type { DateRangeValue } from './NativeDatePickerLauncher.types';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
 
@@ -69,11 +71,7 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-/**
- * Compact, independent pills used by Food filters. This deliberately differs
- * from the page-level contained SegmentedControl: the masterplan treats these
- * as quick filters, not secondary page tabs.
- */
+/** Compact independent pills used by food filters and other secondary filters. */
 export function QuickFilterRow<T extends string>({
   value,
   options,
@@ -123,73 +121,138 @@ export function QuickFilterRow<T extends string>({
 }
 
 export function RangeSelector<T extends string>({
+  value,
+  options,
+  onChange,
+  accessibilityLabel,
   onCalendar,
   customSelected = false,
-  ...props
+  customRange,
+  onCustomRangeChange,
+  minimumDate,
+  maximumDate,
 }: Omit<Parameters<typeof SegmentedControl<T>>[0], 'compact'> & {
   onCalendar?: () => void;
   customSelected?: boolean;
+  customRange?: DateRangeValue;
+  onCustomRangeChange?: (range: DateRangeValue) => void;
+  minimumDate?: string;
+  maximumDate?: string;
 }) {
   const theme = usePreviewTheme();
   const Calendar = previewIcons.calendar;
-  if (!onCalendar) return <SegmentedControl {...props} compact />;
+  if (!onCalendar && !onCustomRangeChange) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
+
+  const calendarTrigger = (open: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Choose custom date range"
+      accessibilityState={{ selected: customSelected }}
+      onPress={open}
+      style={({ pressed }) => [
+        styles.unifiedCalendarAction,
+        {
+          backgroundColor: customSelected ? theme.accent.base : theme.accent.surface,
+        },
+        pressed && { opacity: 0.78, transform: [{ scale: 1.025 }] },
+      ]}
+    >
+      <Calendar size={17} color={customSelected ? '#FFFFFF' : theme.accent.foreground} />
+    </Pressable>
+  );
+
   return (
-    <View style={styles.rangeSelectorRow}>
-      <View style={styles.rangeSelectorSegments}><SegmentedControl {...props} compact /></View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Choose custom date range"
-        accessibilityState={{ selected: customSelected }}
-        onPress={onCalendar}
-        style={({ pressed }) => [
-          styles.rangeCalendar,
-          {
-            borderColor: customSelected ? theme.accent.foreground : theme.colors.border,
-            backgroundColor: customSelected ? theme.accent.surface : theme.colors.surface,
-          },
-          pressed && { opacity: 0.72, transform: [{ scale: 1.04 }] },
-        ]}
-      >
-        <Calendar size={17} color={customSelected ? theme.accent.foreground : theme.colors.neutralIcon} />
-      </Pressable>
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}
+    >
+      {options.map((option) => {
+        const selected = option.value === value && !customSelected;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected, disabled: option.disabled }}
+            disabled={option.disabled}
+            onPress={() => onChange(option.value)}
+            style={({ pressed }) => [
+              styles.rangeOption,
+              selected && { backgroundColor: theme.accent.base },
+              pressed && { opacity: 0.76, transform: [{ scale: 1.02 }] },
+              option.disabled && { opacity: 0.42 },
+            ]}
+          >
+            <PreviewText variant="caption" numberOfLines={1} style={[styles.rangeOptionLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}>{option.label}</PreviewText>
+          </Pressable>
+        );
+      })}
+      {onCustomRangeChange && customRange ? (
+        <NativeDateRangeLauncher value={customRange} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onCustomRangeChange}>
+          {calendarTrigger}
+        </NativeDateRangeLauncher>
+      ) : calendarTrigger(onCalendar || (() => undefined))}
     </View>
   );
 }
 
-export function DateNavigator({ label, canGoNext = true, onPrevious, onNext, onCalendar }: {
+export function DateNavigator({
+  label,
+  canGoNext = true,
+  onPrevious,
+  onNext,
+  onCalendar,
+  selectedDate,
+  onDateChange,
+  minimumDate,
+  maximumDate,
+}: {
   label: string;
   canGoNext?: boolean;
   onPrevious?: () => void;
   onNext?: () => void;
   onCalendar?: () => void;
+  selectedDate?: string;
+  onDateChange?: (date: string) => void;
+  minimumDate?: string;
+  maximumDate?: string;
 }) {
   const theme = usePreviewTheme();
-  const Back = previewIcons.back;
-  const Forward = previewIcons.forward;
+  const Previous = previewIcons.previous;
+  const Next = previewIcons.next;
   const Calendar = previewIcons.calendar;
+
+  const calendarTrigger = (open: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Choose date"
+      onPress={open}
+      style={({ pressed }) => [
+        styles.unifiedCalendarAction,
+        { backgroundColor: theme.accent.surface },
+        pressed && { backgroundColor: theme.accent.base, transform: [{ scale: 1.025 }] },
+      ]}
+    >
+      {({ pressed }) => <Calendar size={17} color={pressed ? '#FFFFFF' : theme.accent.foreground} />}
+    </Pressable>
+  );
+
   return (
-    <View style={styles.dateNavigatorRow}>
-      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-        <IconButton label="Previous date" onPress={onPrevious} icon={<Back size={18} color={theme.colors.neutralIcon} />} />
-        <View style={[styles.dateCenterPill, { backgroundColor: theme.colors.surfaceRaised }]}>
-          <PreviewText variant="label" style={styles.dateLabel}>{label}</PreviewText>
-        </View>
-        <IconButton label="Next date" disabled={!canGoNext} onPress={onNext} icon={<Forward size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />} />
+    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
+      <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
+        <Previous size={18} color={theme.colors.neutralIcon} />
+      </Pressable>
+      <View style={[styles.dateCenterPill, { backgroundColor: theme.accent.base }]}>
+        <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: '#FFFFFF' }]}>{label}</PreviewText>
       </View>
-      {onCalendar ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Choose date"
-          onPress={onCalendar}
-          style={({ pressed }) => [
-            styles.dateCalendar,
-            { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-            pressed && { opacity: 0.72, transform: [{ scale: 1.025 }] },
-          ]}
-        >
-          <Calendar size={18} color={theme.colors.neutralIcon} />
-        </Pressable>
-      ) : null}
+      <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
+        <Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
+      </Pressable>
+      {onDateChange && selectedDate ? (
+        <NativeSingleDateLauncher value={selectedDate} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onDateChange}>
+          {calendarTrigger}
+        </NativeSingleDateLauncher>
+      ) : onCalendar ? calendarTrigger(onCalendar) : null}
     </View>
   );
 }
@@ -226,7 +289,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
       />
       {value ? (
         <View style={styles.clearIcon}>
-          <IconButton label="Clear search" onPress={() => onChangeText('')} icon={<Close size={16} color={theme.colors.neutralIcon} />} />
+          <IconButton framed size={32} label="Clear search" onPress={() => onChangeText('')} icon={<Close size={15} color={theme.colors.neutralIcon} />} />
         </View>
       ) : null}
     </View>
@@ -323,20 +386,19 @@ const styles = StyleSheet.create({
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
   quickFilter: { minHeight: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
   quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
-  rangeSelectorRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rangeSelectorSegments: { flex: 1 },
-  rangeCalendar: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  dateNavigatorRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dateNavigatorMain: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 14, paddingHorizontal: 1 },
-  dateCenterPill: { flex: 1, minHeight: 34, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
-  dateCalendar: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16 },
+  unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, gap: 3 },
+  rangeOption: { flex: 1, minWidth: 42, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  rangeOptionLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  unifiedCalendarAction: { width: 36, height: 36, flexShrink: 0, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
+  dateArrowAction: { width: 34, height: 36, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
+  dateCenterPill: { flex: 1, minWidth: 0, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
+  dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
   searchWrap: { position: 'relative' },
   searchIcon: { position: 'absolute', left: 14, top: 15, zIndex: 2 },
-  clearIcon: { position: 'absolute', right: 1, top: 1, zIndex: 2 },
-  searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 43, borderRadius: 15 },
-  pill: { minHeight: 24, minWidth: 24, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  clearIcon: { position: 'absolute', right: 7, top: 7, zIndex: 2 },
+  searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: 15 },
+  pill: { minHeight: 20, minWidth: 24, borderRadius: previewRadii.pill, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
+  pillText: { fontSize: 10, lineHeight: 12, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center' },

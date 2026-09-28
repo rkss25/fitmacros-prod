@@ -136,8 +136,6 @@ export type PreviewOverlay =
   | { type: 'history-day'; date: string }
   | { type: 'adjustment-add-food'; date: string }
   | { type: 'weight-checkin' }
-  | { type: 'date-picker'; context: 'home' | 'adjustment' }
-  | { type: 'date-range'; context: 'history' | 'insights' }
   | { type: 'manual-food'; source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string }
   | { type: 'camera'; mode: 'photo' | 'barcode' }
   | { type: 'voice' }

@@ -1,3 +1,14 @@
+## 2026-09-28 — Modernization Preview Home conformance corrective
+
+- Corrected the isolated Preview Home shared contracts without changing production authenticated UI or domain logic: the floating bottom-nav `+` is centered inside the nav, authenticated content width is invariant across expanded/collapsed states, and Search now stays empty until the user types.
+- Brightened the Light appearance while preserving neutral structural surfaces and independent Forest/Indigo/Burgundy accent ownership. Shared input focus now keeps a constant 1px border and changes only to the Accent color; web input text uses the browser-safe 16px minimum to avoid iOS focus zoom.
+- Unified Nutrients date navigation and Weight quick ranges into the same fixed-height rounded pill family with integrated calendar actions and canonical chevrons. Date/calendar selection now uses platform-native picker boundaries instead of Preview composers.
+- Corrected shared expandable headers so compact count pills sit beside section titles, and Guide keeps its primary bulb-highlight visible when collapsed while hiding only supporting guidance.
+- Reworked Weight Home presentation inside the canonical fixed HeroCard: balanced KPIs, visible x/y labels and bottom legend, thin Actual/Projected point lines, thin dashed Target line, range-aware five-entry Weight Log pagination, and a separate pill `Log weight` action.
+- Corrected shared logged-food rows so time/category occupy the second line and Calories/Protein/Carbs/Fat share the third line using the locked semantic metric colors.
+- Removed the generic composer close-X from the shared bottom-sheet shell and added drag-handle dismissal while retaining appropriate backdrop/Escape/native-back dismissal.
+- Source validation and modernization TypeScript syntax transpilation pass; deployed browser/PWA and iOS/Android visual/runtime acceptance remains required before this Home state is considered visually approved.
+
 ## 2026-09-27 — Modernization Preview visual-conformance corrective
 
 - Corrected the Modernization Preview foundation so Light/Dark own neutral surfaces independently from Forest/Indigo/Burgundy accent families; the Preview baseline now opens in Light appearance for direct comparison with the approved mockups.

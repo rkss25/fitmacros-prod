@@ -1,12 +1,20 @@
 # Modernization Preview — Stage A foundation
 
-Updated: 2026-09-27
+Updated: 2026-09-28
 
 ## Status
 
 Stage A establishes the isolated Modernization Preview foundation required by the fitmacros UI/UX Modernization Masterplan v1.4. It is a **Preview-only source implementation**. It does not restyle production authenticated screens and it does not close any production migration, native-device, provider, store, billing, Firebase, Brain, or release-readiness gate.
 
 The Preview is launched from Admin and enters a separate `/modernization` Expo Router route group. Its runtime intentionally bypasses the production authenticated theme, auth-session, web bootstrap, and native platform bootstrap providers. The only production-facing product change is the narrow Admin launcher and root route-boundary wiring needed to enter/exit the isolated Preview.
+
+## 2026-09-28 Home shared-contract corrective
+
+The Home Preview now treats the approved Home mockups as hard shared-component contracts rather than screen-local styling hints. Light appearance uses brighter neutral canvas/surface roles while Forest/Indigo/Burgundy remain accents only. `AuthenticatedScreenShell` owns invariant width/gutters; `HeroCard` owns one fixed external geometry; the existing page-tab height remains unchanged; Nutrients date navigation and Weight quick ranges share one fixed-height rounded date/range-control family with integrated platform-native calendar actions.
+
+Shared Search keeps a constant 1px focus border that changes to Accent, shows no results for an empty query, uses framed circular close/clear controls, and uses a web 16px interactive-input font to prevent iOS Safari focus zoom without enlarging general typography. Expandable headers place a compact count pill beside the title; Guide preserves its primary bulb-highlight while collapsed. Logged-food rows now keep time/category on line two and all four nutrition metrics on line three using the locked semantic metric colors. Weight Home uses the canonical HeroCard with balanced summary KPIs, x/y chart labels, a bottom legend, thin Actual/Projected point lines, a thin dashed Target line, five-at-a-time Weight Log review, and a separate `Log weight` pill action.
+
+Shared bottom-sheet composers no longer render a generic close-X; the handle supports drag-down dismissal, with backdrop/Escape/native-back dismissal retained where appropriate. Date and date-range selection no longer use Preview bottom-sheet overlay types and instead cross a platform-native date-picker boundary. These changes remain Preview-only; runtime visual approval on browser/PWA and native devices is still open.
 
 ## Runtime isolation contract
 

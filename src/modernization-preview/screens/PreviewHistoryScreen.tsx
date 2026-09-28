@@ -65,7 +65,9 @@ export default function PreviewHistoryScreen() {
             onChange={(range) => dispatch({ type: 'SET_HISTORY_RANGE', range })}
             options={['1W', '1M', '3M', '6M', '1Y'].map((value) => ({ value: value as HistoryRange, label: value }))}
             customSelected={state.historyRange === 'custom'}
-            onCalendar={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'date-range', context: 'history' } })}
+            customRange={state.historyCustomRange}
+            maximumDate="2026-09-27"
+            onCustomRangeChange={(customRange) => dispatch({ type: 'SET_HISTORY_RANGE', range: 'custom', customRange })}
           />
           <HistorySummary range={state.historyRange} mode={summaryMode} onModeChange={setSummaryMode} />
           <SectionCard
@@ -101,7 +103,9 @@ export default function PreviewHistoryScreen() {
             onPrevious={() => dispatch({ type: 'SET_ADJUSTMENT_DATE', date: shiftDate(state.adjustmentDate, -1) })}
             onNext={() => dispatch({ type: 'SET_ADJUSTMENT_DATE', date: shiftDate(state.adjustmentDate, 1) > '2026-09-26' ? '2026-09-26' : shiftDate(state.adjustmentDate, 1) })}
             canGoNext={state.adjustmentDate !== '2026-09-26'}
-            onCalendar={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'date-picker', context: 'adjustment' } })}
+            selectedDate={state.adjustmentDate}
+            maximumDate="2026-09-26"
+            onDateChange={(date) => dispatch({ type: 'SET_ADJUSTMENT_DATE', date })}
           />
           <NutritionSummaryHero
             calories={adjustmentTotals.calories}

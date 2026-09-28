@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { BackHandler, ImageBackground, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Animated, BackHandler, ImageBackground, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -46,23 +46,39 @@ export function BottomSheetShell({
 }) {
   const theme = usePreviewTheme();
   const { height: viewportHeight } = useWindowDimensions();
+  const translateY = useRef(new Animated.Value(0)).current;
   useOverlayDismiss(onClose);
   const maxHeight = height === 'large' ? viewportHeight * 0.88 : height === 'compact' ? viewportHeight * 0.46 : viewportHeight * 0.68;
-  const Close = previewIcons.close;
+  const panResponder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 4 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+    onPanResponderMove: (_event, gesture) => translateY.setValue(Math.max(0, gesture.dy)),
+    onPanResponderRelease: (_event, gesture) => {
+      if (gesture.dy > 86 || gesture.vy > 1.05) {
+        Animated.timing(translateY, { toValue: Math.max(240, viewportHeight * 0.65), duration: 180, useNativeDriver: true }).start(onClose);
+        return;
+      }
+      Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start();
+    },
+    onPanResponderTerminate: () => Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start(),
+  }), [onClose, translateY, viewportHeight]);
+
   return (
     <View style={styles.overlayRoot} pointerEvents="box-none">
       {dim ? <Pressable accessibilityLabel="Dismiss overlay" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
-      <View accessibilityViewIsModal style={[styles.sheet, { maxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
-        <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
-        <View style={styles.sheetHeader}>
-          <PreviewText variant="section" style={styles.sheetTitle}>{title}</PreviewText>
-          <IconButton label="Close" onPress={onClose} icon={<Close size={20} color={theme.colors.neutralIcon} />} />
+      <Animated.View accessibilityViewIsModal style={[styles.sheet, { maxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border, transform: [{ translateY }] }, theme.shadows.raised]}>
+        <View accessibilityLabel="Drag down to close" style={styles.handleTouchArea} {...panResponder.panHandlers}>
+          <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
         </View>
+        {title ? (
+          <View style={styles.sheetHeader}>
+            <PreviewText variant="section" style={styles.sheetTitle}>{title}</PreviewText>
+          </View>
+        ) : null}
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
         {footer ? <View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -162,8 +178,9 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
 const styles = StyleSheet.create({
   overlayRoot: { ...StyleSheet.absoluteFillObject, zIndex: 5000, justifyContent: 'flex-end' },
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderWidth: 1, borderBottomWidth: 0, borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' },
-  handle: { width: 44, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 8 },
-  sheetHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: previewSpacing.md, paddingRight: previewSpacing.xs, gap: previewSpacing.xs },
+  handleTouchArea: { minHeight: 28, alignItems: 'center', justifyContent: 'center' },
+  handle: { width: 44, height: 4, borderRadius: 2 },
+  sheetHeader: { minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, gap: previewSpacing.xs },
   sheetTitle: { flex: 1 },
   sheetContent: { paddingHorizontal: previewSpacing.sm, paddingBottom: previewSpacing.md, gap: previewSpacing.xs },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },

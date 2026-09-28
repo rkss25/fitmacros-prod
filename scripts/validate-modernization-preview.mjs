@@ -94,6 +94,55 @@ if (exists('src/modernization-preview/components/Cards.tsx')) {
   if (!cards.includes('height: 286')) fail('Canonical HeroCard must enforce one shared outer height across Nutrients, Weight, History, Insights and Simulator hero uses.');
 }
 
+if (exists('src/modernization-preview/components/Shells.tsx')) {
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
+  if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
+  if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav center action must remain vertically centered inside the nav shell.');
+}
+
+if (exists('src/modernization-preview/components/FormControl.tsx')) {
+  const formControl = read('src/modernization-preview/components/FormControl.tsx');
+  if (!formControl.includes("focused ? theme.accent.base : theme.colors.border")) fail('Shared form controls must use a constant-width accent focus border.');
+  if (!formControl.includes('fontSize: 16')) fail('Web form controls must keep a 16px input font to avoid iOS Safari focus zoom.');
+}
+
+if (exists('src/modernization-preview/components/Controls.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  for (const token of ['unifiedDateControl', 'NativeSingleDateLauncher', 'NativeDateRangeLauncher']) if (!controls.includes(token)) fail(`Shared date/range control contract is missing: ${token}`);
+  if (!controls.includes('height: 44')) fail('Shared date navigator and quick-range control must use the same fixed 44px outer height.');
+}
+
+if (exists('src/modernization-preview/components/Expandable.tsx')) {
+  const expandable = read('src/modernization-preview/components/Expandable.tsx');
+  if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
+  if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
+}
+
+if (exists('src/modernization-preview/components/DomainRows.tsx')) {
+  const rows = read('src/modernization-preview/components/DomainRows.tsx');
+  for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);
+  if (!rows.includes('previousWeightKg')) fail('WeightEntryRow must present trend direction/value relative to the previous check-in.');
+}
+
+if (exists('src/modernization-preview/components/Overlays.tsx')) {
+  const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  if (!overlays.includes('PanResponder.create')) fail('BottomSheetShell must support handle-bar drag-down dismissal.');
+  const bottomSheetBlock = overlays.match(/export function BottomSheetShell\([\s\S]*?export function ComposerLayout/)?.[0] || '';
+  if (bottomSheetBlock.includes('label="Close"')) fail('BottomSheetShell must not render the removed composer X close control.');
+}
+
+if (exists('src/modernization-preview/state/types.ts')) {
+  const previewTypes = read('src/modernization-preview/state/types.ts');
+  if (previewTypes.includes("type: 'date-picker'") || previewTypes.includes("type: 'date-range'")) fail('Preview date/calendar selection must use native platform picker boundaries, not composer overlays.');
+}
+
+if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
+  const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+  for (const token of ['visibleWeightCount', 'Load more', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
+}
+
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
   const canonicalIconKeys = [
@@ -133,6 +182,7 @@ if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
   const chart = read('src/modernization-preview/charts/TrendChartShell.tsx');
   if (!chart.includes("from 'victory-native'")) fail('Shared Preview chart foundation is not using Victory Native XL.');
   if (!chart.includes('CartesianChart') || !chart.includes('<Line')) fail('Shared Preview chart foundation is missing CartesianChart/Line primitives.');
+  if (!chart.includes('DashPathEffect') || !chart.includes('showYAxis')) fail('Shared Preview chart foundation must support dashed target lines and visible y-axis labels.');
 }
 
 if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {

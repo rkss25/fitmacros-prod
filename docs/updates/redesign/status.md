@@ -1,3 +1,12 @@
+## 2026-09-28 — Modernization Preview Home conformance corrective
+
+- Home shared contracts are corrected source-first: invariant authenticated shell width, centered bottom-nav `+`, brighter neutral Light appearance, empty-until-typed Search, 1px Accent focus treatment, framed Search close/clear controls, and web input sizing that avoids iOS focus zoom.
+- Nutrients date navigation and Weight quick ranges now share the same fixed-height rounded pill family with integrated calendar actions and canonical chevrons; single-date/range selection uses platform-native picker boundaries instead of Preview composers.
+- Shared expandable headers use small title-adjacent CountPills. Guide keeps its bulb-highlight visible when collapsed. Shared logged-food rows place Calories/Protein/Carbs/Fat together on line three with locked semantic colors.
+- Weight Home keeps the same canonical HeroCard geometry as Nutrients, adds balanced KPIs, x/y chart labels, legend, thin Actual/Projected point lines and dashed Target, then shows five recent in-range Weight Log rows with Load more and a separate pill Log weight action.
+- Generic composer close-X was removed from the shared bottom-sheet shell in favor of drag-handle dismissal plus existing appropriate backdrop/Escape/native-back behavior.
+- Production modernization remains untouched; deployed visual/runtime acceptance is still pending.
+
 ## 2026-09-27 — Modernization Preview mockup-driven composition checkpoint
 
 - Completed the approved v1.4 mockup-driven consumer compositions inside the isolated Modernization Preview rather than applying them to production authenticated screens.

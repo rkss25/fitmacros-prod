@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { previewIcons } from '../foundation/icons';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodLog, PreviewFoodTemplate, PreviewWeightCheckIn } from '../state/types';
 import { PreviewText } from './PreviewText';
@@ -19,12 +21,26 @@ export function FoodEntryRow({
   onPress?: () => void;
   compact?: boolean;
 }) {
+  const theme = usePreviewTheme();
   const template = 'serving' in food ? food : undefined;
   const calories = food.calories;
   const detail = logged
-    ? `${formatTime(logged.timestamp)}  ·  ${logged.category}  ·  ${calories} kcal`
+    ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
     : `${template?.serving || '1 serving'}  ·  ${calories} kcal`;
   const source = template ? (template.source === 'system' ? 'System' : template.source === 'recent' ? 'Recent' : 'Template') : undefined;
+  const loggedNutrition = logged ? (
+    <View style={styles.nutritionMetaRow}>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.calories }]}>{calories} kcal</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.protein }]}>{food.proteinG}g P</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.carbs }]}>{food.carbsG}g C</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.fats }]}>{food.fatG}g F</PreviewText>
+    </View>
+  ) : (
+    <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>
+      {food.proteinG}g P  ·  {food.carbsG}g C  ·  {food.fatG}g F{source ? `  ·  ${source}` : ''}
+    </PreviewText>
+  );
+
   return (
     <RecordRowShell
       compact={compact}
@@ -32,26 +48,35 @@ export function FoodEntryRow({
       title={food.name}
       detail={detail}
       onPress={onPress}
-      metadata={(
-        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>
-          {food.proteinG}g P  ·  {food.carbsG}g C  ·  {food.fatG}g F{source ? `  ·  ${source}` : ''}
-        </PreviewText>
-      )}
-      trailing={trailing || <PreviewText variant="label">{calories}</PreviewText>}
+      metadata={loggedNutrition}
+      trailing={trailing ?? (logged ? undefined : <PreviewText variant="label">{calories}</PreviewText>)}
     />
   );
 }
 
-export function WeightEntryRow({ item, trailing }: { item: PreviewWeightCheckIn; trailing?: ReactNode }) {
+export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: PreviewWeightCheckIn; previousWeightKg?: number; trailing?: ReactNode }) {
   const theme = usePreviewTheme();
+  const delta = typeof previousWeightKg === 'number' ? item.weightKg - previousWeightKg : 0;
+  const direction = delta > 0.01 ? 'up' : delta < -0.01 ? 'down' : 'neutral';
+  const TrendIcon = direction === 'up' ? previewIcons.trendUp : direction === 'down' ? previewIcons.trendDown : previewIcons.trendNeutral;
+  const changeColor = direction === 'up' ? theme.status.error : direction === 'down' ? theme.status.success : theme.colors.textMuted;
+  const changeLabel = `${delta > 0.01 ? '+' : delta < -0.01 ? '−' : ''}${Math.abs(delta).toFixed(1)} kg`;
+
   return (
-    <RecordRowShell
-      leading={<View style={[styles.weightDot, { backgroundColor: theme.accent.surface, borderColor: theme.accent.foreground }]}><View style={[styles.weightDotInner, { backgroundColor: theme.accent.foreground }]} /></View>}
-      title={`${item.weightKg.toFixed(1)} kg`}
-      detail={`${formatDate(item.timestamp)}  ·  ${formatTime(item.timestamp)}`}
-      trailing={trailing}
-      compact
-    />
+    <View style={[styles.weightRow, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
+      <View style={styles.weightPrimary}>
+        <PreviewText variant="label" style={styles.weightValue}>{item.weightKg.toFixed(1)} kg</PreviewText>
+        <PreviewText variant="caption" tone="muted">Check-in</PreviewText>
+      </View>
+      <View style={styles.weightSupporting}>
+        <PreviewText variant="caption" tone="muted" style={styles.weightDateTime}>{formatShortDate(item.timestamp)} · {formatTime(item.timestamp)}</PreviewText>
+        <View style={styles.weightChangeRow}>
+          <TrendIcon size={14} color={changeColor} />
+          <PreviewText variant="caption" style={[styles.weightChange, { color: changeColor }]}>{changeLabel}</PreviewText>
+        </View>
+      </View>
+      {trailing ? <View style={styles.weightTrailing}>{trailing}</View> : null}
+    </View>
   );
 }
 
@@ -77,10 +102,23 @@ function formatDate(timestamp: string) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
+function formatShortDate(timestamp: string) {
+  const date = new Date(timestamp);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
 const styles = StyleSheet.create({
-  weightDot: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  weightDotInner: { width: 7, height: 7, borderRadius: 4 },
   bold: { fontWeight: '700' },
   foodMeta: { fontSize: 10.5, lineHeight: 14 },
+  nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 1 },
+  nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   dailyMeta: { fontSize: 10.5, lineHeight: 14 },
+  weightRow: { minHeight: 62, width: '100%', borderWidth: 1, borderRadius: previewRadii.lg, paddingHorizontal: previewSpacing.sm, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
+  weightPrimary: { minWidth: 88, gap: 1 },
+  weightValue: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  weightSupporting: { flex: 1, alignItems: 'flex-end', gap: 3 },
+  weightDateTime: { fontSize: 10.5, lineHeight: 14, textAlign: 'right' },
+  weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  weightChange: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  weightTrailing: { flexShrink: 0 },
 });

@@ -31,8 +31,6 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
   if (overlay.type === 'weight-checkin') return <WeightCheckInSheet />;
-  if (overlay.type === 'date-picker') return <DatePickerSheet context={overlay.context} />;
-  if (overlay.type === 'date-range') return <DateRangeSheet context={overlay.context} />;
   if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} />;
   if (overlay.type === 'voice') return <VoiceCapture />;
   if (overlay.type === 'auto-log') {
@@ -155,67 +153,6 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
           ) : null}
         </View>
       ))}
-    </BottomSheetShell>
-  );
-}
-
-function DatePickerSheet({ context }: { context: 'home' | 'adjustment' }) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const dates = ['2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'];
-  const selected = context === 'home' ? state.homeDate : state.adjustmentDate;
-  const choose = (date: string) => {
-    dispatch(context === 'home' ? { type: 'SET_HOME_DATE', date } : { type: 'SET_ADJUSTMENT_DATE', date });
-    dispatch({ type: 'SET_OVERLAY', overlay: null });
-  };
-  return (
-    <BottomSheetShell title="Choose date" height="compact" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <PreviewText variant="caption" tone="muted">Future dates are unavailable.</PreviewText>
-      <View style={styles.dateChoiceGrid}>
-        {dates.map((date) => {
-          const active = date === selected;
-          return (
-            <Pressable
-              key={date}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => choose(date)}
-              style={({ pressed }) => [styles.dateChoice, { backgroundColor: active ? theme.accent.surface : theme.colors.surfaceSoft, borderColor: active ? theme.accent.foreground : theme.colors.border }, pressed && { opacity: 0.72 }]}
-            >
-              <PreviewText variant="label" style={{ color: active ? theme.accent.foreground : theme.colors.text }}>{formatDate(date)}</PreviewText>
-            </Pressable>
-          );
-        })}
-      </View>
-    </BottomSheetShell>
-  );
-}
-
-function DateRangeSheet({ context }: { context: 'history' | 'insights' }) {
-  const { state, dispatch } = usePreviewState();
-  const existing = context === 'history' ? state.historyCustomRange : state.insightsCustomRange;
-  const [start, setStart] = useState(existing.start);
-  const [end, setEnd] = useState(existing.end);
-  const invalid = !/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end) || start > end || end > '2026-09-27';
-  const save = () => {
-    if (invalid) return;
-    dispatch(context === 'history'
-      ? { type: 'SET_HISTORY_RANGE', range: 'custom', customRange: { start, end } }
-      : { type: 'SET_INSIGHTS_RANGE', range: 'custom', customRange: { start, end } });
-    dispatch({ type: 'SET_OVERLAY', overlay: null });
-  };
-  return (
-    <BottomSheetShell
-      title="Custom Range"
-      height="compact"
-      onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
-      footer={<Button fullWidth disabled={invalid} onPress={save}>Apply range</Button>}
-    >
-      <View style={styles.formGrid}>
-        <View style={styles.numberField}><FormControl label="Start date" value={start} onChangeText={setStart} placeholder="YYYY-MM-DD" /></View>
-        <View style={styles.numberField}><FormControl label="End date" value={end} onChangeText={setEnd} placeholder="YYYY-MM-DD" /></View>
-      </View>
-      <PreviewText variant="caption" tone={invalid ? 'danger' : 'muted'}>{invalid ? 'Use a valid range ending on or before Sep 27, 2026.' : 'The selected range will drive the complete page.'}</PreviewText>
     </BottomSheetShell>
   );
 }
@@ -471,8 +408,6 @@ const styles = StyleSheet.create({
   manualTopCopy: { flex: 1, gap: previewSpacing.xs },
   manualPhoto: { position: 'relative' },
   photoBadge: { position: 'absolute', right: -3, bottom: -3, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(120,128,123,0.22)' },
-  formGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
-  numberField: { minWidth: 120, flex: 1 },
   nutritionEditor: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 5 },
   nutritionEditorRow: { flexDirection: 'row', gap: 4 },
   nutritionEditCell: { flex: 1, minWidth: 62, alignItems: 'center', gap: 0 },
@@ -490,8 +425,6 @@ const styles = StyleSheet.create({
   stopRecordingButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF2F2', borderWidth: 1, borderColor: '#F0CACA', alignItems: 'center', justifyContent: 'center' },
   stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
-  dateChoiceGrid: { gap: previewSpacing.xs },
-  dateChoice: { minHeight: 44, borderWidth: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.sm },
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
   foodDetailCopy: { flex: 1, gap: 2 },
   metricSummaryRow: { flexDirection: 'row', gap: previewSpacing.xs, justifyContent: 'space-between' },

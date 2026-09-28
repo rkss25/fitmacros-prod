@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Circle as SkiaCircle } from '@shopify/react-native-skia';
+import { Circle as SkiaCircle, DashPathEffect, Path as SkiaPath } from '@shopify/react-native-skia';
 import { CartesianChart, Line } from 'victory-native';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -13,6 +13,7 @@ export type PreviewChartSeries = {
   color: string;
   values: number[];
   showPoints?: boolean;
+  dashed?: boolean;
 };
 
 type PreparedDatum = {
@@ -33,6 +34,8 @@ export function TrendChartShell({
   summary,
   embedded = false,
   hideTitle = false,
+  showYAxis = false,
+  yAxisFormatter = (value) => `${Math.round(value)}`,
 }: {
   title: string;
   labels: string[];
@@ -41,6 +44,8 @@ export function TrendChartShell({
   summary?: string;
   embedded?: boolean;
   hideTitle?: boolean;
+  showYAxis?: boolean;
+  yAxisFormatter?: (value: number) => string;
 }) {
   const theme = usePreviewTheme();
   const visibleSeries = series.slice(0, SERIES_KEYS.length);
@@ -52,6 +57,10 @@ export function TrendChartShell({
     d: visibleSeries[3]?.values[index] ?? 0,
   }));
   const yKeys = SERIES_KEYS.slice(0, visibleSeries.length);
+  const values = visibleSeries.flatMap((item) => item.values).filter((value) => Number.isFinite(value));
+  const yMin = values.length ? Math.min(...values) : 0;
+  const yMax = values.length ? Math.max(...values) : 100;
+  const yMid = yMin + (yMax - yMin) / 2;
 
   return (
     <View
@@ -68,45 +77,76 @@ export function TrendChartShell({
           {summary ? <PreviewText variant="caption" tone="muted" style={styles.summary}>{summary}</PreviewText> : null}
         </View>
       ) : summary ? <PreviewText variant="caption" tone="muted" style={styles.summary}>{summary}</PreviewText> : null}
-      <View style={[styles.chartStage, { height }]}>
-        <View pointerEvents="none" style={styles.gridOverlay}>
-          {[0, 1, 2, 3].map((line) => <View key={`h-${line}`} style={[styles.gridHorizontal, { top: `${18 + line * 23}%`, backgroundColor: theme.colors.divider }]} />)}
-          {[0, 1, 2, 3, 4, 5, 6].map((line) => <View key={`v-${line}`} style={[styles.gridVertical, { left: `${line * 16.66}%`, backgroundColor: theme.colors.divider }]} />)}
+
+      <View style={styles.plotRow}>
+        {showYAxis ? (
+          <View style={[styles.yLabels, { height }]}>
+            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMax)}</PreviewText>
+            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMid)}</PreviewText>
+            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMin)}</PreviewText>
+          </View>
+        ) : null}
+        <View style={[styles.chartColumn, showYAxis && styles.chartColumnWithYAxis]}>
+          <View style={[styles.chartStage, { height }]}>
+            <View pointerEvents="none" style={styles.gridOverlay}>
+              {[0, 1, 2].map((line) => <View key={`h-${line}`} style={[styles.gridHorizontal, { top: `${line * 50}%`, backgroundColor: theme.colors.divider }]} />)}
+              {[0, 1, 2, 3, 4, 5, 6].map((line) => <View key={`v-${line}`} style={[styles.gridVertical, { left: `${line * 16.66}%`, backgroundColor: theme.colors.divider }]} />)}
+            </View>
+            <CartesianChart
+              data={data}
+              xKey="x"
+              yKeys={yKeys}
+              padding={{ top: 8, bottom: 8, left: 5, right: 5 }}
+              domainPadding={{ left: 5, right: 5, top: 8, bottom: 8 }}
+            >
+              {({ points }) => (
+                <>
+                  {visibleSeries.map((item, index) => {
+                    const pointKey = SERIES_KEYS[index];
+                    const seriesPoints = points[pointKey];
+                    const dashedPath = item.dashed
+                      ? seriesPoints
+                        .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
+                        .map((point, pointIndex) => `${pointIndex === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+                        .join(' ')
+                      : '';
+                    return (
+                      <Fragment key={item.key}>
+                        {item.dashed ? (
+                          <SkiaPath path={dashedPath} color={item.color} style="stroke" strokeWidth={1.45}>
+                            <DashPathEffect intervals={[6, 5]} />
+                          </SkiaPath>
+                        ) : (
+                          <Line points={seriesPoints} color={item.color} strokeWidth={1.55} curveType="natural" />
+                        )}
+                        {item.showPoints ? seriesPoints.map((point, pointIndex) => (
+                          <SkiaCircle key={`${item.key}-point-${pointIndex}`} cx={point.x} cy={point.y} r={2.8} color={item.color} />
+                        )) : null}
+                      </Fragment>
+                    );
+                  })}
+                </>
+              )}
+            </CartesianChart>
+          </View>
+          <View style={styles.xLabels}>
+            {labels.map((label, index) => (
+              <PreviewText key={`${label}-${index}`} variant="caption" tone="muted" numberOfLines={1} style={styles.xLabel}>{label}</PreviewText>
+            ))}
+          </View>
         </View>
-        <CartesianChart
-          data={data}
-          xKey="x"
-          yKeys={yKeys}
-          padding={{ top: 10, bottom: 8, left: 7, right: 7 }}
-          domainPadding={{ left: 6, right: 6, top: 10, bottom: 10 }}
-        >
-          {({ points }) => (
-            <>
-              {visibleSeries.map((item, index) => {
-                const pointKey = SERIES_KEYS[index];
-                const seriesPoints = points[pointKey];
-                return (
-                  <Fragment key={item.key}>
-                    <Line points={seriesPoints} color={item.color} strokeWidth={2.25} curveType="natural" />
-                    {item.showPoints ? seriesPoints.map((point, pointIndex) => (
-                      <SkiaCircle key={`${item.key}-point-${pointIndex}`} cx={point.x} cy={point.y} r={3.1} color={item.color} />
-                    )) : null}
-                  </Fragment>
-                );
-              })}
-            </>
-          )}
-        </CartesianChart>
       </View>
-      <View style={styles.xLabels}>
-        {labels.map((label, index) => (
-          <PreviewText key={`${label}-${index}`} variant="caption" tone="muted" numberOfLines={1} style={styles.xLabel}>{label}</PreviewText>
-        ))}
-      </View>
+
       <View style={styles.legend} accessibilityLabel={`${title} legend`}>
         {visibleSeries.map((item) => (
           <View key={item.key} style={styles.legendItem}>
-            <View style={[styles.legendLine, { backgroundColor: item.color }]} />
+            {item.dashed ? (
+              <View style={styles.legendDashRow}>
+                <View style={[styles.legendDash, { backgroundColor: item.color }]} />
+                <View style={[styles.legendDash, { backgroundColor: item.color }]} />
+                <View style={[styles.legendDash, { backgroundColor: item.color }]} />
+              </View>
+            ) : <View style={[styles.legendLine, { backgroundColor: item.color }]} />}
             <PreviewText variant="caption" style={styles.legendLabel}>{item.label}</PreviewText>
           </View>
         ))}
@@ -125,14 +165,21 @@ const styles = StyleSheet.create({
   header: { gap: 1 },
   chartTitle: { fontSize: 13.5, lineHeight: 18 },
   summary: { fontSize: 9, lineHeight: 11.5 },
+  plotRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  yLabels: { width: 34, justifyContent: 'space-between', paddingVertical: 1, paddingRight: 5 },
+  yLabel: { textAlign: 'right', fontSize: 9, lineHeight: 11 },
+  chartColumn: { flex: 1, minWidth: 0 },
+  chartColumnWithYAxis: { marginLeft: 1 },
   chartStage: { position: 'relative', overflow: 'hidden' },
-  gridOverlay: { ...StyleSheet.absoluteFillObject, left: 8, right: 8, top: 8, bottom: 8, opacity: 0.42 },
+  gridOverlay: { ...StyleSheet.absoluteFillObject, left: 6, right: 6, top: 8, bottom: 8, opacity: 0.48 },
   gridHorizontal: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },
-  xLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 2 },
-  xLabel: { flex: 1, textAlign: 'center', fontSize: 8, lineHeight: 10 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 1 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendLine: { width: 14, height: 2.5, borderRadius: 2 },
-  legendLabel: { fontSize: 8.8, lineHeight: 11 },
+  xLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 2, paddingTop: 2 },
+  xLabel: { flex: 1, textAlign: 'center', fontSize: 9.2, lineHeight: 11 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, paddingTop: 2 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  legendLine: { width: 16, height: 1.5, borderRadius: 1 },
+  legendDashRow: { width: 17, flexDirection: 'row', justifyContent: 'space-between' },
+  legendDash: { width: 4, height: 1.5, borderRadius: 1 },
+  legendLabel: { fontSize: 9.5, lineHeight: 12 },
 });

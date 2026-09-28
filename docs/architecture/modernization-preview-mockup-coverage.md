@@ -1,6 +1,6 @@
 # Modernization Preview — approved mockup coverage
 
-Updated: 2026-09-27
+Updated: 2026-09-28
 
 ## Purpose
 
@@ -12,8 +12,8 @@ The approved masterplan images are **visual references only**. They are not embe
 
 | Approved state | Preview implementation | How to reach/review it |
 | --- | --- | --- |
-| Home — Nutrients | `PreviewHomeScreen` + shared nutrient hero, Guide, Food Log rows | Complete Preview onboarding → Home → Nutrients |
-| Home — Weight | `PreviewHomeScreen` + shared range control/chart/Guide/Weight Log | Home → Weight |
+| Home — Nutrients | `PreviewHomeScreen` + canonical fixed HeroCard, shared native date pill, persistent collapsed Guide highlight, semantic Food Log rows | Complete Preview onboarding → Home → Nutrients |
+| Home — Weight | `PreviewHomeScreen` + canonical fixed HeroCard, shared native range pill, labeled/legend chart, Guide, paged Weight Log + Log weight action | Home → Weight |
 | Food Details bottom sheet | Shared `BottomSheetShell` + read-only food details composition | Home Nutrients → tap a food name/image |
 | Top Navigation — search active | Shared `AuthenticatedTopNav` in-place search/results | Tap Search in any primary authenticated Preview destination |
 | History — review | `PreviewHistoryScreen` + range summary + Daily Breakdown | Bottom nav → History → History |

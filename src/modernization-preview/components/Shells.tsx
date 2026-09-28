@@ -120,7 +120,7 @@ export function AuthenticatedTopNav() {
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return PREVIEW_SEARCH_INDEX.slice(0, 6);
+    if (!normalized) return [];
     return PREVIEW_SEARCH_INDEX.filter((item) => {
       const haystack = [item.label, item.description, ...item.keywords].join(' ').toLowerCase();
       return haystack.includes(normalized);
@@ -158,50 +158,52 @@ export function AuthenticatedTopNav() {
     >
       {searching ? (
         <>
-          <IconButton label="Close search" onPress={closeSearch} icon={<Close size={21} color={theme.colors.neutralIcon} />} />
+          <IconButton framed size={36} label="Close search" onPress={closeSearch} icon={<Close size={18} color={theme.colors.neutralIcon} />} />
           <View style={styles.topSearchField}>
             <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
           </View>
-          <View
-            style={[
-              styles.searchResults,
-              {
-                top: insets.top + 56,
-                backgroundColor: theme.colors.surfaceRaised,
-                borderColor: theme.colors.border,
-              },
-              theme.shadows.raised,
-            ]}
-          >
-            <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
-            {results.length === 0 ? (
-              <PreviewText variant="detail" tone="muted">No matching Preview destinations.</PreviewText>
-            ) : results.map((item, index) => {
-              const Icon = previewIcons[item.icon];
-              const selected = index === activeResultIndex;
-              return (
-                <Pressable
-                  key={item.route}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => activateResult(index)}
-                  onHoverIn={() => setActiveResultIndex(index)}
-                  style={({ pressed }) => [
-                    styles.searchResultRow,
-                    { borderBottomColor: theme.colors.divider, backgroundColor: selected ? theme.accent.surface : 'transparent' },
-                    pressed && { opacity: 0.68 },
-                  ]}
-                >
-                  <View style={[styles.searchResultIcon, { backgroundColor: theme.accent.surface }]}><Icon size={17} color={theme.accent.foreground} /></View>
-                  <View style={styles.searchResultCopy}>
-                    <PreviewText variant="label">{item.label}</PreviewText>
-                    <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
-                  </View>
-                  <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
-                </Pressable>
-              );
-            })}
-          </View>
+          {query.trim() ? (
+            <View
+              style={[
+                styles.searchResults,
+                {
+                  top: insets.top + 56,
+                  backgroundColor: theme.colors.surfaceRaised,
+                  borderColor: theme.colors.border,
+                },
+                theme.shadows.raised,
+              ]}
+            >
+              <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
+              {results.length === 0 ? (
+                <PreviewText variant="detail" tone="muted">No matching Preview destinations.</PreviewText>
+              ) : results.map((item, index) => {
+                const Icon = previewIcons[item.icon];
+                const selected = index === activeResultIndex;
+                return (
+                  <Pressable
+                    key={item.route}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => activateResult(index)}
+                    onHoverIn={() => setActiveResultIndex(index)}
+                    style={({ pressed }) => [
+                      styles.searchResultRow,
+                      { borderBottomColor: theme.colors.divider, backgroundColor: selected ? theme.accent.surface : 'transparent' },
+                      pressed && { opacity: 0.68 },
+                    ]}
+                  >
+                    <View style={[styles.searchResultIcon, { backgroundColor: theme.accent.surface }]}><Icon size={17} color={theme.accent.foreground} /></View>
+                    <View style={styles.searchResultCopy}>
+                      <PreviewText variant="label">{item.label}</PreviewText>
+                      <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
+                    </View>
+                    <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
         </>
       ) : (
         <>
@@ -255,8 +257,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
 export function AuthenticatedScreenShell({ children, activeRoute, floatingAction, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; floatingAction?: ReactNode; bottomDock?: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const contentWidth = width >= 720 ? 430 : undefined;
+  const contentWidth = 430;
   return (
     <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
@@ -267,7 +268,8 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
           styles.screenContent,
           {
             paddingBottom: (bottomDock ? 166 : 112) + insets.bottom,
-            width: contentWidth,
+            width: '100%',
+            maxWidth: contentWidth,
             alignSelf: 'center',
           },
         ]}
@@ -355,7 +357,7 @@ const styles = StyleSheet.create({
   bottomNav: { width: '100%', maxWidth: 430, minHeight: 68, borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 },
   bottomItem: { minWidth: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
-  addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: -18 },
+  addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   floatingAction: { position: 'absolute', left: previewSpacing.md, right: previewSpacing.md, zIndex: 2500, alignItems: 'center' },

@@ -107,16 +107,25 @@ export function IconButton({
   icon,
   label,
   tone = 'neutral',
+  framed = false,
+  size = previewControlSizes.minimumTouch,
+  style,
   ...props
-}: Omit<PressableProps, 'children'> & { icon: ReactNode; label: string; tone?: 'neutral' | 'accent' | 'danger' }) {
+}: Omit<PressableProps, 'children'> & { icon: ReactNode; label: string; tone?: 'neutral' | 'accent' | 'danger'; framed?: boolean; size?: number }) {
   const theme = usePreviewTheme();
-  const backgroundColor = tone === 'accent' ? theme.accent.surface : 'transparent';
+  const backgroundColor = tone === 'accent' ? theme.accent.surface : framed ? theme.colors.surface : 'transparent';
+  const borderColor = framed ? theme.colors.border : 'transparent';
   return (
     <Pressable
       {...props}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.iconButton, { backgroundColor }, pressed && { opacity: 0.78, transform: [{ scale: 1.04 }] }]}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor, borderColor, borderWidth: framed ? 1 : 0 },
+        typeof style === 'function' ? style({ pressed }) : style,
+        pressed && { opacity: 0.78, transform: [{ scale: 1.04 }] },
+      ]}
     >
       {icon}
     </Pressable>

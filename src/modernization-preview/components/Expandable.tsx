@@ -14,6 +14,7 @@ export function ExpandableSection({
   children,
   defaultExpanded = true,
   headerAction,
+  collapsedContent,
 }: {
   title: string;
   icon?: ReactNode;
@@ -21,6 +22,7 @@ export function ExpandableSection({
   children: ReactNode;
   defaultExpanded?: boolean;
   headerAction?: ReactNode;
+  collapsedContent?: ReactNode;
 }) {
   const theme = usePreviewTheme();
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -34,13 +36,21 @@ export function ExpandableSection({
         onPress={() => setExpanded((value) => !value)}
         style={({ pressed }) => [styles.header, pressed && { opacity: 0.72 }]}
       >
-        {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
-        <PreviewText variant="section" style={styles.title}>{title}</PreviewText>
-        {typeof count === 'number' ? <CountPill>{count}</CountPill> : null}
-        {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
-        <Chevron size={17} color={theme.colors.neutralIcon} />
+        <View style={styles.headerLeading}>
+          {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
+          <PreviewText variant="section" style={styles.title}>{title}</PreviewText>
+          {typeof count === 'number' ? <CountPill>{count}</CountPill> : null}
+        </View>
+        <View style={styles.headerTrailing}>
+          {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
+          <Chevron size={17} color={theme.colors.neutralIcon} />
+        </View>
       </Pressable>
-      {expanded ? <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>{children}</View> : null}
+      {expanded ? (
+        <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>{children}</View>
+      ) : collapsedContent ? (
+        <View style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>{collapsedContent}</View>
+      ) : null}
     </View>
   );
 }
@@ -56,23 +66,31 @@ export function GuideSection({
 }) {
   const theme = usePreviewTheme();
   const Sparkles = previewIcons.guide;
-  const Info = previewIcons.info;
+  const Bulb = previewIcons.guideHighlight;
   const normalized = items?.length
     ? items
     : ['You are making steady progress.', 'Consistency is supporting your current target.', 'Keep logging enough detail for useful guidance.'];
   const title = primaryTitle || normalized[0];
   const supporting = primaryTitle ? normalized : normalized.slice(1);
-  return (
-    <ExpandableSection title="Guide" icon={<Sparkles size={17} color={theme.accent.foreground} />} count={Math.max(1, supporting.length + 1)}>
-      <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
-        <View style={[styles.insightIcon, { backgroundColor: theme.colors.surfaceRaised }]}>
-          <Info size={17} color={theme.accent.foreground} />
-        </View>
-        <View style={styles.primaryCopy}>
-          <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.accent.pressed }]}>{title}</PreviewText>
-          {primaryDetail ? <PreviewText variant="caption" tone="muted" style={styles.primaryDetail}>{primaryDetail}</PreviewText> : null}
-        </View>
+
+  const primaryInsight = (
+    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
+      <Bulb size={18} color={theme.accent.foreground} style={styles.insightGlyph} />
+      <View style={styles.primaryCopy}>
+        <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.accent.pressed }]}>{title}</PreviewText>
+        {primaryDetail ? <PreviewText variant="caption" tone="muted" style={styles.primaryDetail}>{primaryDetail}</PreviewText> : null}
       </View>
+    </View>
+  );
+
+  return (
+    <ExpandableSection
+      title="Guide"
+      icon={<Sparkles size={17} color={theme.accent.foreground} />}
+      count={Math.max(1, supporting.length + 1)}
+      collapsedContent={primaryInsight}
+    >
+      {primaryInsight}
       {supporting.map((item) => (
         <View key={item} style={styles.guideRow}>
           <View style={[styles.bullet, { backgroundColor: theme.accent.foreground }]} />
@@ -84,13 +102,16 @@ export function GuideSection({
 }
 
 const styles = StyleSheet.create({
-  section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
-  header: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: previewSpacing.md },
+  section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
+  header: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: previewSpacing.md },
+  headerLeading: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerIcon: { width: 20, alignItems: 'center' },
-  title: { flex: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  title: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
-  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  insightIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
+  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
+  insightGlyph: { marginTop: 1 },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13, lineHeight: 17 },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },

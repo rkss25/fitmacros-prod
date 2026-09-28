@@ -83,7 +83,7 @@ export default function PreviewInsightsScreen() {
       />
       {mode === 'insights' ? (
         <>
-          <RangeSelector<InsightRange> accessibilityLabel="Insights range" value={state.insightsRange} onChange={(range) => dispatch({ type: 'SET_INSIGHTS_RANGE', range })} options={INSIGHT_RANGES} customSelected={state.insightsRange === 'custom'} onCalendar={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'date-range', context: 'insights' } })} />
+          <RangeSelector<InsightRange> accessibilityLabel="Insights range" value={state.insightsRange} onChange={(range) => dispatch({ type: 'SET_INSIGHTS_RANGE', range })} options={INSIGHT_RANGES} customSelected={state.insightsRange === 'custom'} customRange={state.insightsCustomRange} maximumDate="2026-09-27" onCustomRangeChange={(customRange) => dispatch({ type: 'SET_INSIGHTS_RANGE', range: 'custom', customRange })} />
           <InsightsOverallProgressHero
             score={84}
             status="On track"

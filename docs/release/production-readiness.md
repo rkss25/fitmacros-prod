@@ -1,3 +1,9 @@
+## 2026-09-28 Modernization Preview Home conformance checkpoint
+
+The isolated Modernization Preview Home shared-layer corrective is source-complete. It fixes the Home shell width contract, bottom-navigation center action placement, Search focus/results behavior, Light neutral appearance, unified date/range controls with platform-native calendar selection, expandable count/Guide behavior, canonical logged-food nutrition hierarchy, Weight Hero chart presentation, Weight Log pagination/row treatment, and shared drag-handle composer dismissal. The page-level tab height was intentionally left unchanged.
+
+This is **not production migration or release-readiness evidence**. Production authenticated screens, Firebase, production stores, billing, Brain/domain calculations and user data remain untouched. Source validators and syntax transpilation pass, but a deployed Preview visual comparison plus browser/PWA and iOS/Android runtime/accessibility checks remain required before this Home implementation can be marked visually approved.
+
 ## 2026-09-27 Modernization Preview CanvasKit CSP runtime corrective
 
 The deployed Modernization Preview reached `/canvaskit.wasm`, but the production browser CSP blocked WebAssembly compilation and left the Preview blank. The main application CSP in both Vercel configs now includes the narrow `script-src 'wasm-unsafe-eval'` capability required by React Native Skia CanvasKit while retaining `script-src-attr 'none'` and avoiding general `'unsafe-eval'` on the main application surface. This is a Preview runtime-enablement correction only; it does not change production product logic or close any deferred native/device/runtime acceptance gates.

@@ -32,6 +32,7 @@ export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewPr
         { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
         theme.shadows.subtle,
         style,
+        styles.heroGeometry,
       ]}
     >
       {children}
@@ -82,13 +83,13 @@ const styles = StyleSheet.create({
     padding: previewSpacing.md,
   },
   hero: {
-    height: 286,
     borderWidth: 1,
     borderRadius: 18,
     padding: previewSpacing.md,
     gap: previewSpacing.sm,
     overflow: 'hidden',
   },
+  heroGeometry: { height: 286 },
   section: {
     borderWidth: 1,
     borderRadius: 18,

@@ -1,5 +1,5 @@
-import { forwardRef, type ComponentProps } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { forwardRef, useState, type ComponentProps } from 'react';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -11,22 +11,32 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   label?: string;
   helper?: string;
   error?: string;
-}>(({ label, helper, error, style, ...props }, ref) => {
+}>(({ label, helper, error, style, onFocus, onBlur, ...props }, ref) => {
   const theme = usePreviewTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.stack}>
       {label ? <PreviewText variant="label">{label}</PreviewText> : null}
       <TextInput
         ref={ref}
         {...props}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
         placeholderTextColor={theme.colors.textSoft}
         accessibilityLabel={props.accessibilityLabel || label}
         style={[
           styles.input,
+          Platform.OS === 'web' && styles.webInput,
           {
             color: theme.colors.text,
             backgroundColor: theme.colors.surface,
-            borderColor: error ? theme.status.error : theme.colors.border,
+            borderColor: error ? theme.status.error : focused ? theme.accent.base : theme.colors.border,
           },
           style,
         ]}
@@ -46,4 +56,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: previewSpacing.sm,
     fontSize: previewTypography.size.body,
   },
+  webInput: {
+    fontSize: 16,
+    outlineStyle: 'none',
+  } as any,
 });
