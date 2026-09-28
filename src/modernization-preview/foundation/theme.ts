@@ -25,10 +25,24 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     surface: dark ? darkAccentPresentation[accentName].surface : accentFamily.soft,
   });
 
+  // Keep the locked semantic hues as the foundation, while giving Light appearance
+  // slightly stronger presentation values so charts/rings/icons do not look washed out.
+  const metrics = dark ? previewMetricColors : Object.freeze({
+    calories: '#C8713E',
+    eaten: '#C8713E',
+    burned: '#C8713E',
+    protein: '#B96064',
+    carbs: '#78914E',
+    fats: '#85627E',
+  });
+
   const colors = dark
     ? {
         canvas: '#111315',
         surface: '#1A1D20',
+        surfaceHero: '#1A1D20',
+        surfaceSection: '#1B1F22',
+        surfaceEntry: '#202428',
         surfaceSoft: '#202428',
         surfaceSecondary: '#262B30',
         surfaceRaised: '#2B3035',
@@ -36,23 +50,28 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
         textMuted: '#B2B7B3',
         textSoft: '#8F9691',
         border: '#343A3F',
+        borderStrong: '#434A4F',
         divider: '#2C3236',
         neutralIcon: '#C0C5C1',
         scrim: 'rgba(0, 0, 0, 0.58)',
       }
     : {
-        canvas: '#FFFFFF',
+        canvas: '#F8F9F5',
         surface: '#FFFFFF',
-        surfaceSoft: '#FBFCFA',
-        surfaceSecondary: '#F6F8F5',
+        surfaceHero: '#FFFFFF',
+        surfaceSection: '#FCFDFB',
+        surfaceEntry: '#F5F7F3',
+        surfaceSoft: '#F3F6F1',
+        surfaceSecondary: '#EBF0E9',
         surfaceRaised: '#FFFFFF',
-        text: '#1F2823',
-        textMuted: '#626D66',
-        textSoft: '#88918B',
-        border: '#E3E8E2',
-        divider: '#EEF1ED',
-        neutralIcon: '#5C6760',
-        scrim: 'rgba(28, 34, 31, 0.28)',
+        text: '#1D2923',
+        textMuted: '#58665F',
+        textSoft: '#7B8780',
+        border: '#D4DDD3',
+        borderStrong: '#C6D1C8',
+        divider: '#E3E9E2',
+        neutralIcon: '#506057',
+        scrim: 'rgba(28, 34, 31, 0.30)',
       };
 
   return Object.freeze({
@@ -60,7 +79,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     accentName,
     accent,
     colors,
-    metrics: previewMetricColors,
+    metrics,
     status: previewStatusColors[mode],
     shadows: dark
       ? {

@@ -1,10 +1,11 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Circle as SkiaCircle, DashPathEffect, Path as SkiaPath } from '@shopify/react-native-skia';
 import { CartesianChart, Line } from 'victory-native';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewMotion } from '../foundation/motion';
 import { PreviewText } from '../components/PreviewText';
 
 export type PreviewChartSeries = {
@@ -38,6 +39,9 @@ export function TrendChartShell({
   yAxisFormatter = (value) => `${Math.round(value)}`,
   legendMinHeight,
   fillRemaining = false,
+  yDomain,
+  yTickCount = 3,
+  transitionKey,
 }: {
   title: string;
   labels: string[];
@@ -50,9 +54,65 @@ export function TrendChartShell({
   yAxisFormatter?: (value: number) => string;
   legendMinHeight?: number;
   fillRemaining?: boolean;
+  yDomain?: readonly [number, number];
+  yTickCount?: number;
+  transitionKey?: string | number;
 }) {
   const theme = usePreviewTheme();
-  const visibleSeries = series.slice(0, SERIES_KEYS.length);
+  const motion = usePreviewMotion();
+  const targetSeries = series.slice(0, SERIES_KEYS.length);
+  const seriesSignature = useMemo(
+    () => targetSeries.map((item) => `${item.key}:${item.color}:${item.dashed ? 1 : 0}:${item.showPoints ? 1 : 0}:${item.values.join(',')}`).join('|'),
+    [targetSeries],
+  );
+  const [visibleSeries, setVisibleSeries] = useState<PreviewChartSeries[]>(() => cloneSeries(targetSeries));
+  const currentSeriesRef = useRef<PreviewChartSeries[]>(cloneSeries(targetSeries));
+  const transitionRef = useRef<string | number | undefined>(transitionKey);
+
+  useEffect(() => {
+    const nextSeries = cloneSeries(targetSeries);
+    const transitionChanged = transitionRef.current !== transitionKey;
+    transitionRef.current = transitionKey;
+
+    if (!transitionChanged || motion.reducedMotion || motion.deliberate <= 0) {
+      currentSeriesRef.current = nextSeries;
+      setVisibleSeries(nextSeries);
+      return undefined;
+    }
+
+    const previousSeries = cloneSeries(currentSeriesRef.current);
+    const duration = motion.deliberate;
+    let frameHandle: number | ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    const startedAt = Date.now();
+    const schedule = (callback: () => void) => {
+      if (typeof globalThis.requestAnimationFrame === 'function') return globalThis.requestAnimationFrame(callback);
+      return setTimeout(callback, 16);
+    };
+    const cancel = (handle: number | ReturnType<typeof setTimeout> | undefined) => {
+      if (handle === undefined) return;
+      if (typeof globalThis.cancelAnimationFrame === 'function' && typeof handle === 'number') globalThis.cancelAnimationFrame(handle);
+      else clearTimeout(handle as ReturnType<typeof setTimeout>);
+    };
+
+    const tick = () => {
+      if (cancelled) return;
+      const raw = Math.min(1, (Date.now() - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const interpolated = interpolateSeries(previousSeries, nextSeries, eased);
+      currentSeriesRef.current = interpolated;
+      setVisibleSeries(interpolated);
+      if (raw < 1) frameHandle = schedule(tick);
+      else currentSeriesRef.current = nextSeries;
+    };
+
+    frameHandle = schedule(tick);
+    return () => {
+      cancelled = true;
+      cancel(frameHandle);
+    };
+  }, [motion.deliberate, motion.reducedMotion, seriesSignature, transitionKey]);
+
   const data: PreparedDatum[] = labels.map((_, index) => ({
     x: index,
     a: visibleSeries[0]?.values[index] ?? 0,
@@ -61,10 +121,15 @@ export function TrendChartShell({
     d: visibleSeries[3]?.values[index] ?? 0,
   }));
   const yKeys = SERIES_KEYS.slice(0, visibleSeries.length);
-  const values = visibleSeries.flatMap((item) => item.values).filter((value) => Number.isFinite(value));
-  const yMin = values.length ? Math.min(...values) : 0;
-  const yMax = values.length ? Math.max(...values) : 100;
-  const yMid = yMin + (yMax - yMin) / 2;
+  const values = targetSeries.flatMap((item) => item.values).filter((value) => Number.isFinite(value));
+  const naturalMin = values.length ? Math.min(...values) : 0;
+  const naturalMax = values.length ? Math.max(...values) : 100;
+  const resolvedYMin = Number.isFinite(yDomain?.[0]) ? Number(yDomain?.[0]) : naturalMin;
+  const resolvedYMax = Number.isFinite(yDomain?.[1]) ? Number(yDomain?.[1]) : naturalMax;
+  const yMin = resolvedYMin === resolvedYMax ? resolvedYMin - 1 : Math.min(resolvedYMin, resolvedYMax);
+  const yMax = resolvedYMin === resolvedYMax ? resolvedYMax + 1 : Math.max(resolvedYMin, resolvedYMax);
+  const tickCount = Math.max(2, Math.round(yTickCount));
+  const yTicks = Array.from({ length: tickCount }, (_, index) => yMax - ((yMax - yMin) * index / (tickCount - 1)));
   return (
     <View
       accessibilityLabel={`${title}. ${summary || 'Chart visualization with textual legend below.'}`}
@@ -85,15 +150,15 @@ export function TrendChartShell({
       <View style={styles.plotRow}>
         {showYAxis ? (
           <View style={[styles.yLabels, { height }]}>
-            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMax)}</PreviewText>
-            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMid)}</PreviewText>
-            <PreviewText variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(yMin)}</PreviewText>
+            {yTicks.map((tick, index) => (
+              <PreviewText key={`y-${index}`} variant="caption" tone="muted" style={styles.yLabel}>{yAxisFormatter(tick)}</PreviewText>
+            ))}
           </View>
         ) : null}
         <View style={[styles.chartColumn, showYAxis && styles.chartColumnWithYAxis]}>
           <View style={[styles.chartStage, { height }]}>
             <View pointerEvents="none" style={styles.gridOverlay}>
-              {[0, 1, 2].map((line) => <View key={`h-${line}`} style={[styles.gridHorizontal, { top: `${line * 50}%`, backgroundColor: theme.colors.divider }]} />)}
+              {yTicks.map((_, line) => <View key={`h-${line}`} style={[styles.gridHorizontal, { top: `${(line / (yTicks.length - 1)) * 100}%`, backgroundColor: theme.colors.divider }]} />)}
               {[0, 1, 2, 3, 4, 5, 6].map((line) => <View key={`v-${line}`} style={[styles.gridVertical, { left: `${line * 16.66}%`, backgroundColor: theme.colors.divider }]} />)}
             </View>
             <CartesianChart
@@ -101,6 +166,7 @@ export function TrendChartShell({
               xKey="x"
               yKeys={yKeys}
               padding={{ top: 8, bottom: 8, left: 5, right: 5 }}
+              domain={{ y: [yMin, yMax] }}
               domainPadding={{ left: 5, right: 5, top: 8, bottom: 8 }}
             >
               {({ points }) => (
@@ -157,6 +223,23 @@ export function TrendChartShell({
       </View>
     </View>
   );
+}
+
+function cloneSeries(series: readonly PreviewChartSeries[]) {
+  return series.map((item) => ({ ...item, values: [...item.values] }));
+}
+
+function interpolateSeries(previous: readonly PreviewChartSeries[], next: readonly PreviewChartSeries[], progress: number) {
+  return next.map((item, seriesIndex) => {
+    const previousValues = previous[seriesIndex]?.values || [];
+    return {
+      ...item,
+      values: item.values.map((value, valueIndex) => {
+        const from = Number.isFinite(previousValues[valueIndex]) ? previousValues[valueIndex] : value;
+        return from + (value - from) * progress;
+      }),
+    };
+  });
 }
 
 export function ProjectionPathChart(props: Parameters<typeof TrendChartShell>[0]) {

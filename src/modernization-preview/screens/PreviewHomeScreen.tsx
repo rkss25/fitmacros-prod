@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -192,45 +192,61 @@ export default function PreviewHomeScreen() {
 
 function WeightHero({ range, customRange, current, target, progress }: { range: WeightRange; customRange: DateRangeValue; current: number; target: number; progress: number }) {
   const theme = usePreviewTheme();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 720;
   const labels = buildWeightChartLabels(range, customRange);
   const selectedRangeLabel = formatSelectedWeightRange(range, customRange);
+  const actualValues = [80.4, 79.8, 79.4, 78.9, 78.6, 78.4, current];
+  const projectedValues = [79.9, 79.3, 78.7, 78.1, 77.5, 76.9, 76.3];
+  const halfSpan = Math.max(
+    1,
+    ...actualValues.map((value) => Math.abs(value - target)),
+    ...projectedValues.map((value) => Math.abs(value - target)),
+  ) * 1.05;
+  const chartDomain: readonly [number, number] = [Math.max(0, target - halfSpan), target + halfSpan];
+  const transitionKey = `${range}-${customRange.start}-${customRange.end}`;
+
   return (
-    <HeroCard style={styles.weightHero}>
-      <View style={styles.weightRangeHeader}>
-        <PreviewText variant="caption" tone="muted" style={styles.weightRangeText}>{selectedRangeLabel}</PreviewText>
+    <HeroCard style={[styles.weightHero, isWide && styles.weightHeroWide]}>
+      <View style={[styles.weightRangeHeader, isWide && styles.weightRangeHeaderWide]}>
+        <PreviewText variant="caption" tone="muted" style={[styles.weightRangeText, isWide && styles.weightRangeTextWide]}>{selectedRangeLabel}</PreviewText>
       </View>
-      <View style={styles.weightSummaryRow}>
-        <SummaryKpi label="Current" value={`${current.toFixed(1)}`} unit="kg" />
+      <View style={[styles.weightSummaryRow, isWide && styles.weightSummaryRowWide]}>
+        <SummaryKpi label="Current" value={`${current.toFixed(1)}`} unit="kg" wide={isWide} />
         <View style={[styles.summaryDivider, { backgroundColor: theme.colors.divider }]} />
-        <SummaryKpi label="Target" value={`${target.toFixed(1)}`} unit="kg" />
+        <SummaryKpi label="Target" value={`${target.toFixed(1)}`} unit="kg" wide={isWide} />
         <View style={[styles.summaryDivider, { backgroundColor: theme.colors.divider }]} />
-        <SummaryKpi label="Progress" value={`${progress < 0 ? '−' : '+'}${Math.abs(progress).toFixed(1)}`} unit="kg" valueColor={progress <= 0 ? theme.status.success : theme.status.error} />
+        <SummaryKpi label="Progress" value={`${progress < 0 ? '−' : '+'}${Math.abs(progress).toFixed(1)}`} unit="kg" valueColor={progress <= 0 ? theme.status.success : theme.status.error} wide={isWide} />
       </View>
       <TrendChartShell
         embedded
         hideTitle
         title="Weight progress"
         labels={labels}
-        height={112}
-        legendMinHeight={34}
+        height={isWide ? 176 : 112}
+        legendMinHeight={isWide ? 40 : 34}
         fillRemaining
         showYAxis
+        yDomain={chartDomain}
+        yTickCount={5}
+        transitionKey={transitionKey}
         yAxisFormatter={(value) => `${value.toFixed(1)}`}
         series={[
-          { key: 'actual', label: 'Actual', color: theme.accent.foreground, showPoints: true, values: [80.4, 79.8, 79.4, 78.9, 78.6, 78.4, current] },
-          { key: 'projected', label: 'Projected', color: theme.status.info, showPoints: true, values: [79.9, 79.3, 78.7, 78.1, 77.5, 76.9, 76.3] },
-          { key: 'target', label: 'Target', color: theme.metrics.calories, dashed: true, values: [target, target, target, target, target, target, target] },
+          { key: 'actual', label: 'Actual', color: theme.accent.foreground, showPoints: true, values: actualValues },
+          { key: 'projected', label: 'Projected', color: theme.status.info, showPoints: true, values: projectedValues },
+          { key: 'target', label: 'Target', color: theme.metrics.calories, dashed: true, values: labels.map(() => target) },
         ]}
       />
     </HeroCard>
   );
 }
-function SummaryKpi({ label, value, unit, valueColor }: { label: string; value: string; unit: string; valueColor?: string }) {
+
+function SummaryKpi({ label, value, unit, valueColor, wide = false }: { label: string; value: string; unit: string; valueColor?: string; wide?: boolean }) {
   return (
     <View style={styles.summaryKpi}>
       <PreviewText variant="caption" tone="muted" style={styles.summaryLabel}>{label}</PreviewText>
       <View style={styles.summaryValueRow}>
-        <PreviewText variant="label" style={[styles.summaryValue, valueColor ? { color: valueColor } : null]}>{value}</PreviewText>
+        <PreviewText variant="label" style={[styles.summaryValue, wide && styles.summaryValueWide, valueColor ? { color: valueColor } : null]}>{value}</PreviewText>
         <PreviewText variant="caption" tone="muted" style={styles.summaryUnit}>{unit}</PreviewText>
       </View>
     </View>
@@ -292,14 +308,19 @@ function formatHomeDate(dateKey: string) {
 const styles = StyleSheet.create({
   modeContent: { gap: previewSpacing.sm },
   weightHero: { gap: 10 },
+  weightHeroWide: { height: 380, gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
   weightRangeHeader: { minHeight: 20, alignItems: 'center', justifyContent: 'center', paddingTop: 1 },
+  weightRangeHeaderWide: { minHeight: 24 },
   weightRangeText: { fontSize: 11.5, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
+  weightRangeTextWide: { fontSize: 13, lineHeight: 17 },
   weightSummaryRow: { minHeight: 46, flexDirection: 'row', alignItems: 'stretch', paddingHorizontal: 3 },
+  weightSummaryRowWide: { minHeight: 58, paddingHorizontal: 20 },
   summaryKpi: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 4 },
   summaryDivider: { width: StyleSheet.hairlineWidth, marginVertical: 5 },
   summaryLabel: { fontSize: 9.5, lineHeight: 12, textAlign: 'center' },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },
+  summaryValueWide: { fontSize: 21, lineHeight: 24 },
   summaryUnit: { fontSize: 9.5, lineHeight: 12 },
   logWeightButton: { height: 44, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.lg },
 });

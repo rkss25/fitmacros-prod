@@ -106,7 +106,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
   const motion = usePreviewMotion();
   useOverlayDismiss(onClose);
   return (
-    <Reanimated.View entering={FadeIn.duration(motion.fast)} style={styles.dialogOverlay}>
+    <Reanimated.View entering={FadeIn.duration(motion.standard)} style={styles.dialogOverlay}>
       <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
       <View
         accessibilityViewIsModal
@@ -154,7 +154,7 @@ function CenteredModalShell({
       {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
       <Reanimated.View
         accessibilityViewIsModal
-        entering={FadeIn.duration(motion.fast)}
+        entering={FadeIn.duration(motion.standard)}
         style={[
           styles.composerPanel,
           { maxWidth, maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },

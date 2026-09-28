@@ -87,6 +87,9 @@ if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/moder
     if (themeSource.includes(forbiddenSurface)) fail(`Authenticated appearance surfaces must be neutral and independent from the Forest accent; legacy green-tinted surface remains: ${forbiddenSurface}`);
   }
   if (!fixtures.includes("themeMode: 'light'")) fail('Modernization Preview baseline must open in the approved Light appearance for direct mockup review.');
+  for (const token of ["canvas: '#F8F9F5'", "surfaceSection: '#FCFDFB'", "surfaceEntry: '#F5F7F3'", "borderStrong: '#C6D1C8'", "calories: '#C8713E'"]) {
+    if (!themeSource.includes(token)) fail(`Light appearance tonal-hierarchy contract is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/Cards.tsx')) {
@@ -120,6 +123,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
   if (expandable.includes('LinearTransition') || expandable.includes('layout={')) fail('Expandable sections must not use layout transitions that stretch text or card edges.');
+  if (expandable.includes('FadeIn.duration')) fail('Expandable section bodies must switch cleanly without fading/reflow animation; only the chevron should move.');
 }
 
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
@@ -131,13 +135,18 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot']) {
+  for (const token of ['segmentedIndicator', 'rangeIndicator', 'dateNavigatorMain', 'dateCalendarSlot', 'withTiming(selectedIndex', 'motion.fast']) {
     if (!controls.includes(token)) fail(`Shared Home control contract is missing: ${token}`);
   }
   if (!controls.includes('flex: 5') || !controls.includes('flex: 3')) fail('DateNavigator must preserve the five-slot neutral date arena with centered left/date/right content.');
   if (!controls.includes('options.length + 1')) fail('Weight range selector must treat Calendar as the sixth selectable slot.');
   if (!controls.includes('borderRadius: previewRadii.pill')) fail('Search/date/range controls must use the shared pill geometry.');
-  if (controls.includes('Animated.timing(animatedIndex') || controls.includes('useSlidingIndex')) fail('Shared tabs/ranges must not use the rejected slow sliding-selection animation.');
+  if (controls.includes('Animated.timing(animatedIndex') || controls.includes('useSlidingIndex')) fail('Shared tabs/ranges must not restore the rejected legacy slow sliding-selection implementation.');
+}
+
+if (exists('src/modernization-preview/foundation/tokens.ts')) {
+  const tokens = read('src/modernization-preview/foundation/tokens.ts');
+  for (const token of ['fast: 90', 'standard: 140', 'deliberate: 180']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
@@ -173,7 +182,7 @@ if (exists('src/modernization-preview/state/types.ts')) {
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
   if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
   if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
   if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
@@ -188,13 +197,13 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   for (const token of ["alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop', 'activeResultIndex === resultIndex', 'searchResultHighlight', 'dismissSearchFromScroll', 'onSearchStateChange']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
   if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
   if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
-  if (!shells.includes('const contentWidth = 960') || !shells.includes('maxWidth: 620')) fail('Authenticated Preview web sizing must mirror the production responsive content/nav maxima instead of forcing a 430px phone column on desktop.');
+  if (!shells.includes('const contentWidth = 960') || !shells.includes('const workspaceMaxWidth = 960') || !shells.includes('topNavWorkspace') || !shells.includes('maxWidth: 620')) fail('Authenticated Preview web sizing must keep both content and Top Nav/Search inside the production responsive workspace rather than spanning the desktop viewport.');
 }
 
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['pageSize = 5', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Load more', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
+  for (const token of ['pageSize = 5', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
   if (records.includes('LinearTransition') || records.includes('layout={')) fail('Record rows/lists must not use geometry-warping layout transitions.');
 }
 
@@ -247,12 +256,18 @@ if (exists('src/modernization-preview/components/index.ts')) {
   for (const component of canonicalComponents) if (!inventory.includes(component)) fail(`Canonical shared component inventory is missing: ${component}`);
 }
 
+if (exists('src/modernization-preview/components/Analytics.tsx')) {
+  const analytics = read('src/modernization-preview/components/Analytics.tsx');
+  for (const token of ['calorieTriptych', 'energyMetricSide', 'remainingRingCell', 'nutritionHeroWide']) if (!analytics.includes(token)) fail(`Nutrients Hero responsive triptych contract is missing: ${token}`);
+}
+
 if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
   const chart = read('src/modernization-preview/charts/TrendChartShell.tsx');
   if (!chart.includes("from 'victory-native'")) fail('Shared Preview chart foundation is not using Victory Native XL.');
   if (!chart.includes('CartesianChart') || !chart.includes('<Line')) fail('Shared Preview chart foundation is missing CartesianChart/Line primitives.');
   if (!chart.includes('DashPathEffect') || !chart.includes('showYAxis')) fail('Shared Preview chart foundation must support dashed target lines and visible y-axis labels.');
   if (!chart.includes('fillRemainingShell') || !chart.includes("flex: 1") || !chart.includes('legendFill')) fail('Shared Preview chart shell must fill the Weight Hero remainder and center its legend intentionally.');
+  for (const token of ['yDomain', 'yTickCount', 'transitionKey', 'interpolateSeries', 'motion.deliberate']) if (!chart.includes(token)) fail(`Responsive Weight chart contract is missing: ${token}`);
   if (chart.includes('chartTransitionKey') || chart.includes('FadeIn.duration(motion.standard)')) fail('Weight chart must not remount/fade the entire chart when ranges change.');
 }
 

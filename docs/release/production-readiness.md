@@ -1,3 +1,9 @@
+## 2026-09-28 Modernization Preview Light-theme/motion-discipline checkpoint
+
+The isolated Modernization Preview now uses a stronger but still calm Light-theme tonal hierarchy and stricter motion discipline: warm neutral canvas, differentiated Hero/section/entry surfaces, clearer thin borders, modestly stronger Light-mode metric presentation, 90ms interaction feedback, 140ms modal transitions, and 180ms chart-data interpolation. Expandable content no longer fades/reflows, and shared record pagination uses `Show More` / `Show Less`. No duplicate modernization implementation path was added.
+
+This remains **Preview-only source work** and does not advance production release readiness. Production authenticated UI, Firebase, billing, Brain/domain logic, production stores and real-user data are unchanged. Browser/PWA visual review and planned native-device Preview testing remain required.
+
 ## 2026-09-28 Modernization Preview responsive workspace / chart-axis checkpoint
 
 The isolated Modernization Preview Home now constrains desktop Top Nav/Search content to the authenticated 960px workspace, uses the corrected Eaten / Remaining / Burned Nutrients Hero composition, restores only a short Reduce Motion-aware moving selection indicator, supports `Load More` / `Load Less`, and uses a responsive Weight Hero with a five-level Target-centered Y-domain plus non-fade chart value interpolation support. These are Preview-only UI corrections and do not modify production authenticated runtime, Firebase, billing, Brain/domain logic or real-user data.

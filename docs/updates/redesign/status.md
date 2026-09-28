@@ -1,3 +1,12 @@
+## 2026-09-28 — Modernization Preview Light-theme energy + motion-discipline corrective
+
+- Rebalanced the authenticated Preview Light appearance around a warm neutral canvas, crisp white Hero surfaces, quieter section surfaces, muted entry surfaces, clearer thin borders, and slightly stronger semantic metric presentation. Accent ownership remains unchanged; structural surfaces are still neutral.
+- Strengthened visual hierarchy instead of adding decoration: HeroCards receive the strongest depth/border treatment, sections remain quieter, and logged entries use a contained muted surface so the page no longer reads as repeated white outline boxes.
+- Tightened shared motion to 90ms fast feedback, 140ms modal/standard transitions, and 180ms chart interpolation. Expandable section bodies no longer fade/reflow; only the chevron moves. Tabs/ranges keep a very short moving indicator, while chart geometry retains the intentionally longer data transition. Reduce Motion remains authoritative.
+- Canonical record pagination now reads `Show More` / `Show Less`.
+- No new modernization source folder or duplicate implementation path was introduced. The existing `src/modernization-preview/**` remains the single isolated Preview owner for upcoming web/PWA and native-device testing.
+- Production authenticated UI, Firebase, billing, Brain/domain logic, production stores and real-user data remain untouched.
+
 ## 2026-09-28 — Home responsive workspace + chart-axis corrective
 
 - Top Nav and expanded Search now share the same 960px desktop working-space maximum as authenticated Home content; the chrome surface may span the viewport, but interactive navigation/search content no longer does.

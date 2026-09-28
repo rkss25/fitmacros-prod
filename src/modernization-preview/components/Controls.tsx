@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewMotion } from '../foundation/motion';
 import { PreviewText } from './PreviewText';
 import { FormControl } from './FormControl';
 import { IconButton } from './Button';
@@ -26,10 +28,20 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel: string;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const [width, setWidth] = useState(0);
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const animatedIndex = useSharedValue(selectedIndex);
   const padding = compact ? 3 : 4;
   const slotWidth = options.length && width ? (width - padding * 2) / options.length : 0;
+
+  useEffect(() => {
+    animatedIndex.value = withTiming(selectedIndex, { duration: motion.fast });
+  }, [animatedIndex, motion.fast, selectedIndex]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: animatedIndex.value * slotWidth }],
+  }), [slotWidth]);
 
   return (
     <View
@@ -39,11 +51,11 @@ export function SegmentedControl<T extends string>({
       style={[
         styles.segmentedOuter,
         compact && styles.segmentedCompactOuter,
-        { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border },
+        { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.divider },
       ]}
     >
       {slotWidth > 0 ? (
-        <View
+        <Animated.View
           pointerEvents="none"
           style={[
             styles.segmentedIndicator,
@@ -52,8 +64,8 @@ export function SegmentedControl<T extends string>({
               width: Math.max(0, slotWidth - 2),
               left: padding + 1,
               backgroundColor: theme.accent.base,
-              transform: [{ translateX: selectedIndex * slotWidth }],
             },
+            indicatorStyle,
           ]}
         />
       ) : null}
@@ -160,14 +172,25 @@ export function RangeSelector<T extends string>({
   maximumDate?: string;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const Calendar = previewIcons.calendar;
   const [width, setWidth] = useState(0);
   const [calendarActive, setCalendarActive] = useState(false);
   const hasCalendar = Boolean(onCalendar || onCustomRangeChange);
   const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
+  const animatedIndex = useSharedValue(selectedIndex);
   const totalSlots = options.length + 1;
   const slotWidth = width ? (width - 6) / totalSlots : 0;
+
+  useEffect(() => {
+    animatedIndex.value = withTiming(selectedIndex, { duration: motion.fast });
+  }, [animatedIndex, motion.fast, selectedIndex]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: animatedIndex.value * slotWidth }],
+  }), [slotWidth]);
+
   if (!hasCalendar) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
 
   const calendarTrigger = (open: () => void) => (
@@ -187,18 +210,18 @@ export function RangeSelector<T extends string>({
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}
+      style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}
     >
       {slotWidth > 0 ? (
-        <View
+        <Animated.View
           pointerEvents="none"
           style={[
             styles.rangeIndicator,
             {
               width: Math.max(0, slotWidth - 2),
               backgroundColor: theme.accent.base,
-              transform: [{ translateX: selectedIndex * slotWidth }],
             },
+            indicatorStyle,
           ]}
         />
       ) : null}
@@ -268,18 +291,15 @@ export function DateNavigator({
       accessibilityLabel="Choose date"
       accessibilityState={{ selected: calendarActive }}
       onPress={open}
-      style={({ pressed }) => [
-        styles.dateCalendarAction,
-        { backgroundColor: calendarActive || pressed ? theme.accent.base : 'transparent' },
-      ]}
+      style={({ pressed }) => [styles.dateCalendarAction, pressed && { opacity: 0.68 }]}
     >
-      {({ pressed }) => <Calendar size={17} color={calendarActive || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
+      {({ pressed }) => <Calendar size={17} color={calendarActive || pressed ? theme.accent.base : theme.colors.neutralIcon} />}
     </Pressable>
   );
 
   return (
-    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
-      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface }]}> 
+    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}> 
+      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}> 
         <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
           <Previous size={18} color={theme.colors.neutralIcon} />
         </Pressable>
@@ -444,7 +464,7 @@ const styles = StyleSheet.create({
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   rangeOptionLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderRadius: previewRadii.pill, overflow: 'hidden' },
+  dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
   dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
   dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
   dateArrowAction: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
@@ -39,7 +39,7 @@ export function ExpandableSection({
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
 
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+    <View style={[styles.section, { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
@@ -58,13 +58,13 @@ export function ExpandableSection({
         </View>
       </Pressable>
       {expanded ? (
-        <Animated.View entering={FadeIn.duration(motion.fast)} style={[styles.body, { borderTopColor: theme.colors.divider }]}>
+        <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>
           {children}
-        </Animated.View>
+        </View>
       ) : collapsedContent ? (
-        <Animated.View entering={FadeIn.duration(motion.fast)} style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>
+        <View style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>
           {collapsedContent}
-        </Animated.View>
+        </View>
       ) : null}
     </View>
   );

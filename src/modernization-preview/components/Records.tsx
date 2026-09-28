@@ -72,7 +72,7 @@ export function RecordRowShell({
         styles.row,
         compact && styles.compactRow,
         card ? styles.cardRow : styles.plainRow,
-        card ? { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border } : { borderBottomColor: theme.colors.divider },
+        card ? { backgroundColor: theme.colors.surfaceEntry, borderColor: theme.colors.border } : { borderBottomColor: theme.colors.divider },
       ]}
     >
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -135,27 +135,51 @@ export function RecordList<T>({
           ? <Animated.View key={key} entering={FadeIn.duration(motion.fast)}>{row}</Animated.View>
           : <View key={key}>{row}</View>;
       })}
-      {visibleCount < items.length ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Load more records"
-          hitSlop={4}
-          onPress={() => {
-            const nextCount = Math.min(visibleCount + pageSize, items.length);
-            const nextKeys = items.slice(visibleCount, nextCount).map(keyExtractor);
-            setAnimatedKeys((current) => new Set([...current, ...nextKeys]));
-            setVisibleCount(nextCount);
-          }}
-          style={({ pressed }) => [
-            styles.loadMore,
-            {
-              backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
-              borderColor: theme.colors.border,
-            },
-          ]}
-        >
-          <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Load more</PreviewText>
-        </Pressable>
+      {items.length > pageSize ? (
+        <View style={styles.loadControls}>
+          {visibleCount > pageSize ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Show fewer records"
+              hitSlop={4}
+              onPress={() => {
+                setVisibleCount(pageSize);
+                setAnimatedKeys(new Set());
+              }}
+              style={({ pressed }) => [
+                styles.loadMore,
+                {
+                  backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Show Less</PreviewText>
+            </Pressable>
+          ) : null}
+          {visibleCount < items.length ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Show more records"
+              hitSlop={4}
+              onPress={() => {
+                const nextCount = Math.min(visibleCount + pageSize, items.length);
+                const nextKeys = items.slice(visibleCount, nextCount).map(keyExtractor);
+                setAnimatedKeys((current) => new Set([...current, ...nextKeys]));
+                setVisibleCount(nextCount);
+              }}
+              style={({ pressed }) => [
+                styles.loadMore,
+                {
+                  backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Show More</PreviewText>
+            </Pressable>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -231,6 +255,7 @@ const styles = StyleSheet.create({
   thumb: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
   weightThumb: { position: 'relative' },
-  loadMore: { alignSelf: 'center', minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
+  loadControls: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
+  loadMore: { minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
   loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
 });

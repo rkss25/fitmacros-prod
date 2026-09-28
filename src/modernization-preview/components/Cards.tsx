@@ -12,7 +12,7 @@ export function SurfaceCard({ children, style, ...props }: PropsWithChildren<Vie
       {...props}
       style={[
         styles.surface,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
         theme.shadows.subtle,
         style,
       ]}
@@ -29,10 +29,10 @@ export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewPr
       {...props}
       style={[
         styles.hero,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-        theme.shadows.subtle,
-        style,
+        { backgroundColor: theme.colors.surfaceHero, borderColor: theme.colors.borderStrong },
+        theme.shadows.raised,
         styles.heroGeometry,
+        style,
       ]}
     >
       {children}
@@ -57,7 +57,7 @@ export function SectionCard({
       style={[
         styles.section,
         compact && styles.compactSection,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
         style,
       ]}
     >

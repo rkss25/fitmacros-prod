@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -81,6 +81,8 @@ export function NutritionSummaryHero({
   burned?: number;
 }) {
   const theme = usePreviewTheme();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 720;
   const Eaten = previewIcons.eaten;
   const Burned = previewIcons.burned;
   const remaining = Math.max(0, targets.calories - calories + burned);
@@ -91,23 +93,29 @@ export function NutritionSummaryHero({
     { label: 'Fats', value: fats, target: targets.fatG, color: theme.metrics.fats },
   ];
   return (
-    <HeroCard style={styles.nutritionHero}>
-      <View style={styles.calorieRow}>
-        <View style={styles.calorieRingCell}>
-          <MetricRing label="kcal left" value={calorieProgress} displayValue={remaining.toLocaleString()} suffix="" color={theme.metrics.calories} size={124} strokeWidth={9} labelInside />
+    <HeroCard style={[styles.nutritionHero, isWide && styles.nutritionHeroWide]}>
+      <View style={[styles.calorieTriptych, isWide && styles.calorieTriptychWide]}>
+        <View style={styles.energyMetricSide}>
+          <View style={styles.energyLabel}><Eaten size={16} color={theme.metrics.eaten} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>eaten</PreviewText></View>
+          <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{calories.toLocaleString()}</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
         </View>
-        <View style={[styles.energySide, { borderLeftColor: theme.colors.divider }]}>
-          <View style={styles.energyMetric}>
-            <View style={styles.energyLabel}><Eaten size={16} color={theme.metrics.eaten} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>eaten</PreviewText></View>
-            <PreviewText variant="hero" style={styles.energyValue}>{calories.toLocaleString()}</PreviewText>
-            <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
-          </View>
-          <View style={[styles.energyDivider, { backgroundColor: theme.colors.divider }]} />
-          <View style={styles.energyMetric}>
-            <View style={styles.energyLabel}><Burned size={16} color={theme.metrics.burned} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>burned</PreviewText></View>
-            <PreviewText variant="hero" style={styles.energyValue}>{burned.toLocaleString()}</PreviewText>
-            <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
-          </View>
+        <View style={styles.remainingRingCell}>
+          <MetricRing
+            label="kcal left"
+            value={calorieProgress}
+            displayValue={remaining.toLocaleString()}
+            suffix=""
+            color={theme.metrics.calories}
+            size={isWide ? 142 : 124}
+            strokeWidth={isWide ? 10 : 9}
+            labelInside
+          />
+        </View>
+        <View style={styles.energyMetricSide}>
+          <View style={styles.energyLabel}><Burned size={16} color={theme.metrics.burned} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>burned</PreviewText></View>
+          <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{burned.toLocaleString()}</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
         </View>
       </View>
       <View style={[styles.heroDivider, { backgroundColor: theme.colors.divider }]} />
@@ -121,7 +129,7 @@ export function NutritionSummaryHero({
             subValue={`/ ${metric.target} g`}
             suffix=""
             color={metric.color}
-            size={78}
+            size={isWide ? 84 : 78}
             strokeWidth={7}
           />
         ))}
@@ -345,13 +353,14 @@ const styles = StyleSheet.create({
   kpiValue: { fontSize: 13, lineHeight: 17 },
   kpiLabel: { fontSize: 9.5, lineHeight: 12 },
   nutritionHero: { gap: 10 },
-  calorieRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: 12, flex: 1 },
-  calorieRingCell: { flex: 1.15, alignItems: 'center' },
-  energySide: { flex: 0.85, minWidth: 118, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 14, justifyContent: 'center', gap: 10 },
-  energyMetric: { gap: 0 },
-  energyLabel: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  energyValue: { fontSize: 24, lineHeight: 27 },
-  energyHelper: { fontSize: 10.5, lineHeight: 13 },
-  energyDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+  nutritionHeroWide: { height: 330, gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
+  calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flex: 1 },
+  calorieTriptychWide: { paddingHorizontal: 22 },
+  remainingRingCell: { flex: 1.25, minWidth: 132, alignItems: 'center', justifyContent: 'center' },
+  energyMetricSide: { flex: 1, minWidth: 92, alignItems: 'center', justifyContent: 'center', gap: 0 },
+  energyLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  energyValue: { fontSize: 20, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
+  energyValueWide: { fontSize: 22, lineHeight: 25 },
+  energyHelper: { fontSize: 10.5, lineHeight: 13, textAlign: 'center' },
   macroRingRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', gap: 8 },
 });

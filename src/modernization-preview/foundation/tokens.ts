@@ -134,22 +134,23 @@ export const previewTypography = Object.freeze({
 export const previewElevation = Object.freeze({
   subtle: {
     shadowColor: '#0B2119',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.075,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
     shadowColor: '#0B2119',
-    shadowOpacity: 0.1,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 5,
   },
 });
 
 export const previewMotion = Object.freeze({
-  fast: 120,
-  standard: 180,
+  // Motion is intentionally short. It should communicate continuity, never delay interaction.
+  fast: 90,
+  standard: 140,
   deliberate: 180,
 });

@@ -165,9 +165,10 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
     else if (key === 'Enter') activateResult();
   };
 
-  const horizontalInset = width >= 720 ? previewSpacing.lg : previewSpacing.md;
+  const horizontalInset = width >= 720 ? previewSpacing.sm : previewSpacing.md;
   const searchTop = insets.top + 58;
   const resultMaxHeight = Math.max(180, Math.min(Math.round(height * 0.75), height - searchTop - 12));
+  const workspaceMaxWidth = 960;
 
   return (
     <View
@@ -175,9 +176,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
         styles.topNav,
         {
           minHeight: 58 + insets.top,
-          paddingTop: insets.top,
-          paddingHorizontal: horizontalInset,
-          backgroundColor: theme.colors.canvas,
+          backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.divider,
         },
         searching && styles.topNavSearching,
@@ -187,95 +186,121 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
         <>
           <Pressable accessibilityLabel="Dismiss search" onPress={closeSearch} style={styles.searchTopDismissBackdrop} />
           <Pressable accessibilityLabel="Dismiss search" onPress={closeSearch} style={[styles.searchDismissBackdrop, { top: searchTop, height }]} />
-          <View style={styles.searchTopRow}>
-            <View style={styles.topSearchField}>
-              <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
+          <View
+            style={[
+              styles.topNavWorkspace,
+              {
+                minHeight: 58 + insets.top,
+                paddingTop: insets.top,
+                paddingHorizontal: horizontalInset,
+                maxWidth: workspaceMaxWidth,
+              },
+            ]}
+          >
+            <View style={styles.searchTopRow}>
+              <View style={styles.topSearchField}>
+                <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
+              </View>
             </View>
           </View>
           {query.trim() ? (
-            <Animated.View
-              entering={FadeIn.duration(motion.fast)}
-              style={[
-                styles.searchResults,
-                {
-                  top: searchTop,
-                  maxHeight: resultMaxHeight,
-                  backgroundColor: theme.colors.canvas,
-                  borderBottomColor: theme.colors.border,
-                  paddingHorizontal: horizontalInset,
-                },
-              ]}
-            >
-              <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
-              {results.length === 0 ? (
-                <PreviewText variant="detail" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>
-              ) : (
-                <ScrollView
-                  keyboardShouldPersistTaps="handled"
-                  showsVerticalScrollIndicator={showAllResults}
-                  style={[styles.searchResultScroll, { maxHeight: resultMaxHeight - 52 }]}
-                  contentContainerStyle={styles.searchResultContent}
-                >
-                  {visibleResults.map((item, index) => {
-                    const Icon = previewIcons[item.icon];
-                    const resultIndex = results.findIndex((candidate) => candidate.route === item.route);
-                    const highlighted = item.route === hoveredRoute || item.route === pressedRoute || activeResultIndex === resultIndex;
-                    return (
+            <View pointerEvents="box-none" style={[styles.searchResultsPositioner, { top: searchTop, paddingHorizontal: horizontalInset }]}>
+              <Animated.View
+                entering={FadeIn.duration(motion.fast)}
+                style={[
+                  styles.searchResults,
+                  {
+                    maxHeight: resultMaxHeight,
+                    maxWidth: workspaceMaxWidth - horizontalInset * 2,
+                    backgroundColor: theme.colors.surface,
+                    borderBottomColor: theme.colors.border,
+                  },
+                ]}
+              >
+                <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
+                {results.length === 0 ? (
+                  <PreviewText variant="detail" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>
+                ) : (
+                  <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={showAllResults}
+                    style={[styles.searchResultScroll, { maxHeight: resultMaxHeight - 52 }]}
+                    contentContainerStyle={styles.searchResultContent}
+                  >
+                    {visibleResults.map((item, index) => {
+                      const Icon = previewIcons[item.icon];
+                      const resultIndex = results.findIndex((candidate) => candidate.route === item.route);
+                      const highlighted = item.route === hoveredRoute || item.route === pressedRoute || activeResultIndex === resultIndex;
+                      return (
+                        <Pressable
+                          key={item.route}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: activeResultIndex === resultIndex }}
+                          onHoverIn={() => setHoveredRoute(item.route)}
+                          onHoverOut={() => setHoveredRoute((current) => current === item.route ? null : current)}
+                          onPressIn={() => setPressedRoute(item.route)}
+                          onPressOut={() => setPressedRoute((current) => current === item.route ? null : current)}
+                          onPress={() => activateResult(resultIndex)}
+                          style={styles.searchResultRow}
+                        >
+                          {highlighted ? (
+                            <Animated.View
+                              pointerEvents="none"
+                              entering={FadeIn.duration(motion.fast)}
+                              exiting={FadeOut.duration(motion.fast)}
+                              style={[styles.searchResultHighlight, { backgroundColor: theme.colors.surfaceSoft }]}
+                            />
+                          ) : null}
+                          <View style={styles.searchResultIcon}><Icon size={17} color={theme.colors.neutralIcon} /></View>
+                          <View style={styles.searchResultCopy}>
+                            <PreviewText variant="detail" style={styles.searchResultTitle}>{item.label}</PreviewText>
+                            <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
+                          </View>
+                          <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
+                        </Pressable>
+                      );
+                    })}
+                    {!showAllResults && results.length > 3 ? (
                       <Pressable
-                        key={item.route}
                         accessibilityRole="button"
-                        accessibilityState={{ selected: activeResultIndex === resultIndex }}
-                        onHoverIn={() => setHoveredRoute(item.route)}
-                        onHoverOut={() => setHoveredRoute((current) => current === item.route ? null : current)}
-                        onPressIn={() => setPressedRoute(item.route)}
-                        onPressOut={() => setPressedRoute((current) => current === item.route ? null : current)}
-                        onPress={() => activateResult(resultIndex)}
-                        style={styles.searchResultRow}
+                        accessibilityLabel="Show all search results"
+                        onPress={() => setShowAllResults(true)}
+                        style={({ pressed }) => [styles.showAllSearch, { backgroundColor: pressed ? theme.colors.surfaceSoft : 'transparent' }]}
                       >
-                        {highlighted ? (
-                          <Animated.View
-                            pointerEvents="none"
-                            entering={FadeIn.duration(motion.fast)}
-                            exiting={FadeOut.duration(motion.fast)}
-                            style={[styles.searchResultHighlight, { backgroundColor: theme.colors.surfaceSoft }]}
-                          />
-                        ) : null}
-                        <View style={styles.searchResultIcon}><Icon size={17} color={theme.colors.neutralIcon} /></View>
-                        <View style={styles.searchResultCopy}>
-                          <PreviewText variant="detail" style={styles.searchResultTitle}>{item.label}</PreviewText>
-                          <PreviewText variant="caption" tone="muted" numberOfLines={1}>{item.description}</PreviewText>
-                        </View>
-                        <previewIcons.forward size={16} color={theme.colors.neutralIcon} />
+                        <PreviewText variant="caption" tone="accent" style={styles.showAllSearchText}>Show all</PreviewText>
                       </Pressable>
-                    );
-                  })}
-                  {!showAllResults && results.length > 3 ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Show all search results"
-                      onPress={() => setShowAllResults(true)}
-                      style={({ pressed }) => [styles.showAllSearch, { backgroundColor: pressed ? theme.colors.surfaceSoft : 'transparent' }]}
-                    >
-                      <PreviewText variant="caption" tone="accent" style={styles.showAllSearchText}>Show all</PreviewText>
-                    </Pressable>
-                  ) : null}
-                </ScrollView>
-              )}
-            </Animated.View>
+                    ) : null}
+                  </ScrollView>
+                )}
+              </Animated.View>
+            </View>
           ) : null}
         </>
       ) : (
-        <View style={styles.topNavDefaultRow}>
-          <BrandLockup />
-          <View style={styles.topNavActions}>
-            <IconButton label="Search" onPress={() => { setSearching(true); onSearchStateChange?.(true); }} icon={<Search size={21} color={theme.colors.neutralIcon} />} />
-            <IconButton label="Notifications" onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })} icon={<Bell size={21} color={theme.colors.neutralIcon} />} />
+        <View
+          style={[
+            styles.topNavWorkspace,
+            {
+              minHeight: 58 + insets.top,
+              paddingTop: insets.top,
+              paddingHorizontal: horizontalInset,
+              maxWidth: workspaceMaxWidth,
+            },
+          ]}
+        >
+          <View style={styles.topNavDefaultRow}>
+            <BrandLockup />
+            <View style={styles.topNavActions}>
+              <IconButton label="Search" onPress={() => { setSearching(true); onSearchStateChange?.(true); }} icon={<Search size={21} color={theme.colors.neutralIcon} />} />
+              <IconButton label="Notifications" onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })} icon={<Bell size={21} color={theme.colors.neutralIcon} />} />
+            </View>
           </View>
         </View>
       )}
     </View>
   );
 }
+
 export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimaryRoute }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
@@ -373,6 +398,7 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
             minHeight: 58 + insets.top,
             paddingTop: insets.top,
             borderBottomColor: theme.colors.divider,
+            backgroundColor: theme.colors.surface,
           },
         ]}
       >
@@ -410,15 +436,17 @@ const styles = StyleSheet.create({
   publicChromeBody: { flex: 1 },
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
-  topNav: { minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 400, overflow: 'visible' },
+  topNav: { minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative' },
   topNavSearching: { alignItems: 'center', borderBottomWidth: 0 },
+  topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
   searchTopRow: { flex: 1, width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   topSearchField: { flex: 1, minWidth: 0 },
   searchTopDismissBackdrop: { ...StyleSheet.absoluteFillObject, zIndex: 1, backgroundColor: 'transparent' },
   searchDismissBackdrop: { position: 'absolute', left: 0, right: 0, zIndex: 250, backgroundColor: 'transparent' },
-  searchResults: { position: 'absolute', left: 0, right: 0, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, zIndex: 300, overflow: 'hidden' },
+  searchResultsPositioner: { position: 'absolute', left: 0, right: 0, zIndex: 300, alignItems: 'center' },
+  searchResults: { width: '100%', borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.sm, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, overflow: 'hidden' },
   searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
   searchResultScroll: { width: '100%' },
   searchResultContent: { gap: 4, paddingBottom: 2 },
