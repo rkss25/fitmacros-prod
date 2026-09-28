@@ -1,3 +1,7 @@
+## 2026-09-28 Modernization Preview Home shared-entry/motion checkpoint
+
+The isolated Preview now carries the latest Home interaction corrective: integrated Search results, canonical Food/Weight logged-record cards with five-at-a-time pagination, confirmation-gated deletion, optional Preview weight-photo state, selected-range + Current/Target/Progress Weight Hero hierarchy, centered Weight legend, semantic icon corrections, and restrained shared motion using the existing React Native/Reanimated stack. These remain Preview-only source changes; they do not alter production authenticated UI, stores, Firebase, billing, Brain/domain logic or release evidence. Source validators and TS/TSX syntax checks are required for this checkpoint, while deployed calendar/browser behavior and final visual/device acceptance remain open.
+
 ## 2026-09-28 Modernization Preview Home deployed-review corrective checkpoint
 
 The isolated Preview now includes the complete Home/shared corrective set from deployed review: neutral blended Search, moving page-tab selection indicators, six-slot Nutrients/Weight date-range geometry with equal Calendar treatment, a hardened web native-date click path, bordered Weight Log value wrappers with preserved delete actions, and a flat text-only full-width Log weight action. The Light appearance is brighter while Accent ownership remains limited to interactive/selected states.

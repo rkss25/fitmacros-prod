@@ -6,8 +6,7 @@ function openNativePicker(input: HTMLInputElement | null) {
   if (!input) return;
   input.focus({ preventScroll: true });
   try {
-    if (typeof input.showPicker === 'function') input.showPicker();
-    else input.click();
+    input.showPicker?.();
   } catch {
     input.click();
   }
@@ -29,12 +28,15 @@ const nativeInputOverlayStyle = {
   height: '100%',
   opacity: 0.001,
   cursor: 'pointer',
-  zIndex: 20,
+  zIndex: 30,
   border: 0,
   padding: 0,
   margin: 0,
   fontSize: '16px',
   background: 'transparent',
+  WebkitAppearance: 'auto',
+  appearance: 'auto',
+  pointerEvents: 'auto',
 } as const;
 
 export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onChange, onActiveChange, children }: SingleDateLauncherProps) {
@@ -59,15 +61,9 @@ export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onCh
       value,
       min: minimumDate,
       max: maximumDate,
-      tabIndex: -1,
       'aria-label': 'Choose date',
       style: nativeInputOverlayStyle,
       onPointerDown: () => setActive(true),
-      onClick: (event: any) => {
-        setActive(true);
-        const input = event.currentTarget as HTMLInputElement;
-        try { input.showPicker?.(); } catch { /* Native click is already in progress. */ }
-      },
       onFocus: () => setActive(true),
       onBlur: () => setActive(false),
       onChange: (event: any) => {
@@ -80,67 +76,67 @@ export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onCh
 }
 
 export function NativeDateRangeLauncher({ value, minimumDate, maximumDate, onChange, onActiveChange, children }: DateRangeLauncherProps) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const startRef = useRef<HTMLInputElement | null>(null);
+  const endRef = useRef<HTMLInputElement | null>(null);
   const [stage, setStage] = useState<'start' | 'end'>('start');
-  const stageRef = useRef<'start' | 'end'>('start');
-  const pendingStart = useRef(value.start);
+  const [draftStart, setDraftStart] = useState(value.start);
   const [active, setActiveState] = useState(false);
 
   const setActive = (next: boolean) => {
     setActiveState(next);
     onActiveChange?.(next);
   };
-  const updateStage = (next: 'start' | 'end') => {
-    stageRef.current = next;
-    setStage(next);
-  };
-  const open = () => {
-    if (stageRef.current === 'start') pendingStart.current = value.start;
+  const begin = () => {
+    setStage('start');
+    setDraftStart(value.start);
     setActive(true);
-    openNativePicker(inputRef.current);
+    requestAnimationFrame(() => openNativePicker(startRef.current));
   };
 
-  const inputValue = stage === 'start' ? value.start : (value.end < pendingStart.current ? pendingStart.current : value.end);
-  const inputMinimum = stage === 'end' ? pendingStart.current : minimumDate;
+  const common = {
+    style: nativeInputOverlayStyle,
+    max: maximumDate,
+    onPointerDown: () => setActive(true),
+    onFocus: () => setActive(true),
+  } as const;
 
   return createElement(
     'div',
     { style: launcherStyle },
-    children(open, active),
+    children(begin, active),
     createElement('input', {
-      ref: inputRef,
+      ...common,
+      ref: startRef,
       type: 'date',
-      value: inputValue,
-      min: inputMinimum,
-      max: maximumDate,
-      tabIndex: -1,
-      'aria-label': stage === 'start' ? 'Choose start date' : 'Choose end date',
-      style: nativeInputOverlayStyle,
-      onPointerDown: () => setActive(true),
-      onClick: (event: any) => {
+      value: stage === 'start' ? value.start : draftStart,
+      min: minimumDate,
+      'aria-label': 'Choose start date',
+      style: { ...nativeInputOverlayStyle, pointerEvents: stage === 'start' ? 'auto' : 'none' },
+      onChange: (event: any) => {
+        const next = (event.currentTarget as HTMLInputElement).value;
+        if (!next) return;
+        setDraftStart(next);
+        setStage('end');
         setActive(true);
-        const input = event.currentTarget as HTMLInputElement;
-        try { input.showPicker?.(); } catch { /* Native click is already in progress. */ }
+        requestAnimationFrame(() => openNativePicker(endRef.current));
       },
-      onFocus: () => setActive(true),
+    }),
+    createElement('input', {
+      ...common,
+      ref: endRef,
+      type: 'date',
+      value: value.end < draftStart ? draftStart : value.end,
+      min: draftStart,
+      'aria-label': 'Choose end date',
+      style: { ...nativeInputOverlayStyle, pointerEvents: stage === 'end' ? 'auto' : 'none' },
       onBlur: () => {
-        if (stageRef.current === 'start') setActive(false);
+        if (stage === 'end') setActive(false);
       },
       onChange: (event: any) => {
         const next = (event.currentTarget as HTMLInputElement).value;
         if (!next) return;
-
-        if (stageRef.current === 'start') {
-          pendingStart.current = next;
-          updateStage('end');
-          setActive(true);
-          requestAnimationFrame(() => openNativePicker(inputRef.current));
-          return;
-        }
-
-        const start = pendingStart.current;
-        onChange({ start, end: next < start ? start : next });
-        updateStage('start');
+        onChange({ start: draftStart, end: next < draftStart ? draftStart : next });
+        setStage('start');
         setActive(false);
       },
     }),

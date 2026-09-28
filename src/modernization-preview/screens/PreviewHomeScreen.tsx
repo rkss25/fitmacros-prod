@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -11,6 +12,7 @@ import { HeroCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
 import { ExpandableSection, GuideSection } from '../components/Expandable';
 import { FoodEntryRow, WeightEntryRow } from '../components/DomainRows';
+import { RecordList } from '../components/Records';
 import { Button, CircularActionButton } from '../components/Button';
 import { NutritionSummaryHero } from '../components/Analytics';
 import { TrendChartShell } from '../charts/TrendChartShell';
@@ -30,7 +32,6 @@ export default function PreviewHomeScreen() {
   const [mode, setMode] = useState<HomeMode>('nutrients');
   const [range, setRange] = useState<WeightRange>('1M');
   const [customWeightRange, setCustomWeightRange] = useState<DateRangeValue>(DEFAULT_CUSTOM_WEIGHT_RANGE);
-  const [visibleWeightCount, setVisibleWeightCount] = useState(5);
   const todayLogs = state.foodLogs
     .filter((item) => item.timestamp.startsWith(state.homeDate))
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
@@ -55,10 +56,9 @@ export default function PreviewHomeScreen() {
     return map;
   }, [sortedAllWeights]);
 
-  useEffect(() => setVisibleWeightCount(5), [range, customWeightRange.start, customWeightRange.end]);
 
   const Delete = previewIcons.delete;
-  const FoodLogIcon = previewIcons.eaten;
+  const FoodLogIcon = previewIcons.mealLog;
   const Scale = previewIcons.weight;
 
   return (
@@ -70,6 +70,7 @@ export default function PreviewHomeScreen() {
         options={[{ value: 'nutrients', label: 'Nutrients' }, { value: 'weight', label: 'Weight' }]}
       />
 
+      <Animated.View key={mode} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.modeContent}>
       {mode === 'nutrients' ? (
         <>
           <DateNavigator
@@ -92,25 +93,28 @@ export default function PreviewHomeScreen() {
             ]}
           />
           <ExpandableSection title="Food Log" icon={<FoodLogIcon size={18} color={theme.accent.foreground} />} count={todayLogs.length}>
-            {todayLogs.length === 0 ? (
-              <PreviewText variant="detail" tone="muted">No foods logged for this date.</PreviewText>
-            ) : todayLogs.map((log) => (
-              <FoodEntryRow
-                key={log.id}
-                food={log}
-                logged={log}
-                trailing={state.homeDate === TODAY ? (
-                  <CircularActionButton
-                    label={`Remove ${log.name}`}
-                    tone="danger"
-                    size={28}
-                    onPress={() => dispatch({ type: 'DELETE_FOOD_LOG', logId: log.id })}
-                    icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
-                  />
-                ) : undefined}
-                onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
-              />
-            ))}
+            <RecordList
+              items={todayLogs}
+              keyExtractor={(log) => log.id}
+              resetKey={state.homeDate}
+              emptyText="No foods logged for this date."
+              renderItem={(log) => (
+                <FoodEntryRow
+                  food={log}
+                  logged={log}
+                  trailing={state.homeDate === TODAY ? (
+                    <CircularActionButton
+                      label={`Delete ${log.name}`}
+                      tone="danger"
+                      size={28}
+                      onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
+                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                    />
+                  ) : undefined}
+                  onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
+                />
+              )}
+            />
           </ExpandableSection>
         </>
       ) : (
@@ -133,6 +137,7 @@ export default function PreviewHomeScreen() {
             customRange={customWeightRange}
             current={state.profile.currentWeightKg}
             target={state.profile.targetWeightKg}
+            progress={filteredWeights.length > 1 ? filteredWeights[0].weightKg - filteredWeights[filteredWeights.length - 1].weightKg : 0}
           />
           <GuideSection
             primaryTitle="You're making good progress!"
@@ -148,34 +153,27 @@ export default function PreviewHomeScreen() {
             icon={<Scale size={18} color={theme.accent.foreground} />}
             count={filteredWeights.length}
           >
-            {filteredWeights.length === 0 ? (
-              <PreviewText variant="detail" tone="muted">No weight check-ins in this range.</PreviewText>
-            ) : filteredWeights.slice(0, visibleWeightCount).map((item) => (
-              <WeightEntryRow
-                key={item.id}
-                item={item}
-                previousWeightKg={previousWeightById.get(item.id)}
-                trailing={(
-                  <CircularActionButton
-                    label={`Delete ${item.weightKg.toFixed(1)} kg check-in`}
-                    tone="danger"
-                    size={28}
-                    onPress={() => dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId: item.id })}
-                    icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
-                  />
-                )}
-              />
-            ))}
-            {visibleWeightCount < filteredWeights.length ? (
-              <Button
-                variant="tertiary"
-                size="compact"
-                style={styles.loadMoreButton}
-                onPress={() => setVisibleWeightCount((current) => Math.min(current + 5, filteredWeights.length))}
-              >
-                Load more
-              </Button>
-            ) : null}
+            <RecordList
+              items={filteredWeights}
+              keyExtractor={(item) => item.id}
+              resetKey={`${range}-${customWeightRange.start}-${customWeightRange.end}`}
+              emptyText="No weight check-ins in this range."
+              renderItem={(item) => (
+                <WeightEntryRow
+                  item={item}
+                  previousWeightKg={previousWeightById.get(item.id)}
+                  trailing={(
+                    <CircularActionButton
+                      label={`Delete ${item.weightKg.toFixed(1)} kg check-in`}
+                      tone="danger"
+                      size={28}
+                      onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: `${item.weightKg.toFixed(1)} kg check-in`, action: 'delete-weight-checkin', checkInId: item.id } })}
+                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                    />
+                  )}
+                />
+              )}
+            />
           </ExpandableSection>
           <Button
             variant="flat-primary"
@@ -188,29 +186,37 @@ export default function PreviewHomeScreen() {
           </Button>
         </>
       )}
+      </Animated.View>
     </AuthenticatedScreenShell>
   );
 }
 
-function WeightHero({ range, customRange, current, target }: { range: WeightRange; customRange: DateRangeValue; current: number; target: number }) {
+function WeightHero({ range, customRange, current, target, progress }: { range: WeightRange; customRange: DateRangeValue; current: number; target: number; progress: number }) {
   const theme = usePreviewTheme();
   const labels = buildWeightChartLabels(range, customRange);
-  const rangeLabel = range === 'custom' ? 'Custom' : range;
+  const selectedRangeLabel = formatSelectedWeightRange(range, customRange);
   return (
     <HeroCard style={styles.weightHero}>
+      <View style={styles.weightRangeHeader}>
+        <View style={[styles.weightRangePill, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
+          <PreviewText variant="caption" tone="muted" style={styles.weightRangePillText}>{selectedRangeLabel}</PreviewText>
+        </View>
+      </View>
       <View style={styles.weightSummaryRow}>
         <SummaryKpi label="Current" value={`${current.toFixed(1)}`} unit="kg" />
         <View style={[styles.summaryDivider, { backgroundColor: theme.colors.divider }]} />
-        <SummaryKpi label={`Change (${rangeLabel})`} value="−1.6" unit="kg" valueColor={theme.status.success} />
+        <SummaryKpi label="Target" value={`${target.toFixed(1)}`} unit="kg" />
         <View style={[styles.summaryDivider, { backgroundColor: theme.colors.divider }]} />
-        <SummaryKpi label="Goal" value={`${target.toFixed(1)}`} unit="kg" />
+        <SummaryKpi label="Progress" value={`${progress < 0 ? '−' : '+'}${Math.abs(progress).toFixed(1)}`} unit="kg" valueColor={progress <= 0 ? theme.status.success : theme.status.error} />
       </View>
       <TrendChartShell
         embedded
         hideTitle
         title="Weight progress"
         labels={labels}
-        height={144}
+        height={112}
+        legendMinHeight={30}
+        fillRemaining
         showYAxis
         yAxisFormatter={(value) => `${value.toFixed(1)}`}
         series={[
@@ -222,7 +228,6 @@ function WeightHero({ range, customRange, current, target }: { range: WeightRang
     </HeroCard>
   );
 }
-
 function SummaryKpi({ label, value, unit, valueColor }: { label: string; value: string; unit: string; valueColor?: string }) {
   return (
     <View style={styles.summaryKpi}>
@@ -267,6 +272,16 @@ function buildRangeLabels(start: string, end: string) {
   });
 }
 
+function formatSelectedWeightRange(range: WeightRange, customRange: DateRangeValue) {
+  const start = range === 'custom' ? customRange.start : rangeStart(TODAY, range);
+  const end = range === 'custom' ? customRange.end : TODAY;
+  const startDate = new Date(`${start}T12:00:00Z`);
+  const endDate = new Date(`${end}T12:00:00Z`);
+  const startLabel = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const endLabel = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return `${startLabel} – ${endLabel}`;
+}
+
 function shiftDate(dateKey: string, days: number) {
   const value = new Date(`${dateKey}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);
@@ -278,14 +293,17 @@ function formatHomeDate(dateKey: string) {
 }
 
 const styles = StyleSheet.create({
-  weightHero: { gap: 7 },
-  weightSummaryRow: { minHeight: 42, flexDirection: 'row', alignItems: 'stretch' },
+  modeContent: { gap: previewSpacing.sm },
+  weightHero: { gap: 5 },
+  weightRangeHeader: { minHeight: 22, alignItems: 'center', justifyContent: 'center' },
+  weightRangePill: { minHeight: 20, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
+  weightRangePillText: { fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
+  weightSummaryRow: { minHeight: 38, flexDirection: 'row', alignItems: 'stretch' },
   summaryKpi: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 3 },
   summaryDivider: { width: StyleSheet.hairlineWidth, marginVertical: 2 },
   summaryLabel: { fontSize: 9.5, lineHeight: 12, textAlign: 'center' },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },
   summaryUnit: { fontSize: 9.5, lineHeight: 12 },
-  loadMoreButton: { alignSelf: 'center', borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.md },
   logWeightButton: { height: 44, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.lg },
 });

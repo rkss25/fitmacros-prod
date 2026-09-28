@@ -40,7 +40,7 @@ export type PreviewAction =
   | { type: 'LOG_FOOD'; templateId: string; category: MealCategory }
   | { type: 'LOG_FOOD_ON_DATE'; templateId: string; category: MealCategory; date: string }
   | { type: 'DELETE_FOOD_LOG'; logId: string }
-  | { type: 'ADD_WEIGHT_CHECKIN'; weightKg: number }
+  | { type: 'ADD_WEIGHT_CHECKIN'; weightKg: number; photoAttached?: boolean }
   | { type: 'DELETE_WEIGHT_CHECKIN'; checkInId: string }
   | { type: 'TOGGLE_TEMPLATE'; templateId: string }
   | { type: 'DELETE_TEMPLATE'; templateId: string }
@@ -320,7 +320,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
     }
     case 'DELETE_FOOD_LOG':
       return withToast(
-        { ...state, foodLogs: state.foodLogs.filter((item) => item.id !== action.logId) },
+        { ...state, overlay: null, foodLogs: state.foodLogs.filter((item) => item.id !== action.logId) },
         'Food entry removed from Preview state.',
         'info',
       );
@@ -329,7 +329,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
       return withToast({
         ...state,
         weightCheckIns: [
-          { id: `preview-weight-${state.nextId}`, timestamp: previewTimestamp(state.nextId), weightKg: action.weightKg },
+          { id: `preview-weight-${state.nextId}`, timestamp: previewTimestamp(state.nextId), weightKg: action.weightKg, photoAttached: action.photoAttached },
           ...state.weightCheckIns,
         ],
         profile: { ...state.profile, currentWeightKg: action.weightKg },
@@ -339,6 +339,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
     case 'DELETE_WEIGHT_CHECKIN':
       return withToast({
         ...state,
+        overlay: null,
         weightCheckIns: state.weightCheckIns.filter((item) => item.id !== action.checkInId),
       }, 'Weight check-in removed from Preview state.', 'info');
     case 'TOGGLE_TEMPLATE':

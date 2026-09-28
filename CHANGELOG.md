@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-09-28 — Modernization Preview Home shared-entry + motion corrective
+
+- Refined active Search into a true Top Nav expansion: vertically centered close/search controls, three neutral results by default with compact Show all, pill hover/press treatment, rounded-bottom integrated results, 75%-viewport scroll cap, and outside-tap dismissal.
+- Consolidated logged Food and Weight presentation onto one canonical bordered record-card shell with a shared visual/photo slot, adjacent details, trailing actions, five-at-a-time pagination, compact Load more, and Reanimated entry/exit/layout transitions.
+- Added true centered delete confirmation dialogs for logged records with exactly `Cancel` and `Delete`, keeping deletion out of direct row actions.
+- Updated Weight Check-In Preview handling with an optional photo state, added a selected-range pill to the Weight Hero, reordered KPIs to Current / Target / Progress, derived Progress from the selected range, and vertically centered the chart legend in the remaining HeroCard space.
+- Corrected shared semantics and presentation: Meal/Food Log uses utensils, Eaten uses an apple, the Guide bulb is larger/vertically centered, and shared press feedback now uses restrained compression rather than growth.
+- Expanded restrained Preview motion through Reanimated search, screen-mode, expandable-section, record-list and confirmation-dialog transitions while preserving reduced-scope shared ownership and production isolation.
+- Kept the native date-picker boundary in place and hardened the web Calendar hit target around the real HTML date input; deployed browser confirmation remains required.
+
 ## 2026-09-28 — Modernization Preview Home interaction/detail corrective
 
 - Completed the remaining Home/shared corrections raised during deployed visual review: active Search now uses a properly spaced pill field with vertically centered circular close control, neutral blended results, no default highlighted row and regular-weight result titles.

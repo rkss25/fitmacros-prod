@@ -188,7 +188,7 @@ function PremiumPreview() {
     ['Auto-Log', previewIcons.autoLog],
     ['Simulator', previewIcons.insights],
     ['Advanced Insights', previewIcons.insights],
-    ['Unlimited Templates', previewIcons.eaten],
+    ['Unlimited Templates', previewIcons.mealLog],
     ['Extended History', previewIcons.history],
     ['PDF Reports', previewIcons.exportPdf],
     ['Ad-free', previewIcons.check],

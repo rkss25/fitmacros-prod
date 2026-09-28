@@ -84,7 +84,7 @@ export function Button({
         styles.base,
         { minHeight: height, backgroundColor: palette.background, borderColor: palette.border, opacity: disabled ? 0.5 : 1 },
         fullWidth && styles.fullWidth,
-        pressed && !disabled && { transform: [{ scale: 1.012 }] },
+        pressed && !disabled && { transform: [{ scale: 0.985 }] },
         pressed && variant !== 'primary' && variant !== 'public-primary' && variant !== 'flat-primary' && { opacity: 0.76 },
         pressed && variant === 'flat-primary' && { backgroundColor: theme.accent.pressed },
         pressed && variant === 'public-primary' && { backgroundColor: previewPublicPalette.forestDeep },
@@ -125,7 +125,7 @@ export function IconButton({
         styles.iconButton,
         { width: size, height: size, borderRadius: size / 2, backgroundColor, borderColor, borderWidth: framed ? 1 : 0 },
         typeof style === 'function' ? style({ pressed }) : style,
-        pressed && { opacity: 0.78, transform: [{ scale: 1.04 }] },
+        pressed && { opacity: 0.82, transform: [{ scale: 0.96 }] },
       ]}
     >
       {icon}
@@ -161,7 +161,7 @@ export function CircularActionButton({
       style={({ pressed }) => [
         styles.circularAction,
         { width: size, height: size, borderRadius: size / 2, backgroundColor },
-        pressed && !disabled && { transform: [{ scale: 1.06 }], opacity: 0.84 },
+        pressed && !disabled && { transform: [{ scale: 0.96 }], opacity: 0.84 },
         disabled && { opacity: 0.9 },
       ]}
     >

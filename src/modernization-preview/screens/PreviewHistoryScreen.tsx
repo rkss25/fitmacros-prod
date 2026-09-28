@@ -11,6 +11,7 @@ import { MetricBar, NutritionSummaryHero } from '../components/Analytics';
 import { PreviewText } from '../components/PreviewText';
 import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
 import { Button, CircularActionButton } from '../components/Button';
+import { RecordList } from '../components/Records';
 
 type HistoryRange = PreviewRangeSelection;
 type SummaryMode = 'total' | 'average';
@@ -115,24 +116,29 @@ export default function PreviewHistoryScreen() {
             burned={0}
             targets={state.profile.nutritionTargets}
           />
-          <SectionCard title="Food Log" icon={<previewIcons.eaten size={17} color={theme.accent.foreground} />} trailing={<CountPill>{adjustmentLogs.length}</CountPill>}>
-            {adjustmentLogs.length ? adjustmentLogs.map((log) => (
-              <FoodEntryRow
-                key={log.id}
-                food={log}
-                logged={log}
-                trailing={(
-                  <CircularActionButton
-                    label={`Delete ${log.name}`}
-                    tone="danger"
-                    size={28}
-                    onPress={() => dispatch({ type: 'DELETE_FOOD_LOG', logId: log.id })}
-                    icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
-                  />
-                )}
-                onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
-              />
-            )) : <PreviewText variant="detail" tone="muted">No food entries on this date.</PreviewText>}
+          <SectionCard title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} trailing={<CountPill>{adjustmentLogs.length}</CountPill>}>
+            <RecordList
+              items={adjustmentLogs}
+              keyExtractor={(log) => log.id}
+              resetKey={state.adjustmentDate}
+              emptyText="No food entries on this date."
+              renderItem={(log) => (
+                <FoodEntryRow
+                  food={log}
+                  logged={log}
+                  trailing={(
+                    <CircularActionButton
+                      label={`Delete ${log.name}`}
+                      tone="danger"
+                      size={28}
+                      onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
+                      icon={<Delete size={15} color="#FFFFFF" strokeWidth={2.4} />}
+                    />
+                  )}
+                  onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
+                />
+              )}
+            />
           </SectionCard>
         </>
       )}

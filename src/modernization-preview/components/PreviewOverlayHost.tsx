@@ -6,11 +6,11 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory } from '../state/types';
-import { AnchoredPopover, BottomSheetShell, CameraCaptureShell, ComposerLayout } from './Overlays';
+import { AnchoredPopover, BottomSheetShell, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
-import { FoodThumbnail, RecordRowShell } from './Records';
+import { FoodThumbnail, RecordRowShell, WeightThumbnail } from './Records';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker, MEAL_CATEGORY_OPTIONS } from './FoodWorkspace';
 import { EditScenarioComposer } from './Simulator';
@@ -40,7 +40,7 @@ export function PreviewOverlayHost() {
   }
   if (overlay.type === 'manage-menu') return <ManageMenu templateId={overlay.templateId} />;
   if (overlay.type === 'edit-scenario') return <EditScenarioComposer scenario={state.simulator} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onReset={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Scenario reset to current values.', tone: 'info' }); }} onApply={(next) => { (Object.keys(next) as Array<keyof typeof next>).forEach((key) => dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] })); dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' }); }} />;
-  if (overlay.type === 'confirm') return <ConfirmationOverlay subject={overlay.subject} action={overlay.action} templateId={overlay.templateId} />;
+  if (overlay.type === 'confirm') return <ConfirmationOverlay subject={overlay.subject} action={overlay.action} templateId={overlay.templateId} logId={overlay.logId} checkInId={overlay.checkInId} />;
   return null;
 }
 
@@ -93,7 +93,7 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
         <MetricSummary label="Fat" value={`${totals.fats}g`} color={theme.metrics.fats} />
       </View>
       <View style={styles.sheetSectionHeader}>
-        <previewIcons.eaten size={18} color={theme.accent.foreground} />
+        <previewIcons.mealLog size={18} color={theme.accent.foreground} />
         <PreviewText variant="section" style={{ flex: 1 }}>Foods logged</PreviewText>
         <PreviewText variant="caption" tone="accent">{displayLogs.length}</PreviewText>
       </View>
@@ -129,7 +129,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
       </View>
       <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
       <View style={styles.sheetSectionHeader}>
-        <previewIcons.eaten size={18} color={theme.accent.foreground} />
+        <previewIcons.mealLog size={18} color={theme.accent.foreground} />
         <PreviewText variant="section" style={{ flex: 1 }}>Available Foods</PreviewText>
         <PreviewText variant="caption" tone="accent">{visible.length}</PreviewText>
       </View>
@@ -158,17 +158,33 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
 }
 
 function WeightCheckInSheet() {
+  const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
   const [weight, setWeight] = useState(String(state.profile.currentWeightKg));
+  const [photoAttached, setPhotoAttached] = useState(false);
+  const Photo = previewIcons.photo;
   return (
     <BottomSheetShell title="Weight Check-In" height="compact" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <PreviewText variant="caption" tone="muted">Record a timestamped weight check-in.</PreviewText>
-      <FormControl label="Weight (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
-      <Button fullWidth onPress={() => { const value = Number(weight); if (Number.isFinite(value) && value > 0) { dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value }); dispatch({ type: 'SET_OVERLAY', overlay: null }); } }}>Save Check-In</Button>
+      <PreviewText variant="caption" tone="muted">Record a timestamped weight check-in. A photo is optional.</PreviewText>
+      <View style={styles.weightCheckInTop}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={photoAttached ? 'Change weight check-in photo' : 'Add weight check-in photo'}
+          onPress={() => setPhotoAttached((value) => !value)}
+          style={styles.weightPhotoAction}
+        >
+          <WeightThumbnail size={72} hasPhoto={photoAttached} />
+          <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><Photo size={14} color={theme.accent.foreground} /></View>
+        </Pressable>
+        <View style={styles.weightCheckInCopy}>
+          <FormControl label="Weight (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
+          <PreviewText variant="caption" tone="muted">{photoAttached ? 'Photo attached to this Preview check-in.' : 'Tap the visual to add an optional photo.'}</PreviewText>
+        </View>
+      </View>
+      <Button fullWidth onPress={() => { const value = Number(weight); if (Number.isFinite(value) && value > 0) { dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value, photoAttached }); dispatch({ type: 'SET_OVERLAY', overlay: null }); } }}>Save Check-In</Button>
     </BottomSheetShell>
   );
 }
-
 function MetricSummary({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <View style={styles.metricSummary}>
@@ -383,28 +399,53 @@ function MenuAction({ icon: Icon, label, color, onPress }: { icon: typeof previe
   return <Pressable accessibilityRole="menuitem" onPress={onPress} style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.66 }]}><Icon size={18} color={color} /><PreviewText variant="label" style={{ color }}>{label}</PreviewText></Pressable>;
 }
 
-function ConfirmationOverlay({ subject, action, templateId }: { subject: string; action: 'delete-template' | 'delete-account'; templateId?: string }) {
+function ConfirmationOverlay({
+  subject,
+  action,
+  templateId,
+  logId,
+  checkInId,
+}: {
+  subject: string;
+  action: 'delete-template' | 'delete-account' | 'delete-food-log' | 'delete-weight-checkin';
+  templateId?: string;
+  logId?: string;
+  checkInId?: string;
+}) {
   const { dispatch } = usePreviewState();
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const confirm = () => {
     if (action === 'delete-template' && templateId) dispatch({ type: 'DELETE_TEMPLATE', templateId });
+    else if (action === 'delete-food-log' && logId) dispatch({ type: 'DELETE_FOOD_LOG', logId });
+    else if (action === 'delete-weight-checkin' && checkInId) dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId });
     else {
-      dispatch({ type: 'SET_OVERLAY', overlay: null });
+      close();
       dispatch({ type: 'SET_TOAST', message: 'Account deletion was simulated. No production account was changed.', tone: 'info' });
     }
   };
+  const title = action === 'delete-account' ? 'Delete account?' : action === 'delete-template' ? 'Delete template?' : 'Delete record?';
   return (
-    <BottomSheetShell title={action === 'delete-template' ? 'Delete template?' : 'Delete account?'} height="compact" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <PreviewText>Confirm destructive Preview action for {subject}. Please review this action before continuing.</PreviewText>
-      <Button variant="destructive" onPress={confirm}>Confirm</Button>
-      <Button variant="secondary" onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>Cancel</Button>
-    </BottomSheetShell>
+    <ConfirmationDialogShell
+      title={title}
+      onClose={close}
+      actions={(
+        <>
+          <Button variant="secondary" style={styles.confirmationAction} onPress={close}>Cancel</Button>
+          <Button variant="destructive" style={styles.confirmationAction} onPress={confirm}>Delete</Button>
+        </>
+      )}
+    >
+      <PreviewText variant="detail" tone="muted" style={styles.confirmationCopy}>Delete {subject}? This action only affects the Modernization Preview state.</PreviewText>
+    </ConfirmationDialogShell>
   );
 }
-
 const styles = StyleSheet.create({
   menuRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs },
   categoryDot: { width: 8, height: 8, borderRadius: 4 },
   manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },
+  weightCheckInTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'center' },
+  weightPhotoAction: { position: 'relative', flexShrink: 0 },
+  weightCheckInCopy: { flex: 1, minWidth: 0, gap: 4 },
   manualTopCopy: { flex: 1, gap: previewSpacing.xs },
   manualPhoto: { position: 'relative' },
   photoBadge: { position: 'absolute', right: -3, bottom: -3, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(120,128,123,0.22)' },
@@ -432,4 +473,6 @@ const styles = StyleSheet.create({
   detailLine: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.24)' },
   sheetSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingTop: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
+  confirmationAction: { flex: 1 },
+  confirmationCopy: { textAlign: 'center', lineHeight: 18 },
 });

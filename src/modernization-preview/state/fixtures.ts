@@ -329,8 +329,8 @@ export const previewWeightCheckIns: PreviewWeightCheckIn[] = [
   { id: 'weight-5', timestamp: '2026-09-14T06:48:00.000Z', weightKg: 79.2 },
   { id: 'weight-6', timestamp: '2026-09-17T06:45:00.000Z', weightKg: 78.9 },
   { id: 'weight-7', timestamp: '2026-09-21T06:52:00.000Z', weightKg: 78.6 },
-  { id: 'weight-8', timestamp: '2026-09-24T06:55:00.000Z', weightKg: 78.4 },
-  { id: 'weight-9', timestamp: '2026-09-27T06:50:00.000Z', weightKg: 78.2 },
+  { id: 'weight-8', timestamp: '2026-09-24T06:55:00.000Z', weightKg: 78.4, photoAttached: true },
+  { id: 'weight-9', timestamp: '2026-09-27T06:50:00.000Z', weightKg: 78.2, photoAttached: true },
 ];
 
 export const previewProfile: PreviewProfile = {

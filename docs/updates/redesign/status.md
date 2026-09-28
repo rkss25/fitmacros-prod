@@ -1,3 +1,11 @@
+## 2026-09-28 — Home shared-entry and motion corrective
+
+- Search is now a vertically centered Top Nav expansion with three neutral initial results, compact Show all, pill-shaped hover/press feedback, rounded integrated results, bounded internal scrolling and outside-tap dismissal.
+- Logged Food and Weight records now consume one bordered record-card shell with a visual/photo slot, adjacent details, trailing delete action, five-at-a-time pagination and compact Load more. Logged-record deletion is confirmation-gated through a centered `Cancel` / `Delete` modal.
+- Weight Home now exposes the selected range at the top of the fixed HeroCard, uses Current / Target / Progress KPIs with range-derived progress, and centers the legend in the remaining bottom space. Weight check-ins support Preview-local optional photo state.
+- Shared motion is more alive but restrained: moving tab/range indicators remain gentle, while search, Home mode changes, expandable sections, record additions/removals/reflow, confirmation dialogs and shared press feedback now transition rather than jump.
+- Semantic icon corrections are applied: Eaten uses Apple, Food/Meal Log uses Utensils, and the Guide bulb is larger and vertically centered. Production authenticated UI and data paths remain untouched. Runtime browser/device visual acceptance remains open.
+
 ## 2026-09-28 — Home deployed-review corrective
 
 - Applied the full Home feedback set from deployed visual review rather than only the date controls. Search now reads as part of Top Nav: pill field, balanced circular close/clear controls, neutral regular-weight results, no default highlighted row and no floating-card result treatment.

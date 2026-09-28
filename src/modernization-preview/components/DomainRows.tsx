@@ -2,11 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodLog, PreviewFoodTemplate, PreviewWeightCheckIn } from '../state/types';
 import { PreviewText } from './PreviewText';
-import { FoodThumbnail, RecordRowShell } from './Records';
+import { FoodThumbnail, RecordRowShell, WeightThumbnail } from './Records';
 
 export function FoodEntryRow({
   food,
@@ -50,6 +49,7 @@ export function FoodEntryRow({
       onPress={onPress}
       metadata={loggedNutrition}
       trailing={trailing ?? (logged ? undefined : <PreviewText variant="label">{calories}</PreviewText>)}
+      card={Boolean(logged)}
     />
   );
 }
@@ -63,19 +63,19 @@ export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: Pre
   const changeLabel = `${delta > 0.01 ? '+' : delta < -0.01 ? '−' : ''}${Math.abs(delta).toFixed(1)} kg`;
 
   return (
-    <View style={[styles.weightRow, { borderBottomColor: theme.colors.divider }]}>
-      <View style={[styles.weightPrimary, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-        <PreviewText variant="label" style={styles.weightValue}>{item.weightKg.toFixed(1)} kg</PreviewText>
-      </View>
-      <View style={styles.weightSupporting}>
-        <PreviewText variant="caption" tone="muted" style={styles.weightDateTime}>{formatShortDate(item.timestamp)} · {formatTime(item.timestamp)}</PreviewText>
+    <RecordRowShell
+      leading={<WeightThumbnail size={46} hasPhoto={Boolean(item.photoAttached)} />}
+      title={`${item.weightKg.toFixed(1)} kg`}
+      detail={`${formatShortDate(item.timestamp)}  ·  ${formatTime(item.timestamp)}`}
+      metadata={(
         <View style={styles.weightChangeRow}>
-          <TrendIcon size={14} color={changeColor} />
+          <TrendIcon size={13} color={changeColor} />
           <PreviewText variant="caption" style={[styles.weightChange, { color: changeColor }]}>{changeLabel}</PreviewText>
         </View>
-      </View>
-      {trailing ? <View style={styles.weightTrailing}>{trailing}</View> : null}
-    </View>
+      )}
+      trailing={trailing}
+      card
+    />
   );
 }
 
@@ -96,11 +96,6 @@ function formatTime(timestamp: string) {
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 }
 
-function formatDate(timestamp: string) {
-  const date = new Date(timestamp);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-
 function formatShortDate(timestamp: string) {
   const date = new Date(timestamp);
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -112,12 +107,6 @@ const styles = StyleSheet.create({
   nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 1 },
   nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   dailyMeta: { fontSize: 10.5, lineHeight: 14 },
-  weightRow: { minHeight: 64, width: '100%', borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  weightPrimary: { width: 82, height: 48, flexShrink: 0, borderWidth: 1, borderRadius: previewRadii.md, alignItems: 'center', justifyContent: 'center' },
-  weightValue: { fontSize: 15, lineHeight: 19, fontWeight: '700' },
-  weightSupporting: { flex: 1, minWidth: 0, alignItems: 'flex-start', justifyContent: 'center', gap: 4 },
-  weightDateTime: { fontSize: 10.5, lineHeight: 14, textAlign: 'left' },
-  weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  weightChange: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  weightTrailing: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 1 },
+  weightChange: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
 });

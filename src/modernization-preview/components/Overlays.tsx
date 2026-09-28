@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Animated, BackHandler, ImageBackground, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Reanimated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -80,6 +81,27 @@ export function BottomSheetShell({
         {footer ? <View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
       </Animated.View>
     </View>
+  );
+}
+
+
+export function ConfirmationDialogShell({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
+  const theme = usePreviewTheme();
+  useOverlayDismiss(onClose);
+  return (
+    <Reanimated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(110)} style={styles.dialogOverlay}>
+      <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
+      <Reanimated.View
+        accessibilityViewIsModal
+        entering={ZoomIn.duration(170)}
+        exiting={ZoomOut.duration(110)}
+        style={[styles.dialogPanel, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}
+      >
+        <PreviewText variant="section" style={styles.dialogTitle}>{title}</PreviewText>
+        <View style={styles.dialogBody}>{children}</View>
+        <View style={styles.dialogActions}>{actions}</View>
+      </Reanimated.View>
+    </Reanimated.View>
   );
 }
 
@@ -177,6 +199,11 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
 
 const styles = StyleSheet.create({
   overlayRoot: { ...StyleSheet.absoluteFillObject, zIndex: 5000, justifyContent: 'flex-end' },
+  dialogOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 5300, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.lg },
+  dialogPanel: { width: '100%', maxWidth: 360, borderWidth: 1, borderRadius: 20, padding: previewSpacing.md, gap: previewSpacing.sm },
+  dialogTitle: { textAlign: 'center' },
+  dialogBody: { gap: previewSpacing.xs },
+  dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderWidth: 1, borderBottomWidth: 0, borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' },
   handleTouchArea: { minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 44, height: 4, borderRadius: 2 },

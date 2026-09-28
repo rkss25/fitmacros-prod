@@ -74,6 +74,7 @@ export type PreviewWeightCheckIn = {
   id: string;
   timestamp: string;
   weightKg: number;
+  photoAttached?: boolean;
 };
 
 export type PreviewAutoLogOccurrence = {
@@ -142,7 +143,7 @@ export type PreviewOverlay =
   | { type: 'edit-scenario' }
   | { type: 'auto-log'; templateId: string }
   | { type: 'manage-menu'; templateId: string }
-  | { type: 'confirm'; subject: string; action: 'delete-template' | 'delete-account'; templateId?: string };
+  | { type: 'confirm'; subject: string; action: 'delete-template' | 'delete-account' | 'delete-food-log' | 'delete-weight-checkin'; templateId?: string; logId?: string; checkInId?: string };
 
 export type PreviewQuickLogActionState = null | {
   templateId: string;

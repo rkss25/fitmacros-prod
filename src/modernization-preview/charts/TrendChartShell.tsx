@@ -36,6 +36,8 @@ export function TrendChartShell({
   hideTitle = false,
   showYAxis = false,
   yAxisFormatter = (value) => `${Math.round(value)}`,
+  legendMinHeight,
+  fillRemaining = false,
 }: {
   title: string;
   labels: string[];
@@ -46,6 +48,8 @@ export function TrendChartShell({
   hideTitle?: boolean;
   showYAxis?: boolean;
   yAxisFormatter?: (value: number) => string;
+  legendMinHeight?: number;
+  fillRemaining?: boolean;
 }) {
   const theme = usePreviewTheme();
   const visibleSeries = series.slice(0, SERIES_KEYS.length);
@@ -68,6 +72,7 @@ export function TrendChartShell({
       style={[
         styles.shell,
         embedded && styles.embeddedShell,
+        fillRemaining && styles.fillRemainingShell,
         { backgroundColor: embedded ? 'transparent' : theme.colors.surface, borderColor: embedded ? 'transparent' : theme.colors.border },
       ]}
     >
@@ -137,7 +142,7 @@ export function TrendChartShell({
         </View>
       </View>
 
-      <View style={styles.legend} accessibilityLabel={`${title} legend`}>
+      <View style={[styles.legend, fillRemaining && styles.legendFill, legendMinHeight ? { minHeight: legendMinHeight } : null]} accessibilityLabel={`${title} legend`}>
         {visibleSeries.map((item) => (
           <View key={item.key} style={styles.legendItem}>
             {item.dashed ? (
@@ -176,7 +181,8 @@ const styles = StyleSheet.create({
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },
   xLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 2, paddingTop: 2 },
   xLabel: { flex: 1, textAlign: 'center', fontSize: 9.2, lineHeight: 11 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, paddingTop: 2 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 12, paddingTop: 2 },
+  legendFill: { flex: 1, justifyContent: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendLine: { width: 16, height: 1.5, borderRadius: 1 },
   legendDashRow: { width: 17, flexDirection: 'row', justifyContent: 'space-between' },

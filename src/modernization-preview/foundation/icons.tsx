@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import {
   Activity,
+  Apple,
   ArrowLeft,
   BadgeUser,
   Bell,
@@ -123,7 +124,8 @@ export const previewIcons = Object.freeze({
   guide: Sparkles,
   guideHighlight: Lightbulb,
   calories: Zap,
-  eaten: UtensilsCrossed,
+  eaten: Apple,
+  mealLog: UtensilsCrossed,
   burned: Flame,
   protein: Ham,
   carbs: Wheat,

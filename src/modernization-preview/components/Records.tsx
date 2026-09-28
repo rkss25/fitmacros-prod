@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
 
-import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewIcons } from '../foundation/icons';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
@@ -50,6 +52,7 @@ export function RecordRowShell({
   onPress,
   accessibilityLabel,
   compact = false,
+  card = false,
 }: {
   leading?: ReactNode;
   title: string;
@@ -59,10 +62,21 @@ export function RecordRowShell({
   onPress?: () => void;
   accessibilityLabel?: string;
   compact?: boolean;
+  card?: boolean;
 }) {
   const theme = usePreviewTheme();
   const Content = (
-    <View style={[styles.row, compact && styles.compactRow, { borderBottomColor: theme.colors.divider }]}>
+    <Animated.View
+      entering={FadeInDown.duration(170)}
+      exiting={FadeOutUp.duration(140)}
+      layout={LinearTransition.duration(190)}
+      style={[
+        styles.row,
+        compact && styles.compactRow,
+        card ? styles.cardRow : styles.plainRow,
+        card ? { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border } : { borderBottomColor: theme.colors.divider },
+      ]}
+    >
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.copy}>
         <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>
@@ -70,7 +84,7 @@ export function RecordRowShell({
         {metadata}
       </View>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-    </View>
+    </Animated.View>
   );
 
   if (!onPress) return Content;
@@ -79,10 +93,54 @@ export function RecordRowShell({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
       onPress={onPress}
-      style={({ pressed }) => [pressed && { opacity: 0.72 }]}
+      style={({ pressed }) => [pressed && { transform: [{ scale: 0.992 }], opacity: 0.86 }]}
     >
       {Content}
     </Pressable>
+  );
+}
+
+export function RecordList<T>({
+  items,
+  renderItem,
+  keyExtractor,
+  emptyText,
+  resetKey,
+  pageSize = 5,
+}: {
+  items: readonly T[];
+  renderItem: (item: T, index: number) => ReactNode;
+  keyExtractor: (item: T) => string;
+  emptyText: string;
+  resetKey?: string;
+  pageSize?: number;
+}) {
+  const theme = usePreviewTheme();
+  const [visibleCount, setVisibleCount] = useState(pageSize);
+
+  useEffect(() => setVisibleCount(pageSize), [pageSize, resetKey]);
+
+  if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
+
+  const visible = items.slice(0, visibleCount);
+  return (
+    <View style={styles.listStack}>
+      {visible.map((item, index) => (
+        <Animated.View key={keyExtractor(item)} entering={FadeInDown.duration(170)} exiting={FadeOutUp.duration(140)} layout={LinearTransition.duration(190)}>
+          {renderItem(item, index)}
+        </Animated.View>
+      ))}
+      {visibleCount < items.length ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Load more records"
+          onPress={() => setVisibleCount((count) => Math.min(count + pageSize, items.length))}
+          style={({ pressed }) => [styles.loadMore, { backgroundColor: pressed ? theme.colors.surfaceSoft : 'transparent' }]}
+        >
+          <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Load more</PreviewText>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -112,9 +170,36 @@ export function FoodThumbnail({ label, size = 42 }: { label: string; size?: numb
   );
 }
 
+export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number; hasPhoto?: boolean }) {
+  const theme = usePreviewTheme();
+  const Scale = previewIcons.weight;
+  const Photo = previewIcons.photo;
+  return (
+    <View
+      style={[
+        styles.thumb,
+        styles.weightThumb,
+        {
+          width: size,
+          height: size,
+          borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)),
+          backgroundColor: hasPhoto ? theme.accent.surface : theme.colors.surfaceSoft,
+          borderColor: theme.colors.border,
+        },
+      ]}
+      accessibilityLabel={hasPhoto ? 'Weight check-in photo' : 'Weight check-in photo placeholder'}
+    >
+      {hasPhoto ? <Photo size={Math.round(size * 0.42)} color={theme.accent.foreground} /> : <Scale size={Math.round(size * 0.44)} color={theme.colors.neutralIcon} />}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
-  compactRow: { minHeight: 56, paddingVertical: 7 },
+  listStack: { gap: 8 },
+  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  cardRow: { paddingHorizontal: 10, borderWidth: 1, borderRadius: 14 },
+  plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
+  compactRow: { minHeight: 58, paddingVertical: 7 },
   leading: { flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 0 },
   trailing: { flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center' },
@@ -123,4 +208,7 @@ const styles = StyleSheet.create({
   metricDot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
+  weightThumb: { position: 'relative' },
+  loadMore: { alignSelf: 'center', minHeight: 28, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.sm, alignItems: 'center', justifyContent: 'center' },
+  loadMoreText: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
 });

@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
@@ -26,15 +27,21 @@ export function ExpandableSection({
 }) {
   const theme = usePreviewTheme();
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const Chevron = expanded ? previewIcons.collapse : previewIcons.expand;
+  const Chevron = previewIcons.expand;
+  const chevronProgress = useSharedValue(expanded ? 1 : 0);
+  useEffect(() => { chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: 180 }); }, [chevronProgress, expanded]);
+  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+    <Animated.View
+      layout={LinearTransition.duration(200)}
+      style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.header, pressed && { opacity: 0.72 }]}
+        style={({ pressed }) => [styles.header, pressed && { opacity: 0.78 }]}
       >
         <View style={styles.headerLeading}>
           {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
@@ -43,15 +50,29 @@ export function ExpandableSection({
         </View>
         <View style={styles.headerTrailing}>
           {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
-          <Chevron size={17} color={theme.colors.neutralIcon} />
+          <Animated.View style={chevronStyle}><Chevron size={17} color={theme.colors.neutralIcon} /></Animated.View>
         </View>
       </Pressable>
       {expanded ? (
-        <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>{children}</View>
+        <Animated.View
+          entering={FadeIn.duration(180)}
+          exiting={FadeOut.duration(120)}
+          layout={LinearTransition.duration(200)}
+          style={[styles.body, { borderTopColor: theme.colors.divider }]}
+        >
+          {children}
+        </Animated.View>
       ) : collapsedContent ? (
-        <View style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>{collapsedContent}</View>
+        <Animated.View
+          entering={FadeIn.duration(160)}
+          exiting={FadeOut.duration(100)}
+          layout={LinearTransition.duration(200)}
+          style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}
+        >
+          {collapsedContent}
+        </Animated.View>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -74,8 +95,10 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
-      <Bulb size={18} color={theme.accent.foreground} style={styles.insightGlyph} />
+    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}> 
+      <View style={styles.insightGlyphWrap}>
+        <Bulb size={24} color={theme.accent.foreground} />
+      </View>
       <View style={styles.primaryCopy}>
         <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.accent.pressed }]}>{title}</PreviewText>
         {primaryDetail ? <PreviewText variant="caption" tone="muted" style={styles.primaryDetail}>{primaryDetail}</PreviewText> : null}
@@ -110,8 +133,8 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
-  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
-  insightGlyph: { marginTop: 1 },
+  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  insightGlyphWrap: { width: 28, flexShrink: 0, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13, lineHeight: 17 },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },

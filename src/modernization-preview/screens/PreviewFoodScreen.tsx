@@ -92,7 +92,7 @@ export default function PreviewFoodScreen() {
         secondaryOptions={secondaryOptions}
         onSecondaryFilterChange={(value) => state.foodMode === 'quick-log' ? setSourceFilter(value as QuickSource) : setEnabledFilter(value as EnabledFilter)}
       >
-        <SectionCard title="Available Foods" icon={<previewIcons.eaten size={18} color={theme.accent.foreground} />} trailing={<CountPill>{visible.length}</CountPill>}>
+        <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} trailing={<CountPill>{visible.length}</CountPill>}>
           {visible.length === 0 ? <PreviewText variant="detail" tone="muted">No foods match these filters.</PreviewText> : visible.map((item) => {
             let trailing = null;
             if (state.foodMode === 'quick-log') {
