@@ -1,3 +1,12 @@
+# Changelog
+
+## 2026-09-28 — Modernization Preview date/range control corrective
+
+- Kept Nutrients date navigation neutral inside the shared 44px pill instead of Accent-filling the date label.
+- Kept calendar actions neutral by default and applied the same Accent selected/pressed treatment used by Weight quick ranges only while active.
+- Fixed mobile-web native date controls by placing the transparent HTML date input directly over the calendar hit target, with native single-date and staged native custom-range selection.
+- Preserved the existing page-tab height, shared pill height, no-divider composition, and canonical date chevrons.
+
 ## 2026-09-28 — Modernization Preview Home conformance corrective
 
 - Corrected the isolated Preview Home shared contracts without changing production authenticated UI or domain logic: the floating bottom-nav `+` is centered inside the nav, authenticated content width is invariant across expanded/collapsed states, and Search now stays empty until the user types.

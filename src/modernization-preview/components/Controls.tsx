@@ -143,23 +143,24 @@ export function RangeSelector<T extends string>({
   const Calendar = previewIcons.calendar;
   if (!onCalendar && !onCustomRangeChange) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
 
-  const calendarTrigger = (open: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Choose custom date range"
-      accessibilityState={{ selected: customSelected }}
-      onPress={open}
-      style={({ pressed }) => [
-        styles.unifiedCalendarAction,
-        {
-          backgroundColor: customSelected ? theme.accent.base : theme.accent.surface,
-        },
-        pressed && { opacity: 0.78, transform: [{ scale: 1.025 }] },
-      ]}
-    >
-      <Calendar size={17} color={customSelected ? '#FFFFFF' : theme.accent.foreground} />
-    </Pressable>
-  );
+  const calendarTrigger = (open: () => void, pickerActive = false) => {
+    const active = customSelected || pickerActive;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Choose custom date range"
+        accessibilityState={{ selected: active }}
+        onPress={open}
+        style={({ pressed }) => [
+          styles.unifiedCalendarAction,
+          { backgroundColor: active ? theme.accent.base : 'transparent' },
+          pressed && { backgroundColor: theme.accent.base, transform: [{ scale: 1.025 }] },
+        ]}
+      >
+        {({ pressed }) => <Calendar size={17} color={active || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
+      </Pressable>
+    );
+  };
 
   return (
     <View
@@ -189,7 +190,7 @@ export function RangeSelector<T extends string>({
       })}
       {onCustomRangeChange && customRange ? (
         <NativeDateRangeLauncher value={customRange} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onCustomRangeChange}>
-          {calendarTrigger}
+          {(open, active) => calendarTrigger(open, active)}
         </NativeDateRangeLauncher>
       ) : calendarTrigger(onCalendar || (() => undefined))}
     </View>
@@ -222,18 +223,19 @@ export function DateNavigator({
   const Next = previewIcons.next;
   const Calendar = previewIcons.calendar;
 
-  const calendarTrigger = (open: () => void) => (
+  const calendarTrigger = (open: () => void, active = false) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Choose date"
+      accessibilityState={{ selected: active }}
       onPress={open}
       style={({ pressed }) => [
         styles.unifiedCalendarAction,
-        { backgroundColor: theme.accent.surface },
+        { backgroundColor: active ? theme.accent.base : 'transparent' },
         pressed && { backgroundColor: theme.accent.base, transform: [{ scale: 1.025 }] },
       ]}
     >
-      {({ pressed }) => <Calendar size={17} color={pressed ? '#FFFFFF' : theme.accent.foreground} />}
+      {({ pressed }) => <Calendar size={17} color={active || pressed ? '#FFFFFF' : theme.colors.neutralIcon} />}
     </Pressable>
   );
 
@@ -242,15 +244,15 @@ export function DateNavigator({
       <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
         <Previous size={18} color={theme.colors.neutralIcon} />
       </Pressable>
-      <View style={[styles.dateCenterPill, { backgroundColor: theme.accent.base }]}>
-        <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: '#FFFFFF' }]}>{label}</PreviewText>
+      <View style={styles.dateCenterPill}>
+        <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
         <Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
       </Pressable>
       {onDateChange && selectedDate ? (
         <NativeSingleDateLauncher value={selectedDate} minimumDate={minimumDate} maximumDate={maximumDate} onChange={onDateChange}>
-          {calendarTrigger}
+          {(open, active) => calendarTrigger(open, active)}
         </NativeSingleDateLauncher>
       ) : onCalendar ? calendarTrigger(onCalendar) : null}
     </View>

@@ -111,6 +111,8 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
   for (const token of ['unifiedDateControl', 'NativeSingleDateLauncher', 'NativeDateRangeLauncher']) if (!controls.includes(token)) fail(`Shared date/range control contract is missing: ${token}`);
   if (!controls.includes('height: 44')) fail('Shared date navigator and quick-range control must use the same fixed 44px outer height.');
+  if (controls.includes("dateCenterPill, { backgroundColor: theme.accent.base }")) fail('Nutrients date label must remain neutral inside the shared date-navigation pill.');
+  if (controls.includes("customSelected ? theme.accent.base : theme.accent.surface")) fail('Calendar actions must not keep the old greenish accent-surface background when inactive.');
 }
 
 if (exists('src/modernization-preview/components/Expandable.tsx')) {

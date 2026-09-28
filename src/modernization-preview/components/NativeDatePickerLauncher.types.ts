@@ -7,7 +7,7 @@ export type SingleDateLauncherProps = {
   minimumDate?: string;
   maximumDate?: string;
   onChange: (value: string) => void;
-  children: (open: () => void) => ReactNode;
+  children: (open: () => void, active: boolean) => ReactNode;
 };
 
 export type DateRangeLauncherProps = {
@@ -15,5 +15,5 @@ export type DateRangeLauncherProps = {
   minimumDate?: string;
   maximumDate?: string;
   onChange: (value: DateRangeValue) => void;
-  children: (open: () => void) => ReactNode;
+  children: (open: () => void, active: boolean) => ReactNode;
 };

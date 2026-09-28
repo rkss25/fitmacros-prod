@@ -57,7 +57,7 @@ export function NativeSingleDateLauncher({ value, minimumDate, maximumDate, onCh
 
   return (
     <>
-      {children(() => setOpen(true))}
+      {children(() => setOpen(true), open)}
       {open && Platform.OS === 'android' ? picker : null}
       {open && Platform.OS === 'ios' ? <NativePickerFrame title="Choose date" onDismiss={() => setOpen(false)}>{picker}</NativePickerFrame> : null}
     </>
@@ -109,7 +109,7 @@ export function NativeDateRangeLauncher({ value, minimumDate, maximumDate, onCha
 
   return (
     <>
-      {children(begin)}
+      {children(begin, open)}
       {open && Platform.OS === 'android' ? picker : null}
       {open && Platform.OS === 'ios' ? <NativePickerFrame title={title} onDismiss={() => setOpen(false)}>{picker}</NativePickerFrame> : null}
     </>
