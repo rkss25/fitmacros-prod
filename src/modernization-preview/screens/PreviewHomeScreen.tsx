@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -70,7 +69,7 @@ export default function PreviewHomeScreen() {
         options={[{ value: 'nutrients', label: 'Nutrients' }, { value: 'weight', label: 'Weight' }]}
       />
 
-      <Animated.View key={mode} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.modeContent}>
+      <View style={styles.modeContent}>
       {mode === 'nutrients' ? (
         <>
           <DateNavigator
@@ -186,7 +185,7 @@ export default function PreviewHomeScreen() {
           </Button>
         </>
       )}
-      </Animated.View>
+      </View>
     </AuthenticatedScreenShell>
   );
 }
@@ -198,9 +197,7 @@ function WeightHero({ range, customRange, current, target, progress }: { range: 
   return (
     <HeroCard style={styles.weightHero}>
       <View style={styles.weightRangeHeader}>
-        <View style={[styles.weightRangePill, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-          <PreviewText variant="caption" tone="muted" style={styles.weightRangePillText}>{selectedRangeLabel}</PreviewText>
-        </View>
+        <PreviewText variant="caption" tone="muted" style={styles.weightRangeText}>{selectedRangeLabel}</PreviewText>
       </View>
       <View style={styles.weightSummaryRow}>
         <SummaryKpi label="Current" value={`${current.toFixed(1)}`} unit="kg" />
@@ -215,7 +212,7 @@ function WeightHero({ range, customRange, current, target, progress }: { range: 
         title="Weight progress"
         labels={labels}
         height={112}
-        legendMinHeight={30}
+        legendMinHeight={34}
         fillRemaining
         showYAxis
         yAxisFormatter={(value) => `${value.toFixed(1)}`}
@@ -294,13 +291,12 @@ function formatHomeDate(dateKey: string) {
 
 const styles = StyleSheet.create({
   modeContent: { gap: previewSpacing.sm },
-  weightHero: { gap: 5 },
-  weightRangeHeader: { minHeight: 22, alignItems: 'center', justifyContent: 'center' },
-  weightRangePill: { minHeight: 20, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
-  weightRangePillText: { fontSize: 9.5, lineHeight: 12, fontWeight: '600' },
-  weightSummaryRow: { minHeight: 38, flexDirection: 'row', alignItems: 'stretch' },
-  summaryKpi: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 3 },
-  summaryDivider: { width: StyleSheet.hairlineWidth, marginVertical: 2 },
+  weightHero: { gap: 10 },
+  weightRangeHeader: { minHeight: 20, alignItems: 'center', justifyContent: 'center', paddingTop: 1 },
+  weightRangeText: { fontSize: 11.5, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
+  weightSummaryRow: { minHeight: 46, flexDirection: 'row', alignItems: 'stretch', paddingHorizontal: 3 },
+  summaryKpi: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 4 },
+  summaryDivider: { width: StyleSheet.hairlineWidth, marginVertical: 5 },
   summaryLabel: { fontSize: 9.5, lineHeight: 12, textAlign: 'center' },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
   summaryValue: { fontSize: 18, lineHeight: 21, fontWeight: '700' },

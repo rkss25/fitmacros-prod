@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { CountPill } from './Controls';
@@ -26,22 +27,25 @@ export function ExpandableSection({
   collapsedContent?: ReactNode;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const Chevron = previewIcons.expand;
   const chevronProgress = useSharedValue(expanded ? 1 : 0);
-  useEffect(() => { chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: 180 }); }, [chevronProgress, expanded]);
+
+  useEffect(() => {
+    chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: motion.fast });
+  }, [chevronProgress, expanded, motion.fast]);
+
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
+
   return (
-    <Animated.View
-      layout={LinearTransition.duration(200)}
-      style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-    >
+    <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.header, pressed && { opacity: 0.78 }]}
+        style={({ pressed }) => [styles.header, pressed && { opacity: 0.82 }]}
       >
         <View style={styles.headerLeading}>
           {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
@@ -54,25 +58,15 @@ export function ExpandableSection({
         </View>
       </Pressable>
       {expanded ? (
-        <Animated.View
-          entering={FadeIn.duration(180)}
-          exiting={FadeOut.duration(120)}
-          layout={LinearTransition.duration(200)}
-          style={[styles.body, { borderTopColor: theme.colors.divider }]}
-        >
+        <Animated.View entering={FadeIn.duration(motion.fast)} style={[styles.body, { borderTopColor: theme.colors.divider }]}>
           {children}
         </Animated.View>
       ) : collapsedContent ? (
-        <Animated.View
-          entering={FadeIn.duration(160)}
-          exiting={FadeOut.duration(100)}
-          layout={LinearTransition.duration(200)}
-          style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}
-        >
+        <Animated.View entering={FadeIn.duration(motion.fast)} style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>
           {collapsedContent}
         </Animated.View>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }
 

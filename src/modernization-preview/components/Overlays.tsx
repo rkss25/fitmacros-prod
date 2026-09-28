@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Animated, BackHandler, ImageBackground, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Reanimated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
+import Reanimated, { FadeIn } from 'react-native-reanimated';
 
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -46,6 +47,7 @@ export function BottomSheetShell({
   footer?: ReactNode;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
   const translateY = useRef(new Animated.Value(0)).current;
   useOverlayDismiss(onClose);
@@ -55,13 +57,27 @@ export function BottomSheetShell({
     onPanResponderMove: (_event, gesture) => translateY.setValue(Math.max(0, gesture.dy)),
     onPanResponderRelease: (_event, gesture) => {
       if (gesture.dy > 86 || gesture.vy > 1.05) {
-        Animated.timing(translateY, { toValue: Math.max(240, viewportHeight * 0.65), duration: 180, useNativeDriver: true }).start(onClose);
+        if (motion.reducedMotion) {
+          onClose();
+          return;
+        }
+        Animated.timing(translateY, { toValue: Math.max(240, viewportHeight * 0.65), duration: motion.standard, useNativeDriver: true }).start(onClose);
+        return;
+      }
+      if (motion.reducedMotion) {
+        translateY.setValue(0);
         return;
       }
       Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start();
     },
-    onPanResponderTerminate: () => Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start(),
-  }), [onClose, translateY, viewportHeight]);
+    onPanResponderTerminate: () => {
+      if (motion.reducedMotion) {
+        translateY.setValue(0);
+        return;
+      }
+      Animated.spring(translateY, { toValue: 0, damping: 22, stiffness: 240, mass: 0.8, useNativeDriver: true }).start();
+    },
+  }), [motion.reducedMotion, motion.standard, onClose, translateY, viewportHeight]);
 
   return (
     <View style={styles.overlayRoot} pointerEvents="box-none">
@@ -87,26 +103,64 @@ export function BottomSheetShell({
 
 export function ConfirmationDialogShell({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   useOverlayDismiss(onClose);
   return (
-    <Reanimated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(110)} style={styles.dialogOverlay}>
+    <Reanimated.View entering={FadeIn.duration(motion.fast)} style={styles.dialogOverlay}>
       <Pressable accessibilityLabel="Dismiss confirmation" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} />
-      <Reanimated.View
+      <View
         accessibilityViewIsModal
-        entering={ZoomIn.duration(170)}
-        exiting={ZoomOut.duration(110)}
         style={[styles.dialogPanel, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}
       >
         <PreviewText variant="section" style={styles.dialogTitle}>{title}</PreviewText>
         <View style={styles.dialogBody}>{children}</View>
         <View style={styles.dialogActions}>{actions}</View>
-      </Reanimated.View>
+      </View>
     </Reanimated.View>
   );
 }
 
-export function ComposerLayout(props: Parameters<typeof BottomSheetShell>[0]) {
-  return <BottomSheetShell {...props} height="large" />;
+type ComposerShellProps = {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  footer?: ReactNode;
+  dim?: boolean;
+};
+
+export function ModalComposerShell({ title, children, onClose, footer, dim = true }: ComposerShellProps) {
+  const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const { height: viewportHeight } = useWindowDimensions();
+  useOverlayDismiss(onClose);
+  return (
+    <View style={styles.composerOverlay} pointerEvents="box-none">
+      {dim ? <Pressable accessibilityLabel="Dismiss composer" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
+      <Reanimated.View
+        accessibilityViewIsModal
+        entering={FadeIn.duration(motion.fast)}
+        style={[
+          styles.composerPanel,
+          { maxHeight: Math.max(320, viewportHeight * 0.88), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+          theme.shadows.raised,
+        ]}
+      >
+        {title ? (
+          <View style={styles.composerHeader}>
+            <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
+          </View>
+        ) : null}
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={styles.composerContent} showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+        {footer ? <View style={[styles.composerFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
+      </Reanimated.View>
+    </View>
+  );
+}
+
+export function ComposerLayout(props: ComposerShellProps) {
+  return <ModalComposerShell {...props} />;
 }
 
 export function AnchoredPopover({ children, onDismiss, align = 'right', top = 116 }: { children: ReactNode; onDismiss: () => void; align?: 'left' | 'right'; top?: number }) {
@@ -133,7 +187,7 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
   const title = mode === 'photo' ? 'Take a photo of your food' : 'Scan a barcode';
   const subtitle = mode === 'photo' ? 'Our AI will identify it and estimate the nutrition details.' : 'Point your camera at a product barcode and keep it inside the frame.';
   return (
-    <View style={styles.cameraRoot} accessibilityLabel={`${title} Preview simulation`}>
+    <View style={styles.cameraRoot} accessibilityLabel={`${title} camera view`}>
       <ImageBackground source={previewFoodCameraImage} resizeMode="cover" style={StyleSheet.absoluteFill} imageStyle={styles.cameraBackgroundImage}>
         <View style={styles.cameraDim} />
       </ImageBackground>
@@ -170,11 +224,11 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
         {['0.5', '1', '2'].map((zoom) => <View key={zoom} style={[styles.zoomPill, zoom === '1' && { backgroundColor: theme.accent.base }]}><PreviewText variant="caption" style={styles.whiteText}>{zoom}</PreviewText></View>)}
       </View>
       <View style={styles.cameraControls}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open gallery simulation" style={styles.cameraSideControl}><Gallery size={22} color="#FFFFFF" /><PreviewText variant="caption" style={styles.whiteMuted}>Gallery</PreviewText></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Capture photo' : 'Simulate barcode scan'} onPress={onComplete} style={({ pressed }) => [styles.captureOuter, pressed && { transform: [{ scale: 1.04 }] }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open gallery" style={styles.cameraSideControl}><Gallery size={22} color="#FFFFFF" /><PreviewText variant="caption" style={styles.whiteMuted}>Gallery</PreviewText></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Capture photo' : 'Scan barcode'} onPress={onComplete} style={({ pressed }) => [styles.captureOuter, pressed && { transform: [{ scale: 1.04 }] }]}>
           <View style={styles.captureInner} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Flip camera simulation" style={styles.cameraSideControl}><Flip size={22} color="#FFFFFF" /><PreviewText variant="caption" style={styles.whiteMuted}>Flip</PreviewText></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Flip camera" style={styles.cameraSideControl}><Flip size={22} color="#FFFFFF" /><PreviewText variant="caption" style={styles.whiteMuted}>Flip</PreviewText></Pressable>
       </View>
       <View style={[styles.cameraTips, { backgroundColor: theme.colors.surfaceRaised }]}> 
         <View style={styles.handle} />
@@ -204,6 +258,13 @@ const styles = StyleSheet.create({
   dialogTitle: { textAlign: 'center' },
   dialogBody: { gap: previewSpacing.xs },
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
+  composerOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
+  composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
+  composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
+  composerTitle: { flex: 1 },
+  composerScroll: { flexShrink: 1 },
+  composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
+  composerFooter: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderWidth: 1, borderBottomWidth: 0, borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' },
   handleTouchArea: { minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 44, height: 4, borderRadius: 2 },

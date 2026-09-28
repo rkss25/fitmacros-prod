@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-09-28 — Modernization Preview Home professional-polish regression corrective
+
+- Dialed the Home/shared interaction layer back from broad content/layout animation to restrained feedback only: removed full-mode/chart remount fades and geometry-warping expandable/record layout transitions, shortened shared timings, and kept motion focused on selection indicators, chevrons, press feedback, Search result feedback and newly loaded rows.
+- Removed the expanded Top Nav's left close X. Search now dismisses by outside tap, Escape, result activation, or scrolling the authenticated page; internal Preview review controls are excluded from product Search results.
+- Standardized no-photo logged entries on a muted visual slot with the shared Lucide Image icon, enlarged the compact Load more affordance, and changed confirmation Delete to the filled destructive treatment while removing Preview/test-environment wording from Home-facing confirmations and camera accessibility labels.
+- Moved shared form composers from the drag-handle bottom-sheet presentation to one centered responsive modal/popup shell for consistent mobile/PWA/desktop behavior. Non-composer detail sheets remain bottom sheets.
+- Rebalanced the fixed Weight Hero: selected period is now slightly larger standalone text rather than a pill, KPI/chart/legend spacing is distributed intentionally, and the shared chart shell now actually fills the HeroCard's remaining height.
+- Reworked the web native-date bridge so visible Calendar controls synchronously call the hidden platform `date` input's `showPicker()`/click path inside the originating user gesture, avoiding the state/RAF timing regression that could suppress browser date pickers. Deployed browser/PWA confirmation remains required.
+- Production authenticated UI, production stores, Firebase, billing, Brain/domain logic and unrelated modernization compositions were not changed.
+
+## 2026-09-28 — Modernization Preview Home motion-accessibility corrective
+
+- Added a Preview-only shared motion accessibility foundation that follows the browser/device Reduce Motion preference and keeps fast/standard/deliberate timings inside the approved restrained ranges.
+- Routed shared segmented/range indicators, expandable sections, logged-record list transitions, confirmation dialogs, bottom-sheet settling, Home mode changes, Search, and chart refreshes through the same Preview motion timing owner rather than adding screen-specific animation constants.
+- Smoothed Search entry/exit and pill feedback, including visible keyboard-selected results without introducing any default selected row; outside-dismiss behavior and the integrated Top Nav results surface remain intact.
+- Added a restrained shared chart-data fade for range changes so Weight chart data no longer swaps abruptly while keeping the existing Victory Native XL/Skia chart geometry and semantics unchanged.
+- Extended Modernization Preview source validation to guard Reduce Motion ownership, Search active-result feedback, and shared chart transitions. Production authenticated UI, stores, Firebase, billing, Brain/domain logic, and other screen compositions were not modified.
+- Calendar opening remains a deployed browser/PWA/native runtime acceptance item; source wiring was preserved and is not being relabeled as runtime-verified.
+
 ## 2026-09-28 — Modernization Preview Home shared-entry + motion corrective
 
 - Refined active Search into a true Top Nav expansion: vertically centered close/search controls, three neutral results by default with compact Show all, pill hover/press treatment, rounded-bottom integrated results, 75%-viewport scroll cap, and outside-tap dismissal.

@@ -1,3 +1,19 @@
+## 2026-09-28 — Home professional-polish regression corrective
+
+- Corrected the deployed motion regression by removing whole-content and geometry-changing animations from Home/shared structures. Expand/collapse and record cards no longer stretch text or card edges; restrained motion remains only where it communicates state without slowing the UI.
+- Expanded Search no longer has a left close X. It dismisses on outside interaction, Escape/result activation, or authenticated-page scrolling, and internal Preview review controls no longer appear in product Search results.
+- Logged entries without an actual photo use one muted Lucide Image placeholder; Load more is still compact but easier to see/tap; Delete confirmation uses a filled destructive action with production-like copy.
+- Shared form composers now render as centered responsive popup modals across mobile/PWA/desktop instead of bottom sheets. Weight Hero period text is no longer a pill, internal spacing is rebalanced, and the chart/legend consume the fixed HeroCard space intentionally.
+- Web calendar launching was rewritten to stay inside the originating user gesture and avoid deferred state/RAF picker suppression. Source wiring is corrected, but deployed browser/PWA calendar-open confirmation remains an acceptance gate.
+- Production authenticated screens and domain/data systems remain untouched.
+
+## 2026-09-28 — Modernization Preview Home motion-accessibility corrective
+
+- Verified the uploaded Home interaction/motion checkpoint against the actual Preview implementation rather than replaying prior assumptions. The remaining shared gap was motion accessibility/polish, not the already-corrected Home structure.
+- Added one Preview-only Reduce Motion-aware timing owner and applied it to shared tab/range indicators, Search state/result feedback, expandable sections, record-list transitions, confirmation dialogs, bottom-sheet settling, Home mode switching, and shared chart data refreshes.
+- Search keyboard selection now receives the same soft pill feedback as hover/press without introducing a default selected result. Weight chart range/data changes now use a restrained shared fade instead of an abrupt swap.
+- No production authenticated UI, production stores, Firebase, billing, Brain/domain calculations, or unrelated modernization screen composition was changed. Calendar visibility still requires deployed/browser/device confirmation before acceptance.
+
 ## 2026-09-28 — Home shared-entry and motion corrective
 
 - Search is now a vertically centered Top Nav expansion with three neutral initial results, compact Show all, pill-shaped hover/press feedback, rounded integrated results, bounded internal scrolling and outside-tap dismissal.

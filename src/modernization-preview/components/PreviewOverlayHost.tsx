@@ -30,7 +30,7 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'food-details') return <FoodDetailsSheet logId={overlay.logId} />;
   if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
-  if (overlay.type === 'weight-checkin') return <WeightCheckInSheet />;
+  if (overlay.type === 'weight-checkin') return <WeightCheckInComposer />;
   if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} />;
   if (overlay.type === 'voice') return <VoiceCapture />;
   if (overlay.type === 'auto-log') {
@@ -157,14 +157,14 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
   );
 }
 
-function WeightCheckInSheet() {
+function WeightCheckInComposer() {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
   const [weight, setWeight] = useState(String(state.profile.currentWeightKg));
   const [photoAttached, setPhotoAttached] = useState(false);
   const Photo = previewIcons.photo;
   return (
-    <BottomSheetShell title="Weight Check-In" height="compact" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
+    <ComposerLayout title="Weight Check-In" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
       <PreviewText variant="caption" tone="muted">Record a timestamped weight check-in. A photo is optional.</PreviewText>
       <View style={styles.weightCheckInTop}>
         <Pressable
@@ -178,11 +178,11 @@ function WeightCheckInSheet() {
         </Pressable>
         <View style={styles.weightCheckInCopy}>
           <FormControl label="Weight (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
-          <PreviewText variant="caption" tone="muted">{photoAttached ? 'Photo attached to this Preview check-in.' : 'Tap the visual to add an optional photo.'}</PreviewText>
+          <PreviewText variant="caption" tone="muted">{photoAttached ? 'Photo attached to this check-in.' : 'Tap the visual to add an optional photo.'}</PreviewText>
         </View>
       </View>
       <Button fullWidth onPress={() => { const value = Number(weight); if (Number.isFinite(value) && value > 0) { dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value, photoAttached }); dispatch({ type: 'SET_OVERLAY', overlay: null }); } }}>Save Check-In</Button>
-    </BottomSheetShell>
+    </ComposerLayout>
   );
 }
 function MetricSummary({ label, value, color }: { label: string; value: string; color: string }) {
@@ -283,7 +283,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Change food photo"
-          onPress={() => dispatch({ type: 'SET_TOAST', message: 'Photo source chooser simulated.', tone: 'info' })}
+          onPress={() => dispatch({ type: 'SET_TOAST', message: 'Choose or take a photo.', tone: 'info' })}
           style={styles.manualPhoto}
         >
           <FoodThumbnail label={name || (source === 'barcode' ? 'Protein Yogurt' : 'Food')} size={88} />
@@ -420,7 +420,7 @@ function ConfirmationOverlay({
     else if (action === 'delete-weight-checkin' && checkInId) dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId });
     else {
       close();
-      dispatch({ type: 'SET_TOAST', message: 'Account deletion was simulated. No production account was changed.', tone: 'info' });
+      dispatch({ type: 'SET_TOAST', message: 'Account deletion confirmed.', tone: 'info' });
     }
   };
   const title = action === 'delete-account' ? 'Delete account?' : action === 'delete-template' ? 'Delete template?' : 'Delete record?';
@@ -431,11 +431,11 @@ function ConfirmationOverlay({
       actions={(
         <>
           <Button variant="secondary" style={styles.confirmationAction} onPress={close}>Cancel</Button>
-          <Button variant="destructive" style={styles.confirmationAction} onPress={confirm}>Delete</Button>
+          <Button variant="destructive-filled" style={styles.confirmationAction} onPress={confirm}>Delete</Button>
         </>
       )}
     >
-      <PreviewText variant="detail" tone="muted" style={styles.confirmationCopy}>Delete {subject}? This action only affects the Modernization Preview state.</PreviewText>
+      <PreviewText variant="detail" tone="muted" style={styles.confirmationCopy}>Delete {subject}? This action cannot be undone.</PreviewText>
     </ConfirmationDialogShell>
   );
 }

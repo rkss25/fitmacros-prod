@@ -65,7 +65,6 @@ export function TrendChartShell({
   const yMin = values.length ? Math.min(...values) : 0;
   const yMax = values.length ? Math.max(...values) : 100;
   const yMid = yMin + (yMax - yMin) / 2;
-
   return (
     <View
       accessibilityLabel={`${title}. ${summary || 'Chart visualization with textual legend below.'}`}
@@ -167,6 +166,7 @@ export function ProjectionPathChart(props: Parameters<typeof TrendChartShell>[0]
 const styles = StyleSheet.create({
   shell: { borderWidth: 1, borderRadius: previewRadii.card, padding: previewSpacing.sm, gap: 6 },
   embeddedShell: { borderWidth: 0, borderRadius: 0, padding: 0 },
+  fillRemainingShell: { flex: 1, minHeight: 0 },
   header: { gap: 1 },
   chartTitle: { fontSize: 13.5, lineHeight: 18 },
   summary: { fontSize: 9, lineHeight: 11.5 },

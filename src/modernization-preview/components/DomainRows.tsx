@@ -43,7 +43,7 @@ export function FoodEntryRow({
   return (
     <RecordRowShell
       compact={compact}
-      leading={<FoodThumbnail label={food.name} size={compact ? 42 : 46} />}
+      leading={<FoodThumbnail label={food.name} size={compact ? 42 : 46} placeholder={Boolean(logged)} />}
       title={food.name}
       detail={detail}
       onPress={onPress}

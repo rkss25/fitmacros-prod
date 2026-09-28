@@ -151,5 +151,5 @@ export const previewElevation = Object.freeze({
 export const previewMotion = Object.freeze({
   fast: 120,
   standard: 180,
-  deliberate: 260,
+  deliberate: 180,
 });

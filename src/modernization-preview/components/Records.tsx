@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutUp, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
@@ -66,10 +67,7 @@ export function RecordRowShell({
 }) {
   const theme = usePreviewTheme();
   const Content = (
-    <Animated.View
-      entering={FadeInDown.duration(170)}
-      exiting={FadeOutUp.duration(140)}
-      layout={LinearTransition.duration(190)}
+    <View
       style={[
         styles.row,
         compact && styles.compactRow,
@@ -84,7 +82,7 @@ export function RecordRowShell({
         {metadata}
       </View>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-    </Animated.View>
+    </View>
   );
 
   if (!onPress) return Content;
@@ -116,26 +114,45 @@ export function RecordList<T>({
   pageSize?: number;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [animatedKeys, setAnimatedKeys] = useState<Set<string>>(() => new Set());
 
-  useEffect(() => setVisibleCount(pageSize), [pageSize, resetKey]);
+  useEffect(() => {
+    setVisibleCount(pageSize);
+    setAnimatedKeys(new Set());
+  }, [pageSize, resetKey]);
 
   if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
 
   const visible = items.slice(0, visibleCount);
   return (
     <View style={styles.listStack}>
-      {visible.map((item, index) => (
-        <Animated.View key={keyExtractor(item)} entering={FadeInDown.duration(170)} exiting={FadeOutUp.duration(140)} layout={LinearTransition.duration(190)}>
-          {renderItem(item, index)}
-        </Animated.View>
-      ))}
+      {visible.map((item, index) => {
+        const key = keyExtractor(item);
+        const row = renderItem(item, index);
+        return animatedKeys.has(key)
+          ? <Animated.View key={key} entering={FadeIn.duration(motion.fast)}>{row}</Animated.View>
+          : <View key={key}>{row}</View>;
+      })}
       {visibleCount < items.length ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Load more records"
-          onPress={() => setVisibleCount((count) => Math.min(count + pageSize, items.length))}
-          style={({ pressed }) => [styles.loadMore, { backgroundColor: pressed ? theme.colors.surfaceSoft : 'transparent' }]}
+          hitSlop={4}
+          onPress={() => {
+            const nextCount = Math.min(visibleCount + pageSize, items.length);
+            const nextKeys = items.slice(visibleCount, nextCount).map(keyExtractor);
+            setAnimatedKeys((current) => new Set([...current, ...nextKeys]));
+            setVisibleCount(nextCount);
+          }}
+          style={({ pressed }) => [
+            styles.loadMore,
+            {
+              backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
+              borderColor: theme.colors.border,
+            },
+          ]}
         >
           <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Load more</PreviewText>
         </Pressable>
@@ -148,10 +165,15 @@ export function MetricDot({ color }: { color: string }) {
   return <View style={[styles.metricDot, { backgroundColor: color }]} />;
 }
 
-export function FoodThumbnail({ label, size = 42 }: { label: string; size?: number }) {
+function EntryImagePlaceholder({ size }: { size: number }) {
   const theme = usePreviewTheme();
-  const initials = label.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
-  const source = resolveFoodArt(label);
+  const ImagePlaceholder = previewIcons.imagePlaceholder;
+  return <ImagePlaceholder size={Math.round(size * 0.42)} color={theme.colors.neutralIcon} strokeWidth={1.8} />;
+}
+
+export function FoodThumbnail({ label, size = 42, placeholder = false }: { label: string; size?: number; placeholder?: boolean }) {
+  const theme = usePreviewTheme();
+  const source = placeholder ? undefined : resolveFoodArt(label);
   return (
     <View
       style={[
@@ -164,15 +186,15 @@ export function FoodThumbnail({ label, size = 42 }: { label: string; size?: numb
           borderColor: theme.colors.border,
         },
       ]}
+      accessibilityLabel={placeholder ? 'No photo attached' : `${label} visual`}
     >
-      {source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <PreviewText variant="caption" tone="accent">{initials}</PreviewText>}
+      {source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}
     </View>
   );
 }
 
 export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number; hasPhoto?: boolean }) {
   const theme = usePreviewTheme();
-  const Scale = previewIcons.weight;
   const Photo = previewIcons.photo;
   return (
     <View
@@ -187,9 +209,9 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
           borderColor: theme.colors.border,
         },
       ]}
-      accessibilityLabel={hasPhoto ? 'Weight check-in photo' : 'Weight check-in photo placeholder'}
+      accessibilityLabel={hasPhoto ? 'Weight check-in photo attached' : 'No weight check-in photo attached'}
     >
-      {hasPhoto ? <Photo size={Math.round(size * 0.42)} color={theme.accent.foreground} /> : <Scale size={Math.round(size * 0.44)} color={theme.colors.neutralIcon} />}
+      {hasPhoto ? <Photo size={Math.round(size * 0.42)} color={theme.accent.foreground} /> : <EntryImagePlaceholder size={size} />}
     </View>
   );
 }
@@ -209,6 +231,6 @@ const styles = StyleSheet.create({
   thumb: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
   weightThumb: { position: 'relative' },
-  loadMore: { alignSelf: 'center', minHeight: 28, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.sm, alignItems: 'center', justifyContent: 'center' },
-  loadMoreText: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
+  loadMore: { alignSelf: 'center', minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
+  loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
 });

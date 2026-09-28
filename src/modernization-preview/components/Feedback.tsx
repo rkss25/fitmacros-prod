@@ -15,7 +15,7 @@ export function AppStateView({ state, title, message, onRetry }: { state: 'loadi
     <View style={[styles.stateView, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
       {state === 'loading' ? <ActivityIndicator color={theme.accent.foreground} /> : <Info size={24} color={state === 'error' ? theme.status.error : theme.accent.foreground} />}
       <PreviewText variant="section">{title || (state === 'loading' ? 'Loading' : state === 'empty' ? 'Nothing here yet' : 'Something went wrong')}</PreviewText>
-      <PreviewText variant="detail" tone="muted" style={styles.center}>{message || (state === 'loading' ? 'Keeping the layout stable while Preview data loads.' : state === 'empty' ? 'This fixture intentionally has no records.' : 'This is a recoverable Preview error state.')}</PreviewText>
+      <PreviewText variant="detail" tone="muted" style={styles.center}>{message || (state === 'loading' ? 'Loading your data…' : state === 'empty' ? 'There are no records to show yet.' : 'Something went wrong. Please try again.')}</PreviewText>
       {state === 'error' && onRetry ? <Button variant="secondary" size="small" onPress={onRetry}>Retry</Button> : null}
     </View>
   );

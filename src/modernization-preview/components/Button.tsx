@@ -6,7 +6,7 @@ import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
-export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive';
+export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructive-filled';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
 
 const heights: Record<PreviewButtonSize, number> = {
@@ -67,6 +67,8 @@ export function Button({
     ? { background: theme.accent.base, border: theme.accent.base, text: '#FFFFFF' }
     : variant === 'public-primary'
       ? { background: previewPublicPalette.forest, border: previewPublicPalette.forest, text: '#FFFFFF' }
+    : variant === 'destructive-filled'
+      ? { background: theme.status.error, border: theme.status.error, text: '#FFFFFF' }
     : variant === 'destructive'
       ? { background: 'transparent', border: theme.status.error, text: theme.status.error }
       : variant === 'secondary'
@@ -87,6 +89,7 @@ export function Button({
         pressed && !disabled && { transform: [{ scale: 0.985 }] },
         pressed && variant !== 'primary' && variant !== 'public-primary' && variant !== 'flat-primary' && { opacity: 0.76 },
         pressed && variant === 'flat-primary' && { backgroundColor: theme.accent.pressed },
+        pressed && variant === 'destructive-filled' && { opacity: 0.88 },
         pressed && variant === 'public-primary' && { backgroundColor: previewPublicPalette.forestDeep },
         style,
       ]}

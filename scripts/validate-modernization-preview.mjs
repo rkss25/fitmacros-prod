@@ -119,6 +119,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
+  if (expandable.includes('LinearTransition') || expandable.includes('layout={')) fail('Expandable sections must not use layout transitions that stretch text or card edges.');
 }
 
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
@@ -138,17 +139,29 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
   if (!controls.includes('borderRadius: previewRadii.pill')) fail('Search/date/range controls must use the shared pill geometry.');
 }
 
+if (exists('src/modernization-preview/foundation/motion.ts')) {
+  const motion = read('src/modernization-preview/foundation/motion.ts');
+  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion']) {
+    if (!motion.includes(token)) fail(`Preview motion accessibility contract is missing: ${token}`);
+  }
+} else {
+  fail('Preview motion accessibility foundation is missing.');
+}
+
 if (exists('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx')) {
   const webPicker = read('src/modernization-preview/components/NativeDatePickerLauncher.web.tsx');
   if (!webPicker.includes("type: 'date'") || !webPicker.includes('showPicker')) fail('Web calendar controls must expose a real native HTML date picker trigger.');
-  if (!webPicker.includes('nativeInputOverlayStyle') || !webPicker.includes("pointerEvents: 'auto'") || !webPicker.includes('onPointerDown')) fail('Web calendar controls must expose the actual native date input across the calendar hit target and active state.');
+  if (!webPicker.includes('hiddenNativeInputStyle') || !webPicker.includes("pointerEvents: 'none'") || !webPicker.includes('openNativePicker(inputRef.current)')) fail('Web calendar controls must launch the hidden native date input synchronously from the visible calendar control.');
+  if (webPicker.includes('requestAnimationFrame(() => openNativePicker')) fail('Web calendar picker launch must remain inside the originating user/native event rather than being deferred through requestAnimationFrame.');
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  if (!overlays.includes('PanResponder.create')) fail('BottomSheetShell must support handle-bar drag-down dismissal.');
-  const bottomSheetBlock = overlays.match(/export function BottomSheetShell\([\s\S]*?export function ComposerLayout/)?.[0] || '';
-  if (bottomSheetBlock.includes('label="Close"')) fail('BottomSheetShell must not render the removed composer X close control.');
+  if (!overlays.includes('PanResponder.create')) fail('BottomSheetShell must support handle-bar drag-down dismissal for non-composer detail sheets.');
+  const bottomSheetBlock = overlays.match(/export function BottomSheetShell\([\s\S]*?export function ConfirmationDialogShell/)?.[0] || '';
+  if (bottomSheetBlock.includes('label="Close"')) fail('BottomSheetShell must not render the removed X close control.');
+  if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
+  if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
 }
 
 if (exists('src/modernization-preview/state/types.ts')) {
@@ -158,7 +171,9 @@ if (exists('src/modernization-preview/state/types.ts')) {
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangePill', 'fillRemaining']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', "variant=\"flat-primary\"", 'progress=', 'weightRangeText', 'fillRemaining']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
+  if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
+  if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
   if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
   const logWeightBlock = home.match(/<Button[\s\S]*?>\s*Log weight\s*<\/Button>/)?.[0] || '';
   if (logWeightBlock.includes('icon=')) fail('Log weight must remain a flat text-only pill without an icon.');
@@ -168,18 +183,27 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('setActiveResultIndex(-1)')) fail('Search must not preselect or visually highlight a result by default.');
   if (!shells.includes('searchResultTitle') || !shells.includes("fontWeight: '400'")) fail('Search result titles must remain visually neutral rather than bold.');
-  for (const token of ['gap: 12', "alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
+  for (const token of ["alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop', 'activeResultIndex === resultIndex', 'searchResultHighlight', 'dismissSearchFromScroll', 'onSearchStateChange']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
+  if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
+  if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
 }
 
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['pageSize = 5', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Load more']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
+  for (const token of ['pageSize = 5', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Load more', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
+  if (records.includes('LinearTransition') || records.includes('layout={')) fail('Record rows/lists must not use geometry-warping layout transitions.');
 }
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
+}
+
+if (exists('src/modernization-preview/components/Feedback.tsx')) {
+  const feedback = read('src/modernization-preview/components/Feedback.tsx');
+  for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
@@ -190,7 +214,7 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
     'systemTheme', 'lightTheme', 'darkTheme', 'accent', 'cookies', 'support', 'faq', 'troubleshooting', 'status', 'contact',
     'feedback', 'terms', 'privacy', 'magicEmail', 'photo', 'barcode', 'voice', 'manual', 'favorite', 'autoLog', 'guide',
     'calories', 'eaten', 'burned', 'protein', 'carbs', 'fats', 'weight', 'activity', 'goal', 'exportPdf', 'reset',
-    'restorePurchase', 'info',
+    'restorePurchase', 'info', 'imagePlaceholder',
   ];
   for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Lucide registry is missing semantic key: ${key}`);
   for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles']) {
@@ -222,6 +246,8 @@ if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
   if (!chart.includes("from 'victory-native'")) fail('Shared Preview chart foundation is not using Victory Native XL.');
   if (!chart.includes('CartesianChart') || !chart.includes('<Line')) fail('Shared Preview chart foundation is missing CartesianChart/Line primitives.');
   if (!chart.includes('DashPathEffect') || !chart.includes('showYAxis')) fail('Shared Preview chart foundation must support dashed target lines and visible y-axis labels.');
+  if (!chart.includes('fillRemainingShell') || !chart.includes("flex: 1") || !chart.includes('legendFill')) fail('Shared Preview chart shell must fill the Weight Hero remainder and center its legend intentionally.');
+  if (chart.includes('chartTransitionKey') || chart.includes('FadeIn.duration(motion.standard)')) fail('Weight chart must not remount/fade the entire chart when ranges change.');
 }
 
 if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {

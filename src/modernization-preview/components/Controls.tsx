@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { previewMotion, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -14,14 +15,17 @@ export type SegmentedOption<T extends string> = { value: T; label: string; disab
 
 function useSlidingIndex(index: number) {
   const animatedIndex = useRef(new Animated.Value(index)).current;
+  const motion = usePreviewMotion();
   useEffect(() => {
-    Animated.timing(animatedIndex, {
+    const animation = Animated.timing(animatedIndex, {
       toValue: index,
-      duration: previewMotion.deliberate,
+      duration: motion.deliberate,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
-    }).start();
-  }, [animatedIndex, index]);
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [animatedIndex, index, motion.deliberate]);
   return animatedIndex;
 }
 

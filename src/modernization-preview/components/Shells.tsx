@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_PRIMARY_ROUTES, PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import type { PreviewPrimaryRoute } from '../state/types';
@@ -107,8 +108,9 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
   return Platform.OS === 'web' && !standaloneWeb ? <PublicSiteChrome>{content}</PublicSiteChrome> : content;
 }
 
-export function AuthenticatedTopNav() {
+export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: { dismissSignal?: number; onSearchStateChange?: (open: boolean) => void }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const { dispatch } = usePreviewState();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -117,14 +119,14 @@ export function AuthenticatedTopNav() {
   const [activeResultIndex, setActiveResultIndex] = useState(-1);
   const [showAllResults, setShowAllResults] = useState(false);
   const [hoveredRoute, setHoveredRoute] = useState<string | null>(null);
+  const [pressedRoute, setPressedRoute] = useState<string | null>(null);
   const Search = previewIcons.topSearch;
   const Bell = previewIcons.topNotifications;
-  const Close = previewIcons.close;
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return [];
-    return PREVIEW_SEARCH_INDEX.filter((item) => {
+    return PREVIEW_SEARCH_INDEX.filter((item) => item.group !== 'preview').filter((item) => {
       const haystack = [item.label, item.description, ...item.keywords].join(' ').toLowerCase();
       return haystack.includes(normalized);
     });
@@ -137,13 +139,19 @@ export function AuthenticatedTopNav() {
     setShowAllResults(false);
   }, [query]);
 
-  const closeSearch = () => {
+  const closeSearch = useCallback(() => {
     setSearching(false);
+    onSearchStateChange?.(false);
     setQuery('');
     setActiveResultIndex(-1);
     setShowAllResults(false);
     setHoveredRoute(null);
-  };
+    setPressedRoute(null);
+  }, [onSearchStateChange]);
+  useEffect(() => {
+    if (dismissSignal && searching) closeSearch();
+  }, [closeSearch, dismissSignal, searching]);
+
   const activateResult = (index = activeResultIndex) => {
     const item = results[index >= 0 ? index : 0] || results[0];
     if (!item) return;
@@ -151,14 +159,15 @@ export function AuthenticatedTopNav() {
     closeSearch();
   };
   const handleSearchKey = (key: string) => {
-    if (key === 'ArrowDown') setActiveResultIndex((current) => results.length ? Math.min(Math.max(current, -1) + 1, results.length - 1) : -1);
+    const navigableCount = showAllResults ? results.length : Math.min(results.length, 3);
+    if (key === 'ArrowDown') setActiveResultIndex((current) => navigableCount ? Math.min(Math.max(current, -1) + 1, navigableCount - 1) : -1);
     else if (key === 'ArrowUp') setActiveResultIndex((current) => current <= 0 ? -1 : current - 1);
     else if (key === 'Enter') activateResult();
   };
 
   const horizontalInset = width >= 720 ? previewSpacing.lg : previewSpacing.md;
   const searchTop = insets.top + 58;
-  const resultMaxHeight = Math.max(180, Math.round(height * 0.75) - searchTop);
+  const resultMaxHeight = Math.max(180, Math.min(Math.round(height * 0.75), height - searchTop - 12));
 
   return (
     <View
@@ -176,17 +185,16 @@ export function AuthenticatedTopNav() {
     >
       {searching ? (
         <>
-          <Pressable accessibilityLabel="Close search" onPress={closeSearch} style={[styles.searchDismissBackdrop, { top: searchTop, height }]} />
+          <Pressable accessibilityLabel="Dismiss search" onPress={closeSearch} style={styles.searchTopDismissBackdrop} />
+          <Pressable accessibilityLabel="Dismiss search" onPress={closeSearch} style={[styles.searchDismissBackdrop, { top: searchTop, height }]} />
           <View style={styles.searchTopRow}>
-            <IconButton framed size={40} label="Close search" onPress={closeSearch} icon={<Close size={18} color={theme.colors.neutralIcon} />} />
             <View style={styles.topSearchField}>
               <SearchField value={query} onChangeText={setQuery} placeholder="Search fitmacros" onEscape={closeSearch} onKeyPress={handleSearchKey} onSubmit={() => activateResult()} autoFocus />
             </View>
           </View>
           {query.trim() ? (
             <Animated.View
-              entering={FadeInDown.duration(170)}
-              exiting={FadeOutUp.duration(120)}
+              entering={FadeIn.duration(motion.fast)}
               style={[
                 styles.searchResults,
                 {
@@ -200,7 +208,7 @@ export function AuthenticatedTopNav() {
             >
               <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
               {results.length === 0 ? (
-                <PreviewText variant="detail" tone="muted" style={styles.searchEmpty}>No matching Preview destinations.</PreviewText>
+                <PreviewText variant="detail" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>
               ) : (
                 <ScrollView
                   keyboardShouldPersistTaps="handled"
@@ -211,19 +219,27 @@ export function AuthenticatedTopNav() {
                   {visibleResults.map((item, index) => {
                     const Icon = previewIcons[item.icon];
                     const resultIndex = results.findIndex((candidate) => candidate.route === item.route);
-                    const highlighted = item.route === hoveredRoute;
+                    const highlighted = item.route === hoveredRoute || item.route === pressedRoute || activeResultIndex === resultIndex;
                     return (
                       <Pressable
                         key={item.route}
                         accessibilityRole="button"
+                        accessibilityState={{ selected: activeResultIndex === resultIndex }}
                         onHoverIn={() => setHoveredRoute(item.route)}
                         onHoverOut={() => setHoveredRoute((current) => current === item.route ? null : current)}
+                        onPressIn={() => setPressedRoute(item.route)}
+                        onPressOut={() => setPressedRoute((current) => current === item.route ? null : current)}
                         onPress={() => activateResult(resultIndex)}
-                        style={({ pressed }) => [
-                          styles.searchResultRow,
-                          { backgroundColor: pressed || highlighted ? theme.colors.surfaceSoft : 'transparent' },
-                        ]}
+                        style={styles.searchResultRow}
                       >
+                        {highlighted ? (
+                          <Animated.View
+                            pointerEvents="none"
+                            entering={FadeIn.duration(motion.fast)}
+                            exiting={FadeOut.duration(motion.fast)}
+                            style={[styles.searchResultHighlight, { backgroundColor: theme.colors.surfaceSoft }]}
+                          />
+                        ) : null}
                         <View style={styles.searchResultIcon}><Icon size={17} color={theme.colors.neutralIcon} /></View>
                         <View style={styles.searchResultCopy}>
                           <PreviewText variant="detail" style={styles.searchResultTitle}>{item.label}</PreviewText>
@@ -249,13 +265,13 @@ export function AuthenticatedTopNav() {
           ) : null}
         </>
       ) : (
-        <>
+        <View style={styles.topNavDefaultRow}>
           <BrandLockup />
           <View style={styles.topNavActions}>
-            <IconButton label="Search" onPress={() => setSearching(true)} icon={<Search size={21} color={theme.colors.neutralIcon} />} />
+            <IconButton label="Search" onPress={() => { setSearching(true); onSearchStateChange?.(true); }} icon={<Search size={21} color={theme.colors.neutralIcon} />} />
             <IconButton label="Notifications" onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })} icon={<Bell size={21} color={theme.colors.neutralIcon} />} />
           </View>
-        </>
+        </View>
       )}
     </View>
   );
@@ -300,12 +316,21 @@ export function AuthenticatedScreenShell({ children, activeRoute, floatingAction
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = 430;
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchDismissSignal, setSearchDismissSignal] = useState(0);
+  const dismissSearchFromScroll = () => {
+    if (!searchOpen) return;
+    setSearchOpen(false);
+    setSearchDismissSignal((value) => value + 1);
+  };
   return (
     <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
-      <AuthenticatedTopNav />
+      <AuthenticatedTopNav dismissSignal={searchDismissSignal} onSearchStateChange={setSearchOpen} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onScroll={dismissSearchFromScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={[
           styles.screenContent,
           {
@@ -389,15 +414,18 @@ const styles = StyleSheet.create({
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
   topNav: { minHeight: 58, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 400, overflow: 'visible' },
   topNavSearching: { alignItems: 'center', borderBottomWidth: 0 },
+  topNavDefaultRow: { width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
-  searchTopRow: { flex: 1, width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  searchTopRow: { flex: 1, width: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   topSearchField: { flex: 1, minWidth: 0 },
+  searchTopDismissBackdrop: { ...StyleSheet.absoluteFillObject, zIndex: 1, backgroundColor: 'transparent' },
   searchDismissBackdrop: { position: 'absolute', left: 0, right: 0, zIndex: 250, backgroundColor: 'transparent' },
   searchResults: { position: 'absolute', left: 0, right: 0, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, zIndex: 300, overflow: 'hidden' },
   searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
   searchResultScroll: { width: '100%' },
   searchResultContent: { gap: 4, paddingBottom: 2 },
-  searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: 10, borderRadius: previewRadii.pill },
+  searchResultRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: 10, borderRadius: previewRadii.pill, position: 'relative', overflow: 'hidden' },
+  searchResultHighlight: { ...StyleSheet.absoluteFillObject, borderRadius: previewRadii.pill },
   searchResultIcon: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
   searchResultTitle: { fontWeight: '400' },
   searchResultCopy: { flex: 1 },
