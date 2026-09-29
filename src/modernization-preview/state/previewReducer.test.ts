@@ -60,6 +60,19 @@ describe('Modernization Preview reducer', () => {
     expect(state.route).toBe('more');
   });
 
+  it('preserves Home mode and Weight range as Preview-local structural state', () => {
+    let state = createInitialPreviewState();
+    state = previewReducer(state, { type: 'SET_HOME_MODE', mode: 'weight' });
+    state = previewReducer(state, { type: 'SET_HOME_WEIGHT_RANGE', range: '3M' });
+    expect(state.homeMode).toBe('weight');
+    expect(state.homeWeightRange).toBe('3M');
+
+    state = previewReducer(state, { type: 'SET_HOME_MODE', mode: 'nutrients' });
+    state = previewReducer(state, { type: 'SET_HOME_DATE', date: '2026-09-26' });
+    expect(state.homeMode).toBe('nutrients');
+    expect(state.homeDate).toBe('2026-09-26');
+  });
+
   it('supports independent theme/accent and scenario review state', () => {
     let state = createInitialPreviewState();
     state = previewReducer(state, { type: 'SET_THEME', mode: 'dark' });

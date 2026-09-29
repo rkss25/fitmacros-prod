@@ -54,6 +54,7 @@ export function RecordSection({
   children,
   collapsible = false,
   defaultExpanded = true,
+  borderless = false,
 }: {
   title: string;
   icon?: ReactNode;
@@ -61,10 +62,11 @@ export function RecordSection({
   children: ReactNode;
   collapsible?: boolean;
   defaultExpanded?: boolean;
+  borderless?: boolean;
 }) {
   if (collapsible) {
     return (
-      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded}>
+      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} borderless={borderless} showDivider={!borderless}>
         {children}
       </ExpandableSection>
     );

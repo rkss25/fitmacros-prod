@@ -82,6 +82,7 @@ export function NutritionSummaryHero({
   const theme = usePreviewTheme();
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
+  const calorieRingSize = isWide ? 142 : width < 360 ? 96 : width < 400 ? 112 : 124;
   const Eaten = previewIcons.eaten;
   const Burned = previewIcons.burned;
   const remaining = Math.max(0, targets.calories - calories + burned);
@@ -92,7 +93,7 @@ export function NutritionSummaryHero({
     { label: 'Fats', value: fats, target: targets.fatG, color: theme.metrics.fats },
   ];
   return (
-    <HeroCard style={[styles.nutritionHero, isWide && styles.nutritionHeroWide]}>
+    <HeroCard geometry="home" style={[styles.nutritionHero, isWide && styles.nutritionHeroWide]}>
       <View style={[styles.calorieTriptych, isWide && styles.calorieTriptychWide]}>
         <View style={styles.energyMetricSide}>
           <View style={styles.energyLabel}><Eaten size={16} color={theme.metrics.eaten} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>eaten</PreviewText></View>
@@ -106,7 +107,7 @@ export function NutritionSummaryHero({
             displayValue={remaining.toLocaleString()}
             suffix=""
             color={theme.metrics.calories}
-            size={isWide ? 142 : 124}
+            size={calorieRingSize}
             strokeWidth={isWide ? 10 : 9}
             labelInside
           />
@@ -158,7 +159,7 @@ export function WeightSummaryHero({
   const changeFromStart = currentWeightKg - startingWeightKg;
 
   return (
-    <HeroCard style={[styles.weightSummaryHero, isWide && styles.weightSummaryHeroWide]}>
+    <HeroCard geometry="home" style={[styles.weightSummaryHero, isWide && styles.weightSummaryHeroWide]}>
       <View style={styles.weightRingArea}>
         <MetricRing
           label="kg"
@@ -434,8 +435,8 @@ const styles = StyleSheet.create({
   nutritionHeroWide: { gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
   calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flex: 1 },
   calorieTriptychWide: { paddingHorizontal: 22 },
-  remainingRingCell: { flex: 1.25, minWidth: 132, alignItems: 'center', justifyContent: 'center' },
-  energyMetricSide: { flex: 1, minWidth: 92, alignItems: 'center', justifyContent: 'center', gap: 0 },
+  remainingRingCell: { flex: 1.25, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  energyMetricSide: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 0 },
   energyLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
   energyValue: { fontSize: 20, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
   energyValueWide: { fontSize: 22, lineHeight: 25 },

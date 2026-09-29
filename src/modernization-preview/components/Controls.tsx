@@ -162,6 +162,7 @@ export function RangeSelector<T extends string>({
   onCustomRangeChange,
   minimumDate,
   maximumDate,
+  density = 'compact',
 }: Omit<Parameters<typeof SegmentedControl<T>>[0], 'compact'> & {
   onCalendar?: () => void;
   customSelected?: boolean;
@@ -169,6 +170,7 @@ export function RangeSelector<T extends string>({
   onCustomRangeChange?: (range: DateRangeValue) => void;
   minimumDate?: string;
   maximumDate?: string;
+  density?: 'compact' | 'standard';
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -179,8 +181,8 @@ export function RangeSelector<T extends string>({
   const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
   const animatedIndex = useSharedValue(selectedIndex);
-  const totalSlots = options.length + 1;
-  const slotWidth = width ? (width - 6) / totalSlots : 0;
+  const totalSlots = options.length + (hasCalendar ? 1 : 0);
+  const slotWidth = width && totalSlots ? (width - 6) / totalSlots : 0;
 
   useEffect(() => {
     animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
@@ -190,7 +192,9 @@ export function RangeSelector<T extends string>({
     transform: [{ translateX: animatedIndex.value * slotWidth }],
   }), [slotWidth]);
 
-  if (!hasCalendar) return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
+  if (!hasCalendar && density === 'compact') {
+    return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
+  }
 
   const calendarTrigger = (open: () => void) => (
     <Pressable
@@ -213,7 +217,7 @@ export function RangeSelector<T extends string>({
     >
       {slotWidth > 0 ? (
         <Animated.View
-          style={[{ pointerEvents: "none" },
+          style={[{ pointerEvents: 'none' },
             styles.rangeIndicator,
             {
               width: Math.max(0, slotWidth - 2),
@@ -241,17 +245,19 @@ export function RangeSelector<T extends string>({
           </Pressable>
         );
       })}
-      {onCustomRangeChange && customRange ? (
-        <DateRangeLauncher
-          value={customRange}
-          minimumDate={minimumDate}
-          maximumDate={maximumDate}
-          onChange={onCustomRangeChange}
-          onActiveChange={setCalendarActive}
-        >
-          {(open) => calendarTrigger(open)}
-        </DateRangeLauncher>
-      ) : calendarTrigger(onCalendar || (() => undefined))}
+      {hasCalendar ? (
+        onCustomRangeChange && customRange ? (
+          <DateRangeLauncher
+            value={customRange}
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
+            onChange={onCustomRangeChange}
+            onActiveChange={setCalendarActive}
+          >
+            {(open) => calendarTrigger(open)}
+          </DateRangeLauncher>
+        ) : calendarTrigger(onCalendar || (() => undefined))
+      ) : null}
     </View>
   );
 }
@@ -300,8 +306,8 @@ export function DateNavigator({
   );
 
   return (
-    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}> 
-      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}> 
+    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
+      <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
           <Previous size={18} color={theme.colors.neutralIcon} />
         </Pressable>
@@ -371,7 +377,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
 export function CountPill({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}> 
+    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}>
       <PreviewText variant="caption" style={[styles.pillText, { color: tone === 'accent' ? theme.accent.foreground : theme.colors.textMuted }]}>{children}</PreviewText>
     </View>
   );

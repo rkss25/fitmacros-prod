@@ -1,12 +1,20 @@
 # Modernization Preview — Stage A foundation
 
-Updated: 2026-09-28
+Updated: 2026-09-29
 
 ## Status
 
 Stage A establishes the isolated Modernization Preview foundation required by the fitmacros UI/UX Modernization Masterplan v1.4. It is a **Preview-only source implementation**. It does not restyle production authenticated screens and it does not close any production migration, native-device, provider, store, billing, Firebase, Brain, or release-readiness gate.
 
 The Preview is launched from Admin and enters a separate `/modernization` Expo Router route group. Its runtime intentionally bypasses the production authenticated theme, auth-session, web bootstrap, and native platform bootstrap providers. The only production-facing product change is the narrow Admin launcher and root route-boundary wiring needed to enter/exit the isolated Preview.
+
+## 2026-09-29 Home structure-first corrective
+
+This checkpoint supersedes the temporary Home carousel simplification as the current Preview structure. Home now exposes one explicit `Nutrients | Weight` shared segmented control. Nutrients uses the shared fixed 44px Date Navigator; Weight uses the same control family for the five equal `1W / 1M / 3M / 6M / 1Y` ranges. Both modes consume the same Home-specific HeroCard footprint (286px compact / 320px wide) so switching mode cannot resize the outer Hero structure. The larger generic Preview HeroCard contract remains untouched for unrelated screens.
+
+`AuthenticatedScreenShell` and `AuthenticatedTopNav` now consume the same responsive authenticated gutter tokens (16px compact / 24px wide) inside the existing 960px workspace. Top Nav again owns global Search + Bell; More owns appearance/settings rather than a second product-search surface. Guide keeps the shared title + CountPill + far-right disclosure structure and retains the primary recommendation while collapsed. Home Food Log and Weight Log use the same borderless expandable section shell and canonical record-row family; Weight continues through the existing Preview Weight Check-In overlay instead of adding a new workflow.
+
+The floating Bottom Nav keeps its existing overall shell, current icons and centered Accent `+`. This pass adds only a low-weight translucent active pointer behind non-center destinations and derives content clearance from shared nav/safe-area geometry. Notched/cradled geometry, custom icon artwork, advanced motion, decorative effects and dark-theme fine tuning remain explicitly deferred until Home structure is approved. Production authenticated UI, stores, Firebase, billing, Brain/domain logic and real-user data remain untouched.
 
 ## 2026-09-28 Home deployed-review interaction/detail corrective
 

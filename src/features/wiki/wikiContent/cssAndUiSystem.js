@@ -23,6 +23,21 @@ export const cssAndUiSystemArticle = {
       ],
     },
     {
+      id: 'modernization-preview-home-structure-2026-09-29',
+      title: 'Modernization Preview Home Structure — September 2026',
+      body: [
+        {
+          type: 'paragraph',
+          text: 'The isolated Modernization Preview Home now uses the structure-first shared contract: AuthenticatedScreenShell and AuthenticatedTopNav share responsive 16px compact / 24px wide gutters inside the 960px workspace; Top Nav owns Search + Bell; Home owns one Nutrients | Weight segmented control; Nutrients uses the shared 44px Date Navigator; Weight uses the same 44px control family for 1W / 1M / 3M / 6M / 1Y; and both modes consume the same Home HeroCard footprint (286px compact / 320px wide). Guide, Food Log and Weight Log remain shared section/record compositions rather than screen-local layouts.',
+        },
+        {
+          type: 'note',
+          title: 'Structure Before Ornament',
+          text: 'The floating Preview Bottom Nav keeps its current overall shell, icons and centered Plus. Its active non-center destination may use the approved subtle translucent pointer, but custom icon artwork, notched/cradled nav geometry, notched HeroCard silhouettes, advanced motion and decorative polish are intentionally deferred. Production authenticated UI is not changed by this Preview contract.',
+        },
+      ],
+    },
+    {
       id: 'css-ownership-model',
       title: 'CSS Ownership Model',
       body: [

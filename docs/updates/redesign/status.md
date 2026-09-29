@@ -1,3 +1,12 @@
+## 2026-09-29 — Home structure-first corrective checkpoint
+
+- Replaced the temporary Home swipe-carousel ownership with the approved explicit shared `Nutrients | Weight` segmented control. Nutrients now owns the shared 44px Date Navigator; Weight owns the same-height five-segment `1W / 1M / 3M / 6M / 1Y` selector.
+- Both Home modes consume a dedicated shared Home HeroCard footprint (286px compact / 320px wide), preserving equal outer geometry while leaving unrelated Preview HeroCards on their existing responsive contract.
+- Guide remains the shared expandable section with title-adjacent CountPill, far-right disclosure action and persistent collapsed primary recommendation. Food Log and Weight Log now share the borderless expandable record-section system and existing canonical rows/actions.
+- Authenticated shell gutters are centralized at 16px compact / 24px wide. Top Nav again owns global Search + Bell; More retains Theme/Accent settings without duplicate Search.
+- Floating Bottom Nav keeps the current shell, icons and center `+`. Only the requested subtle translucent active-location pointer and geometry-derived safe-area/content clearance were added. Notch geometry, replacement icons, advanced motion, dark-theme fine tuning and other screen redesigns remain deferred.
+- This remains an isolated Preview-only source checkpoint. Browser/PWA/native visual acceptance is still open, and production authenticated UI/domain/data behavior was not changed.
+
 ## 2026-09-28 — Login-shell runtime blocker corrective
 
 The deployed shared-component convergence checkpoint exposed a blank-screen runtime regression before the Preview could render: `PublicSiteChrome` and `AuthLoginShell` referenced responsive `width` without owning it through `useWindowDimensions()`. The missing hooks are restored, and the Preview source validator now guards responsive width ownership across those shells plus `AuthenticatedTopNav`. This is a narrow Preview runtime corrective only; the underlying shared-component convergence work is preserved and production authenticated/domain/data paths remain untouched. Deployed browser/PWA confirmation is still required.

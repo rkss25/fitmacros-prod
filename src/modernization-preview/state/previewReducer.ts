@@ -11,6 +11,7 @@ import type {
   PreviewFoodMode,
   PreviewInsightsMode,
   PreviewHistoryMode,
+  PreviewHomeMode,
   PreviewOverlay,
   PreviewRoute,
   PreviewScenarioKey,
@@ -32,8 +33,10 @@ export type PreviewAction =
   | { type: 'SET_FOOD_MODE'; mode: PreviewFoodMode }
   | { type: 'SET_INSIGHTS_MODE'; mode: PreviewInsightsMode }
   | { type: 'SET_HISTORY_MODE'; mode: PreviewHistoryMode }
+  | { type: 'SET_HOME_MODE'; mode: PreviewHomeMode }
   | { type: 'SET_ADJUSTMENT_DATE'; date: string }
   | { type: 'SET_HOME_DATE'; date: string }
+  | { type: 'SET_HOME_WEIGHT_RANGE'; range: PreviewState['homeWeightRange'] }
   | { type: 'SET_HISTORY_RANGE'; range: PreviewState['historyRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_INSIGHTS_RANGE'; range: PreviewState['insightsRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_OVERLAY'; overlay: PreviewOverlay }
@@ -254,10 +257,14 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
       return { ...state, insightsMode: action.mode, overlay: null };
     case 'SET_HISTORY_MODE':
       return { ...state, historyMode: action.mode, overlay: null };
+    case 'SET_HOME_MODE':
+      return { ...state, homeMode: action.mode, overlay: null };
     case 'SET_ADJUSTMENT_DATE':
       return { ...state, adjustmentDate: action.date };
     case 'SET_HOME_DATE':
       return { ...state, homeDate: action.date };
+    case 'SET_HOME_WEIGHT_RANGE':
+      return { ...state, homeWeightRange: action.range };
     case 'SET_HISTORY_RANGE':
       return { ...state, historyRange: action.range, historyCustomRange: action.customRange ? { ...action.customRange } : state.historyCustomRange };
     case 'SET_INSIGHTS_RANGE':
@@ -508,8 +515,10 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         foodMode: 'quick-log',
         insightsMode: 'insights',
         historyMode: 'history',
+        homeMode: 'nutrients',
         adjustmentDate: '2026-09-26',
         homeDate: '2026-09-27',
+        homeWeightRange: '1M',
         historyRange: '1M',
         historyCustomRange: { start: '2026-09-01', end: '2026-09-27' },
         insightsRange: '1M',

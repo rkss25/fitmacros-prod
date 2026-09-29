@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
 
-import { previewHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewHeroGeometry, previewHomeHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
 import { PreviewText } from './PreviewText';
@@ -23,10 +23,16 @@ export function SurfaceCard({ children, style, ...props }: PropsWithChildren<Vie
   );
 }
 
-export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
+export function HeroCard({
+  children,
+  style,
+  geometry = 'standard',
+  ...props
+}: PropsWithChildren<ViewProps & { geometry?: 'standard' | 'home' }>) {
   const theme = usePreviewTheme();
   const { width } = useWindowDimensions();
-  const height = width >= previewHeroGeometry.breakpoint ? previewHeroGeometry.wideHeight : previewHeroGeometry.compactHeight;
+  const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
+  const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   return (
     <View
       {...props}

@@ -1,6 +1,6 @@
 # Modernization Preview — approved mockup coverage
 
-Updated: 2026-09-28
+Updated: 2026-09-29
 
 ## Purpose
 
@@ -8,12 +8,14 @@ This document records the Stage A mockup-driven composition implemented inside t
 
 The approved masterplan images are **visual references only**. They are not embedded as screenshots inside the Preview. The Preview recreates the approved structures through the shared modernization Foundation, structural primitives, domain-aware shared components, local deterministic fixtures, and thin screen compositions.
 
+**2026-09-29 structure-first review note:** compare Home hierarchy, spacing, Hero/section proportions, record readability and floating-nav clearance against the approved Nutrients/Weight references. Custom icon artwork and notched Hero/Bottom Nav silhouettes remain intentionally deferred, while the written shared Home tabs/date/range structure remains authoritative.
+
 ## Coverage contract
 
 | Approved state | Preview implementation | How to reach/review it |
 | --- | --- | --- |
-| Home — Nutrients | `PreviewHomeScreen` + canonical responsive HeroCard, shared Date Navigator + compact calendar modal, persistent collapsed Guide highlight, canonical Food Log rows | Complete Preview onboarding → Home → Nutrients |
-| Home — Weight | `PreviewHomeScreen` + canonical fixed HeroCard, shared native range pill, labeled/legend chart, Guide, paged Weight Log + Log weight action | Home → Weight |
+| Home — Nutrients | `PreviewHomeScreen` + shared `Nutrients / Weight` pill tabs, shared 44px Date Navigator, 286px compact Home HeroCard, persistent collapsed Guide highlight, borderless canonical Food Log rows | Complete Preview onboarding → Home → Nutrients |
+| Home — Weight | `PreviewHomeScreen` + shared `Nutrients / Weight` pill tabs, 44px `1W / 1M / 3M / 6M / 1Y` range selector, the same canonical Home HeroCard footprint, Guide, canonical Weight Log + Log weight action | Home → Weight |
 | Food Details popup | Shared `ModalWindowShell` + rich food details composition | Home Nutrients → tap a food name/image |
 | Top Navigation — search active | Shared `AuthenticatedTopNav` in-place search/results | Tap Search in any primary authenticated Preview destination |
 | History — review | `PreviewHistoryScreen` + range summary + Daily Breakdown | Bottom nav → History → History |

@@ -1,3 +1,12 @@
+## 2026-09-29 — Modernization Preview Home structure-first corrective
+
+- Restored the approved explicit Home structure after the temporary swipe-carousel simplification: one shared `Nutrients | Weight` segmented control now owns Home mode, Nutrients uses the shared 44px Date Navigator, and Weight uses the same 44px range-control family for `1W / 1M / 3M / 6M / 1Y`.
+- Added a Home-specific canonical HeroCard geometry contract (286px compact / 320px wide) consumed by both Nutrients and Weight without changing the larger shared Hero geometry used by unrelated Preview screens. The Home screen keeps a stable full-width footprint when modes or expandable sections change.
+- Restored Food Log / Weight Log as shared borderless expandable sections using the existing canonical record rows, CountPills, confirmation-gated remove action and existing Weight Check-In overlay. No production nutrition, weight, Brain or persistence logic was changed.
+- Re-aligned authenticated shell ownership around shared 16px compact / 24px wide gutters. Top Nav again owns global Search + Bell, while More retains Theme/Accent settings without a duplicate Search surface.
+- Kept the existing floating Bottom Nav and center `+` structure, added only a restrained translucent active-location pointer behind Home/History/Insights/More, and derived scroll clearance from the shared nav/safe-area geometry so content cannot finish behind the floating shell. Notch geometry, custom icons, decorative polish and complex motion remain deliberately deferred.
+- Updated Preview source guards and modernization documentation to protect this structure-first contract. Production authenticated UI and domain/data systems remain untouched; deployed browser/PWA/native visual acceptance is still required.
+
 ## 2026-09-28 — Modernization Preview login-shell runtime blocker corrective
 
 - Fixed the deployed blank-screen regression introduced during the shared-shell convergence pass: `PublicSiteChrome` and `AuthLoginShell` again read responsive `width` from `useWindowDimensions()` before using it for browser-nav visibility and login-shell padding.
