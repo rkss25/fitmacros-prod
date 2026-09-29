@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
@@ -10,9 +10,8 @@ import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialog
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
-import { FoodThumbnail, WeightThumbnail, RecordList } from './Records';
-import { FoodEntryRow } from './DomainRows';
-import { SectionCard } from './Cards';
+import { FoodThumbnail, WeightThumbnail, RecordList, RecordSection } from './Records';
+import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker, MEAL_CATEGORY_OPTIONS } from './FoodWorkspace';
 import { EditScenarioComposer } from './Simulator';
@@ -53,10 +52,6 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const log = state.foodLogs.find((item) => item.id === logId);
   const template = log ? state.foodTemplates.find((item) => item.id === log.templateId) : undefined;
   if (!log) return null;
-  const Calories = previewIcons.calories;
-  const Protein = previewIcons.protein;
-  const Carbs = previewIcons.carbs;
-  const Fat = previewIcons.fats;
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const description = log.description || template?.description || 'Logged food';
   const serving = log.serving || template?.serving || '1 serving';
@@ -70,12 +65,7 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
         </View>
       </View>
-      <View style={styles.foodMetricRow}>
-        <FoodMetricTile icon={<Calories size={16} color={theme.metrics.calories} />} label="Calories" value={`${log.calories} kcal`} color={theme.metrics.calories} />
-        <FoodMetricTile icon={<Protein size={16} color={theme.metrics.protein} />} label="Protein" value={`${log.proteinG} g`} color={theme.metrics.protein} />
-        <FoodMetricTile icon={<Carbs size={16} color={theme.metrics.carbs} />} label="Carbs" value={`${log.carbsG} g`} color={theme.metrics.carbs} />
-        <FoodMetricTile icon={<Fat size={16} color={theme.metrics.fats} />} label="Fat" value={`${log.fatG} g`} color={theme.metrics.fats} />
-      </View>
+      <InlineNutritionMetrics calories={log.calories} proteinG={log.proteinG} carbsG={log.carbsG} fatG={log.fatG} style={styles.foodDetailNutrition} />
       <View style={styles.foodMetaGrid}>
         <FoodMetaItem label="Default serving" value={serving} />
         <FoodMetaItem label="Category" value={log.category} />
@@ -102,15 +92,10 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={<Button fullWidth onPress={() => { dispatch({ type: 'SET_ADJUSTMENT_DATE', date }); dispatch({ type: 'SET_HISTORY_MODE', mode: 'adjustment' }); }}>Adjustment</Button>}
     >
-      <View style={styles.metricSummaryRow}>
-        <MetricSummary label="Calories" value={totals.calories.toLocaleString()} color={theme.metrics.calories} />
-        <MetricSummary label="Protein" value={`${totals.protein}g`} color={theme.metrics.protein} />
-        <MetricSummary label="Carbs" value={`${totals.carbs}g`} color={theme.metrics.carbs} />
-        <MetricSummary label="Fat" value={`${totals.fats}g`} color={theme.metrics.fats} />
-      </View>
-      <SectionCard title="Foods logged" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={displayLogs.length}>
+      <InlineNutritionMetrics calories={totals.calories} proteinG={totals.protein} carbsG={totals.carbs} fatG={totals.fats} style={styles.modalNutritionSummary} />
+      <RecordSection title="Foods logged" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={displayLogs.length}>
         <RecordList items={displayLogs} keyExtractor={(log) => log.id} emptyText="No foods logged." renderItem={(log) => <FoodEntryRow food={log} logged={log} />} />
-      </SectionCard>
+      </RecordSection>
     </ModalWindowShell>
   );
 }
@@ -126,14 +111,9 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
   const Add = previewIcons.add;
   return (
     <ComposerLayout title={`Add food · ${formatDate(date)}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <View style={styles.metricSummaryRow}>
-        <MetricSummary label="Calories" value={totals.calories.toLocaleString()} color={theme.metrics.calories} />
-        <MetricSummary label="Protein" value={`${totals.protein}g`} color={theme.metrics.protein} />
-        <MetricSummary label="Carbs" value={`${totals.carbs}g`} color={theme.metrics.carbs} />
-        <MetricSummary label="Fat" value={`${totals.fats}g`} color={theme.metrics.fats} />
-      </View>
+      <InlineNutritionMetrics calories={totals.calories} proteinG={totals.protein} carbsG={totals.carbs} fatG={totals.fats} style={styles.modalNutritionSummary} />
       <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
-      <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
+      <RecordSection title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
       <RecordList items={visible} keyExtractor={(food) => food.id} resetKey={query} emptyText="No foods match this search." renderItem={(food) => (
         <View key={food.id}>
           <FoodEntryRow food={food}
@@ -150,7 +130,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
           ) : null}
         </View>
       )} />
-      </SectionCard>
+      </RecordSection>
     </ComposerLayout>
   );
 }
@@ -198,18 +178,6 @@ function WeightCheckInComposer() {
     </ComposerLayout>
   );
 }
-function FoodMetricTile({ icon, label, value, color }: { icon: ReactNode; label: string; value: string; color: string }) {
-  return (
-    <View style={[styles.foodMetricTile, { borderColor: color }]}> 
-      <View style={styles.foodMetricTileHeader}>
-        {icon}
-        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMetricLabel}>{label}</PreviewText>
-      </View>
-      <PreviewText variant="label" numberOfLines={1} style={[styles.foodMetricValue, { color }]}>{value}</PreviewText>
-    </View>
-  );
-}
-
 function FoodMetaItem({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
   return (
     <View style={[styles.foodMetaItem, wide && styles.foodMetaItemWide]}>
@@ -218,16 +186,6 @@ function FoodMetaItem({ label, value, wide = false }: { label: string; value: st
     </View>
   );
 }
-
-function MetricSummary({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <View style={styles.metricSummary}>
-      <PreviewText variant="label" style={{ color }}>{value}</PreviewText>
-      <PreviewText variant="caption" tone="muted">{label}</PreviewText>
-    </View>
-  );
-}
-
 
 function buildFoodDetailExplanation(name: string, description: string, serving: string) {
   return `Nutrition is based on the saved ${serving} serving for ${name}${description ? ` (${description.toLowerCase()})` : ''}. Portion size, preparation method, sauces, oils and brand differences can change the estimate.`;
@@ -507,12 +465,8 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
   foodDetailCopy: { flex: 1, gap: 2 },
-  metricSummaryRow: { flexDirection: 'row', gap: previewSpacing.xs, justifyContent: 'space-between' },
-  foodMetricRow: { flexDirection: 'row', gap: 6 },
-  foodMetricTile: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 8, gap: 3 },
-  foodMetricTileHeader: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0 },
-  foodMetricLabel: { flexShrink: 1, fontSize: 9.5, lineHeight: 12 },
-  foodMetricValue: { fontSize: 12, lineHeight: 15, fontWeight: '700' },
+  foodDetailNutrition: { paddingVertical: previewSpacing.xs },
+  modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   foodMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
   foodMetaItem: { flex: 1, minWidth: 118, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.20)', paddingTop: 8, gap: 1 },
   foodMetaItemWide: { flexBasis: '100%' },
@@ -520,7 +474,6 @@ const styles = StyleSheet.create({
   foodMetaValue: { fontSize: 12, lineHeight: 16 },
   foodDetailsNarrative: { borderWidth: 1, borderRadius: 12, padding: previewSpacing.sm, gap: 4 },
   foodDetailsNarrativeText: { lineHeight: 19 },
-  metricSummary: { flex: 1, minWidth: 62, alignItems: 'center', gap: 2, paddingVertical: previewSpacing.xs },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },

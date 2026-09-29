@@ -160,6 +160,11 @@ export const previewHeroGeometry = Object.freeze({
   wideHeight: 380,
 });
 
+export const previewModalGeometry = Object.freeze({
+  normalMaxHeightRatio: 0.84,
+  minimumHeight: 180,
+});
+
 export const previewMotion = Object.freeze({
   // Selection movement is nearly immediate; longer timings are reserved for modal/data communication.
   selection: 70,

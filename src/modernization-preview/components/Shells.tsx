@@ -215,6 +215,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange }: 
                     backgroundColor: theme.colors.surface,
                     borderColor: theme.colors.divider,
                   },
+                  theme.shadows.subtle,
                 ]}
               >
                 <PreviewText variant="caption" tone="muted" style={styles.searchSectionLabel}>Pages & features</PreviewText>
@@ -445,7 +446,7 @@ const styles = StyleSheet.create({
   searchTopDismissBackdrop: { ...StyleSheet.absoluteFill, zIndex: 1, backgroundColor: 'transparent' },
   searchDismissBackdrop: { position: 'absolute', left: 0, right: 0, zIndex: 250, backgroundColor: 'transparent' },
   searchResultsPositioner: { position: 'absolute', left: 0, right: 0, width: '100%', alignSelf: 'center', zIndex: 300, alignItems: 'stretch' },
-  searchResults: { width: '100%', borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, overflow: 'hidden', alignSelf: 'center' },
+  searchResults: { width: '100%', borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, alignSelf: 'center' },
   searchSectionLabel: { paddingHorizontal: 5, paddingTop: 2, paddingBottom: 4, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: 9.5 },
   searchResultScroll: { width: '100%' },
   searchResultContent: { gap: 4, paddingBottom: 2 },

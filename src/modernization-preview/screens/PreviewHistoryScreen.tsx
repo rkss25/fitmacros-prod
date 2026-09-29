@@ -6,12 +6,11 @@ import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewHistoryMode, PreviewRangeSelection } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SegmentedControl, RangeSelector, DateNavigator } from '../components/Controls';
-import { HeroCard, SectionCard } from '../components/Cards';
+import { HeroCard } from '../components/Cards';
 import { MetricBar, NutritionSummaryHero } from '../components/Analytics';
-import { PreviewText } from '../components/PreviewText';
 import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
 import { PageAction, CircularActionButton } from '../components/Button';
-import { RecordList, RecordRemoveAction } from '../components/Records';
+import { RecordList, RecordRemoveAction, RecordSection } from '../components/Records';
 
 type HistoryRange = PreviewRangeSelection;
 type SummaryMode = 'total' | 'average';
@@ -55,17 +54,20 @@ export default function PreviewHistoryScreen() {
             onCustomRangeChange={(customRange) => dispatch({ type: 'SET_HISTORY_RANGE', range: 'custom', customRange })}
           />
           <HistorySummary range={state.historyRange} mode={summaryMode} onModeChange={setSummaryMode} />
-          <SectionCard
+          <RecordSection
             title="Daily Breakdown"
             icon={<previewIcons.calendar size={17} color={theme.accent.foreground} />}
             count={dailyData.length}
+            collapsible
           >
-            <RecordList items={dailyData} keyExtractor={(day) => day.dateKey} emptyText="No days logged." pageSize={10} renderItem={(day) => (
+            <RecordList items={dailyData} keyExtractor={(day) => day.dateKey} emptyText="No days logged." renderItem={(day) => (
               <DailyBreakdownRow
                 date={day.label}
                 foods={day.foods}
                 calories={day.calories}
-                macros={`P ${day.protein}g · C ${day.carbs}g · F ${day.fats}g`}
+                proteinG={day.protein}
+                carbsG={day.carbs}
+                fatG={day.fats}
                 trailing={(
                   <CircularActionButton
                     label={`View ${day.label}`}
@@ -77,7 +79,7 @@ export default function PreviewHistoryScreen() {
                 )}
               />
             )} />
-          </SectionCard>
+          </RecordSection>
         </>
       ) : (
         <>
@@ -98,7 +100,7 @@ export default function PreviewHistoryScreen() {
             burned={0}
             targets={state.profile.nutritionTargets}
           />
-          <SectionCard title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} count={adjustmentLogs.length}>
+          <RecordSection title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} count={adjustmentLogs.length} collapsible>
             <RecordList
               items={adjustmentLogs}
               keyExtractor={(log) => log.id}
@@ -118,7 +120,7 @@ export default function PreviewHistoryScreen() {
                 />
               )}
             />
-          </SectionCard>
+          </RecordSection>
           <PageAction onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}>Add food</PageAction>
         </>
       )}

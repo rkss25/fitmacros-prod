@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { BackHandler, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn } from 'react-native-reanimated';
 
-import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -62,6 +62,10 @@ function CenteredModalShell({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
+  const normalMaxHeight = Math.max(
+    previewModalGeometry.minimumHeight,
+    Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
+  );
   const Close = previewIcons.close;
   useOverlayDismiss(onClose);
   return (
@@ -73,7 +77,7 @@ function CenteredModalShell({
           entering={FadeIn.duration(motion.standard)}
           style={[
             styles.composerPanel,
-            { maxWidth, maxHeight: Math.max(180, viewportHeight - previewSpacing.lg * 2), backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+            { maxWidth, maxHeight: normalMaxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
             theme.shadows.raised,
           ]}
         >
@@ -208,7 +212,7 @@ const styles = StyleSheet.create({
   composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
   composerTitle: { flex: 1 },
-  composerScroll: { flexShrink: 1 },
+  composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
   composerFooter: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
   handle: { width: 44, height: 4, borderRadius: 2 },

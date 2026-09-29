@@ -7,7 +7,7 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
-import { SectionHeading } from './Cards';
+import { SectionHeader } from './Cards';
 
 export function ExpandableSection({
   title,
@@ -37,6 +37,12 @@ export function ExpandableSection({
   }, [chevronProgress, expanded, motion.fast]);
 
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
+  const trailing = (
+    <>
+      {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
+      <Animated.View style={chevronStyle}><Chevron size={17} color={theme.colors.neutralIcon} /></Animated.View>
+    </>
+  );
 
   return (
     <View style={[styles.section, { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border }]}>
@@ -45,15 +51,9 @@ export function ExpandableSection({
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.header, pressed && { opacity: 0.82 }]}
+        style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.82 }]}
       >
-        <View style={styles.headerLeading}>
-          <SectionHeading title={title} icon={icon} count={count} />
-        </View>
-        <View style={styles.headerTrailing}>
-          {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
-          <Animated.View style={chevronStyle}><Chevron size={17} color={theme.colors.neutralIcon} /></Animated.View>
-        </View>
+        <SectionHeader title={title} icon={icon} count={count} trailing={trailing} />
       </Pressable>
       {expanded ? (
         <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>
@@ -87,7 +87,7 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}> 
+    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
       <View style={styles.insightGlyphWrap}>
         <Bulb size={24} color={theme.accent.foreground} />
       </View>
@@ -118,9 +118,7 @@ export function GuideSection({
 
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
-  header: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: previewSpacing.md },
-  headerLeading: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerPressable: { width: '100%' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
