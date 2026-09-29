@@ -24,8 +24,6 @@ export function PreviewOverlayHost() {
   const overlay = state.overlay;
   if (!overlay) return null;
 
-  if (overlay.type === 'quick-add') return <QuickAddOverlay />;
-
   if (overlay.type === 'camera') {
     return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={() => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode } }); }} />;
   }
@@ -45,41 +43,6 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'edit-scenario') return <EditScenarioComposer scenario={state.simulator} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onReset={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Scenario reset to current values.', tone: 'info' }); }} onApply={(next) => { (Object.keys(next) as Array<keyof typeof next>).forEach((key) => dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] })); dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' }); }} />;
   if (overlay.type === 'confirm') return <ConfirmationOverlay subject={overlay.subject} action={overlay.action} templateId={overlay.templateId} logId={overlay.logId} checkInId={overlay.checkInId} />;
   return null;
-}
-
-
-function QuickAddOverlay() {
-  const theme = usePreviewTheme();
-  const { dispatch } = usePreviewState();
-  const Food = previewIcons.mealLog;
-  const Weight = previewIcons.weight;
-  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  return (
-    <ModalWindowShell title="Log" closeLabel="Close log menu" maxWidth={420} onClose={close}>
-      <View style={styles.quickAddGrid}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Log food"
-          onPress={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'NAVIGATE', route: 'food' }); }}
-          style={({ pressed }) => [styles.quickAddChoice, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }, pressed && { opacity: 0.8 }]}
-        >
-          <View style={[styles.quickAddIcon, { backgroundColor: theme.accent.surface }]}><Food size={24} color={theme.accent.foreground} /></View>
-          <View style={styles.quickAddCopy}><PreviewText variant="label">Food</PreviewText><PreviewText variant="caption" tone="muted">Photo, barcode, voice, manual and saved foods</PreviewText></View>
-          <previewIcons.forward size={18} color={theme.colors.neutralIcon} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add weight check-in"
-          onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'weight-checkin' } })}
-          style={({ pressed }) => [styles.quickAddChoice, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }, pressed && { opacity: 0.8 }]}
-        >
-          <View style={[styles.quickAddIcon, { backgroundColor: theme.accent.surface }]}><Weight size={24} color={theme.accent.foreground} /></View>
-          <View style={styles.quickAddCopy}><PreviewText variant="label">Weight</PreviewText><PreviewText variant="caption" tone="muted">Add your latest weight check-in</PreviewText></View>
-          <previewIcons.forward size={18} color={theme.colors.neutralIcon} />
-        </Pressable>
-      </View>
-    </ModalWindowShell>
-  );
 }
 
 
@@ -474,10 +437,6 @@ function ConfirmationOverlay({
   );
 }
 const styles = StyleSheet.create({
-  quickAddGrid: { gap: previewSpacing.xs },
-  quickAddChoice: { minHeight: 72, borderWidth: 1, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  quickAddIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  quickAddCopy: { flex: 1, gap: 1 },
   menuRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs },
   categoryDot: { width: 8, height: 8, borderRadius: 4 },
   manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },

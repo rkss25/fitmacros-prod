@@ -197,19 +197,3 @@ No Preview screen, fixture, shared component, icon, Firebase/store path, billing
 ## Visual-conformance corrective — 2026-09-27
 
 The first deployed Preview proved the isolated runtime and interaction architecture but did not conform closely enough to the approved modernization visual system. The corrective checkpoint re-establishes the masterplan as a hard implementation contract: appearance surfaces are neutral Light/Dark tokens, accent families are restricted to approved emphasis roles, canonical HeroCard and shell geometry are shared rather than content-sized, page tabs and quick filters use distinct fixed control contracts, and onboarding follows the production onboarding composition rather than a newly invented wizard. Auto-Log and Simulator remain freely inspectable inside Preview even when the dummy account is in a Free scenario; entitlement states may be simulated but may not prevent design review.
-
-## 2026-09-29 Today immersive-scene checkpoint
-
-The authenticated Home destination is now presented as **Today** and is intentionally limited to the present-day experience. Previous-day browsing remains a History responsibility. Today uses the approved Alpine Lake scene family (Morning / Afternoon / Evening) through a dedicated selectable scene registry; the current scene period changes automatically from local device time while the selected scene family remains user-configurable for future expansion.
-
-Today no longer uses the old `Nutrients | Weight` segmented control or the previous-day Date Navigator. Instead, one swipeable hero carousel owns Nutrients and Weight. The Nutrients slide preserves semantic Calories/Protein/Carbs/Fats colors over the scene. The Weight slide reports the latest check-in, progress from the first available check-in toward the current goal, and one continuous Start → Last check-in → Goal journey. A separate Weight Log card and Today-local `Log weight` button are removed; new weight check-ins remain owned by the center + action.
-
-`AuthenticatedScreenShell` now supports an optional immersive background and transparent Top Nav so the approved artwork extends beneath navigation without creating a Today-only navigation implementation. The shared Bottom Nav now owns the floating notched shell and raised persistent + treatment for every authenticated Preview primary screen. Guide uses a distinct tonal surface from list-oriented Food Log content while preserving the shared expandable/header/count contract.
-
-Admin review entry is also separated into Login, Onboarding and Main launch paths so each Preview phase can be opened directly without changing the isolated Preview state/data boundary.
-
-### 2026-09-29 contained-scene / glossy-glass refinement
-
-The scene is not a page wallpaper. The approved artwork is constrained to the Today working column and upper hero zone, keeps the same visual composition in Light and Dark appearance, and fades into the coded appearance canvas below. The hero carousel remains primarily on top of the scenic artwork. High-resolution derivatives are required so desktop review never stretches the low-resolution scene across the browser viewport.
-
-Today surface hierarchy uses neutral glossy glass rather than accent-tinted panels. Guide is the softer glass layer; Food Log is denser and more structural; logged-food rows use an inset translucent row treatment with circular food art and compact support text. Accent remains reserved for genuine interactive/metric emphasis, not structural glass color. The Bottom Nav uses the same neutral translucent material and a circular concave notch with visible air separating the higher floating center + from the navigation shell.

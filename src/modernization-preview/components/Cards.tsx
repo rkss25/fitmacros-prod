@@ -42,11 +42,11 @@ export function HeroCard({ children, style, ...props }: PropsWithChildren<ViewPr
   );
 }
 
-export function SectionHeading({ title, icon, count, countTone = 'accent' }: { title: string; icon?: ReactNode; count?: number; countTone?: 'accent' | 'neutral' }) {
+export function SectionHeading({ title, icon, count }: { title: string; icon?: ReactNode; count?: number }) {
   return <View style={styles.headingLeading}>
     {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
     <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText>
-    {typeof count === 'number' ? <CountPill tone={countTone}>{count}</CountPill> : null}
+    {typeof count === 'number' ? <CountPill>{count}</CountPill> : null}
   </View>;
 }
 
@@ -57,19 +57,17 @@ export function SectionHeader({
   count,
   trailing,
   icon,
-  countTone = 'accent',
 }: {
   title: string;
   subtitle?: string;
   count?: number;
   trailing?: ReactNode;
   icon?: ReactNode;
-  countTone?: 'accent' | 'neutral';
 }) {
   return (
     <View style={styles.structuredHeader}>
       <View style={styles.headerCopy}>
-        <SectionHeading title={title} icon={icon} count={count} countTone={countTone} />
+        <SectionHeading title={title} icon={icon} count={count} />
         {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
       </View>
       {trailing ? <View style={styles.headerTrailing}>{trailing}</View> : null}

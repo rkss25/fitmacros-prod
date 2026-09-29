@@ -1,8 +1,8 @@
 import AdminScreen from '@/features/admin/AdminScreen';
 
-function openModernizationPreview(entry = 'main') {
+function openModernizationPreview() {
   if (typeof window === 'undefined') return;
-  window.location.assign(`/modernization?entry=${encodeURIComponent(entry)}`);
+  window.location.assign('/modernization');
 }
 
 export default function AdminWebRoute() {

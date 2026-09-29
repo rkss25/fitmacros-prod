@@ -416,7 +416,6 @@ export function createInitialPreviewState(): PreviewState {
     insightsCustomRange: { start: '2026-09-01', end: '2026-09-27' },
     themeMode: 'light',
     accent: 'forest',
-    todayScene: 'alpine-lake',
     scenario: 'baseline-free',
     premium: false,
     profile: { ...previewProfile, nutritionTargets: { ...previewProfile.nutritionTargets } },

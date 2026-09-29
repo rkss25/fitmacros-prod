@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { getPreviewGlassMaterial } from '../foundation/glass';
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
@@ -55,7 +54,6 @@ export function RecordSection({
   children,
   collapsible = false,
   defaultExpanded = true,
-  appearance = 'default',
 }: {
   title: string;
   icon?: ReactNode;
@@ -63,11 +61,10 @@ export function RecordSection({
   children: ReactNode;
   collapsible?: boolean;
   defaultExpanded?: boolean;
-  appearance?: 'default' | 'glass';
 }) {
   if (collapsible) {
     return (
-      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} appearance={appearance}>
+      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded}>
         {children}
       </ExpandableSection>
     );
@@ -90,7 +87,6 @@ export function RecordRowShell({
   accessibilityLabel,
   compact = false,
   card = false,
-  appearance = 'default',
 }: {
   leading?: ReactNode;
   title: string;
@@ -101,10 +97,8 @@ export function RecordRowShell({
   accessibilityLabel?: string;
   compact?: boolean;
   card?: boolean;
-  appearance?: 'default' | 'glass';
 }) {
   const theme = usePreviewTheme();
-  const glass = getPreviewGlassMaterial(theme.mode, 'soft');
   const body = (
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
@@ -115,18 +109,12 @@ export function RecordRowShell({
       </View>
     </>
   );
-  const glassCard = card && appearance === 'glass';
   return (
     <View style={[
       styles.row,
       compact && styles.compactRow,
       card ? styles.cardRow : styles.plainRow,
-      glassCard && styles.glassRow,
-      card
-        ? { backgroundColor: glassCard ? glass.surface : theme.colors.surfaceEntry, borderColor: glassCard ? glass.border : theme.colors.border }
-        : { borderBottomColor: theme.colors.divider },
-      glassCard ? glass.webBackdrop : undefined,
-      glassCard ? glass.webRaised : undefined,
+      card ? { backgroundColor: theme.colors.surfaceEntry, borderColor: theme.colors.border } : { borderBottomColor: theme.colors.divider },
     ]}>
       {onPress ? (
         <Pressable
@@ -141,16 +129,15 @@ export function RecordRowShell({
   );
 }
 
-export function RecordRemoveAction({ label, onPress, size = 28, tone = 'danger' }: { label: string; onPress: () => void; size?: number; tone?: 'danger' | 'neutral' }) {
-  const theme = usePreviewTheme();
+export function RecordRemoveAction({ label, onPress, size = 28 }: { label: string; onPress: () => void; size?: number }) {
   const Remove = previewIcons.remove;
   return (
     <CircularActionButton
       label={label}
-      tone={tone}
+      tone="danger"
       size={size}
       onPress={onPress}
-      icon={<Remove size={Math.max(15, Math.round(size * 0.56))} color={tone === 'neutral' ? theme.colors.neutralIcon : '#FFFFFF'} strokeWidth={2.6} />}
+      icon={<Remove size={Math.max(15, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.6} />}
     />
   );
 }
@@ -234,14 +221,14 @@ function EntryImagePlaceholder({ size }: { size: number }) {
   return <ImagePlaceholder size={Math.round(size * 0.42)} color={theme.colors.neutralIcon} strokeWidth={1.8} />;
 }
 
-export function RecordVisualSlot({ children, size = 46, label, circular = false }: { children: ReactNode; size?: number; label: string; circular?: boolean }) {
+export function RecordVisualSlot({ children, size = 46, label }: { children: ReactNode; size?: number; label: string }) {
   const theme = usePreviewTheme();
-  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: circular ? size / 2 : Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>{children}</View>;
+  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>{children}</View>;
 }
 
-export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false, circular = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean; circular?: boolean }) {
+export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
   const source = placeholder ? undefined : resolveFoodArt(label) || (photoAttached ? FOOD_ART['chicken & rice bowl'] : undefined);
-  return <RecordVisualSlot size={size} circular={circular} label={source ? `${label} visual` : 'No photo attached'}>{source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
+  return <RecordVisualSlot size={size} label={source ? `${label} visual` : 'No photo attached'}>{source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
 }
 
 export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number; hasPhoto?: boolean }) {
@@ -254,7 +241,6 @@ const styles = StyleSheet.create({
   listStack: { gap: 8 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   cardRow: { paddingHorizontal: 10, borderWidth: 1, borderRadius: 14 },
-  glassRow: { minHeight: 64, borderRadius: 13, paddingVertical: 8 },
   plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
   compactRow: { minHeight: 58, paddingVertical: 7 },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },

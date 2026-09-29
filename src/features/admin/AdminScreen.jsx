@@ -1502,22 +1502,10 @@ export default function AdminScreen({ onOpenModernization }) {
         </section>
 
         <section className={styles.overviewSubsection} aria-labelledby="admin-modernization-title">
-          <h2 id="admin-modernization-title" className={styles.subsectionTitle}>Modernization Preview</h2>
-          <div className={styles.planSimulator} role="group" aria-label="Modernization Preview destinations">
-            {['Login', 'Onboarding', 'Main'].map((label) => (
-              <Button
-                key={label}
-                type="button"
-                variant="secondary"
-                size="small"
-                fullWidth
-                className={styles.planButton}
-                onClick={() => onOpenModernization?.(label.toLowerCase())}
-                disabled={!onOpenModernization}
-              >
-                {label}
-              </Button>
-            ))}
+          <h2 id="admin-modernization-title" className={styles.subsectionTitle}>Modernization</h2>
+          <p className={styles.subsectionHelper}>Open the isolated Modernization Preview. It uses deterministic temporary data and does not authenticate, write production data, run billing, or execute production Brain decisions.</p>
+          <div>
+            <Button onClick={onOpenModernization} disabled={!onOpenModernization}>Open Modernization Preview</Button>
           </div>
         </section>
 

@@ -133,14 +133,14 @@ export const previewTypography = Object.freeze({
 
 export const previewElevation = Object.freeze({
   subtle: {
-    shadowColor: '#121619',
+    shadowColor: '#0B2119',
     shadowOpacity: 0.075,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#121619',
+    shadowColor: '#0B2119',
     shadowOpacity: 0.12,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 8 },
