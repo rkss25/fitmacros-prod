@@ -1,11 +1,38 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodLog, PreviewFoodTemplate, PreviewWeightCheckIn } from '../state/types';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail, RecordRowShell, RecordVisualSlot, WeightThumbnail } from './Records';
+
+export function InlineNutritionMetrics({
+  calories,
+  proteinG,
+  carbsG,
+  fatG,
+  style,
+}: {
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const theme = usePreviewTheme();
+  return (
+    <View
+      accessibilityLabel={`${calories.toLocaleString()} calories, ${proteinG} grams protein, ${carbsG} grams carbohydrates, ${fatG} grams fat`}
+      style={[styles.nutritionMetaRow, style]}
+    >
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.calories }]}>{calories.toLocaleString()} kcal</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.protein }]}>{proteinG}g P</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.carbs }]}>{carbsG}g C</PreviewText>
+      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.fats }]}>{fatG}g F</PreviewText>
+    </View>
+  );
+}
 
 export function FoodEntryRow({
   food,
@@ -20,25 +47,11 @@ export function FoodEntryRow({
   onPress?: () => void;
   supportingContent?: ReactNode;
 }) {
-  const theme = usePreviewTheme();
   const template = 'source' in food ? food : undefined;
-  const calories = food.calories;
   const detail = logged
     ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
-    : `${template?.serving || '1 serving'}  ·  ${calories} kcal`;
+    : template?.serving || '1 serving';
   const source = template ? (template.source === 'system' ? 'System' : template.source === 'recent' ? 'Recent' : 'Template') : undefined;
-  const loggedNutrition = logged ? (
-    <View style={styles.nutritionMetaRow}>
-      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.calories }]}>{calories} kcal</PreviewText>
-      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.protein }]}>{food.proteinG}g P</PreviewText>
-      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.carbs }]}>{food.carbsG}g C</PreviewText>
-      <PreviewText variant="caption" style={[styles.nutritionMeta, { color: theme.metrics.fats }]}>{food.fatG}g F</PreviewText>
-    </View>
-  ) : (
-    <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>
-      {food.proteinG}g P  ·  {food.carbsG}g C  ·  {food.fatG}g F{source ? `  ·  ${source}` : ''}
-    </PreviewText>
-  );
 
   return (
     <RecordRowShell
@@ -46,8 +59,14 @@ export function FoodEntryRow({
       title={food.name}
       detail={detail}
       onPress={onPress}
-      metadata={<>{loggedNutrition}{supportingContent}</>}
-      trailing={trailing ?? (logged ? undefined : <PreviewText variant="label">{calories}</PreviewText>)}
+      metadata={(
+        <>
+          <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
+          {source && !logged ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{source}</PreviewText> : null}
+          {supportingContent}
+        </>
+      )}
+      trailing={trailing}
       card
     />
   );
@@ -78,14 +97,30 @@ export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: Pre
   );
 }
 
-export function DailyBreakdownRow({ date, foods, calories, macros, trailing }: { date: string; foods: number; calories: number; macros: string; trailing?: ReactNode }) {
+export function DailyBreakdownRow({
+  date,
+  foods,
+  calories,
+  proteinG,
+  carbsG,
+  fatG,
+  trailing,
+}: {
+  date: string;
+  foods: number;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  trailing?: ReactNode;
+}) {
   const theme = usePreviewTheme();
   return (
     <RecordRowShell
       leading={<RecordVisualSlot label="Logged date"><previewIcons.calendar size={20} color={theme.colors.neutralIcon} /></RecordVisualSlot>}
       title={date}
       detail={`Logged ${foods} foods`}
-      metadata={<PreviewText variant="caption" tone="muted" style={styles.dailyMeta}><PreviewText variant="caption" style={styles.bold}>{calories.toLocaleString()} kcal</PreviewText>  ·  {macros}</PreviewText>}
+      metadata={<InlineNutritionMetrics calories={calories} proteinG={proteinG} carbsG={carbsG} fatG={fatG} />}
       trailing={trailing}
       card
     />
@@ -103,11 +138,9 @@ function formatShortDate(timestamp: string) {
 }
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: '700' },
-  foodMeta: { fontSize: 10.5, lineHeight: 14 },
-  nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 1 },
+  foodMeta: { fontSize: 10.5, lineHeight: 14, paddingTop: 1 },
+  nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2, paddingTop: 1 },
   nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
-  dailyMeta: { fontSize: 10.5, lineHeight: 14 },
   weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 1 },
   weightChange: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
 });

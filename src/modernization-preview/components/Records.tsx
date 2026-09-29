@@ -7,6 +7,8 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
+import { SectionCard } from './Cards';
+import { ExpandableSection } from './Expandable';
 import { PreviewText } from './PreviewText';
 
 const FOOD_ART: Record<string, number> = {
@@ -43,6 +45,36 @@ function resolveFoodArt(label: string) {
   if (normalized.includes('egg')) return FOOD_ART.egg;
   if (normalized.includes('green') || normalized.includes('salad')) return FOOD_ART['mixed greens'];
   return undefined;
+}
+
+export function RecordSection({
+  title,
+  icon,
+  count,
+  children,
+  collapsible = false,
+  defaultExpanded = true,
+}: {
+  title: string;
+  icon?: ReactNode;
+  count?: number;
+  children: ReactNode;
+  collapsible?: boolean;
+  defaultExpanded?: boolean;
+}) {
+  if (collapsible) {
+    return (
+      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded}>
+        {children}
+      </ExpandableSection>
+    );
+  }
+
+  return (
+    <SectionCard title={title} icon={icon} count={count} headerDivider>
+      {children}
+    </SectionCard>
+  );
 }
 
 export function RecordRowShell({
@@ -97,7 +129,6 @@ export function RecordRowShell({
   );
 }
 
-
 export function RecordRemoveAction({ label, onPress, size = 28 }: { label: string; onPress: () => void; size?: number }) {
   const Remove = previewIcons.remove;
   return (
@@ -128,17 +159,18 @@ export function RecordList<T>({
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [expanded, setExpanded] = useState(false);
   const [animatedKeys, setAnimatedKeys] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
-    setVisibleCount(pageSize);
+    setExpanded(false);
     setAnimatedKeys(new Set());
   }, [pageSize, resetKey]);
 
   if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
 
-  const visible = items.slice(0, visibleCount);
+  const hasOverflow = items.length > pageSize;
+  const visible = expanded || !hasOverflow ? items : items.slice(0, pageSize);
   return (
     <View style={styles.listStack}>
       {visible.map((item, index) => {
@@ -148,50 +180,31 @@ export function RecordList<T>({
           ? <Animated.View key={key} entering={FadeIn.duration(motion.fast)}>{row}</Animated.View>
           : <View key={key}>{row}</View>;
       })}
-      {items.length > pageSize ? (
+      {hasOverflow ? (
         <View style={styles.loadControls}>
-          {visibleCount > pageSize ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Show fewer records"
-              hitSlop={4}
-              onPress={() => {
-                setVisibleCount(pageSize);
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
+            hitSlop={4}
+            onPress={() => {
+              if (expanded) {
+                setExpanded(false);
                 setAnimatedKeys(new Set());
-              }}
-              style={({ pressed }) => [
-                styles.loadMore,
-                {
-                  backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Show Less</PreviewText>
-            </Pressable>
-          ) : null}
-          {visibleCount < items.length ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Show more records"
-              hitSlop={4}
-              onPress={() => {
-                const nextCount = Math.min(visibleCount + pageSize, items.length);
-                const nextKeys = items.slice(visibleCount, nextCount).map(keyExtractor);
-                setAnimatedKeys((current) => new Set([...current, ...nextKeys]));
-                setVisibleCount(nextCount);
-              }}
-              style={({ pressed }) => [
-                styles.loadMore,
-                {
-                  backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>Show More</PreviewText>
-            </Pressable>
-          ) : null}
+                return;
+              }
+              setAnimatedKeys(new Set(items.slice(pageSize).map(keyExtractor)));
+              setExpanded(true);
+            }}
+            style={({ pressed }) => [
+              styles.loadMore,
+              {
+                backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
+                borderColor: theme.colors.border,
+              },
+            ]}
+          >
+            <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
+          </Pressable>
         </View>
       ) : null}
     </View>

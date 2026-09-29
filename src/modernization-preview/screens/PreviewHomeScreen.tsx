@@ -9,9 +9,9 @@ import { AuthenticatedScreenShell } from '../components/Shells';
 import { SegmentedControl, DateNavigator, RangeSelector } from '../components/Controls';
 import { HeroCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
-import { ExpandableSection, GuideSection } from '../components/Expandable';
+import { GuideSection } from '../components/Expandable';
 import { FoodEntryRow, WeightEntryRow } from '../components/DomainRows';
-import { RecordList, RecordRemoveAction } from '../components/Records';
+import { RecordList, RecordRemoveAction, RecordSection } from '../components/Records';
 import { PageAction } from '../components/Button';
 import { NutritionSummaryHero } from '../components/Analytics';
 import { TrendChartShell } from '../charts/TrendChartShell';
@@ -90,7 +90,7 @@ export default function PreviewHomeScreen() {
               'Stay hydrated throughout the day.',
             ]}
           />
-          <ExpandableSection title="Food Log" icon={<FoodLogIcon size={18} color={theme.accent.foreground} />} count={todayLogs.length}>
+          <RecordSection title="Food Log" icon={<FoodLogIcon size={18} color={theme.accent.foreground} />} count={todayLogs.length} collapsible>
             <RecordList
               items={todayLogs}
               keyExtractor={(log) => log.id}
@@ -110,7 +110,7 @@ export default function PreviewHomeScreen() {
                 />
               )}
             />
-          </ExpandableSection>
+          </RecordSection>
         </>
       ) : (
         <>
@@ -143,10 +143,11 @@ export default function PreviewHomeScreen() {
               'Get plenty of sleep and stay hydrated.',
             ]}
           />
-          <ExpandableSection
+          <RecordSection
             title="Weight Log"
             icon={<Scale size={18} color={theme.accent.foreground} />}
             count={filteredWeights.length}
+            collapsible
           >
             <RecordList
               items={filteredWeights}
@@ -166,7 +167,7 @@ export default function PreviewHomeScreen() {
                 />
               )}
             />
-          </ExpandableSection>
+          </RecordSection>
           <PageAction
             onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'weight-checkin' } })}
           >

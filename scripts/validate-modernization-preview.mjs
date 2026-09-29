@@ -130,6 +130,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
   for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);
+  if (!rows.includes('export function InlineNutritionMetrics')) fail('Food/history nutrition metadata must be owned by the shared InlineNutritionMetrics primitive.');
   if (!rows.includes('previousWeightKg')) fail('WeightEntryRow must present trend direction/value relative to the previous check-in.');
   for (const token of ['RecordRowShell', 'WeightThumbnail', 'card']) if (!rows.includes(token)) fail(`WeightEntryRow must use the canonical logged-record card/photo structure: ${token}`);
 }
@@ -148,6 +149,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
   for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['previewModalGeometry', 'normalMaxHeightRatio: 0.84']) if (!tokens.includes(token)) fail(`Normal modal geometry token is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
@@ -177,6 +179,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
   if (!overlays.includes('export function ModalWindowShell') || !overlays.includes('showCloseButton')) fail('Shared centered modal window with an explicit X close control is missing.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
+  if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
 }
 
 if (exists('src/modernization-preview/state/types.ts')) {
@@ -210,12 +213,15 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, deep pages, Top Nav/Search and Bottom Nav on shared responsive workspace tokens.');
   if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || shells.includes("topNavSearching: { alignItems: 'center', borderBottomWidth: 0 }")) fail('Top Nav default/search states must reserve identical token-owned outer height and border geometry to prevent vertical page movement.');
   if (!shells.includes('borderLeftWidth: 1') || !shells.includes('borderRightWidth: 1') || !shells.includes('borderBottomWidth: 1') || shells.includes('searchResultsPositioner, { top: searchTop, paddingHorizontal: horizontalInset }')) fail('Expanded Search results must form one full-workspace bordered Top Nav surface rather than inheriting screen-content gutters.');
+  if (!shells.includes('theme.shadows.subtle')) fail('Expanded Search results must use the shared subtle elevation token.');
 }
 
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['pageSize = 5', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
+  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'cardRow', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36']) if (!records.includes(token)) fail(`Canonical record-entry/list contract is missing: ${token}`);
+  if (!records.includes('items.slice(pageSize).map(keyExtractor)') || !records.includes("expanded ? 'Show Less' : 'Show More'")) fail('RecordList must reveal all records in one Show More action and collapse directly back to the initial five.');
+  if (records.includes('visibleCount + pageSize')) fail('RecordList must not retain incremental five-at-a-time pagination.');
   if (records.includes('LinearTransition') || records.includes('layout={')) fail('Record rows/lists must not use geometry-warping layout transitions.');
 }
 
@@ -238,7 +244,8 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'FoodMetricTile', 'foodMetricRow', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'InlineNutritionMetrics', 'RecordSection', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  if (host.includes('FoodMetricTile') || host.includes('MetricSummary')) fail('Food/history overlays must not duplicate nutrition-summary primitives outside InlineNutritionMetrics.');
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
@@ -519,6 +526,11 @@ if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consum
 for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
   if (!read(`src/modernization-preview/${file}`).includes('<RecordList')) fail(`${file} must share list reveal/pagination.`);
 }
+for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
+  if (!read(`src/modernization-preview/${file}`).includes('<RecordSection')) fail(`${file} must consume the canonical record-section header/divider contract.`);
+}
+const historySource = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
+if (historySource.includes('pageSize={10}')) fail('History Daily Breakdown must use the canonical initial five-record reveal contract.');
 const controlsSource = read('src/modernization-preview/components/Controls.tsx');
 if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsSource.includes('flexGrow: 0, flexShrink: 0')) fail('Quick filters must reserve a fixed, non-growing viewport.');
 const overlaySource = read('src/modernization-preview/components/Overlays.tsx');

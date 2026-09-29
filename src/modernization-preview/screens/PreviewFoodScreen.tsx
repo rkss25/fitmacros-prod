@@ -7,9 +7,8 @@ import type { PreviewFoodMode } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SwitchControl } from '../components/Controls';
-import { SectionCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
-import { RecordList } from '../components/Records';
+import { RecordList, RecordSection } from '../components/Records';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton, CircularActionButton } from '../components/Button';
 import { FoodWorkspace, QuickLogActionDock } from '../components/FoodWorkspace';
@@ -93,7 +92,7 @@ export default function PreviewFoodScreen() {
         secondaryOptions={secondaryOptions}
         onSecondaryFilterChange={(value) => state.foodMode === 'quick-log' ? setSourceFilter(value as QuickSource) : setEnabledFilter(value as EnabledFilter)}
       >
-        <SectionCard title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
+        <RecordSection title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
           <RecordList items={visible} keyExtractor={(item) => item.id} resetKey={`${state.foodMode}-${search}-${mealFilter}-${sourceFilter}-${enabledFilter}`} emptyText="No foods match these filters." renderItem={(item) => {
             let trailing = null;
             if (state.foodMode === 'quick-log') {
@@ -116,7 +115,7 @@ export default function PreviewFoodScreen() {
               </View>
             ) : state.foodMode === 'manage' ? <PreviewText variant="caption" tone="muted">{item.enabled ? 'Enabled' : 'Disabled'}</PreviewText> : undefined} onPress={state.foodMode === 'auto-log' ? () => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'auto-log', templateId: item.id } }) : undefined} />;
           }} />
-        </SectionCard>
+        </RecordSection>
       </FoodWorkspace>
     </AuthenticatedScreenShell>
   );

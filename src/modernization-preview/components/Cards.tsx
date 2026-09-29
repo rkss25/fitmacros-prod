@@ -50,6 +50,31 @@ export function SectionHeading({ title, icon, count }: { title: string; icon?: R
   </View>;
 }
 
+/** Shared list/expandable header geometry. Trailing controls stay fixed while count/title content changes. */
+export function SectionHeader({
+  title,
+  subtitle,
+  count,
+  trailing,
+  icon,
+}: {
+  title: string;
+  subtitle?: string;
+  count?: number;
+  trailing?: ReactNode;
+  icon?: ReactNode;
+}) {
+  return (
+    <View style={styles.structuredHeader}>
+      <View style={styles.headerCopy}>
+        <SectionHeading title={title} icon={icon} count={count} />
+        {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
+      </View>
+      {trailing ? <View style={styles.headerTrailing}>{trailing}</View> : null}
+    </View>
+  );
+}
+
 export function SectionCard({
   title,
   subtitle,
@@ -58,10 +83,39 @@ export function SectionCard({
   icon,
   children,
   compact = false,
+  headerDivider = false,
   style,
   ...props
-}: PropsWithChildren<ViewProps & { title?: string; subtitle?: string; count?: number; trailing?: ReactNode; icon?: ReactNode; compact?: boolean }>) {
+}: PropsWithChildren<ViewProps & {
+  title?: string;
+  subtitle?: string;
+  count?: number;
+  trailing?: ReactNode;
+  icon?: ReactNode;
+  compact?: boolean;
+  headerDivider?: boolean;
+}>) {
   const theme = usePreviewTheme();
+  const hasHeader = Boolean(title || trailing || icon);
+
+  if (headerDivider && hasHeader) {
+    return (
+      <View
+        {...props}
+        style={[
+          styles.section,
+          styles.dividedSection,
+          { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
+          style,
+        ]}
+      >
+        <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} />
+        <View style={[styles.headerDivider, { backgroundColor: theme.colors.divider }]} />
+        <View style={[styles.dividedBody, compact && styles.compactDividedBody]}>{children}</View>
+      </View>
+    );
+  }
+
   return (
     <View
       {...props}
@@ -72,7 +126,7 @@ export function SectionCard({
         style,
       ]}
     >
-      {(title || trailing || icon) ? (
+      {hasHeader ? (
         <View style={styles.header}>
           <View style={styles.headerCopy}>
             {title ? <SectionHeading title={title} icon={icon} count={count} /> : null}
@@ -105,11 +159,13 @@ const styles = StyleSheet.create({
     padding: previewSpacing.md,
     gap: previewSpacing.sm,
   },
+  dividedSection: { padding: 0, gap: 0, overflow: 'hidden' },
   compactSection: {
     paddingVertical: previewSpacing.xs,
     paddingHorizontal: previewSpacing.sm,
     gap: previewSpacing.xxs,
   },
+  compactDividedBody: { paddingVertical: previewSpacing.xs, paddingHorizontal: previewSpacing.sm },
   header: {
     minHeight: 32,
     flexDirection: 'row',
@@ -117,9 +173,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: previewSpacing.xs,
   },
+  structuredHeader: {
+    minHeight: 50,
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: previewSpacing.xs,
+    paddingHorizontal: previewSpacing.md,
+  },
   headingLeading: { flexDirection: 'row', alignItems: 'center', gap: 7, minWidth: 0 },
-  headerCopy: { flex: 1, gap: 0 },
+  headerCopy: { flex: 1, minWidth: 0, gap: 0 },
+  headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
   headerIcon: { flexShrink: 0 },
   sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   subtitle: { fontSize: 12, lineHeight: 16 },
+  headerDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
+  dividedBody: { paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
 });
