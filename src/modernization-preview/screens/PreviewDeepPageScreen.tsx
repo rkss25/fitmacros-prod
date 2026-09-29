@@ -5,6 +5,7 @@ import { PREVIEW_SCENARIOS } from '../state/fixtures';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewDeepRoute } from '../state/types';
 import { previewAccentFamilies, previewSpacing, type PreviewAccentName, type PreviewThemeMode } from '../foundation/tokens';
+import { previewTodayScenes, type PreviewTodaySceneName } from '../foundation/todayScenes';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { DeepPageShell } from '../components/Shells';
@@ -257,6 +258,9 @@ function PreviewControls() {
       </SectionCard>
       <SectionCard title="Accent review">
         <SelectionChips<PreviewAccentName> values={(Object.keys(previewAccentFamilies) as PreviewAccentName[]).map((value) => ({ value, label: previewAccentFamilies[value].name }))} selected={state.accent} onChange={(accent) => dispatch({ type: 'SET_ACCENT', accent })} />
+      </SectionCard>
+      <SectionCard title="Today scene">
+        <SelectionChips<PreviewTodaySceneName> values={(Object.keys(previewTodayScenes) as PreviewTodaySceneName[]).map((value) => ({ value, label: previewTodayScenes[value].name }))} selected={state.todayScene} onChange={(scene) => dispatch({ type: 'SET_TODAY_SCENE', scene })} />
       </SectionCard>
       <SectionCard title="Shared state primitives" subtitle="Review loading, empty, recoverable error and async action presentation">
         <SelectionChips values={[{ value: 'loading', label: 'Loading' }, { value: 'empty', label: 'Empty' }, { value: 'error', label: 'Error' }]} selected={stateSample} onChange={setStateSample} />

@@ -14,6 +14,7 @@ const required = [
   'src/modernization-preview/PreviewRouteEntry.tsx',
   'src/modernization-preview/foundation/tokens.ts',
   'src/modernization-preview/foundation/theme.ts',
+  'src/modernization-preview/foundation/todayScenes.ts',
   'src/modernization-preview/foundation/icons.tsx',
   'src/modernization-preview/state/types.ts',
   'src/modernization-preview/state/fixtures.ts',
@@ -26,6 +27,7 @@ const required = [
   'src/modernization-preview/components/Status.tsx',
   'src/modernization-preview/components/FoodWorkspace.tsx',
   'src/modernization-preview/components/Analytics.tsx',
+  'src/modernization-preview/components/TodayHero.tsx',
   'src/modernization-preview/components/DatePickerLauncher.tsx',
   'src/modernization-preview/components/Simulator.tsx',
   'src/modernization-preview/components/ProfileMorePremium.tsx',
@@ -93,6 +95,29 @@ if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/moder
   }
 }
 
+for (const asset of [
+  'src/modernization-preview/assets/today/alpine-lake/morning.webp',
+  'src/modernization-preview/assets/today/alpine-lake/afternoon.webp',
+  'src/modernization-preview/assets/today/alpine-lake/evening.webp',
+]) if (!exists(asset)) fail(`Approved Today Alpine Lake scene asset is missing: ${asset}`);
+
+if (exists('src/modernization-preview/foundation/todayScenes.ts')) {
+  const scenes = read('src/modernization-preview/foundation/todayScenes.ts');
+  for (const token of ["'alpine-lake'", 'morning.webp', 'afternoon.webp', 'evening.webp', 'resolveTodayPeriod']) if (!scenes.includes(token)) fail(`Today scene registry contract is missing: ${token}`);
+}
+
+if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
+  const today = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+  for (const token of ['TodayHeroCarousel', 'TodaySceneHeader', 'backgroundSource={scene.image}', 'immersiveTopNav']) if (!today.includes(token)) fail(`Today immersive hero contract is missing: ${token}`);
+  if (today.includes('DateNavigator')) fail('Today must not duplicate History with previous-day date navigation.');
+  if (today.includes('title="Weight Log"') || today.includes('Log weight')) fail('Today must not retain a separate Weight Log section/action below the hero.');
+}
+
+if (exists('src/modernization-preview/navigation/routes.ts')) {
+  const routes = read('src/modernization-preview/navigation/routes.ts');
+  if (!routes.includes("route: 'home', label: 'Today'")) fail('Primary navigation must label the current-day destination Today.');
+}
+
 if (exists('src/modernization-preview/components/Cards.tsx')) {
   const cards = read('src/modernization-preview/components/Cards.tsx');
   for (const token of ['previewHeroGeometry', 'compactHeight', 'wideHeight']) if (!cards.includes(token)) fail(`Canonical responsive HeroCard geometry is missing: ${token}`);
@@ -102,7 +127,9 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
-  if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav center action must remain vertically centered inside the nav shell.');
+  for (const token of ['buildFloatingNavPath', 'bottomAddItem', 'translateY: -14']) if (!shells.includes(token)) fail(`Floating Bottom Nav raised/notched center-action contract is missing: ${token}`);
+  if (!shells.includes("overlay: { type: 'quick-add' }")) fail('Center + must open the shared quick-add chooser so Food and Weight remain reachable from the raised action.');
+  if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav must use the shared raised/notched geometry rather than a screen-local negative margin.');
 }
 
 if (exists('src/modernization-preview/components/FormControl.tsx')) {
@@ -195,12 +222,8 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', 'PageAction', 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}', 'buildWeightChartSeries']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
-  if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
-  if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
-  if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
-  const logWeightBlock = home.match(/<PageAction[\s\S]*?>\s*Log weight\s*<\/PageAction>/)?.[0] || '';
-  if (logWeightBlock.includes('icon=')) fail('Log weight must remain a flat text-only pill without an icon.');
+  for (const token of ['RecordList', 'TodayHeroCarousel', 'TodaySceneHeader', 'GuideSection', 'RecordSection']) if (!home.includes(token)) fail(`Today corrective contract is missing: ${token}`);
+  for (const forbidden of ['DateNavigator', 'RangeSelector', 'PageAction', 'Weight Log', 'buildWeightChartSeries']) if (home.includes(forbidden)) fail(`Today must not retain superseded Home analytics/navigation UI: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
@@ -243,6 +266,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  for (const token of ['QuickAddOverlay', 'Log food', 'Add weight check-in']) if (!host.includes(token)) fail(`Center + quick-add chooser contract is missing: ${token}`);
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
   for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'InlineNutritionMetrics', 'RecordSection', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   if (host.includes('FoodMetricTile') || host.includes('MetricSummary')) fail('Food/history overlays must not duplicate nutrition-summary primitives outside InlineNutritionMetrics.');
@@ -285,7 +309,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
-    'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
+    'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer', 'TodaySceneHeader', 'TodayHeroCarousel',
     'SimulatorOutlookHero', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
     'ProfileSection', 'MoreSection', 'PremiumQuotaComparison', 'PremiumPlanSelector',
     'ProviderAuthButton',
@@ -373,7 +397,7 @@ for (const file of adminSources) {
 }
 if (exists('src/app/(protected)/admin.web.tsx')) {
   const adminWebRoute = read('src/app/(protected)/admin.web.tsx');
-  if (!adminWebRoute.includes("window.location.assign('/modernization')")) {
+  if (!adminWebRoute.includes('window.location.assign') || !adminWebRoute.includes('/modernization?entry=')) {
     fail('Admin web launcher must cross into the isolated Modernization Preview with a full document navigation, not an Expo Router transition that can tear down AuthSessionProvider around the outgoing Admin tree.');
   }
   if (adminWebRoute.includes("router.push('/modernization')") || adminWebRoute.includes("router.replace('/modernization')")) {
@@ -516,11 +540,13 @@ for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell'
 }
 
 // Guard consumer convergence, including contracts that the old validator only checked by name.
-for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx']) {
+for (const file of ['screens/PreviewHistoryScreen.tsx']) {
   const source = read(`src/modernization-preview/${file}`);
   if (!source.includes('<PageAction')) fail(`${file} must use the shared in-flow PageAction.`);
   if (source.includes('floatingAction=')) fail(`${file} must not float terminal page actions over navigation.`);
 }
+const todayScreen = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+if (todayScreen.includes('<PageAction')) fail('Today must not restore the removed standalone weight-log action.');
 const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
 if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');
 for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {

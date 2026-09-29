@@ -17,6 +17,7 @@ export function ExpandableSection({
   defaultExpanded = true,
   headerAction,
   collapsedContent,
+  tone = 'default',
 }: {
   title: string;
   icon?: ReactNode;
@@ -25,6 +26,7 @@ export function ExpandableSection({
   defaultExpanded?: boolean;
   headerAction?: ReactNode;
   collapsedContent?: ReactNode;
+  tone?: 'default' | 'guide';
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -44,8 +46,16 @@ export function ExpandableSection({
     </>
   );
 
+  const guideTone = tone === 'guide';
+  const sectionBackground = guideTone
+    ? (theme.mode === 'dark' ? 'rgba(22, 43, 45, 0.84)' : 'rgba(246, 252, 249, 0.95)')
+    : theme.colors.surfaceSection;
+  const sectionBorder = guideTone
+    ? (theme.mode === 'dark' ? 'rgba(111, 190, 177, 0.22)' : 'rgba(63, 117, 101, 0.13)')
+    : theme.colors.border;
+
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border }]}>
+    <View style={[styles.section, guideTone && styles.guideSection, { backgroundColor: sectionBackground, borderColor: sectionBorder }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
@@ -87,12 +97,12 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
+    <View style={[styles.primaryInsight, { backgroundColor: theme.mode === 'dark' ? 'rgba(23, 112, 103, 0.18)' : 'rgba(219, 236, 229, 0.58)' }]}>
       <View style={styles.insightGlyphWrap}>
         <Bulb size={24} color={theme.accent.foreground} />
       </View>
       <View style={styles.primaryCopy}>
-        <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.accent.pressed }]}>{title}</PreviewText>
+        <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.mode === 'dark' ? theme.accent.foreground : theme.accent.pressed }]}>{title}</PreviewText>
         {primaryDetail ? <PreviewText variant="caption" tone="muted" style={styles.primaryDetail}>{primaryDetail}</PreviewText> : null}
       </View>
     </View>
@@ -104,6 +114,7 @@ export function GuideSection({
       icon={<Sparkles size={17} color={theme.accent.foreground} />}
       count={Math.max(1, supporting.length + 1)}
       collapsedContent={primaryInsight}
+      tone="guide"
     >
       {primaryInsight}
       {supporting.map((item) => (
@@ -118,6 +129,7 @@ export function GuideSection({
 
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
+  guideSection: { shadowOpacity: 0 },
   headerPressable: { width: '100%' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },

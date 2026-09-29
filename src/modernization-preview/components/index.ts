@@ -12,6 +12,7 @@ export { ComposerLayout, ModalWindowShell, AnchoredPopover, CameraCaptureShell }
 export { QuickLogActionDock, FoodWorkspace, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { AppStateView, ToastHost } from './Feedback';
 export { MetricRing, MetricBar, NutritionSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
+export { TodaySceneHeader, TodayHeroCarousel, type TodayHeroPage } from './TodayHero';
 export { SimulatorOutlookHero, ScenarioSummaryCard, EditScenarioComposer } from './Simulator';
 export { ProfileSection, MoreSection, PremiumQuotaComparison, PremiumPlanSelector, PremiumFeatureGate } from './ProfileMorePremium';
 export { ProviderAuthButton } from './Auth';

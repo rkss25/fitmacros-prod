@@ -1,4 +1,5 @@
 import type { PreviewAccentName, PreviewThemeMode } from '../foundation/tokens';
+import type { PreviewTodaySceneName } from '../foundation/todayScenes';
 
 export type PreviewPhase = 'login' | 'onboarding' | 'authenticated';
 export type PreviewPrimaryRoute = 'home' | 'history' | 'food' | 'insights' | 'more';
@@ -138,6 +139,7 @@ export type PreviewSimulatorState = {
 
 export type PreviewOverlay =
   | null
+  | { type: 'quick-add' }
   | { type: 'food-category'; templateId: string }
   | { type: 'food-details'; logId: string }
   | { type: 'history-day'; date: string }
@@ -196,6 +198,7 @@ export type PreviewState = {
   insightsCustomRange: { start: string; end: string };
   themeMode: PreviewThemeMode;
   accent: PreviewAccentName;
+  todayScene: PreviewTodaySceneName;
   scenario: PreviewScenarioKey;
   premium: boolean;
   profile: PreviewProfile;

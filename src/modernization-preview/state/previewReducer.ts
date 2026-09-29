@@ -19,6 +19,7 @@ import type {
   PreviewAssistedEntryKind,
 } from './types';
 import type { PreviewAccentName, PreviewThemeMode } from '../foundation/tokens';
+import type { PreviewTodaySceneName } from '../foundation/todayScenes';
 
 export type PreviewAction =
   | { type: 'START_ONBOARDING'; method: 'google' | 'facebook' | 'magic-email' }
@@ -29,6 +30,7 @@ export type PreviewAction =
   | { type: 'BACK' }
   | { type: 'SET_THEME'; mode: PreviewThemeMode }
   | { type: 'SET_ACCENT'; accent: PreviewAccentName }
+  | { type: 'SET_TODAY_SCENE'; scene: PreviewTodaySceneName }
   | { type: 'SET_FOOD_MODE'; mode: PreviewFoodMode }
   | { type: 'SET_INSIGHTS_MODE'; mode: PreviewInsightsMode }
   | { type: 'SET_HISTORY_MODE'; mode: PreviewHistoryMode }
@@ -248,6 +250,8 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
       return { ...state, themeMode: action.mode };
     case 'SET_ACCENT':
       return { ...state, accent: action.accent };
+    case 'SET_TODAY_SCENE':
+      return { ...state, todayScene: action.scene };
     case 'SET_FOOD_MODE':
       return { ...state, foodMode: action.mode, overlay: null };
     case 'SET_INSIGHTS_MODE':
@@ -514,6 +518,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         historyCustomRange: { start: '2026-09-01', end: '2026-09-27' },
         insightsRange: '1M',
         insightsCustomRange: { start: '2026-09-01', end: '2026-09-27' },
+        todayScene: 'alpine-lake',
         scenario: 'baseline-free',
         premium: false,
         profile: cloneProfile(),
