@@ -26,33 +26,41 @@ The normal GitHub target is `main`. If a controlling migration requirement has a
 
 ## Workflow 1 — Online Repo
 
-Use this when the user is working through the StackBlitz project directly linked to GitHub and local/native tooling is not available.
+Use this for ordinary fitmacros development when GitHub is the authoritative remote and the work does not require native-only tooling. The preferred fast path is **GitHub → one local scratch working copy → local implementation/validation → one clean GitHub publication → Vercel through the existing Git integration**. StackBlitz remains available as a fallback/review surface, not a mandatory implementation hop.
 
-### Flow
+### Preferred fast path
 
-1. The user provides the AI with the latest available fitmacros repository state.
-2. The AI inspects that state and makes the required changes to the repository.
-3. The AI validates everything it reasonably can in its own environment.
-4. The AI returns the **complete updated repository ZIP**, preserving repository structure and the established full-repo handoff contents.
-5. The user replaces/deploys that updated repository in the StackBlitz project linked directly to GitHub.
-6. The user reviews the result in StackBlitz.
-7. The user commits and pushes from StackBlitz.
-8. GitHub is updated directly by that StackBlitz commit/push.
-9. Vercel deploys from the GitHub update according to the repository's current deployment configuration.
+1. Resolve the current authoritative GitHub `main` commit once at the start of the batch.
+2. Create/use one complete local scratch copy of that exact source. Do repository search, edits, asset preparation, and iterative validation there.
+3. Avoid file-by-file GitHub connector round-trips during implementation. GitHub should normally be touched again only when the locally reviewed batch is ready to publish.
+4. Run focused local validators and any practical dependency-backed checks available in the environment. Do not turn a narrow UI change into a long environment-rebuild exercise when the required dependencies are intentionally absent.
+5. If the user has explicitly authorized direct-to-`main` for the isolated scope, publish one atomic non-force commit to `main`. Otherwise use the user-approved branch/review path.
+6. The existing GitHub → Vercel integration deploys from the published commit. Verify deployment status from the commit/Vercel integration; a disconnected Vercel plugin does not block the Git integration.
+7. Return the **complete updated repository ZIP** from the published/reviewed state for rollback and continuity.
+
+### Backup rule
+
+When the user explicitly asks for a pre-change backup, create **one** verified full-repository ZIP and record the original GitHub commit SHA before implementation. Do not create redundant backup branches/tags/worktrees or repeated backups unless there is a demonstrated recovery requirement. Git history already preserves the original commit rollback point.
+
+### GitHub cleanliness
+
+- Prefer one clean commit for one isolated implementation batch.
+- Do not publish connector-generated intermediate commits or temporary files.
+- Do not create temporary branches when the user has explicitly authorized direct-main isolated development.
+- Do not force push or rewrite history.
+- Verify `main` and the intended changed paths after publication.
+
+### StackBlitz fallback
+
+Use StackBlitz when the user explicitly chooses it, when GitHub publication is unavailable, or when StackBlitz itself is the required review/runtime surface. In that case the existing StackBlitz/GitHub flow still applies, but do not route work through StackBlitz merely by habit when the local-scratch GitHub fast path is available.
 
 ### Rules
 
-- Commands requested from the user should be StackBlitz-compatible unless the task genuinely cannot be performed there.
-- Do not assume access to the user's Mac, Xcode, Android Studio, iOS Simulator, Android Emulator, physical devices, or other local/native tooling.
-- Firebase/Firestore deployment commands may use the established Cloud Shell/Firebase workflow when StackBlitz does not support them.
-- Do not add Git synchronization steps when StackBlitz and GitHub are already in sync.
-- Do not ask the user to package the authoritative full-repo handoff from StackBlitz. **The AI owns the full-repository delivery.**
-
-### StackBlitz export limitation
-
-A StackBlitz/GitHub project export can be useful for showing the latest tracked workspace state, but it is **not automatically equivalent to the fitmacros full-repository handoff**. StackBlitz exports may omit repo-owned files or directories that the established handoff must preserve, including native project assets, ignored/generated project assets intentionally retained by fitmacros, or environment/config files.
-
-When the user supplies a StackBlitz export that is incomplete, the AI should reconcile the current StackBlitz/GitHub state with the last authoritative full-repository artifact already available to the AI, preserving newer current files while restoring required full-repo contents. Do not make the user reconstruct the complete ZIP manually.
+- Commands requested from the user should be StackBlitz-compatible only when the active task actually uses StackBlitz.
+- Firebase/Firestore deployment commands continue to use the established Cloud Shell/Firebase workflow when required.
+- Do not assume access to Xcode, Android Studio, simulators/emulators, physical devices, or native signing merely because Workflow 1 is active.
+- The AI owns the full-repository delivery; the user should not have to reconstruct or manually package the authoritative handoff.
+- Use `.agents/skills/fitmacros-fast-github-delivery/SKILL.md` for the fast path and Git/native safety rules for exceptional risky operations.
 
 ---
 

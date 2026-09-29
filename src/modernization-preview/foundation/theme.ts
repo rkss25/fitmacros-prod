@@ -83,8 +83,8 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     metrics,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
-      subtle: { boxShadow: `0px 4px 12px rgba(11, 33, 25, ${dark ? 0.22 : 0.075})` },
-      raised: { boxShadow: `0px 8px 22px rgba(11, 33, 25, ${dark ? 0.34 : 0.12})` },
+      subtle: { boxShadow: `0px 4px 12px rgba(0, 0, 0, ${dark ? 0.22 : 0.08})` },
+      raised: { boxShadow: `0px 8px 22px rgba(0, 0, 0, ${dark ? 0.34 : 0.13})` },
     } : dark
       ? {
           subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.22 },

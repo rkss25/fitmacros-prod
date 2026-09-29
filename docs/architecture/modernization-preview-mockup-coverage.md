@@ -12,8 +12,8 @@ The approved masterplan images are **visual references only**. They are not embe
 
 | Approved state | Preview implementation | How to reach/review it |
 | --- | --- | --- |
-| Today — Nutrients | `PreviewHomeScreen` + approved time-of-day Alpine Lake scene, transparent Top Nav, carousel Nutrients hero, persistent Guide highlight and canonical Food Log rows | Admin → Modernization Preview → Main → Today; first carousel page |
-| Today — Weight | Same Today scene/carousel with latest-check-in goal ring and Start → Last check-in → Goal journey; no separate Weight Log card | Today → swipe/tap to Weight hero |
+| Today — Nutrients | `PreviewHomeScreen` + high-resolution contained time-of-day Alpine Lake scene, transparent Top Nav, carousel Nutrients hero, neutral glossy Guide, glass Food Log and glass entry rows | Admin → Modernization Preview → Main → Today; first carousel page |
+| Today — Weight | Same contained Today scene/carousel with latest-check-in goal ring and Start → Last check-in → Goal journey; no separate Weight Log card | Today → swipe/tap to Weight hero |
 | Food Details popup | Shared `ModalWindowShell` + rich food details composition | Home Nutrients → tap a food name/image |
 | Top Navigation — search active | Shared `AuthenticatedTopNav` in-place search/results | Tap Search in any primary authenticated Preview destination |
 | History — review | `PreviewHistoryScreen` + range summary + Daily Breakdown | Bottom nav → History → History |
@@ -65,7 +65,7 @@ Mockup composition remains shared-component-first. The canonical Preview invento
 - surfaces and Hero/Section/Expandable cards;
 - buttons/icon buttons/badges/dividers;
 - form controls, segmented controls, quick filters, search, ranges and date navigation;
-- authenticated/public/login/deep-page shells and navigation, including the floating notched Bottom Nav and immersive transparent Today Top Nav;
+- authenticated/public/login/deep-page shells and navigation, including the neutral glass floating Bottom Nav with circular detached notch and immersive transparent Today Top Nav;
 - structural/domain record rows;
 - popup modals, composers, anchored popovers and camera capture;
 - Food workspace/action dock/Auto-Log composer;

@@ -40,34 +40,44 @@ export function FoodEntryRow({
   trailing,
   onPress,
   supportingContent,
+  appearance = 'default',
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
   trailing?: ReactNode;
   onPress?: () => void;
   supportingContent?: ReactNode;
+  appearance?: 'default' | 'glass';
 }) {
   const template = 'source' in food ? food : undefined;
-  const detail = logged
-    ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
-    : template?.serving || '1 serving';
+  const serving = food.serving || '1 serving';
+  const detail = appearance === 'glass'
+    ? `${serving}  ·  ${food.calories.toLocaleString()} kcal`
+    : logged
+      ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
+      : serving;
   const source = template ? (template.source === 'system' ? 'System' : template.source === 'recent' ? 'Recent' : 'Template') : undefined;
 
   return (
     <RecordRowShell
-      leading={<FoodThumbnail label={food.name} size={46} placeholder={Boolean(logged) && !food.photoAttached} photoAttached={food.photoAttached} />}
+      leading={<FoodThumbnail label={food.name} size={appearance === 'glass' ? 42 : 46} circular={appearance === 'glass'} placeholder={Boolean(logged) && !food.photoAttached} photoAttached={food.photoAttached} />}
       title={food.name}
       detail={detail}
       onPress={onPress}
       metadata={(
         <>
-          <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
+          {appearance === 'glass' && logged ? (
+            <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{formatTime(logged.timestamp)}  ·  {logged.category}</PreviewText>
+          ) : appearance === 'default' ? (
+            <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
+          ) : null}
           {source && !logged ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{source}</PreviewText> : null}
           {supportingContent}
         </>
       )}
       trailing={trailing}
       card
+      appearance={appearance}
     />
   );
 }

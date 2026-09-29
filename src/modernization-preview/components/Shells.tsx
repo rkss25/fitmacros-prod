@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getPreviewGlassMaterial } from '../foundation/glass';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
@@ -169,7 +170,7 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange, tr
   const horizontalInset = width >= 720 ? previewSpacing.sm : previewSpacing.md;
   const searchTop = insets.top + previewLayout.topNavHeight;
   const resultMaxHeight = Math.max(180, Math.min(Math.round(height * 0.75), height - searchTop - 12));
-  const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
+  const workspaceMaxWidth = transparent ? 440 : previewLayout.authenticatedMaxWidth;
 
   return (
     <View
@@ -304,24 +305,25 @@ export function AuthenticatedTopNav({ dismissSignal = 0, onSearchStateChange, tr
 function buildFloatingNavPath(width: number, height: number) {
   const radius = 26;
   const center = width / 2;
-  const notchHalf = 38;
-  const shoulder = 15;
-  const leftShoulder = center - notchHalf - shoulder;
-  const rightShoulder = center + notchHalf + shoulder;
-  const notchBottom = 27;
+  const notchRadius = 39;
+  const kappa = 0.5522848;
+  const top = 2;
+  const left = center - notchRadius;
+  const right = center + notchRadius;
+  const bottom = top + notchRadius;
   return [
-    `M ${radius} 1`,
-    `H ${leftShoulder}`,
-    `C ${center - notchHalf} 1 ${center - notchHalf} ${notchBottom} ${center} ${notchBottom}`,
-    `C ${center + notchHalf} ${notchBottom} ${center + notchHalf} 1 ${rightShoulder} 1`,
+    `M ${radius} ${top}`,
+    `H ${left}`,
+    `C ${left} ${top + notchRadius * kappa} ${center - notchRadius * kappa} ${bottom} ${center} ${bottom}`,
+    `C ${center + notchRadius * kappa} ${bottom} ${right} ${top + notchRadius * kappa} ${right} ${top}`,
     `H ${width - radius}`,
-    `Q ${width - 1} 1 ${width - 1} ${radius}`,
+    `Q ${width - 2} ${top} ${width - 2} ${radius}`,
     `V ${height - radius}`,
-    `Q ${width - 1} ${height - 1} ${width - radius} ${height - 1}`,
+    `Q ${width - 2} ${height - 2} ${width - radius} ${height - 2}`,
     `H ${radius}`,
-    `Q 1 ${height - 1} 1 ${height - radius}`,
+    `Q 2 ${height - 2} 2 ${height - radius}`,
     `V ${radius}`,
-    `Q 1 1 ${radius} 1`,
+    `Q 2 ${top} ${radius} ${top}`,
     'Z',
   ].join(' ');
 }
@@ -332,19 +334,31 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   const { dispatch } = usePreviewState();
   const [navWidth, setNavWidth] = useState(0);
   const navHeight = 72;
+  const glass = getPreviewGlassMaterial(theme.mode, 'strong');
   return (
     <View style={[{ pointerEvents: 'box-none' }, styles.bottomNavWrap, { paddingBottom: Math.max(7, insets.bottom) }]}>
       <View
         onLayout={(event) => setNavWidth(event.nativeEvent.layout.width)}
-        style={[styles.bottomNav, { maxWidth: previewLayout.bottomNavMaxWidth, height: navHeight }, theme.shadows.raised]}
+        style={[
+          styles.bottomNav,
+          { maxWidth: previewLayout.bottomNavMaxWidth, height: navHeight },
+          glass.webBackdrop,
+          glass.webRaised,
+        ]}
       >
         {navWidth > 0 ? (
           <Svg pointerEvents="none" width={navWidth} height={navHeight} style={StyleSheet.absoluteFill}>
             <Path
               d={buildFloatingNavPath(navWidth, navHeight)}
-              fill={theme.mode === 'dark' ? 'rgba(24, 30, 34, 0.94)' : 'rgba(255, 255, 255, 0.95)'}
-              stroke={theme.colors.border}
+              fill={glass.surface}
+              stroke={glass.border}
               strokeWidth={1}
+            />
+            <Path
+              d={buildFloatingNavPath(navWidth, navHeight)}
+              fill="none"
+              stroke={glass.highlight}
+              strokeWidth={0.9}
             />
           </Svg>
         ) : null}
@@ -361,7 +375,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
               accessibilityState={isAdd ? undefined : { selected: active }}
               onPress={() => isAdd ? dispatch({ type: 'SET_OVERLAY', overlay: { type: 'quick-add' } }) : dispatch({ type: 'NAVIGATE', route: item.route })}
               hitSlop={isAdd ? 10 : 6}
-              style={({ pressed }) => [styles.bottomItem, isAdd && styles.bottomAddItem, pressed && { transform: [{ translateY: isAdd ? -14 : 0 }, { scale: 1.045 }] }]}
+              style={({ pressed }) => [styles.bottomItem, isAdd && styles.bottomAddItem, pressed && { transform: [{ translateY: isAdd ? -26 : 0 }, { scale: 1.045 }] }]}
             >
               {isAdd ? (
                 <View style={[styles.addCircle, { backgroundColor: theme.accent.base, borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.92)' }, theme.shadows.raised]}>
@@ -397,6 +411,9 @@ export function AuthenticatedScreenShell({
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
   const contentWidth = previewLayout.authenticatedMaxWidth;
+  const { width } = useWindowDimensions();
+  const sceneWidth = Math.min(width, 440);
+  const sceneHeight = Math.min(560, Math.max(520, Math.round(sceneWidth * 1.2)));
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchDismissSignal, setSearchDismissSignal] = useState(0);
   const dismissSearchFromScroll = () => {
@@ -406,8 +423,23 @@ export function AuthenticatedScreenShell({
   };
   return (
     <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
-      {backgroundSource ? <Image source={backgroundSource} style={styles.screenBackdrop} resizeMode="cover" /> : null}
-      {immersiveTopNav && topNavForeground === '#FFFFFF' ? <View pointerEvents="none" style={styles.topSceneScrim} /> : null}
+      {backgroundSource ? (
+        <View pointerEvents="none" style={styles.sceneBackdropHost}>
+          <View style={[styles.sceneBackdropFrame, { height: sceneHeight, maxWidth: 440 }]}>
+            <Image source={backgroundSource} style={styles.sceneBackdropImage} resizeMode="cover" />
+            <Svg width="100%" height={188} style={styles.sceneFade}>
+              <Defs>
+                <LinearGradient id="today-scene-fade" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={theme.colors.canvas} stopOpacity={0} />
+                  <Stop offset="0.56" stopColor={theme.colors.canvas} stopOpacity={0.32} />
+                  <Stop offset="1" stopColor={theme.colors.canvas} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#today-scene-fade)" />
+            </Svg>
+          </View>
+        </View>
+      ) : null}
       <AuthenticatedTopNav
         dismissSignal={searchDismissSignal}
         onSearchStateChange={setSearchOpen}
@@ -528,12 +560,14 @@ const styles = StyleSheet.create({
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
   bottomNav: { width: '100%', position: 'relative', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8, overflow: 'visible' },
   bottomItem: { flex: 1, minWidth: 58, height: 70, alignItems: 'center', justifyContent: 'center', gap: 2, zIndex: 2 },
-  bottomAddItem: { transform: [{ translateY: -14 }] },
+  bottomAddItem: { transform: [{ translateY: -26 }] },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
-  addCircle: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  addCircle: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative', overflow: 'hidden' },
-  screenBackdrop: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  topSceneScrim: { position: 'absolute', top: 0, left: 0, right: 0, height: 122, backgroundColor: 'rgba(0,0,0,0.12)', zIndex: 50 },
+  sceneBackdropHost: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 0, alignItems: 'center' },
+  sceneBackdropFrame: { width: '100%', position: 'relative', overflow: 'hidden' },
+  sceneBackdropImage: { width: '100%', height: '100%' },
+  sceneFade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },

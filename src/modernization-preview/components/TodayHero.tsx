@@ -176,7 +176,7 @@ function NutritionTodayHero({
           color={theme.metrics.calories}
           primary={remaining.toLocaleString()}
           secondary="kcal left"
-          centerFill={theme.mode === 'dark' ? 'rgba(7, 20, 29, 0.56)' : 'rgba(255, 255, 255, 0.70)'}
+          centerFill={theme.mode === 'dark' ? 'rgba(7, 20, 29, 0.48)' : 'rgba(255, 255, 255, 0.58)'}
           primaryColor={theme.mode === 'dark' ? '#FFFFFF' : '#152129'}
           secondaryColor={theme.mode === 'dark' ? 'rgba(255,255,255,0.78)' : 'rgba(21,33,41,0.70)'}
         />
@@ -258,7 +258,7 @@ function WeightTodayHero({
         color={theme.accent.foreground}
         primary={latest ? latestWeight.toFixed(1) : '—'}
         secondary="kg"
-        centerFill={theme.mode === 'dark' ? 'rgba(7, 20, 29, 0.56)' : 'rgba(255, 255, 255, 0.70)'}
+        centerFill={theme.mode === 'dark' ? 'rgba(7, 20, 29, 0.48)' : 'rgba(255, 255, 255, 0.58)'}
         primaryColor={theme.mode === 'dark' ? '#FFFFFF' : '#152129'}
         secondaryColor={theme.mode === 'dark' ? 'rgba(255,255,255,0.78)' : 'rgba(21,33,41,0.70)'}
       />

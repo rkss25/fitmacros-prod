@@ -14,6 +14,7 @@ const required = [
   'src/modernization-preview/PreviewRouteEntry.tsx',
   'src/modernization-preview/foundation/tokens.ts',
   'src/modernization-preview/foundation/theme.ts',
+  'src/modernization-preview/foundation/glass.ts',
   'src/modernization-preview/foundation/todayScenes.ts',
   'src/modernization-preview/foundation/icons.tsx',
   'src/modernization-preview/state/types.ts',
@@ -99,7 +100,9 @@ for (const asset of [
   'src/modernization-preview/assets/today/alpine-lake/morning.webp',
   'src/modernization-preview/assets/today/alpine-lake/afternoon.webp',
   'src/modernization-preview/assets/today/alpine-lake/evening.webp',
-]) if (!exists(asset)) fail(`Approved Today Alpine Lake scene asset is missing: ${asset}`);
+]) {
+  if (!exists(asset)) fail(`Approved Today Alpine Lake scene asset is missing: ${asset}`);
+}
 
 if (exists('src/modernization-preview/foundation/todayScenes.ts')) {
   const scenes = read('src/modernization-preview/foundation/todayScenes.ts');
@@ -127,7 +130,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
-  for (const token of ['buildFloatingNavPath', 'bottomAddItem', 'translateY: -14']) if (!shells.includes(token)) fail(`Floating Bottom Nav raised/notched center-action contract is missing: ${token}`);
+  for (const token of ['buildFloatingNavPath', 'bottomAddItem', 'translateY: -26', 'sceneBackdropFrame', 'maxWidth: 440', 'LinearGradient', 'getPreviewGlassMaterial']) if (!shells.includes(token)) fail(`Floating Bottom Nav raised/notched center-action contract is missing: ${token}`);
   if (!shells.includes("overlay: { type: 'quick-add' }")) fail('Center + must open the shared quick-add chooser so Food and Weight remain reachable from the raised action.');
   if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav must use the shared raised/notched geometry rather than a screen-local negative margin.');
 }
@@ -148,6 +151,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/components/Expandable.tsx')) {
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
+  for (const token of ['getPreviewGlassMaterial', "appearance=\"glass\"", 'theme.colors.neutralIcon']) if (!expandable.includes(token)) fail(`Guide neutral glass contract is missing: ${token}`);
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
   if (expandable.includes('LinearTransition') || expandable.includes('layout={')) fail('Expandable sections must not use layout transitions that stretch text or card edges.');
@@ -156,6 +160,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
 
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
+  for (const token of ["appearance === 'glass'", 'circular={appearance', "appearance={appearance}"]) if (!rows.includes(token)) fail(`Today glass entry-row contract is missing: ${token}`);
   for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);
   if (!rows.includes('export function InlineNutritionMetrics')) fail('Food/history nutrition metadata must be owned by the shared InlineNutritionMetrics primitive.');
   if (!rows.includes('previousWeightKg')) fail('WeightEntryRow must present trend direction/value relative to the previous check-in.');

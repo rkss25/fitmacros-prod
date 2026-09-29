@@ -207,3 +207,9 @@ Today no longer uses the old `Nutrients | Weight` segmented control or the previ
 `AuthenticatedScreenShell` now supports an optional immersive background and transparent Top Nav so the approved artwork extends beneath navigation without creating a Today-only navigation implementation. The shared Bottom Nav now owns the floating notched shell and raised persistent + treatment for every authenticated Preview primary screen. Guide uses a distinct tonal surface from list-oriented Food Log content while preserving the shared expandable/header/count contract.
 
 Admin review entry is also separated into Login, Onboarding and Main launch paths so each Preview phase can be opened directly without changing the isolated Preview state/data boundary.
+
+### 2026-09-29 contained-scene / glossy-glass refinement
+
+The scene is not a page wallpaper. The approved artwork is constrained to the Today working column and upper hero zone, keeps the same visual composition in Light and Dark appearance, and fades into the coded appearance canvas below. The hero carousel remains primarily on top of the scenic artwork. High-resolution derivatives are required so desktop review never stretches the low-resolution scene across the browser viewport.
+
+Today surface hierarchy uses neutral glossy glass rather than accent-tinted panels. Guide is the softer glass layer; Food Log is denser and more structural; logged-food rows use an inset translucent row treatment with circular food art and compact support text. Accent remains reserved for genuine interactive/metric emphasis, not structural glass color. The Bottom Nav uses the same neutral translucent material and a circular concave notch with visible air separating the higher floating center + from the navigation shell.

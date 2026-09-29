@@ -86,9 +86,10 @@ export default function PreviewHomeScreen() {
 
       <RecordSection
         title="Food Log"
-        icon={<FoodLogIcon size={18} color={theme.accent.foreground} />}
+        icon={<FoodLogIcon size={18} color={theme.colors.neutralIcon} />}
         count={todayLogs.length}
         collapsible
+        appearance="glass"
       >
         <RecordList
           items={todayLogs}
@@ -99,9 +100,11 @@ export default function PreviewHomeScreen() {
             <FoodEntryRow
               food={log}
               logged={log}
+              appearance="glass"
               trailing={(
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}
+                  tone="neutral"
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}
@@ -117,7 +120,7 @@ export default function PreviewHomeScreen() {
 const styles = StyleSheet.create({
   content: {
     width: '100%',
-    maxWidth: 620,
+    maxWidth: 440,
     alignSelf: 'center',
     paddingTop: 4,
     gap: 10,

@@ -39,7 +39,7 @@ Every session must identify and follow one of these exact workflows:
 - `Workflow 2 — Local Mac`
 - `Workflow 3 — Direct Local Agent`
 
-`Workflow 1 — Online Repo` is the normal/default fitmacros workflow unless the user explicitly indicates local/native work or direct local-agent work. Once the workflow is clear, do not ask the user to explain it again. A workflow may change between sessions.
+`Workflow 1 — Online Repo` is the normal/default fitmacros workflow unless the user explicitly indicates local/native work or direct local-agent work. For ordinary isolated web/Modernization Preview/UI work where ChatGPT has GitHub access, Workflow 1 uses the repo-local fast path in `.agents/skills/fitmacros-fast-github-delivery/SKILL.md`: resolve GitHub once, work/validate in one local scratch copy, then publish one clean commit and let the existing GitHub → Vercel integration deploy it. StackBlitz is a fallback/review surface, not a required implementation hop. Once the workflow is clear, do not ask the user to explain it again. A workflow may change between sessions.
 
 Do not duplicate the full workflow definitions in other docs or skills. Do not add routine branches, tags, worktrees, clone steps, recovery procedures, packaging steps, or Git synchronization commands merely because a workflow is selected. Use Git synchronization only when there is a real synchronization problem. Workflows 1 and 2 require the AI to deliver the complete updated repository ZIP; Workflow 3 does not pretend a ZIP handoff occurred when a direct local agent modified the real local repository.
 

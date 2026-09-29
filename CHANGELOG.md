@@ -1,3 +1,12 @@
+## 2026-09-29 — Modernization Preview Today contained-scene + neutral-glass refinement
+
+- Reframed the Today scene as a contained upper-hero backdrop instead of a full-page wallpaper: the transparent Top Nav and Nutrients/Weight carousel sit over the scene, while a code-owned gradient resolves into the Light/Dark canvas below.
+- Replaced accent-tinted structural surfaces with shared neutral glossy glass for Guide, Food Log, logged-food rows and the floating Bottom Nav, including restrained blur, embossed highlights and theme-aware elevation.
+- Refined Today food rows to the approved compact hierarchy with circular food art, serving + calories, time/category support text and a neutral circular remove action.
+- Recut the floating Bottom Nav around a circular concave center notch and raised the persistent + higher so visible air separates the action from the navigation shell.
+- Added the repo-local `fitmacros-fast-github-delivery` skill and updated Workflow 1 so ordinary isolated web/Preview work uses one authoritative GitHub base, one local scratch implementation/validation pass, one clean publication commit and the existing GitHub → Vercel deployment path.
+- Scope remains isolated to Modernization Preview presentation plus workflow/documentation hardening; production authenticated UI, Firebase, billing, Brain/domain logic, stores and real-user data paths were not modified.
+
 ## 2026-09-28 — Modernization Preview login-shell runtime blocker corrective
 
 - Fixed the deployed blank-screen regression introduced during the shared-shell convergence pass: `PublicSiteChrome` and `AuthLoginShell` again read responsive `width` from `useWindowDimensions()` before using it for browser-nav visibility and login-shell padding.
