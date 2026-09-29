@@ -26,6 +26,7 @@ const required = [
   'src/modernization-preview/components/Status.tsx',
   'src/modernization-preview/components/FoodWorkspace.tsx',
   'src/modernization-preview/components/Analytics.tsx',
+  'src/modernization-preview/components/HeroCarousel.tsx',
   'src/modernization-preview/components/DatePickerLauncher.tsx',
   'src/modernization-preview/components/Simulator.tsx',
   'src/modernization-preview/components/ProfileMorePremium.tsx',
@@ -88,7 +89,7 @@ if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/moder
     if (themeSource.includes(forbiddenSurface)) fail(`Authenticated appearance surfaces must be neutral and independent from the Forest accent; legacy green-tinted surface remains: ${forbiddenSurface}`);
   }
   if (!fixtures.includes("themeMode: 'light'")) fail('Modernization Preview baseline must open in the approved Light appearance for direct mockup review.');
-  for (const token of ["canvas: '#F7F7F5'", "surfaceSection: '#FBFBF9'", "surfaceEntry: '#F7F7F4'", "surfaceSecondary: '#EFEFEB'", "borderStrong: '#C8CEC9'", "calories: '#C8713E'"]) {
+  for (const token of ["canvas: '#F7F9F8'", "surfaceSection: '#F4F7F5'", "surfaceEntry: '#FFFFFF'", "surfaceSecondary: '#E9EFEC'", "borderStrong: '#DCE3DF'", "calories: '#C8713E'"]) {
     if (!themeSource.includes(token)) fail(`Light appearance tonal-hierarchy contract is missing: ${token}`);
   }
 }
@@ -123,6 +124,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
+  for (const token of ['borderless', 'showDivider={false}', 'countTone="neutral"', 'theme.colors.surfaceSoft', 'theme.accent.foreground']) if (!expandable.includes(token)) fail(`Guide borderless neutral-fill contract is missing: ${token}`);
   if (expandable.includes('LinearTransition') || expandable.includes('layout={')) fail('Expandable sections must not use layout transitions that stretch text or card edges.');
   if (expandable.includes('FadeIn.duration')) fail('Expandable section bodies must switch cleanly without fading/reflow animation; only the chevron should move.');
 }
@@ -195,25 +197,26 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['RecordList', 'Log weight', 'showYAxis', 'dashed: true', 'showPoints: true', 'PageAction', 'progress=', 'weightRangeText', 'fillRemaining', 'weightHeroWide', 'yTickCount={5}', 'transitionKey={transitionKey}', 'buildWeightChartSeries']) if (!home.includes(token)) fail(`Home corrective contract is missing: ${token}`);
-  if (home.includes('weightRangePill')) fail('Weight Hero selected date/range must be standalone text, not a pill.');
-  if (home.includes('<Animated.View key={mode}')) fail('Home mode switching must not animate the entire content tree and distort fixed card geometry.');
-  if (home.includes('headerAction=')) fail('Home Weight Log must not keep the old header + action.');
-  const logWeightBlock = home.match(/<PageAction[\s\S]*?>\s*Log weight\s*<\/PageAction>/)?.[0] || '';
-  if (logWeightBlock.includes('icon=')) fail('Log weight must remain a flat text-only pill without an icon.');
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', "const TODAY = '2026-09-27'"]) if (!home.includes(token)) fail(`Today structural contract is missing: ${token}`);
+  for (const forbidden of ['SegmentedControl', 'DateNavigator', 'RangeSelector', 'PageAction', 'Weight Log', 'Log weight', 'buildWeightChartSeries']) if (home.includes(forbidden)) fail(`Today must not retain the removed Home navigation/analytics control: ${forbidden}`);
+}
+
+if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
+  const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
+  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  if (!shells.includes('setActiveResultIndex(-1)')) fail('Search must not preselect or visually highlight a result by default.');
-  if (!shells.includes('searchResultTitle') || !shells.includes("fontWeight: '400'")) fail('Search result titles must remain visually neutral rather than bold.');
-  for (const token of ["alignItems: 'center'", 'results.slice(0, 3)', 'Show all', 'borderBottomLeftRadius', 'borderBottomRightRadius', 'searchDismissBackdrop', 'activeResultIndex === resultIndex', 'searchResultHighlight', 'dismissSearchFromScroll', 'onSearchStateChange']) if (!shells.includes(token)) fail(`Active Search/result contract is missing: ${token}`);
-  if (shells.includes('label="Close search"') || shells.includes('<Close size={18}')) fail('Expanded Top Nav search must not render the removed left-side close X.');
-  if (!shells.includes("item.group !== 'preview'")) fail('Product search must exclude internal Preview review-control destinations.');
-  if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, deep pages, Top Nav/Search and Bottom Nav on shared responsive workspace tokens.');
-  if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || shells.includes("topNavSearching: { alignItems: 'center', borderBottomWidth: 0 }")) fail('Top Nav default/search states must reserve identical token-owned outer height and border geometry to prevent vertical page movement.');
-  if (!shells.includes('borderLeftWidth: 1') || !shells.includes('borderRightWidth: 1') || !shells.includes('borderBottomWidth: 1') || shells.includes('searchResultsPositioner, { top: searchTop, paddingHorizontal: horizontalInset }')) fail('Expanded Search results must form one full-workspace bordered Top Nav surface rather than inheriting screen-content gutters.');
-  if (!shells.includes('theme.shadows.subtle')) fail('Expanded Search results must use the shared subtle elevation token.');
+  for (const token of ['previewIcons.lightTheme', 'previewIcons.darkTheme', "type: 'SET_THEME'", 'Switch to ${nextTheme} theme']) if (!shells.includes(token)) fail(`Top Nav Light/Dark toggle contract is missing: ${token}`);
+  if (shells.includes('SearchField') || shells.includes('previewIcons.topSearch') || shells.includes('PREVIEW_SEARCH_INDEX')) fail('Top Nav must no longer own product search; Search belongs under More.');
+  if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, Top Nav and Bottom Nav on shared responsive workspace tokens.');
+  if (!shells.includes('height: previewLayout.topNavHeight + insets.top')) fail('Top Nav must retain token-owned height across Light/Dark states.');
+}
+
+if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
+  const more = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
+  for (const token of ['SearchField', 'PREVIEW_SEARCH_INDEX', 'Search fitmacros', "item.group !== 'preview'", "item.route !== 'more'"]) if (!more.includes(token)) fail(`More-owned product search contract is missing: ${token}`);
 }
 
 
@@ -285,7 +288,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
-    'MetricRing', 'MetricBar', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
+    'MetricRing', 'MetricBar', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
     'SimulatorOutlookHero', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
     'ProfileSection', 'MoreSection', 'PremiumQuotaComparison', 'PremiumPlanSelector',
     'ProviderAuthButton',
@@ -296,6 +299,9 @@ if (exists('src/modernization-preview/components/index.ts')) {
 if (exists('src/modernization-preview/components/Analytics.tsx')) {
   const analytics = read('src/modernization-preview/components/Analytics.tsx');
   for (const token of ['calorieTriptych', 'energyMetricSide', 'remainingRingCell', 'nutritionHeroWide']) if (!analytics.includes(token)) fail(`Nutrients Hero responsive triptych contract is missing: ${token}`);
+  for (const token of ['export function WeightSummaryHero', 'startingWeightKg', 'currentWeightKg', 'targetWeightKg', 'Last check-in', 'weightJourney']) if (!analytics.includes(token)) fail(`Today Weight Hero contract is missing: ${token}`);
+  const nutritionBlock = analytics.slice(analytics.indexOf('export function NutritionSummaryHero'), analytics.indexOf('export function WeightSummaryHero'));
+  if (nutritionBlock.includes('heroDivider')) fail('Nutrients Hero must not retain the removed internal divider line.');
 }
 
 if (exists('src/modernization-preview/charts/TrendChartShell.tsx')) {
@@ -414,10 +420,13 @@ if (exists('src/modernization-preview/state/onboardingModel.ts')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  if (!shells.includes("key === 'ArrowDown'") || !shells.includes("key === 'ArrowUp'") || !shells.includes("key === 'Enter'")) {
-    fail('Authenticated Preview search must support keyboard result navigation and activation.');
-  }
   if (!shells.includes('hardwareBackPress')) fail('DeepPageShell must support native back behavior.');
+}
+if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
+  const more = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
+  if (!more.includes("key === 'ArrowDown'") || !more.includes("key === 'ArrowUp'") || !more.includes("key === 'Enter'")) {
+    fail('More-owned product search must preserve keyboard result navigation and activation.');
+  }
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
@@ -516,11 +525,13 @@ for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell'
 }
 
 // Guard consumer convergence, including contracts that the old validator only checked by name.
-for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx']) {
+for (const file of ['screens/PreviewHistoryScreen.tsx']) {
   const source = read(`src/modernization-preview/${file}`);
   if (!source.includes('<PageAction')) fail(`${file} must use the shared in-flow PageAction.`);
   if (source.includes('floatingAction=')) fail(`${file} must not float terminal page actions over navigation.`);
 }
+const todayScreen = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+if (todayScreen.includes('<PageAction')) fail('Today must not restore the removed standalone Weight action.');
 const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
 if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');
 for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {

@@ -17,6 +17,9 @@ export function ExpandableSection({
   defaultExpanded = true,
   headerAction,
   collapsedContent,
+  borderless = false,
+  showDivider = true,
+  countTone = 'accent',
 }: {
   title: string;
   icon?: ReactNode;
@@ -25,6 +28,9 @@ export function ExpandableSection({
   defaultExpanded?: boolean;
   headerAction?: ReactNode;
   collapsedContent?: ReactNode;
+  borderless?: boolean;
+  showDivider?: boolean;
+  countTone?: 'accent' | 'neutral';
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -45,7 +51,13 @@ export function ExpandableSection({
   );
 
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border }]}>
+    <View
+      style={[
+        styles.section,
+        borderless && styles.borderlessSection,
+        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
@@ -53,14 +65,14 @@ export function ExpandableSection({
         onPress={() => setExpanded((value) => !value)}
         style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.82 }]}
       >
-        <SectionHeader title={title} icon={icon} count={count} trailing={trailing} />
+        <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>
       {expanded ? (
-        <View style={[styles.body, { borderTopColor: theme.colors.divider }]}>
+        <View style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}> 
           {children}
         </View>
       ) : collapsedContent ? (
-        <View style={[styles.collapsedBody, { borderTopColor: theme.colors.divider }]}>
+        <View style={[styles.collapsedBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}> 
           {collapsedContent}
         </View>
       ) : null}
@@ -87,12 +99,12 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.accent.surface }]}>
+    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceSoft }]}> 
       <View style={styles.insightGlyphWrap}>
         <Bulb size={24} color={theme.accent.foreground} />
       </View>
       <View style={styles.primaryCopy}>
-        <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.accent.pressed }]}>{title}</PreviewText>
+        <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.colors.text }]}>{title}</PreviewText>
         {primaryDetail ? <PreviewText variant="caption" tone="muted" style={styles.primaryDetail}>{primaryDetail}</PreviewText> : null}
       </View>
     </View>
@@ -103,12 +115,15 @@ export function GuideSection({
       title="Guide"
       icon={<Sparkles size={17} color={theme.accent.foreground} />}
       count={Math.max(1, supporting.length + 1)}
+      countTone="neutral"
       collapsedContent={primaryInsight}
+      borderless
+      showDivider={false}
     >
       {primaryInsight}
       {supporting.map((item) => (
         <View key={item} style={styles.guideRow}>
-          <View style={[styles.bullet, { backgroundColor: theme.accent.foreground }]} />
+          <View style={[styles.bullet, { backgroundColor: theme.colors.neutralIcon }]} />
           <PreviewText variant="caption" tone="muted" style={styles.guideText}>{item}</PreviewText>
         </View>
       ))}
@@ -118,15 +133,17 @@ export function GuideSection({
 
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
+  borderlessSection: { borderWidth: 0 },
   headerPressable: { width: '100%' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
+  bodyNoDivider: { borderTopWidth: 0 },
   primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   insightGlyphWrap: { width: 28, flexShrink: 0, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13, lineHeight: 17 },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },
   guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 4 },
-  bullet: { width: 5, height: 5, borderRadius: 3, marginTop: 5 },
+  bullet: { width: 5, height: 5, borderRadius: 3, marginTop: 5, opacity: 0.72 },
   guideText: { flex: 1, fontSize: 11.5, lineHeight: 16 },
 });

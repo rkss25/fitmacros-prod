@@ -11,7 +11,8 @@ export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow
 export { ComposerLayout, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { QuickLogActionDock, FoodWorkspace, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { AppStateView, ToastHost } from './Feedback';
-export { MetricRing, MetricBar, NutritionSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
+export { MetricRing, MetricBar, NutritionSummaryHero, WeightSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
+export { HeroCarousel } from './HeroCarousel';
 export { SimulatorOutlookHero, ScenarioSummaryCard, EditScenarioComposer } from './Simulator';
 export { ProfileSection, MoreSection, PremiumQuotaComparison, PremiumPlanSelector, PremiumFeatureGate } from './ProfileMorePremium';
 export { ProviderAuthButton } from './Auth';

@@ -117,7 +117,6 @@ export function NutritionSummaryHero({
           <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
         </View>
       </View>
-      <View style={[styles.heroDivider, { backgroundColor: theme.colors.divider }]} />
       <View style={styles.macroRingRow}>
         {macroRings.map((metric) => (
           <MetricRing
@@ -134,6 +133,70 @@ export function NutritionSummaryHero({
         ))}
       </View>
     </HeroCard>
+  );
+}
+
+export function WeightSummaryHero({
+  startingWeightKg,
+  currentWeightKg,
+  targetWeightKg,
+  lastCheckInLabel,
+}: {
+  startingWeightKg: number;
+  currentWeightKg: number;
+  targetWeightKg: number;
+  lastCheckInLabel: string;
+}) {
+  const theme = usePreviewTheme();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 720;
+  const totalDistance = Math.abs(targetWeightKg - startingWeightKg);
+  const direction = targetWeightKg >= startingWeightKg ? 1 : -1;
+  const completedDistance = Math.max(0, (currentWeightKg - startingWeightKg) * direction);
+  const progress = totalDistance > 0 ? Math.min(1, completedDistance / totalDistance) : 1;
+  const currentPercent = Math.max(0, Math.min(100, progress * 100));
+  const changeFromStart = currentWeightKg - startingWeightKg;
+
+  return (
+    <HeroCard style={[styles.weightSummaryHero, isWide && styles.weightSummaryHeroWide]}>
+      <View style={styles.weightRingArea}>
+        <MetricRing
+          label="kg"
+          value={currentPercent}
+          displayValue={currentWeightKg.toFixed(1)}
+          suffix=""
+          color={theme.colors.neutralIcon}
+          size={isWide ? 142 : 124}
+          strokeWidth={isWide ? 10 : 9}
+          labelInside
+        />
+        <PreviewText variant="caption" tone="muted" style={styles.lastCheckIn}>Last check-in · {lastCheckInLabel}</PreviewText>
+        <PreviewText variant="caption" tone="muted" style={styles.weightDelta}>
+          {changeFromStart === 0 ? 'No change from start' : `${changeFromStart < 0 ? '−' : '+'}${Math.abs(changeFromStart).toFixed(1)} kg from start`}
+        </PreviewText>
+      </View>
+
+      <View style={styles.weightJourney}>
+        <View style={[styles.weightTrack, { backgroundColor: theme.colors.surfaceSecondary }]}>
+          <View style={[styles.weightTrackFill, { backgroundColor: theme.colors.neutralIcon, width: `${currentPercent}%` }]} />
+          <View style={[styles.weightMarker, { borderColor: theme.colors.surfaceHero, backgroundColor: theme.colors.neutralIcon, left: `${currentPercent}%` }]} />
+        </View>
+        <View style={styles.weightJourneyLabels}>
+          <WeightJourneyLabel label="Start" value={`${startingWeightKg.toFixed(1)} kg`} align="left" />
+          <WeightJourneyLabel label="Current" value={`${currentWeightKg.toFixed(1)} kg`} align="center" />
+          <WeightJourneyLabel label="Goal" value={`${targetWeightKg.toFixed(1)} kg`} align="right" />
+        </View>
+      </View>
+    </HeroCard>
+  );
+}
+
+function WeightJourneyLabel({ label, value, align }: { label: string; value: string; align: 'left' | 'center' | 'right' }) {
+  return (
+    <View style={[styles.weightJourneyLabel, align === 'center' && styles.weightJourneyCenter, align === 'right' && styles.weightJourneyRight]}>
+      <PreviewText variant="label" style={styles.weightJourneyValue}>{value}</PreviewText>
+      <PreviewText variant="caption" tone="muted" style={styles.weightJourneyCaption}>{label}</PreviewText>
+    </View>
   );
 }
 
@@ -351,6 +414,22 @@ const styles = StyleSheet.create({
   kpiDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: 'rgba(120,128,123,0.28)' },
   kpiValue: { fontSize: 13, lineHeight: 17 },
   kpiLabel: { fontSize: 9.5, lineHeight: 12 },
+
+  weightSummaryHero: { justifyContent: 'space-between', gap: 14, paddingVertical: 18 },
+  weightSummaryHeroWide: { paddingVertical: 24, paddingHorizontal: 28 },
+  weightRingArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  lastCheckIn: { marginTop: 4, fontSize: 11.5, lineHeight: 15, fontWeight: '600' },
+  weightDelta: { fontSize: 10.5, lineHeight: 14 },
+  weightJourney: { gap: 8, paddingHorizontal: 8, paddingBottom: 2 },
+  weightTrack: { height: 6, borderRadius: previewRadii.pill, position: 'relative', overflow: 'visible' },
+  weightTrackFill: { height: '100%', borderRadius: previewRadii.pill },
+  weightMarker: { position: 'absolute', top: -5, width: 16, height: 16, marginLeft: -8, borderRadius: 8, borderWidth: 3 },
+  weightJourneyLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  weightJourneyLabel: { width: '33.33%', alignItems: 'flex-start', gap: 0 },
+  weightJourneyCenter: { alignItems: 'center' },
+  weightJourneyRight: { alignItems: 'flex-end' },
+  weightJourneyValue: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  weightJourneyCaption: { fontSize: 10, lineHeight: 13 },
   nutritionHero: { gap: 10 },
   nutritionHeroWide: { gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
   calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flex: 1 },

@@ -1,15 +1,17 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { previewAccentFamilies, type PreviewAccentName, type PreviewThemeMode, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
+import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import type { PreviewRoute } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SurfaceCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
 import { RecordRowShell } from '../components/Records';
-import { SelectionChips } from '../components/Controls';
+import { SearchField, SelectionChips } from '../components/Controls';
 import { Button } from '../components/Button';
 import { MoreSection } from '../components/ProfileMorePremium';
 
@@ -34,7 +36,35 @@ const ROW_TINTS: Record<string, { bg: string; fg: string }> = {
 export default function PreviewMoreScreen() {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
+  const [search, setSearch] = useState('');
+  const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
   const Forward = previewIcons.forward;
+  const searchResults = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return [];
+    return PREVIEW_SEARCH_INDEX
+      .filter((item) => item.group !== 'preview' && item.route !== 'more')
+      .filter((item) => [item.label, item.description, ...item.keywords].join(' ').toLowerCase().includes(query))
+      .slice(0, 6);
+  }, [search]);
+
+  useEffect(() => {
+    setActiveSearchIndex(-1);
+  }, [search]);
+
+  const activateSearchResult = (index = activeSearchIndex) => {
+    const item = searchResults[index >= 0 ? index : 0] || searchResults[0];
+    if (!item) return;
+    setSearch('');
+    setActiveSearchIndex(-1);
+    dispatch({ type: 'NAVIGATE', route: item.route });
+  };
+
+  const handleSearchKey = (key: string) => {
+    if (key === 'ArrowDown') setActiveSearchIndex((current) => searchResults.length ? Math.min(current + 1, searchResults.length - 1) : -1);
+    else if (key === 'ArrowUp') setActiveSearchIndex((current) => current <= 0 ? -1 : current - 1);
+    else if (key === 'Enter') activateSearchResult();
+  };
 
   const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: keyof typeof previewIcons, tintKey: string = route) => {
     const Icon = previewIcons[icon];
@@ -82,6 +112,26 @@ export default function PreviewMoreScreen() {
           </View>
         </SurfaceCard>
       ) : null}
+
+      <MoreSection title="Search">
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search fitmacros" onKeyPress={handleSearchKey} onSubmit={() => activateSearchResult()} />
+        {search.trim() ? (
+          searchResults.length ? searchResults.map((item) => {
+            const Icon = previewIcons[item.icon];
+            return (
+              <RecordRowShell
+                key={item.route}
+                leading={<View style={[styles.rowIcon, { backgroundColor: theme.colors.surfaceSoft }]}><Icon size={16} color={theme.accent.foreground} /></View>}
+                title={item.label}
+                detail={item.description}
+                onPress={() => activateSearchResult(searchResults.findIndex((candidate) => candidate.route === item.route))}
+                trailing={<Forward size={15} color={theme.colors.neutralIcon} />}
+                compact
+              />
+            );
+          }) : <PreviewText variant="caption" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>
+        ) : null}
+      </MoreSection>
 
       <MoreSection title="Settings">
         {routeRow('notifications', 'Notifications', undefined, 'topNotifications', 'notifications')}
@@ -165,4 +215,5 @@ const styles = StyleSheet.create({
   swatchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   swatchButton: { width: 25, height: 25, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 15, height: 15, borderRadius: 8 },
+  searchEmpty: { paddingVertical: 8, textAlign: 'center' },
 });
