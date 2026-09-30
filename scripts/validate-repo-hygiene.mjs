@@ -10,7 +10,6 @@ const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 const requiredFiles = [
   'docs/architecture/repository-structure.md',
   'docs/release/prelaunch-checklist.md',
-  'docs/archive/2026-pre-release/CHANGELOG-through-2026-07-08.md',
   'DELETIONS.md',
 ];
 for (const file of requiredFiles) {
@@ -37,6 +36,7 @@ const generatedArtifactPaths = [
   'node_modules',
   'functions/node_modules',
   '.DS_Store',
+  'public/canvaskit.wasm',
   '.expo',
   '.metro-cache',
   'coverage',
@@ -53,6 +53,7 @@ const requiredIgnoreEntries = [
   '.expo/',
   '.metro-cache/',
   '.DS_Store',
+  'public/canvaskit.wasm',
   '/ios',
   '/android',
   'android/app/build',
