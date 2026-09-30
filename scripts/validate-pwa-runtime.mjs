@@ -82,7 +82,9 @@ assert(sessionRuntimeSource.includes('data-app-shell-entered') === false, 'Authe
 assert(authSessionProviderSource.includes("fitmacros.auth.sessionHint") && authSessionProviderSource.includes("data-auth-session-hint"), 'Web auth session must maintain the non-sensitive authenticated-browser startup hint.');
 assert(rootHtmlSource.includes('/auth-session-hint.js'), 'Expo root HTML must load the pre-hydration authenticated-browser hint asset.');
 assert(rootHtmlSource.includes("data-auth-entry-surface='protected'"), 'Expo root HTML must suppress public chrome while a known authenticated session restores.');
-assert(publicChromeSource.includes("currentPath === '/' || currentPath === '/login'"), 'Public chrome must redirect authenticated root/login sessions into the protected app.');
+assert(publicChromeSource.includes('if (path === "/login")') && publicChromeSource.includes('<PublicAuthEntryChrome>{children}</PublicAuthEntryChrome>'), 'Public chrome must preserve the dedicated login auth-entry surface.');
+assert(publicChromeSource.includes('session.postAuthPath === "/onboarding"') && publicChromeSource.includes('<Redirect href="/onboarding" />'), 'Public chrome must route authenticated incomplete-onboarding sessions into onboarding.');
+assert(publicChromeSource.includes('authenticated && path === "/"') && publicChromeSource.includes('<Redirect href="/today" />'), 'Public chrome must redirect authenticated root sessions into the protected Today surface.');
 assert(webBootstrapSource.includes('registerFitmacrosServiceWorker'), 'Expo web bootstrap must own service-worker registration.');
 
 assert(authHelperCsp.includes("script-src 'self' 'unsafe-inline' 'unsafe-eval'"), 'Firebase auth helper CSP must allow Firebase helper inline/eval scripts.');
