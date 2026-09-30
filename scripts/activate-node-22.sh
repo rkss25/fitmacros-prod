@@ -54,7 +54,7 @@ fi
 
 CURRENT_VERSION="$(fitmacros_node_version)"
 if [[ "$CURRENT_VERSION" != "$FITMACROS_PINNED_NODE_VERSION" ]]; then
-  echo "Node $FITMACROS_PINNED_NODE_VERSION is required for fitmacros migration/Firebase tooling." >&2
+  echo "Node $FITMACROS_PINNED_NODE_VERSION is required for fitmacros development/Firebase tooling." >&2
   echo "Current runtime: ${CURRENT_VERSION:-unavailable}" >&2
   echo "Use an nvm-managed runtime: nvm install $FITMACROS_PINNED_NODE_VERSION && nvm use $FITMACROS_PINNED_NODE_VERSION" >&2
   return 2 2>/dev/null || exit 2
