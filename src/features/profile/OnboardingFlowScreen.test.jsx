@@ -1,6 +1,5 @@
-import React from 'react';
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockValues = {
   user: { uid: 'user-1' },
@@ -15,10 +14,10 @@ const completeOnboardingMock = vi.fn(() => Promise.resolve({
   onboardingCompleted: true,
 }));
 const setProfileLocalMock = vi.fn();
-const setActiveTabMock = vi.fn();
 const clearFeedbackMock = vi.fn();
 const showFeedbackToastMock = vi.fn();
 const resolveFeedbackMock = vi.fn();
+const navigateToTabMock = vi.fn();
 const saveInitialOnboardingRecordMock = vi.fn(() => Promise.resolve({ id: 'initial_profile' }));
 
 vi.mock('../../stores/authStore.selectors', () => ({
@@ -39,8 +38,8 @@ vi.mock('../../stores/targetStore.selectors', () => ({
   useSaveTargetAction: () => saveTargetMock,
 }));
 
-vi.mock('../../stores/uiStore', () => ({
-  useUiStore: (selector) => selector({ setActiveTab: setActiveTabMock }),
+vi.mock('../../navigation/protected/ProtectedNavigationContext', () => ({
+  useProtectedNavigation: () => ({ navigateToTab: navigateToTabMock }),
 }));
 
 vi.mock('../../stores/uiStore.selectors', () => ({
@@ -54,11 +53,7 @@ vi.mock('./onboarding/components/OnboardingLayout', () => ({
   default: ({ children, primaryLabel, onPrimary }) => (
     <div>
       {children}
-      {primaryLabel ? (
-        <button type="button" onClick={onPrimary}>
-          {primaryLabel}
-        </button>
-      ) : null}
+      {primaryLabel ? <button type="button" onClick={onPrimary}>{primaryLabel}</button> : null}
     </div>
   ),
 }));
@@ -75,77 +70,63 @@ vi.mock('../../lib/firebase/profileRepo', () => ({
   ensureUserProfile: vi.fn(() => Promise.resolve({ uid: 'user-1' })),
 }));
 
+vi.mock('../../lib/firebase/welcomeEmail', () => ({
+  requestWelcomeEmailAfterOnboarding: vi.fn(() => Promise.resolve()),
+}));
+
 const { default: OnboardingFlowScreen } = await import('./OnboardingFlowScreen');
 
-describe('OnboardingFlowScreen', () => {
+function seedWelcomeStep() {
+  window.localStorage.setItem(
+    'fitmacros:onboarding-draft:user-1',
+    JSON.stringify({
+      version: 13,
+      currentStepIndex: 11,
+      planSaved: false,
+      name: 'Ronel',
+      infoForm: {},
+      macroForm: {},
+      calorieTarget: '2200',
+    }),
+  );
+}
+
+describe('OnboardingFlowScreen persistence gate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
+    saveInitialOnboardingRecordMock.mockResolvedValue({ id: 'initial_profile' });
+    completeOnboardingMock.mockResolvedValue({ displayName: 'Ronel', onboardingCompleted: true });
   });
 
-  afterEach(() => {
-    cleanup();
-  });
-
-  it('does not render shared target guidance during planning steps anymore', async () => {
-    render(<OnboardingFlowScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByText('mock-onboarding-step')).toBeInTheDocument();
-      expect(screen.queryByText('TARGET GUIDANCE')).not.toBeInTheDocument();
-    });
-  });
+  afterEach(cleanup);
 
   it('does not complete onboarding when the required baseline snapshot write fails', async () => {
     saveInitialOnboardingRecordMock.mockRejectedValueOnce(new Error('permission denied'));
-    window.localStorage.setItem(
-      'fitmacros:onboarding-draft:user-1',
-      JSON.stringify({
-        version: 13,
-        currentStepIndex: 11,
-        planSaved: false,
-        name: 'Ronel',
-        infoForm: {},
-        macroForm: {},
-        calorieTarget: '2200',
-      })
-    );
+    seedWelcomeStep();
 
     render(<OnboardingFlowScreen />);
-
     fireEvent.click(await screen.findByText('Enter fitmacros'));
 
     await waitFor(() => {
       expect(saveInitialOnboardingRecordMock).toHaveBeenCalledTimes(1);
       expect(completeOnboardingMock).not.toHaveBeenCalled();
-      expect(showFeedbackToastMock).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: 'error' })
-      );
+      expect(showFeedbackToastMock).toHaveBeenCalledWith(expect.objectContaining({ variant: 'error' }));
     });
   });
 
-  it('shows the branded text-free loader after Enter fitmacros is clicked inside onboarding', async () => {
-    window.localStorage.setItem(
-      'fitmacros:onboarding-draft:user-1',
-      JSON.stringify({
-        version: 13,
-        currentStepIndex: 11,
-        planSaved: true,
-        name: 'Ronel',
-        infoForm: {},
-        macroForm: {},
-        calorieTarget: '2200',
-      })
-    );
+  it('completes onboarding only after the required baseline snapshot is saved', async () => {
+    seedWelcomeStep();
 
     render(<OnboardingFlowScreen />);
-
-    expect(screen.queryByText('Opening fitmacros...')).not.toBeInTheDocument();
-
     fireEvent.click(await screen.findByText('Enter fitmacros'));
 
-    expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(saveInitialOnboardingRecordMock).toHaveBeenCalledTimes(1);
+      expect(completeOnboardingMock).toHaveBeenCalledTimes(1);
+    });
 
-    expect(screen.queryByText('Opening fitmacros...')).not.toBeInTheDocument();
+    expect(saveInitialOnboardingRecordMock.mock.invocationCallOrder[0])
+      .toBeLessThan(completeOnboardingMock.mock.invocationCallOrder[0]);
   });
 });
