@@ -11,7 +11,6 @@ const scanRoots = [
 
 const allowedImportFiles = new Set([
   path.join(projectRoot, 'src', 'components', 'ui', 'EngineSmartInsightsList.jsx'),
-  path.join(projectRoot, 'src', 'components', 'ui', 'EngineSmartInsightsList.test.jsx'),
   path.join(projectRoot, 'src', 'features', 'dashboard', 'DashboardScreen.jsx'),
   path.join(projectRoot, 'src', 'features', 'insights', 'components', 'InsightsSmartSection.jsx'),
   path.join(projectRoot, 'src', 'features', 'projection', 'components', 'ProjectionAnalysisSection.jsx'),
