@@ -1,313 +1,49 @@
-# fitmacros deletion ledger
+# Deletions and cleanup ledger
 
-## 2026-09-14 — Local tracked artifact cleanup
+This file records deliberate removals that should not be silently restored from older repository copies.
 
-Workflow 2 validation found a root `.DS_Store` still tracked by Git even though `.gitignore` already excludes `.DS_Store`. The clean handoff omits this generated macOS artifact. The GitHub-linked local repository must remove it once with `git rm -f .DS_Store` so `repo:hygiene:validate` can pass and future macOS metadata stays ignored. No product source or runtime behavior is removed.
+## 2026-09-30 — React Native development-history reset
 
-## 2026-09-10 — Expo-only forward runtime retirement
+Removed because native development is deferred and future work will begin from a fresh audit of current code:
 
-By explicit corrective user instruction, the forward repository retired transitional React/Vite/Capacitor application ownership after a separate frozen legacy rollback repository had been created and successfully build-verified in StackBlitz.
+- `docs/migration/react-native/**`
+- `docs/updates/mobile/**`
+- Phase 1/Phase 2 evidence screenshots and JSON records
+- `.maestro/**` Phase 2M flows
+- old native checkpoint archive file
+- `validate-phase1*` / `validate-phase2*` migration validators
+- native compile/smoke/prebuild validation helpers
+- old UIUX/native parity validators tied to the retired migration program
+- migration/native npm commands and phase release gates
+- native-specific tests for deferred native providers/behavior (18 files)
+- the pre-Preview `docs/updates/redesign/status.md` implementation diary
+- obsolete `docs/archive/**` pre-release history
+- dated public integration/validation execution logs after their implementation became current source
+- the obsolete `validate-button-contract.mjs` source-shape validator; useful shared tap-feedback behavior tests remain
 
-Removed forward runtime/config owners include:
+Current native implementation source/configuration was **not** deleted. `.native.*` implementation files, Expo configuration, platform adapters, dependencies, and shared source remain available as the frozen baseline.
 
-- `src/legacy-app/**`
-- `src/main.jsx`
-- root `index.html`
-- `vite.config.js`
-- `capacitor.config.json`
-- `src/components/layout/AppShell.jsx` and its AppShell styling/tests where obsolete
-- `src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx`
-- `src/features/protected/universal/useLegacyProtectedRouteSync.web.ts`
-- obsolete protected-route compatibility navigation modules replaced by Expo Router ownership
-- obsolete Capacitor bridge/runtime helpers whose forward callers were removed or replaced
-- `scripts/prerender-public-pages.mjs`
-- `vercel.legacy.json` (rollback now lives in the frozen legacy repository artifact, not the forward tree)
-- obsolete legacy-app onboarding integration coverage, replaced by Expo auth route-boundary integration coverage
+Do not recreate the retired migration history when native development resumes. Audit actual code and create new validation from current requirements.
 
-Removed direct forward runtime dependencies include the Vite application plugin/runtime ownership and Capacitor/RevenueCat-Capacitor packages that no longer have forward callers. Vitest remains test tooling and is configured through `vitest.config.js`; its transitive toolchain must not be mistaken for Vite application ownership.
+## 2026-09-30 — Generated/local source-control cleanup
 
-Replacement owners are Expo Router (`src/app/**`), `AuthenticatedSessionRuntime.web.tsx`, `AuthenticatedWebShell.web.tsx`, `ExpoProtectedNavigationProvider.web.tsx`, neutral web SEO contracts, Expo static build scripts, and platform-specific adapters.
+Removed from Git ownership / clean handoffs:
 
-This retirement does not delete the canonical Brain/domain/data/business implementation and does not declare Phase 1 complete. Protected RN/RNW presentation parity and native hard-exit evidence remain pending.
-
-
-## 2026-09-07 — Phase 1B CNG native-root ownership transfer
-
-Removed the legacy committed native project roots from the active migration repository after the user explicitly approved full legacy repository backups as sufficient recovery protection for Phase 1B item 4:
-
-- `ios/` — legacy Capacitor iOS project tree
-- `android/` — legacy Capacitor Android project tree
-
-Recovery and ownership:
-
-- the checksum-pinned full legacy baseline archive `fitmacros_react_native_migration_phase1_baseline_full_repo_2026-09-03(1).zip` remains identified by SHA-256 `7c306eacdeb923d36ec643c00a33af787fb7b052195c40912e72750b5f28958a`;
-- the user confirmed additional full legacy backups are retained;
-- the explicit exception is recorded at `docs/migration/react-native/evidence/phase1b/native-ownership-backup-exception.json`;
-- generated Expo `ios/` and `android/` roots remain ignored/untracked under CNG and are recreated from `app.config.ts`/Expo configuration when genuinely needed.
-
-This does not remove `src/main.jsx`, `src/legacy-app/**`, `capacitor.config.json`, Capacitor dependencies, legacy web/PWA production behavior, Firebase/backend contracts, billing, Brain/domain logic, or product features. It does not claim Xcode/Gradle/device/EAS validation or production native cutover.
-
-Documentation-only archival in the same checkpoint:
-
-- moved older July 10–13 changelog sections from active `CHANGELOG.md` to `docs/archive/2026-pre-release/CHANGELOG-2026-07-10-to-2026-07-13-additional.md` so the active changelog satisfies the existing repository hygiene limit; no historical record was deleted.
-
-This is the single active deletion ledger. It records current intentional removals at a summary level so the repo does not carry duplicate cleanup logs.
-
-## 2026-09-03 — Phase 1B.2 routing namespace cleanup
-
-Removed migration-only files/config paths that are no longer valid after the standard Expo Router route root became authoritative:
-
-- `src/expo-foundation/_layout.tsx` — Phase 1B.1 temporary router placeholder; replaced by the standard `src/app/_layout.tsx`.
-- `src/expo-foundation/index.tsx` — Phase 1B.1 temporary placeholder route; replaced by the grouped `src/app/**` routing foundation.
-- `metro.config.js` — ESM-form Metro config that Expo Doctor could not load correctly in this root `type: module` package; replaced by `metro.config.cjs`.
-
-Relocation, not deletion of behavior:
-
-- the former React/Vite orchestration directory `src/app/**` moved to `src/legacy-app/**` so Expo Router can own the standard `src/app/` namespace. `src/main.jsx`, imports, validators, and current docs were updated to preserve the same live/reference Vite behavior.
-
-No product screen, route behavior, Firebase contract, Brain/domain logic, billing, ads, analytics, PWA implementation, Capacitor native project, or environment file was removed.
-
-
-## 2026-08-30 — Verified unused source-boundary cleanup
-
-Removed two source files only after repository-wide reference checks confirmed that current callers already use the authoritative modules directly:
-
-- `src/core/engine/memory/memoryVersioning.js` — obsolete re-export-only memory versioning barrel; current Brain memory/reconciliation/public exports import the durable memory contract directly
-- `src/lib/firebase/dailyLogs/index.js` — unused Firebase daily-log barrel; current repository ownership is `src/lib/firebase/dailyLogRepo.js` plus the active split daily-log modules where required
-
-Guardrail update:
-
-- `scripts/validate-baseline-cleanup.mjs` now fails if either stale path returns
-
-No feature, Firebase endpoint, Firestore rule, data model, billing path, ad placement, or native platform source was removed.
-
-## 2026-07-18 — Persisted-memory per-pattern rule removal
-
-Removed the obsolete repeated nested validator from `firestore.rules`:
-
-- `validBrainMemoryPattern`
-- all fixed `values[0]` through `values[11]` pattern-validation calls
-
-Why it was removed:
-
-- the repeated validation caused a legitimate 12-pattern checkpoint to exceed Firestore Security Rules' fixed request-expression budget
-- the checkpoint is a user-owned advisory cache, not an authorization or target-setting source
-- nested pattern content is already normalized on write and again on read by `durableMemoryContract.js`; unsupported types are discarded, values are bounded, fingerprints are verified, and target-change authority is forced to `false`
-- Firestore still enforces owner access, the fixed `current` document ID, the versioned top-level envelope, non-empty fingerprint, timestamp validity, and the 12-pattern maximum
-
-## 2026-07-17 — Unused Firestore rule helper cleanup
-
-Removed verified-unused Firestore helper functions that produced compiler warnings and had no match rule or validator caller:
-
-- `validTemplateRecurringLog`
-- `validRecurringTimingMode`
-- `validScheduledMinuteOfDay`
-- `validDailyContextSnapshot`
-- `validTargetSnapshot`
-- `validPhysiologySnapshot`
-- `validRecurringLogSnapshot`
-- `validAdjustmentTotals`
-
-Validation note:
-
-- repository search confirmed each helper was referenced only within the removed unused helper chain; no active allow rule, Function source, client write contract, or runtime behavior depended on them
-- the removal is part of the Phase 6C Firestore deployment recovery and prevents the previous unused-function compiler warnings from returning
-
-## 2026-07-05 — Rejected loading cleanup artifact removal
-
-Removed the rejected app-wide loading-cleanup artifacts from the delivered source by reverting to the last stable stabilization-cleanup architecture and applying only the approved centered-loader indicator change.
-
-Removed rejected files from the bad loading cleanup pass:
-
-- `src/components/ui/SharedLoader.jsx`
-- `src/components/ui/SharedLoader.module.css`
-- `src/components/ui/ScreenLoadingFallback.jsx`
-- `src/components/ui/ScreenLoadingFallback.module.css`
-
-Restored file from the stable architecture:
-
-- `src/components/ui/Spinner.module.css`
-
-Validation note:
-
-- this corrective deletion does not remove product functionality; it removes the over-scoped loading-system rewrite that replaced the intended branded initial loader and route skeleton/readiness behavior.
-
-
-## 2026-06-30 — Local generated artifact cleanup
-
-Removed verified local machine artifacts from the source-delivery repo after checking they are not runtime source, Firebase config, app assets, rules, indexes, or intended native configuration:
-
+- `node_modules/**`
+- `.expo/**`
 - `.DS_Store`
-- `ios/App/.DS_Store`
-- `android/local.properties`
-- `android/.idea/workspace.xml`
-- `ios/App/App.xcodeproj/xcuserdata/`
-- `ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/`
-- `ios/App/CapApp-SPM/.swiftpm/xcode/xcuserdata/`
+- generated `public/canvaskit.wasm`
 
-Guardrail updated:
+`public/canvaskit.wasm` is generated by `scripts/setup-skia-web.mjs` for web/Preview runtime and must not be committed.
 
-- `.gitignore` now includes precise local-artifact entries for these file types/paths.
-- `scripts/check-generated-artifacts.mjs` now fails if these artifacts return.
+## Preserved intentionally
 
-Validation notes:
+The cleanup does not remove current application behavior, Brain/domain logic, Firebase contracts, web/PWA functionality, Modernization Preview source, public-site source, or the current native implementation baseline.
 
-- no Firebase Functions, Firestore rules, Storage rules, indexes, auth behavior, billing, ads, analytics, scanner/camera behavior, onboarding, simulator math, food logging, profile logic, route shell behavior, or UI screens were intentionally changed
-- native source/config files were preserved; the removed native-folder files were only local IDE/SDK/user-state artifacts
+## 2026-09-30 — Active test-suite reset
 
-## 2026-06-28 — Baseline stale-file cleanup
+The repository intentionally retired 73 additional tests that primarily protected outgoing authenticated UI structure, exact DOM/CSS/source shape, motion geometry, icon implementations, and screen composition that will be replaced through the Modernization Preview.
 
-Removed verified stale source files after import/search validation confirmed they were not referenced by runtime source, tests, package scripts, Vite/Firebase/Vercel config, or validators. Current shared replacements remain in place.
+Critical behavior coverage remains for Brain/domain logic, Firebase/security/persistence, stores, auth/runtime, billing/entitlements, PWA/service-worker behavior, production ads/consent guardrails, public-site integration, scanner processing, onboarding persistence, Quick Add data flow, projection export gating, Functions, Firestore rules, and Modernization Preview state/journeys.
 
-Removed unused components/helpers:
-
-- `src/components/layout/SectionHeaderBlock.jsx`
-- `src/components/layout/SectionHeaderBlock.module.css`
-- `src/components/ui/LogInfoPopup.jsx`
-- `src/components/ui/LogInfoPopup.module.css`
-- `src/features/public/components/PublicFormSubmitState.jsx`
-
-Removed unused dashboard hero chart folder that had been replaced by the current Today hero/widget implementation:
-
-- `src/features/dashboard/components/hero/CalorieHistoryHeroCard.jsx`
-- `src/features/dashboard/components/hero/MacroTrendHeroCard.jsx`
-- `src/features/dashboard/components/hero/heroCardPrimitives.js`
-- `src/features/dashboard/components/hero/DashboardHeroCards.module.css`
-
-Removed orphan CSS modules that were no longer imported by their paired components:
-
-- `src/app/AuthenticatedShell.module.css`
-- `src/components/ui/AnalyticsSectionFrame.module.css`
-- `src/features/history/components/HistoryCustomRangeModal.module.css`
-- `src/features/insights/components/InsightsHighlightsSection.module.css`
-- `src/features/more/MoreScreen.module.css`
-
-SEO/source cleanup:
-
-- aligned `index.html` Open Graph/Twitter metadata with the committed `public/og-image.svg` asset
-- updated `scripts/generate-og-image.mjs` so it regenerates the committed SVG instead of describing a missing PNG output
-
-Guardrail added:
-
-- `scripts/validate-baseline-cleanup.mjs`
-- strengthened `scripts/validate-seo.mjs` to assert the configured social image asset exists
-- `npm run baseline:validate`
-- `docs/updates/repo-baseline-cleanup.md`
-
-Validation notes:
-
-- no Firebase rules, Functions, Storage rules, indexes, auth behavior, scanner/camera behavior, billing, ads, analytics, onboarding, simulator, food logging, profile, route shell, or app business logic was intentionally changed
-- preserve Firebase compatibility and placeholder/deferred feature files unless an explicit product-removal decision is made
-
-## 2026-06-28 — Documentation and log cleanup
-
-Removed documentation-only files after repository search confirmed they were not imported by source code, tests, package scripts, Firebase config, Vite config, Vercel config, or runtime validators.
-
-Removed root duplicate ledger:
-
-- `DELETE_MANIFEST.md`
-
-Removed historical product-intelligence phase notes and replaced them with `docs/updates/brain/status.md`:
-
-- `docs/brain/product-intelligence-pi1a-status.md`
-- `docs/brain/product-intelligence-pi2-status.md`
-- `docs/brain/product-intelligence-pi3-status.md`
-- `docs/brain/product-intelligence-pi4-status.md`
-- `docs/brain/product-intelligence-pi5-status.md`
-- `docs/brain/product-intelligence-pi6-status.md`
-- `docs/brain/product-intelligence-pi7-projection-contract-status.md`
-- `docs/brain/product-intelligence-post-pi6-audit.md`
-
-Removed historical one-off dev-rule and hardening reports. Current active documentation remains in `docs/README.md`, `docs/dev-rule/development-session-rules.md`, `docs/updates/firebase/firebase-operation-inventory.md`, `docs/updates/mobile/pwa-installability-and-offline-shell.md`, `docs/updates/mobile/pwa-screen-finalization-and-native-mobile-plan.md`, and `docs/updates/mobile/auth-provider-foundation-hardening.md`.
-
-- `docs/dev-rule/admin-console-noise-hardening.md`
-- `docs/dev-rule/admin-screen-hardening.md`
-- `docs/dev-rule/admin-server-jobs-shared-ui-implementation.md`
-- `docs/dev-rule/firebase-arch06-10-combined-stabilization.md`
-- `docs/dev-rule/firebase-operation-runner-foundation.md`
-- `docs/dev-rule/firebase-profile-onboarding-baseline-migration.md`
-- `docs/dev-rule/firebase-quick-log-manual-write-migration.md`
-- `docs/dev-rule/firebase-session-controller-foundation.md`
-- `docs/dev-rule/firebase-session-warmup.md`
-- `docs/dev-rule/firestore-lite-emergency-stabilization.md`
-- `docs/dev-rule/input-validation-hardening.md`
-- `docs/dev-rule/meal-image-storage-template-log-hardening.md`
-- `docs/dev-rule/meal-scanner-camera-flow-hardening.md`
-- `docs/dev-rule/paddle-sandbox-billing.md`
-- `docs/dev-rule/post-arch-01-toast-layering-error-surface-cleanup.md`
-- `docs/dev-rule/post-arch-04-audit-remediation-safe-cleanup.md`
-- `docs/dev-rule/post-arch-04b-notification-catalog-input-bounds.md`
-- `docs/dev-rule/post-arch-04c-package-restore-notification-consolidation.md`
-- `docs/dev-rule/premium-admin-job-hardening-implementation.md`
-- `docs/dev-rule/premium-entitlement-authority-implementation.md`
-- `docs/dev-rule/premium-gating-audit-status.md`
-- `docs/dev-rule/public-landing-hero-asset-hardening.md`
-- `docs/dev-rule/public-landing-signin-semantic-migration.md`
-- `docs/dev-rule/repo-cleanup-prompt.md`
-- `docs/dev-rule/scale-cost-profitability-model.md`
-- `docs/dev-rule/surface-background-system.md`
-- `docs/dev-rule/template-access-server-jobs-implementation.md`
-
-Removed historical redesign planning/audit documents. Current redesign documentation remains in `docs/updates/redesign/status.md` and the former standalone redesign standards doc.
-
-- `docs/redesign/completed-screens-shared-ui-audit.md`
-- `docs/redesign/implementation-plan.md`
-
-Validation notes:
-
-- repository-wide markdown reference search was updated so active docs no longer point to removed docs
-- runtime validators that depend on documentation were preserved by keeping the required PWA and Firebase inventory docs
-- this cleanup changed documentation only; no production source code, tests, Firebase rules, Functions, Storage rules, indexes, package scripts, auth behavior, scanner/camera behavior, billing, ads, onboarding, simulator, food logging, or profile logic was changed
-
-
-## 2026-06-28 — Documentation folder relocation
-
-Removed the old documentation category folders after moving their active files into the approved layout:
-
-- `docs/brain/` → `docs/updates/brain/`
-- `docs/firebase/` → `docs/updates/firebase/`
-- `docs/redesign/` → `docs/updates/redesign/` for status notes, with durable standards now merged into `docs/dev-rule/development-session-rules.md`
-
-Current rule: `docs/dev-rule/` is reserved for evergreen rules and standards only; implementation/status notes live under `docs/updates/`.
-
-Validation guardrail updated:
-
-- `scripts/validate-baseline-cleanup.mjs` now fails if the old category folders return or if unexpected files are added under `docs/dev-rule/`.
-
-## Previous code cleanup summary
-
-Previous approved code cleanups removed unused CSS modules, stale UI primitives, old Stripe client hooks, dead assisted-camera shims, and split image optimizer files after import/search verification. Detailed historical prose was intentionally not carried forward into this lean ledger. If a removed code path is needed again, verify against the current source tree first instead of restoring from historical notes.
-
-## 2026-07-02 — Development-rule doc consolidation
-
-Removed the former standalone redesign standards doc after merging its durable shared UI/redesign standards into `docs/dev-rule/development-session-rules.md`. This keeps one authoritative development-rule document while preserving the standards content. References were updated in README/docs maps, redesign status notes, changelog, and baseline validation.
-
-
-
-## Corrective chart suppression removal
-
-- Deleted `src/lib/charts/chartAnimationRuntime.js` because the user explicitly rejected chart-animation suppression as a navigation responsiveness strategy. Recharts primitives are now exported directly through `src/lib/charts/rechartsAdapter.jsx`; chart animations remain enabled while navigation/taps stay free.
-
-## 2026-07-06 — Motion rollback cleanup
-
-- `src/components/ui/useMovingSelectionHighlight.js` — removed after rolling quick filters back to their direct accent selected-state behavior. The hook was only used by the rejected moving/glass quick-filter highlight implementation and had no remaining imports.
-
-## 2026-07-13 — Phase 5 repository consolidation
-
-No production source file or intended product feature was deleted in this pass.
-
-Archived/moved for traceability:
-
-- `docs/updates/phase-4-performance-ads-observability.md` → `docs/archive/2026-pre-release/phase-4-performance-ads-observability.md`
-- Root `CHANGELOG.md` entries through 2026-07-08 → `docs/archive/2026-pre-release/CHANGELOG-through-2026-07-08.md`
-
-Preserved after reference verification:
-
-- `VoiceLogPlaceholderComposer` and other planned-feature placeholders with active inbound references.
-- Native phase documents consumed by current validation scripts.
-- Local native sync/restore helpers, now parameterized rather than removed because they remain part of the approved home workflow.
-## 2026-09-10 — Protected route boundary filename cleanup
-
-- Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx` as a platform-only filename and promoted the same React Native implementation to `src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx`. This is a move, not feature removal: native routes still use the same React Native compile surface, and Metro web can now resolve the base Expo route import while web-specific route files keep their direct feature owners.
-- Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts`; the universal `.tsx` runtime now supplies its own implementation and types, so the declaration-only shim is obsolete.
-
+Do not restore retired visual/source-shape tests merely to recreate historical test counts. Add tests against current durable behavior and the approved Modernization Preview architecture.
