@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 const mockTrackGateView = vi.fn();
 const mockTrackUpgradeClick = vi.fn();
-const mockSetActiveTab = vi.fn();
+const mockNavigateToTab = vi.fn();
 
 vi.mock('../../stores/billingStore.selectors', () => ({
   useTrackPremiumGateViewAction: () => mockTrackGateView,
@@ -12,8 +12,8 @@ vi.mock('../../stores/billingStore.selectors', () => ({
   usePlanSummary: () => ({ isPremium: false, trialUsed: false }),
 }));
 
-vi.mock('../../stores/uiStore.selectors', () => ({
-  useSetActiveTabAction: () => mockSetActiveTab,
+vi.mock('../../navigation/protected/ProtectedNavigationContext', () => ({
+  useProtectedNavigation: () => ({ navigateToTab: mockNavigateToTab }),
 }));
 
 import PremiumPromptProvider from './PremiumPromptProvider';
@@ -72,6 +72,6 @@ describe('usePremiumPrompt', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View Premium' }));
 
     expect(mockTrackUpgradeClick).toHaveBeenCalledWith('simulator', 'more');
-    expect(mockSetActiveTab).toHaveBeenCalledWith('premium');
+    expect(mockNavigateToTab).toHaveBeenCalledWith('premium');
   });
 });
