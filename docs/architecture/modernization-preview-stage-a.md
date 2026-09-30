@@ -4,6 +4,14 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-09-30 Today mockup + interaction correction
+
+The Today Preview now follows the approved mockup structure rather than the short-lived explicit-control interpretation: a swipeable Nutrients/Weight Hero carousel, shared two-dot position indicator, persistent Guide, and persistent Food Log. Home tabs/date/range controls and the Weight Log are intentionally absent. Home Hero/Guide/Food Log shells are neutral and outline-free; item-count pills default neutral while section-header icons may use the selected Accent.
+
+The Bottom Nav uses one persistent neutral animated selection surface. Its pill geometry slides between standard destinations and morphs to a 58px circle around the 48px Accent Plus button; destination labels/icons stay neutral and press feedback uses restrained spring growth. Admin exposes three isolated Preview entry buttons — Login, Onboarding and Main — without changing production authentication or business logic.
+
+
+
 Stage A establishes the isolated Modernization Preview foundation required by the fitmacros UI/UX Modernization Masterplan v1.4. It is a **Preview-only source implementation**. It does not restyle production authenticated screens and it does not close any production migration, native-device, provider, store, billing, Firebase, Brain, or release-readiness gate.
 
 The Preview is launched from Admin and enters a separate `/modernization` Expo Router route group. Its runtime intentionally bypasses the production authenticated theme, auth-session, web bootstrap, and native platform bootstrap providers. The only production-facing product change is the narrow Admin launcher and root route-boundary wiring needed to enter/exit the isolated Preview.

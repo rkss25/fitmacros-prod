@@ -1,8 +1,10 @@
-import { Linking, StyleSheet } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Button, Card, FormScrollView, Text } from '@/components/primitives';
 import { mobileLayoutTokens, spacingTokens } from '@/design/tokens';
 
-export default function WebFocusedUtilityNativeScreen({ kind, onOpenModernization }: { kind: 'admin' | 'wiki'; onOpenModernization?: () => void }) {
+type ModernizationEntry = 'login' | 'onboarding' | 'main';
+
+export default function WebFocusedUtilityNativeScreen({ kind, onOpenModernization }: { kind: 'admin' | 'wiki'; onOpenModernization?: (entry: ModernizationEntry) => void }) {
   const admin = kind === 'admin';
   const title = admin ? 'Admin' : 'Wiki';
   const url = `https://fitmacros.app/${kind}`;
@@ -16,8 +18,11 @@ export default function WebFocusedUtilityNativeScreen({ kind, onOpenModernizatio
       {admin && onOpenModernization ? (
         <Card style={styles.stack}>
           <Text variant="sectionHeading">Modernization</Text>
-          <Text variant="rowDetail" tone="secondary">Open the isolated dummy-data Modernization Preview without production auth, Firebase, billing, Brain execution, or user-data mutations.</Text>
-          <Button onPress={onOpenModernization}>Open Modernization Preview</Button>
+          <View style={styles.modernizationActions}>
+            <Button onPress={() => onOpenModernization('login')}>Login</Button>
+            <Button onPress={() => onOpenModernization('onboarding')}>Onboarding</Button>
+            <Button onPress={() => onOpenModernization('main')}>Main</Button>
+          </View>
         </Card>
       ) : null}
     </FormScrollView>
@@ -27,4 +32,5 @@ export default function WebFocusedUtilityNativeScreen({ kind, onOpenModernizatio
 const styles = StyleSheet.create({
   content: { gap: spacingTokens.xl, paddingHorizontal: mobileLayoutTokens.pageGutter, paddingTop: spacingTokens.lg, paddingBottom: spacingTokens.xxl * 2 },
   stack: { gap: spacingTokens.md },
+  modernizationActions: { gap: spacingTokens.sm },
 });

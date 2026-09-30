@@ -374,7 +374,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
   );
 }
 
-export function CountPill({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
+export function CountPill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
   const theme = usePreviewTheme();
   return (
     <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}>

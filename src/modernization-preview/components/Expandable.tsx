@@ -19,7 +19,7 @@ export function ExpandableSection({
   collapsedContent,
   borderless = false,
   showDivider = true,
-  countTone = 'accent',
+  countTone = 'neutral',
 }: {
   title: string;
   icon?: ReactNode;
@@ -55,7 +55,10 @@ export function ExpandableSection({
       style={[
         styles.section,
         borderless && styles.borderlessSection,
-        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
+        {
+          backgroundColor: borderless ? theme.colors.surface : theme.colors.surfaceSection,
+          borderColor: borderless ? 'transparent' : theme.colors.border,
+        },
       ]}
     >
       <Pressable
@@ -63,7 +66,7 @@ export function ExpandableSection({
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.82 }]}
+        style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.88, transform: [{ scale: 1.005 }] }]}
       >
         <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>

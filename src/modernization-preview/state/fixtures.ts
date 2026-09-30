@@ -1,4 +1,5 @@
 import type {
+  PreviewEntryPoint,
   PreviewFoodLog,
   PreviewFoodTemplate,
   PreviewProfile,
@@ -397,10 +398,11 @@ export function createPreviewOnboardingDraft(): PreviewState['onboarding'] {
   };
 }
 
-export function createInitialPreviewState(): PreviewState {
+export function createInitialPreviewState(entry: PreviewEntryPoint = 'login'): PreviewState {
+  const phase = entry === 'main' ? 'authenticated' : entry;
   return {
-    phase: 'login',
-    loginMethod: '',
+    phase,
+    loginMethod: entry === 'login' ? '' : 'google',
     onboardingStep: 0,
     onboarding: createPreviewOnboardingDraft(),
     route: 'home',
@@ -408,10 +410,8 @@ export function createInitialPreviewState(): PreviewState {
     foodMode: 'quick-log',
     insightsMode: 'insights',
     historyMode: 'history',
-    homeMode: 'nutrients',
     adjustmentDate: '2026-09-26',
     homeDate: '2026-09-27',
-    homeWeightRange: '1M',
     historyRange: '1M',
     historyCustomRange: { start: '2026-09-01', end: '2026-09-27' },
     insightsRange: '1M',

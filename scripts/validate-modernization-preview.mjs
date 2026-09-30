@@ -198,32 +198,34 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
   const reducer = read('src/modernization-preview/state/previewReducer.ts');
   if (!previewTypes.includes('details?: string')) fail('Food template/log model must support persisted food detail/explanation text.');
   if (!reducer.includes('details: action.details') || !reducer.includes('details: template.details')) fail('Manual food details must persist through saved templates and logged records.');
-  for (const token of ["export type PreviewHomeMode = 'nutrients' | 'weight'", 'homeMode: PreviewHomeMode', 'homeDate: string', 'homeWeightRange: PreviewQuickRange']) {
-    if (!previewTypes.includes(token)) fail(`Home Preview-local structural state is missing: ${token}`);
-  }
-  for (const token of ["type: 'SET_HOME_MODE'", "type: 'SET_HOME_DATE'", "type: 'SET_HOME_WEIGHT_RANGE'", 'homeMode: action.mode', 'homeWeightRange: action.range']) {
-    if (!reducer.includes(token)) fail(`Home structural reducer contract is missing: ${token}`);
+  if (!previewTypes.includes("export type PreviewEntryPoint = 'login' | 'onboarding' | 'main'")) fail('Modernization Preview must expose the three Admin review entry points.');
+  for (const forbidden of ['PreviewHomeMode', 'homeMode:', 'homeWeightRange:', "type: 'SET_HOME_MODE'", "type: 'SET_HOME_WEIGHT_RANGE'"]) {
+    if (previewTypes.includes(forbidden) || reducer.includes(forbidden)) fail(`Today must not restore removed tab/range state: ${forbidden}`);
   }
 }
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['SegmentedControl', 'DateNavigator', 'RangeSelector', 'density="standard"', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'WeightEntryRow', 'RecordRemoveAction', 'Food Log', 'Weight Log', 'Log weight', "const TODAY = '2026-09-27'", 'SET_HOME_MODE', 'SET_HOME_WEIGHT_RANGE', 'state.homeDate']) {
-    if (!home.includes(token)) fail(`Today structure-first contract is missing: ${token}`);
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless']) {
+    if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
   }
-  for (const forbidden of ['HeroCarousel', 'buildWeightChartSeries', 'CartesianChart']) if (home.includes(forbidden)) fail(`Today must not retain the superseded Home carousel/chart structure: ${forbidden}`);
+  for (const forbidden of ['SegmentedControl', 'DateNavigator', 'RangeSelector', 'WeightEntryRow', 'Weight Log', 'Log weight', 'SET_HOME_MODE', 'SET_HOME_WEIGHT_RANGE', 'buildWeightChartSeries', 'CartesianChart']) {
+    if (home.includes(forbidden)) fail(`Today must not restore removed controls or Weight Log structure: ${forbidden}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
   const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry contract is missing: ${token}`);
+  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHomeHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry contract is missing: ${token}`);
+  if (carousel.includes('previewHeroGeometry')) fail('Today HeroCarousel must use the Home-specific hero footprint.');
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['SearchField', 'previewIcons.topSearch', 'previewIcons.topNotifications', 'PREVIEW_SEARCH_INDEX', "item.group !== 'preview'", 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActivePointer', 'active && !isAdd', 'theme.accent.surface', 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
-    if (!shells.includes(token)) fail(`Authenticated shell structure-first contract is missing: ${token}`);
+  for (const token of ['SearchField', 'previewIcons.topSearch', 'previewIcons.topNotifications', 'PREVIEW_SEARCH_INDEX', "item.group !== 'preview'", 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 58', 'theme.colors.surfaceSecondary', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+    if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
+  for (const forbidden of ['bottomActivePointer', 'active ? theme.accent.foreground', 'backgroundColor: theme.accent.surface']) if (shells.includes(forbidden)) fail(`Bottom Nav active state must remain neutral and use one persistent moving indicator: ${forbidden}`);
   for (const forbidden of ['Switch to ${nextTheme} theme', 'previewIcons.lightTheme', 'previewIcons.darkTheme']) if (shells.includes(forbidden)) fail(`Top Nav must keep Search + Bell ownership rather than the temporary theme-toggle structure: ${forbidden}`);
   if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, Top Nav and Bottom Nav on shared responsive workspace tokens.');
   if (!shells.includes('height: previewLayout.topNavHeight + insets.top')) fail('Top Nav must retain token-owned height while Search opens in place.');
@@ -244,6 +246,16 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   if (!records.includes('items.slice(pageSize).map(keyExtractor)') || !records.includes("expanded ? 'Show Less' : 'Show More'")) fail('RecordList must reveal all records in one Show More action and collapse directly back to the initial five.');
   if (records.includes('visibleCount + pageSize')) fail('RecordList must not retain incremental five-at-a-time pagination.');
   if (records.includes('LinearTransition') || records.includes('layout={')) fail('Record rows/lists must not use geometry-warping layout transitions.');
+}
+
+if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/modernization-preview/components/Cards.tsx') && exists('src/modernization-preview/components/Expandable.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  const cards = read('src/modernization-preview/components/Cards.tsx');
+  const expandable = read('src/modernization-preview/components/Expandable.tsx');
+  if (!controls.includes("CountPill({ children, tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
+  if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
+  for (const token of ["backgroundColor: geometry === 'home' ? theme.colors.surface", "borderWidth: geometry === 'home' ? 0 : 1"]) if (!cards.includes(token)) fail(`Home HeroCard flat-surface contract is missing: ${token}`);
+  if (!expandable.includes("backgroundColor: borderless ? theme.colors.surface : theme.colors.surfaceSection")) fail('Borderless Guide/Food Log sections must share the neutral theme surface.');
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
@@ -396,10 +408,17 @@ const adminSources = [
 for (const file of adminSources) {
   if (!exists(file) || !read(file).includes('Modernization')) fail(`Admin launcher wiring is missing from ${file}.`);
 }
+if (exists('src/features/admin/AdminScreen.jsx')) {
+  const adminScreen = read('src/features/admin/AdminScreen.jsx');
+  for (const token of ['ModernizationLauncher', "{ value: 'login', label: 'Login' }", "{ value: 'onboarding', label: 'Onboarding' }", "{ value: 'main', label: 'Main' }", 'className={styles.planSimulator}']) {
+    if (!adminScreen.includes(token)) fail(`Admin Modernization launcher contract is missing: ${token}`);
+  }
+  if (adminScreen.includes('Open the isolated Modernization Preview.') || adminScreen.includes('Open Modernization Preview</Button>')) fail('Admin Modernization section must not retain the removed description or single launch CTA.');
+}
 if (exists('src/app/(protected)/admin.web.tsx')) {
   const adminWebRoute = read('src/app/(protected)/admin.web.tsx');
-  if (!adminWebRoute.includes("window.location.assign('/modernization')")) {
-    fail('Admin web launcher must cross into the isolated Modernization Preview with a full document navigation, not an Expo Router transition that can tear down AuthSessionProvider around the outgoing Admin tree.');
+  if (!adminWebRoute.includes('window.location.assign(`/modernization?entry=${entry}`)')) {
+    fail('Admin web launcher must use full-document navigation with the requested Login/Onboarding/Main entry point.');
   }
   if (adminWebRoute.includes("router.push('/modernization')") || adminWebRoute.includes("router.replace('/modernization')")) {
     fail('Admin web launcher must not use an in-app Expo Router transition to enter the isolated Modernization Preview.');
@@ -409,6 +428,9 @@ if (exists('src/modernization-preview/PreviewRouteEntry.tsx')) {
   const previewEntry = read('src/modernization-preview/PreviewRouteEntry.tsx');
   if (!previewEntry.includes("window.location.assign('/admin')")) {
     fail('Preview web close path must leave the isolated Preview with a full document navigation so production auth runtime restarts cleanly.');
+  }
+  for (const token of ['useLocalSearchParams', 'resolvePreviewEntry', "entry === 'onboarding' || entry === 'main'", 'entry={resolvePreviewEntry(params.entry)}']) {
+    if (!previewEntry.includes(token)) fail(`Preview direct-entry routing contract is missing: ${token}`);
   }
 }
 

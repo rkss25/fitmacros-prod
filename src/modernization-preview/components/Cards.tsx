@@ -38,8 +38,13 @@ export function HeroCard({
       {...props}
       style={[
         styles.hero,
-        { height, backgroundColor: theme.colors.surfaceHero, borderColor: theme.colors.borderStrong },
-        theme.shadows.raised,
+        {
+          height,
+          backgroundColor: geometry === 'home' ? theme.colors.surface : theme.colors.surfaceHero,
+          borderColor: geometry === 'home' ? 'transparent' : theme.colors.borderStrong,
+          borderWidth: geometry === 'home' ? 0 : 1,
+        },
+        geometry === 'home' ? theme.shadows.subtle : theme.shadows.raised,
         style,
       ]}
     >
@@ -48,7 +53,7 @@ export function HeroCard({
   );
 }
 
-export function SectionHeading({ title, icon, count, countTone = 'accent' }: { title: string; icon?: ReactNode; count?: number; countTone?: 'accent' | 'neutral' }) {
+export function SectionHeading({ title, icon, count, countTone = 'neutral' }: { title: string; icon?: ReactNode; count?: number; countTone?: 'accent' | 'neutral' }) {
   return <View style={styles.headingLeading}>
     {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
     <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText>
@@ -63,7 +68,7 @@ export function SectionHeader({
   count,
   trailing,
   icon,
-  countTone = 'accent',
+  countTone = 'neutral',
 }: {
   title: string;
   subtitle?: string;

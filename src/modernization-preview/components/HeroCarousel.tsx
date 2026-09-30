@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { previewHeroGeometry, previewSpacing } from '../foundation/tokens';
+import { previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
 export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel' }: { pages: readonly ReactNode[]; accessibilityLabel?: string }) {
@@ -9,7 +9,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
   const { width } = useWindowDimensions();
   const [pageWidth, setPageWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const heroHeight = width >= previewHeroGeometry.breakpoint ? previewHeroGeometry.wideHeight : previewHeroGeometry.compactHeight;
+  const heroHeight = width >= previewHomeHeroGeometry.breakpoint ? previewHomeHeroGeometry.wideHeight : previewHomeHeroGeometry.compactHeight;
 
   const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!pageWidth) return;

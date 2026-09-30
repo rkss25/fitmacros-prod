@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Platform } from 'react-native';
 
 import PreviewRoot from './PreviewRoot';
+import type { PreviewEntryPoint } from './state/types';
 
 function closePreview() {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -12,6 +13,12 @@ function closePreview() {
   router.replace('/admin');
 }
 
+function resolvePreviewEntry(value: string | string[] | undefined): PreviewEntryPoint {
+  const entry = Array.isArray(value) ? value[0] : value;
+  return entry === 'onboarding' || entry === 'main' ? entry : 'login';
+}
+
 export default function PreviewRouteEntry() {
-  return <PreviewRoot onClose={closePreview} />;
+  const params = useLocalSearchParams<{ entry?: string | string[] }>();
+  return <PreviewRoot onClose={closePreview} entry={resolvePreviewEntry(params.entry)} />;
 }

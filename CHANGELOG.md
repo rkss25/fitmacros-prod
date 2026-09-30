@@ -1,3 +1,11 @@
+## 2026-09-30 — Today mockup alignment and Preview entry launchers
+
+- Restored Today to the approved two-page Nutrients/Weight hero carousel and removed the incorrectly reintroduced Home mode tabs, date navigator, Weight quick-range selector and Weight Log.
+- Flattened Today’s Hero, Guide and Food Log section shells onto neutral theme surfaces with no surrounding outline; item-count pills now default neutral while approved section-header icons retain Accent.
+- Reworked the floating Bottom Nav selection into one persistent neutral animated highlighter. Icons/labels remain neutral, the indicator slides between destinations and morphs to a 58px circle around the 48px Accent Plus action, with restrained spring press feedback.
+- Replaced the Admin Modernization description/single CTA with Plan-Simulator-style Login, Onboarding and Main launch buttons. Each opens the isolated Preview directly at the requested review phase.
+- Preview-only implementation; no production authenticated business/domain behavior changed. Custom icons and notched Hero/Bottom Nav geometry remain deferred.
+
 ## 2026-09-29 — Modernization Preview Home structure-first corrective
 
 - Restored the approved explicit Home structure after the temporary swipe-carousel simplification: one shared `Nutrients | Weight` segmented control now owns Home mode, Nutrients uses the shared 44px Date Navigator, and Weight uses the same 44px range-control family for `1W / 1M / 3M / 6M / 1Y`.

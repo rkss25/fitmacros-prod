@@ -3,14 +3,15 @@ import { StatusBar } from 'expo-status-bar';
 
 import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
+import type { PreviewEntryPoint } from './state/types';
 import PreviewNavigator from './PreviewNavigator';
 import { ClosePreviewControl } from './components/Shells';
 import { PreviewOverlayHost } from './components/PreviewOverlayHost';
 import { ToastHost } from './components/Feedback';
 
-export default function PreviewRoot({ onClose }: { onClose: () => void }) {
+export default function PreviewRoot({ onClose, entry = 'login' }: { onClose: () => void; entry?: PreviewEntryPoint }) {
   return (
-    <PreviewStateProvider>
+    <PreviewStateProvider entry={entry}>
       <PreviewThemeRuntime onClose={onClose} />
     </PreviewStateProvider>
   );

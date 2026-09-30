@@ -266,3 +266,8 @@ Source guards now protect the responsive Preview web sizing, immediate tab/range
 ## 2026-09-29 Modernization Preview Home structure-first readiness note
 
 The isolated Modernization Preview now restores the approved explicit Home structure: shared `Nutrients | Weight` tabs, shared 44px Nutrients date and Weight range controls, one canonical Home HeroCard footprint, shared Guide/Food Log/Weight Log shells, shared authenticated gutters, Top Nav Search + Bell ownership, and floating-nav clearance derived from nav plus safe-area geometry. A subtle translucent active-location pointer is present, but notched/cradled Bottom Nav geometry, custom icon artwork, advanced motion and decorative polish are intentionally deferred. This checkpoint changes no production authenticated UI, stores, Firebase, billing or Brain/domain behavior. Source validation does not close browser/PWA/native visual or accessibility acceptance; those remain release evidence requirements before any production migration.
+
+
+## 2026-09-30 Modernization Preview Today mockup corrective readiness note
+
+Today’s Preview-only structure now matches the approved carousel mockup contract, with no Home tabs/date/range controls or Weight Log. Home Hero/Guide/Food Log shells are neutral and outline-free; count pills and Bottom Nav selection remain theme-neutral rather than Accent-driven. Bottom Nav selection is a persistent animated indicator with reduced-motion handling and press feedback. Admin can launch the isolated Preview directly at Login, Onboarding or Main. Production authenticated stores, Firebase, billing and Brain/domain behavior are unchanged. Browser/PWA/native visual acceptance remains required after deployment.

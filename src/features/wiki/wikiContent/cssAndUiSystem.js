@@ -23,17 +23,17 @@ export const cssAndUiSystemArticle = {
       ],
     },
     {
-      id: 'modernization-preview-home-structure-2026-09-29',
-      title: 'Modernization Preview Home Structure — September 2026',
+      id: 'modernization-preview-today-mockup-2026-09-30',
+      title: 'Modernization Preview Today Mockup Contract — September 2026',
       body: [
         {
           type: 'paragraph',
-          text: 'The isolated Modernization Preview Home now uses the structure-first shared contract: AuthenticatedScreenShell and AuthenticatedTopNav share responsive 16px compact / 24px wide gutters inside the 960px workspace; Top Nav owns Search + Bell; Home owns one Nutrients | Weight segmented control; Nutrients uses the shared 44px Date Navigator; Weight uses the same 44px control family for 1W / 1M / 3M / 6M / 1Y; and both modes consume the same Home HeroCard footprint (286px compact / 320px wide). Guide, Food Log and Weight Log remain shared section/record compositions rather than screen-local layouts.',
+          text: 'The isolated Modernization Preview Today screen follows the approved mobile mockups: Nutrients and Weight are two swipeable Hero states with a two-dot position indicator. Today does not expose Nutrients | Weight tabs, date navigation, Weight quick-range controls, or a Weight Log. Guide and Food Log remain below the Hero for both carousel states. The Home Hero, borderless Guide shell, and borderless Food Log shell use neutral theme surfaces without surrounding outlines; count pills are neutral while approved section-header icons may use the selected Accent.',
         },
         {
           type: 'note',
-          title: 'Structure Before Ornament',
-          text: 'The floating Preview Bottom Nav keeps its current overall shell, icons and centered Plus. Its active non-center destination may use the approved subtle translucent pointer, but custom icon artwork, notched/cradled nav geometry, notched HeroCard silhouettes, advanced motion and decorative polish are intentionally deferred. Production authenticated UI is not changed by this Preview contract.',
+          title: 'Neutral Theme, Sparse Accent',
+          text: 'Light/Dark owns navigation selection and general surfaces. The floating Bottom Nav keeps neutral icons and labels and uses one persistent neutral animated highlighter that slides between destinations and morphs from a pill to a 58px circle around the 48px Accent Plus action. Custom icons and notched Hero/Bottom Nav geometry remain deferred. Admin exposes Login, Onboarding, and Main buttons for direct isolated Preview review entry.',
         },
       ],
     },

@@ -116,14 +116,15 @@ export function RecordRowShell({
       styles.row,
       compact && styles.compactRow,
       card ? styles.cardRow : styles.plainRow,
-      card ? { backgroundColor: theme.colors.surfaceEntry, borderColor: theme.colors.border } : { borderBottomColor: theme.colors.divider },
+      card ? { backgroundColor: theme.colors.surface } : { borderBottomColor: theme.colors.divider },
+      card && theme.shadows.subtle,
     ]}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel || title}
           onPress={onPress}
-          style={({ pressed }) => [styles.rowBody, pressed && { opacity: 0.86 }]}
+          style={({ pressed }) => [styles.rowBody, pressed && { opacity: 0.9, transform: [{ scale: 1.006 }] }]}
         >{body}</Pressable>
       ) : <View style={styles.rowBody}>{body}</View>}
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
@@ -225,7 +226,7 @@ function EntryImagePlaceholder({ size }: { size: number }) {
 
 export function RecordVisualSlot({ children, size = 46, label }: { children: ReactNode; size?: number; label: string }) {
   const theme = usePreviewTheme();
-  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>{children}</View>;
+  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceSoft }]}>{children}</View>;
 }
 
 export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
@@ -242,7 +243,7 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 const styles = StyleSheet.create({
   listStack: { gap: 8 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  cardRow: { paddingHorizontal: 10, borderWidth: 1, borderRadius: 14 },
+  cardRow: { paddingHorizontal: 10, borderRadius: 14 },
   plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
   compactRow: { minHeight: 58, paddingVertical: 7 },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
   rowDetail: { fontSize: 11.5, lineHeight: 15 },
   metricDot: { width: 8, height: 8, borderRadius: 4 },
-  thumb: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
   loadControls: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
   loadMore: { minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },

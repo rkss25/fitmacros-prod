@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, useReducer, type PropsWithChildren 
 
 import { createInitialPreviewState } from './fixtures';
 import { previewReducer, type PreviewAction } from './previewReducer';
-import type { PreviewState } from './types';
+import type { PreviewEntryPoint, PreviewState } from './types';
 
 type PreviewStateContextValue = {
   state: PreviewState;
@@ -11,8 +11,8 @@ type PreviewStateContextValue = {
 
 const PreviewStateContext = createContext<PreviewStateContextValue | null>(null);
 
-export function PreviewStateProvider({ children }: PropsWithChildren) {
-  const [state, dispatch] = useReducer(previewReducer, undefined, createInitialPreviewState);
+export function PreviewStateProvider({ children, entry = 'login' }: PropsWithChildren<{ entry?: PreviewEntryPoint }>) {
+  const [state, dispatch] = useReducer(previewReducer, entry, createInitialPreviewState);
   const value = useMemo(() => ({ state, dispatch }), [state]);
 
   return (

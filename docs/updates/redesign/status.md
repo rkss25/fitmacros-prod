@@ -1,3 +1,11 @@
+## 2026-09-30 — Today mockup corrective checkpoint
+
+- Today is again the approved two-state Hero carousel: Nutrients ↔ Weight, two neutral dots, no explicit Home tabs/date/range controls, and no Today Weight Log.
+- Hero, Guide and Food Log main shells are neutral/outline-free. Count pills are neutral by default; Accent remains restricted to approved functional emphasis such as the center Plus fill, selected tabs elsewhere, and section-header icons.
+- Bottom Nav labels/icons remain neutral. One persistent neutral highlighter slides between destinations, morphs pill ↔ 58px circle at Plus, and uses restrained spring press feedback. Plus remains Accent-filled and receives an active fill emphasis.
+- Admin Modernization now exposes Login / Onboarding / Main buttons using the Plan Simulator button layout, each deep-linking into the isolated Preview phase.
+- Notches, replacement icons and unrelated screen redesign remain deferred.
+
 ## 2026-09-29 — Home structure-first corrective checkpoint
 
 - Replaced the temporary Home swipe-carousel ownership with the approved explicit shared `Nutrients | Weight` segmented control. Nutrients now owns the shared 44px Date Navigator; Weight owns the same-height five-segment `1W / 1M / 3M / 6M / 1Y` selector.

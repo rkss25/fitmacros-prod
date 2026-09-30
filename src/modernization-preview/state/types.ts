@@ -1,6 +1,7 @@
 import type { PreviewAccentName, PreviewThemeMode } from '../foundation/tokens';
 
 export type PreviewPhase = 'login' | 'onboarding' | 'authenticated';
+export type PreviewEntryPoint = 'login' | 'onboarding' | 'main';
 export type PreviewPrimaryRoute = 'home' | 'history' | 'food' | 'insights' | 'more';
 export type PreviewDeepRoute =
   | 'profile'
@@ -22,7 +23,6 @@ export type PreviewRoute = PreviewPrimaryRoute | PreviewDeepRoute;
 export type PreviewFoodMode = 'quick-log' | 'auto-log' | 'manage';
 export type PreviewInsightsMode = 'insights' | 'simulator';
 export type PreviewHistoryMode = 'history' | 'adjustment';
-export type PreviewHomeMode = 'nutrients' | 'weight';
 export type PreviewQuickRange = '1W' | '1M' | '3M' | '6M' | '1Y';
 export type PreviewRangeSelection = PreviewQuickRange | 'custom';
 export type PreviewScenarioKey =
@@ -189,10 +189,8 @@ export type PreviewState = {
   foodMode: PreviewFoodMode;
   insightsMode: PreviewInsightsMode;
   historyMode: PreviewHistoryMode;
-  homeMode: PreviewHomeMode;
   adjustmentDate: string;
   homeDate: string;
-  homeWeightRange: PreviewQuickRange;
   historyRange: PreviewRangeSelection;
   historyCustomRange: { start: string; end: string };
   insightsRange: PreviewRangeSelection;

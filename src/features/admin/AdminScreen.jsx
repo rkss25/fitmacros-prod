@@ -651,6 +651,33 @@ function PlanSimulator({ value, onChange }) {
   );
 }
 
+function ModernizationLauncher({ onOpen }) {
+  const options = [
+    { value: 'login', label: 'Login' },
+    { value: 'onboarding', label: 'Onboarding' },
+    { value: 'main', label: 'Main' },
+  ];
+
+  return (
+    <div className={styles.planSimulator} role="group" aria-label="Modernization Preview entry point">
+      {options.map((option) => (
+        <Button
+          key={option.value}
+          type="button"
+          variant="secondary"
+          size="small"
+          fullWidth
+          className={styles.planButton}
+          disabled={!onOpen}
+          onClick={() => onOpen?.(option.value)}
+        >
+          {option.label}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 function OnboardingSimulator({ value, onChange, onInitiate }) {
   return (
     <div className={styles.onboardingSimulator} role="group" aria-label="Onboarding simulator">
@@ -1503,10 +1530,7 @@ export default function AdminScreen({ onOpenModernization }) {
 
         <section className={styles.overviewSubsection} aria-labelledby="admin-modernization-title">
           <h2 id="admin-modernization-title" className={styles.subsectionTitle}>Modernization</h2>
-          <p className={styles.subsectionHelper}>Open the isolated Modernization Preview. It uses deterministic temporary data and does not authenticate, write production data, run billing, or execute production Brain decisions.</p>
-          <div>
-            <Button onClick={onOpenModernization} disabled={!onOpenModernization}>Open Modernization Preview</Button>
-          </div>
+          <ModernizationLauncher onOpen={onOpenModernization} />
         </section>
 
         <section className={styles.overviewSubsection} aria-labelledby="admin-plan-simulator-title">

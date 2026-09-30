@@ -10,6 +10,10 @@ The approved masterplan images are **visual references only**. They are not embe
 
 **2026-09-29 structure-first review note:** compare Home hierarchy, spacing, Hero/section proportions, record readability and floating-nav clearance against the approved Nutrients/Weight references. Custom icon artwork and notched Hero/Bottom Nav silhouettes remain intentionally deferred, while the written shared Home tabs/date/range structure remains authoritative.
 
+## 2026-09-30 Today mockup correction
+
+This checkpoint supersedes the 2026-09-29 Home structure interpretation. The approved Today mockups are authoritative for Today: Nutrients and Weight are two swipeable Hero states with the two-dot indicator; there are no Home mode tabs, date navigation, Weight quick-range selector or Weight Log. Guide and Food Log remain below the Hero in both carousel states. Their main shells, and the Home Hero shell, use neutral theme surfaces without surrounding outlines. Count pills are neutral. Bottom Nav selection is a neutral moving glass-like indicator; navigation icons and labels do not inherit Accent. Custom icons and notched geometry remain deferred.
+
 ## Coverage contract
 
 | Approved state | Preview implementation | How to reach/review it |
