@@ -6,9 +6,7 @@ const root = process.cwd();
 const failures = [];
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
-const assert = (condition, message) => {
-  if (!condition) failures.push(message);
-};
+const assert = (condition, message) => { if (!condition) failures.push(message); };
 
 const packageJson = JSON.parse(read('package.json'));
 const packageLock = JSON.parse(read('package-lock.json'));
@@ -18,7 +16,6 @@ const dependencies = { ...(packageJson.dependencies || {}), ...(packageJson.devD
 
 for (const required of [
   'app.config.ts',
-  'eas.json',
   'metro.config.cjs',
   'src/app/_layout.tsx',
   'src/app/+html.tsx',
@@ -30,15 +27,14 @@ for (const required of [
   'src/navigation/protected/ExpoProtectedNavigationProvider.web.tsx',
   'src/web/pwa/WebPlatformBootstrap.web.tsx',
   'src/web/seo/routeManifest.js',
+  'src/modernization-preview/PreviewRoot.tsx',
   'scripts/build-expo-web.mjs',
   'scripts/serve-static-web.mjs',
+  'scripts/setup-skia-web.mjs',
   'vercel.json',
-  'docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md',
 ]) {
-  assert(exists(required), `Missing forward Expo owner/recovery evidence: ${required}`);
+  assert(exists(required), `Missing current Expo/web owner: ${required}`);
 }
-
-assert(!exists('src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts'), 'Forward Expo runtime must not rely on a declaration-only protected route module.');
 
 for (const retired of [
   'index.html',
@@ -50,31 +46,23 @@ for (const retired of [
   'src/features/protected/universal/AuthenticatedFeatureRuntime.web.tsx',
   'src/features/protected/universal/useLegacyProtectedRouteSync.web.ts',
 ]) {
-  assert(!exists(retired), `Retired forward runtime owner must stay absent: ${retired}`);
+  assert(!exists(retired), `Retired runtime owner must stay absent: ${retired}`);
 }
 
 assert(packageJson.main === 'expo-router/entry', 'package.json main must be expo-router/entry.');
-assert(scripts.dev === 'expo start --web', 'npm run dev must start Expo web.');
+assert(scripts.dev === 'npm run skia:web:setup && expo start --web', 'npm run dev must prepare CanvasKit and start Expo web.');
+assert(scripts['expo:web'] === 'npm run skia:web:setup && expo start --web', 'expo:web must prepare CanvasKit and start Expo web.');
 assert(scripts.build === 'node ./scripts/build-expo-web.mjs', 'npm run build must use the Expo web build pipeline.');
 assert(scripts.preview === 'node ./scripts/serve-static-web.mjs', 'npm run preview must serve the Expo static export.');
 assert(scripts['web:build'] === scripts.build, 'web:build must use the same Expo build owner as npm run build.');
 assert(scripts['web:preview'] === scripts.preview, 'web:preview must use the same Expo preview owner as npm run preview.');
-assert(scripts['expo:web'] === 'expo start --web', 'expo:web must remain available as the explicit Expo web command.');
 
 for (const retiredDependency of [
-  'vite',
-  '@vitejs/plugin-react',
-  '@capacitor/core',
-  '@capacitor/cli',
-  '@capacitor/android',
-  '@capacitor/ios',
-  '@capacitor/app',
-  '@capacitor/keyboard',
-  '@capacitor-firebase/authentication',
-  '@revenuecat/purchases-capacitor',
+  'vite', '@vitejs/plugin-react', '@capacitor/core', '@capacitor/cli', '@capacitor/android', '@capacitor/ios',
+  '@capacitor/app', '@capacitor/keyboard', '@capacitor-firebase/authentication', '@revenuecat/purchases-capacitor',
 ]) {
-  assert(!dependencies[retiredDependency], `Forward package.json must not depend directly on retired runtime package ${retiredDependency}.`);
-  assert(!rootLock.dependencies?.[retiredDependency] && !rootLock.devDependencies?.[retiredDependency], `Forward package-lock root must not declare retired runtime package ${retiredDependency}.`);
+  assert(!dependencies[retiredDependency], `package.json must not depend directly on retired runtime package ${retiredDependency}.`);
+  assert(!rootLock.dependencies?.[retiredDependency] && !rootLock.devDependencies?.[retiredDependency], `package-lock root must not declare retired runtime package ${retiredDependency}.`);
 }
 
 const buildRunner = read('scripts/build-expo-web.mjs');
@@ -94,23 +82,23 @@ function walk(relativeDir) {
   });
 }
 
-const activeSourceFiles = walk('src').filter((file) => /\.(?:js|jsx|ts|tsx)$/.test(file) && !/\.(?:test|spec)\.[jt]sx?$/.test(file));
-for (const file of activeSourceFiles) {
+for (const file of walk('src').filter((file) => /\.(?:js|jsx|ts|tsx)$/.test(file) && !/\.(?:test|spec)\.[jt]sx?$/.test(file))) {
   const source = read(file);
   assert(!source.includes("from '@/legacy-app/") && !source.includes("from '../legacy-app/") && !source.includes("from '../../legacy-app/"), `${file} must not import retired src/legacy-app ownership.`);
-  assert(!source.includes("from '@capacitor/") && !source.includes('import(\'@capacitor/') && !source.includes('import("@capacitor/'), `${file} must not import Capacitor in the forward Expo source.`);
+  assert(!source.includes("from '@capacitor/") && !source.includes("import('@capacitor/") && !source.includes('import("@capacitor/'), `${file} must not import Capacitor in current Expo source.`);
   assert(!source.includes('@revenuecat/purchases-capacitor'), `${file} must not import the retired Capacitor RevenueCat SDK.`);
 }
 
 const packageScriptsText = JSON.stringify(scripts);
-assert(!/\bvite(?:\s|\"|')/.test(packageScriptsText), 'Forward package scripts must not invoke the Vite application runtime.');
-assert(!/capacitor/i.test(packageScriptsText), 'Forward package scripts must not invoke Capacitor tooling.');
+assert(!/\bvite(?:\s|\"|')/.test(packageScriptsText), 'Package scripts must not invoke the Vite application runtime.');
+assert(!/capacitor/i.test(packageScriptsText), 'Package scripts must not invoke Capacitor tooling.');
+assert(!/migration:phase|native:compile|native:smoke|native:e2e/.test(packageScriptsText), 'Retired native migration commands must not return to package scripts.');
 
 if (failures.length) {
-  console.error(`Expo-only forward architecture validation failed (${failures.length}):`);
+  console.error(`Expo-forward architecture validation failed (${failures.length}):`);
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
 
-console.log('Expo-only forward architecture validation passed.');
-console.log('Verified: Expo Router/runtime/build ownership, Vercel Expo production output, no active Vite/Capacitor application ownership, and preserved standalone legacy rollback evidence.');
+console.log('Expo-forward architecture validation passed.');
+console.log('Verified: Expo web ownership, Modernization Preview presence, Vercel output, and retired Vite/Capacitor/migration command absence.');
