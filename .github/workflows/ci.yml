@@ -1,0 +1,38 @@
+name: Repository CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use project Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run active test suite
+        run: npm test
+
+      - name: Validate Modernization Preview source
+        run: npm run modernization:preview:source:validate
+
+      - name: Validate public assets
+        run: npm run expo:assets:validate
