@@ -64,7 +64,7 @@ assert(vercelConfig.buildCommand === 'npm run web:build' && vercelConfig.outputD
 assert(vercelConfig.cleanUrls === true, 'Expo production vercel.json must use clean URLs.');
 assert(!rewrites.some((rewrite) => rewrite.source === '/(.*)' || String(rewrite.destination || '').endsWith('.html')), 'Expo production vercel.json must not retain legacy HTML rewrites or SPA fallback.');
 contains('src/platform/ads/adsService.web.ts', 'getAdSenseRuntimeDecision', 'web ads provider must own AdSense runtime policy.');
-contains('src/platform/ads/adsService.native.ts', "provider: 'admob'", 'native ads adapter must remain AdMob-owned and separate from AdSense.');
+contains('src/platform/ads/adsService.native.ts', "provider: 'admob-native'", 'native ads adapter must remain AdMob-owned and separate from AdSense.');
 assert(!read('src/platform/ads/adsService.native.ts').includes('adsense'), 'native ads implementation must not initialize AdSense browser code.');
 for (const article of articleRegistry) {
   const articlePath = getArticlePath(article.slug);
