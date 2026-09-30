@@ -83,7 +83,7 @@ assert(verifyScript.includes('FITMACROS_VERIFY_ORIGIN'), 'Firebase backend verif
 
 assert(scripts['deployment:validate'] === 'node ./scripts/validate-deployment-workflows.mjs', 'package.json must expose deployment:validate.');
 
-assert(pinnedNodeVersion === '22.23.1', '.nvmrc must pin the Phase 1B Node runtime to 22.23.1.');
+assert(pinnedNodeVersion === '22.23.1', '.nvmrc must pin the current Node runtime to 22.23.1.');
 assert(node22Activator.includes('FITMACROS_PINNED_NODE_VERSION') && node22Activator.includes('CURRENT_VERSION') && node22Activator.includes('!= "$FITMACROS_PINNED_NODE_VERSION"'), 'Node activator must require the exact .nvmrc Node patch.');
 assert(node22Activator.includes('/usr/local/nvm/nvm.sh'), 'Node activator must support Google Cloud Shell nvm.');
 assert(node22Activator.includes('brew --prefix node@22'), 'Node activator must support the local Homebrew Node 22 install.');
