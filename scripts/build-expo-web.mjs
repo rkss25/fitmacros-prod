@@ -42,6 +42,7 @@ console.log(`[web:build] client environment bridge: ${environmentBridge.applied.
 // validators remain available through their dedicated validation commands and CI.
 runNode('Skia CanvasKit', ['./scripts/setup-skia-web.mjs']);
 runNode('SEO assets', ['./scripts/generate-seo-assets.mjs']);
+runNode('public content', ['./scripts/validate-public-content.mjs', '--content-only']);
 run('Expo static export', process.execPath, [expoCli, 'export', '--platform', 'web']);
 runNode('service-worker build stamp', ['./scripts/stamp-service-worker-build.mjs']);
 runNode('Expo web export', ['./scripts/validate-expo-web-foundation.mjs']);
