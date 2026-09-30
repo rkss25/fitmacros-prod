@@ -49,7 +49,7 @@ for (const requiredFile of [
   'src/runtime/domain/domainRuntime.test.ts',
   'src/lib/architecture/universalRuntimeBoundary.test.js',
 ]) {
-  assert(exists(requiredFile), `Missing Phase 1B.5 runtime compatibility file: ${requiredFile}`);
+  assert(exists(requiredFile), `Missing current runtime compatibility file: ${requiredFile}`);
 }
 
 const providerAndUiTokens = [
@@ -116,8 +116,8 @@ const runtimeForbiddenTokens = [
   'Platform.OS',
 ];
 
-// Phase 1B.5/1C compatibility ownership is limited to the Brain/domain/state
-// runtime. Later approved migration phases add other runtime namespaces such as
+// Brain/domain/state compatibility ownership is limited to the canonical runtime.
+// Other runtime namespaces such as
 // auth/session that may orchestrate platform adapters or stores. Those later
 // namespaces are validated by their own phase guards and must not be mistaken
 // for Brain/domain leakage here.
@@ -222,10 +222,10 @@ assert(
 );
 
 if (failures.length) {
-  console.error(`Expo Phase 1B.5 Brain/domain/runtime compatibility validation failed (${failures.length}):`);
+  console.error(`Brain/domain/runtime compatibility validation failed (${failures.length}):`);
   failures.forEach((message) => console.error(`- ${message}`));
   process.exit(1);
 }
 
-console.log('Expo Phase 1B.5 Brain/domain/runtime compatibility validation passed.');
+console.log('Brain/domain/runtime compatibility validation passed.');
 console.log(`Verified canonical named Brain scenarios: ${scenarioIds.length}.`);
