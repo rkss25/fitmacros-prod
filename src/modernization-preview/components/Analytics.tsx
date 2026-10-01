@@ -20,6 +20,7 @@ export function MetricRing({
   subValue,
   labelInside = false,
   strokeWidth,
+  trackColor,
 }: {
   label: string;
   value: number;
@@ -30,6 +31,7 @@ export function MetricRing({
   subValue?: string;
   labelInside?: boolean;
   strokeWidth?: number;
+  trackColor?: string;
 }) {
   const theme = usePreviewTheme();
   const stroke = strokeWidth ?? Math.max(5, Math.round(size * 0.085));
@@ -40,7 +42,7 @@ export function MetricRing({
     <View accessibilityLabel={`${label} ${displayValue || `${Math.round(value)}${suffix}`}`} style={styles.metricRingWrap}>
       <View style={{ width: size, height: size }}>
         <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={theme.colors.divider} strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor || theme.colors.divider} strokeWidth={stroke} fill="none" />
           <Circle
             cx={size / 2}
             cy={size / 2}
@@ -82,24 +84,50 @@ export function NutritionSummaryHero({
   const theme = usePreviewTheme();
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
-  const calorieRingSize = isWide ? 142 : width < 360 ? 96 : width < 400 ? 112 : 124;
+  const calorieRingSize = isWide ? 146 : width < 360 ? 104 : width < 400 ? 116 : 128;
   const Eaten = previewIcons.eaten;
   const Burned = previewIcons.burned;
   const remaining = Math.max(0, targets.calories - calories + burned);
   const calorieProgress = targets.calories > 0 ? Math.min(100, Math.max(0, (calories / targets.calories) * 100)) : 0;
   const macroRings = [
-    { label: 'Protein', value: protein, target: targets.proteinG, color: theme.metrics.protein },
-    { label: 'Carbs', value: carbs, target: targets.carbsG, color: theme.metrics.carbs },
-    { label: 'Fats', value: fats, target: targets.fatG, color: theme.metrics.fats },
+    {
+      label: 'Protein',
+      value: protein,
+      target: targets.proteinG,
+      color: theme.metrics.protein,
+      track: theme.metricPresentation.proteinTrack,
+      icon: previewIcons.protein,
+    },
+    {
+      label: 'Carbs',
+      value: carbs,
+      target: targets.carbsG,
+      color: theme.metrics.carbs,
+      track: theme.metricPresentation.carbsTrack,
+      icon: previewIcons.carbs,
+    },
+    {
+      label: 'Fats',
+      value: fats,
+      target: targets.fatG,
+      color: theme.metrics.fats,
+      track: theme.metricPresentation.fatsTrack,
+      icon: previewIcons.fats,
+    },
   ];
+
   return (
     <HeroCard geometry="home" style={[styles.nutritionHero, isWide && styles.nutritionHeroWide]}>
       <View style={[styles.calorieTriptych, isWide && styles.calorieTriptychWide]}>
-        <View style={styles.energyMetricSide}>
-          <View style={[styles.energyIcon, { backgroundColor: `${theme.metrics.eaten}1A` }]}><Eaten size={18} color={theme.metrics.eaten} /></View>
-          <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{calories.toLocaleString()}</PreviewText>
-          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal eaten</PreviewText>
-        </View>
+        <EnergyHeroMetric
+          Icon={Eaten}
+          value={calories}
+          label="kcal eaten"
+          color={theme.metrics.eaten}
+          surface={theme.metricPresentation.eatenSurface}
+          wide={isWide}
+        />
+
         <View style={styles.remainingRingCell}>
           <MetricRing
             label="kcal left"
@@ -107,33 +135,115 @@ export function NutritionSummaryHero({
             displayValue={remaining.toLocaleString()}
             suffix=""
             color={theme.metrics.calories}
+            trackColor={theme.metricPresentation.caloriesTrack}
             size={calorieRingSize}
-            strokeWidth={isWide ? 10 : 9}
+            strokeWidth={isWide ? 11 : 10}
             labelInside
           />
         </View>
-        <View style={styles.energyMetricSide}>
-          <View style={[styles.energyIcon, { backgroundColor: `${theme.metrics.burned}1A` }]}><Burned size={18} color={theme.metrics.burned} /></View>
-          <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{burned.toLocaleString()}</PreviewText>
-          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal burned</PreviewText>
-        </View>
+
+        <EnergyHeroMetric
+          Icon={Burned}
+          value={burned}
+          label="kcal burned"
+          color={theme.metrics.burned}
+          surface={theme.metricPresentation.burnedSurface}
+          wide={isWide}
+        />
       </View>
+
       <View style={styles.macroRingRow}>
         {macroRings.map((metric) => (
-          <MetricRing
+          <MacroHeroMetric
             key={metric.label}
             label={metric.label}
-            value={metric.target ? metric.value / metric.target * 100 : 0}
-            displayValue={`${Math.round(metric.value)}`}
-            subValue={`/ ${metric.target} g`}
-            suffix=""
+            value={metric.value}
+            target={metric.target}
             color={metric.color}
-            size={isWide ? 84 : 78}
-            strokeWidth={7}
+            trackColor={metric.track}
+            Icon={metric.icon}
+            wide={isWide}
           />
         ))}
       </View>
     </HeroCard>
+  );
+}
+
+function EnergyHeroMetric({
+  Icon,
+  value,
+  label,
+  color,
+  surface,
+  wide,
+}: {
+  Icon: typeof previewIcons.eaten;
+  value: number;
+  label: string;
+  color: string;
+  surface: string;
+  wide: boolean;
+}) {
+  return (
+    <View style={styles.energyMetricSide}>
+      <View style={[styles.energyIcon, { backgroundColor: surface }]}>
+        <Icon size={wide ? 21 : 19} color={color} />
+      </View>
+      <PreviewText variant="label" style={[styles.energyValue, wide && styles.energyValueWide]}>{value.toLocaleString()}</PreviewText>
+      <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>{label}</PreviewText>
+    </View>
+  );
+}
+
+function MacroHeroMetric({
+  label,
+  value,
+  target,
+  color,
+  trackColor,
+  Icon,
+  wide,
+}: {
+  label: string;
+  value: number;
+  target: number;
+  color: string;
+  trackColor: string;
+  Icon: typeof previewIcons.protein;
+  wide: boolean;
+}) {
+  const size = wide ? 82 : 72;
+  const stroke = wide ? 7.5 : 7;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progress = target > 0 ? Math.max(0, Math.min(1, value / target)) : 0;
+
+  return (
+    <View accessibilityLabel={`${label} ${Math.round(value)} of ${target} grams`} style={styles.macroMetric}>
+      <View style={{ width: size, height: size }}>
+        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke={color}
+            strokeWidth={stroke}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={`${circumference * progress} ${circumference}`}
+            transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          />
+        </Svg>
+        <View style={styles.macroIconCenter}><Icon size={wide ? 23 : 20} color={color} /></View>
+      </View>
+      <View style={styles.macroValueLine}>
+        <PreviewText variant="label" style={styles.macroCurrent}>{Math.round(value)}</PreviewText>
+        <PreviewText variant="caption" tone="muted" style={styles.macroTarget}> / {target} g</PreviewText>
+      </View>
+      <PreviewText variant="caption" style={styles.macroLabel}>{label}</PreviewText>
+    </View>
   );
 }
 
@@ -371,7 +481,7 @@ const styles = StyleSheet.create({
   metricRingWrap: { flex: 1, minWidth: 58, alignItems: 'center', gap: 3 },
   metricRingValue: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   ringPrimary: { fontSize: 15, lineHeight: 18, fontWeight: '700' },
-  ringPrimaryLarge: { fontSize: 30, lineHeight: 32 },
+  ringPrimaryLarge: { fontSize: 32, lineHeight: 35, fontWeight: '700' },
   ringSub: { fontSize: 10, lineHeight: 12 },
   ringLabel: { textAlign: 'center', fontSize: 11.5, lineHeight: 15, fontWeight: '600' },
   metricBarStack: { gap: 6, paddingVertical: 5 },
@@ -426,15 +536,21 @@ const styles = StyleSheet.create({
   weightJourneyRight: { alignItems: 'flex-end' },
   weightJourneyValue: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
   weightJourneyCaption: { fontSize: 10, lineHeight: 13 },
-  nutritionHero: { gap: 10 },
-  nutritionHeroWide: { gap: 14, paddingVertical: 20, paddingHorizontal: 22 },
-  calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flex: 1 },
-  calorieTriptychWide: { paddingHorizontal: 22 },
-  remainingRingCell: { flex: 1.25, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
-  energyMetricSide: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 0 },
-  energyIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  nutritionHero: { gap: 8, paddingHorizontal: 18, paddingBottom: 14 },
+  nutritionHeroWide: { gap: 12, paddingVertical: 22, paddingHorizontal: 28 },
+  calorieTriptych: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, flex: 1 },
+  calorieTriptychWide: { paddingHorizontal: 18 },
+  remainingRingCell: { flex: 1.32, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  energyMetricSide: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  energyIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
   energyValue: { fontSize: 20, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
-  energyValueWide: { fontSize: 22, lineHeight: 25 },
+  energyValueWide: { fontSize: 23, lineHeight: 26 },
   energyHelper: { fontSize: 10.5, lineHeight: 13, textAlign: 'center' },
   macroRingRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around', gap: 8 },
+  macroMetric: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1 },
+  macroIconCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  macroValueLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', marginTop: 1 },
+  macroCurrent: { fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
+  macroTarget: { fontSize: 10.5, lineHeight: 14 },
+  macroLabel: { fontSize: 11.5, lineHeight: 15, fontWeight: '500', textAlign: 'center' },
 });
