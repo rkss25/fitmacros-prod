@@ -46,12 +46,23 @@ export const previewAccentFamilies = Object.freeze({
 }>);
 
 export const previewMetricColors = Object.freeze({
-  calories: '#C47F50',
-  eaten: '#C47F50',
-  burned: '#C47F50',
-  protein: '#B56C6C',
-  carbs: '#83985D',
-  fats: '#8B7187',
+  // Sampled from the approved Today mockup and locked for Preview presentation.
+  calories: '#60B57C',
+  eaten: '#41925E',
+  burned: '#EE7721',
+  protein: '#ED7763',
+  carbs: '#86A2EE',
+  fats: '#F4BB41',
+  food: '#41925E',
+});
+
+export const previewMetricPresentation = Object.freeze({
+  caloriesTrack: '#DDEBE5',
+  eatenSurface: '#E0F2E4',
+  burnedSurface: '#FCE7D3',
+  proteinTrack: '#F3E0DC',
+  carbsTrack: '#E2E8F5',
+  fatsTrack: '#F1EAD9',
 });
 
 export const previewStatusColors = Object.freeze({
