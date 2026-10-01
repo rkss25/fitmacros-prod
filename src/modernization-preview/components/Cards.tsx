@@ -1,10 +1,11 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
 
 import { previewHeroGeometry, previewHomeHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
 import { PreviewText } from './PreviewText';
+import { HomeHeroSurface } from './TodaySurfaceShapes';
 
 export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
   const theme = usePreviewTheme();
@@ -33,6 +34,16 @@ export function HeroCard({
   const { width } = useWindowDimensions();
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
+  const homeShadow = Platform.OS === 'web'
+    ? { boxShadow: `0px 14px 34px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.26 : 0.10})` }
+    : {
+        shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
+        shadowOpacity: theme.mode === 'dark' ? 0.26 : 0.10,
+        shadowRadius: 24,
+        shadowOffset: { width: 0, height: 10 },
+        elevation: 5,
+      };
+
   return (
     <View
       {...props}
@@ -40,14 +51,20 @@ export function HeroCard({
         styles.hero,
         {
           height,
-          backgroundColor: geometry === 'home' ? theme.colors.surface : theme.colors.surfaceHero,
+          backgroundColor: geometry === 'home' ? 'transparent' : theme.colors.surfaceHero,
           borderColor: geometry === 'home' ? 'transparent' : theme.colors.borderStrong,
           borderWidth: geometry === 'home' ? 0 : 1,
         },
-        geometry === 'home' ? theme.shadows.subtle : theme.shadows.raised,
+        geometry === 'home' ? homeShadow : theme.shadows.raised,
+        geometry === 'home' && styles.homeHero,
         style,
       ]}
     >
+      {geometry === 'home' ? (
+        <View pointerEvents="none" style={styles.homeHeroSurface}>
+          <HomeHeroSurface mode={theme.mode} />
+        </View>
+      ) : null}
       {children}
     </View>
   );
@@ -165,6 +182,15 @@ const styles = StyleSheet.create({
     padding: previewSpacing.md,
     gap: previewSpacing.sm,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  homeHero: {
+    borderRadius: 22,
+    paddingTop: previewSpacing.lg,
+  },
+  homeHeroSurface: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: -1,
   },
   section: {
     borderWidth: 1,
