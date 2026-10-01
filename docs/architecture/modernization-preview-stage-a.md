@@ -4,6 +4,18 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today locked-visual construction pass
+
+The Today Preview now consumes the explicitly approved 2026-10-01 visual-source locks instead of the temporary Lucide/flat-surface placeholders. The locked Today/Home, History, Add, Insights, More, Guide, Eaten, Food, Calories, Burned, Protein, Carbs and Fats silhouettes are stored as repository SVG assets and implemented as lightweight React Native SVG components through the existing semantic icon registry.
+
+Today HeroCard now owns the approved soft top-center crest and a code-controlled luminous surface treatment; the Nutrients composition uses the approved brighter green/orange/coral/blue/gold mockup palette, icon-centered macro rings, Apple Eaten and Flame Burned treatments, and the same outer Hero geometry for Nutrients and Weight. The Hero carousel retains two pages and adds browser pointer-drag support alongside touch paging.
+
+The floating Bottom Nav now owns the approved deep symmetric center cradle through shared vector geometry. The larger Add control floats over that cradle, while the existing moving active layer remains separate and can morph between destination pill and center circle. Light/dark surface color, gradients, highlight, translucency and shadow remain code-controlled rather than baked into raster artwork.
+
+Today Guide uses the locked bulb header icon and compact approved highlighted recommendation state; Today Food Log uses the canonical compact food-row variant and a shared trash-action variant. These changes remain isolated to the Modernization Preview architecture and do not migrate production authenticated UI, Firebase/stores, billing, Brain/domain logic or real-user data.
+
+The durable visual lock is recorded in `docs/architecture/modernization-preview-today-visual-lock.md`. Browser/PWA/native runtime screenshot review is still required before this Today state is considered visually accepted.
+
 ## 2026-09-30 Today mockup + interaction correction
 
 The Today Preview now follows the approved mockup structure rather than the short-lived explicit-control interpretation: a swipeable Nutrients/Weight Hero carousel, shared two-dot position indicator, persistent Guide, and persistent Food Log. Home tabs/date/range controls and the Weight Log are intentionally absent. Home Hero/Guide/Food Log shells are neutral and outline-free; item-count pills default neutral while section-header icons may use the selected Accent.
