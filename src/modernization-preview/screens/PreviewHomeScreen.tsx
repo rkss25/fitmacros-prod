@@ -70,11 +70,12 @@ export default function PreviewHomeScreen() {
           'Include fiber-rich carbs like oats, fruit or vegetables.',
           'Stay hydrated throughout the day.',
         ]}
+        showSupporting={false}
       />
 
       <RecordSection
         title="Food Log"
-        icon={<FoodLogIcon size={18} color={theme.accent.foreground} />}
+        icon={<FoodLogIcon size={20} color={theme.metrics.food} />}
         count={todayLogs.length}
         collapsible
         borderless
@@ -88,9 +89,12 @@ export default function PreviewHomeScreen() {
             <FoodEntryRow
               food={log}
               logged={log}
+              compact
               trailing={(
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}
+                  size={40}
+                  icon="delete"
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}

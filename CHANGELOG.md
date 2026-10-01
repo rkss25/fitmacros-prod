@@ -1,3 +1,12 @@
+## 2026-10-01 — Modernization Preview Today visual-lock construction
+
+- Added the approved custom Today/navigation/metric icon family as neutral repository SVG assets and lightweight React Native SVG runtime components; History and Eaten use the final corrected locked designs.
+- Added shared vector geometry for the approved Today Hero crest and deep floating Bottom Nav center cradle. Surface color, gradients, translucency, highlights and shadows remain theme/code controlled.
+- Reworked the Today Nutrients Hero toward the approved mockup: brighter locked semantic colors, green dominant calorie-left ring, Apple Eaten and Flame Burned halos, icon-centered macro rings, softer luminous Hero surface and shared Nutrients/Weight footprint.
+- Added browser pointer-drag behavior to the two-page Today Hero carousel while preserving touch paging and the shared position indicator.
+- Refined the Today Guide/Food Log presentation through shared variants, including the locked Guide bulb and shared trash action.
+- Updated the Modernization Preview source validator and Stage A documentation. Production authenticated UI, Firebase/stores, billing, Brain/domain logic and real-user data remain unchanged.
+
 ## 2026-10-01 — Historical migration-control retirement
 
 - Retired historical React Native migration phase ledgers, evidence gates, migration-specific validators, Maestro flows, helper scripts, and migration-only agent skills from the active repository baseline.

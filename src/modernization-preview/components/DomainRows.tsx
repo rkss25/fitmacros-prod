@@ -40,12 +40,14 @@ export function FoodEntryRow({
   trailing,
   onPress,
   supportingContent,
+  compact = false,
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
   trailing?: ReactNode;
   onPress?: () => void;
   supportingContent?: ReactNode;
+  compact?: boolean;
 }) {
   const template = 'source' in food ? food : undefined;
   const detail = logged
@@ -67,6 +69,7 @@ export function FoodEntryRow({
         </>
       )}
       trailing={trailing}
+      compact={compact}
       card
     />
   );

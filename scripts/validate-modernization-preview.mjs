@@ -105,7 +105,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
-  if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav center action must remain vertically centered inside the nav shell.');
+  if (!shells.includes('translateY: -11')) fail('Floating Bottom Nav center action must sit in the locked concave cradle rather than remain flat inside the shell.');
 }
 
 if (exists('src/modernization-preview/components/FormControl.tsx')) {
@@ -206,7 +206,7 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless']) {
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'showSupporting={false}', 'icon="delete"']) {
     if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
   }
   for (const forbidden of ['SegmentedControl', 'DateNavigator', 'RangeSelector', 'WeightEntryRow', 'Weight Log', 'Log weight', 'SET_HOME_MODE', 'SET_HOME_WEIGHT_RANGE', 'buildWeightChartSeries', 'CartesianChart']) {
@@ -216,13 +216,13 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
   const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHomeHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry contract is missing: ${token}`);
+  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHomeHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}', 'PanResponder.create', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry/drag contract is missing: ${token}`);
   if (carousel.includes('previewHeroGeometry')) fail('Today HeroCarousel must use the Home-specific hero footprint.');
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['previewIcons.topNotifications', 'previewIcons.lightTheme', 'previewIcons.darkTheme', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 58', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food' ? 0", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'previewIcons.lightTheme', 'previewIcons.darkTheme', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 66', 'BottomNavSurface', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
   for (const forbidden of ['SearchField', 'previewIcons.topSearch', 'PREVIEW_SEARCH_INDEX']) if (shells.includes(forbidden)) fail(`Authenticated Top Nav must keep Search under More, not in the shared Top Nav: ${forbidden}`);
@@ -253,7 +253,7 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
   if (!controls.includes("CountPill({ children, tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
-  for (const token of ["backgroundColor: geometry === 'home' ? theme.colors.surface", "borderWidth: geometry === 'home' ? 0 : 1"]) if (!cards.includes(token)) fail(`Home HeroCard flat-surface contract is missing: ${token}`);
+  for (const token of ["backgroundColor: geometry === 'home' ? 'transparent'", "borderWidth: geometry === 'home' ? 0 : 1", 'HomeHeroSurface', 'homeShadow']) if (!cards.includes(token)) fail(`Home HeroCard locked-surface contract is missing: ${token}`);
   if (!expandable.includes("backgroundColor: borderless ? 'transparent' : theme.colors.surfaceSection")) fail('Borderless Guide/Food Log sections must remain integrated with the page canvas.');
 }
 
@@ -265,12 +265,12 @@ if (exists('src/modernization-preview/components/Button.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['export function RecordRemoveAction', 'previewIcons.remove', 'CircularActionButton']) if (!records.includes(token)) fail(`Canonical logged-entry remove action is missing: ${token}`);
+  for (const token of ['export function RecordRemoveAction', "icon = 'remove'", 'previewIcons[icon]', 'CircularActionButton']) if (!records.includes(token)) fail(`Canonical logged-entry remove action is missing: ${token}`);
 }
 for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'src/modernization-preview/screens/PreviewHistoryScreen.tsx']) {
   if (!exists(file)) continue;
   const source = read(file);
-  if (!source.includes('RecordRemoveAction')) fail(`${file} must consume the canonical minus remove action for logged records.`);
+  if (!source.includes('RecordRemoveAction')) fail(`${file} must consume the canonical shared remove action for logged records.`);
 }
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
@@ -286,6 +286,21 @@ if (exists('src/modernization-preview/components/Feedback.tsx')) {
   for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }
 
+if (!exists('src/modernization-preview/foundation/lockedIcons.tsx')) fail('Locked fitmacros icon source file is missing.');
+if (!exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) fail('Locked Today Hero/Bottom Nav shape source file is missing.');
+if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
+  const lockedIcons = read('src/modernization-preview/foundation/lockedIcons.tsx');
+  for (const token of ['LockedHomeIcon', 'LockedHistoryIcon', 'LockedAddIcon', 'LockedInsightsIcon', 'LockedMoreIcon', 'LockedGuideIcon', 'LockedEatenIcon', 'LockedMealLogIcon', 'LockedCaloriesIcon', 'LockedBurnedIcon', 'LockedProteinIcon', 'LockedCarbsIcon', 'LockedFatsIcon']) {
+    if (!lockedIcons.includes(token)) fail(`Locked icon implementation is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) {
+  const shapes = read('src/modernization-preview/components/TodaySurfaceShapes.tsx');
+  for (const token of ['HERO_PATH', 'BOTTOM_NAV_PATH', 'HomeHeroSurface', 'BottomNavSurface']) {
+    if (!shapes.includes(token)) fail(`Locked Today surface geometry is missing: ${token}`);
+  }
+}
+
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
   const canonicalIconKeys = [
@@ -296,12 +311,13 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
     'calories', 'eaten', 'burned', 'protein', 'carbs', 'fats', 'weight', 'activity', 'goal', 'exportPdf', 'reset',
     'restorePurchase', 'info', 'imagePlaceholder',
   ];
-  for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Lucide registry is missing semantic key: ${key}`);
-  if (!icons.includes('remove: Minus')) fail('Logged-food remove action must use the canonical Lucide Minus semantic icon.');
-  if (!icons.includes('mealLog: Utensils')) fail('Meal/Food Log must use the canonical Lucide Utensils icon rather than UtensilsCrossed.');
-  if (icons.includes('mealLog: UtensilsCrossed')) fail('Meal/Food Log still uses the rejected crossed-utensils icon.');
-  for (const icon of ['Search', 'Bell', 'House', 'LibraryBig', 'Plus', 'ChartNoAxesCombined', 'Ellipsis', 'Scale', 'Sparkles', 'Utensils']) {
-    if (!icons.includes(icon)) fail(`Canonical Lucide registry is missing expected Lucide glyph: ${icon}`);
+  for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Preview icon registry is missing semantic key: ${key}`);
+  if (!icons.includes('remove: Minus')) fail('Generic logged-record remove action must retain the shared Minus semantic icon.');
+  for (const token of ['LockedHomeIcon', 'LockedHistoryIcon', 'LockedAddIcon', 'LockedInsightsIcon', 'LockedMoreIcon', 'LockedGuideIcon', 'LockedEatenIcon', 'LockedMealLogIcon', 'LockedCaloriesIcon', 'LockedBurnedIcon', 'LockedProteinIcon', 'LockedCarbsIcon', 'LockedFatsIcon']) {
+    if (!icons.includes(token)) fail(`Locked fitmacros icon family is missing from the semantic registry: ${token}`);
+  }
+  for (const icon of ['Search', 'Bell', 'Scale']) {
+    if (!icons.includes(icon)) fail(`Shared Preview registry is missing expected Lucide utility glyph: ${icon}`);
   }
 }
 
@@ -326,7 +342,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
 
 if (exists('src/modernization-preview/components/Analytics.tsx')) {
   const analytics = read('src/modernization-preview/components/Analytics.tsx');
-  for (const token of ['calorieTriptych', 'energyMetricSide', 'remainingRingCell', 'nutritionHeroWide', 'calorieRingSize', 'width < 360 ? 96', 'minWidth: 0']) if (!analytics.includes(token)) fail(`Nutrients Hero responsive triptych contract is missing: ${token}`);
+  for (const token of ['calorieTriptych', 'energyMetricSide', 'remainingRingCell', 'nutritionHeroWide', 'calorieRingSize', 'width < 360 ? 104', 'MacroHeroMetric', 'theme.metricPresentation.caloriesTrack', 'minWidth: 0']) if (!analytics.includes(token)) fail(`Nutrients Hero responsive mockup contract is missing: ${token}`);
   for (const token of ['export function WeightSummaryHero', 'startingWeightKg', 'currentWeightKg', 'targetWeightKg', 'Last check-in', 'weightJourney']) if (!analytics.includes(token)) fail(`Today Weight Hero contract is missing: ${token}`);
   if ((analytics.match(/<HeroCard geometry="home"/g) || []).length < 2) fail('Nutrients and Weight must share the Home HeroCard footprint rather than screen-specific geometry.');
   const nutritionBlock = analytics.slice(analytics.indexOf('export function NutritionSummaryHero'), analytics.indexOf('export function WeightSummaryHero'));
