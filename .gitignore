@@ -33,3 +33,4 @@ credentials.json
 *.p8
 *.p12
 *.mobileprovision
+public/canvaskit.wasm
