@@ -55,6 +55,6 @@ export default function ModernizationPreviewWebRoute() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, minHeight: '100vh', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   errorText: { maxWidth: 420, textAlign: 'center' },
 });

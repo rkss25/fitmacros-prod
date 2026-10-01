@@ -1,4 +1,5 @@
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import type { ColorValue } from 'react-native';
 
 import { iconTokens } from '@/design/tokens';
 
@@ -10,7 +11,7 @@ export default function NativeTabIcon({
   size = iconTokens.sizes.action,
 }: {
   name: NativeTabIconName;
-  color: string;
+  color: ColorValue;
   size?: number;
 }) {
   const common = {
