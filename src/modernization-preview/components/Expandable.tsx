@@ -109,8 +109,8 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.mode === 'dark' ? 'rgba(120,173,158,0.11)' : 'rgba(63,117,101,0.07)' }]}> 
-      <View style={styles.insightGlyphWrap}>
+    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceSoft }]}> 
+      <View style={[styles.insightGlyphWrap, { backgroundColor: theme.colors.surfaceSecondary }]}>
         <HighlightIcon size={20} color={theme.accent.foreground} />
       </View>
       <View style={styles.primaryCopy}>
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
   primaryInsight: { borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  insightGlyphWrap: { width: 38, height: 38, borderRadius: 19, flexShrink: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(96,181,124,0.14)' },
+  insightGlyphWrap: { width: 38, height: 38, borderRadius: 19, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13.5, lineHeight: 18, fontWeight: '700' },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },

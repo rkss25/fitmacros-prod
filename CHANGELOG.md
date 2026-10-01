@@ -1,3 +1,14 @@
+## 2026-10-01 — Today geometry simplification and carousel corrective
+
+- Retired the custom Today Hero crest and Bottom Nav cradle after deployed review; Hero is now a normal rounded shared wrapper and Bottom Nav is a normal floating pill.
+- Split the Home Hero shadow frame from its clipped color/texture surface, removing custom-vector shadow edges while preserving the approved mint/blue presentation.
+- Replaced the manual carousel PanResponder/paging combination with independent Hero pages, a 12px inter-page gap and page-plus-gap snapping.
+- Standardized Bottom Nav active highlighting on one rounded-pill geometry across all five destinations; the center Add remains larger but is no longer raised.
+- Refreshed the authenticated Accent families and added one reusable textured Accent selection fill for segmented tabs and quick filters.
+- Moved Guide recommendation/glyph backgrounds fully onto theme-neutral surface roles.
+- Removed the retired notched Hero/Bottom Nav SVG source assets and updated source guards/docs so those shapes cannot silently return.
+- Preview-only change; production authenticated UI, Firebase/stores, billing, Brain/domain behavior, native migration and real-user data are unchanged.
+
 ## 2026-10-01 — Today conformance refinement
 
 - Replaced the generic circular Top Nav theme icon control with the shared compact pill ThemeToggle matching the approved Today direction.

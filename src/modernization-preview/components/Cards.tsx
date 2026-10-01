@@ -35,14 +35,34 @@ export function HeroCard({
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   const homeShadow = Platform.OS === 'web'
-    ? { boxShadow: `0px 14px 34px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.26 : 0.10})` }
+    ? { boxShadow: `0px 12px 30px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.24 : 0.09})` }
     : {
         shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
-        shadowOpacity: theme.mode === 'dark' ? 0.26 : 0.10,
-        shadowRadius: 24,
-        shadowOffset: { width: 0, height: 10 },
-        elevation: 5,
+        shadowOpacity: theme.mode === 'dark' ? 0.24 : 0.09,
+        shadowRadius: 20,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 4,
       };
+
+  if (geometry === 'home') {
+    return (
+      <View
+        {...props}
+        style={[
+          styles.homeHeroFrame,
+          { height, backgroundColor: theme.colors.surfaceHero },
+          homeShadow,
+        ]}
+      >
+        <View style={[styles.hero, styles.homeHero, { height: '100%', borderWidth: 0 }, style]}>
+          <View pointerEvents="none" style={styles.homeHeroSurface}>
+            <HomeHeroSurface mode={theme.mode} />
+          </View>
+          {children}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -51,20 +71,14 @@ export function HeroCard({
         styles.hero,
         {
           height,
-          backgroundColor: geometry === 'home' ? 'transparent' : theme.colors.surfaceHero,
-          borderColor: geometry === 'home' ? 'transparent' : theme.colors.borderStrong,
-          borderWidth: geometry === 'home' ? 0 : 1,
+          backgroundColor: theme.colors.surfaceHero,
+          borderColor: theme.colors.borderStrong,
+          borderWidth: 1,
         },
-        geometry === 'home' ? homeShadow : theme.shadows.raised,
-        geometry === 'home' && styles.homeHero,
+        theme.shadows.raised,
         style,
       ]}
     >
-      {geometry === 'home' ? (
-        <View pointerEvents="none" style={styles.homeHeroSurface}>
-          <HomeHeroSurface mode={theme.mode} />
-        </View>
-      ) : null}
       {children}
     </View>
   );
@@ -184,9 +198,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
+  homeHeroFrame: {
+    width: '100%',
+    borderRadius: 22,
+    overflow: 'visible',
+  },
   homeHero: {
     borderRadius: 22,
     paddingTop: previewSpacing.lg,
+    overflow: 'hidden',
   },
   homeHeroSurface: {
     ...StyleSheet.absoluteFillObject,

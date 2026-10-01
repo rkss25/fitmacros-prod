@@ -18,24 +18,24 @@ export const previewPublicPalette = Object.freeze({
 export const previewAccentFamilies = Object.freeze({
   forest: {
     name: 'Forest',
-    soft: '#DBECE5',
-    base: '#3F7565',
-    hover: '#2F5E51',
-    pressed: '#23483E',
+    soft: '#E3F2EC',
+    base: '#3F8A73',
+    hover: '#347762',
+    pressed: '#2A6554',
   },
   indigo: {
     name: 'Indigo',
-    soft: '#E3E8F3',
-    base: '#596B9A',
-    hover: '#495A83',
-    pressed: '#3F4D73',
+    soft: '#E8ECFA',
+    base: '#6479B8',
+    hover: '#5368A4',
+    pressed: '#45598F',
   },
   burgundy: {
     name: 'Burgundy',
-    soft: '#F2E4E9',
-    base: '#8D5262',
-    hover: '#7A4654',
-    pressed: '#633945',
+    soft: '#F6E7EC',
+    base: '#A35D72',
+    hover: '#8F4F63',
+    pressed: '#7A4254',
   },
 } satisfies Record<PreviewAccentName, {
   name: string;

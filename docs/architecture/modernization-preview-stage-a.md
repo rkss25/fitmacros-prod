@@ -4,6 +4,16 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today geometry simplification + carousel corrective
+
+Deployed review supersedes the temporary custom Hero crest and Bottom Nav cradle. Today now uses a normal rounded shared Hero wrapper with the existing mint/blue color language and stronger layered tonal texture inside it; the shadow is owned by a separate rounded outer frame so it cannot form pointed vector-edge artifacts. The Bottom Nav is now one ordinary floating pill with one consistent rounded moving highlighter across every destination, including the center Add item; Add remains larger but is no longer raised into a notch.
+
+The two-page Nutrients/Weight carousel no longer uses the manual PanResponder/paging combination that visually attached the incoming card to the outgoing card. Pages now have an explicit shared gap and snap on a page-plus-gap interval, so each Hero remains visually independent during a swipe.
+
+Authenticated Accent presentation is refreshed (Forest now uses `#3F8A73` as its light-mode base) and shared selected segmented/filter surfaces use a reusable subtle vertical tonal gradient plus top sheen rather than a completely flat fill. Guide recommendation and glyph backgrounds now come only from theme-neutral surface roles; Accent remains limited to the Guide icon/semantic emphasis.
+
+The previously generated notched Hero/Bottom Nav SVG geometry is retired and must not be restored unless explicitly re-approved. Locked custom icon artwork remains unchanged. This is still isolated Modernization Preview work with no production authenticated/domain/data migration.
+
 ## 2026-10-01 Today conformance refinement
 
 The approved Today construction now continues directly on `main` as one consolidated implementation batch. The shared Top Nav uses a compact pill ThemeToggle instead of the generic circular framed icon control. The floating Bottom Nav keeps the locked deep cradle, but the moving active layer now aligns behind the raised Add action as a visibly larger circle and remains a restrained glassy pill behind standard destinations.

@@ -28,24 +28,26 @@ The generated artwork is the visual source of truth for silhouette/design. Runti
 
 The SVG source artwork is intentionally neutral black. Runtime state/theme color is supplied by code. Add is the exception visually: its locked shape is a circle with a smaller centered white plus; the circle fill remains runtime-controlled.
 
-## Locked surface geometry
+## Superseding surface decision — 2026-10-01
+
+The previously approved custom Hero crest and Bottom Nav cradle are **retired** by the later deployed-review decision. They must not be restored unless the user explicitly requests them again.
 
 ### Today Hero
 
-- Approved generated direction: option 3.
-- Generation ID: `26b725fb-5a6f-4b59-9c1c-d50bcac3ae49`.
-- Repository geometry: `assets/locked-shapes/today-hero.svg`.
-- Shape language: rounded card with a soft, shallow, outward top-center crest.
-- Nutrients and Weight must share the same outer geometry.
-- Surface color, mint/blue washes, edge highlight, translucency, and shadow are code-controlled.
+- Uses one ordinary shared rounded-rectangle `HeroCard` wrapper.
+- Nutrients and Weight keep the same outer footprint.
+- The visual richness comes from code-owned mint/blue tonal washes, highlights, translucency and soft layered texture inside that normal wrapper.
+- Shadow belongs to the normal rounded frame, separate from the clipped inner fill, so the shadow cannot inherit pointed/custom vector edges.
 
 ### Floating Bottom Navigation
 
-- Approved generation ID: `a4b81fca-b267-45d8-ab2d-21688f9d0e31`.
-- Repository geometry: `assets/locked-shapes/bottom-nav.svg`.
-- Shape language: floating rounded pill with a deep, smooth, symmetric center concave cradle.
-- The larger Add button remains a separate element positioned over the cradle.
-- Active pointer/highlight, light/dark surface treatment, translucency, tonal texture, border/highlight, and shadow are code-controlled.
+- Uses one ordinary floating rounded pill.
+- No center cradle/notch.
+- The moving active highlighter keeps one rounded-pill geometry across Today, History, center Add, Insights and More; it does not morph between pill/circle shapes.
+- Add remains a larger circular action inside the nav, but it is vertically centered rather than raised into a notch.
+- Light/dark surface tone, gentle texture, active highlight and shadow stay code-controlled.
+
+The retired generated notch SVGs are no longer runtime/source-of-truth assets.
 
 ## Approved Today mockup palette
 
@@ -57,16 +59,16 @@ The implementation uses the approved Today mockup presentation colors rather tha
 - Protein coral: `#ED7763`
 - Carbs blue: `#86A2EE`
 - Fats gold: `#F4BB41`
-- Default authenticated Accent remains Forest `#3F7565` for non-metric authenticated selection/state ownership.
+- Default authenticated Accent uses the refreshed Forest `#3F8A73` presentation for non-metric authenticated selection/state ownership. The semantic metric palette remains independent.
 
 ## Implementation ownership
 
 - `foundation/lockedIcons.tsx` owns runtime vector equivalents of the locked icon family.
 - `foundation/icons.tsx` remains the semantic registry and maps Today/navigation/metric roles to those locked vectors.
-- `components/TodaySurfaceShapes.tsx` owns the shared Hero and Bottom Nav geometry and code-controlled surface treatment.
+- `components/TodaySurfaceShapes.tsx` owns the shared rounded Hero/Bottom Nav surface fills and code-controlled tonal texture; it no longer owns custom notch geometry.
 - `components/Cards.tsx` consumes the shared Hero surface.
 - `components/Shells.tsx` consumes the shared Bottom Nav surface.
 - `components/Analytics.tsx` owns the Today nutrient composition and ring presentation.
 - `scripts/validate-modernization-preview.mjs` guards these source contracts.
 
-Do not regenerate or reinterpret these locked visual assets unless the user explicitly requests a new design.
+Do not regenerate or reinterpret the locked icon family unless the user explicitly requests it. Do not restore the retired Hero crest or Bottom Nav cradle without explicit user approval.

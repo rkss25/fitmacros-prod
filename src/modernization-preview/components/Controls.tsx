@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -12,6 +13,26 @@ import { IconButton } from './Button';
 import { DateRangeLauncher, SingleDateLauncher, type DateRangeValue } from './DatePickerLauncher';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
+
+function AccentSelectionFill() {
+  const theme = usePreviewTheme();
+  const gradientId = useId().replace(/:/g, '');
+  return (
+    <View pointerEvents="none" style={styles.accentFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 100 40" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={theme.accent.base} />
+            <Stop offset="0.56" stopColor={theme.accent.base} />
+            <Stop offset="1" stopColor={theme.accent.hover} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height="40" rx="20" fill={`url(#${gradientId})`} />
+        <Rect x="4" y="2" width="92" height="10" rx="7" fill="#FFFFFF" opacity={theme.mode === 'dark' ? 0.08 : 0.12} />
+      </Svg>
+    </View>
+  );
+}
 
 export function SegmentedControl<T extends string>({
   value,
@@ -61,11 +82,12 @@ export function SegmentedControl<T extends string>({
             {
               width: Math.max(0, slotWidth - 2),
               left: padding + 1,
-              backgroundColor: theme.accent.base,
             },
             indicatorStyle,
           ]}
-        />
+        >
+          <AccentSelectionFill />
+        </Animated.View>
       ) : null}
       {options.map((option) => {
         const selected = option.value === value;
@@ -130,13 +152,14 @@ export function QuickFilterRow<T extends string>({
             style={({ pressed }) => [
               styles.quickFilter,
               {
-                backgroundColor: selected ? theme.accent.base : theme.colors.surfaceSoft,
-                borderColor: selected ? theme.accent.base : 'transparent',
+                backgroundColor: selected ? 'transparent' : theme.colors.surfaceSoft,
+                borderColor: selected ? theme.accent.hover : 'transparent',
               },
               pressed && { opacity: 0.74 },
               option.disabled && { opacity: 0.42 },
             ]}
           >
+            {selected ? <AccentSelectionFill /> : null}
             <PreviewText
               variant="caption"
               numberOfLines={1}
@@ -221,11 +244,12 @@ export function RangeSelector<T extends string>({
             styles.rangeIndicator,
             {
               width: Math.max(0, slotWidth - 2),
-              backgroundColor: theme.accent.base,
             },
             indicatorStyle,
           ]}
-        />
+        >
+          <AccentSelectionFill />
+        </Animated.View>
       ) : null}
       {options.map((option) => {
         const selected = option.value === value && !customSelected && !calendarActive;
@@ -451,7 +475,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   segmentedCompactOuter: { height: 38, padding: 3 },
-  segmentedIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: previewRadii.pill },
+  segmentedIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   segmentedCompactIndicator: { top: 3, bottom: 3 },
   segment: {
     minHeight: 36,
@@ -467,10 +491,10 @@ const styles = StyleSheet.create({
   segmentCompactLabel: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   quickFilterViewport: { height: 38, minHeight: 38, maxHeight: 38, flexGrow: 0, flexShrink: 0 },
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
-  quickFilter: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
-  quickFilterLabel: { fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  quickFilter: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  quickFilterLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
-  rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill },
+  rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   rangeOptionLabel: { fontSize: 11, lineHeight: 13, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
@@ -491,4 +515,5 @@ const styles = StyleSheet.create({
   switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: previewRadii.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  accentFill: { ...StyleSheet.absoluteFillObject },
 });

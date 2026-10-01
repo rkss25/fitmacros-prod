@@ -216,20 +216,21 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
   const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-  for (const token of ['pagingEnabled', 'snapToInterval={pageWidth}', 'previewHomeHeroGeometry', 'heroHeight', 'style={{ height: heroHeight }}', 'PanResponder.create', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel fixed-geometry/drag contract is missing: ${token}`);
+  for (const token of ['HERO_PAGE_GAP = 12', 'snapToInterval={snapDistance}', 'disableIntervalMomentum', 'marginRight:', 'previewHomeHeroGeometry', 'heroHeight', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel independent-page snap contract is missing: ${token}`);
+  for (const forbidden of ['PanResponder.create', 'pagingEnabled']) if (carousel.includes(forbidden)) fail(`Today HeroCarousel must not restore the attached/manual-drag behavior: ${forbidden}`);
   if (carousel.includes('previewHeroGeometry')) fail('Today HeroCarousel must use the Home-specific hero footprint.');
 }
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 66', 'BottomNavSurface', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'indicatorHeight = 54', 'radius: indicatorHeight / 2', 'BottomNavSurface', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
   for (const forbidden of ['SearchField', 'previewIcons.topSearch', 'PREVIEW_SEARCH_INDEX']) if (shells.includes(forbidden)) fail(`Authenticated Top Nav must keep Search under More, not in the shared Top Nav: ${forbidden}`);
   if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, Top Nav and Bottom Nav on shared responsive workspace tokens.');
   if (!shells.includes('height: previewLayout.topNavHeight + insets.top')) fail('Top Nav must retain token-owned height with the theme and notification controls.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
-  if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav center action must remain vertically centered inside the nav shell.');
+  for (const forbidden of ['BOTTOM_NAV_ACTIVE_CIRCLE_SIZE', 'isCenter', 'translateY: -11']) if (shells.includes(forbidden)) fail(`Bottom Nav must keep one simple pill/highlighter geometry across destinations: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
@@ -252,9 +253,11 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   const cards = read('src/modernization-preview/components/Cards.tsx');
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
   if (!controls.includes("CountPill({ children, tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
+  for (const token of ['AccentSelectionFill', 'LinearGradient', 'useId()', 'theme.accent.hover']) if (!controls.includes(token)) fail(`Shared textured Accent selection contract is missing: ${token}`);
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
-  for (const token of ["backgroundColor: geometry === 'home' ? 'transparent'", "borderWidth: geometry === 'home' ? 0 : 1", 'HomeHeroSurface', 'homeShadow']) if (!cards.includes(token)) fail(`Home HeroCard locked-surface contract is missing: ${token}`);
-  for (const token of ['quietSurface', "rgba(255,255,255,0.44)", "borderless ? 'transparent' : theme.colors.surfaceSection"]) if (!expandable.includes(token)) fail(`Guide/Food Log quiet shared surface contract is missing: ${token}`);
+  for (const token of ['homeHeroFrame', "height: '100%'", 'HomeHeroSurface', 'homeShadow', "borderRadius: 22"]) if (!cards.includes(token)) fail(`Home HeroCard rounded-wrapper contract is missing: ${token}`);
+  for (const token of ['quietSurface', "rgba(255,255,255,0.44)", "borderless ? 'transparent' : theme.colors.surfaceSection", 'backgroundColor: theme.colors.surfaceSoft', 'backgroundColor: theme.colors.surfaceSecondary']) if (!expandable.includes(token)) fail(`Guide/Food Log neutral shared surface contract is missing: ${token}`);
+  if (expandable.includes("rgba(96,181,124,0.14)") || expandable.includes("rgba(63,117,101,0.07)")) fail('Guide highlight must not restore Accent-filled recommendation surfaces.');
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
@@ -288,7 +291,7 @@ if (exists('src/modernization-preview/components/Feedback.tsx')) {
 }
 
 if (!exists('src/modernization-preview/foundation/lockedIcons.tsx')) fail('Locked fitmacros icon source file is missing.');
-if (!exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) fail('Locked Today Hero/Bottom Nav shape source file is missing.');
+if (!exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) fail('Today Hero/Bottom Nav shared surface source file is missing.');
 if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
   const lockedIcons = read('src/modernization-preview/foundation/lockedIcons.tsx');
   for (const token of ['LockedHomeIcon', 'LockedHistoryIcon', 'LockedAddIcon', 'LockedInsightsIcon', 'LockedMoreIcon', 'LockedGuideIcon', 'LockedEatenIcon', 'LockedMealLogIcon', 'LockedCaloriesIcon', 'LockedBurnedIcon', 'LockedProteinIcon', 'LockedCarbsIcon', 'LockedFatsIcon']) {
@@ -297,9 +300,18 @@ if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
 }
 if (exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) {
   const shapes = read('src/modernization-preview/components/TodaySurfaceShapes.tsx');
-  for (const token of ['HERO_PATH', 'BOTTOM_NAV_PATH', 'HomeHeroSurface', 'BottomNavSurface']) {
-    if (!shapes.includes(token)) fail(`Locked Today surface geometry is missing: ${token}`);
+  for (const token of ['HomeHeroSurface', 'BottomNavSurface', '<Rect x="0" y="0" width="100" height="56" rx="6"', '<Rect x="0" y="0" width="100" height="30" rx="15"', 'todaySurfaceGeometry']) {
+    if (!shapes.includes(token)) fail(`Rounded Today surface contract is missing: ${token}`);
   }
+  for (const forbidden of ['HERO_PATH', 'BOTTOM_NAV_PATH']) if (shapes.includes(forbidden)) fail(`Retired notched Today geometry must not return: ${forbidden}`);
+}
+for (const retiredShapeAsset of ['src/modernization-preview/assets/locked-shapes/today-hero.svg', 'src/modernization-preview/assets/locked-shapes/bottom-nav.svg']) {
+  if (exists(retiredShapeAsset)) fail(`Retired notched geometry asset must stay removed: ${retiredShapeAsset}`);
+}
+
+if (exists('src/modernization-preview/foundation/tokens.ts')) {
+  const tokens = read('src/modernization-preview/foundation/tokens.ts');
+  for (const token of ["base: '#3F8A73'", "soft: '#E3F2EC'"]) if (!tokens.includes(token)) fail(`Refreshed Forest Accent token is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
