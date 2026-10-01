@@ -9,6 +9,8 @@ export function ProtectedNavigationProvider({ children, value }) {
   );
 }
 
+// This hook intentionally shares the provider module; the exported context owner is stable.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useProtectedNavigation() {
   const navigation = useContext(ProtectedNavigationContext);
 

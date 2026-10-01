@@ -4,6 +4,12 @@
 - Replaced active migration-era engineering, release, and architecture guidance with current source-of-truth, Modernization Preview, frozen-baseline, deferred-native, validation, and ownership guidance.
 - Preserved the Expo / React Native source baseline and all protected Brain, Firebase, Functions, rules, billing, entitlement, consent, ads, authentication, PWA, and product behavior.
 
+## 2026-10-01 — Engineering baseline quality
+
+- Stabilized Vitest on React's automatic JSX runtime and corrected the small, behavior-preserving TypeScript issues in Preview, protected web routes, native guidance typing, and native tab icon colors.
+- Replaced migration-era source-string/native harness checks with current capability-focused coverage and a narrow test-only navigation fallback for isolated component tests.
+- Consolidated six fitmacros-specific historical skills into four generic application engineering, architecture/quality, repository/delivery, and orchestration skills.
+
 ## 2026-09-30 — Today mockup alignment and Preview entry launchers
 
 - Restored Today to the approved two-page Nutrients/Weight hero carousel and removed the incorrectly reintroduced Home mode tabs, date navigator, Weight quick-range selector and Weight Log.
