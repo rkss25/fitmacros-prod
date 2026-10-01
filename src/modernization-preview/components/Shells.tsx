@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
@@ -148,14 +148,14 @@ export function AuthenticatedTopNav() {
         <View style={styles.topNavDefaultRow}>
           <BrandLockup />
           <View style={styles.topNavActions}>
-            <ThemeToggle
-              mode={theme.mode}
-              onToggle={() => dispatch({ type: 'SET_THEME', mode: theme.mode === 'dark' ? 'light' : 'dark' })}
-            />
             <IconButton
               label="Notifications"
               onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })}
               icon={<Bell size={21} color={theme.colors.neutralIcon} />}
+            />
+            <ThemeToggle
+              mode={theme.mode}
+              onToggle={() => dispatch({ type: 'SET_THEME', mode: theme.mode === 'dark' ? 'light' : 'dark' })}
             />
           </View>
         </View>
@@ -168,38 +168,43 @@ function BottomNavDestination({
   item,
   active,
   onPress,
+  onInteraction,
+  plusRotated = false,
 }: {
   item: (typeof PREVIEW_PRIMARY_ROUTES)[number];
   active: boolean;
   onPress: () => void;
+  onInteraction: () => void;
+  plusRotated?: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const scale = useSharedValue(1);
-  const rotation = useSharedValue(0);
+  const plusRotation = useSharedValue(0);
   const Icon = previewIcons[item.icon];
   const isAdd = item.route === 'food';
-  const contentStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: scale.value },
-      { rotate: `${isAdd ? rotation.value : 0}deg` },
-    ],
-  }));
 
   useEffect(() => {
-    if (!isAdd || !active || motion.reducedMotion) return;
-    rotation.value = withSequence(
-      withTiming(90, { duration: motion.fast }),
-      withTiming(0, { duration: motion.standard }),
-    );
-  }, [active, isAdd, motion.fast, motion.reducedMotion, motion.standard, rotation]);
+    if (!isAdd) return;
+    const target = plusRotated ? 45 : 0;
+    plusRotation.value = motion.reducedMotion
+      ? target
+      : withTiming(target, { duration: motion.standard });
+  }, [isAdd, motion.reducedMotion, motion.standard, plusRotated, plusRotation]);
+
+  const standardContentStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+  const plusGlyphStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${plusRotation.value}deg` }],
+  }));
 
   const setPressed = (pressed: boolean) => {
-    if (motion.reducedMotion) {
+    if (isAdd || motion.reducedMotion) {
       scale.value = 1;
       return;
     }
-    scale.value = withSpring(pressed ? (isAdd ? 1.055 : 1.035) : 1, {
+    scale.value = withSpring(pressed ? 1.035 : 1, {
       damping: 14,
       stiffness: 320,
       mass: 0.45,
@@ -207,12 +212,7 @@ function BottomNavDestination({
   };
 
   const handlePress = () => {
-    if (isAdd && !motion.reducedMotion) {
-      rotation.value = withSequence(
-        withTiming(90, { duration: motion.fast }),
-        withTiming(0, { duration: motion.standard }),
-      );
-    }
+    onInteraction();
     onPress();
   };
 
@@ -227,44 +227,86 @@ function BottomNavDestination({
       hitSlop={6}
       style={styles.bottomItem}
     >
-      <Animated.View style={[styles.bottomItemContent, contentStyle]}>
-        {isAdd ? (
-          <View style={[styles.addCircle, theme.shadows.subtle]}>
-            <MaterialFill color={theme.accent.base} />
-            <View style={styles.addGlyph}>
-              <Icon size={34} color="#FFFFFF" />
-            </View>
-          </View>
-        ) : (
-          <>
-            <Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} />
-            <PreviewText variant="caption" style={[styles.bottomLabel, { color: active ? theme.accent.foreground : theme.colors.neutralIcon }]}>{item.label}</PreviewText>
-          </>
-        )}
-      </Animated.View>
+      {isAdd ? (
+        <View style={[styles.addCircle, theme.shadows.subtle]}>
+          <MaterialFill color={theme.accent.base} />
+          <Animated.View style={[styles.addGlyph, plusGlyphStyle]}>
+            <Icon size={32} color="#FFFFFF" />
+          </Animated.View>
+        </View>
+      ) : (
+        <Animated.View style={[styles.bottomItemContent, standardContentStyle]}>
+          <Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} />
+          <PreviewText variant="caption" style={[styles.bottomLabel, { color: active ? theme.accent.foreground : theme.colors.neutralIcon }]}>{item.label}</PreviewText>
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
-export function FloatingBottomNav({ activeRoute, compact = false }: { activeRoute: PreviewPrimaryRoute; compact?: boolean }) {
+export function FloatingBottomNav({
+  activeRoute,
+  shrunken = false,
+  onInteraction,
+}: {
+  activeRoute: PreviewPrimaryRoute;
+  shrunken?: boolean;
+  onInteraction: () => void;
+}) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
-  const navHeight = useSharedValue(compact ? previewLayout.bottomNavCompactHeight : previewLayout.bottomNavHeight);
+  const [plusRotated, setPlusRotated] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navScale = useSharedValue(shrunken ? previewLayout.bottomNavShrinkScale : 1);
+  const bottomOffset = Platform.OS === 'web'
+    ? previewLayout.bottomNavBottomGap
+    : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
 
   useEffect(() => {
-    const target = compact ? previewLayout.bottomNavCompactHeight : previewLayout.bottomNavHeight;
-    navHeight.value = motion.reducedMotion ? target : withTiming(target, { duration: motion.deliberate });
-  }, [compact, motion.deliberate, motion.reducedMotion, navHeight]);
+    const target = shrunken ? previewLayout.bottomNavShrinkScale : 1;
+    navScale.value = motion.reducedMotion
+      ? target
+      : withTiming(target, { duration: motion.deliberate });
+  }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
-  const navAnimatedStyle = useAnimatedStyle(() => ({ height: navHeight.value }));
+  useEffect(() => {
+    setPlusRotated(activeRoute === 'food');
+  }, [activeRoute]);
+
+  useEffect(() => () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+  }, []);
+
+  const handleNavigate = (route: PreviewPrimaryRoute) => {
+    onInteraction();
+    if (route === activeRoute) return;
+
+    if (activeRoute === 'food' && route !== 'food') {
+      setPlusRotated(false);
+      if (!motion.reducedMotion) {
+        if (leaveTimer.current) clearTimeout(leaveTimer.current);
+        leaveTimer.current = setTimeout(() => {
+          dispatch({ type: 'NAVIGATE', route });
+          leaveTimer.current = null;
+        }, motion.standard);
+        return;
+      }
+    }
+
+    dispatch({ type: 'NAVIGATE', route });
+  };
+
+  const navAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: navScale.value }],
+  }));
 
   return (
     <View
       style={[
         { pointerEvents: 'box-none' },
         styles.bottomNavWrap,
-        { paddingBottom: Math.max(previewLayout.bottomNavBottomGap, insets.bottom + previewSpacing.xxs) },
+        { bottom: bottomOffset },
       ]}
     >
       <Animated.View
@@ -272,6 +314,7 @@ export function FloatingBottomNav({ activeRoute, compact = false }: { activeRout
           styles.bottomNav,
           {
             maxWidth: previewLayout.bottomNavMaxWidth,
+            height: previewLayout.bottomNavHeight,
             borderRadius: previewRadii.pill,
             backgroundColor: theme.colors.surfaceRaised,
             borderColor: theme.colors.border,
@@ -285,7 +328,9 @@ export function FloatingBottomNav({ activeRoute, compact = false }: { activeRout
             key={item.route}
             item={item}
             active={activeRoute === item.route}
-            onPress={() => dispatch({ type: 'NAVIGATE', route: item.route })}
+            plusRotated={item.route === 'food' ? plusRotated : false}
+            onInteraction={onInteraction}
+            onPress={() => handleNavigate(item.route)}
           />
         ))}
       </Animated.View>
@@ -298,11 +343,13 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const { width } = useWindowDimensions();
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
+  const navBottomOffset = Platform.OS === 'web'
+    ? previewLayout.bottomNavBottomGap
+    : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
   const bottomNavClearance = previewLayout.bottomNavHeight
-    + previewLayout.bottomNavBottomGap
-    + previewLayout.bottomNavContentGap
-    + insets.bottom;
-  const [navCompact, setNavCompact] = useState(false);
+    + navBottomOffset
+    + previewLayout.bottomNavContentGap;
+  const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -310,11 +357,11 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     const delta = y - lastScrollY.current;
 
     if (y <= 24) {
-      setNavCompact(false);
+      setNavShrunken(false);
     } else if (delta > 4 && y > 72) {
-      setNavCompact(true);
+      setNavShrunken(true);
     } else if (delta < -4) {
-      setNavCompact(false);
+      setNavShrunken(false);
     }
 
     lastScrollY.current = y;
@@ -346,7 +393,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
           style={[
             styles.bottomDockWrap,
             {
-              bottom: previewLayout.bottomNavHeight + previewLayout.bottomNavBottomGap + insets.bottom,
+              bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.xs,
               maxWidth: contentWidth,
             },
           ]}
@@ -354,7 +401,11 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
           {bottomDock}
         </View>
       ) : null}
-      <FloatingBottomNav activeRoute={activeRoute} compact={navCompact} />
+      <FloatingBottomNav
+        activeRoute={activeRoute}
+        shrunken={navShrunken}
+        onInteraction={() => setNavShrunken(false)}
+      />
     </View>
   );
 }
@@ -427,12 +478,12 @@ const styles = StyleSheet.create({
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.xs },
+  bottomNavWrap: { position: 'absolute', left: 0, right: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.xs },
   bottomNav: { width: '100%', borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'hidden', position: 'relative' },
   bottomItem: { flex: 1, minWidth: 58, height: '100%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
-  addCircle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  addCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   addGlyph: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },

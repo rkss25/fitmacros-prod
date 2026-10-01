@@ -1,3 +1,15 @@
+## 2026-10-01 — Today cloudy material, carousel, compact navigation and Food Log refinement
+
+- Replaced dotted/repeating material grain with broad same-hue cloudy tonal variation for strong Accent/semantic fills and matching cloudy ring overlays.
+- Refreshed authenticated Accent families to brighter calm tones while preserving the approved semantic calorie/macro hue families.
+- Simplified the Today Hero carousel to exact-width native paging with directional locking and dedicated shadow clearance; softened the Hero shadow to prevent hard clipped edges and restore reliable access to Weight.
+- Changed Bottom Nav compaction from height-only resizing to uniform 90% whole-nav shrink; reverse scrolling, near-top position or any nav tap restores full size.
+- Anchored the PWA Bottom Nav closer to the viewport bottom while retaining native safe-area protection.
+- Changed Plus behavior so only the transparent Plus glyph rotates to 45° and holds while Food is active, returning to 0° only after leaving Food.
+- Swapped Top Nav action order to Notifications then Theme and replaced the aggressive theme pill/thumb with a quiet neutral 40px theme control.
+- Changed Today Food Log from individual row cards to one divider-separated list, reused semantic-colored `InlineNutritionMetrics`, and reduced the remove action to a 30px Minus button.
+- Updated Preview validators and visual-lock documentation; no production authenticated/domain/data behavior changed.
+
 ## 2026-10-01 — Today shared material and compact Bottom Nav
 
 - Removed the final Today Hero/Bottom Nav SVG surface owner; both now use ordinary React Native wrapper geometry.

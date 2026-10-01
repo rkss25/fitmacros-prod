@@ -28,6 +28,23 @@ The generated artwork is the visual source of truth for silhouette/design. Runti
 
 The SVG source artwork is intentionally neutral black and runtime state/theme color is supplied by code. Add is now a transparent-background Plus glyph only; its circular Accent button surface is owned and filled by the Bottom Nav component.
 
+## Superseding deployed-review corrective — 2026-10-01
+
+The latest deployed review further refines the shared Today visual rules:
+
+- **Color rule:** strong semantic and Accent colors should read bright and calm, never neon and never muddy/dull. The default Forest family is refreshed to `#47977D`; Indigo/Burgundy receive matching brightness treatment while the approved macro hue families remain intact.
+- **Shared material:** visible dot/grain texture is retired. Strong fills now use a same-hue cloudy material: bright base, broad lighter cloud, softer secondary cloud, deeper cloud and a gentle overall gradient. Rings use the same light/core/deep/cloud family with broad radial tonal variation rather than dotted dash overlays.
+- **Hero:** remains an ordinary rounded wrapper with Accent upper-left and blue lower-right gradients only. Carousel paging owns one exact page width and reserves enough internal shadow clearance so the soft rounded shadow is not clipped into hard rectangular edges.
+- **Carousel:** Nutrients and Weight are exact-width pages using native paging behavior; no competing gap/snap-distance calculation may be reintroduced.
+- **Bottom Nav:** default wrapper remains full-width and close to the viewport bottom. On web/PWA it uses the minimal bottom gap token; native keeps safe-area protection. Scrolling deeper shrinks the **entire nav** uniformly to 90% scale; reverse scrolling, returning near the top, or tapping the nav restores full size.
+- **Bottom Nav active state:** standard destinations use Accent icon/text only. Plus remains a separate Accent material-filled circle. The Plus glyph alone rotates to 45° when Food becomes active, holds there while active, and returns to 0° only after leaving Food.
+- **Top Nav:** Notifications appears before the Light/Dark control. The theme control is now a quiet 40×40 theme-neutral button with a neutral sun/moon glyph; the prior bright thumb/pill presentation is retired.
+- **Food Log:** Today entries use one shared divided-list presentation rather than individual row cards. Each row keeps the canonical thumbnail/copy/action structure, but rows are separated by thin theme dividers. Calories, Protein, Carbs and Fats supporting values use their canonical semantic colors through `InlineNutritionMetrics`.
+- **Remove action:** Today food removal uses the shared Minus glyph in a smaller 30px destructive material circle rather than a large trash button.
+- **Guide:** continues to use explicit Light/Dark neutral surfaces; Accent is limited to icon/emphasis.
+
+These rules supersede any earlier dotted-grain, height-only nav compaction, auto-return Plus rotation, large trash action, or card-per-food-row description.
+
 ## Superseding interaction/material decision — 2026-10-01
 
 The later deployed-review decision further simplifies Today and supersedes any prior Bottom Nav highlighter or SVG surface ownership:

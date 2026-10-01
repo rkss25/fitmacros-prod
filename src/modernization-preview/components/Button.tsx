@@ -138,24 +138,13 @@ export function ThemeToggle({
       style={({ pressed }) => [
         styles.themeToggle,
         {
-          backgroundColor: dark ? '#2D3338' : '#FFFFFF',
-          borderColor: dark ? 'rgba(255,255,255,0.12)' : theme.colors.border,
+          backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral,
+          borderColor: theme.colors.border,
         },
-        theme.shadows.subtle,
-        pressed && { transform: [{ scale: 1.035 }], opacity: 0.92 },
+        pressed && { transform: [{ scale: 1.035 }] },
       ]}
     >
-      <View
-        style={[
-          styles.themeToggleThumb,
-          {
-            backgroundColor: dark ? '#3B444A' : '#FFF3CF',
-            transform: [{ translateX: dark ? 0 : 24 }],
-          },
-        ]}
-      >
-        <Icon size={17} color={dark ? '#DCE5E1' : '#E3A52B'} strokeWidth={2.1} />
-      </View>
+      <Icon size={18} color={theme.colors.neutralIcon} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -224,18 +213,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   themeToggle: {
-    width: 58,
-    height: 34,
-    borderRadius: previewRadii.pill,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1,
-    padding: 2,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  themeToggleThumb: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

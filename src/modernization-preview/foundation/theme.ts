@@ -16,9 +16,9 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
   const accentFamily = previewAccentFamilies[accentName];
   const dark = mode === 'dark';
   const darkAccentPresentation = {
-    forest: { foreground: '#78AD9E', surface: 'rgba(120, 173, 158, 0.16)' },
-    indigo: { foreground: '#8C9DC8', surface: 'rgba(140, 157, 200, 0.16)' },
-    burgundy: { foreground: '#C48B9C', surface: 'rgba(196, 139, 156, 0.16)' },
+    forest: { foreground: '#82C1AF', surface: 'rgba(130, 193, 175, 0.16)' },
+    indigo: { foreground: '#9AAFE0', surface: 'rgba(154, 175, 224, 0.16)' },
+    burgundy: { foreground: '#D39AAF', surface: 'rgba(211, 154, 175, 0.16)' },
   } as const;
   const accent = Object.freeze({
     ...accentFamily,

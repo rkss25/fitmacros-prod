@@ -35,13 +35,13 @@ export function HeroCard({
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   const homeShadow = Platform.OS === 'web'
-    ? { boxShadow: `0px 7px 18px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.22 : 0.075})` }
+    ? { boxShadow: `0px 4px 10px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.18 : 0.055})` }
     : {
         shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
-        shadowOpacity: theme.mode === 'dark' ? 0.22 : 0.075,
-        shadowRadius: 14,
-        shadowOffset: { width: 0, height: 6 },
-        elevation: 3,
+        shadowOpacity: theme.mode === 'dark' ? 0.18 : 0.055,
+        shadowRadius: 9,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 2,
       };
   const homeSurfaceStyle = Platform.OS === 'web'
     ? ({

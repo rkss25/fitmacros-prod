@@ -4,6 +4,18 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today cloudy-material + navigation/food corrective
+
+The latest PWA review confirms the simplified wrapper direction and narrows the remaining visual/interaction work. The shared material system no longer uses visible dot grain. `MaterialFill` now builds broad same-hue cloudy tonal washes and `MaterialRingGraphic` uses broad radial light/deep cloud overlays over the semantic arc gradient. Accent families were modestly brightened while keeping them calm/non-neon.
+
+The Hero keeps normal React Native wrapper geometry. Its shadow was softened again and the carousel was simplified to one exact page-width owner with native paging, directional locking, nested horizontal scrolling, and dedicated internal shadow clearance. This removes the competing page-gap/snap-distance math that prevented reliable access to the Weight page and clipped the rounded Hero shadow.
+
+Bottom Nav now shrinks by uniformly scaling the entire nav to 90% instead of changing only height. It remains full-width at rest, uses the minimal PWA bottom offset, preserves native safe-area protection, expands on reverse scroll/near-top/tap, and keeps all internal proportions intact. The Plus circle is static while only the Plus glyph rotates to 45° when Food becomes active, holds that position, and returns only when leaving Food.
+
+Today Food Log now consumes the shared divider-row presentation instead of individual row cards. Nutrition details reuse `InlineNutritionMetrics` so calories/protein/carbs/fats keep their semantic colors. The destructive row action is reduced to 30px and uses the shared Minus icon. Top Nav order is Notifications then Theme, and ThemeToggle is now a quiet neutral 40px control without the prior yellow highlighted thumb.
+
+This remains isolated Modernization Preview work. No production authenticated screen migration, Firebase/store mutation, billing, Brain/domain behavior, native migration or real-user data handling changes are included.
+
 ## 2026-10-01 Today shared-material + compact-nav corrective
 
 Deployed review identified that the remaining odd geometry came from retaining a second SVG surface layer even after the crest/cradle shapes were retired. The corrective removes Today surface SVG ownership entirely. Home Hero and Bottom Nav are now ordinary React Native wrappers; the Hero owns only two broad corner gradients (Accent upper-left, blue lower-right) and the rounded outer wrapper owns the shadow. Carousel pages reserve explicit shadow clearance and a larger inter-page gap so neighboring Hero shadows cannot visually attach.

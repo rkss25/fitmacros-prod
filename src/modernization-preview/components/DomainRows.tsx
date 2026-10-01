@@ -41,6 +41,7 @@ export function FoodEntryRow({
   onPress,
   supportingContent,
   compact = false,
+  presentation = 'card',
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
@@ -48,6 +49,7 @@ export function FoodEntryRow({
   onPress?: () => void;
   supportingContent?: ReactNode;
   compact?: boolean;
+  presentation?: 'card' | 'divider';
 }) {
   const template = 'source' in food ? food : undefined;
   const detail = logged
@@ -63,20 +65,16 @@ export function FoodEntryRow({
       onPress={onPress}
       metadata={(
         <>
-          <FoodLogNutritionLine calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
+          <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
           {source && !logged ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{source}</PreviewText> : null}
           {supportingContent}
         </>
       )}
       trailing={trailing}
       compact={compact}
-      card
+      card={presentation === 'card'}
     />
   );
-}
-
-function FoodLogNutritionLine({ calories, proteinG, carbsG, fatG }: { calories: number; proteinG: number; carbsG: number; fatG: number }) {
-  return <PreviewText variant="caption" tone="muted" style={styles.foodLogNutrition}>{proteinG}P  ·  {carbsG}C  ·  {fatG}F  ·  {calories.toLocaleString()} kcal</PreviewText>;
 }
 
 export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: PreviewWeightCheckIn; previousWeightKg?: number; trailing?: ReactNode }) {
@@ -146,7 +144,6 @@ function formatShortDate(timestamp: string) {
 
 const styles = StyleSheet.create({
   foodMeta: { fontSize: 10.5, lineHeight: 14, paddingTop: 1 },
-  foodLogNutrition: { fontSize: 10.5, lineHeight: 14, fontWeight: '600', paddingTop: 1 },
   nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2, paddingTop: 1 },
   nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 1 },

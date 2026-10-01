@@ -1,5 +1,6 @@
 export type PreviewMaterialTones = Readonly<{
   highlight: string;
+  soft: string;
   base: string;
   deep: string;
 }>;
@@ -37,8 +38,9 @@ export function hexToRgba(color: string, alpha: number) {
 
 export function previewMaterialTones(base: string): PreviewMaterialTones {
   return Object.freeze({
-    highlight: mixHex(base, '#FFFFFF', 0.18),
+    highlight: mixHex(base, '#FFFFFF', 0.28),
+    soft: mixHex(base, '#FFFFFF', 0.12),
     base,
-    deep: mixHex(base, '#000000', 0.11),
+    deep: mixHex(base, '#000000', 0.075),
   });
 }

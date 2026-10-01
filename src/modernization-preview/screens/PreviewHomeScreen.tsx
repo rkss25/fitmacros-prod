@@ -86,16 +86,18 @@ export default function PreviewHomeScreen() {
           keyExtractor={(log) => log.id}
           resetKey={TODAY}
           emptyText="No foods logged today."
+          divided
           renderItem={(log) => (
             <FoodEntryRow
               food={log}
               logged={log}
               compact
+              presentation="divider"
               trailing={(
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}
-                  size={40}
-                  icon="delete"
+                  size={30}
+                  icon="remove"
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}

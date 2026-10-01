@@ -18,24 +18,24 @@ export const previewPublicPalette = Object.freeze({
 export const previewAccentFamilies = Object.freeze({
   forest: {
     name: 'Forest',
-    soft: '#E3F2EC',
-    base: '#3F8A73',
-    hover: '#347762',
-    pressed: '#2A6554',
+    soft: '#E5F4EE',
+    base: '#47977D',
+    hover: '#3D866F',
+    pressed: '#33745F',
   },
   indigo: {
     name: 'Indigo',
-    soft: '#E8ECFA',
-    base: '#6479B8',
-    hover: '#5368A4',
-    pressed: '#45598F',
+    soft: '#EAF0FC',
+    base: '#7187C8',
+    hover: '#6077B4',
+    pressed: '#52679E',
   },
   burgundy: {
     name: 'Burgundy',
-    soft: '#F6E7EC',
-    base: '#A35D72',
-    hover: '#8F4F63',
-    pressed: '#7A4254',
+    soft: '#F8E9EF',
+    base: '#B1677E',
+    hover: '#9C586E',
+    pressed: '#874B5F',
   },
 } satisfies Record<PreviewAccentName, {
   name: string;
@@ -69,13 +69,13 @@ export const previewStatusColors = Object.freeze({
   light: {
     success: '#2F7257',
     warning: '#9A6A2F',
-    error: '#A9565C',
+    error: '#C5636A',
     info: '#566F9B',
   },
   dark: {
     success: '#75B797',
     warning: '#D6A05D',
-    error: '#DD8B90',
+    error: '#E58E94',
     info: '#91A7D1',
   },
 });
@@ -165,10 +165,10 @@ export const previewLayout = Object.freeze({
   authenticatedGutterWide: 24,
   authenticatedGutterBreakpoint: 720,
   bottomNavMaxWidth: 620,
-  bottomNavHeight: 68,
-  bottomNavCompactHeight: 56,
-  bottomNavBottomGap: 8,
-  bottomNavContentGap: 16,
+  bottomNavHeight: 66,
+  bottomNavShrinkScale: 0.90,
+  bottomNavBottomGap: 4,
+  bottomNavContentGap: 14,
   topNavHeight: 58,
 });
 
