@@ -1,3 +1,12 @@
+## 2026-10-01 — Bottom Nav, toggle and entry-row quick corrective
+
+- Changed the Modernization Preview Plus glyph from a held tilted active state to a reversible transition pulse: +45° when entering Food, back to 0°, and -45° when leaving Food, back to 0°.
+- Preserved immediate navigation, shared nav grow/pop feedback, nav dimensions, nav position, and scroll shrink/grow behavior.
+- Restored the previously accepted compact Light/Dark toggle geometry: 54×32 track, 28px circular thumb, 2px resting edge clearance, 16px sun/moon glyph, and the same 170ms slide.
+- Increased shared card-style record-row spacing from 8px to 10px; divided lists remain unchanged.
+- Updated Modernization Preview source guards and architecture truth for these three fixes only.
+- Dark theme, modal styling, PWA viewport ownership, domain logic, Firebase, billing and real-user data behavior were not modified.
+
 ## 2026-10-01 — Preview surface polish and production PWA viewport ownership
 
 - Removed the remaining competing authenticated-web viewport ownership: shared app-height tokens now inherit 100%, global root CSS no longer applies app-level `vh/dvh` minimum heights, and the production authenticated shell fills the fixed Expo root.

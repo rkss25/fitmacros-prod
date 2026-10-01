@@ -10,11 +10,11 @@ The current corrective keeps the approved Light theme and Today structure while 
 
 The global web/PWA height bug is fixed outside Modernization Preview. `+html.tsx` remains the single fixed viewport owner; `tokens.css`, `globals.css`, and the production authenticated shell now fill that parent instead of independently calculating `100vh/100dvh`. A shared production layout test guards the one-owner model.
 
-Preview navigation is refined without changing its architecture: the floating nav sits slightly higher, all destinations use the same grow-on-press feedback, and the Plus glyph now holds at 18° so it remains recognizably a Plus. The Light/Dark toggle keeps its approved form but derives thumb travel mathematically for symmetric end insets.
+Preview navigation is refined without changing its architecture: the floating nav sits slightly higher, all destinations use the same grow-on-press feedback, and the Plus glyph now rests at 0° while pulsing +45° on entry to Food and -45° on exit before returning to 0°. The Light/Dark toggle is restored to the previously accepted 54×32 track with a 28px thumb and 2px resting edge clearance.
 
 Dark appearance is tuned separately from Light with a deeper canvas, smaller surface deltas, dimmer borders and weaker shadows. The shared semantic material keeps bright colors dominant: irregular dark clouds are shallower and a same-base specular band creates a sharper glossy finish without mixing toward white.
 
-Food Details and confirmation dialogs now follow the shared Preview surface/radius/scrim hierarchy, while divided RecordList pagination gets spacing between the final row divider and Show More / Show Less.
+Food Details and confirmation dialogs remain separately reviewable; this quick corrective does not change them. Card-style RecordList entries now use a slightly roomier 10px shared gap, while divided pagination retains its existing spacing.
 
 No Brain/domain/Firebase/billing/data behavior is changed.
 

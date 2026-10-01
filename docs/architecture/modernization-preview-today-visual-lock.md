@@ -5,14 +5,14 @@ The latest deployed-review decisions lock these refinements:
 - **Global PWA viewport:** `src/app/+html.tsx` remains the single fixed viewport owner. Shared tokens, global CSS and the production authenticated shell now inherit `100%` from that root instead of independently using `vh/dvh`. Production/Admin and Modernization therefore share the same parent-fill viewport contract.
 - **Bottom Nav clearance:** the Preview floating nav keeps its approved dimensions/shrink behavior but uses an 18px visual bottom gap so it sits clear of the iPhone edge.
 - **Bottom Nav press feedback:** all five destinations use the same centered grow/pop treatment (~1.055×) on press. The Plus circle and glyph grow together.
-- **Plus active motion:** the glyph holds at 18° while Food is active and returns to 0° on leave. It must remain visibly a Plus, never an X.
-- **Theme toggle:** the existing sliding toggle remains. Thumb travel is derived from track width, thumb size and equal inset, producing symmetrical Light/Dark geometry rather than a hard-coded Dark offset.
+- **Plus transition motion:** the glyph rests at 0°. Entering Food pulses clockwise to +45° and returns to 0°; leaving Food pulses counter-clockwise to -45° and returns to 0°. It must never hold an X/tilted active state.
+- **Theme toggle:** the existing compact 54×32 sliding toggle remains, using the previously accepted 28px circular thumb with 2px resting edge clearance at both Light and Dark positions. The rejected smaller 26px/3px-inset thumb geometry must not return.
 - **Dark appearance:** Light remains unchanged. Dark uses a deeper charcoal canvas with very small surface steps, low-contrast borders/dividers, weaker shadows and a still quieter Hero atmosphere.
 - **Glossy semantic material:** the bright semantic/Accent base remains dominant. Irregular same-hue clouds are shallower, and a crisp same-base specular band adds glossy depth without white mixing or foggy blur.
 - **Shared modals:** Food Details and destructive confirmations consume the same theme surface hierarchy, border/radius system, neutral supporting surfaces and canonical semantic colors as Today. Variant-specific harsh scrims and oversized modal radii are retired.
-- **Record pagination:** divided lists include deliberate breathing room before Show More / Show Less so the control no longer touches the final row divider.
+- **Record spacing:** card-style entry rows use a slightly roomier 10px shared gap; divided lists retain their deliberate breathing room before Show More / Show Less.
 
-These rules supersede the prior 10px Bottom Nav gap, 45° Plus rotation, hard-coded toggle travel, stronger cloud darkening, brighter Dark cards and legacy modal treatment.
+These rules supersede the prior 10px Bottom Nav gap, held 18° Plus active state, rejected 26px toggle thumb geometry, stronger cloud darkening, brighter Dark cards and legacy modal treatment.
 
 ## Superseding dark-theme + viewport corrective — 2026-10-01
 

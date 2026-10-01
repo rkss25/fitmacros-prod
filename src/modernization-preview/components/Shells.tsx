@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
@@ -287,15 +287,27 @@ export function FloatingBottomNav({
         });
   }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
-  useEffect(() => {
-    const target = activeRoute === 'food' ? 18 : 0;
-    plusRotation.value = motion.reducedMotion
-      ? target
-      : withTiming(target, { duration: motion.standard });
-  }, [activeRoute, motion.reducedMotion, motion.standard, plusRotation]);
+  const animatePlusRotation = (direction: 1 | -1) => {
+    if (motion.reducedMotion) {
+      plusRotation.value = 0;
+      return;
+    }
+
+    plusRotation.value = withSequence(
+      withTiming(direction * 45, { duration: motion.fast, easing: Easing.out(Easing.quad) }),
+      withTiming(0, { duration: motion.standard, easing: Easing.out(Easing.cubic) }),
+    );
+  };
 
   const handleNavigate = (route: PreviewPrimaryRoute) => {
     if (route === activeRoute) return;
+
+    const enteringFood = route === 'food';
+    const leavingFood = activeRoute === 'food';
+    if (enteringFood || leavingFood) {
+      animatePlusRotation(enteringFood ? 1 : -1);
+    }
+
     dispatch({ type: 'NAVIGATE', route });
   };
 

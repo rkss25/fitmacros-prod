@@ -8,12 +8,6 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
 
-const THEME_TOGGLE_WIDTH = 54;
-const THEME_TOGGLE_HEIGHT = 32;
-const THEME_TOGGLE_THUMB_SIZE = 26;
-const THEME_TOGGLE_INSET = 3;
-const THEME_TOGGLE_TRAVEL = THEME_TOGGLE_WIDTH - THEME_TOGGLE_THUMB_SIZE - (THEME_TOGGLE_INSET * 2);
-
 export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructive-filled';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
 
@@ -134,10 +128,10 @@ export function ThemeToggle({
   const theme = usePreviewTheme();
   const dark = mode === 'dark';
   const Icon = dark ? previewIcons.darkTheme : previewIcons.lightTheme;
-  const thumbX = useSharedValue(dark ? THEME_TOGGLE_TRAVEL : 0);
+  const thumbX = useSharedValue(dark ? 24 : 2);
 
   useEffect(() => {
-    thumbX.value = withTiming(dark ? THEME_TOGGLE_TRAVEL : 0, { duration: 170 });
+    thumbX.value = withTiming(dark ? 24 : 2, { duration: 170 });
   }, [dark, thumbX]);
 
   const thumbStyle = useAnimatedStyle(() => ({
@@ -170,7 +164,7 @@ export function ThemeToggle({
           thumbStyle,
         ]}
       >
-        <Icon size={15} color={theme.colors.neutralIcon} strokeWidth={2} />
+        <Icon size={16} color={theme.colors.neutralIcon} strokeWidth={2} />
       </Animated.View>
     </Pressable>
   );
@@ -240,8 +234,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   themeToggle: {
-    width: THEME_TOGGLE_WIDTH,
-    height: THEME_TOGGLE_HEIGHT,
+    width: 54,
+    height: 32,
     borderRadius: previewRadii.pill,
     borderWidth: 1,
     justifyContent: 'center',
@@ -249,11 +243,10 @@ const styles = StyleSheet.create({
   },
   themeToggleThumb: {
     position: 'absolute',
-    left: THEME_TOGGLE_INSET,
-    top: THEME_TOGGLE_INSET,
-    width: THEME_TOGGLE_THUMB_SIZE,
-    height: THEME_TOGGLE_THUMB_SIZE,
-    borderRadius: THEME_TOGGLE_THUMB_SIZE / 2,
+    left: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',

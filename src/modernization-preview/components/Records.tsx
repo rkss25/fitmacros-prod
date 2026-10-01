@@ -255,7 +255,7 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 }
 
 const styles = StyleSheet.create({
-  listStack: { gap: 8 },
+  listStack: { gap: 10 },
   dividedListStack: { gap: 0 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   cardRow: { paddingHorizontal: 10, borderRadius: 14 },
