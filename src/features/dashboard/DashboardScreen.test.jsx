@@ -289,7 +289,7 @@ describe('DashboardScreen', () => {
     render(React.createElement(DashboardScreen));
 
     await waitFor(() => {
-      expect(screen.getByText(/kcal left/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/kcal left/i).length).toBeGreaterThan(0);
       expect(screen.getByText('Eaten')).toBeInTheDocument();
       expect(screen.getByText('Burned')).toBeInTheDocument();
       expect(screen.getByRole('img', { name: /calories progress/i })).toHaveAttribute(

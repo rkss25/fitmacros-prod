@@ -7,7 +7,7 @@ import TopNav from './TopNav';
 import GlobalFeedbackLayer from '../ui/GlobalFeedbackLayer';
 import { resetUiStoreToSafeState, useUiStore } from '../../stores/uiStore';
 import { ProtectedNavigationProvider } from '../../navigation/protected/ProtectedNavigationContext';
-import { getProtectedTabForPath } from '../../navigation/protected/protectedNavigationConfig';
+import { getProtectedTabForPath, primaryProtectedTabs } from '../../navigation/protected/protectedNavigationConfig';
 
 const MOBILE_BROWSER_SMOKE_VIEWPORTS = Object.freeze([
   { label: '390x844', width: 390, height: 844, route: '/today' },
@@ -117,7 +117,9 @@ describe('mobile/browser shell smoke automation', () => {
     expect(screen.getByRole('navigation', { name: /main navigation/i })).toHaveClass('fitmacros-bottom-nav');
     expect(screen.getByRole('tablist', { name: /app sections/i })).toBeInTheDocument();
     expect(screen.getAllByRole('tab')).toHaveLength(5);
-    expect(screen.getByRole('tab', { name: /today/i })).toHaveAttribute('aria-selected', 'true');
+    const activeTab = getProtectedTabForPath(viewport.route) || 'dashboard';
+    const activeLabel = primaryProtectedTabs.find((tab) => tab.key === activeTab)?.label;
+    expect(screen.getByRole('tab', { name: activeLabel })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('uses shared top nav peek behavior from ContentFrame scroll intent', () => {

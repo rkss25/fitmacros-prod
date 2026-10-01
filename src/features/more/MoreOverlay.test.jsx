@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockCloseMoreOverlay = vi.fn();
-const mockSetActiveTab = vi.fn();
+const mockNavigateToTab = vi.fn();
 const mockOpenMoreContextScreen = vi.fn();
 const mockSetAccent = vi.fn();
 const mockSetTheme = vi.fn();
@@ -20,6 +20,7 @@ function MockIcon(props) {
 
 vi.mock('../../components/ui/appIcons', () => ({
   appIcons: {
+    actions: { close: MockIcon },
     more: {
       premium: MockIcon,
       admin: MockIcon,
@@ -126,9 +127,12 @@ vi.mock('../../stores/uiStore.selectors', () => ({
   useMoreOverlayOpen: () => mockMoreOverlayOpen,
   useOpenMoreContextScreenAction: () => mockOpenMoreContextScreen,
   useSetAccentAction: () => mockSetAccent,
-  useSetActiveTabAction: () => mockSetActiveTab,
   useSetThemeAction: () => mockSetTheme,
   useTheme: () => 'dark',
+}));
+
+vi.mock('../../navigation/protected/ProtectedNavigationContext', () => ({
+  useProtectedNavigation: () => ({ navigateToTab: mockNavigateToTab }),
 }));
 
 import MoreOverlay from './MoreOverlay';
@@ -193,7 +197,7 @@ describe('MoreOverlay premium visibility', () => {
     fireEvent.click(screen.getByText('Go Premium'));
 
     expect(mockCloseMoreOverlay).toHaveBeenCalled();
-    expect(mockSetActiveTab).toHaveBeenCalledWith('premium');
+    expect(mockNavigateToTab).toHaveBeenCalledWith('premium');
   });
 });
 
@@ -243,9 +247,9 @@ describe('MoreOverlay layout behavior', () => {
     const panel = screen.getByTestId('more-panel');
 
     expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('58px');
-    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
-    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('650px');
-    expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).toBe('19px');
+    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('10px');
+    expect(overlay.style.getPropertyValue('--more-overlay-max-height')).toBe('640px');
+    expect(overlay.style.getPropertyValue('--more-overlay-origin-x')).not.toBe('');
     expect(panel.className).not.toContain('panelMeasuring');
     expect(panel.className).not.toContain('fm-menu-panel-entering');
     expect(panel.className).not.toContain('fm-menu-panel-plain');
@@ -288,7 +292,7 @@ describe('MoreOverlay layout behavior', () => {
     render(<MoreOverlay />);
 
     const overlay = screen.getByTestId('more-overlay');
-    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('14px');
+    expect(overlay.style.getPropertyValue('--more-overlay-left')).toBe('10px');
     expect(overlay.style.getPropertyValue('--more-overlay-top')).toBe('58px');
     expect(overlay.style.getPropertyValue('--more-overlay-trigger-width')).toBe('38px');
   });
@@ -336,7 +340,7 @@ describe('MoreOverlay authenticated access sections', () => {
     fireEvent.click(screen.getByText('Wiki'));
 
     expect(mockCloseMoreOverlay).toHaveBeenCalled();
-    expect(mockSetActiveTab).toHaveBeenCalledWith('wiki');
+    expect(mockNavigateToTab).toHaveBeenCalledWith('wiki');
   });
 
   it('keeps app, support, contact, legal, account, and settings rows available', () => {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const registerSource = fs.readFileSync(path.join(process.cwd(), 'src/lib/pwa/registerServiceWorker.js'), 'utf8');
-const packageSource = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+const buildScriptSource = fs.readFileSync(path.join(process.cwd(), 'scripts/build-expo-web.mjs'), 'utf8');
 const stampScriptSource = fs.readFileSync(path.join(process.cwd(), 'scripts/stamp-service-worker-build.mjs'), 'utf8');
 
 describe('service worker lifecycle hardening', () => {
@@ -22,7 +22,7 @@ describe('service worker lifecycle hardening', () => {
   });
 
   it('stamps the built service worker without mutating the public source file', () => {
-    expect(packageSource.scripts.build).toContain('node ./scripts/stamp-service-worker-build.mjs');
+    expect(buildScriptSource).toContain("['./scripts/stamp-service-worker-build.mjs']");
     expect(stampScriptSource).toContain('__FITMACROS_BUILD_ID__');
     expect(stampScriptSource).toContain("'dist'");
     expect(stampScriptSource).toContain("'sw.js'");

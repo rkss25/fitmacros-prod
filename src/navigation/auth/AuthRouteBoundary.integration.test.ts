@@ -22,7 +22,7 @@ describe('Expo auth/onboarding route gate integration', () => {
       kind: 'protected',
       status: 'authenticated',
       onboardingStatus: ONBOARDING_STATUS.complete,
-    })).toEqual({ action: 'allow' });
+    })).toEqual({ action: 'render' });
   });
 
   it('keeps completed users out of onboarding', () => {
