@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   homeHeroSurface: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: -1,
+    zIndex: 0,
   },
   section: {
     borderWidth: 1,
