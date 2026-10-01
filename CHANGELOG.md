@@ -1,3 +1,10 @@
+## 2026-10-01 — Repository direct-to-main agent skills
+
+- Added `.agents/skills/github-direct-main-delivery/SKILL.md` to codify the proven atomic GitHub workflow: pin `main`, create complete-file blobs, build one detached candidate tree/commit, validate the exact candidate, re-check `main`, then fast-forward once.
+- Added `.agents/skills/fitmacros-incremental-delivery/SKILL.md` to bind that delivery mechanism to fitmacros source-of-truth, shared-owner, protected-domain, Preview-isolation, cross-platform, hygiene, validation, and response-format rules.
+- Updated `AGENTS.md` so future repository agents discover and follow both skills for approved implementations.
+- Explicitly prevents incremental file-by-file mutation of `main`, branch/pull-request creation by default, force updates, build-only commits, and runtime-readiness claims based only on source checks.
+
 ## 2026-10-01 — Dark hierarchy, concurrent nav restore and fixed-root PWA viewport
 
 - Changed shrunken Bottom Nav taps to navigate immediately while the whole-nav grow animation continues across route changes through a shared motion provider.
