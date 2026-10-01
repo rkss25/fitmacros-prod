@@ -132,15 +132,25 @@ export function RecordRowShell({
   );
 }
 
-export function RecordRemoveAction({ label, onPress, size = 28 }: { label: string; onPress: () => void; size?: number }) {
-  const Remove = previewIcons.remove;
+export function RecordRemoveAction({
+  label,
+  onPress,
+  size = 28,
+  icon = 'remove',
+}: {
+  label: string;
+  onPress: () => void;
+  size?: number;
+  icon?: 'remove' | 'delete';
+}) {
+  const ActionIcon = previewIcons[icon];
   return (
     <CircularActionButton
       label={label}
       tone="danger"
       size={size}
       onPress={onPress}
-      icon={<Remove size={Math.max(15, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.6} />}
+      icon={<ActionIcon size={Math.max(15, Math.round(size * 0.50))} color="#FFFFFF" strokeWidth={2.4} />}
     />
   );
 }
