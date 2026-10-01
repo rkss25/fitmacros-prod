@@ -87,14 +87,16 @@ export function GuideSection({
   items,
   primaryTitle,
   primaryDetail,
+  showSupporting = true,
 }: {
   items?: string[];
   primaryTitle?: string;
   primaryDetail?: string;
+  showSupporting?: boolean;
 }) {
   const theme = usePreviewTheme();
-  const Sparkles = previewIcons.guide;
-  const Bulb = previewIcons.guideHighlight;
+  const GuideIcon = previewIcons.guide;
+  const HighlightIcon = previewIcons.guideHighlight;
   const normalized = items?.length
     ? items
     : ['You are making steady progress.', 'Consistency is supporting your current target.', 'Keep logging enough detail for useful guidance.'];
@@ -104,7 +106,7 @@ export function GuideSection({
   const primaryInsight = (
     <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceSoft }]}> 
       <View style={styles.insightGlyphWrap}>
-        <Bulb size={24} color={theme.accent.foreground} />
+        <HighlightIcon size={20} color={theme.accent.foreground} />
       </View>
       <View style={styles.primaryCopy}>
         <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.colors.text }]}>{title}</PreviewText>
@@ -116,7 +118,7 @@ export function GuideSection({
   return (
     <ExpandableSection
       title="Guide"
-      icon={<Sparkles size={17} color={theme.accent.foreground} />}
+      icon={<GuideIcon size={19} color={theme.accent.foreground} />}
       count={Math.max(1, supporting.length + 1)}
       countTone="neutral"
       collapsedContent={primaryInsight}
@@ -124,12 +126,12 @@ export function GuideSection({
       showDivider={false}
     >
       {primaryInsight}
-      {supporting.map((item) => (
+      {showSupporting ? supporting.map((item) => (
         <View key={item} style={styles.guideRow}>
           <View style={[styles.bullet, { backgroundColor: theme.colors.neutralIcon }]} />
           <PreviewText variant="caption" tone="muted" style={styles.guideText}>{item}</PreviewText>
         </View>
-      ))}
+      )) : null}
     </ExpandableSection>
   );
 }
@@ -141,10 +143,10 @@ const styles = StyleSheet.create({
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
-  primaryInsight: { borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  insightGlyphWrap: { width: 28, flexShrink: 0, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
+  primaryInsight: { borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  insightGlyphWrap: { width: 38, height: 38, borderRadius: 19, flexShrink: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(96,181,124,0.14)' },
   primaryCopy: { flex: 1, gap: 1 },
-  primaryTitle: { fontSize: 13, lineHeight: 17 },
+  primaryTitle: { fontSize: 13.5, lineHeight: 18, fontWeight: '700' },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },
   guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 4 },
   bullet: { width: 5, height: 5, borderRadius: 3, marginTop: 5, opacity: 0.72 },
