@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -7,12 +7,11 @@ import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
-import { PREVIEW_PRIMARY_ROUTES, PREVIEW_SEARCH_INDEX } from '../navigation/routes';
-import type { PreviewPrimaryRoute, PreviewRoute } from '../state/types';
+import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
+import type { PreviewPrimaryRoute } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
 import { IconButton } from './Button';
-import { SearchField } from './Controls';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 8;
@@ -141,48 +140,10 @@ export function AuthenticatedTopNav() {
   const { dispatch } = usePreviewState();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
-  const Search = previewIcons.topSearch;
   const Bell = previewIcons.topNotifications;
-  const Close = previewIcons.close;
-  const Forward = previewIcons.forward;
+  const Theme = theme.mode === 'dark' ? previewIcons.lightTheme : previewIcons.darkTheme;
   const horizontalInset = authenticatedHorizontalInset(width);
   const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
-  const searchResults = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return [];
-    return PREVIEW_SEARCH_INDEX
-      .filter((item) => item.group !== 'preview')
-      .filter((item) => [item.label, item.description, ...item.keywords].join(' ').toLowerCase().includes(query))
-      .slice(0, 6);
-  }, [search]);
-
-  useEffect(() => {
-    setActiveSearchIndex(-1);
-  }, [search]);
-
-  const closeSearch = () => {
-    setSearch('');
-    setActiveSearchIndex(-1);
-    setSearchOpen(false);
-  };
-
-  const activateSearchResult = (route?: PreviewRoute) => {
-    const selected = route
-      ? searchResults.find((item) => item.route === route)
-      : searchResults[activeSearchIndex >= 0 ? activeSearchIndex : 0];
-    if (!selected) return;
-    closeSearch();
-    dispatch({ type: 'NAVIGATE', route: selected.route });
-  };
-
-  const handleSearchKey = (key: string) => {
-    if (key === 'ArrowDown') setActiveSearchIndex((current) => searchResults.length ? Math.min(current + 1, searchResults.length - 1) : -1);
-    else if (key === 'ArrowUp') setActiveSearchIndex((current) => current <= 0 ? -1 : current - 1);
-    else if (key === 'Enter') activateSearchResult();
-  };
 
   return (
     <View
@@ -206,73 +167,23 @@ export function AuthenticatedTopNav() {
           },
         ]}
       >
-        {searchOpen ? (
-          <View style={styles.topNavSearchRow}>
-            <View style={styles.topNavSearchField}>
-              <SearchField
-                value={search}
-                onChangeText={setSearch}
-                placeholder="Search fitmacros"
-                autoFocus
-                onEscape={closeSearch}
-                onKeyPress={handleSearchKey}
-                onSubmit={() => activateSearchResult()}
-              />
-            </View>
-            <IconButton framed label="Close search" onPress={closeSearch} icon={<Close size={17} color={theme.colors.neutralIcon} />} />
-          </View>
-        ) : (
-          <View style={styles.topNavDefaultRow}>
-            <BrandLockup />
-            <View style={styles.topNavActions}>
-              <IconButton
-                label="Search"
-                onPress={() => setSearchOpen(true)}
-                icon={<Search size={21} color={theme.colors.neutralIcon} />}
-              />
-              <IconButton
-                label="Notifications"
-                onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })}
-                icon={<Bell size={21} color={theme.colors.neutralIcon} />}
-              />
-            </View>
-          </View>
-        )}
-      </View>
-
-      {searchOpen && search.trim() ? (
-        <View style={styles.topNavSearchResultsLayer}>
-          <View style={[styles.topNavSearchResultsWorkspace, { maxWidth: workspaceMaxWidth, paddingHorizontal: horizontalInset }]}>
-            <View style={[styles.topNavSearchResults, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
-              {searchResults.length ? searchResults.map((item, index) => {
-                const Icon = previewIcons[item.icon];
-                const active = index === activeSearchIndex;
-                return (
-                  <Pressable
-                    key={item.route}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open ${item.label}`}
-                    onPress={() => activateSearchResult(item.route)}
-                    style={({ pressed }) => [
-                      styles.topNavSearchResult,
-                      { backgroundColor: active || pressed ? theme.colors.surfaceSoft : 'transparent' },
-                    ]}
-                  >
-                    <Icon size={16} color={theme.accent.foreground} />
-                    <View style={styles.topNavSearchResultCopy}>
-                      <PreviewText variant="label" numberOfLines={1} style={styles.topNavSearchResultTitle}>{item.label}</PreviewText>
-                      <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.topNavSearchResultDetail}>{item.description}</PreviewText>
-                    </View>
-                    <Forward size={14} color={theme.colors.neutralIcon} />
-                  </Pressable>
-                );
-              }) : (
-                <PreviewText variant="caption" tone="muted" style={styles.topNavSearchEmpty}>No matching pages or features.</PreviewText>
-              )}
-            </View>
+        <View style={styles.topNavDefaultRow}>
+          <BrandLockup />
+          <View style={styles.topNavActions}>
+            <IconButton
+              framed
+              label={theme.mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              onPress={() => dispatch({ type: 'SET_THEME', mode: theme.mode === 'dark' ? 'light' : 'dark' })}
+              icon={<Theme size={20} color={theme.colors.neutralIcon} />}
+            />
+            <IconButton
+              label="Notifications"
+              onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })}
+              icon={<Bell size={21} color={theme.colors.neutralIcon} />}
+            />
           </View>
         </View>
-      ) : null}
+      </View>
     </View>
   );
 }
@@ -329,8 +240,8 @@ function BottomNavDestination({
           </View>
         ) : (
           <>
-            <Icon size={22} color={theme.colors.neutralIcon} strokeWidth={2} />
-            <PreviewText variant="caption" style={[styles.bottomLabel, { color: theme.colors.neutralIcon }]}>{item.label}</PreviewText>
+            <Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} />
+            <PreviewText variant="caption" style={[styles.bottomLabel, { color: active ? theme.accent.foreground : theme.colors.neutralIcon }]}>{item.label}</PreviewText>
           </>
         )}
       </Animated.View>
@@ -355,7 +266,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   useEffect(() => {
     if (!navWidth) return;
     const target = bottomNavIndicatorGeometry(navWidth, activeRoute);
-    const targetOpacity = theme.mode === 'dark' ? 0.82 : 0.76;
+    const targetOpacity = activeRoute === 'food' ? 0 : theme.mode === 'dark' ? 0.4 : 0.58;
     if (motion.reducedMotion) {
       indicatorX.value = target.x;
       indicatorY.value = target.y;
@@ -416,7 +327,10 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
           pointerEvents="none"
           style={[
             styles.bottomActiveIndicator,
-            { backgroundColor: theme.colors.surfaceSecondary },
+            {
+              backgroundColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)',
+              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(63,117,101,0.10)',
+            },
             indicatorStyle,
           ]}
         />
@@ -548,21 +462,11 @@ const styles = StyleSheet.create({
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
-  topNavSearchRow: { minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
-  topNavSearchField: { flex: 1, minWidth: 0 },
-  topNavSearchResultsLayer: { position: 'absolute', top: '100%', left: 0, right: 0, alignItems: 'center', zIndex: 410 },
-  topNavSearchResultsWorkspace: { width: '100%' },
-  topNavSearchResults: { borderWidth: 1, borderTopWidth: 0, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, padding: 6, maxHeight: 304, overflow: 'hidden' },
-  topNavSearchResult: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
-  topNavSearchResultCopy: { flex: 1, minWidth: 0 },
-  topNavSearchResultTitle: { fontSize: 12.5, lineHeight: 16, fontWeight: '600' },
-  topNavSearchResultDetail: { fontSize: 10.5, lineHeight: 14 },
-  topNavSearchEmpty: { paddingHorizontal: 12, paddingVertical: 14, textAlign: 'center' },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
   bottomNav: { width: '100%', borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'hidden' },
   bottomItem: { flex: 1, minWidth: 58, height: 66, zIndex: 1, alignItems: 'center', justifyContent: 'center' },
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bottomActiveIndicator: { position: 'absolute', left: 0, top: 0, zIndex: 0 },
+  bottomActiveIndicator: { position: 'absolute', left: 0, top: 0, zIndex: 0, borderWidth: StyleSheet.hairlineWidth },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },

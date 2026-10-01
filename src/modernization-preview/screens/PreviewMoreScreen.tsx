@@ -14,6 +14,7 @@ import { Button } from '../components/Button';
 import { MoreSection } from '../components/ProfileMorePremium';
 
 const ROW_TINTS: Record<string, { bg: string; fg: string }> = {
+  search: { bg: '#EEF2F4', fg: '#62717D' },
   notifications: { bg: '#E8F2FF', fg: '#527BB5' },
   theme: { bg: '#F1E9FF', fg: '#7B5CB7' },
   accent: { bg: '#E8F7F1', fg: '#3F8C6F' },
@@ -84,6 +85,14 @@ export default function PreviewMoreScreen() {
       ) : null}
 
       <MoreSection title="Settings">
+        <RecordRowShell
+          leading={<View style={[styles.rowIcon, { backgroundColor: ROW_TINTS.search.bg }]}><previewIcons.topSearch size={16} color={ROW_TINTS.search.fg} /></View>}
+          title="Search"
+          detail="Find pages and features"
+          onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'search' } })}
+          trailing={<Forward size={15} color={theme.colors.neutralIcon} />}
+          compact
+        />
         {routeRow('notifications', 'Notifications', undefined, 'topNotifications', 'notifications')}
         <View style={styles.settingBlock}>
           <View style={styles.settingLabel}>

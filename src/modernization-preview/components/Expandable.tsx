@@ -56,7 +56,7 @@ export function ExpandableSection({
         styles.section,
         borderless && styles.borderlessSection,
         {
-          backgroundColor: borderless ? theme.colors.surface : theme.colors.surfaceSection,
+          backgroundColor: borderless ? 'transparent' : theme.colors.surfaceSection,
           borderColor: borderless ? 'transparent' : theme.colors.border,
         },
       ]}

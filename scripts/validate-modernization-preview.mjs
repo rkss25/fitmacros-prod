@@ -222,21 +222,20 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['SearchField', 'previewIcons.topSearch', 'previewIcons.topNotifications', 'PREVIEW_SEARCH_INDEX', "item.group !== 'preview'", 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 58', 'theme.colors.surfaceSecondary', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'previewIcons.lightTheme', 'previewIcons.darkTheme', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 58', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food' ? 0", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
-  for (const forbidden of ['bottomActivePointer', 'active ? theme.accent.foreground', 'backgroundColor: theme.accent.surface']) if (shells.includes(forbidden)) fail(`Bottom Nav active state must remain neutral and use one persistent moving indicator: ${forbidden}`);
-  for (const forbidden of ['Switch to ${nextTheme} theme', 'previewIcons.lightTheme', 'previewIcons.darkTheme']) if (shells.includes(forbidden)) fail(`Top Nav must keep Search + Bell ownership rather than the temporary theme-toggle structure: ${forbidden}`);
+  for (const forbidden of ['SearchField', 'previewIcons.topSearch', 'PREVIEW_SEARCH_INDEX']) if (shells.includes(forbidden)) fail(`Authenticated Top Nav must keep Search under More, not in the shared Top Nav: ${forbidden}`);
   if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, Top Nav and Bottom Nav on shared responsive workspace tokens.');
-  if (!shells.includes('height: previewLayout.topNavHeight + insets.top')) fail('Top Nav must retain token-owned height while Search opens in place.');
+  if (!shells.includes('height: previewLayout.topNavHeight + insets.top')) fail('Top Nav must retain token-owned height with the theme and notification controls.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
   if (shells.includes('marginTop: -18')) fail('Floating Bottom Nav center action must remain vertically centered inside the nav shell.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
   const more = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
-  if (more.includes('SearchField') || more.includes('PREVIEW_SEARCH_INDEX') || more.includes('Search fitmacros')) fail('Product Search must have one global owner in the authenticated Top Nav, not a duplicate More section.');
-  for (const token of ['SelectionChips<PreviewThemeMode>', "type: 'SET_THEME'", 'MoreSection title="Settings"']) if (!more.includes(token)) fail(`More settings contract is missing after Search ownership restoration: ${token}`);
+  if (more.includes('SearchField') || more.includes('PREVIEW_SEARCH_INDEX') || more.includes('Search fitmacros')) fail('More must invoke the shared Search overlay rather than duplicate search implementation.');
+  for (const token of ['title="Search"', "type: 'SET_OVERLAY', overlay: { type: 'search' }", 'SelectionChips<PreviewThemeMode>', "type: 'SET_THEME'", 'MoreSection title="Settings"']) if (!more.includes(token)) fail(`More settings contract is missing: ${token}`);
 }
 
 
@@ -255,7 +254,7 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   if (!controls.includes("CountPill({ children, tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
   for (const token of ["backgroundColor: geometry === 'home' ? theme.colors.surface", "borderWidth: geometry === 'home' ? 0 : 1"]) if (!cards.includes(token)) fail(`Home HeroCard flat-surface contract is missing: ${token}`);
-  if (!expandable.includes("backgroundColor: borderless ? theme.colors.surface : theme.colors.surfaceSection")) fail('Borderless Guide/Food Log sections must share the neutral theme surface.');
+  if (!expandable.includes("backgroundColor: borderless ? 'transparent' : theme.colors.surfaceSection")) fail('Borderless Guide/Food Log sections must remain integrated with the page canvas.');
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
@@ -277,8 +276,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'title="Food details"', 'closeLabel="Close food details"', 'InlineNutritionMetrics', 'RecordSection', 'Default serving', '>Details<']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
-  if (host.includes('FoodMetricTile') || host.includes('MetricSummary')) fail('Food/history overlays must not duplicate nutrition-summary primitives outside InlineNutritionMetrics.');
+  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food details"', 'closeLabel="Close food details"', 'FoodDetailMetric', 'Default serving', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
@@ -463,10 +461,10 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('hardwareBackPress')) fail('DeepPageShell must support native back behavior.');
 }
-if (exists('src/modernization-preview/components/Shells.tsx')) {
-  const shells = read('src/modernization-preview/components/Shells.tsx');
-  if (!shells.includes("key === 'ArrowDown'") || !shells.includes("key === 'ArrowUp'") || !shells.includes("key === 'Enter'")) {
-    fail('Top Nav product search must preserve keyboard result navigation and activation.');
+if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
+  const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  for (const token of ["overlay.type === 'search'", 'PREVIEW_SEARCH_INDEX', 'SearchField', "key === 'ArrowDown'", "key === 'ArrowUp'", "key === 'Enter'"]) {
+    if (!host.includes(token)) fail(`More-owned product search must preserve the shared keyboard result contract: ${token}`);
   }
 }
 
@@ -586,7 +584,7 @@ if (historySource.includes('pageSize={10}')) fail('History Daily Breakdown must 
 const controlsSource = read('src/modernization-preview/components/Controls.tsx');
 if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsSource.includes('flexGrow: 0, flexShrink: 0')) fail('Quick filters must reserve a fixed, non-growing viewport.');
 const overlaySource = read('src/modernization-preview/components/Overlays.tsx');
-if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('return <ModalWindowShell title={title}')) fail('Confirmations must consume ModalWindowShell.');
+if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('return <ModalWindowShell variant="confirmation" title={title}')) fail('Confirmations must consume the shared compact ModalWindowShell variant.');
 
 if (failures.length) {
   console.error(`Modernization Preview source validation failed (${failures.length}):`);

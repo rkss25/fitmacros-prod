@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { previewIcons } from '../foundation/icons';
+import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
-import type { MealCategory } from '../state/types';
+import type { MealCategory, PreviewRoute } from '../state/types';
 import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
@@ -24,6 +25,7 @@ export function PreviewOverlayHost() {
   const overlay = state.overlay;
   if (!overlay) return null;
 
+  if (overlay.type === 'search') return <PreviewSearchSheet />;
   if (overlay.type === 'camera') {
     return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={() => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode } }); }} />;
   }
@@ -45,6 +47,70 @@ export function PreviewOverlayHost() {
   return null;
 }
 
+function PreviewSearchSheet() {
+  const theme = usePreviewTheme();
+  const { dispatch } = usePreviewState();
+  const [query, setQuery] = useState('');
+  const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
+  const Forward = previewIcons.forward;
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
+  const searchResults = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return [];
+    return PREVIEW_SEARCH_INDEX
+      .filter((item) => item.group !== 'preview')
+      .filter((item) => [item.label, item.description, ...item.keywords].join(' ').toLowerCase().includes(normalized))
+      .slice(0, 6);
+  }, [query]);
+  const activate = (route?: PreviewRoute) => {
+    const selected = route || searchResults[activeSearchIndex >= 0 ? activeSearchIndex : 0]?.route;
+    if (!selected) return;
+    dispatch({ type: 'NAVIGATE', route: selected });
+  };
+
+  return (
+    <ModalWindowShell title="Search" closeLabel="Close search" maxWidth={560} onClose={close}>
+      <SearchField
+        value={query}
+        onChangeText={(value) => { setQuery(value); setActiveSearchIndex(-1); }}
+        placeholder="Search fitmacros"
+        autoFocus
+        onEscape={close}
+        onKeyPress={(key) => {
+          if (key === 'ArrowDown') setActiveSearchIndex((current) => searchResults.length ? Math.min(current + 1, searchResults.length - 1) : -1);
+          else if (key === 'ArrowUp') setActiveSearchIndex((current) => current <= 0 ? -1 : current - 1);
+          else if (key === 'Enter') activate();
+        }}
+        onSubmit={() => activate()}
+      />
+      {query.trim() ? (
+        <View style={styles.searchResults}>
+          {searchResults.length ? searchResults.map((item, index) => {
+            const Icon = previewIcons[item.icon];
+            const active = index === activeSearchIndex;
+            return (
+              <Pressable
+                key={item.route}
+                accessibilityRole="button"
+                accessibilityLabel={`Open ${item.label}`}
+                onPress={() => activate(item.route)}
+                style={({ pressed }) => [styles.searchResult, { backgroundColor: active || pressed ? theme.colors.surfaceSoft : 'transparent' }]}
+              >
+                <Icon size={16} color={theme.accent.foreground} />
+                <View style={styles.searchResultCopy}>
+                  <PreviewText variant="label" numberOfLines={1} style={styles.searchResultTitle}>{item.label}</PreviewText>
+                  <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.searchResultDetail}>{item.description}</PreviewText>
+                </View>
+                <Forward size={14} color={theme.colors.neutralIcon} />
+              </Pressable>
+            );
+          }) : <PreviewText variant="caption" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>}
+        </View>
+      ) : <PreviewText variant="caption" tone="muted">Search pages, settings, and Preview features.</PreviewText>}
+    </ModalWindowShell>
+  );
+}
+
 
 function FoodDetailsSheet({ logId }: { logId: string }) {
   const theme = usePreviewTheme();
@@ -57,23 +123,31 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const serving = log.serving || template?.serving || '1 serving';
   const details = log.details || template?.details || buildFoodDetailExplanation(log.name, description, serving);
   return (
-    <ModalWindowShell title="Food details" closeLabel="Close food details" maxWidth={560} onClose={close}>
+    <ModalWindowShell variant="details" title="Food details" closeLabel="Close food details" maxWidth={620} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={84} placeholder={!log.photoAttached} photoAttached={log.photoAttached} />
+        <FoodThumbnail label={log.name} size={104} photoAttached />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
         </View>
       </View>
-      <InlineNutritionMetrics calories={log.calories} proteinG={log.proteinG} carbsG={log.carbsG} fatG={log.fatG} style={styles.foodDetailNutrition} />
-      <View style={styles.foodMetaGrid}>
-        <FoodMetaItem label="Default serving" value={serving} />
-        <FoodMetaItem label="Category" value={log.category} />
-        <FoodMetaItem label="Logged" value={formatDateTime(log.timestamp)} wide />
+      <View accessibilityLabel={`${log.calories.toLocaleString()} calories, ${log.proteinG} grams protein, ${log.carbsG} grams carbohydrates, ${log.fatG} grams fat`} style={styles.foodDetailMetrics}>
+        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} value={log.calories.toLocaleString()} unit="kcal" />
+        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} value={`${log.proteinG}g`} unit="P" />
+        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} value={`${log.carbsG}g`} unit="C" />
+        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} value={`${log.fatG}g`} unit="F" />
+      </View>
+      <View style={[styles.foodMetaList, { borderTopColor: theme.colors.divider }]}>
+        <FoodMetaItem icon={previewIcons.weight} label="Default serving" value={serving} />
+        <FoodMetaItem icon={previewIcons.mealLog} label="Category" value={log.category} />
+        <FoodMetaItem icon={previewIcons.calendar} label="Logged" value={formatDateTime(log.timestamp)} />
       </View>
       <View style={[styles.foodDetailsNarrative, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
-        <PreviewText variant="label">Details</PreviewText>
+        <View style={styles.foodDetailsNarrativeIcon}><previewIcons.info size={20} color={theme.colors.neutralIcon} /></View>
+        <View style={styles.foodDetailsNarrativeCopy}>
+          <PreviewText variant="label">Food information</PreviewText>
         <PreviewText variant="detail" tone="muted" style={styles.foodDetailsNarrativeText}>{details}</PreviewText>
+        </View>
       </View>
     </ModalWindowShell>
   );
@@ -178,11 +252,23 @@ function WeightCheckInComposer() {
     </ComposerLayout>
   );
 }
-function FoodMetaItem({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+function FoodDetailMetric({ icon: Icon, color, value, unit }: { icon: PreviewIconComponent; color: string; value: string; unit: string }) {
   return (
-    <View style={[styles.foodMetaItem, wide && styles.foodMetaItemWide]}>
-      <PreviewText variant="caption" tone="muted" style={styles.foodMetaLabel}>{label}</PreviewText>
-      <PreviewText variant="label" numberOfLines={wide ? 2 : 1} style={styles.foodMetaValue}>{value}</PreviewText>
+    <View style={[styles.foodDetailMetric, { backgroundColor: `${color}16` }]}>
+      <Icon size={20} color={color} />
+      <PreviewText variant="section" style={styles.foodDetailMetricValue}>{value}</PreviewText>
+      <PreviewText variant="caption" style={[styles.foodDetailMetricUnit, { color }]}>{unit}</PreviewText>
+    </View>
+  );
+}
+
+function FoodMetaItem({ icon: Icon, label, value }: { icon: PreviewIconComponent; label: string; value: string }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={[styles.foodMetaItem, { borderBottomColor: theme.colors.divider }]}>
+      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceSoft }]}><Icon size={18} color={theme.colors.neutralIcon} /></View>
+      <PreviewText variant="detail" style={styles.foodMetaLabel}>{label}</PreviewText>
+      <PreviewText variant="label" numberOfLines={1} style={styles.foodMetaValue}>{value}</PreviewText>
     </View>
   );
 }
@@ -432,11 +518,20 @@ function ConfirmationOverlay({
         </>
       )}
     >
-      <PreviewText variant="detail" tone="muted" style={styles.confirmationCopy}>Delete {subject}? This action cannot be undone.</PreviewText>
+      <View style={styles.confirmationCopy}>
+        <PreviewText variant="detail" tone="muted">Delete {subject}?</PreviewText>
+        <PreviewText variant="detail" tone="muted">This action cannot be undone.</PreviewText>
+      </View>
     </ConfirmationDialogShell>
   );
 }
 const styles = StyleSheet.create({
+  searchResults: { gap: 4 },
+  searchResult: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
+  searchResultCopy: { flex: 1, minWidth: 0 },
+  searchResultTitle: { fontSize: 12.5, lineHeight: 16, fontWeight: '600' },
+  searchResultDetail: { fontSize: 10.5, lineHeight: 14 },
+  searchEmpty: { paddingHorizontal: 12, paddingVertical: 14, textAlign: 'center' },
   menuRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs },
   categoryDot: { width: 8, height: 8, borderRadius: 4 },
   manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },
@@ -464,19 +559,24 @@ const styles = StyleSheet.create({
   stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
-  foodDetailCopy: { flex: 1, gap: 2 },
-  foodDetailNutrition: { paddingVertical: previewSpacing.xs },
+  foodDetailCopy: { flex: 1, minWidth: 0, gap: 3 },
+  foodDetailMetrics: { flexDirection: 'row', gap: previewSpacing.xs },
+  foodDetailMetric: { flex: 1, minHeight: 92, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: previewSpacing.xs },
+  foodDetailMetricValue: { fontSize: 18, lineHeight: 22 },
+  foodDetailMetricUnit: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
-  foodMetaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  foodMetaItem: { flex: 1, minWidth: 118, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(128,128,128,0.20)', paddingTop: 8, gap: 1 },
-  foodMetaItemWide: { flexBasis: '100%' },
-  foodMetaLabel: { fontSize: 9.5, lineHeight: 12 },
-  foodMetaValue: { fontSize: 12, lineHeight: 16 },
-  foodDetailsNarrative: { borderWidth: 1, borderRadius: 12, padding: previewSpacing.sm, gap: 4 },
+  foodMetaList: { borderTopWidth: StyleSheet.hairlineWidth },
+  foodMetaItem: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },
+  foodMetaIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  foodMetaLabel: { flex: 1, minWidth: 0 },
+  foodMetaValue: { maxWidth: '51%', fontSize: 12, lineHeight: 16, textAlign: 'right' },
+  foodDetailsNarrative: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderRadius: 18, padding: previewSpacing.md, gap: previewSpacing.sm },
+  foodDetailsNarrativeIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(128,128,128,0.10)' },
+  foodDetailsNarrativeCopy: { flex: 1, minWidth: 0, gap: 3 },
   foodDetailsNarrativeText: { lineHeight: 19 },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },
-  confirmationCopy: { textAlign: 'center', lineHeight: 18 },
+  confirmationCopy: { gap: 3 },
 });

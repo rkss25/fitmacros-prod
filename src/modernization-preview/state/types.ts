@@ -139,6 +139,7 @@ export type PreviewSimulatorState = {
 
 export type PreviewOverlay =
   | null
+  | { type: 'search' }
   | { type: 'food-category'; templateId: string }
   | { type: 'food-details'; logId: string }
   | { type: 'history-day'; date: string }

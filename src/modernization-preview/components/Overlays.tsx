@@ -32,7 +32,7 @@ function useOverlayDismiss(onDismiss: () => void) {
 }
 
 export function ConfirmationDialogShell({ title, children, onClose, actions }: { title: string; children: ReactNode; onClose: () => void; actions: ReactNode }) {
-  return <ModalWindowShell title={title} onClose={onClose} maxWidth={360} footer={<View style={styles.dialogActions}>{actions}</View>}>{children}</ModalWindowShell>;
+  return <ModalWindowShell variant="confirmation" title={title} onClose={onClose} maxWidth={390} footer={<View style={styles.dialogActions}>{actions}</View>}>{children}</ModalWindowShell>;
 }
 
 type ComposerShellProps = {
@@ -47,6 +47,7 @@ type CenteredModalShellProps = ComposerShellProps & {
   showCloseButton?: boolean;
   closeLabel?: string;
   maxWidth?: number;
+  variant?: 'default' | 'details' | 'confirmation';
 };
 
 function CenteredModalShell({
@@ -58,6 +59,7 @@ function CenteredModalShell({
   showCloseButton = false,
   closeLabel = 'Close',
   maxWidth = 560,
+  variant = 'default',
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -77,12 +79,14 @@ function CenteredModalShell({
           entering={FadeIn.duration(motion.standard)}
           style={[
             styles.composerPanel,
+            variant === 'details' && styles.detailsPanel,
+            variant === 'confirmation' && styles.confirmationPanel,
             { maxWidth, maxHeight: normalMaxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
             theme.shadows.raised,
           ]}
         >
           {title || showCloseButton ? (
-            <View style={styles.composerHeader}>
+            <View style={[styles.composerHeader, variant === 'details' && styles.detailsHeader, variant === 'confirmation' && styles.confirmationHeader]}>
               <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
               {showCloseButton ? (
                 <IconButton
@@ -95,10 +99,10 @@ function CenteredModalShell({
               ) : null}
             </View>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={styles.composerContent} showsVerticalScrollIndicator={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={[styles.composerContent, variant === 'details' && styles.detailsContent, variant === 'confirmation' && styles.confirmationContent]} showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
-          {footer ? <View style={[styles.composerFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
+          {footer ? <View style={[styles.composerFooter, variant === 'confirmation' && styles.confirmationFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
         </Reanimated.View>
       </View>
     </Modal>
@@ -109,8 +113,8 @@ export function ModalComposerShell(props: ComposerShellProps) {
   return <CenteredModalShell {...props} showCloseButton closeLabel={`Close ${props.title.toLowerCase()}`} />;
 }
 
-export function ModalWindowShell(props: ComposerShellProps & { closeLabel?: string; maxWidth?: number }) {
-  return <CenteredModalShell {...props} showCloseButton closeLabel={props.closeLabel} maxWidth={props.maxWidth} />;
+export function ModalWindowShell(props: ComposerShellProps & { closeLabel?: string; maxWidth?: number; variant?: 'default' | 'details' | 'confirmation' }) {
+  return <CenteredModalShell {...props} showCloseButton closeLabel={props.closeLabel} maxWidth={props.maxWidth} variant={props.variant} />;
 }
 
 export function ComposerLayout(props: ComposerShellProps) {
@@ -210,11 +214,18 @@ const styles = StyleSheet.create({
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
+  detailsPanel: { borderRadius: 30, minHeight: 460 },
+  confirmationPanel: { borderRadius: 26, minHeight: 248 },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
+  detailsHeader: { minHeight: 70, paddingHorizontal: previewSpacing.lg },
+  confirmationHeader: { minHeight: 66, paddingHorizontal: previewSpacing.lg },
   composerTitle: { flex: 1 },
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
+  detailsContent: { paddingHorizontal: previewSpacing.lg, paddingVertical: previewSpacing.md, gap: previewSpacing.md },
+  confirmationContent: { paddingHorizontal: previewSpacing.lg, paddingTop: previewSpacing.sm, paddingBottom: previewSpacing.lg, justifyContent: 'center', gap: previewSpacing.xs },
   composerFooter: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
+  confirmationFooter: { borderTopWidth: 0, paddingHorizontal: previewSpacing.lg, paddingTop: 0, paddingBottom: previewSpacing.lg },
   handle: { width: 44, height: 4, borderRadius: 2 },
   popover: { position: 'absolute', minWidth: 188, borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },

@@ -46,6 +46,15 @@ describe('Modernization Preview reducer', () => {
     expect(cancelled.foodLogs).toEqual(initial.foodLogs);
   });
 
+  it('removes only the confirmed record from temporary Preview state', () => {
+    const initial = createInitialPreviewState();
+    const log = initial.foodLogs[0];
+    const next = previewReducer(initial, { type: 'DELETE_FOOD_LOG', logId: log.id });
+    expect(next.foodLogs).toHaveLength(initial.foodLogs.length - 1);
+    expect(next.foodLogs.some((item) => item.id === log.id)).toBe(false);
+    expect(initial.foodLogs.some((item) => item.id === log.id)).toBe(true);
+  });
+
   it('keeps More and its deep routes navigable through the shared preview router', () => {
     let state = createInitialPreviewState();
     state = previewReducer(state, { type: 'NAVIGATE', route: 'more' });

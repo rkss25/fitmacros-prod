@@ -96,9 +96,9 @@ export function NutritionSummaryHero({
     <HeroCard geometry="home" style={[styles.nutritionHero, isWide && styles.nutritionHeroWide]}>
       <View style={[styles.calorieTriptych, isWide && styles.calorieTriptychWide]}>
         <View style={styles.energyMetricSide}>
-          <View style={styles.energyLabel}><Eaten size={16} color={theme.metrics.eaten} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>eaten</PreviewText></View>
+          <View style={[styles.energyIcon, { backgroundColor: `${theme.metrics.eaten}1A` }]}><Eaten size={18} color={theme.metrics.eaten} /></View>
           <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{calories.toLocaleString()}</PreviewText>
-          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal eaten</PreviewText>
         </View>
         <View style={styles.remainingRingCell}>
           <MetricRing
@@ -113,9 +113,9 @@ export function NutritionSummaryHero({
           />
         </View>
         <View style={styles.energyMetricSide}>
-          <View style={styles.energyLabel}><Burned size={16} color={theme.metrics.burned} /><PreviewText variant="caption" tone="muted" style={styles.energyHelper}>burned</PreviewText></View>
+          <View style={[styles.energyIcon, { backgroundColor: `${theme.metrics.burned}1A` }]}><Burned size={18} color={theme.metrics.burned} /></View>
           <PreviewText variant="label" style={[styles.energyValue, isWide && styles.energyValueWide]}>{burned.toLocaleString()}</PreviewText>
-          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>kcal burned</PreviewText>
         </View>
       </View>
       <View style={styles.macroRingRow}>
@@ -156,7 +156,6 @@ export function WeightSummaryHero({
   const completedDistance = Math.max(0, (currentWeightKg - startingWeightKg) * direction);
   const progress = totalDistance > 0 ? Math.min(1, completedDistance / totalDistance) : 1;
   const currentPercent = Math.max(0, Math.min(100, progress * 100));
-  const changeFromStart = currentWeightKg - startingWeightKg;
 
   return (
     <HeroCard geometry="home" style={[styles.weightSummaryHero, isWide && styles.weightSummaryHeroWide]}>
@@ -166,25 +165,22 @@ export function WeightSummaryHero({
           value={currentPercent}
           displayValue={currentWeightKg.toFixed(1)}
           suffix=""
-          color={theme.colors.neutralIcon}
+          color={theme.accent.foreground}
           size={isWide ? 142 : 124}
           strokeWidth={isWide ? 10 : 9}
           labelInside
         />
-        <PreviewText variant="caption" tone="muted" style={styles.lastCheckIn}>Last check-in · {lastCheckInLabel}</PreviewText>
-        <PreviewText variant="caption" tone="muted" style={styles.weightDelta}>
-          {changeFromStart === 0 ? 'No change from start' : `${changeFromStart < 0 ? '−' : '+'}${Math.abs(changeFromStart).toFixed(1)} kg from start`}
-        </PreviewText>
+        <PreviewText variant="caption" tone="muted" style={styles.lastCheckIn}>Last check-in: {lastCheckInLabel}</PreviewText>
       </View>
 
       <View style={styles.weightJourney}>
         <View style={[styles.weightTrack, { backgroundColor: theme.colors.surfaceSecondary }]}>
-          <View style={[styles.weightTrackFill, { backgroundColor: theme.colors.neutralIcon, width: `${currentPercent}%` }]} />
-          <View style={[styles.weightMarker, { borderColor: theme.colors.surfaceHero, backgroundColor: theme.colors.neutralIcon, left: `${currentPercent}%` }]} />
+          <View style={[styles.weightTrackFill, { backgroundColor: theme.accent.foreground, width: `${currentPercent}%` }]} />
+          <View style={[styles.weightMarker, { borderColor: theme.colors.surfaceHero, backgroundColor: theme.accent.foreground, left: `${currentPercent}%` }]} />
         </View>
         <View style={styles.weightJourneyLabels}>
           <WeightJourneyLabel label="Start" value={`${startingWeightKg.toFixed(1)} kg`} align="left" />
-          <WeightJourneyLabel label="Current" value={`${currentWeightKg.toFixed(1)} kg`} align="center" />
+          <WeightJourneyLabel label="Last check-in" value={`${currentWeightKg.toFixed(1)} kg`} align="center" />
           <WeightJourneyLabel label="Goal" value={`${targetWeightKg.toFixed(1)} kg`} align="right" />
         </View>
       </View>
@@ -420,7 +416,6 @@ const styles = StyleSheet.create({
   weightSummaryHeroWide: { paddingVertical: 24, paddingHorizontal: 28 },
   weightRingArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   lastCheckIn: { marginTop: 4, fontSize: 11.5, lineHeight: 15, fontWeight: '600' },
-  weightDelta: { fontSize: 10.5, lineHeight: 14 },
   weightJourney: { gap: 8, paddingHorizontal: 8, paddingBottom: 2 },
   weightTrack: { height: 6, borderRadius: previewRadii.pill, position: 'relative', overflow: 'visible' },
   weightTrackFill: { height: '100%', borderRadius: previewRadii.pill },
@@ -437,7 +432,7 @@ const styles = StyleSheet.create({
   calorieTriptychWide: { paddingHorizontal: 22 },
   remainingRingCell: { flex: 1.25, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
   energyMetricSide: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 0 },
-  energyLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  energyIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   energyValue: { fontSize: 20, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
   energyValueWide: { fontSize: 22, lineHeight: 25 },
   energyHelper: { fontSize: 10.5, lineHeight: 13, textAlign: 'center' },
