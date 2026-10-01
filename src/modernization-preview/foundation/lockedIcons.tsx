@@ -1,13 +1,14 @@
 import type { ComponentType } from 'react';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import type { LucideProps } from 'lucide-react-native';
 
 /**
  * Locked fitmacros Modernization Preview glyph family.
  *
  * These are lightweight SVG reconstructions of the approved 2026-10-01 icon
- * silhouettes. The generated black artwork is the visual source of truth;
- * runtime color is intentionally supplied by the caller.
+ * silhouettes. Runtime color is intentionally supplied by the caller. The
+ * Add icon keeps the approved Plus proportions but its former baked circle
+ * was explicitly retired; the Bottom Nav now owns that Accent circle.
  */
 type LockedIcon = ComponentType<LucideProps>;
 
@@ -56,10 +57,9 @@ export const LockedProteinIcon: LockedIcon = (props) => <Glyph {...props} d={PRO
 export const LockedCarbsIcon: LockedIcon = (props) => <Glyph {...props} d={CARBS} accessibilityLabel="Carbohydrates" />;
 export const LockedFatsIcon: LockedIcon = (props) => <Glyph {...props} d={FATS} accessibilityLabel="Fats" />;
 
-export const LockedAddIcon: LockedIcon = ({ size = 24, color = '#3F7565' }) => (
+export const LockedAddIcon: LockedIcon = ({ size = 24, color = '#FFFFFF' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityRole="image" accessibilityLabel="Add">
-    <Circle cx="12" cy="12" r="10.5" fill={color} />
-    <Rect x="10.95" y="6.5" width="2.1" height="11" rx="1.05" fill="#FFFFFF" />
-    <Rect x="6.5" y="10.95" width="11" height="2.1" rx="1.05" fill="#FFFFFF" />
+    <Rect x="10.95" y="5.8" width="2.1" height="12.4" rx="1.05" fill={color} />
+    <Rect x="5.8" y="10.95" width="12.4" height="2.1" rx="1.05" fill={color} />
   </Svg>
 );

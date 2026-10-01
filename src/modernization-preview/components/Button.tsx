@@ -5,6 +5,7 @@ import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
+import { MaterialFill } from './MaterialFill';
 
 export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructive-filled';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
@@ -59,20 +60,25 @@ export function Button({
         variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius,
         {
           minHeight: height,
-          backgroundColor: pressed && authenticatedPrimary ? theme.accent.pressed : palette.background,
+          backgroundColor: authenticatedPrimary || variant === 'destructive-filled' ? 'transparent' : pressed && variant === 'public-primary' ? previewPublicPalette.forestDeep : palette.background,
           borderColor: palette.border,
-          opacity: disabled ? 0.5 : pressed ? 0.86 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
         },
         fullWidth && styles.fullWidth,
         pressed && !disabled && styles.pressed,
-        pressed && variant === 'public-primary' && { backgroundColor: previewPublicPalette.forestDeep },
         style,
       ]}
     >
-      <View style={styles.content}>
-        {icon}
-        <PreviewText variant="label" style={{ color: palette.text, textAlign: 'center' }}>{children}</PreviewText>
-      </View>
+      {({ pressed }) => (
+        <>
+          {authenticatedPrimary ? <MaterialFill color={pressed ? theme.accent.pressed : theme.accent.base} /> : null}
+          {variant === 'destructive-filled' ? <MaterialFill color={theme.status.error} /> : null}
+          <View style={styles.content}>
+            {icon}
+            <PreviewText variant="label" style={{ color: palette.text, textAlign: 'center' }}>{children}</PreviewText>
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -170,7 +176,7 @@ export function CircularActionButton({
   disabled?: boolean;
 }) {
   const theme = usePreviewTheme();
-  const backgroundColor = tone === 'danger' ? theme.status.error : tone === 'accent' ? theme.accent.base : theme.colors.surfaceSecondary;
+  const materialColor = tone === 'danger' ? theme.status.error : tone === 'accent' ? theme.accent.base : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -181,12 +187,18 @@ export function CircularActionButton({
       hitSlop={8}
       style={({ pressed }) => [
         styles.circularAction,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor },
-        pressed && !disabled && { transform: [{ scale: 0.97 }], opacity: 0.84 },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: materialColor ? 'transparent' : theme.colors.surfaceSecondary,
+        },
+        pressed && !disabled && { transform: [{ scale: 0.97 }], opacity: 0.88 },
         disabled && { opacity: 0.9 },
       ]}
     >
-      {icon}
+      {materialColor ? <MaterialFill color={materialColor} /> : null}
+      <View style={styles.circularActionContent}>{icon}</View>
     </Pressable>
   );
 }
@@ -203,7 +215,7 @@ const styles = StyleSheet.create({
   publicRadius: { borderRadius: previewRadii.md },
   pressed: { transform: [{ scale: 0.992 }] },
   fullWidth: { alignSelf: 'stretch' },
-  content: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
+  content: { zIndex: 1, minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
   iconButton: {
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
@@ -227,5 +239,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circularAction: { alignItems: 'center', justifyContent: 'center' },
+  circularAction: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  circularActionContent: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
 });

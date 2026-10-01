@@ -26,7 +26,22 @@ The generated artwork is the visual source of truth for silhouette/design. Runti
 | Carbs | `2e6922d6-acde-44b9-8b63-6b98ffa3f5b3` | `assets/locked-icons/carbs.svg` |
 | Fats | `9873c343-d448-4566-b6ea-eacbb83a825f` | `assets/locked-icons/fats.svg` |
 
-The SVG source artwork is intentionally neutral black. Runtime state/theme color is supplied by code. Add is the exception visually: its locked shape is a circle with a smaller centered white plus; the circle fill remains runtime-controlled.
+The SVG source artwork is intentionally neutral black and runtime state/theme color is supplied by code. Add is now a transparent-background Plus glyph only; its circular Accent button surface is owned and filled by the Bottom Nav component.
+
+## Superseding interaction/material decision — 2026-10-01
+
+The later deployed-review decision further simplifies Today and supersedes any prior Bottom Nav highlighter or SVG surface ownership:
+
+- Hero and Bottom Nav geometry are ordinary React Native wrappers only. `TodaySurfaceShapes.tsx` is retired.
+- Home Hero uses the normal rounded wrapper with only two broad code-owned corner gradients: Accent from the upper-left and blue from the lower-right. No inner decorative shape layer is part of the geometry.
+- Strong semantic/Accent fills share one material treatment: a slight light-to-core-to-deep tonal gradient plus restrained fine grain. The same treatment is consumed by nutrient rings, metric bars, selected Accent controls, authenticated primary buttons, circular actions and the Bottom Nav Plus wrapper.
+- The Add asset is now only the transparent-background Plus glyph. Its circular Accent surface is owned by the Bottom Nav wrapper and uses the shared material fill.
+- Bottom Nav has no active background/highlighter. Active Today/History/Insights/More destinations are indicated only by Accent icon + label color. The Plus remains its own material-filled Accent circle and rotates briefly on activation.
+- Bottom Nav remains a full-width floating pill but uses a more compact default height and contracts further while the user scrolls deeper into content; reverse scrolling restores the default height.
+- Guide recommendation surfaces are explicitly theme-neutral: light neutral fills in Light appearance and charcoal/slate fills in Dark appearance. Accent is reserved for the Guide icon/emphasis.
+- The Preview root owns the live viewport height so installed PWA rendering fills the usable screen instead of leaving an unused strip at the bottom.
+
+These rules are the current visual source of truth and must take precedence over earlier crest/cradle/highlighter descriptions.
 
 ## Superseding surface decision — 2026-10-01
 
@@ -65,7 +80,8 @@ The implementation uses the approved Today mockup presentation colors rather tha
 
 - `foundation/lockedIcons.tsx` owns runtime vector equivalents of the locked icon family.
 - `foundation/icons.tsx` remains the semantic registry and maps Today/navigation/metric roles to those locked vectors.
-- `components/TodaySurfaceShapes.tsx` owns the shared rounded Hero/Bottom Nav surface fills and code-controlled tonal texture; it no longer owns custom notch geometry.
+- Hero and Bottom Nav surface geometry are owned directly by their normal React Native wrappers; there is no separate Today surface-shape component.
+- `foundation/material.ts`, `components/MaterialFill.tsx`, and `components/MaterialRing.tsx` own the shared color-material treatment.
 - `components/Cards.tsx` consumes the shared Hero surface.
 - `components/Shells.tsx` consumes the shared Bottom Nav surface.
 - `components/Analytics.tsx` owns the Today nutrient composition and ring presentation.

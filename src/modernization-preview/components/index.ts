@@ -1,4 +1,6 @@
 export { SurfaceCard, HeroCard, SectionCard } from './Cards';
+export { MaterialFill } from './MaterialFill';
+export { MaterialRingGraphic } from './MaterialRing';
 export { ExpandableSection, GuideSection } from './Expandable';
 export { Button, IconButton, CircularActionButton } from './Button';
 export { CountPill, Divider, SegmentedControl, QuickFilterRow, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';

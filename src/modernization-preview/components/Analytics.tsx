@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -9,6 +9,8 @@ import { TrendChartShell, type PreviewChartSeries } from '../charts/TrendChartSh
 import { HeroCard, SectionCard } from './Cards';
 import { RangeSelector } from './Controls';
 import { PreviewText } from './PreviewText';
+import { MaterialFill } from './MaterialFill';
+import { MaterialRingGraphic } from './MaterialRing';
 
 export function MetricRing({
   label,
@@ -35,26 +37,17 @@ export function MetricRing({
 }) {
   const theme = usePreviewTheme();
   const stroke = strokeWidth ?? Math.max(5, Math.round(size * 0.085));
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
   const progress = Math.max(0, Math.min(1, value / 100));
   return (
     <View accessibilityLabel={`${label} ${displayValue || `${Math.round(value)}${suffix}`}`} style={styles.metricRingWrap}>
       <View style={{ width: size, height: size }}>
-        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor || theme.colors.divider} strokeWidth={stroke} fill="none" />
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke={color}
-            strokeWidth={stroke}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${circumference * progress} ${circumference}`}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          />
-        </Svg>
+        <MaterialRingGraphic
+          size={size}
+          stroke={stroke}
+          progress={progress}
+          color={color}
+          trackColor={trackColor || theme.colors.divider}
+        />
         <View style={styles.metricRingValue}>
           <PreviewText variant="label" style={[styles.ringPrimary, size >= 110 && styles.ringPrimaryLarge]}>{displayValue || `${Math.round(value)}${suffix}`}</PreviewText>
           {subValue ? <PreviewText variant="caption" tone="muted" style={styles.ringSub}>{subValue}</PreviewText> : null}
@@ -215,27 +208,18 @@ function MacroHeroMetric({
 }) {
   const size = wide ? 82 : 72;
   const stroke = wide ? 7.5 : 7;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
   const progress = target > 0 ? Math.max(0, Math.min(1, value / target)) : 0;
 
   return (
     <View accessibilityLabel={`${label} ${Math.round(value)} of ${target} grams`} style={styles.macroMetric}>
       <View style={{ width: size, height: size }}>
-        <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke={color}
-            strokeWidth={stroke}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${circumference * progress} ${circumference}`}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          />
-        </Svg>
+        <MaterialRingGraphic
+          size={size}
+          stroke={stroke}
+          progress={progress}
+          color={color}
+          trackColor={trackColor}
+        />
         <View style={styles.macroIconCenter}><Icon size={wide ? 23 : 20} color={color} /></View>
       </View>
       <View style={styles.macroValueLine}>
@@ -285,8 +269,12 @@ export function WeightSummaryHero({
 
       <View style={styles.weightJourney}>
         <View style={[styles.weightTrack, { backgroundColor: theme.colors.surfaceSecondary }]}>
-          <View style={[styles.weightTrackFill, { backgroundColor: theme.accent.foreground, width: `${currentPercent}%` }]} />
-          <View style={[styles.weightMarker, { borderColor: theme.colors.surfaceHero, backgroundColor: theme.accent.foreground, left: `${currentPercent}%` }]} />
+          <View style={[styles.weightTrackFill, { width: `${currentPercent}%` }]}>
+            <MaterialFill color={theme.accent.base} />
+          </View>
+          <View style={[styles.weightMarker, { borderColor: theme.colors.surfaceHero, left: `${currentPercent}%` }]}>
+            <MaterialFill color={theme.accent.base} />
+          </View>
         </View>
         <View style={styles.weightJourneyLabels}>
           <WeightJourneyLabel label="Start" value={`${startingWeightKg.toFixed(1)} kg`} align="left" />
@@ -335,7 +323,9 @@ export function MetricBar({
         <PreviewText variant="caption" style={styles.metricBarPercent}>{Math.round(progress * 100)}%</PreviewText>
       </View>
       <View style={[styles.metricBarTrack, { backgroundColor: theme.colors.surfaceSecondary }]}>
-        <View style={[styles.metricBarFill, { backgroundColor: color, width: `${progress * 100}%` }]} />
+        <View style={[styles.metricBarFill, { width: `${progress * 100}%` }]}>
+          <MaterialFill color={color} />
+        </View>
       </View>
     </View>
   );
@@ -492,7 +482,7 @@ const styles = StyleSheet.create({
   metricBarTarget: { minWidth: 86, textAlign: 'right', fontSize: 10.5, lineHeight: 14 },
   metricBarPercent: { width: 34, textAlign: 'right', fontWeight: '700', fontSize: 10.5 },
   metricBarTrack: { height: 7, marginLeft: 91, marginRight: 38, borderRadius: previewRadii.pill, overflow: 'hidden' },
-  metricBarFill: { height: '100%', borderRadius: previewRadii.pill },
+  metricBarFill: { height: '100%', borderRadius: previewRadii.pill, overflow: 'hidden', position: 'relative' },
   progressHero: { gap: 10 },
   eyebrow: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.45, fontWeight: '700' },
   progressTop: { flexDirection: 'row', gap: 12, alignItems: 'center' },
@@ -528,8 +518,8 @@ const styles = StyleSheet.create({
   lastCheckIn: { marginTop: 4, fontSize: 11.5, lineHeight: 15, fontWeight: '600' },
   weightJourney: { gap: 8, paddingHorizontal: 8, paddingBottom: 2 },
   weightTrack: { height: 6, borderRadius: previewRadii.pill, position: 'relative', overflow: 'visible' },
-  weightTrackFill: { height: '100%', borderRadius: previewRadii.pill },
-  weightMarker: { position: 'absolute', top: -5, width: 16, height: 16, marginLeft: -8, borderRadius: 8, borderWidth: 3 },
+  weightTrackFill: { height: '100%', borderRadius: previewRadii.pill, overflow: 'hidden', position: 'relative' },
+  weightMarker: { position: 'absolute', top: -5, width: 16, height: 16, marginLeft: -8, borderRadius: 8, borderWidth: 3, overflow: 'hidden' },
   weightJourneyLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   weightJourneyLabel: { width: '33.33%', alignItems: 'flex-start', gap: 0 },
   weightJourneyCenter: { alignItems: 'center' },

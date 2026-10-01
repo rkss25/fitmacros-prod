@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
@@ -12,28 +12,10 @@ import type { PreviewPrimaryRoute } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
 import { IconButton, ThemeToggle } from './Button';
-import { BottomNavSurface } from './TodaySurfaceShapes';
+import { MaterialFill } from './MaterialFill';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
-const BOTTOM_NAV_SIDE_PADDING = 8;
-let previousBottomNavRoute: PreviewPrimaryRoute = 'home';
-let previousBottomNavWidth = 0;
-
-function bottomNavIndicatorGeometry(width: number, route: PreviewPrimaryRoute) {
-  if (width <= 0) return { x: 0, y: 0, width: 0, height: 0, radius: 0 };
-  const routeIndex = Math.max(0, PREVIEW_PRIMARY_ROUTES.findIndex((item) => item.route === route));
-  const innerWidth = Math.max(0, width - BOTTOM_NAV_SIDE_PADDING * 2);
-  const slotWidth = innerWidth / PREVIEW_PRIMARY_ROUTES.length;
-  const indicatorWidth = Math.min(96, Math.max(58, slotWidth - 8));
-  const indicatorHeight = 54;
-  return {
-    x: BOTTOM_NAV_SIDE_PADDING + routeIndex * slotWidth + (slotWidth - indicatorWidth) / 2,
-    y: (previewLayout.bottomNavHeight - indicatorHeight) / 2,
-    width: indicatorWidth,
-    height: indicatorHeight,
-    radius: indicatorHeight / 2,
-  };
-}
+const BOTTOM_NAV_SIDE_PADDING = 6;
 
 function authenticatedHorizontalInset(width: number) {
   return width >= previewLayout.authenticatedGutterBreakpoint
@@ -194,20 +176,44 @@ function BottomNavDestination({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const scale = useSharedValue(1);
+  const rotation = useSharedValue(0);
   const Icon = previewIcons[item.icon];
   const isAdd = item.route === 'food';
-  const contentStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const contentStyle = useAnimatedStyle(() => ({
+    transform: [
+      { scale: scale.value },
+      { rotate: `${isAdd ? rotation.value : 0}deg` },
+    ],
+  }));
+
+  useEffect(() => {
+    if (!isAdd || !active || motion.reducedMotion) return;
+    rotation.value = withSequence(
+      withTiming(90, { duration: motion.fast }),
+      withTiming(0, { duration: motion.standard }),
+    );
+  }, [active, isAdd, motion.fast, motion.reducedMotion, motion.standard, rotation]);
 
   const setPressed = (pressed: boolean) => {
     if (motion.reducedMotion) {
       scale.value = 1;
       return;
     }
-    scale.value = withSpring(pressed ? (isAdd ? 1.06 : 1.045) : 1, {
+    scale.value = withSpring(pressed ? (isAdd ? 1.055 : 1.035) : 1, {
       damping: 14,
       stiffness: 320,
       mass: 0.45,
     });
+  };
+
+  const handlePress = () => {
+    if (isAdd && !motion.reducedMotion) {
+      rotation.value = withSequence(
+        withTiming(90, { duration: motion.fast }),
+        withTiming(0, { duration: motion.standard }),
+      );
+    }
+    onPress();
   };
 
   return (
@@ -215,7 +221,7 @@ function BottomNavDestination({
       accessibilityRole="tab"
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
-      onPress={onPress}
+      onPress={handlePress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       hitSlop={6}
@@ -223,8 +229,11 @@ function BottomNavDestination({
     >
       <Animated.View style={[styles.bottomItemContent, contentStyle]}>
         {isAdd ? (
-          <View style={[styles.addCircle, active && theme.shadows.subtle]}>
-            <Icon size={58} color={active ? theme.accent.hover : theme.accent.base} />
+          <View style={[styles.addCircle, theme.shadows.subtle]}>
+            <MaterialFill color={theme.accent.base} />
+            <View style={styles.addGlyph}>
+              <Icon size={34} color="#FFFFFF" />
+            </View>
           </View>
         ) : (
           <>
@@ -236,55 +245,19 @@ function BottomNavDestination({
     </Pressable>
   );
 }
-
-export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimaryRoute }) {
+export function FloatingBottomNav({ activeRoute, compact = false }: { activeRoute: PreviewPrimaryRoute; compact?: boolean }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
-  const [navWidth, setNavWidth] = useState(previousBottomNavWidth);
-  const initialGeometry = bottomNavIndicatorGeometry(previousBottomNavWidth, previousBottomNavRoute);
-  const indicatorX = useSharedValue(initialGeometry.x);
-  const indicatorY = useSharedValue(initialGeometry.y);
-  const indicatorWidth = useSharedValue(initialGeometry.width);
-  const indicatorHeight = useSharedValue(initialGeometry.height);
-  const indicatorRadius = useSharedValue(initialGeometry.radius);
-  const indicatorOpacity = useSharedValue(previousBottomNavWidth > 0 ? 1 : 0);
+  const navHeight = useSharedValue(compact ? previewLayout.bottomNavCompactHeight : previewLayout.bottomNavHeight);
 
   useEffect(() => {
-    if (!navWidth) return;
-    const target = bottomNavIndicatorGeometry(navWidth, activeRoute);
-    const targetOpacity = theme.mode === 'dark' ? 0.80 : 0.92;
-    if (motion.reducedMotion) {
-      indicatorX.value = target.x;
-      indicatorY.value = target.y;
-      indicatorWidth.value = target.width;
-      indicatorHeight.value = target.height;
-      indicatorRadius.value = target.radius;
-      indicatorOpacity.value = targetOpacity;
-    } else {
-      const config = { duration: motion.deliberate };
-      indicatorX.value = withTiming(target.x, config);
-      indicatorY.value = withTiming(target.y, config);
-      indicatorWidth.value = withTiming(target.width, config);
-      indicatorHeight.value = withTiming(target.height, config);
-      indicatorRadius.value = withTiming(target.radius, config);
-      indicatorOpacity.value = withTiming(targetOpacity, { duration: motion.fast });
-    }
-    previousBottomNavRoute = activeRoute;
-    previousBottomNavWidth = navWidth;
-  }, [activeRoute, indicatorHeight, indicatorOpacity, indicatorRadius, indicatorWidth, indicatorX, indicatorY, motion.deliberate, motion.fast, motion.reducedMotion, navWidth, theme.mode]);
+    const target = compact ? previewLayout.bottomNavCompactHeight : previewLayout.bottomNavHeight;
+    navHeight.value = motion.reducedMotion ? target : withTiming(target, { duration: motion.deliberate });
+  }, [compact, motion.deliberate, motion.reducedMotion, navHeight]);
 
-  const indicatorStyle = useAnimatedStyle(() => ({
-    opacity: indicatorOpacity.value,
-    width: indicatorWidth.value,
-    height: indicatorHeight.value,
-    borderRadius: indicatorRadius.value,
-    transform: [
-      { translateX: indicatorX.value },
-      { translateY: indicatorY.value },
-    ],
-  }));
+  const navAnimatedStyle = useAnimatedStyle(() => ({ height: navHeight.value }));
 
   return (
     <View
@@ -294,37 +267,19 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
         { paddingBottom: Math.max(previewLayout.bottomNavBottomGap, insets.bottom + previewSpacing.xxs) },
       ]}
     >
-      <View
-        onLayout={(event) => {
-          const nextWidth = Math.max(0, Math.round(event.nativeEvent.layout.width));
-          previousBottomNavWidth = nextWidth;
-          setNavWidth(nextWidth);
-        }}
+      <Animated.View
         style={[
           styles.bottomNav,
           {
             maxWidth: previewLayout.bottomNavMaxWidth,
-            height: previewLayout.bottomNavHeight,
             borderRadius: previewRadii.pill,
             backgroundColor: theme.colors.surfaceRaised,
+            borderColor: theme.colors.border,
           },
           theme.shadows.raised,
+          navAnimatedStyle,
         ]}
       >
-        <View pointerEvents="none" style={styles.bottomNavSurface}>
-          <BottomNavSurface mode={theme.mode} />
-        </View>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.bottomActiveIndicator,
-            {
-              backgroundColor: theme.mode === 'dark' ? theme.accent.surface : 'rgba(63,138,115,0.13)',
-              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(63,138,115,0.18)',
-            },
-            indicatorStyle,
-          ]}
-        />
         {PREVIEW_PRIMARY_ROUTES.map((item) => (
           <BottomNavDestination
             key={item.route}
@@ -333,7 +288,7 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
             onPress={() => dispatch({ type: 'NAVIGATE', route: item.route })}
           />
         ))}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -347,12 +302,32 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     + previewLayout.bottomNavBottomGap
     + previewLayout.bottomNavContentGap
     + insets.bottom;
+  const [navCompact, setNavCompact] = useState(false);
+  const lastScrollY = useRef(0);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = Math.max(0, event.nativeEvent.contentOffset.y);
+    const delta = y - lastScrollY.current;
+
+    if (y <= 24) {
+      setNavCompact(false);
+    } else if (delta > 4 && y > 72) {
+      setNavCompact(true);
+    } else if (delta < -4) {
+      setNavCompact(false);
+    }
+
+    lastScrollY.current = y;
+  };
+
   return (
     <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={[
           styles.screenContent,
           {
@@ -379,11 +354,10 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
           {bottomDock}
         </View>
       ) : null}
-      <FloatingBottomNav activeRoute={activeRoute} />
+      <FloatingBottomNav activeRoute={activeRoute} compact={navCompact} />
     </View>
   );
 }
-
 export function DeepPageShell({ title, children }: { title: string; children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
@@ -453,14 +427,13 @@ const styles = StyleSheet.create({
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
-  bottomNav: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'visible', position: 'relative' },
-  bottomNavSurface: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
-  bottomItem: { flex: 1, minWidth: 58, height: previewLayout.bottomNavHeight, zIndex: 2, alignItems: 'center', justifyContent: 'center' },
+  bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.xs },
+  bottomNav: { width: '100%', borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'hidden', position: 'relative' },
+  bottomItem: { flex: 1, minWidth: 58, height: '100%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bottomActiveIndicator: { position: 'absolute', left: 0, top: 0, zIndex: 1, borderWidth: StyleSheet.hairlineWidth },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
-  addCircle: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  addCircle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  addGlyph: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },

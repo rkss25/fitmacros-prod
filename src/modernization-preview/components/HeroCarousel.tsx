@@ -4,7 +4,9 @@ import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEve
 import { previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
-const HERO_PAGE_GAP = 12;
+const HERO_PAGE_GAP = 16;
+const HERO_SHADOW_INSET = 4;
+const HERO_VERTICAL_SHADOW_SPACE = 6;
 
 export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel' }: { pages: readonly ReactNode[]; accessibilityLabel?: string }) {
   const theme = usePreviewTheme();
@@ -12,6 +14,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
   const [pageWidth, setPageWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const heroHeight = width >= previewHomeHeroGeometry.breakpoint ? previewHomeHeroGeometry.wideHeight : previewHomeHeroGeometry.compactHeight;
+  const heroViewportHeight = heroHeight + HERO_VERTICAL_SHADOW_SPACE * 2;
   const snapDistance = pageWidth + HERO_PAGE_GAP;
 
   const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -23,7 +26,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
   return (
     <View
       accessibilityLabel={accessibilityLabel}
-      style={[styles.root, { minHeight: heroHeight + 22 }]}
+      style={[styles.root, { minHeight: heroViewportHeight + 22 }]}
       onLayout={(event) => setPageWidth(Math.max(1, Math.round(event.nativeEvent.layout.width)))}
     >
       {pageWidth > 0 ? (
@@ -38,15 +41,17 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleMomentumEnd}
           scrollEventThrottle={16}
-          style={{ height: heroHeight, overflow: 'hidden' }}
+          style={{ height: heroViewportHeight, overflow: 'hidden' }}
         >
           {pages.map((page, index) => (
             <View
               key={index}
               style={{
                 width: pageWidth,
-                height: heroHeight,
+                height: heroViewportHeight,
                 marginRight: index < pages.length - 1 ? HERO_PAGE_GAP : 0,
+                paddingHorizontal: HERO_SHADOW_INSET,
+                paddingVertical: HERO_VERTICAL_SHADOW_SPACE,
               }}
             >
               {page}

@@ -4,6 +4,18 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today shared-material + compact-nav corrective
+
+Deployed review identified that the remaining odd geometry came from retaining a second SVG surface layer even after the crest/cradle shapes were retired. The corrective removes Today surface SVG ownership entirely. Home Hero and Bottom Nav are now ordinary React Native wrappers; the Hero owns only two broad corner gradients (Accent upper-left, blue lower-right) and the rounded outer wrapper owns the shadow. Carousel pages reserve explicit shadow clearance and a larger inter-page gap so neighboring Hero shadows cannot visually attach.
+
+A shared color-material system now owns strong semantic and Accent fills. `foundation/material.ts` derives highlight/base/deep tones; `MaterialFill` applies restrained tonal depth plus fine grain; `MaterialRingGraphic` applies the same language to ring strokes. Selected tabs/filters, authenticated primary/circular actions, Plus, nutrient rings, metric bars and Weight progress consume these shared owners instead of maintaining unrelated flat fills.
+
+Bottom Nav no longer has any moving highlighter. Standard active destinations change only icon/label color to Accent. Add is a transparent Plus glyph inside a separate material-filled Accent circle and gets a short rotate-and-return interaction. The floating nav is more compact by default and animates from 68px to 56px when scroll direction moves deeper into content; reverse scrolling or returning near the top restores 68px.
+
+Guide highlight backgrounds now use explicit theme-neutral surface roles rather than the green-tinted general soft surfaces. PreviewRoot also binds itself to the live window height so installed PWA rendering fills the usable viewport and removes the observed unused bottom strip.
+
+This remains isolated Modernization Preview work only. Production authenticated UI, Firebase/stores, billing, Brain/domain logic and real-user data are unchanged.
+
 ## 2026-10-01 Today geometry simplification + carousel corrective
 
 Deployed review supersedes the temporary custom Hero crest and Bottom Nav cradle. Today now uses a normal rounded shared Hero wrapper with the existing mint/blue color language and stronger layered tonal texture inside it; the shadow is owned by a separate rounded outer frame so it cannot form pointed vector-edge artifacts. The Bottom Nav is now one ordinary floating pill with one consistent rounded moving highlighter across every destination, including the center Add item; Add remains larger but is no longer raised into a notch.

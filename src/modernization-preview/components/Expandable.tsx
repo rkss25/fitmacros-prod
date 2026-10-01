@@ -109,8 +109,8 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceSoft }]}> 
-      <View style={[styles.insightGlyphWrap, { backgroundColor: theme.colors.surfaceSecondary }]}>
+    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceNeutral }]}> 
+      <View style={[styles.insightGlyphWrap, { backgroundColor: theme.colors.surfaceNeutralStrong }]}>
         <HighlightIcon size={20} color={theme.accent.foreground} />
       </View>
       <View style={styles.primaryCopy}>

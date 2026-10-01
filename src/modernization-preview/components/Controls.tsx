@@ -1,7 +1,6 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -11,27 +10,13 @@ import { PreviewText } from './PreviewText';
 import { FormControl } from './FormControl';
 import { IconButton } from './Button';
 import { DateRangeLauncher, SingleDateLauncher, type DateRangeValue } from './DatePickerLauncher';
+import { MaterialFill } from './MaterialFill';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
 
 function AccentSelectionFill() {
   const theme = usePreviewTheme();
-  const gradientId = useId().replace(/:/g, '');
-  return (
-    <View pointerEvents="none" style={styles.accentFill}>
-      <Svg width="100%" height="100%" viewBox="0 0 100 40" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={theme.accent.base} />
-            <Stop offset="0.56" stopColor={theme.accent.base} />
-            <Stop offset="1" stopColor={theme.accent.hover} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="40" rx="20" fill={`url(#${gradientId})`} />
-        <Rect x="4" y="2" width="92" height="10" rx="7" fill="#FFFFFF" opacity={theme.mode === 'dark' ? 0.08 : 0.12} />
-      </Svg>
-    </View>
-  );
+  return <MaterialFill color={theme.accent.base} />;
 }
 
 export function SegmentedControl<T extends string>({
@@ -227,7 +212,10 @@ export function RangeSelector<T extends string>({
       onPress={open}
       style={({ pressed }) => [styles.rangeOption, pressed && { opacity: 0.72 }]}
     >
-      <Calendar size={17} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
+      {customSelected || calendarActive ? <MaterialFill color={theme.accent.base} /> : null}
+      <View style={styles.controlIconLayer}>
+        <Calendar size={17} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
+      </View>
     </Pressable>
   );
 
@@ -321,11 +309,14 @@ export function DateNavigator({
       onPress={open}
       style={({ pressed }) => [
         styles.dateCalendarAction,
-        { backgroundColor: calendarActive ? theme.accent.base : 'transparent' },
+        { backgroundColor: 'transparent' },
         pressed && { opacity: 0.72 },
       ]}
     >
-      <Calendar size={17} color={calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
+      {calendarActive ? <MaterialFill color={theme.accent.base} /> : null}
+      <View style={styles.controlIconLayer}>
+        <Calendar size={17} color={calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
+      </View>
     </Pressable>
   );
 
@@ -426,10 +417,11 @@ export function SwitchControl({ value, onValueChange, label }: { value: boolean;
       onPress={() => onValueChange(!value)}
       style={({ pressed }) => [
         styles.switch,
-        { backgroundColor: value ? theme.accent.base : theme.colors.border },
+        { backgroundColor: value ? 'transparent' : theme.colors.border },
         pressed && { transform: [{ scale: 1.05 }] },
       ]}
     >
+      {value ? <MaterialFill color={theme.accent.base} /> : null}
       <View style={[styles.switchThumb, { transform: [{ translateX: value ? 17 : 0 }] }]} />
     </Pressable>
   );
@@ -495,11 +487,11 @@ const styles = StyleSheet.create({
   quickFilterLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
-  rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, overflow: 'hidden', position: 'relative' },
   rangeOptionLabel: { fontSize: 11, lineHeight: 13, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
   dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
-  dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
+  dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   dateArrowAction: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
   dateCenterPill: { flex: 3, minWidth: 0, height: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
   dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
@@ -511,8 +503,9 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
-  switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center' },
-  switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
+  switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
+  controlIconLayer: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: previewRadii.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   accentFill: { ...StyleSheet.absoluteFillObject },

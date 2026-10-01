@@ -1,3 +1,16 @@
+## 2026-10-01 — Today shared material and compact Bottom Nav
+
+- Removed the final Today Hero/Bottom Nav SVG surface owner; both now use ordinary React Native wrapper geometry.
+- Simplified Home Hero appearance to two broad corner gradients only: Accent upper-left and blue lower-right, with the rounded wrapper owning the shadow.
+- Added shared `material.ts`, `MaterialFill`, and `MaterialRingGraphic` primitives so strong semantic/Accent fills share one light-core-deep tonal treatment plus restrained fine grain.
+- Applied the shared material treatment to nutrient rings, metric bars, Weight progress, selected Accent tabs/filters, authenticated primary/circular actions and the Bottom Nav Plus wrapper.
+- Changed the Add asset to a transparent Plus glyph; its Accent circle is now a separate wrapper and rotates briefly on activation.
+- Removed Bottom Nav active background/highlighter geometry. Standard active destinations now use Accent icon/label color only.
+- Reduced Bottom Nav default height to 68px and added smooth scroll-direction compaction to 56px; reverse scrolling restores the full state.
+- Moved Guide recommendation surfaces to explicit neutral Light/Dark theme roles.
+- Added live-window-height ownership at PreviewRoot to close the installed-PWA bottom viewport gap.
+- Updated Preview source validation and modernization documentation. No production authenticated/domain/data behavior changed.
+
 ## 2026-10-01 — Today geometry simplification and carousel corrective
 
 - Retired the custom Today Hero crest and Bottom Nav cradle after deployed review; Hero is now a normal rounded shared wrapper and Bottom Nav is a normal floating pill.

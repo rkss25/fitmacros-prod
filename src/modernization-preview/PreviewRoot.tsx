@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
@@ -30,8 +30,9 @@ function PreviewThemeRuntime({ onClose }: { onClose: () => void }) {
 
 function PreviewSurface({ onClose }: { onClose: () => void }) {
   const theme = usePreviewTheme();
+  const { height } = useWindowDimensions();
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <View style={[styles.root, { backgroundColor: theme.colors.canvas, minHeight: height, height }]}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <PreviewNavigator />
       <PreviewOverlayHost />
@@ -41,4 +42,4 @@ function PreviewSurface({ onClose }: { onClose: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, position: 'relative', overflow: 'hidden' } });
+const styles = StyleSheet.create({ root: { flex: 1, width: '100%', position: 'relative', overflow: 'hidden' } });

@@ -1,11 +1,11 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
 
 import { previewHeroGeometry, previewHomeHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
 import { PreviewText } from './PreviewText';
-import { HomeHeroSurface } from './TodaySurfaceShapes';
+import { hexToRgba } from '../foundation/material';
 
 export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
   const theme = usePreviewTheme();
@@ -35,14 +35,23 @@ export function HeroCard({
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   const homeShadow = Platform.OS === 'web'
-    ? { boxShadow: `0px 12px 30px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.24 : 0.09})` }
+    ? { boxShadow: `0px 7px 18px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.22 : 0.075})` }
     : {
         shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
-        shadowOpacity: theme.mode === 'dark' ? 0.24 : 0.09,
-        shadowRadius: 20,
-        shadowOffset: { width: 0, height: 8 },
-        elevation: 4,
+        shadowOpacity: theme.mode === 'dark' ? 0.22 : 0.075,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 3,
       };
+  const homeSurfaceStyle = Platform.OS === 'web'
+    ? ({
+        backgroundColor: theme.colors.surfaceHero,
+        backgroundImage: [
+          `radial-gradient(circle at 0% 0%, ${hexToRgba(theme.accent.base, theme.mode === 'dark' ? 0.19 : 0.18)} 0%, transparent 58%)`,
+          `radial-gradient(circle at 100% 100%, ${theme.mode === 'dark' ? 'rgba(83, 139, 178, 0.16)' : 'rgba(173, 221, 252, 0.38)'} 0%, transparent 60%)`,
+        ].join(', '),
+      } as unknown as ViewStyle)
+    : { backgroundColor: theme.colors.surfaceHero };
 
   if (geometry === 'home') {
     return (
@@ -54,10 +63,7 @@ export function HeroCard({
           homeShadow,
         ]}
       >
-        <View style={[styles.hero, styles.homeHero, { height: '100%', borderWidth: 0 }, style]}>
-          <View pointerEvents="none" style={styles.homeHeroSurface}>
-            <HomeHeroSurface mode={theme.mode} />
-          </View>
+        <View style={[styles.hero, styles.homeHero, homeSurfaceStyle, { height: '100%', borderWidth: 0 }, style]}>
           {children}
         </View>
       </View>
@@ -207,10 +213,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     paddingTop: previewSpacing.lg,
     overflow: 'hidden',
-  },
-  homeHeroSurface: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 0,
   },
   section: {
     borderWidth: 1,
