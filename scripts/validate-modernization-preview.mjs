@@ -105,7 +105,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
-  if (!shells.includes('translateY: -11')) fail('Floating Bottom Nav center action must sit in the locked concave cradle rather than remain flat inside the shell.');
+  if (!shells.includes('translateY: -11') || !shells.includes('y: isCenter ? -6')) fail('Floating Bottom Nav center action and active circle must share the locked concave cradle alignment.');
 }
 
 if (exists('src/modernization-preview/components/FormControl.tsx')) {
@@ -222,7 +222,7 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['previewIcons.topNotifications', 'previewIcons.lightTheme', 'previewIcons.darkTheme', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 66', 'BottomNavSurface', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'bottomActiveIndicator', 'BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 66', 'BottomNavSurface', 'withTiming', 'withSpring', 'previousBottomNavRoute', 'theme.colors.neutralIcon', 'active ? theme.accent.hover : theme.accent.base', 'active ? theme.accent.foreground : theme.colors.neutralIcon', "activeRoute === 'food'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
   for (const forbidden of ['SearchField', 'previewIcons.topSearch', 'PREVIEW_SEARCH_INDEX']) if (shells.includes(forbidden)) fail(`Authenticated Top Nav must keep Search under More, not in the shared Top Nav: ${forbidden}`);
@@ -254,11 +254,12 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   if (!controls.includes("CountPill({ children, tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
   for (const token of ["backgroundColor: geometry === 'home' ? 'transparent'", "borderWidth: geometry === 'home' ? 0 : 1", 'HomeHeroSurface', 'homeShadow']) if (!cards.includes(token)) fail(`Home HeroCard locked-surface contract is missing: ${token}`);
-  if (!expandable.includes("backgroundColor: borderless ? 'transparent' : theme.colors.surfaceSection")) fail('Borderless Guide/Food Log sections must remain integrated with the page canvas.');
+  for (const token of ['quietSurface', "rgba(255,255,255,0.44)", "borderless ? 'transparent' : theme.colors.surfaceSection"]) if (!expandable.includes(token)) fail(`Guide/Food Log quiet shared surface contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
   const buttons = read('src/modernization-preview/components/Button.tsx');
+  for (const token of ['export function ThemeToggle', "accessibilityRole=\"switch\"", 'themeToggleThumb', "translateX: dark ? 0 : 24"]) if (!buttons.includes(token)) fail(`Compact shared theme toggle contract is missing: ${token}`);
   for (const token of ['authenticatedRadius', 'borderRadius: previewRadii.pill', "variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius"]) if (!buttons.includes(token)) fail(`Canonical flat authenticated Button contract is missing: ${token}`);
   for (const forbidden of ['PrimaryButtonFill', 'LinearGradient', 'previewPrimaryHighlight']) if (buttons.includes(forbidden)) fail(`Authenticated Button must stay flat and shared rather than restoring embossed/gradient treatment: ${forbidden}`);
 }
@@ -276,7 +277,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food details"', 'closeLabel="Close food details"', 'FoodDetailMetric', 'Default serving', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'FoodDetailMetric', 'label="Serving"', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }

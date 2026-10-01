@@ -20,6 +20,7 @@ export function ExpandableSection({
   borderless = false,
   showDivider = true,
   countTone = 'neutral',
+  quietSurface = false,
 }: {
   title: string;
   icon?: ReactNode;
@@ -31,6 +32,7 @@ export function ExpandableSection({
   borderless?: boolean;
   showDivider?: boolean;
   countTone?: 'accent' | 'neutral';
+  quietSurface?: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -55,9 +57,12 @@ export function ExpandableSection({
       style={[
         styles.section,
         borderless && styles.borderlessSection,
+        quietSurface && styles.quietSection,
         {
-          backgroundColor: borderless ? 'transparent' : theme.colors.surfaceSection,
-          borderColor: borderless ? 'transparent' : theme.colors.border,
+          backgroundColor: quietSurface
+            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.44)'
+            : borderless ? 'transparent' : theme.colors.surfaceSection,
+          borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
         },
       ]}
     >
@@ -104,7 +109,7 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceSoft }]}> 
+    <View style={[styles.primaryInsight, { backgroundColor: theme.mode === 'dark' ? 'rgba(120,173,158,0.11)' : 'rgba(63,117,101,0.07)' }]}> 
       <View style={styles.insightGlyphWrap}>
         <HighlightIcon size={20} color={theme.accent.foreground} />
       </View>
@@ -124,6 +129,7 @@ export function GuideSection({
       collapsedContent={primaryInsight}
       borderless
       showDivider={false}
+      quietSurface
     >
       {primaryInsight}
       {showSupporting ? supporting.map((item) => (
@@ -139,6 +145,7 @@ export function GuideSection({
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
   borderlessSection: { borderWidth: 0 },
+  quietSection: { borderRadius: 22 },
   headerPressable: { width: '100%' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },

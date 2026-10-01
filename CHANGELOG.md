@@ -1,3 +1,11 @@
+## 2026-10-01 — Today conformance refinement
+
+- Replaced the generic circular Top Nav theme icon control with the shared compact pill ThemeToggle matching the approved Today direction.
+- Aligned the Bottom Nav active circle behind the raised center Add control and strengthened the glassy active-layer visibility without turning it into a heavy green tab.
+- Added a reusable quiet-section surface for Guide/Food Log so the sections remain softly grouped rather than heavy-carded or fully transparent.
+- Refined the shared large Food Details and compact Delete confirmation modal variants with stronger controlled scrims, softer borderless elevation, updated sizing, and clearer food metadata/metric labels.
+- Preview-only change; production authenticated UI, Firebase/stores, billing, Brain/domain behavior, native migration and real-user data are unchanged.
+
 ## 2026-10-01 — Modernization Preview Today visual-lock construction
 
 - Added the approved custom Today/navigation/metric icon family as neutral repository SVG assets and lightweight React Native SVG runtime components; History and Eaten use the final corrected locked designs.

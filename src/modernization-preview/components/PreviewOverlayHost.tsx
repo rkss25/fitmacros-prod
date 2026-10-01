@@ -123,22 +123,22 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const serving = log.serving || template?.serving || '1 serving';
   const details = log.details || template?.details || buildFoodDetailExplanation(log.name, description, serving);
   return (
-    <ModalWindowShell variant="details" title="Food details" closeLabel="Close food details" maxWidth={620} onClose={close}>
+    <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={620} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={104} photoAttached />
+        <FoodThumbnail label={log.name} size={116} photoAttached />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
         </View>
       </View>
       <View accessibilityLabel={`${log.calories.toLocaleString()} calories, ${log.proteinG} grams protein, ${log.carbsG} grams carbohydrates, ${log.fatG} grams fat`} style={styles.foodDetailMetrics}>
-        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} value={log.calories.toLocaleString()} unit="kcal" />
-        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} value={`${log.proteinG}g`} unit="P" />
-        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} value={`${log.carbsG}g`} unit="C" />
-        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} value={`${log.fatG}g`} unit="F" />
+        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} value={log.calories.toLocaleString()} unit="Calories" />
+        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} value={`${log.proteinG}g`} unit="Protein" />
+        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} value={`${log.carbsG}g`} unit="Carbs" />
+        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} value={`${log.fatG}g`} unit="Fats" />
       </View>
       <View style={[styles.foodMetaList, { borderTopColor: theme.colors.divider }]}>
-        <FoodMetaItem icon={previewIcons.weight} label="Default serving" value={serving} />
+        <FoodMetaItem icon={previewIcons.weight} label="Serving" value={serving} />
         <FoodMetaItem icon={previewIcons.mealLog} label="Category" value={log.category} />
         <FoodMetaItem icon={previewIcons.calendar} label="Logged" value={formatDateTime(log.timestamp)} />
       </View>
@@ -506,7 +506,13 @@ function ConfirmationOverlay({
       dispatch({ type: 'SET_TOAST', message: 'Account deletion confirmed.', tone: 'info' });
     }
   };
-  const title = action === 'delete-account' ? 'Delete account?' : action === 'delete-template' ? 'Delete template?' : 'Delete record?';
+  const title = action === 'delete-account'
+    ? 'Delete account?'
+    : action === 'delete-template'
+      ? 'Delete template?'
+      : action === 'delete-food-log'
+        ? 'Delete food?'
+        : 'Delete record?';
   return (
     <ConfirmationDialogShell
       title={title}
@@ -563,7 +569,7 @@ const styles = StyleSheet.create({
   foodDetailMetrics: { flexDirection: 'row', gap: previewSpacing.xs },
   foodDetailMetric: { flex: 1, minHeight: 92, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: previewSpacing.xs },
   foodDetailMetricValue: { fontSize: 18, lineHeight: 22 },
-  foodDetailMetricUnit: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  foodDetailMetricUnit: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   foodMetaList: { borderTopWidth: StyleSheet.hairlineWidth },
   foodMetaItem: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },

@@ -79,6 +79,7 @@ export default function PreviewHomeScreen() {
         count={todayLogs.length}
         collapsible
         borderless
+        quietSurface
       >
         <RecordList
           items={todayLogs}

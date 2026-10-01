@@ -69,11 +69,16 @@ function CenteredModalShell({
     Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
   );
   const Close = previewIcons.close;
+  const scrim = variant === 'details'
+    ? theme.mode === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(23,30,27,0.36)'
+    : variant === 'confirmation'
+      ? theme.mode === 'dark' ? 'rgba(0,0,0,0.62)' : 'rgba(23,30,27,0.32)'
+      : theme.colors.scrim;
   useOverlayDismiss(onClose);
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
       <View style={[styles.composerOverlay, { pointerEvents: "box-none" }]}>
-        {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }]} /> : null}
+        {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
         <Reanimated.View
           accessibilityViewIsModal
           entering={FadeIn.duration(motion.standard)}
@@ -214,11 +219,11 @@ const styles = StyleSheet.create({
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  detailsPanel: { borderRadius: 30, minHeight: 460 },
-  confirmationPanel: { borderRadius: 26, minHeight: 248 },
+  detailsPanel: { borderRadius: 30, minHeight: 520, borderWidth: 0 },
+  confirmationPanel: { borderRadius: 26, minHeight: 220, borderWidth: 0 },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
-  detailsHeader: { minHeight: 70, paddingHorizontal: previewSpacing.lg },
-  confirmationHeader: { minHeight: 66, paddingHorizontal: previewSpacing.lg },
+  detailsHeader: { minHeight: 68, paddingHorizontal: previewSpacing.lg },
+  confirmationHeader: { minHeight: 60, paddingHorizontal: previewSpacing.lg },
   composerTitle: { flex: 1 },
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },

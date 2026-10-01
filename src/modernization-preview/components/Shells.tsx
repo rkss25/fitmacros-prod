@@ -11,7 +11,7 @@ import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
 import type { PreviewPrimaryRoute } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
-import { IconButton } from './Button';
+import { IconButton, ThemeToggle } from './Button';
 import { BottomNavSurface } from './TodaySurfaceShapes';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
@@ -32,7 +32,7 @@ function bottomNavIndicatorGeometry(width: number, route: PreviewPrimaryRoute) {
   const indicatorHeight = isCenter ? BOTTOM_NAV_ACTIVE_CIRCLE_SIZE : 52;
   return {
     x: BOTTOM_NAV_SIDE_PADDING + routeIndex * slotWidth + (slotWidth - indicatorWidth) / 2,
-    y: (previewLayout.bottomNavHeight - indicatorHeight) / 2,
+    y: isCenter ? -6 : (previewLayout.bottomNavHeight - indicatorHeight) / 2,
     width: indicatorWidth,
     height: indicatorHeight,
     radius: isCenter ? indicatorHeight / 2 : 18,
@@ -142,7 +142,6 @@ export function AuthenticatedTopNav() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const Bell = previewIcons.topNotifications;
-  const Theme = theme.mode === 'dark' ? previewIcons.lightTheme : previewIcons.darkTheme;
   const horizontalInset = authenticatedHorizontalInset(width);
   const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
 
@@ -171,11 +170,9 @@ export function AuthenticatedTopNav() {
         <View style={styles.topNavDefaultRow}>
           <BrandLockup />
           <View style={styles.topNavActions}>
-            <IconButton
-              framed
-              label={theme.mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              onPress={() => dispatch({ type: 'SET_THEME', mode: theme.mode === 'dark' ? 'light' : 'dark' })}
-              icon={<Theme size={20} color={theme.colors.neutralIcon} />}
+            <ThemeToggle
+              mode={theme.mode}
+              onToggle={() => dispatch({ type: 'SET_THEME', mode: theme.mode === 'dark' ? 'light' : 'dark' })}
             />
             <IconButton
               label="Notifications"
@@ -262,8 +259,8 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
     if (!navWidth) return;
     const target = bottomNavIndicatorGeometry(navWidth, activeRoute);
     const targetOpacity = activeRoute === 'food'
-      ? theme.mode === 'dark' ? 0.56 : 0.72
-      : theme.mode === 'dark' ? 0.40 : 0.58;
+      ? theme.mode === 'dark' ? 0.92 : 0.96
+      : theme.mode === 'dark' ? 0.86 : 0.94;
     if (motion.reducedMotion) {
       indicatorX.value = target.x;
       indicatorY.value = target.y;
@@ -327,9 +324,9 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
             styles.bottomActiveIndicator,
             {
               backgroundColor: activeRoute === 'food'
-                ? theme.mode === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(63,117,101,0.11)'
-                : theme.mode === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(63,117,101,0.075)',
-              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(63,117,101,0.13)',
+                ? theme.mode === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(63,117,101,0.14)'
+                : theme.mode === 'dark' ? 'rgba(255,255,255,0.11)' : 'rgba(63,117,101,0.10)',
+              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(63,117,101,0.12)',
             },
             indicatorStyle,
           ]}
@@ -461,7 +458,7 @@ const styles = StyleSheet.create({
   topNav: { minHeight: previewLayout.topNavHeight, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative', flexShrink: 0 },
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
+  topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
   bottomNav: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'visible', position: 'relative' },
   bottomNavSurface: { ...StyleSheet.absoluteFillObject, zIndex: 0 },

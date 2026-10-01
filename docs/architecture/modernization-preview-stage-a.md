@@ -4,6 +4,14 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today conformance refinement
+
+The approved Today construction now continues directly on `main` as one consolidated implementation batch. The shared Top Nav uses a compact pill ThemeToggle instead of the generic circular framed icon control. The floating Bottom Nav keeps the locked deep cradle, but the moving active layer now aligns behind the raised Add action as a visibly larger circle and remains a restrained glassy pill behind standard destinations.
+
+Guide and Food Log now use a reusable quiet-section surface rather than either a heavy card or complete transparency. Food Details remains a large centered floating modal and Delete remains a compact centered confirmation; the shared modal shell now owns stronger variant-specific scrims, borderless elevated panels, and size/radius differences while preserving common dismissal/accessibility behavior. Food Details uses the locked metric icon/color family and clearer Serving/Category/Logged rows.
+
+This remains isolated Modernization Preview work only. Production authenticated UI, Firebase/stores, billing, Brain/domain logic, native migration, and real-user data remain unchanged. Runtime browser/PWA/native visual review is still required before Today is visually accepted.
+
 ## 2026-10-01 Today locked-visual construction pass
 
 The Today Preview now consumes the explicitly approved 2026-10-01 visual-source locks instead of the temporary Lucide/flat-surface placeholders. The locked Today/Home, History, Add, Insights, More, Guide, Eaten, Food, Calories, Burned, Protein, Carbs and Fats silhouettes are stored as repository SVG assets and implemented as lightweight React Native SVG components through the existing semantic icon registry.

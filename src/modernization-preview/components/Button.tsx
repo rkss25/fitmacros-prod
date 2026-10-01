@@ -1,7 +1,8 @@
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native';
 
-import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
+import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 
@@ -110,6 +111,49 @@ export function IconButton({
   );
 }
 
+export function ThemeToggle({
+  mode,
+  onToggle,
+}: {
+  mode: PreviewResolvedThemeMode;
+  onToggle: () => void;
+}) {
+  const theme = usePreviewTheme();
+  const dark = mode === 'dark';
+  const Icon = dark ? previewIcons.darkTheme : previewIcons.lightTheme;
+
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      accessibilityState={{ checked: dark }}
+      onPress={onToggle}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.themeToggle,
+        {
+          backgroundColor: dark ? '#2D3338' : '#FFFFFF',
+          borderColor: dark ? 'rgba(255,255,255,0.12)' : theme.colors.border,
+        },
+        theme.shadows.subtle,
+        pressed && { transform: [{ scale: 1.035 }], opacity: 0.92 },
+      ]}
+    >
+      <View
+        style={[
+          styles.themeToggleThumb,
+          {
+            backgroundColor: dark ? '#3B444A' : '#FFF3CF',
+            transform: [{ translateX: dark ? 0 : 24 }],
+          },
+        ]}
+      >
+        <Icon size={17} color={dark ? '#DCE5E1' : '#E3A52B'} strokeWidth={2.1} />
+      </View>
+    </Pressable>
+  );
+}
+
 export function CircularActionButton({
   icon,
   label,
@@ -164,6 +208,22 @@ const styles = StyleSheet.create({
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
     borderRadius: previewRadii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeToggle: {
+    width: 58,
+    height: 34,
+    borderRadius: previewRadii.pill,
+    borderWidth: 1,
+    padding: 2,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  themeToggleThumb: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
