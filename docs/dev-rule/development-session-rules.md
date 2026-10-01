@@ -23,3 +23,5 @@ Prove removals with imports, runtime/configuration, scripts, tests, and external
 ## Evidence
 
 Run focused checks during work and relevant typecheck, test, build, hygiene, architecture, and release checks before delivery. Native/runtime/deployment claims require real evidence. Update active documentation, `CHANGELOG.md`, and `DELETIONS.md` truthfully; historical records may remain historical.
+
+For an explicitly authorized Firebase release, use the repository-owned scripts rather than reconstructing commands: `bash scripts/deploy-firestore.sh fitmacros-219b1`, `bash scripts/deploy-firebase-full.sh fitmacros-219b1`, and `bash scripts/verify-firebase-backend.sh fitmacros-219b1`. These commands are release operations, not routine local validation.
