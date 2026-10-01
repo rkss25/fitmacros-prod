@@ -12,10 +12,11 @@ import type { PreviewPrimaryRoute } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
 import { IconButton } from './Button';
+import { BottomNavSurface } from './TodaySurfaceShapes';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 8;
-const BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 58;
+const BOTTOM_NAV_ACTIVE_CIRCLE_SIZE = 66;
 let previousBottomNavRoute: PreviewPrimaryRoute = 'home';
 let previousBottomNavWidth = 0;
 
@@ -27,8 +28,8 @@ function bottomNavIndicatorGeometry(width: number, route: PreviewPrimaryRoute) {
   const isCenter = route === 'food';
   const indicatorWidth = isCenter
     ? BOTTOM_NAV_ACTIVE_CIRCLE_SIZE
-    : Math.min(92, Math.max(52, slotWidth - 10));
-  const indicatorHeight = isCenter ? BOTTOM_NAV_ACTIVE_CIRCLE_SIZE : 54;
+    : Math.min(92, Math.max(54, slotWidth - 10));
+  const indicatorHeight = isCenter ? BOTTOM_NAV_ACTIVE_CIRCLE_SIZE : 52;
   return {
     x: BOTTOM_NAV_SIDE_PADDING + routeIndex * slotWidth + (slotWidth - indicatorWidth) / 2,
     y: (previewLayout.bottomNavHeight - indicatorHeight) / 2,
@@ -229,14 +230,8 @@ function BottomNavDestination({
     >
       <Animated.View style={[styles.bottomItemContent, contentStyle]}>
         {isAdd ? (
-          <View
-            style={[
-              styles.addCircle,
-              { backgroundColor: active ? theme.accent.hover : theme.accent.base },
-              active && theme.shadows.subtle,
-            ]}
-          >
-            <Icon size={25} color="#FFFFFF" strokeWidth={2.2} />
+          <View style={[styles.addCircle, active && theme.shadows.subtle]}>
+            <Icon size={58} color={active ? theme.accent.hover : theme.accent.base} />
           </View>
         ) : (
           <>
@@ -266,7 +261,9 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
   useEffect(() => {
     if (!navWidth) return;
     const target = bottomNavIndicatorGeometry(navWidth, activeRoute);
-    const targetOpacity = activeRoute === 'food' ? 0 : theme.mode === 'dark' ? 0.4 : 0.58;
+    const targetOpacity = activeRoute === 'food'
+      ? theme.mode === 'dark' ? 0.56 : 0.72
+      : theme.mode === 'dark' ? 0.40 : 0.58;
     if (motion.reducedMotion) {
       indicatorX.value = target.x;
       indicatorY.value = target.y;
@@ -317,19 +314,22 @@ export function FloatingBottomNav({ activeRoute }: { activeRoute: PreviewPrimary
           {
             maxWidth: previewLayout.bottomNavMaxWidth,
             height: previewLayout.bottomNavHeight,
-            backgroundColor: theme.colors.surfaceRaised,
-            borderColor: theme.colors.border,
           },
           theme.shadows.raised,
         ]}
       >
+        <View pointerEvents="none" style={styles.bottomNavSurface}>
+          <BottomNavSurface mode={theme.mode} />
+        </View>
         <Animated.View
           pointerEvents="none"
           style={[
             styles.bottomActiveIndicator,
             {
-              backgroundColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.72)',
-              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(63,117,101,0.10)',
+              backgroundColor: activeRoute === 'food'
+                ? theme.mode === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(63,117,101,0.11)'
+                : theme.mode === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(63,117,101,0.075)',
+              borderColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.16)' : 'rgba(63,117,101,0.13)',
             },
             indicatorStyle,
           ]}
@@ -463,12 +463,13 @@ const styles = StyleSheet.create({
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 0 },
   bottomNavWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
-  bottomNav: { width: '100%', borderWidth: 1, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'hidden' },
-  bottomItem: { flex: 1, minWidth: 58, height: 66, zIndex: 1, alignItems: 'center', justifyContent: 'center' },
+  bottomNav: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'visible', position: 'relative' },
+  bottomNavSurface: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
+  bottomItem: { flex: 1, minWidth: 58, height: previewLayout.bottomNavHeight, zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bottomActiveIndicator: { position: 'absolute', left: 0, top: 0, zIndex: 0, borderWidth: StyleSheet.hairlineWidth },
+  bottomActiveIndicator: { position: 'absolute', left: 0, top: 0, zIndex: 1, borderWidth: StyleSheet.hairlineWidth },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
-  addCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  addCircle: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: -11 }] },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
