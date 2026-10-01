@@ -41,24 +41,24 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
 
   const colors = dark
     ? {
-        canvas: '#111315',
-        surface: '#1A1D20',
-        surfaceHero: '#1A1D20',
-        surfaceSection: '#1B1F22',
-        surfaceEntry: '#272C31',
-        surfaceSoft: '#202428',
-        surfaceSecondary: '#262B30',
-        surfaceNeutral: '#22262A',
-        surfaceNeutralStrong: '#2A2F33',
-        surfaceRaised: '#2B3035',
+        canvas: '#17191B',
+        surface: '#191B1D',
+        surfaceHero: '#1A1C1E',
+        surfaceSection: '#1A1C1E',
+        surfaceEntry: '#1E2123',
+        surfaceSoft: '#1C1F21',
+        surfaceSecondary: '#202326',
+        surfaceNeutral: '#1B1E20',
+        surfaceNeutralStrong: '#202326',
+        surfaceRaised: '#222527',
         text: '#F4F5F3',
-        textMuted: '#B2B7B3',
-        textSoft: '#8F9691',
-        border: '#343A3F',
-        borderStrong: '#434A4F',
-        divider: '#2C3236',
-        neutralIcon: '#C0C5C1',
-        scrim: 'rgba(0, 0, 0, 0.58)',
+        textMuted: '#B5BAB6',
+        textSoft: '#919692',
+        border: '#272B2E',
+        borderStrong: '#2E3336',
+        divider: '#24282B',
+        neutralIcon: '#C3C8C4',
+        scrim: 'rgba(0, 0, 0, 0.52)',
       }
     : {
         canvas: '#F7F9F8',
@@ -90,12 +90,12 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     metricPresentation,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
-      subtle: { boxShadow: `0px 4px 12px rgba(11, 33, 25, ${dark ? 0.22 : 0.075})` },
-      raised: { boxShadow: `0px 8px 22px rgba(11, 33, 25, ${dark ? 0.34 : 0.12})` },
+      subtle: { boxShadow: `0px 3px 10px rgba(0, 0, 0, ${dark ? 0.08 : 0.075})` },
+      raised: { boxShadow: `0px 7px 18px rgba(0, 0, 0, ${dark ? 0.14 : 0.12})` },
     } : dark
       ? {
-          subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.22 },
-          raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.34 },
+          subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.10, shadowRadius: 8, elevation: 1 },
+          raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 14, elevation: 3 },
         }
       : previewElevation,
   });

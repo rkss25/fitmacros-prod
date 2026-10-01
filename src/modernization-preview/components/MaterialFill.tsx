@@ -5,7 +5,7 @@ import { createPreviewCloudLayout, hexToRgba, previewMaterialTones, type Preview
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
 function toneColor(tone: PreviewCloudTone, tones: ReturnType<typeof previewMaterialTones>) {
-  return tone === 'highlight' ? tones.highlight : tone === 'deep' ? tones.deep : tones.soft;
+  return tone === 'shallow' ? tones.shallow : tone === 'deep' ? tones.deep : tones.soft;
 }
 
 export function MaterialFill({
@@ -24,7 +24,7 @@ export function MaterialFill({
     () => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7),
     [color, id, variant],
   );
-  const cloudStrength = theme.mode === 'dark' ? 0.62 : 1;
+  const cloudStrength = theme.mode === 'dark' ? 0.72 : 1;
 
   const webStyle = Platform.OS === 'web'
     ? ({
@@ -35,7 +35,7 @@ export function MaterialFill({
             const opacity = cloud.opacity * cloudStrength;
             return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.58)} 30%, transparent 74%)`;
           }),
-          `linear-gradient(145deg, ${tones.soft} 0%, ${tones.base} 56%, ${tones.deep} 100%)`,
+          `linear-gradient(145deg, ${tones.base} 0%, ${tones.base} 42%, ${tones.shallow} 64%, ${tones.soft} 82%, ${tones.deep} 100%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: tones.base };
@@ -50,12 +50,12 @@ export function MaterialFill({
             style={[
               styles.nativeCloud,
               {
-                width: `${Math.min(125, cloud.rx * 1.9)}%`,
-                height: `${Math.min(125, cloud.ry * 1.9)}%`,
+                width: `${Math.min(130, cloud.rx * 1.9)}%`,
+                height: `${Math.min(130, cloud.ry * 1.9)}%`,
                 left: `${cloud.x - cloud.rx * 0.95}%`,
                 top: `${cloud.y - cloud.ry * 0.95}%`,
                 backgroundColor: cloudColor,
-                opacity: cloud.opacity * cloudStrength * 0.42,
+                opacity: cloud.opacity * cloudStrength * 0.46,
               } as ViewStyle,
             ]}
           />

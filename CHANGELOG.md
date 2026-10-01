@@ -1,3 +1,14 @@
+## 2026-10-01 — Dark hierarchy, concurrent nav restore and fixed-root PWA viewport
+
+- Changed shrunken Bottom Nav taps to navigate immediately while the whole-nav grow animation continues across route changes through a shared motion provider.
+- Kept Plus rotation in the same persistent shared motion owner so route navigation no longer waits for visual restoration.
+- Rebalanced Dark appearance with a lighter charcoal canvas, much smaller surface elevation steps, dimmer borders/dividers and substantially weaker shadows.
+- Reduced Dark Hero green/blue atmosphere and shadow while leaving Light Hero styling unchanged.
+- Changed shared cloudy material to darkening-only same-hue variation: the bright base is always the brightest point and cloud layers never mix toward white.
+- Kept irregular per-instance cloud layouts but reduced depth so buttons/rings remain bright, especially in Dark mode.
+- Replaced competing global `vh/dvh/WebKit-fill` height ownership with one fixed Expo web root using `position: fixed; inset: 0`.
+- Updated Preview source guards and architecture docs; no production business/domain/Firebase/billing behavior changed.
+
 ## 2026-10-01 — Today final polish and global PWA viewport correction
 
 - Brightened Forest Accent plus positive/destructive action families while keeping the established non-neon semantic palette.

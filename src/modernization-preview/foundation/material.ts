@@ -1,13 +1,13 @@
 import type { PreviewResolvedThemeMode } from './tokens';
 
 export type PreviewMaterialTones = Readonly<{
-  highlight: string;
-  soft: string;
   base: string;
+  shallow: string;
+  soft: string;
   deep: string;
 }>;
 
-export type PreviewCloudTone = 'highlight' | 'soft' | 'deep';
+export type PreviewCloudTone = 'shallow' | 'soft' | 'deep';
 export type PreviewCloud = Readonly<{
   x: number;
   y: number;
@@ -70,23 +70,23 @@ export function hexToRgba(color: string, alpha: number) {
 export function previewMaterialTones(base: string, mode: PreviewResolvedThemeMode = 'light'): PreviewMaterialTones {
   const dark = mode === 'dark';
   return Object.freeze({
-    highlight: mixHex(base, '#FFFFFF', dark ? 0.12 : 0.30),
-    soft: mixHex(base, '#FFFFFF', dark ? 0.055 : 0.14),
     base,
-    deep: mixHex(base, '#000000', dark ? 0.11 : 0.08),
+    shallow: mixHex(base, '#000000', dark ? 0.015 : 0.025),
+    soft: mixHex(base, '#000000', dark ? 0.035 : 0.055),
+    deep: mixHex(base, '#000000', dark ? 0.065 : 0.10),
   });
 }
 
 export function createPreviewCloudLayout(seedValue: string, count = 7): readonly PreviewCloud[] {
   const seed = hashString(seedValue);
-  const tones: PreviewCloudTone[] = ['highlight', 'soft', 'deep', 'highlight', 'deep', 'soft', 'highlight'];
+  const tones: PreviewCloudTone[] = ['shallow', 'soft', 'deep', 'shallow', 'deep', 'soft', 'shallow'];
 
   return Object.freeze(Array.from({ length: count }, (_, index) => {
-    const x = 5 + seededUnit(seed, index * 7) * 90;
-    const y = 4 + seededUnit(seed, index * 7 + 1) * 92;
-    const rx = 24 + seededUnit(seed, index * 7 + 2) * 34;
-    const ry = 20 + seededUnit(seed, index * 7 + 3) * 38;
-    const opacity = 0.20 + seededUnit(seed, index * 7 + 4) * 0.30;
+    const x = 4 + seededUnit(seed, index * 7) * 92;
+    const y = 3 + seededUnit(seed, index * 7 + 1) * 94;
+    const rx = 22 + seededUnit(seed, index * 7 + 2) * 38;
+    const ry = 18 + seededUnit(seed, index * 7 + 3) * 42;
+    const opacity = 0.22 + seededUnit(seed, index * 7 + 4) * 0.24;
     return Object.freeze({
       x,
       y,

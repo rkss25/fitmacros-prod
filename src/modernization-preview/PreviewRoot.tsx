@@ -5,7 +5,7 @@ import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewTheme
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
 import type { PreviewEntryPoint } from './state/types';
 import PreviewNavigator from './PreviewNavigator';
-import { ClosePreviewControl } from './components/Shells';
+import { ClosePreviewControl, PreviewBottomNavMotionProvider } from './components/Shells';
 import { PreviewOverlayHost } from './components/PreviewOverlayHost';
 import { ToastHost } from './components/Feedback';
 
@@ -33,7 +33,9 @@ function PreviewSurface({ onClose }: { onClose: () => void }) {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <PreviewNavigator />
+      <PreviewBottomNavMotionProvider>
+        <PreviewNavigator />
+      </PreviewBottomNavMotionProvider>
       <PreviewOverlayHost />
       <ToastHost />
       <ClosePreviewControl onClose={onClose} />

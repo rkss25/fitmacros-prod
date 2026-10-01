@@ -33,36 +33,39 @@ export default function RootHtml({ children }: PropsWithChildren) {
           rel="stylesheet"
         />
         <style>{`
-          html {
-            width: 100%;
-            height: 100%;
-            min-height: 100%;
-            margin: 0;
-          }
-
+          html,
           body {
             width: 100%;
             height: 100%;
-            min-height: 100dvh;
             margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+          }
+
+          body {
             font-family: Inter, system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
           }
 
           #root {
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            min-height: 100vh;
-            min-height: 100dvh;
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            width: auto;
+            height: auto;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
           }
 
-          @supports (-webkit-touch-callout: none) {
-            body,
-            #root {
-              min-height: -webkit-fill-available;
-            }
+          #root > * {
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
           }
 
           html[data-auth-entry-surface='protected'] .fm-public-chrome {

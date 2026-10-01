@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -17,6 +17,29 @@ import { MaterialFill } from './MaterialFill';
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
+
+type BottomNavSharedValue = { value: number };
+const BottomNavMotionContext = createContext<{
+  scale: BottomNavSharedValue;
+  plusRotation: BottomNavSharedValue;
+} | null>(null);
+
+export function PreviewBottomNavMotionProvider({ children }: { children: ReactNode }) {
+  const scale = useSharedValue(1);
+  const plusRotation = useSharedValue(0);
+  return (
+    <BottomNavMotionContext.Provider value={{ scale, plusRotation }}>
+      {children}
+    </BottomNavMotionContext.Provider>
+  );
+}
+
+function useBottomNavMotionValues() {
+  const context = useContext(BottomNavMotionContext);
+  const fallbackScale = useSharedValue(1);
+  const fallbackPlusRotation = useSharedValue(0);
+  return context ?? { scale: fallbackScale, plusRotation: fallbackPlusRotation };
+}
 
 function authenticatedHorizontalInset(width: number) {
   return width >= previewLayout.authenticatedGutterBreakpoint
@@ -170,28 +193,19 @@ function BottomNavDestination({
   active,
   onPress,
   onInteraction,
-  plusRotated = false,
+  plusRotation,
 }: {
   item: (typeof PREVIEW_PRIMARY_ROUTES)[number];
   active: boolean;
   onPress: () => void;
   onInteraction: () => void;
-  plusRotated?: boolean;
+  plusRotation: BottomNavSharedValue;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const scale = useSharedValue(1);
-  const plusRotation = useSharedValue(0);
   const Icon = previewIcons[item.icon];
   const isAdd = item.route === 'food';
-
-  useEffect(() => {
-    if (!isAdd) return;
-    const target = plusRotated ? 45 : 0;
-    plusRotation.value = motion.reducedMotion
-      ? target
-      : withTiming(target, { duration: motion.standard });
-  }, [isAdd, motion.reducedMotion, motion.standard, plusRotated, plusRotation]);
 
   const standardContentStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -247,71 +261,41 @@ function BottomNavDestination({
 export function FloatingBottomNav({
   activeRoute,
   shrunken = false,
-  restoreFromTap = false,
   onInteraction,
 }: {
   activeRoute: PreviewPrimaryRoute;
   shrunken?: boolean;
-  restoreFromTap?: boolean;
   onInteraction: () => void;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
-  const [plusRotated, setPlusRotated] = useState(false);
-  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const navScale = useSharedValue(shrunken ? previewLayout.bottomNavShrinkScale : 1);
+  const { scale: navScale, plusRotation } = useBottomNavMotionValues();
   const bottomOffset = Platform.OS === 'web'
     ? previewLayout.bottomNavBottomGap
     : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
 
   useEffect(() => {
     const target = shrunken ? previewLayout.bottomNavShrinkScale : 1;
-    const duration = !shrunken && restoreFromTap ? BOTTOM_NAV_TAP_RESTORE_DURATION : motion.deliberate;
+    const restoring = !shrunken && navScale.value < 0.999;
     navScale.value = motion.reducedMotion
       ? target
       : withTiming(target, {
-          duration,
-          easing: !shrunken && restoreFromTap ? Easing.out(Easing.cubic) : Easing.inOut(Easing.quad),
+          duration: restoring ? BOTTOM_NAV_TAP_RESTORE_DURATION : motion.deliberate,
+          easing: restoring ? Easing.out(Easing.cubic) : Easing.inOut(Easing.quad),
         });
-  }, [motion.deliberate, motion.reducedMotion, navScale, restoreFromTap, shrunken]);
+  }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
   useEffect(() => {
-    setPlusRotated(activeRoute === 'food');
-  }, [activeRoute]);
-
-  useEffect(() => () => {
-    if (leaveTimer.current) clearTimeout(leaveTimer.current);
-  }, []);
+    const target = activeRoute === 'food' ? 45 : 0;
+    plusRotation.value = motion.reducedMotion
+      ? target
+      : withTiming(target, { duration: motion.standard });
+  }, [activeRoute, motion.reducedMotion, motion.standard, plusRotation]);
 
   const handleNavigate = (route: PreviewPrimaryRoute) => {
     if (route === activeRoute) return;
-    if (leaveTimer.current) {
-      clearTimeout(leaveTimer.current);
-      leaveTimer.current = null;
-    }
-
-    const leavingFood = activeRoute === 'food' && route !== 'food';
-    if (leavingFood) setPlusRotated(false);
-
-    const navigationDelay = motion.reducedMotion
-      ? 0
-      : shrunken
-        ? BOTTOM_NAV_TAP_RESTORE_DURATION
-        : leavingFood
-          ? motion.standard
-          : 0;
-
-    if (navigationDelay > 0) {
-      if (leaveTimer.current) clearTimeout(leaveTimer.current);
-      leaveTimer.current = setTimeout(() => {
-        dispatch({ type: 'NAVIGATE', route });
-        leaveTimer.current = null;
-      }, navigationDelay);
-      return;
-    }
-
     dispatch({ type: 'NAVIGATE', route });
   };
 
@@ -346,7 +330,7 @@ export function FloatingBottomNav({
             key={item.route}
             item={item}
             active={activeRoute === item.route}
-            plusRotated={item.route === 'food' ? plusRotated : false}
+            plusRotation={plusRotation}
             onInteraction={onInteraction}
             onPress={() => handleNavigate(item.route)}
           />
@@ -368,14 +352,12 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     + navBottomOffset
     + previewLayout.bottomNavContentGap;
   const [navShrunken, setNavShrunken] = useState(false);
-  const [navRestoreFromTap, setNavRestoreFromTap] = useState(false);
   const lastScrollY = useRef(0);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
 
-    setNavRestoreFromTap(false);
     if (y <= 24) {
       setNavShrunken(false);
     } else if (delta > 4 && y > 72) {
@@ -424,11 +406,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
       <FloatingBottomNav
         activeRoute={activeRoute}
         shrunken={navShrunken}
-        restoreFromTap={navRestoreFromTap}
-        onInteraction={() => {
-          setNavRestoreFromTap(navShrunken);
-          setNavShrunken(false);
-        }}
+        onInteraction={() => setNavShrunken(false)}
       />
     </View>
   );

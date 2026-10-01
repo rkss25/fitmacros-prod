@@ -4,6 +4,16 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Dark hierarchy + fixed-root PWA corrective
+
+The newest PWA review exposed two remaining structural issues. First, Bottom Nav tap restoration was sequenced before route navigation, which made a shrunken nav visibly wait before switching screens. Bottom Nav motion is now owned above the routed screens so the shared scale and Plus rotation values survive primary-route remounts. Taps dispatch navigation immediately while the nav grows in parallel.
+
+Second, the global PWA viewport fix had too many competing height owners. The web root now uses one fixed viewport owner (`#root { position: fixed; inset: 0; }`) while `html/body` only provide the containing surface and disable outer-page overscroll. The previous `100vh`, `100dvh`, and WebKit fill fallbacks are removed.
+
+Dark appearance was also rebalanced independently from Light: canvas/cards/nav/borders now use smaller tonal steps, shadows are significantly reduced, and the Hero atmosphere is quieter. The shared color-material system now darkens from the bright base only; cloud layers never mix toward white and remain shallow enough to preserve vivid Accent/semantic colors.
+
+Light appearance and the already-approved Today structure remain unchanged.
+
 ## 2026-10-01 Today final-polish + global PWA viewport corrective
 
 The latest review keeps the approved Light-theme composition and focuses on the remaining polish. Accent, positive and destructive action families are brightened while remaining calm/non-neon, and Eaten is separated into a bright aqua semantic family. Food Log header ownership is corrected to Accent.

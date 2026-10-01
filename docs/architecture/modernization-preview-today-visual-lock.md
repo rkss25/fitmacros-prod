@@ -1,3 +1,18 @@
+## Superseding dark-theme + viewport corrective — 2026-10-01
+
+The latest deployed review locks these additional rules:
+
+- Bottom Nav route changes are immediate even when the nav is shrunken. The grow animation runs concurrently with navigation and persists across primary-route remounts through a shared Bottom Nav motion provider.
+- The Plus glyph rotation uses that same persistent shared motion owner so leaving Food can animate back without delaying route navigation.
+- Dark appearance uses a compressed tonal hierarchy rather than Light-mode-style card separation: the canvas is slightly lighter, cards are only marginally lighter than the canvas, borders/dividers are dimmer, and Dark shadows are much weaker.
+- Light appearance remains unchanged.
+- Shared cloudy material now treats the bright semantic/Accent base as the brightest point. Cloud layers may only darken within the same hue family; no white/light cloud mixing is allowed.
+- Cloud depth remains irregular per instance but deliberately shallow so bright controls stay vivid. Dark mode uses an even lighter amount of darkening.
+- The Dark Hero keeps only very faint green/blue atmosphere and a reduced shadow.
+- Global web/PWA viewport ownership is simplified to one fixed Expo root using `position: fixed; inset: 0`. Competing `100vh`, `100dvh`, and `-webkit-fill-available` height owners are retired.
+
+These rules supersede delayed Bottom Nav routing, brightening cloud overlays, high-contrast Dark card elevation, and competing CSS viewport-height fallbacks.
+
 ## Superseding final-polish corrective — 2026-10-01
 
 The latest deployed review locks the following refinements:

@@ -6,7 +6,7 @@ import { createPreviewCloudLayout, previewMaterialTones, type PreviewCloudTone }
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
 function toneColor(tone: PreviewCloudTone, tones: ReturnType<typeof previewMaterialTones>) {
-  return tone === 'highlight' ? tones.highlight : tone === 'deep' ? tones.deep : tones.soft;
+  return tone === 'shallow' ? tones.shallow : tone === 'deep' ? tones.deep : tones.soft;
 }
 
 export function MaterialRingGraphic({
@@ -27,7 +27,7 @@ export function MaterialRingGraphic({
   const baseGradientId = `ring-base-${id}`;
   const tones = previewMaterialTones(color, theme.mode);
   const clouds = useMemo(
-    () => createPreviewCloudLayout(`ring-${id}-${color}`, 4),
+    () => createPreviewCloudLayout(`ring-${id}-${color}`, 5),
     [color, id],
   );
   const radius = (size - stroke) / 2;
@@ -35,17 +35,17 @@ export function MaterialRingGraphic({
   const clampedProgress = Math.max(0, Math.min(1, progress));
   const progressDash = `${circumference * clampedProgress} ${circumference}`;
   const transform = `rotate(-90 ${size / 2} ${size / 2})`;
-  const cloudStrength = theme.mode === 'dark' ? 0.52 : 0.88;
+  const cloudStrength = theme.mode === 'dark' ? 0.66 : 0.92;
 
   return (
     <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
       <Defs>
         <LinearGradient id={baseGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0" stopColor={tones.highlight} />
-          <Stop offset="0.30" stopColor={tones.base} />
-          <Stop offset="0.56" stopColor={tones.soft} />
-          <Stop offset="0.80" stopColor={tones.deep} />
-          <Stop offset="1" stopColor={tones.base} />
+          <Stop offset="0" stopColor={tones.base} />
+          <Stop offset="0.42" stopColor={tones.base} />
+          <Stop offset="0.68" stopColor={tones.shallow} />
+          <Stop offset="0.84" stopColor={tones.soft} />
+          <Stop offset="1" stopColor={tones.deep} />
         </LinearGradient>
         {clouds.map((cloud, index) => {
           const cloudId = `ring-cloud-${id}-${index}`;
@@ -87,7 +87,7 @@ export function MaterialRingGraphic({
           r={radius}
           stroke={`url(#ring-cloud-${id}-${index})`}
           strokeWidth={stroke}
-          strokeOpacity={theme.mode === 'dark' ? 0.42 : 0.62}
+          strokeOpacity={theme.mode === 'dark' ? 0.40 : 0.58}
           fill="none"
           strokeLinecap="round"
           strokeDasharray={progressDash}
