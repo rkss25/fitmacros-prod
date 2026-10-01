@@ -94,6 +94,7 @@ export default function PreviewHomeScreen() {
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}
                   size={40}
+                  icon="delete"
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}
