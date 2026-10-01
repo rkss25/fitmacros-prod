@@ -155,9 +155,6 @@ PASS:
 
 - `node scripts/validate-modernization-preview.mjs`;
 - `node scripts/validate-expo-routing.mjs`;
-- `node scripts/validate-phase1e-design-system.mjs`;
-- `node scripts/validate-authenticated-mobile-uiux.mjs`;
-- `node scripts/validate-uiux-web-visual-parity.mjs`;
 - `node scripts/validate-brain-runtime-compatibility.mjs` — 31 canonical named scenarios;
 - `node scripts/validate-expo-web-foundation.mjs --source-only`;
 - package-lock offline package-lock-only reconciliation;

@@ -27,10 +27,10 @@ Use this checklist together with the current code and `npm run release:validate`
 
 ## Native release
 
-- Run `npm run migration:phase2a:validate` plus the currently applicable later native-phase validators.
-- Run `npm run native:doctor` and clean CNG generation before native compile/release diagnosis. Generated root `ios/` and `android/` are temporary outputs, not repository source.
+- Native development is currently deferred. Do not use the frozen Expo / React Native baseline as native release evidence.
+- When native work resumes, begin with a fresh code audit, then run current Expo diagnostics and clean CNG generation before native compile/release diagnosis. Generated root `ios/` and `android/` are temporary outputs, not repository source.
 - Verify the EAS project and remote signing credentials for the intended build profile; never commit signing secrets.
-- Verify Apple associated domains and Android Digital Asset Links using real signing identifiers when Phase 2B link configuration is implemented.
+- Verify Apple associated domains and Android Digital Asset Links using real signing identifiers.
 - Complete physical-device checks for auth, email links, keyboard, navigation, safe areas, camera/scanner, purchase, restore, background/resume, and offline behavior.
 
 ## Store submission

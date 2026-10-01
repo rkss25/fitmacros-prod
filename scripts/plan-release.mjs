@@ -214,7 +214,7 @@ function printText() {
   console.log('Recommended validation:');
   console.log('  npm run validate');
   if (needs.vercelDeploy) console.log('  npm run web:build');
-  if (needs.nativeValidation) console.log('  npm run migration:phase1l:validate');
+  if (needs.nativeValidation) console.log('  npm run expo:typecheck');
   if (needs.nativeBuild) {
     console.log('  npm run native:doctor');
     console.log('  npm run native:prebuild:clean');

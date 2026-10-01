@@ -1,5 +1,16 @@
 # fitmacros deletion ledger
 
+## 2026-10-01 — Historical React Native migration-control retirement
+
+Removed the retired historical migration authority after the product direction moved to Modernization Preview with the existing Expo / React Native implementation retained as a frozen code baseline:
+
+- `docs/migration/react-native/**` phase, evidence, gate, checkpoint, and migration-control material;
+- `.maestro/phase2m/**` migration-only flows;
+- migration-specific agent skills and phase/native migration helper scripts;
+- retired `migration:*`, native migration, and migration UI/UX package commands.
+
+Current replacements are the generic engineering guidance in `AGENTS.md`, `docs/dev-rule/`, `docs/architecture/repository-structure.md`, and current repository/release validators. This removes process authority, not application capability: Brain/domain, Firebase, Functions, Firestore rules, billing, consent, ads, auth, PWA, routing, public flows, and the frozen Expo baseline remain in place. Validated with repository hygiene, forward ownership, release workflow, production readiness, and asset checks.
+
 ## 2026-09-14 — Local tracked artifact cleanup
 
 Workflow 2 validation found a root `.DS_Store` still tracked by Git even though `.gitignore` already excludes `.DS_Store`. The clean handoff omits this generated macOS artifact. The GitHub-linked local repository must remove it once with `git rm -f .DS_Store` so `repo:hygiene:validate` can pass and future macOS metadata stays ignored. No product source or runtime behavior is removed.
@@ -310,4 +321,3 @@ Preserved after reference verification:
 
 - Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.native.tsx` as a platform-only filename and promoted the same React Native implementation to `src/features/protected/universal/AuthenticatedFeatureRouteScreen.tsx`. This is a move, not feature removal: native routes still use the same React Native compile surface, and Metro web can now resolve the base Expo route import while web-specific route files keep their direct feature owners.
 - Removed `src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts`; the universal `.tsx` runtime now supplies its own implementation and types, so the declaration-only shim is obsolete.
-

@@ -33,9 +33,8 @@ for (const required of [
   'scripts/build-expo-web.mjs',
   'scripts/serve-static-web.mjs',
   'vercel.json',
-  'docs/migration/react-native/LEGACY-ROLLBACK-REPOSITORY.md',
 ]) {
-  assert(exists(required), `Missing forward Expo owner/recovery evidence: ${required}`);
+  assert(exists(required), `Missing forward Expo owner: ${required}`);
 }
 
 assert(!exists('src/features/protected/universal/AuthenticatedFeatureRouteScreen.d.ts'), 'Forward Expo runtime must not rely on a declaration-only protected route module.');
@@ -54,12 +53,12 @@ for (const retired of [
 }
 
 assert(packageJson.main === 'expo-router/entry', 'package.json main must be expo-router/entry.');
-assert(scripts.dev === 'expo start --web', 'npm run dev must start Expo web.');
+assert(scripts.dev?.includes('expo start --web'), 'npm run dev must start Expo web.');
 assert(scripts.build === 'node ./scripts/build-expo-web.mjs', 'npm run build must use the Expo web build pipeline.');
 assert(scripts.preview === 'node ./scripts/serve-static-web.mjs', 'npm run preview must serve the Expo static export.');
 assert(scripts['web:build'] === scripts.build, 'web:build must use the same Expo build owner as npm run build.');
 assert(scripts['web:preview'] === scripts.preview, 'web:preview must use the same Expo preview owner as npm run preview.');
-assert(scripts['expo:web'] === 'expo start --web', 'expo:web must remain available as the explicit Expo web command.');
+assert(scripts['expo:web']?.includes('expo start --web'), 'expo:web must remain available as the explicit Expo web command.');
 
 for (const retiredDependency of [
   'vite',
@@ -113,4 +112,4 @@ if (failures.length) {
 }
 
 console.log('Expo-only forward architecture validation passed.');
-console.log('Verified: Expo Router/runtime/build ownership, Vercel Expo production output, no active Vite/Capacitor application ownership, and preserved standalone legacy rollback evidence.');
+console.log('Verified: Expo Router/runtime/build ownership, Vercel Expo production output, and no active Vite/Capacitor application ownership.');

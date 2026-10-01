@@ -1,3 +1,9 @@
+## 2026-10-01 — Historical migration-control retirement
+
+- Retired historical React Native migration phase ledgers, evidence gates, migration-specific validators, Maestro flows, helper scripts, and migration-only agent skills from the active repository baseline.
+- Replaced active migration-era engineering, release, and architecture guidance with current source-of-truth, Modernization Preview, frozen-baseline, deferred-native, validation, and ownership guidance.
+- Preserved the Expo / React Native source baseline and all protected Brain, Firebase, Functions, rules, billing, entitlement, consent, ads, authentication, PWA, and product behavior.
+
 ## 2026-09-30 — Today mockup alignment and Preview entry launchers
 
 - Restored Today to the approved two-page Nutrients/Weight hero carousel and removed the incorrectly reintroduced Home mode tabs, date navigator, Weight quick-range selector and Weight Log.
