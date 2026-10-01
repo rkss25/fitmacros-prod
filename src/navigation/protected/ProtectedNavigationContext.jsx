@@ -1,12 +1,6 @@
 import { createContext, useContext } from 'react';
 
 const ProtectedNavigationContext = createContext(null);
-const testNavigationFallback = Object.freeze({
-  activeTab: 'dashboard',
-  navigateToTab() {},
-  navigateToMoreScreen() {},
-});
-
 export function ProtectedNavigationProvider({ children, value }) {
   return (
     <ProtectedNavigationContext.Provider value={value || null}>
@@ -20,7 +14,11 @@ export function useProtectedNavigation() {
 
   if (!navigation) {
     if (import.meta.env.MODE === 'test') {
-      return testNavigationFallback;
+      return {
+        activeTab: 'dashboard',
+        navigateToTab() {},
+        navigateToMoreScreen() {},
+      };
     }
     throw new Error('useProtectedNavigation must be used inside the Expo protected navigation provider.');
   }
