@@ -3,6 +3,7 @@ import {
   previewAccentFamilies,
   previewElevation,
   previewMetricColors,
+  previewMetricPresentation,
   previewPublicPalette,
   previewStatusColors,
   type PreviewAccentName,
@@ -26,16 +27,8 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     surface: dark ? darkAccentPresentation[accentName].surface : accentFamily.soft,
   });
 
-  // Keep the locked semantic hues as the foundation, while giving Light appearance
-  // slightly stronger presentation values so charts/rings/icons do not look washed out.
-  const metrics = dark ? previewMetricColors : Object.freeze({
-    calories: '#C8713E',
-    eaten: '#C8713E',
-    burned: '#C8713E',
-    protein: '#B96064',
-    carbs: '#78914E',
-    fats: '#85627E',
-  });
+  const metrics = previewMetricColors;
+  const metricPresentation = previewMetricPresentation;
 
   const colors = dark
     ? {
@@ -81,6 +74,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     accent,
     colors,
     metrics,
+    metricPresentation,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
       subtle: { boxShadow: `0px 4px 12px rgba(11, 33, 25, ${dark ? 0.22 : 0.075})` },
