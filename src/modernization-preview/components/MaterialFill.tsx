@@ -1,37 +1,66 @@
+import { useId, useMemo } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { hexToRgba, previewMaterialTones } from '../foundation/material';
+import { createPreviewCloudLayout, hexToRgba, previewMaterialTones, type PreviewCloudTone } from '../foundation/material';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+
+function toneColor(tone: PreviewCloudTone, tones: ReturnType<typeof previewMaterialTones>) {
+  return tone === 'highlight' ? tones.highlight : tone === 'deep' ? tones.deep : tones.soft;
+}
 
 export function MaterialFill({
   color,
   style,
+  variant = 'material',
 }: {
   color: string;
   style?: ViewStyle | ViewStyle[];
+  variant?: string;
 }) {
-  const tones = previewMaterialTones(color);
+  const theme = usePreviewTheme();
+  const id = useId();
+  const tones = previewMaterialTones(color, theme.mode);
+  const clouds = useMemo(
+    () => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7),
+    [color, id, variant],
+  );
+  const cloudStrength = theme.mode === 'dark' ? 0.62 : 1;
+
   const webStyle = Platform.OS === 'web'
     ? ({
         backgroundColor: tones.base,
         backgroundImage: [
-          `radial-gradient(ellipse at 15% 12%, ${hexToRgba(tones.highlight, 0.82)} 0%, ${hexToRgba(tones.highlight, 0.42)} 24%, transparent 55%)`,
-          `radial-gradient(ellipse at 72% 18%, ${hexToRgba(tones.soft, 0.42)} 0%, transparent 48%)`,
-          `radial-gradient(ellipse at 82% 82%, ${hexToRgba(tones.deep, 0.36)} 0%, transparent 58%)`,
-          `radial-gradient(ellipse at 26% 88%, ${hexToRgba(tones.highlight, 0.24)} 0%, transparent 52%)`,
-          `linear-gradient(145deg, ${tones.soft} 0%, ${tones.base} 55%, ${tones.deep} 100%)`,
+          ...clouds.map((cloud) => {
+            const cloudColor = toneColor(cloud.tone, tones);
+            const opacity = cloud.opacity * cloudStrength;
+            return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.58)} 30%, transparent 74%)`;
+          }),
+          `linear-gradient(145deg, ${tones.soft} 0%, ${tones.base} 56%, ${tones.deep} 100%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: tones.base };
 
   return (
     <View pointerEvents="none" style={[styles.fill, webStyle, style]}>
-      {Platform.OS !== 'web' ? (
-        <>
-          <View style={[styles.nativeCloud, styles.nativeCloudLight, { backgroundColor: tones.highlight }]} />
-          <View style={[styles.nativeCloud, styles.nativeCloudSoft, { backgroundColor: tones.soft }]} />
-          <View style={[styles.nativeCloud, styles.nativeCloudDeep, { backgroundColor: tones.deep }]} />
-        </>
-      ) : null}
+      {Platform.OS !== 'web' ? clouds.map((cloud, index) => {
+        const cloudColor = toneColor(cloud.tone, tones);
+        return (
+          <View
+            key={index}
+            style={[
+              styles.nativeCloud,
+              {
+                width: `${Math.min(125, cloud.rx * 1.9)}%`,
+                height: `${Math.min(125, cloud.ry * 1.9)}%`,
+                left: `${cloud.x - cloud.rx * 0.95}%`,
+                top: `${cloud.y - cloud.ry * 0.95}%`,
+                backgroundColor: cloudColor,
+                opacity: cloud.opacity * cloudStrength * 0.42,
+              } as ViewStyle,
+            ]}
+          />
+        );
+      }) : null}
     </View>
   );
 }
@@ -44,26 +73,5 @@ const styles = StyleSheet.create({
   nativeCloud: {
     position: 'absolute',
     borderRadius: 999,
-  },
-  nativeCloudLight: {
-    width: '78%',
-    height: '88%',
-    left: '-14%',
-    top: '-28%',
-    opacity: 0.16,
-  },
-  nativeCloudSoft: {
-    width: '64%',
-    height: '72%',
-    right: '-18%',
-    top: '-10%',
-    opacity: 0.09,
-  },
-  nativeCloudDeep: {
-    width: '84%',
-    height: '92%',
-    right: '-24%',
-    bottom: '-36%',
-    opacity: 0.10,
   },
 });

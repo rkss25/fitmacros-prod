@@ -1,3 +1,15 @@
+## 2026-10-01 — Today final polish and global PWA viewport correction
+
+- Brightened Forest Accent plus positive/destructive action families while keeping the established non-neon semantic palette.
+- Gave Eaten an independent aqua semantic color and returned the Today Food Log header icon to Accent ownership.
+- Reworked the shared cloudy material generator so every rendered fill gets a deterministic irregular cloud composition rather than the same repeated pattern.
+- Added Dark-specific material tone mixing and deep family-specific empty tracks for Calories, Protein, Carbs and Fats; reduced Dark Hero corner-gradient intensity.
+- Raised Bottom Nav slightly and changed tap restoration to a 270ms eased whole-nav grow that completes before cross-tab navigation.
+- Restored Light/Dark as a compact sliding toggle with a quiet neutral track/thumb instead of the temporary circular button.
+- Fixed Today Guide expand/collapse visibility by restoring supporting guidance and hardened the shared header press target.
+- Added global web/PWA dynamic viewport ownership in `+html.tsx` and removed PreviewRoot's competing window-height workaround.
+- No production business/domain/Firebase/billing behavior changed.
+
 ## 2026-10-01 — Today cloudy material, carousel, compact navigation and Food Log refinement
 
 - Replaced dotted/repeating material grain with broad same-hue cloudy tonal variation for strong Accent/semantic fills and matching cloudy ring overlays.

@@ -1,3 +1,19 @@
+## Superseding final-polish corrective — 2026-10-01
+
+The latest deployed review locks the following refinements:
+
+- Strong UI colors must remain bright and calm, not neon and not muted. Forest Accent is refreshed to `#56AE8F`; Eaten uses its own bright aqua `#52B7C9`; positive food actions use `#5DBE84`; destructive food actions use `#EA707A`.
+- Food Log header icon follows the selected Accent. Eaten remains independent from Food Log/Accent semantics.
+- Shared material texture is now deterministic but irregular per rendered fill. Broad same-hue clouds vary in position, size, aspect ratio and opacity for each instance; fixed repeated cloud layouts are retired.
+- Dark-mode material highlights stay close to the base hue instead of washing toward white. Dark nutrient tracks use deep same-family green/coral/blue/gold colors.
+- Dark Home Hero keeps the same two-corner atmosphere as Light, but at much lower opacity so the card remains predominantly charcoal.
+- Bottom Nav rests slightly higher above the PWA/iPhone edge. Scroll shrink/grow timing is preserved; tapping a shrunken nav restores it with a 270ms eased whole-nav grow before route navigation occurs.
+- Theme control is again a true compact toggle: neutral pill track, sliding circular thumb, sun/moon glyph inside the thumb, and no bright yellow treatment.
+- Guide remains a shared expandable section. Today now exposes its supporting guidance when expanded, and the entire shared header row is the reliable press target.
+- The global Expo web root owns the live viewport with `100dvh`/WebKit fill fallbacks. Modernization Preview fills that root rather than maintaining a competing window-height workaround.
+
+These rules supersede the temporary circular theme button, fixed cloud positions, near-white Dark tracks, muted action colors, and Preview-only viewport ownership.
+
 # Today visual asset lock — 2026-10-01
 
 This document records the approved visual-source assets for the isolated fitmacros Modernization Preview Today experience.

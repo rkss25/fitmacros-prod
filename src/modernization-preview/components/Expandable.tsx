@@ -47,7 +47,7 @@ export function ExpandableSection({
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
   const trailing = (
     <>
-      {headerAction ? <View onStartShouldSetResponder={() => true}>{headerAction}</View> : null}
+      {headerAction ? <View>{headerAction}</View> : null}
       <Animated.View style={chevronStyle}><Chevron size={17} color={theme.colors.neutralIcon} /></Animated.View>
     </>
   );
@@ -70,8 +70,9 @@ export function ExpandableSection({
         accessibilityRole="button"
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
+        hitSlop={4}
         onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.88, transform: [{ scale: 1.005 }] }]}
+        style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.88 }]}
       >
         <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
   borderlessSection: { borderWidth: 0 },
   quietSection: { borderRadius: 22 },
-  headerPressable: { width: '100%' },
+  headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },

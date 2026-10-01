@@ -70,12 +70,11 @@ export default function PreviewHomeScreen() {
           'Include fiber-rich carbs like oats, fruit or vegetables.',
           'Stay hydrated throughout the day.',
         ]}
-        showSupporting={false}
       />
 
       <RecordSection
         title="Food Log"
-        icon={<FoodLogIcon size={20} color={theme.metrics.food} />}
+        icon={<FoodLogIcon size={20} color={theme.accent.foreground} />}
         count={todayLogs.length}
         collapsible
         borderless

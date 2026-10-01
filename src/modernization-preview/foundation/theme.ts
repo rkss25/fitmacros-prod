@@ -16,9 +16,9 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
   const accentFamily = previewAccentFamilies[accentName];
   const dark = mode === 'dark';
   const darkAccentPresentation = {
-    forest: { foreground: '#82C1AF', surface: 'rgba(130, 193, 175, 0.16)' },
-    indigo: { foreground: '#9AAFE0', surface: 'rgba(154, 175, 224, 0.16)' },
-    burgundy: { foreground: '#D39AAF', surface: 'rgba(211, 154, 175, 0.16)' },
+    forest: { foreground: '#8AD9BF', surface: 'rgba(138, 217, 191, 0.14)' },
+    indigo: { foreground: '#AABBEA', surface: 'rgba(170, 187, 234, 0.14)' },
+    burgundy: { foreground: '#E2A4B8', surface: 'rgba(226, 164, 184, 0.14)' },
   } as const;
   const accent = Object.freeze({
     ...accentFamily,
@@ -28,7 +28,16 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
   });
 
   const metrics = previewMetricColors;
-  const metricPresentation = previewMetricPresentation;
+  const metricPresentation = dark
+    ? Object.freeze({
+        caloriesTrack: '#263B32',
+        eatenSurface: '#18363C',
+        burnedSurface: '#3A291E',
+        proteinTrack: '#3A2928',
+        carbsTrack: '#29334A',
+        fatsTrack: '#403720',
+      })
+    : previewMetricPresentation;
 
   const colors = dark
     ? {

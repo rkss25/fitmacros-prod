@@ -4,6 +4,18 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Today final-polish + global PWA viewport corrective
+
+The latest review keeps the approved Light-theme composition and focuses on the remaining polish. Accent, positive and destructive action families are brightened while remaining calm/non-neon, and Eaten is separated into a bright aqua semantic family. Food Log header ownership is corrected to Accent.
+
+The material foundation now creates deterministic per-instance cloud layouts instead of one repeated cloud template. Each fill gets broad same-hue tonal clouds with different positions, sizes, aspect ratios and opacities. Dark mode uses shallower highlight mixing and lower cloud strength so colored fills stay rich without turning white. Dark nutrient tracks are now deep family-specific tones, and Dark Hero corner atmospheres are reduced to faint green/blue washes.
+
+Bottom Nav uses the same 90% whole-nav shrink behavior, but now sits slightly higher and uses a 270ms eased tap restoration. When a user taps a shrunken destination, route navigation waits for the grow transition so the nav no longer appears to jump. The Light/Dark control is restored as a real compact sliding toggle with a neutral track/thumb treatment.
+
+Guide expansion is made visibly functional on Today by restoring the supporting guidance rows and keeping one shared header press target. At the global web layer, `+html.tsx` now gives the Expo root explicit dynamic viewport ownership with `100dvh` and WebKit fallback behavior; PreviewRoot simply fills that parent.
+
+No Firebase, billing, Brain/domain logic, native migration or real-user data behavior is changed.
+
 ## 2026-10-01 Today cloudy-material + navigation/food corrective
 
 The latest PWA review confirms the simplified wrapper direction and narrows the remaining visual/interaction work. The shared material system no longer uses visible dot grain. `MaterialFill` now builds broad same-hue cloudy tonal washes and `MaterialRingGraphic` uses broad radial light/deep cloud overlays over the semantic arc gradient. Accent families were modestly brightened while keeping them calm/non-neon.

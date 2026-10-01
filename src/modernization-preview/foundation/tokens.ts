@@ -18,24 +18,24 @@ export const previewPublicPalette = Object.freeze({
 export const previewAccentFamilies = Object.freeze({
   forest: {
     name: 'Forest',
-    soft: '#E5F4EE',
-    base: '#47977D',
-    hover: '#3D866F',
-    pressed: '#33745F',
+    soft: '#E7F7F0',
+    base: '#56AE8F',
+    hover: '#489B80',
+    pressed: '#3A876E',
   },
   indigo: {
     name: 'Indigo',
-    soft: '#EAF0FC',
-    base: '#7187C8',
-    hover: '#6077B4',
-    pressed: '#52679E',
+    soft: '#EDF1FC',
+    base: '#7C91D2',
+    hover: '#687FC0',
+    pressed: '#586EAA',
   },
   burgundy: {
     name: 'Burgundy',
-    soft: '#F8E9EF',
-    base: '#B1677E',
-    hover: '#9C586E',
-    pressed: '#874B5F',
+    soft: '#FAEBF0',
+    base: '#C07088',
+    hover: '#AA6078',
+    pressed: '#935168',
   },
 } satisfies Record<PreviewAccentName, {
   name: string;
@@ -48,17 +48,17 @@ export const previewAccentFamilies = Object.freeze({
 export const previewMetricColors = Object.freeze({
   // Sampled from the approved Today mockup and locked for Preview presentation.
   calories: '#60B57C',
-  eaten: '#41925E',
+  eaten: '#52B7C9',
   burned: '#EE7721',
   protein: '#ED7763',
   carbs: '#86A2EE',
   fats: '#F4BB41',
-  food: '#41925E',
+  food: '#60B57C',
 });
 
 export const previewMetricPresentation = Object.freeze({
   caloriesTrack: '#DDEBE5',
-  eatenSurface: '#E0F2E4',
+  eatenSurface: '#DFF4F7',
   burnedSurface: '#FCE7D3',
   proteinTrack: '#F3E0DC',
   carbsTrack: '#E2E8F5',
@@ -67,16 +67,16 @@ export const previewMetricPresentation = Object.freeze({
 
 export const previewStatusColors = Object.freeze({
   light: {
-    success: '#2F7257',
-    warning: '#9A6A2F',
-    error: '#C5636A',
-    info: '#566F9B',
+    success: '#5DBE84',
+    warning: '#A9752F',
+    error: '#EA707A',
+    info: '#607DB0',
   },
   dark: {
-    success: '#75B797',
-    warning: '#D6A05D',
-    error: '#E58E94',
-    info: '#91A7D1',
+    success: '#75D39D',
+    warning: '#E0AB64',
+    error: '#F18B94',
+    info: '#9EB5E0',
   },
 });
 
@@ -167,7 +167,7 @@ export const previewLayout = Object.freeze({
   bottomNavMaxWidth: 620,
   bottomNavHeight: 66,
   bottomNavShrinkScale: 0.90,
-  bottomNavBottomGap: 4,
+  bottomNavBottomGap: 10,
   bottomNavContentGap: 14,
   topNavHeight: 58,
 });

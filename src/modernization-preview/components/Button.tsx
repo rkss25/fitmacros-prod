@@ -1,5 +1,6 @@
-import { type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
@@ -127,6 +128,15 @@ export function ThemeToggle({
   const theme = usePreviewTheme();
   const dark = mode === 'dark';
   const Icon = dark ? previewIcons.darkTheme : previewIcons.lightTheme;
+  const thumbX = useSharedValue(dark ? 24 : 2);
+
+  useEffect(() => {
+    thumbX.value = withTiming(dark ? 24 : 2, { duration: 170 });
+  }, [dark, thumbX]);
+
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: thumbX.value }],
+  }));
 
   return (
     <Pressable
@@ -138,13 +148,24 @@ export function ThemeToggle({
       style={({ pressed }) => [
         styles.themeToggle,
         {
-          backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral,
+          backgroundColor: theme.colors.surfaceNeutral,
           borderColor: theme.colors.border,
+          opacity: pressed ? 0.92 : 1,
         },
-        pressed && { transform: [{ scale: 1.035 }] },
       ]}
     >
-      <Icon size={18} color={theme.colors.neutralIcon} strokeWidth={2} />
+      <Animated.View
+        style={[
+          styles.themeToggleThumb,
+          {
+            backgroundColor: dark ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceRaised,
+            borderColor: theme.colors.border,
+          },
+          thumbStyle,
+        ]}
+      >
+        <Icon size={16} color={theme.colors.neutralIcon} strokeWidth={2} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -159,13 +180,13 @@ export function CircularActionButton({
 }: {
   icon: ReactNode;
   label: string;
-  tone?: 'accent' | 'danger' | 'neutral';
+  tone?: 'accent' | 'positive' | 'danger' | 'neutral';
   size?: number;
   onPress?: () => void;
   disabled?: boolean;
 }) {
   const theme = usePreviewTheme();
-  const materialColor = tone === 'danger' ? theme.status.error : tone === 'accent' ? theme.accent.base : null;
+  const materialColor = tone === 'danger' ? theme.status.error : tone === 'positive' ? theme.status.success : tone === 'accent' ? theme.accent.base : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -213,10 +234,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   themeToggle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 54,
+    height: 32,
+    borderRadius: previewRadii.pill,
     borderWidth: 1,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  themeToggleThumb: {
+    position: 'absolute',
+    left: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

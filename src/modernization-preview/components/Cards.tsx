@@ -47,8 +47,8 @@ export function HeroCard({
     ? ({
         backgroundColor: theme.colors.surfaceHero,
         backgroundImage: [
-          `radial-gradient(circle at 0% 0%, ${hexToRgba(theme.accent.base, theme.mode === 'dark' ? 0.19 : 0.18)} 0%, transparent 58%)`,
-          `radial-gradient(circle at 100% 100%, ${theme.mode === 'dark' ? 'rgba(83, 139, 178, 0.16)' : 'rgba(173, 221, 252, 0.38)'} 0%, transparent 60%)`,
+          `radial-gradient(circle at 0% 0%, ${hexToRgba(theme.accent.base, theme.mode === 'dark' ? 0.075 : 0.18)} 0%, transparent 58%)`,
+          `radial-gradient(circle at 100% 100%, ${theme.mode === 'dark' ? 'rgba(83, 139, 178, 0.07)' : 'rgba(173, 221, 252, 0.38)'} 0%, transparent 60%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: theme.colors.surfaceHero };
