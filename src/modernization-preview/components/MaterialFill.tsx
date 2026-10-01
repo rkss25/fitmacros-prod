@@ -24,18 +24,19 @@ export function MaterialFill({
     () => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7),
     [color, id, variant],
   );
-  const cloudStrength = theme.mode === 'dark' ? 0.72 : 1;
+  const cloudStrength = theme.mode === 'dark' ? 0.52 : 0.78;
 
   const webStyle = Platform.OS === 'web'
     ? ({
         backgroundColor: tones.base,
         backgroundImage: [
+          `linear-gradient(116deg, transparent 18%, ${hexToRgba(tones.base, 0.08)} 30%, ${hexToRgba(tones.base, 0.72)} 41%, ${hexToRgba(tones.base, 0.18)} 49%, transparent 62%)`,
           ...clouds.map((cloud) => {
             const cloudColor = toneColor(cloud.tone, tones);
             const opacity = cloud.opacity * cloudStrength;
-            return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.58)} 30%, transparent 74%)`;
+            return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.54)} 32%, transparent 75%)`;
           }),
-          `linear-gradient(145deg, ${tones.base} 0%, ${tones.base} 42%, ${tones.shallow} 64%, ${tones.soft} 82%, ${tones.deep} 100%)`,
+          `linear-gradient(145deg, ${tones.base} 0%, ${tones.base} 56%, ${tones.shallow} 74%, ${tones.soft} 90%, ${tones.deep} 100%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: tones.base };
@@ -55,12 +56,15 @@ export function MaterialFill({
                 left: `${cloud.x - cloud.rx * 0.95}%`,
                 top: `${cloud.y - cloud.ry * 0.95}%`,
                 backgroundColor: cloudColor,
-                opacity: cloud.opacity * cloudStrength * 0.46,
+                opacity: cloud.opacity * cloudStrength * 0.34,
               } as ViewStyle,
             ]}
           />
         );
       }) : null}
+      {Platform.OS !== 'web' ? (
+        <View style={[styles.nativeSpecular, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.12 : 0.16 }]} />
+      ) : null}
     </View>
   );
 }
@@ -73,5 +77,13 @@ const styles = StyleSheet.create({
   nativeCloud: {
     position: 'absolute',
     borderRadius: 999,
+  },
+  nativeSpecular: {
+    position: 'absolute',
+    width: '34%',
+    height: '170%',
+    left: '23%',
+    top: '-38%',
+    transform: [{ rotate: '18deg' }],
   },
 });

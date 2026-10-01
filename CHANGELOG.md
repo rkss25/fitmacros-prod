@@ -1,3 +1,15 @@
+## 2026-10-01 — Preview surface polish and production PWA viewport ownership
+
+- Removed the remaining competing authenticated-web viewport ownership: shared app-height tokens now inherit 100%, global root CSS no longer applies app-level `vh/dvh` minimum heights, and the production authenticated shell fills the fixed Expo root.
+- Extended the PWA safe-area/layout test to guard the fixed-root single-owner viewport contract.
+- Raised the Preview Bottom Nav visual gap to 18px, added shared grow-on-press feedback to all destinations, and reduced active Plus rotation from 45° to 18° so the glyph remains a Plus.
+- Made Light/Dark toggle thumb travel derive from track/thumb/inset geometry for equal Light/Dark edge spacing.
+- Darkened and compressed the Dark surface hierarchy while reducing Dark shadows and Hero atmosphere; Light presentation is unchanged.
+- Refined the shared material treatment to shallower irregular darkening with a crisp same-base specular band for glossy, sharp semantic fills without white washing.
+- Restyled shared Food Details and confirmation modal surfaces to the current theme hierarchy and canonical semantic colors.
+- Added deliberate spacing between divided RecordList rows and Show More / Show Less.
+- Updated source guards and architecture truth. No protected product/domain/Firebase/billing behavior changed.
+
 ## 2026-10-01 — Repository direct-to-main agent skills
 
 - Added `.agents/skills/github-direct-main-delivery/SKILL.md` to codify the proven atomic GitHub workflow: pin `main`, create complete-file blobs, build one detached candidate tree/commit, validate the exact candidate, re-check `main`, then fast-forward once.

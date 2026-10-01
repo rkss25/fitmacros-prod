@@ -4,6 +4,20 @@ Updated: 2026-09-29
 
 ## Status
 
+## 2026-10-01 Preview polish + production PWA viewport corrective
+
+The current corrective keeps the approved Light theme and Today structure while addressing the remaining deployed-review issues.
+
+The global web/PWA height bug is fixed outside Modernization Preview. `+html.tsx` remains the single fixed viewport owner; `tokens.css`, `globals.css`, and the production authenticated shell now fill that parent instead of independently calculating `100vh/100dvh`. A shared production layout test guards the one-owner model.
+
+Preview navigation is refined without changing its architecture: the floating nav sits slightly higher, all destinations use the same grow-on-press feedback, and the Plus glyph now holds at 18° so it remains recognizably a Plus. The Light/Dark toggle keeps its approved form but derives thumb travel mathematically for symmetric end insets.
+
+Dark appearance is tuned separately from Light with a deeper canvas, smaller surface deltas, dimmer borders and weaker shadows. The shared semantic material keeps bright colors dominant: irregular dark clouds are shallower and a same-base specular band creates a sharper glossy finish without mixing toward white.
+
+Food Details and confirmation dialogs now follow the shared Preview surface/radius/scrim hierarchy, while divided RecordList pagination gets spacing between the final row divider and Show More / Show Less.
+
+No Brain/domain/Firebase/billing/data behavior is changed.
+
 ## 2026-10-01 Dark hierarchy + fixed-root PWA corrective
 
 The newest PWA review exposed two remaining structural issues. First, Bottom Nav tap restoration was sequenced before route navigation, which made a shrunken nav visibly wait before switching screens. Bottom Nav motion is now owned above the routed screens so the shared scale and Plus rotation values survive primary-route remounts. Taps dispatch navigation immediately while the nav grows in parallel.

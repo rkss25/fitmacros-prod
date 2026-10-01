@@ -69,11 +69,7 @@ function CenteredModalShell({
     Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
   );
   const Close = previewIcons.close;
-  const scrim = variant === 'details'
-    ? theme.mode === 'dark' ? 'rgba(0,0,0,0.68)' : 'rgba(23,30,27,0.36)'
-    : variant === 'confirmation'
-      ? theme.mode === 'dark' ? 'rgba(0,0,0,0.62)' : 'rgba(23,30,27,0.32)'
-      : theme.colors.scrim;
+  const scrim = theme.colors.scrim;
   useOverlayDismiss(onClose);
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
@@ -91,7 +87,7 @@ function CenteredModalShell({
           ]}
         >
           {title || showCloseButton ? (
-            <View style={[styles.composerHeader, variant === 'details' && styles.detailsHeader, variant === 'confirmation' && styles.confirmationHeader]}>
+            <View style={[styles.composerHeader, variant === 'details' && styles.detailsHeader, variant === 'confirmation' && styles.confirmationHeader, { borderBottomColor: theme.colors.divider }]}>
               <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
               {showCloseButton ? (
                 <IconButton
@@ -219,18 +215,18 @@ const styles = StyleSheet.create({
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
-  detailsPanel: { borderRadius: 30, minHeight: 520, borderWidth: 0 },
-  confirmationPanel: { borderRadius: 26, minHeight: 220, borderWidth: 0 },
-  composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(128,128,128,0.18)' },
-  detailsHeader: { minHeight: 68, paddingHorizontal: previewSpacing.lg },
-  confirmationHeader: { minHeight: 60, paddingHorizontal: previewSpacing.lg },
+  detailsPanel: { borderRadius: 22 },
+  confirmationPanel: { borderRadius: 20 },
+  composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  detailsHeader: { minHeight: 60, paddingHorizontal: previewSpacing.lg },
+  confirmationHeader: { minHeight: 56, paddingHorizontal: previewSpacing.lg },
   composerTitle: { flex: 1 },
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
   detailsContent: { paddingHorizontal: previewSpacing.lg, paddingVertical: previewSpacing.md, gap: previewSpacing.md },
-  confirmationContent: { paddingHorizontal: previewSpacing.lg, paddingTop: previewSpacing.sm, paddingBottom: previewSpacing.lg, justifyContent: 'center', gap: previewSpacing.xs },
+  confirmationContent: { paddingHorizontal: previewSpacing.lg, paddingTop: previewSpacing.sm, paddingBottom: previewSpacing.md, justifyContent: 'center', gap: previewSpacing.xs },
   composerFooter: { borderTopWidth: StyleSheet.hairlineWidth, padding: previewSpacing.sm, gap: previewSpacing.xs },
-  confirmationFooter: { borderTopWidth: 0, paddingHorizontal: previewSpacing.lg, paddingTop: 0, paddingBottom: previewSpacing.lg },
+  confirmationFooter: { borderTopWidth: 0, paddingHorizontal: previewSpacing.lg, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.lg },
   handle: { width: 44, height: 4, borderRadius: 2 },
   popover: { position: 'absolute', minWidth: 188, borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },

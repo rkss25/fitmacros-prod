@@ -167,7 +167,7 @@ export const previewLayout = Object.freeze({
   bottomNavMaxWidth: 620,
   bottomNavHeight: 66,
   bottomNavShrinkScale: 0.90,
-  bottomNavBottomGap: 10,
+  bottomNavBottomGap: 18,
   bottomNavContentGap: 14,
   topNavHeight: 58,
 });

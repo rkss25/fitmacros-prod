@@ -125,7 +125,7 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   return (
     <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={620} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={116} photoAttached />
+        <FoodThumbnail label={log.name} size={104} photoAttached />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
@@ -142,7 +142,7 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
         <FoodMetaItem icon={previewIcons.mealLog} label="Category" value={log.category} />
         <FoodMetaItem icon={previewIcons.calendar} label="Logged" value={formatDateTime(log.timestamp)} />
       </View>
-      <View style={[styles.foodDetailsNarrative, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}> 
+      <View style={[styles.foodDetailsNarrative, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}> 
         <View style={styles.foodDetailsNarrativeIcon}><previewIcons.info size={20} color={theme.colors.neutralIcon} /></View>
         <View style={styles.foodDetailsNarrativeCopy}>
           <PreviewText variant="label">Food information</PreviewText>
@@ -253,10 +253,11 @@ function WeightCheckInComposer() {
   );
 }
 function FoodDetailMetric({ icon: Icon, color, value, unit }: { icon: PreviewIconComponent; color: string; value: string; unit: string }) {
+  const theme = usePreviewTheme();
   return (
-    <View style={[styles.foodDetailMetric, { backgroundColor: `${color}16` }]}>
+    <View style={[styles.foodDetailMetric, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
       <Icon size={20} color={color} />
-      <PreviewText variant="section" style={styles.foodDetailMetricValue}>{value}</PreviewText>
+      <PreviewText variant="section" style={[styles.foodDetailMetricValue, { color }]}>{value}</PreviewText>
       <PreviewText variant="caption" style={[styles.foodDetailMetricUnit, { color }]}>{unit}</PreviewText>
     </View>
   );
@@ -266,7 +267,7 @@ function FoodMetaItem({ icon: Icon, label, value }: { icon: PreviewIconComponent
   const theme = usePreviewTheme();
   return (
     <View style={[styles.foodMetaItem, { borderBottomColor: theme.colors.divider }]}>
-      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceSoft }]}><Icon size={18} color={theme.colors.neutralIcon} /></View>
+      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceNeutralStrong }]}><Icon size={18} color={theme.colors.neutralIcon} /></View>
       <PreviewText variant="detail" style={styles.foodMetaLabel}>{label}</PreviewText>
       <PreviewText variant="label" numberOfLines={1} style={styles.foodMetaValue}>{value}</PreviewText>
     </View>
@@ -495,6 +496,7 @@ function ConfirmationOverlay({
   logId?: string;
   checkInId?: string;
 }) {
+  const theme = usePreviewTheme();
   const { dispatch } = usePreviewState();
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const confirm = () => {
@@ -524,8 +526,8 @@ function ConfirmationOverlay({
         </>
       )}
     >
-      <View style={styles.confirmationCopy}>
-        <PreviewText variant="detail" tone="muted">Delete {subject}?</PreviewText>
+      <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
+        <PreviewText variant="label">{subject}</PreviewText>
         <PreviewText variant="detail" tone="muted">This action cannot be undone.</PreviewText>
       </View>
     </ConfirmationDialogShell>
@@ -566,8 +568,8 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
   foodDetailCopy: { flex: 1, minWidth: 0, gap: 3 },
-  foodDetailMetrics: { flexDirection: 'row', gap: previewSpacing.xs },
-  foodDetailMetric: { flex: 1, minHeight: 92, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: previewSpacing.xs },
+  foodDetailMetrics: { flexDirection: 'row', gap: 6 },
+  foodDetailMetric: { flex: 1, minHeight: 84, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: previewSpacing.xs },
   foodDetailMetricValue: { fontSize: 18, lineHeight: 22 },
   foodDetailMetricUnit: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
@@ -576,7 +578,7 @@ const styles = StyleSheet.create({
   foodMetaIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   foodMetaLabel: { flex: 1, minWidth: 0 },
   foodMetaValue: { maxWidth: '51%', fontSize: 12, lineHeight: 16, textAlign: 'right' },
-  foodDetailsNarrative: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderRadius: 18, padding: previewSpacing.md, gap: previewSpacing.sm },
+  foodDetailsNarrative: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.md, gap: previewSpacing.sm },
   foodDetailsNarrativeIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(128,128,128,0.10)' },
   foodDetailsNarrativeCopy: { flex: 1, minWidth: 0, gap: 3 },
   foodDetailsNarrativeText: { lineHeight: 19 },
@@ -584,5 +586,5 @@ const styles = StyleSheet.create({
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },
-  confirmationCopy: { gap: 3 },
+  confirmationCopy: { gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.sm },
 });

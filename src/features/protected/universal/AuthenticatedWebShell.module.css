@@ -1,6 +1,6 @@
 .shell {
-  min-height: var(--app-height);
-  height: var(--app-height);
+  min-height: 0;
+  height: 100%;
   background: var(--system-background);
   color: var(--color-app-text, var(--text));
   font-size: var(--type-size-body);

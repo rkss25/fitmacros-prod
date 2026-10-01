@@ -35,10 +35,10 @@ export function HeroCard({
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   const homeShadow = Platform.OS === 'web'
-    ? { boxShadow: `0px 4px 10px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.08 : 0.055})` }
+    ? { boxShadow: `0px 4px 10px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.04 : 0.055})` }
     : {
         shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
-        shadowOpacity: theme.mode === 'dark' ? 0.08 : 0.055,
+        shadowOpacity: theme.mode === 'dark' ? 0.04 : 0.055,
         shadowRadius: 9,
         shadowOffset: { width: 0, height: 4 },
         elevation: 2,
@@ -47,8 +47,8 @@ export function HeroCard({
     ? ({
         backgroundColor: theme.colors.surfaceHero,
         backgroundImage: [
-          `radial-gradient(circle at 0% 0%, ${hexToRgba(theme.accent.base, theme.mode === 'dark' ? 0.05 : 0.18)} 0%, transparent 58%)`,
-          `radial-gradient(circle at 100% 100%, ${theme.mode === 'dark' ? 'rgba(83, 139, 178, 0.045)' : 'rgba(173, 221, 252, 0.38)'} 0%, transparent 60%)`,
+          `radial-gradient(circle at 0% 0%, ${hexToRgba(theme.accent.base, theme.mode === 'dark' ? 0.028 : 0.18)} 0%, transparent 58%)`,
+          `radial-gradient(circle at 100% 100%, ${theme.mode === 'dark' ? 'rgba(83, 139, 178, 0.028)' : 'rgba(173, 221, 252, 0.38)'} 0%, transparent 60%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: theme.colors.surfaceHero };

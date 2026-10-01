@@ -207,7 +207,7 @@ function BottomNavDestination({
   const Icon = previewIcons[item.icon];
   const isAdd = item.route === 'food';
 
-  const standardContentStyle = useAnimatedStyle(() => ({
+  const destinationPressStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
   const plusGlyphStyle = useAnimatedStyle(() => ({
@@ -215,11 +215,11 @@ function BottomNavDestination({
   }));
 
   const setPressed = (pressed: boolean) => {
-    if (isAdd || motion.reducedMotion) {
+    if (motion.reducedMotion) {
       scale.value = 1;
       return;
     }
-    scale.value = withSpring(pressed ? 1.035 : 1, {
+    scale.value = withSpring(pressed ? 1.055 : 1, {
       damping: 14,
       stiffness: 320,
       mass: 0.45,
@@ -243,14 +243,14 @@ function BottomNavDestination({
       style={styles.bottomItem}
     >
       {isAdd ? (
-        <View style={[styles.addCircle, theme.shadows.subtle]}>
+        <Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>
           <MaterialFill color={theme.accent.base} />
           <Animated.View style={[styles.addGlyph, plusGlyphStyle]}>
             <Icon size={32} color="#FFFFFF" />
           </Animated.View>
-        </View>
+        </Animated.View>
       ) : (
-        <Animated.View style={[styles.bottomItemContent, standardContentStyle]}>
+        <Animated.View style={[styles.bottomItemContent, destinationPressStyle]}>
           <Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} />
           <PreviewText variant="caption" style={[styles.bottomLabel, { color: active ? theme.accent.foreground : theme.colors.neutralIcon }]}>{item.label}</PreviewText>
         </Animated.View>
@@ -288,7 +288,7 @@ export function FloatingBottomNav({
   }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
   useEffect(() => {
-    const target = activeRoute === 'food' ? 45 : 0;
+    const target = activeRoute === 'food' ? 18 : 0;
     plusRotation.value = motion.reducedMotion
       ? target
       : withTiming(target, { duration: motion.standard });

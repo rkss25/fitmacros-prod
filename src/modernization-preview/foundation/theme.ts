@@ -30,35 +30,35 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
   const metrics = previewMetricColors;
   const metricPresentation = dark
     ? Object.freeze({
-        caloriesTrack: '#263B32',
-        eatenSurface: '#18363C',
-        burnedSurface: '#3A291E',
-        proteinTrack: '#3A2928',
-        carbsTrack: '#29334A',
-        fatsTrack: '#403720',
+        caloriesTrack: '#1B2A22',
+        eatenSurface: '#14272B',
+        burnedSurface: '#2C1D13',
+        proteinTrack: '#2B1D1D',
+        carbsTrack: '#1D2436',
+        fatsTrack: '#302816',
       })
     : previewMetricPresentation;
 
   const colors = dark
     ? {
-        canvas: '#17191B',
-        surface: '#191B1D',
-        surfaceHero: '#1A1C1E',
-        surfaceSection: '#1A1C1E',
-        surfaceEntry: '#1E2123',
-        surfaceSoft: '#1C1F21',
-        surfaceSecondary: '#202326',
-        surfaceNeutral: '#1B1E20',
-        surfaceNeutralStrong: '#202326',
-        surfaceRaised: '#222527',
-        text: '#F4F5F3',
-        textMuted: '#B5BAB6',
-        textSoft: '#919692',
-        border: '#272B2E',
-        borderStrong: '#2E3336',
-        divider: '#24282B',
-        neutralIcon: '#C3C8C4',
-        scrim: 'rgba(0, 0, 0, 0.52)',
+        canvas: '#101214',
+        surface: '#111315',
+        surfaceHero: '#121416',
+        surfaceSection: '#121416',
+        surfaceEntry: '#151719',
+        surfaceSoft: '#131517',
+        surfaceSecondary: '#171A1C',
+        surfaceNeutral: '#131517',
+        surfaceNeutralStrong: '#181B1D',
+        surfaceRaised: '#191C1F',
+        text: '#F2F4F2',
+        textMuted: '#ADB3AF',
+        textSoft: '#828985',
+        border: '#1C2023',
+        borderStrong: '#24292C',
+        divider: '#191D20',
+        neutralIcon: '#B9C0BB',
+        scrim: 'rgba(0, 0, 0, 0.46)',
       }
     : {
         canvas: '#F7F9F8',
@@ -90,12 +90,12 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     metricPresentation,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
-      subtle: { boxShadow: `0px 3px 10px rgba(0, 0, 0, ${dark ? 0.08 : 0.075})` },
-      raised: { boxShadow: `0px 7px 18px rgba(0, 0, 0, ${dark ? 0.14 : 0.12})` },
+      subtle: { boxShadow: `0px 2px 8px rgba(0, 0, 0, ${dark ? 0.05 : 0.075})` },
+      raised: { boxShadow: `0px 6px 16px rgba(0, 0, 0, ${dark ? 0.10 : 0.12})` },
     } : dark
       ? {
-          subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.10, shadowRadius: 8, elevation: 1 },
-          raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 14, elevation: 3 },
+          subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.06, shadowRadius: 7, elevation: 1 },
+          raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, elevation: 2 },
         }
       : previewElevation,
   });

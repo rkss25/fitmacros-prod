@@ -198,7 +198,7 @@ export function RecordList<T>({
           : <View key={key}>{row}</View>;
       })}
       {hasOverflow ? (
-        <View style={styles.loadControls}>
+        <View style={[styles.loadControls, divided && styles.dividedLoadControls]}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
   thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
   loadControls: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
+  dividedLoadControls: { marginTop: 10, paddingTop: 2, paddingBottom: 4 },
   loadMore: { minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
   loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
 });
