@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
+import { previewAppearanceColors, previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -10,6 +10,13 @@ import { MaterialFill } from './MaterialFill';
 
 export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructive-filled';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
+
+const THEME_TOGGLE_WIDTH = 54;
+const THEME_TOGGLE_HEIGHT = 32;
+const THEME_TOGGLE_THUMB_SIZE = 28;
+const THEME_TOGGLE_INSET = 2;
+const THEME_TOGGLE_LIGHT_X = THEME_TOGGLE_INSET;
+const THEME_TOGGLE_DARK_X = THEME_TOGGLE_WIDTH - THEME_TOGGLE_THUMB_SIZE - THEME_TOGGLE_INSET;
 
 const heights: Record<PreviewButtonSize, number> = {
   compact: previewControlSizes.buttonCompact,
@@ -128,10 +135,16 @@ export function ThemeToggle({
   const theme = usePreviewTheme();
   const dark = mode === 'dark';
   const Icon = dark ? previewIcons.darkTheme : previewIcons.lightTheme;
-  const thumbX = useSharedValue(dark ? 24 : 2);
+  const iconColor = dark
+    ? previewAppearanceColors.darkThemeIcon
+    : previewAppearanceColors.lightThemeIcon;
+  const thumbX = useSharedValue(dark ? THEME_TOGGLE_DARK_X : THEME_TOGGLE_LIGHT_X);
 
   useEffect(() => {
-    thumbX.value = withTiming(dark ? 24 : 2, { duration: 170 });
+    thumbX.value = withTiming(
+      dark ? THEME_TOGGLE_DARK_X : THEME_TOGGLE_LIGHT_X,
+      { duration: 170 },
+    );
   }, [dark, thumbX]);
 
   const thumbStyle = useAnimatedStyle(() => ({
@@ -164,7 +177,7 @@ export function ThemeToggle({
           thumbStyle,
         ]}
       >
-        <Icon size={16} color={theme.colors.neutralIcon} strokeWidth={2} />
+        <Icon size={16} color={iconColor} strokeWidth={2} />
       </Animated.View>
     </Pressable>
   );
@@ -234,8 +247,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   themeToggle: {
-    width: 54,
-    height: 32,
+    width: THEME_TOGGLE_WIDTH,
+    height: THEME_TOGGLE_HEIGHT,
     borderRadius: previewRadii.pill,
     borderWidth: 1,
     justifyContent: 'center',
@@ -243,10 +256,11 @@ const styles = StyleSheet.create({
   },
   themeToggleThumb: {
     position: 'absolute',
+    top: THEME_TOGGLE_INSET,
     left: 0,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: THEME_TOGGLE_THUMB_SIZE,
+    height: THEME_TOGGLE_THUMB_SIZE,
+    borderRadius: THEME_TOGGLE_THUMB_SIZE / 2,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',

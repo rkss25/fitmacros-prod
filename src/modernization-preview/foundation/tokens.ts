@@ -56,6 +56,11 @@ export const previewMetricColors = Object.freeze({
   food: '#60B57C',
 });
 
+export const previewAppearanceColors = Object.freeze({
+  lightThemeIcon: '#F4BB41',
+  darkThemeIcon: '#7C91D2',
+});
+
 export const previewMetricPresentation = Object.freeze({
   caloriesTrack: '#DDEBE5',
   eatenSurface: '#DFF4F7',

@@ -17,6 +17,7 @@ import { MaterialFill } from './MaterialFill';
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
+const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
 
 type BottomNavSharedValue = { value: number };
 const BottomNavMotionContext = createContext<{
@@ -369,11 +370,20 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
+    const maxScrollY = Math.max(
+      0,
+      event.nativeEvent.contentSize.height - event.nativeEvent.layoutMeasurement.height,
+    );
+    const withinBottomBounceGuard = maxScrollY > 0
+      && Math.max(0, maxScrollY - y) <= BOTTOM_NAV_BOTTOM_BOUNCE_GUARD;
 
     if (y <= 24) {
       setNavShrunken(false);
     } else if (delta > 4 && y > 72) {
       setNavShrunken(true);
+    } else if (withinBottomBounceGuard) {
+      // Preserve the current state while iOS/PWA elastic overscroll settles.
+      // A real upward scroll restores the nav only after leaving this edge zone.
     } else if (delta < -4) {
       setNavShrunken(false);
     }

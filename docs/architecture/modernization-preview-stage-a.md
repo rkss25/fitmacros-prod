@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 Bottom Nav rebound + Theme toggle corrective
+
+This isolated Preview corrective addresses only two shared interaction/geometry issues after the global installed-PWA viewport blocker was closed.
+
+Bottom Nav scroll compaction now distinguishes ordinary upward scrolling from the elastic rebound that occurs at the bottom edge on iOS/PWA. The nav still shrinks while scrolling down and restores near the top, on a Bottom Nav interaction, or when the user intentionally scrolls upward away from the bottom. While the scroll position remains inside a 36px bottom-edge guard zone, rebound deltas preserve the current nav state instead of immediately expanding it.
+
+The Light/Dark toggle keeps the approved compact 54×32 track and 28px thumb, but its geometry is now explicit: the thumb has a 2px vertical inset and symmetrical 2px left/right resting inset. The design itself is unchanged. Only the glyph presentation gains semantic color: the Light sun uses the existing warm gold family and the Dark moon uses the existing calm indigo family.
+
+No viewport/runtime ownership, Preview Bottom Nav 18px resting gap, 0.90 shrink scale, Plus ±45° pulse, route timing, Today/Hero/Guide/Food Log structure, broader Dark-theme treatment, material system, modal/composer work, Brain/domain/Firebase/billing/auth behavior, or native architecture is changed.
+
 ## 2026-10-02 installed-PWA viewport resolution — runtime accepted
 
 The global standalone viewport defect that blocked further UI review is resolved for the reproduced iOS installed-PWA environment.

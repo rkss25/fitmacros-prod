@@ -1,3 +1,11 @@
+## 2026-10-02 — Bottom Nav rebound and Theme toggle corrective
+
+- Kept the Preview Bottom Nav shrunk through iOS/PWA bottom-edge elastic rebound by adding a 36px bottom hysteresis zone; intentional upward scrolling still restores the nav once the user moves away from the edge.
+- Preserved the approved 0.90 shrink scale, 18px resting gap, immediate navigation, grow-on-interaction behavior, and Plus ±45° entry/exit pulse.
+- Kept the existing 54×32 Light/Dark toggle design but made its 28px thumb geometry explicit with a 2px vertical inset and symmetrical 2px left/right resting inset.
+- Colored only the existing toggle glyphs: warm gold for Light/sun and calm indigo for Dark/moon, reusing the Preview's established palette.
+- Updated Preview source guards and active architecture documentation. No viewport runtime, Today structure, broader theme/material/modal work, Brain/domain/Firebase/billing/auth behavior, or native code was changed.
+
 ## 2026-10-02 — Installed iOS PWA viewport corrective accepted
 
 - Accepted commit `77c66fcb39bf5aacd3942b50406677e57f6d5fe8` on real-device post-deployment evidence: both Production and Modernization Preview now reach the bottom of the installed iOS standalone display and the previous exposed strip is gone.
