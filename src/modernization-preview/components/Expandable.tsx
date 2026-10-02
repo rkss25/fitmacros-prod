@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -9,6 +9,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
+import { useAuthenticatedScrollFocus } from './Shells';
 
 function MeasuredReveal({
   visible,
@@ -73,6 +74,7 @@ export function ExpandableSection({
   children,
   defaultExpanded = true,
   headerAction,
+  persistentContent,
   collapsedContent,
   borderless = false,
   showDivider = true,
@@ -85,6 +87,7 @@ export function ExpandableSection({
   children: ReactNode;
   defaultExpanded?: boolean;
   headerAction?: ReactNode;
+  persistentContent?: ReactNode;
   collapsedContent?: ReactNode;
   borderless?: boolean;
   showDivider?: boolean;
@@ -93,6 +96,8 @@ export function ExpandableSection({
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
+  const focusSection = useAuthenticatedScrollFocus();
+  const sectionRef = useRef<View>(null);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const Chevron = previewIcons.expand;
   const chevronProgress = useSharedValue(expanded ? 1 : 0);
@@ -124,13 +129,14 @@ export function ExpandableSection({
 
   return (
     <View
+      ref={sectionRef}
       style={[
         styles.section,
         borderless && styles.borderlessSection,
         quietSurface && styles.quietSection,
         {
           backgroundColor: quietSurface
-            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.44)'
+            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.64)'
             : borderless ? 'transparent' : theme.colors.surfaceSection,
           borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
         },
@@ -141,11 +147,22 @@ export function ExpandableSection({
         accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} ${title}`}
         accessibilityState={{ expanded }}
         hitSlop={4}
-        onPress={() => setExpanded((value) => !value)}
+        onPress={() => {
+          if (!expanded) {
+            focusSection(sectionRef.current);
+          }
+          setExpanded((value) => !value);
+        }}
         style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.88 }]}
       >
         <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>
+
+      {persistentContent ? (
+        <View style={[styles.persistentBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
+          {persistentContent}
+        </View>
+      ) : null}
 
       <MeasuredReveal visible={expanded}>
         <View style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
@@ -202,12 +219,11 @@ export function GuideSection({
       icon={<GuideIcon size={19} color={theme.accent.foreground} />}
       count={Math.max(1, supporting.length + 1)}
       countTone="neutral"
-      collapsedContent={primaryInsight}
+      persistentContent={primaryInsight}
       borderless
       showDivider={false}
       quietSurface
     >
-      {primaryInsight}
       {showSupporting ? supporting.map((item) => (
         <View key={item} style={styles.guideRow}>
           <View style={[styles.bullet, { backgroundColor: theme.colors.neutralIcon }]} />
@@ -226,6 +242,7 @@ const styles = StyleSheet.create({
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },
   revealMeasureHidden: { position: 'absolute', left: 0, right: 0, opacity: 0 },
+  persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 0 },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },

@@ -1,3 +1,15 @@
+## Superseding persistent-Guide + expand-focus corrective — 2026-10-02
+
+- **No stretching:** shared collapsibles continue to animate only a measured clipping wrapper; child text/rows/cards never receive layout scaling or LinearTransition.
+- **Guide highlight:** the primary insight exists once as persistent content. Only Guide's supporting bullets expand/collapse, eliminating duplicate-tree flicker.
+- **Expand focus:** expanding a collapsed section smoothly positions its header 14px below the authenticated scroll viewport top while content opens beneath it.
+- **Collapse behavior:** collapsing never moves the viewport.
+- **Interaction ownership:** state changes only from an explicit section-header press; there is no automatic open/close behavior.
+- **Surface brightness:** Guide and Food Log shared Light quietSurface increases from rgba white 0.44 to 0.64. Dark quietSurface is unchanged.
+- **Preserved:** Material v2, IconStage compact geometry, Bottom Nav interaction/shrink behavior, static Top Nav, Theme toggle, entry spacing and viewport corrective.
+
+Runtime visual approval is still required for the transition/focus feel.
+
 ## Superseding measured-expandable corrective — 2026-10-02
 
 The previous Reanimated layout/fade transition for Guide/Food Log/shared collapsibles is rejected and superseded.

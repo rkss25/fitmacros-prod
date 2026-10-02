@@ -1,3 +1,11 @@
+## 2026-10-02 — Persistent Guide and expand-focus corrective
+
+- Removed Guide highlight fluctuation by rendering its primary insight once as persistent content and revealing only supporting bullets.
+- Added shared expand-only viewport focus through AuthenticatedScreenShell: an expanded section header scrolls smoothly to a 14px top gap; collapse never auto-scrolls.
+- Kept the measured clipped-wrapper transition so content geometry is never stretched or layout-interpolated.
+- Brightened the shared Guide/Food Log Light quiet surface from rgba white 0.44 to 0.64 while leaving Dark mode unchanged.
+- Preserved Material v2, IconStage geometry, navigation behavior, Theme toggle, entry spacing, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas.
+
 ## 2026-10-02 — Measured expandable corrective
 
 - Replaced the rejected shared LinearTransition/FadeIn/FadeOut dropdown implementation that stretched section bodies and produced unstable Guide/Food Log runtime behavior.

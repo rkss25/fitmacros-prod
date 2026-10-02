@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 persistent Guide + expand-focus corrective
+
+This pass completes the shared collapsible-section corrective without reintroducing layout stretching. Guide's primary insight is now rendered exactly once as persistent content beneath its header; only the supporting bullets are revealed/collapsed. This removes the rapid hide/show fluctuation caused by switching between duplicate expanded and collapsed highlight trees.
+
+AuthenticatedScreenShell now owns a shared expand-focus service tied to its existing ScrollView. When a collapsed shared section is explicitly expanded, the section header is measured against the scroll viewport and smoothly brought to 14px below the viewport top while the measured reveal runs. Collapse never auto-scrolls. The focus request occurs only on an explicit expand press; no section auto-opens/closes itself.
+
+MeasuredReveal remains the only body animation mechanism: it animates the clipping wrapper's height, opacity and 4px settle while child content retains natural geometry. LinearTransition/FadeIn/FadeOut/layout interpolation remain forbidden.
+
+The shared quiet surface used by Guide and Food Log is slightly brighter in Light mode, from rgba white 0.44 to 0.64, while Dark mode remains unchanged. Material v2, IconStage geometry, Bottom Nav behavior, Theme toggle, viewport runtime, entry spacing and protected product/domain areas are unchanged.
+
 ## 2026-10-02 measured expandable corrective
 
 The immediately preceding layout-transition implementation for shared collapsible sections was rejected in runtime review because it stretched the card/body during interpolation and could leave the visual state inconsistent with the chevron. That approach is retired.

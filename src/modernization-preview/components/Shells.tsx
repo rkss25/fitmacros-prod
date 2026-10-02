@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -19,6 +19,16 @@ const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
 const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
+const EXPANDABLE_FOCUS_TOP_GAP = 14;
+
+const AuthenticatedScrollFocusContext = createContext<{
+  focusSection: (target: View | null) => void;
+} | null>(null);
+
+export function useAuthenticatedScrollFocus() {
+  const context = useContext(AuthenticatedScrollFocusContext);
+  return context?.focusSection ?? (() => {});
+}
 
 type BottomNavSharedValue = { value: number };
 const BottomNavMotionContext = createContext<{
@@ -335,6 +345,25 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     + previewLayout.bottomNavContentGap;
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
+  const scrollRef = useRef<ScrollView>(null);
+
+  const focusSection = useCallback((target: View | null) => {
+    if (!target) return;
+
+    requestAnimationFrame(() => {
+      target.measureInWindow((_targetX, targetY) => {
+        scrollRef.current?.measureInWindow((_scrollX, scrollY) => {
+          const delta = targetY - scrollY - EXPANDABLE_FOCUS_TOP_GAP;
+          if (Math.abs(delta) < 2) return;
+
+          scrollRef.current?.scrollTo({
+            y: Math.max(0, lastScrollY.current + delta),
+            animated: true,
+          });
+        });
+      });
+    });
+  }, []);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
@@ -364,6 +393,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
       <ScrollView
+        ref={scrollRef}
         nativeID="fitmacros-preview-scroll-container"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -380,7 +410,9 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
           },
         ]}
       >
-        {children}
+        <AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>
+          {children}
+        </AuthenticatedScrollFocusContext.Provider>
       </ScrollView>
       {bottomDock ? (
         <View
