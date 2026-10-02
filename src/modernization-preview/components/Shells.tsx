@@ -382,9 +382,10 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   };
 
   return (
-    <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
+    <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
       <ScrollView
+        nativeID="fitmacros-preview-scroll-container"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
@@ -439,7 +440,7 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
   }, [dispatch, state.overlay]);
 
   return (
-    <View style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
+    <View nativeID="fitmacros-preview-deep-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <View
         style={[
           styles.deepHeader,
@@ -458,6 +459,7 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         </View>
       </View>
       <ScrollView
+        nativeID="fitmacros-preview-deep-scroll-container"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[

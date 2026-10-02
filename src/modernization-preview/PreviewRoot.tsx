@@ -31,7 +31,7 @@ function PreviewThemeRuntime({ onClose }: { onClose: () => void }) {
 function PreviewSurface({ onClose }: { onClose: () => void }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <View nativeID="fitmacros-modernization-preview-root" style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <PreviewBottomNavMotionProvider>
         <PreviewNavigator />

@@ -6,6 +6,7 @@ import AuthSessionProvider from '@/runtime/auth/AuthSessionProvider';
 import NativeInteractionProvider from '@/runtime/native/NativeInteractionProvider';
 import WebPlatformBootstrap from '@/web/pwa/WebPlatformBootstrap';
 import NativePlatformBootstrap from '@/runtime/platform/NativePlatformBootstrap';
+import GlobalViewportInstrumentation from '@/runtime/viewport/GlobalViewportInstrumentation';
 
 function AppStack() {
   return <Stack screenOptions={{ headerShown: false }} />;
@@ -31,6 +32,7 @@ export default function RootLayout() {
   return (
     <NativeInteractionProvider>
       <SafeAreaProvider>
+        <GlobalViewportInstrumentation />
         {modernizationPreview ? <AppStack /> : <ProductionRuntime />}
       </SafeAreaProvider>
     </NativeInteractionProvider>

@@ -1,3 +1,12 @@
+## 2026-10-02 — Global viewport instrumentation
+
+- Added an opt-in web/PWA viewport probe at the root layout above the Production/Modernization Preview split so both runtime paths can be measured from the same owner.
+- The probe captures browser viewport signals, body/#root/Expo-child geometry, Production shell/ContentFrame bounds, Preview root/screen/scroll bounds, ancestor chains, safe-area values, standalone state, and launch/resume/resize/orientation/scroll/theme lifecycle evidence.
+- Added non-visual Preview diagnostic IDs only; approved Preview layout, Bottom Nav, theme, motion, spacing and domain behavior are unchanged.
+- Added `?viewportDebug=1` overlay mode, persisted for standalone-PWA reopen testing; `?viewportDebug=silent` captures without the overlay and `?viewportDebug=0` disables it.
+- Added a source contract test and diagnostics usage note. The instrumentation does not write viewport height/safe-area variables and the shared/native implementation remains a no-op.
+- This is diagnostic evidence infrastructure only. The global viewport defect is not marked fixed and still requires real runtime evidence before any corrective implementation is accepted.
+
 ## 2026-10-01 — Bottom Nav, toggle and entry-row quick corrective
 
 - Changed the Modernization Preview Plus glyph from a held tilted active state to a reversible transition pulse: +45° when entering Food, back to 0°, and -45° when leaving Food, back to 0°.
