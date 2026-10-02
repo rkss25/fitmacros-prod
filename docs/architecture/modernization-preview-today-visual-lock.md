@@ -1,3 +1,16 @@
+## Superseding known-working Hero paging + shared-Light-surface corrective — 2026-10-02
+
+- **Carousel first:** restore the last known-working native carousel contract: root-measured Today width = ScrollView viewport width = page width.
+- **Do not override ScrollView overflow:** native/web ScrollView must retain its own horizontal scrolling behavior.
+- **No derived/widened paging viewport:** no contentWidth + 20px page math and no negative-margin paging viewport.
+- **Hero width compensation:** keep the existing 10px page gutter for stable paging, but visually extend only the page content across that gutter. Page wrapper clips cross-page bleed.
+- **No custom paging:** pagingEnabled remains the sole page owner; no PanResponder/snap math.
+- **Guide/Food Log Light base:** theme.colors.surfaceHero, matching the Hero's pure-white base. Hero-only gradients/shadow remain special.
+- **Dark mode:** Guide/Food Log quietSurface remains unchanged.
+- **Preserved:** grouped Show More/Less motion, 150ms close timing, Food Log keyed mutations/focus, Guide mood, Nutrition Hero interpolation, neutral utility fills, Bottom Nav behavior and viewport corrective.
+
+Runtime carousel acceptance is still required.
+
 ## Superseding final Today carousel + Show Less corrective — 2026-10-02
 
 - **Hero paging geometry:** measure normal Today content width at the carousel root; derive native page/viewport width as content width + 20px total shadow gutter. Shift the clipped viewport left 10px and keep 10px page padding on each side. Hero card edges must still align exactly with Guide/Food Log.

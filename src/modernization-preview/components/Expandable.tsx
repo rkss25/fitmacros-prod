@@ -152,7 +152,7 @@ export function ExpandableSection({
         quietSurface && styles.quietSection,
         {
           backgroundColor: quietSurface
-            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.80)'
+            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : theme.colors.surfaceHero
             : borderless ? 'transparent' : theme.colors.surfaceSection,
           borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
         },

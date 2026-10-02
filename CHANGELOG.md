@@ -1,3 +1,11 @@
+## 2026-10-02 — Restore known-working Hero paging and unify Light surfaces
+
+- Restored Today HeroCarousel to the last known-working native paging geometry: root width is the exact ScrollView/page width and ScrollView overflow is no longer overridden.
+- Kept the 10px page gutter for stable paging but moved Hero width compensation inside each page with a visual-only negative margin; the page wrapper clips adjacent-page bleed.
+- Removed the widened/derived carousel viewport mechanics that had repeatedly broken swiping.
+- Changed Guide/Food Log Light quietSurface from the 0.80 white veil to theme.colors.surfaceHero so all three Today surfaces share the same pure-white base; Hero-only gradients/shadow still provide hierarchy.
+- Preserved Dark quietSurface, grouped Show More/Less motion, Food Log mutation animation/focus, Guide mood, nutrition interpolation, Bottom Nav behavior and unrelated product/domain areas.
+
 ## 2026-10-02 — Final Today carousel and Show Less corrective
 
 - Replaced the Hero carousel's negative-margin-measured viewport with explicit paging geometry: native page/viewport width is derived from Today content width plus the two 10px shadow gutters, preserving full-width Hero alignment while restoring a stable clipped native paging viewport.

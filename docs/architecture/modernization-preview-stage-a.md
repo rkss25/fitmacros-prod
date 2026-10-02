@@ -4,6 +4,14 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 known-working Hero paging restoration + shared Light surface
+
+HeroCarousel is restored to the last known-working native paging geometry: the normal Today content width is measured once, that exact width is the ScrollView viewport/page width, and React Native ScrollView keeps ownership of horizontal overflow/scrolling with no explicit overflow override on the ScrollView itself. The 10px page gutter remains inside each page so paging math is unchanged. Hero width compensation is visual-only: a nested pageVisual expands across that internal gutter while the page wrapper clips cross-page bleed. No widened viewport, derived +20px page width, negative-margin paging viewport, custom snapping or drag math remains.
+
+Guide and Food Log Light quiet surfaces now use theme.colors.surfaceHero, the same pure-white base surface as the Today Hero. The Hero still retains its exclusive atmospheric gradients/shadow, so hierarchy comes from depth rather than a darker Guide/Food Log base. Dark quietSurface remains unchanged.
+
+Show More/Less, Food Log mutation motion, Guide mood, nutrition interpolation, Bottom Nav behavior and all other Today contracts are unchanged.
+
 ## 2026-10-02 final Today carousel + Show Less corrective
 
 The Hero carousel regression is corrected at the paging geometry owner. The Today content width is measured once at the root; carousel page width is explicitly derived as content width plus two 10px shadow gutters. The viewport is explicitly that page width and is shifted left by 10px, while each page retains 10px internal horizontal shadow clearance. This keeps the Hero card itself aligned with Guide/Food Log, keeps adjacent pages clipped, and gives native paging a stable viewport/page width instead of relying on negative-margin layout measurement.
