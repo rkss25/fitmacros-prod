@@ -1,3 +1,11 @@
+## 2026-10-02 — Installed iOS PWA viewport corrective accepted
+
+- Accepted commit `77c66fcb39bf5aacd3942b50406677e57f6d5fe8` on real-device post-deployment evidence: both Production and Modernization Preview now reach the bottom of the installed iOS standalone display and the previous exposed strip is gone.
+- Recorded the final root cause as an installed-iOS-PWA launch/runtime viewport-height mismatch rather than a Preview, Bottom Nav, Today, ContentFrame, or per-screen safe-area defect.
+- Added an authoritative incident/architecture closeout documenting the failed CSS-only iterations, final shared runtime/root ownership, browser-versus-standalone evidence, cross-platform boundary, and regression rules.
+- Updated active viewport and Modernization Preview architecture docs to mark the reproduced blocker closed while retaining the diagnostic instrumentation for future browser/OS regressions.
+- No application source, UI geometry, Brain/domain/Firebase/billing/auth behavior, Preview design, or native code was changed in this documentation-only closeout.
+
 ## 2026-10-02 — iOS standalone root-height corrective
 
 - Corrected the installed-iOS-PWA-only root-height path after real-device screenshots proved normal mobile browser mode fills correctly while standalone mode can end one top-safe-area-height early.

@@ -1,8 +1,26 @@
 # Modernization Preview — Stage A foundation
 
-Updated: 2026-09-29
+Updated: 2026-10-02
 
 ## Status
+
+## 2026-10-02 installed-PWA viewport resolution — runtime accepted
+
+The global standalone viewport defect that blocked further UI review is resolved for the reproduced iOS installed-PWA environment.
+
+The decisive evidence was the browser-versus-standalone comparison: normal mobile browser rendering already filled its usable content viewport, while the installed iOS PWA ended early by approximately one top-safe-area height. Earlier CSS-only attempts (`vh/dvh`, WebKit fill behavior, then a single fixed root) did not address that runtime discrepancy.
+
+The accepted corrective is commit `77c66fcb39bf5aacd3942b50406677e57f6d5fe8` (`fix: correct iOS standalone viewport height`). A shared web runtime mounted above the Production/Preview split now detects installed iOS standalone mode, resolves the application height from the largest reliable current viewport/screen signal, rechecks during launch/resume/orientation settling, and activates a narrowly scoped root-height contract in `+html.tsx`. The default browser path remains unchanged, and the shared/native implementation is a no-op.
+
+Real-device post-deployment screenshots supplied on 2026-10-02 show both Production and Modernization Preview filling the standalone display to the bottom with the previous exposed strip gone. This closes the reproduced viewport blocker and allows work to proceed to the remaining critical UI issues.
+
+Protected conclusions for future work:
+
+- Do not reintroduce a Preview-specific viewport-height workaround.
+- Do not compensate with Bottom Nav spacing, Today padding, Quick Log clearance, or screen-specific safe-area hacks.
+- Do not replace the scoped runtime with generic `100vh`/`100dvh` ownership.
+- Preserve the root-level instrumentation and standalone source contracts so future browser/OS regressions can be diagnosed before layout code is changed.
+- Historical 2026-10-01 viewport entries below are retained as implementation history; their earlier "fixed" wording records the state believed at those checkpoints and is superseded by this accepted 2026-10-02 resolution.
 
 ## 2026-10-01 Preview polish + production PWA viewport corrective
 

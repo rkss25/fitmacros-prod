@@ -1,6 +1,6 @@
 # Global viewport diagnostics
 
-Status: diagnostic-only instrumentation for the unresolved cross-platform web/PWA viewport defect.
+Status: instrumentation retained after the 2026-10-02 installed-iOS-PWA viewport corrective was accepted on real-device runtime evidence.
 
 ## Purpose
 
@@ -58,7 +58,11 @@ The in-page overlay is provided specifically so real-device/PWA screenshots can 
 
 ## Evidence boundary
 
-Source tests only prove that the probe is mounted and captures the required signals without mutating viewport geometry. They do not prove the viewport defect is fixed. The defect remains open until real runtime evidence identifies the shortening layer and a separate corrective delivery passes the required platform/runtime checks.
+Source tests prove only that the probe is mounted, captures the required signals, and does not itself mutate viewport geometry. Runtime acceptance remains a separate evidence class.
+
+For the 2026-10-02 corrective, that runtime evidence now exists for the reproduced environment: normal mobile browser mode remained full-height, and real-device installed-iOS-PWA screenshots after commit `77c66fcb39bf5aacd3942b50406677e57f6d5fe8` showed both Production and Modernization Preview reaching the bottom of the standalone display without the previous exposed strip. The reproduced iOS standalone viewport defect is therefore closed.
+
+This does not convert source isolation into Android runtime evidence. Android/non-iOS paths remain protected by the scoped implementation and source contracts, but Android standalone device validation should still be treated as a separate runtime check when that platform is exercised.
 
 ## 2026-10-02 corrective runtime
 
@@ -73,4 +77,19 @@ The corrective runtime now sits beside this probe, above the Production/Moderniz
 - the runtime rechecks after launch settling, resize, orientation, page-show, focus/resume, visibility restore, and visual-viewport changes;
 - `+html.tsx` consumes that value only under `data-ios-standalone-viewport='true'`, extending html/body/#root to the resolved full standalone height.
 
-The probe remains observation-only. Its snapshots should now be used to confirm that `#root` and the immediate Expo child reach the physical standalone height after the corrective runtime settles. Runtime acceptance still requires live installed-PWA evidence.
+The probe remains observation-only. Its snapshots can still be used if this class of regression reappears, but the reproduced iOS standalone issue no longer requires further diagnosis: live post-deployment screenshots confirmed the application surface now reaches the full standalone display in both Production and Modernization Preview.
+
+
+## 2026-10-02 accepted runtime result
+
+The corrective was accepted after deployment using real-device screenshots from the same iPhone standalone environment that reproduced the defect.
+
+Accepted observations:
+
+- Production standalone rendering reaches the bottom of the display with no exposed application-background strip.
+- Modernization Preview standalone rendering reaches the bottom of the display with no exposed application-background strip.
+- The approved Preview floating Bottom Nav remains visually positioned by its existing Preview tokens; the viewport fix did not require a Preview-specific spacing workaround.
+- The normal mobile browser path, shown immediately before the corrective, already filled the browser's usable content viewport and was intentionally left unchanged.
+- The correction therefore belongs to the installed-iOS-PWA root/runtime boundary, not Today, Bottom Nav, Preview screen sizing, Guide, Hero, ContentFrame spacing, or per-screen safe-area compensation.
+
+The diagnostic tooling is intentionally retained. Do not remove it merely because this incident is closed; it provides a low-risk way to distinguish browser viewport, standalone viewport, root, Expo-child, shell, and scroll-container geometry if a future browser/OS update changes behavior.
