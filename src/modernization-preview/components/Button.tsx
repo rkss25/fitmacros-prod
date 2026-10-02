@@ -14,9 +14,14 @@ export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
 const THEME_TOGGLE_WIDTH = 54;
 const THEME_TOGGLE_HEIGHT = 32;
 const THEME_TOGGLE_THUMB_SIZE = 28;
-const THEME_TOGGLE_INSET = 2;
-const THEME_TOGGLE_LIGHT_X = THEME_TOGGLE_INSET;
-const THEME_TOGGLE_DARK_X = THEME_TOGGLE_WIDTH - THEME_TOGGLE_THUMB_SIZE - THEME_TOGGLE_INSET;
+const THEME_TOGGLE_BORDER_WIDTH = 1;
+const THEME_TOGGLE_INNER_GAP = 1;
+const THEME_TOGGLE_LIGHT_X = 0;
+const THEME_TOGGLE_DARK_X =
+  THEME_TOGGLE_WIDTH
+  - (THEME_TOGGLE_BORDER_WIDTH * 2)
+  - (THEME_TOGGLE_INNER_GAP * 2)
+  - THEME_TOGGLE_THUMB_SIZE;
 
 const heights: Record<PreviewButtonSize, number> = {
   compact: previewControlSizes.buttonCompact,
@@ -250,14 +255,13 @@ const styles = StyleSheet.create({
     width: THEME_TOGGLE_WIDTH,
     height: THEME_TOGGLE_HEIGHT,
     borderRadius: previewRadii.pill,
-    borderWidth: 1,
+    borderWidth: THEME_TOGGLE_BORDER_WIDTH,
+    padding: THEME_TOGGLE_INNER_GAP,
+    alignItems: 'flex-start',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   themeToggleThumb: {
-    position: 'absolute',
-    top: THEME_TOGGLE_INSET,
-    left: 0,
     width: THEME_TOGGLE_THUMB_SIZE,
     height: THEME_TOGGLE_THUMB_SIZE,
     borderRadius: THEME_TOGGLE_THUMB_SIZE / 2,

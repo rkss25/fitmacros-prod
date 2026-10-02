@@ -1,3 +1,11 @@
+## 2026-10-02 — Plus hold-state and toggle border-box corrective
+
+- Corrected the Preview center Plus interaction to the approved stateful behavior: enter Food rotates 0° → +45° and holds; leaving Food rotates +45° → 0° and holds. Removed the immediate auto-return pulse.
+- Kept the Plus circle stationary and preserved immediate route navigation, whole-nav press/grow behavior, 0.90 shrink scale, 18px resting gap and the accepted 36px bottom-bounce guard.
+- Corrected the existing 54×32 Theme toggle without redesigning it: the 28px thumb now uses the track's real 1px border plus a 1px internal gap, producing an exact visible 2px inset on every edge and a 22px travel distance.
+- Preserved the warm-gold Light/sun and calm-indigo Dark/moon icon colors.
+- Updated Preview source guards and active architecture documentation only; no viewport/runtime, Today structure, broader theme/material/modal work, Brain/domain/Firebase/billing/auth behavior, or native code was changed.
+
 ## 2026-10-02 — Bottom Nav rebound and Theme toggle corrective
 
 - Kept the Preview Bottom Nav shrunk through iOS/PWA bottom-edge elastic rebound by adding a 36px bottom hysteresis zone; intentional upward scrolling still restores the nav once the user moves away from the edge.

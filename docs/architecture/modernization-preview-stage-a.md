@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 Plus hold-state + toggle border-box corrective
+
+This corrective supersedes the temporary Plus pulse behavior and the previous absolute-positioned Theme toggle thumb geometry.
+
+The center Plus now follows one persistent route-state animation: tapping Plus while outside Food rotates the glyph clockwise from 0° to +45° and holds at +45° for the entire time Food is active. Navigating away from Food rotates the same glyph counter-clockwise from +45° back to 0° and holds there. The Plus circle itself never rotates. Reduced-motion mode snaps to the same route-correct 45°/0° state rather than forcing the glyph back to 0°.
+
+The Theme toggle keeps the exact approved visual design, 54×32 track, 28×28 thumb, neutral track/thumb treatment, warm-gold Light icon and calm-indigo Dark icon. Geometry is now based on the actual border box instead of absolute 2px offsets: the 1px track border plus 1px internal gap creates an exact visible 2px inset on every outer edge, and the thumb travels only across the remaining 22px internal distance. This removes the asymmetric right/bottom spacing visible in the deployed build.
+
+The previously accepted 36px Bottom Nav bottom-bounce guard, 0.90 shrink scale, 18px resting gap, whole-nav press/grow behavior and immediate route navigation remain unchanged. No viewport/runtime, Today/Hero/Guide/Food Log, broader theme/material/modal, Brain/domain/Firebase/billing/auth, or native work is included.
+
 ## 2026-10-02 Bottom Nav rebound + Theme toggle corrective
 
 This isolated Preview corrective addresses only two shared interaction/geometry issues after the global installed-PWA viewport blocker was closed.
