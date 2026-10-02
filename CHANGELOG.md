@@ -1,3 +1,10 @@
+## 2026-10-02 — Directional expandable collapse motion
+
+- Kept the current fast expansion profile unchanged at the shared standard timing with cubic ease-out.
+- Changed collapse to a 160ms cubic ease-in-out profile so measured height and opacity close smoothly rather than dropping most of the content immediately.
+- Synchronized chevron collapse to the same 160ms/ease-in-out motion.
+- Preserved the no-stretch measured wrapper, no-collapse-scroll behavior, borderless brighter quiet surfaces, bottom-safe focus, human-only Bottom Nav scroll reactions and all protected product/domain areas.
+
 ## 2026-10-02 — Borderless quiet surfaces and human-only nav scroll reactions
 
 - Removed the unrequested Guide/Food Log Light quietSurface hairline border while preserving the brighter white fill; Hero and quiet cards remain borderless.

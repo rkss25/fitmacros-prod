@@ -4,6 +4,12 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 directional collapse-motion corrective
+
+Shared expandable motion now uses direction-specific timing while preserving the measured clipped-height architecture. Expansion keeps the accepted fast 140ms standard timing with cubic ease-out. Collapse uses a slightly longer 160ms cubic ease-in-out so the section does not lose most of its height/opacity immediately and then finish with a barely visible tail. Chevron collapse uses the same 160ms/ease-in-out profile so its visual state stays synchronized with the body.
+
+No transform, layout interpolation, entering/exiting animation, remounting, collapse auto-scroll, focus logic, surface treatment, navigation behavior, Material v2, IconStage geometry, Theme toggle, viewport runtime or product/domain logic is changed.
+
 ## 2026-10-02 borderless quiet surfaces + human-only nav scroll corrective
 
 Guide and Food Log remain on the brighter Light quietSurface introduced in the prior pass, but the unrequested hairline edge is removed completely. Their separation remains surface/canvas/radius/depth-driven only; quietSurface itself does not add border width or a visible border color. The Hero remains unchanged and borderless.

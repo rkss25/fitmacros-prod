@@ -11,6 +11,8 @@ import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
 import { useAuthenticatedScrollFocus } from './Shells';
 
+const EXPANDABLE_COLLAPSE_DURATION = 160;
+
 function MeasuredReveal({
   visible,
   children,
@@ -27,8 +29,8 @@ function MeasuredReveal({
     progress.value = motion.reducedMotion
       ? target
       : withTiming(target, {
-          duration: motion.standard,
-          easing: Easing.out(Easing.cubic),
+          duration: visible ? motion.standard : EXPANDABLE_COLLAPSE_DURATION,
+          easing: visible ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
         });
   }, [motion.reducedMotion, motion.standard, progress, visible]);
 
@@ -107,8 +109,8 @@ export function ExpandableSection({
     chevronProgress.value = motion.reducedMotion
       ? target
       : withTiming(target, {
-          duration: motion.standard,
-          easing: Easing.out(Easing.cubic),
+          duration: expanded ? motion.standard : EXPANDABLE_COLLAPSE_DURATION,
+          easing: expanded ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
         });
   }, [chevronProgress, expanded, motion.reducedMotion, motion.standard]);
 

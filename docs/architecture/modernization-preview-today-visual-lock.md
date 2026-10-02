@@ -1,3 +1,12 @@
+## Superseding directional-collapse motion corrective — 2026-10-02
+
+- **Expand:** keep the fast existing standard timing (~140ms) with cubic ease-out.
+- **Collapse:** use 160ms cubic ease-in-out for measured height + opacity so closing starts smoothly instead of disappearing immediately.
+- **Chevron:** follows the same direction-specific timing/easing as the section body.
+- **No stretching:** content geometry remains natural; only the clipping wrapper height/opacity changes.
+- **No collapse scrolling:** collapse still never changes viewport position.
+- **Preserved:** borderless brighter Guide/Food Log surfaces, bottom-safe expand focus, human-only Bottom Nav scroll reactions, defaults/spacing, Material v2, IconStage, Theme toggle and viewport corrective.
+
 ## Superseding borderless-surface + human-only nav-scroll corrective — 2026-10-02
 
 - **Guide/Food Log surface:** keep the brighter Light fill, but no border/outline is permitted. Separation comes from fill contrast, radius and existing subtle depth only.
