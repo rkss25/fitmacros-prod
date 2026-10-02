@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { usePreviewMotion } from '../foundation/motion';
+import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
 import type { PreviewPrimaryRoute } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
@@ -17,20 +17,17 @@ import { MaterialFill } from './MaterialFill';
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
-const TOP_NAV_RESTORE_DURATION = 270;
 const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
 
 type BottomNavSharedValue = { value: number };
 const BottomNavMotionContext = createContext<{
   scale: BottomNavSharedValue;
-  plusRotation: BottomNavSharedValue;
 } | null>(null);
 
 export function PreviewBottomNavMotionProvider({ children }: { children: ReactNode }) {
   const scale = useSharedValue(1);
-  const plusRotation = useSharedValue(0);
   return (
-    <BottomNavMotionContext.Provider value={{ scale, plusRotation }}>
+    <BottomNavMotionContext.Provider value={{ scale }}>
       {children}
     </BottomNavMotionContext.Provider>
   );
@@ -39,8 +36,7 @@ export function PreviewBottomNavMotionProvider({ children }: { children: ReactNo
 function useBottomNavMotionValues() {
   const context = useContext(BottomNavMotionContext);
   const fallbackScale = useSharedValue(1);
-  const fallbackPlusRotation = useSharedValue(0);
-  return context ?? { scale: fallbackScale, plusRotation: fallbackPlusRotation };
+  return context ?? { scale: fallbackScale };
 }
 
 function authenticatedHorizontalInset(width: number) {
@@ -140,48 +136,27 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
   return Platform.OS === 'web' && !standaloneWeb ? <PublicSiteChrome>{content}</PublicSiteChrome> : content;
 }
 
-export function AuthenticatedTopNav({ hidden = false }: { hidden?: boolean }) {
+export function AuthenticatedTopNav() {
   const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
   const { dispatch } = usePreviewState();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const Bell = previewIcons.topNotifications;
   const horizontalInset = authenticatedHorizontalInset(width);
   const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
-  const visibility = useSharedValue(hidden ? 0 : 1);
-
-  useEffect(() => {
-    const target = hidden ? 0 : 1;
-    visibility.value = motion.reducedMotion
-      ? target
-      : withTiming(target, {
-          duration: hidden ? motion.deliberate : TOP_NAV_RESTORE_DURATION,
-          easing: hidden ? Easing.inOut(Easing.quad) : Easing.out(Easing.cubic),
-        });
-  }, [hidden, motion.deliberate, motion.reducedMotion, visibility]);
-
-  const topNavAnimatedStyle = useAnimatedStyle(() => ({
-    height: insets.top + (previewLayout.topNavHeight * visibility.value),
-  }), [insets.top]);
-
-  const topNavWorkspaceAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: visibility.value,
-    transform: [{ translateY: (visibility.value - 1) * previewLayout.topNavHeight }],
-  }));
 
   return (
-    <Animated.View
+    <View
       style={[
         styles.topNav,
         {
+          height: previewLayout.topNavHeight + insets.top,
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.divider,
         },
-        topNavAnimatedStyle,
       ]}
     >
-      <Animated.View
+      <View
         style={[
           styles.topNavWorkspace,
           {
@@ -190,7 +165,6 @@ export function AuthenticatedTopNav({ hidden = false }: { hidden?: boolean }) {
             paddingHorizontal: horizontalInset,
             maxWidth: workspaceMaxWidth,
           },
-          topNavWorkspaceAnimatedStyle,
         ]}
       >
         <View style={styles.topNavDefaultRow}>
@@ -198,6 +172,7 @@ export function AuthenticatedTopNav({ hidden = false }: { hidden?: boolean }) {
           <View style={styles.topNavActions}>
             <IconButton
               label="Notifications"
+              pressEffect="pop"
               onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })}
               icon={<Bell size={21} color={theme.colors.neutralIcon} />}
             />
@@ -207,8 +182,8 @@ export function AuthenticatedTopNav({ hidden = false }: { hidden?: boolean }) {
             />
           </View>
         </View>
-      </Animated.View>
-    </Animated.View>
+      </View>
+    </View>
   );
 }
 
@@ -217,13 +192,11 @@ function BottomNavDestination({
   active,
   onPress,
   onInteraction,
-  plusRotation,
 }: {
   item: (typeof PREVIEW_PRIMARY_ROUTES)[number];
   active: boolean;
   onPress: () => void;
   onInteraction: () => void;
-  plusRotation: BottomNavSharedValue;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -234,21 +207,6 @@ function BottomNavDestination({
   const destinationPressStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
-  const plusGlyphStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${plusRotation.value}deg` }],
-  }));
-
-  const setPressed = (pressed: boolean) => {
-    if (motion.reducedMotion) {
-      scale.value = 1;
-      return;
-    }
-    scale.value = withSpring(pressed ? 1.055 : 1, {
-      damping: 14,
-      stiffness: 320,
-      mass: 0.45,
-    });
-  };
 
   const handlePress = () => {
     onInteraction();
@@ -261,17 +219,16 @@ function BottomNavDestination({
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
       onPress={handlePress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
+      onPressIn={() => triggerPreviewTapPop(scale, motion.reducedMotion)}
       hitSlop={6}
       style={styles.bottomItem}
     >
       {isAdd ? (
         <Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>
           <MaterialFill color={theme.accent.base} />
-          <Animated.View style={[styles.addGlyph, plusGlyphStyle]}>
+          <View style={styles.addGlyph}>
             <Icon size={32} color="#FFFFFF" />
-          </Animated.View>
+          </View>
         </Animated.View>
       ) : (
         <Animated.View style={[styles.bottomItemContent, destinationPressStyle]}>
@@ -282,6 +239,7 @@ function BottomNavDestination({
     </Pressable>
   );
 }
+
 export function FloatingBottomNav({
   activeRoute,
   shrunken = false,
@@ -295,7 +253,7 @@ export function FloatingBottomNav({
   const motion = usePreviewMotion();
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
-  const { scale: navScale, plusRotation } = useBottomNavMotionValues();
+  const { scale: navScale } = useBottomNavMotionValues();
   const bottomOffset = Platform.OS === 'web'
     ? previewLayout.bottomNavBottomGap
     : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
@@ -311,27 +269,8 @@ export function FloatingBottomNav({
         });
   }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
-  const animatePlusRotation = (target: 0 | 90) => {
-    plusRotation.value = motion.reducedMotion
-      ? target
-      : withTiming(target, {
-          duration: target === 90 ? motion.fast : motion.standard,
-          easing: Easing.out(target === 90 ? Easing.quad : Easing.cubic),
-        });
-  };
-
   const handleNavigate = (route: PreviewPrimaryRoute) => {
     if (route === activeRoute) return;
-
-    const enteringFood = route === 'food';
-    const leavingFood = activeRoute === 'food';
-
-    if (enteringFood) {
-      animatePlusRotation(90);
-    } else if (leavingFood) {
-      animatePlusRotation(0);
-    }
-
     dispatch({ type: 'NAVIGATE', route });
   };
 
@@ -366,7 +305,6 @@ export function FloatingBottomNav({
             key={item.route}
             item={item}
             active={activeRoute === item.route}
-            plusRotation={plusRotation}
             onInteraction={onInteraction}
             onPress={() => handleNavigate(item.route)}
           />
@@ -416,7 +354,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
 
   return (
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
-      <AuthenticatedTopNav hidden={navShrunken} />
+      <AuthenticatedTopNav />
       <ScrollView
         nativeID="fitmacros-preview-scroll-container"
         keyboardShouldPersistTaps="handled"
@@ -523,7 +461,7 @@ const styles = StyleSheet.create({
   publicChromeBody: { flex: 1 },
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
-  topNav: { borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'hidden', position: 'relative', flexShrink: 0 },
+  topNav: { minHeight: previewLayout.topNavHeight, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative', flexShrink: 0 },
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },

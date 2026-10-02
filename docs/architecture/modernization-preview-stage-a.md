@@ -4,6 +4,18 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 navigation rollback + fast tap-pop corrective
+
+This pass rolls back the three navigation experiments that were not accepted in deployed review while preserving the improvements that were accepted.
+
+Bottom Nav scroll compaction returns from 0.80 to the smoother 0.90 scale. The 18px resting gap and 36px bottom-bounce guard remain unchanged. The center Plus no longer rotates at all; all Plus rotation state and animation ownership are removed. The primary authenticated Top Nav is again static and always visible; the scroll-driven hide/collapse behavior is fully retired. Deep-page headers and viewport ownership remain unchanged.
+
+Press feedback is now a short self-completing tap-pop rather than a hold-dependent spring. A normal tap grows the tapped content to 1.08 over 45ms and returns smoothly to 1.00 over 120ms, so quick taps visibly register without requiring a hold. Bottom Nav standard destinations animate icon + label together, while the center Plus animates its Accent circle and glyph together. Navigation remains immediate.
+
+The Notifications bell opts into the same shared tap-pop behavior. Other IconButton usages keep their existing default feedback unless explicitly opted in. The accepted Theme toggle geometry/colors and the newer 64px/10px compact entry-row spacing remain unchanged.
+
+No viewport/runtime, Today/Hero/Guide/Food Log structure, broader theme/material/modal work, Brain/domain/Firebase/billing/auth behavior, dependency, lockfile, generated output, or native architecture is changed.
+
 ## 2026-10-02 synchronized navigation chrome + entry spacing corrective
 
 This focused Preview corrective updates only the shared primary navigation chrome and canonical compact entry spacing.

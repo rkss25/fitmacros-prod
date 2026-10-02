@@ -171,7 +171,7 @@ export const previewLayout = Object.freeze({
   authenticatedGutterBreakpoint: 720,
   bottomNavMaxWidth: 620,
   bottomNavHeight: 66,
-  bottomNavShrinkScale: 0.80,
+  bottomNavShrinkScale: 0.90,
   bottomNavBottomGap: 18,
   bottomNavContentGap: 14,
   topNavHeight: 58,
@@ -200,4 +200,7 @@ export const previewMotion = Object.freeze({
   fast: 90,
   standard: 140,
   deliberate: 180,
+  tapPopScale: 1.08,
+  tapPopGrow: 45,
+  tapPopReturn: 120,
 });

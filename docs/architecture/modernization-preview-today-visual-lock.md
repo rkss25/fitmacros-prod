@@ -1,3 +1,16 @@
+## Superseding navigation rollback + tap-pop corrective — 2026-10-02
+
+The deployed review rejects three immediately preceding navigation experiments and locks the following replacement behavior:
+
+- **Bottom Nav compaction:** restore the smoother uniform 0.90 scroll scale. Keep the accepted 18px resting gap and 36px bottom-edge rebound guard.
+- **Center Plus:** no rotation animation or route-state angle. The Plus remains visually unchanged as a Plus.
+- **Top Nav:** keep the primary fitmacros logo/bell/theme toolbar static and visible. Scroll-driven hiding/collapse is retired.
+- **Tap feedback:** Bottom Nav destinations use a quick self-completing 1.00 → 1.08 → 1.00 pop (45ms grow, 120ms return). Standard destinations grow icon + label together; the center action grows circle + glyph together. The effect does not depend on tap-and-hold.
+- **Notifications:** the bell uses the same opt-in tap-pop. Other shared IconButton consumers retain their existing default feedback.
+- **Preserved:** the corrected 54×32 Theme toggle with colored sun/moon, the 64px/10px compact entry-row spacing, the viewport corrective, and the divider-list Food Log structure.
+
+Historical descriptions below remain implementation history and are superseded wherever they conflict with this section.
+
 ## Superseding navigation-chrome + entry-spacing corrective — 2026-10-02
 
 The latest approved runtime direction supersedes the earlier Bottom Nav scale and Plus-angle descriptions below:

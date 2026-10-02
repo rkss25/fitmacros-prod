@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
+import { Easing, withSequence, withTiming } from 'react-native-reanimated';
 
 import { previewMotion } from './tokens';
 
@@ -51,4 +52,22 @@ export function usePreviewMotion() {
     standard: reducedMotion ? 0 : previewMotion.standard,
     deliberate: reducedMotion ? 0 : previewMotion.deliberate,
   }), [reducedMotion]);
+}
+
+export function triggerPreviewTapPop(scale: { value: number }, reducedMotion: boolean) {
+  if (reducedMotion) {
+    scale.value = 1;
+    return;
+  }
+
+  scale.value = withSequence(
+    withTiming(previewMotion.tapPopScale, {
+      duration: previewMotion.tapPopGrow,
+      easing: Easing.out(Easing.cubic),
+    }),
+    withTiming(1, {
+      duration: previewMotion.tapPopReturn,
+      easing: Easing.inOut(Easing.cubic),
+    }),
+  );
 }

@@ -1,3 +1,12 @@
+## 2026-10-02 — Navigation rollback and fast tap-pop feedback
+
+- Restored Bottom Nav scroll compaction from 0.80 to the smoother 0.90 scale while preserving the accepted 18px resting gap and 36px bottom-bounce guard.
+- Removed the center Plus rotation feature completely, including its shared rotation state and route-specific animation logic.
+- Rolled back scroll-driven Top Nav hiding/collapse so the primary fitmacros logo/bell/theme toolbar remains statically visible.
+- Replaced the Bottom Nav's hold-dependent spring with a shared quick tap-pop: 1.00 → 1.08 in 45ms, then smoothly back to 1.00 in 120ms. Standard icon+label content and the Plus circle+glyph animate together.
+- Added the same opt-in tap-pop to the Notifications bell without changing default feedback for unrelated IconButton consumers.
+- Preserved the accepted Theme toggle geometry/colors, 64px/10px compact entry-row spacing, viewport runtime, Today structure, and protected Brain/domain/Firebase/billing/auth/native areas. No dependencies, lockfiles, generated output, or unrelated files were changed.
+
 ## 2026-10-02 — Synchronized nav chrome and compact-entry spacing
 
 - Changed the Preview Plus route-state motion from +45° to +90°: entering Food rotates clockwise and holds at +90°; leaving Food rotates counter-clockwise back to 0°.

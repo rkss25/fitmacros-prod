@@ -167,17 +167,17 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
   for (const token of ['previewModalGeometry', 'normalMaxHeightRatio: 0.84']) if (!tokens.includes(token)) fail(`Normal modal geometry token is missing: ${token}`);
-  for (const token of ['authenticatedGutterCompact: 16', 'authenticatedGutterWide: 24', 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.80', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14', 'previewHomeHeroGeometry', 'compactHeight: 286', 'wideHeight: 320']) {
+  for (const token of ['authenticatedGutterCompact: 16', 'authenticatedGutterWide: 24', 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.90', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14', 'previewHomeHeroGeometry', 'compactHeight: 286', 'wideHeight: 320']) {
     if (!tokens.includes(token)) fail(`Home structure token contract is missing: ${token}`);
   }
 }
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
   const motion = read('src/modernization-preview/foundation/motion.ts');
-  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion']) {
-    if (!motion.includes(token)) fail(`Preview motion accessibility contract is missing: ${token}`);
+  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'previewMotion.tapPopScale', 'previewMotion.tapPopGrow', 'previewMotion.tapPopReturn', 'withSequence', 'withTiming']) {
+    if (!motion.includes(token)) fail(`Preview motion accessibility/press-feedback contract is missing: ${token}`);
   }
 } else {
   fail('Preview motion accessibility foundation is missing.');
@@ -239,16 +239,16 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'plusRotation', 'const animatePlusRotation = (target: 0 | 90)', 'animatePlusRotation(90)', 'animatePlusRotation(0)', "const enteringFood = route === 'food'", "const leavingFood = activeRoute === 'food'", "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'TOP_NAV_RESTORE_DURATION = 270', 'AuthenticatedTopNav({ hidden = false }', '<AuthenticatedTopNav hidden={navShrunken} />', 'height: insets.top + (previewLayout.topNavHeight * visibility.value)', 'opacity: visibility.value', 'translateY: (visibility.value - 1) * previewLayout.topNavHeight', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'pressed ? 1.055 : 1', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'pressEffect="pop"', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'onPressIn={() => triggerPreviewTapPop(scale, motion.reducedMotion)}', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
-  for (const forbidden of ['navigationDelay', 'setTimeout(() =>', 'restoreFromTap', "activeRoute === 'food' ? 18 : 0", 'withSequence', 'direction * 45', 'animatePlusRotation(enteringFood ? 1 : -1)']) if (shells.includes(forbidden)) fail(`Bottom Nav navigation must stay immediate and the Plus must hold +90° only while Food is active: ${forbidden}`);
+  for (const forbidden of ['navigationDelay', 'setTimeout(() =>', 'restoreFromTap', "activeRoute === 'food' ? 18 : 0", 'plusRotation', 'animatePlusRotation', 'TOP_NAV_RESTORE_DURATION', 'AuthenticatedTopNav({ hidden', '<AuthenticatedTopNav hidden=', 'topNavAnimatedStyle', 'topNavWorkspaceAnimatedStyle', 'withSpring', 'pressed ? 1.055 : 1']) if (shells.includes(forbidden)) fail(`Retired Bottom Nav rotation/slow-hold/Top Nav hiding behavior must stay removed: ${forbidden}`);
   const notificationIndex = shells.indexOf('label="Notifications"');
   const themeToggleIndex = shells.indexOf('<ThemeToggle');
   if (notificationIndex < 0 || themeToggleIndex < 0 || notificationIndex > themeToggleIndex) fail('Top Nav must place Notifications before the quieter Light/Dark toggle.');
   for (const forbidden of ['SearchField', 'previewIcons.topSearch', 'PREVIEW_SEARCH_INDEX']) if (shells.includes(forbidden)) fail(`Authenticated Top Nav must keep Search under More, not in the shared Top Nav: ${forbidden}`);
   if (!shells.includes('previewLayout.authenticatedMaxWidth') || !shells.includes('previewLayout.bottomNavMaxWidth') || !shells.includes('topNavWorkspace')) fail('Authenticated Preview web sizing must keep content, Top Nav and Bottom Nav on shared responsive workspace tokens.');
-  if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || !shells.includes('height: insets.top + (previewLayout.topNavHeight * visibility.value)')) fail('Top Nav must retain token-owned expanded height and collapse only the toolbar portion while preserving the safe area.');
+  if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || !shells.includes('minHeight: previewLayout.topNavHeight') || !shells.includes("overflow: 'visible'")) fail('Top Nav must remain statically visible at its token-owned height.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
   for (const forbidden of ['bottomActiveIndicator', 'BottomNavSurface', 'bottomNavIndicatorGeometry', 'previousBottomNavRoute', 'previousBottomNavWidth', 'translateY: -11']) if (shells.includes(forbidden)) fail(`Bottom Nav must not restore a moving highlighter or custom surface geometry: ${forbidden}`);
   if (!shells.includes('<MaterialFill color={theme.accent.base} />') || !shells.includes('<Icon size={32} color="#FFFFFF" />')) fail('Bottom Nav Plus must use a transparent glyph inside a separately material-filled Accent circle.');
@@ -297,6 +297,7 @@ if (exists('src/modernization-preview/components/Button.tsx')) {
   for (const token of ['export function ThemeToggle', "accessibilityRole=\"switch\"", 'THEME_TOGGLE_WIDTH = 54', 'THEME_TOGGLE_HEIGHT = 32', 'THEME_TOGGLE_THUMB_SIZE = 28', 'THEME_TOGGLE_BORDER_WIDTH = 1', 'THEME_TOGGLE_INNER_GAP = 1', 'THEME_TOGGLE_LIGHT_X = 0', 'THEME_TOGGLE_DARK_X =', 'THEME_TOGGLE_BORDER_WIDTH * 2', 'THEME_TOGGLE_INNER_GAP * 2', 'borderWidth: THEME_TOGGLE_BORDER_WIDTH', 'padding: THEME_TOGGLE_INNER_GAP', "alignItems: 'flex-start'", 'withTiming(', 'previewAppearanceColors.darkThemeIcon', 'previewAppearanceColors.lightThemeIcon', 'backgroundColor: theme.colors.surfaceNeutral', 'color={iconColor}']) if (!buttons.includes(token)) fail(`Compact Light/Dark toggle contract is missing: ${token}`);
   for (const forbidden of ['THEME_TOGGLE_THUMB_SIZE = 26', 'THEME_TOGGLE_INSET', 'THEME_TOGGLE_TRAVEL', "position: 'absolute'"]) if (buttons.includes(forbidden)) fail(`Theme toggle must keep the 28px thumb on the corrected border-box geometry: ${forbidden}`);
   for (const forbidden of ['#FFF3CF', '#E3A52B']) if (buttons.includes(forbidden)) fail(`Theme toggle must not restore the aggressive highlighted treatment: ${forbidden}`);
+  for (const token of ["pressEffect?: 'default' | 'pop'", "pressEffect === 'pop'", 'triggerPreviewTapPop(pressScale, motion.reducedMotion)', 'iconButtonContent']) if (!buttons.includes(token)) fail(`Shared IconButton tap-pop contract is missing: ${token}`);
   if (!buttons.includes("tone?: 'accent' | 'positive' | 'danger' | 'neutral'") || !buttons.includes("tone === 'positive' ? theme.status.success")) fail('Shared circular actions must support the bright positive material family.');
   for (const token of ['authenticatedRadius', 'borderRadius: previewRadii.pill', "variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius"]) if (!buttons.includes(token)) fail(`Canonical flat authenticated Button contract is missing: ${token}`);
   if (!buttons.includes('MaterialFill') || !buttons.includes("<MaterialFill color={pressed ? theme.accent.pressed : theme.accent.base} />")) fail('Authenticated primary buttons must consume the shared color-material fill.');
@@ -368,7 +369,7 @@ for (const retiredShapeAsset of ['src/modernization-preview/assets/locked-shapes
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ["base: '#56AE8F'", "soft: '#E7F7F0'", "eaten: '#52B7C9'", "success: '#5DBE84'", "error: '#EA707A'", "success: '#75D39D'", "error: '#F18B94'", "lightThemeIcon: '#F4BB41'", "darkThemeIcon: '#7C91D2'", 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.80', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14']) if (!tokens.includes(token)) fail(`Bright semantic/Accent/raised Bottom Nav token is missing: ${token}`);
+  for (const token of ["base: '#56AE8F'", "soft: '#E7F7F0'", "eaten: '#52B7C9'", "success: '#5DBE84'", "error: '#EA707A'", "success: '#75D39D'", "error: '#F18B94'", "lightThemeIcon: '#F4BB41'", "darkThemeIcon: '#7C91D2'", 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.90', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14']) if (!tokens.includes(token)) fail(`Bright semantic/Accent/raised Bottom Nav token is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {

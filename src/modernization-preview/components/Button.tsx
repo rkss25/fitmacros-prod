@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { previewAppearanceColors, previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
+import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
@@ -107,25 +108,48 @@ export function IconButton({
   tone = 'neutral',
   framed = false,
   size = previewControlSizes.minimumTouch,
+  pressEffect = 'default',
   style,
+  onPressIn,
   ...props
-}: Omit<PressableProps, 'children'> & { icon: ReactNode; label: string; tone?: 'neutral' | 'accent' | 'danger'; framed?: boolean; size?: number }) {
+}: Omit<PressableProps, 'children'> & {
+  icon: ReactNode;
+  label: string;
+  tone?: 'neutral' | 'accent' | 'danger';
+  framed?: boolean;
+  size?: number;
+  pressEffect?: 'default' | 'pop';
+}) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const pressScale = useSharedValue(1);
   const backgroundColor = tone === 'accent' ? theme.accent.surface : framed ? theme.colors.surface : 'transparent';
   const borderColor = framed ? theme.colors.border : 'transparent';
+  const popStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pressScale.value }],
+  }));
+
   return (
     <Pressable
       {...props}
       accessibilityRole="button"
       accessibilityLabel={label}
+      onPressIn={(event) => {
+        if (pressEffect === 'pop') {
+          triggerPreviewTapPop(pressScale, motion.reducedMotion);
+        }
+        onPressIn?.(event);
+      }}
       style={({ pressed }) => [
         styles.iconButton,
         { width: size, height: size, borderRadius: size / 2, backgroundColor, borderColor, borderWidth: framed ? 1 : 0 },
         typeof style === 'function' ? style({ pressed }) : style,
-        pressed && { opacity: 0.82, transform: [{ scale: 0.97 }] },
+        pressEffect === 'default' && pressed && { opacity: 0.82, transform: [{ scale: 0.97 }] },
       ]}
     >
-      {icon}
+      <Animated.View style={[styles.iconButtonContent, pressEffect === 'pop' && popStyle]}>
+        {icon}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -248,6 +272,10 @@ const styles = StyleSheet.create({
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
     borderRadius: previewRadii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconButtonContent: {
     alignItems: 'center',
     justifyContent: 'center',
   },
