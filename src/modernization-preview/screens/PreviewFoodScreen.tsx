@@ -107,7 +107,7 @@ export default function PreviewFoodScreen() {
               if (next && item.autoLogOccurrences.length === 0) dispatch({ type: 'SET_OVERLAY', overlay: { type: 'auto-log', templateId: item.id } });
               else dispatch({ type: 'TOGGLE_AUTO_LOG', templateId: item.id });
             }} />;
-            if (state.foodMode === 'manage') trailing = <IconButton label={`Manage ${item.name}`} onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manage-menu', templateId: item.id } })} icon={<More size={19} color={theme.accent.foreground} />} />;
+            if (state.foodMode === 'manage') trailing = <IconButton label={`Manage ${item.name}`} pressEffect="pop" onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manage-menu', templateId: item.id } })} icon={<More size={19} color={theme.accent.foreground} />} />;
             return <FoodEntryRow food={item} trailing={trailing} supportingContent={state.foodMode === 'auto-log' ? (
               <View>
                 <PreviewText variant="caption" tone="muted">{item.autoLogOccurrences.length ? item.autoLogOccurrences.map((occ) => `${occ.category} · ${occ.time}`).join(' / ') : 'No schedule configured'}</PreviewText>

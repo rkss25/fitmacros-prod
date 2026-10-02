@@ -50,10 +50,11 @@ export function MaterialRingGraphic({
         </LinearGradient>
         <LinearGradient id={specularGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
           <Stop offset="0" stopColor={tones.base} stopOpacity={0} />
-          <Stop offset="0.30" stopColor={tones.base} stopOpacity={0.08} />
-          <Stop offset="0.42" stopColor={tones.base} stopOpacity={0.78} />
-          <Stop offset="0.52" stopColor={tones.base} stopOpacity={0.16} />
-          <Stop offset="0.64" stopColor={tones.base} stopOpacity={0} />
+          <Stop offset="0.18" stopColor={tones.base} stopOpacity={0.03} />
+          <Stop offset="0.32" stopColor={tones.base} stopOpacity={0.08} />
+          <Stop offset="0.48" stopColor={tones.base} stopOpacity={0.28} />
+          <Stop offset="0.64" stopColor={tones.base} stopOpacity={0.12} />
+          <Stop offset="0.78" stopColor={tones.base} stopOpacity={0.04} />
           <Stop offset="1" stopColor={tones.base} stopOpacity={0} />
         </LinearGradient>
         {clouds.map((cloud, index) => {
@@ -109,7 +110,7 @@ export function MaterialRingGraphic({
         r={radius}
         stroke={`url(#${specularGradientId})`}
         strokeWidth={stroke}
-        strokeOpacity={theme.mode === 'dark' ? 0.40 : 0.56}
+        strokeOpacity={theme.mode === 'dark' ? 0.34 : 0.48}
         fill="none"
         strokeLinecap="round"
         strokeDasharray={progressDash}

@@ -192,11 +192,13 @@ function BottomNavDestination({
   active,
   onPress,
   onInteraction,
+  tapPopEnabled,
 }: {
   item: (typeof PREVIEW_PRIMARY_ROUTES)[number];
   active: boolean;
   onPress: () => void;
   onInteraction: () => void;
+  tapPopEnabled: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -219,7 +221,11 @@ function BottomNavDestination({
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
       onPress={handlePress}
-      onPressIn={() => triggerPreviewTapPop(scale, motion.reducedMotion)}
+      onPressIn={() => {
+        if (tapPopEnabled) {
+          triggerPreviewTapPop(scale, motion.reducedMotion);
+        }
+      }}
       hitSlop={6}
       style={styles.bottomItem}
     >
@@ -306,6 +312,7 @@ export function FloatingBottomNav({
             item={item}
             active={activeRoute === item.route}
             onInteraction={onInteraction}
+            tapPopEnabled={!shrunken}
             onPress={() => handleNavigate(item.route)}
           />
         ))}

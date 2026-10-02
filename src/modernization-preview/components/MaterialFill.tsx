@@ -30,7 +30,7 @@ export function MaterialFill({
     ? ({
         backgroundColor: tones.base,
         backgroundImage: [
-          `linear-gradient(116deg, transparent 18%, ${hexToRgba(tones.base, 0.08)} 30%, ${hexToRgba(tones.base, 0.72)} 41%, ${hexToRgba(tones.base, 0.18)} 49%, transparent 62%)`,
+          `linear-gradient(116deg, transparent 8%, ${hexToRgba(tones.base, 0.03)} 20%, ${hexToRgba(tones.base, 0.10)} 33%, ${hexToRgba(tones.base, 0.26)} 47%, ${hexToRgba(tones.base, 0.12)} 61%, ${hexToRgba(tones.base, 0.04)} 74%, transparent 88%)`,
           ...clouds.map((cloud) => {
             const cloudColor = toneColor(cloud.tone, tones);
             const opacity = cloud.opacity * cloudStrength;
@@ -63,7 +63,11 @@ export function MaterialFill({
         );
       }) : null}
       {Platform.OS !== 'web' ? (
-        <View style={[styles.nativeSpecular, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.12 : 0.16 }]} />
+        <>
+          <View style={[styles.nativeSpecularWide, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.025 : 0.035 }]} />
+          <View style={[styles.nativeSpecularMid, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.045 : 0.065 }]} />
+          <View style={[styles.nativeSpecularCore, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.070 : 0.100 }]} />
+        </>
       ) : null}
     </View>
   );
@@ -78,12 +82,31 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 999,
   },
-  nativeSpecular: {
+  nativeSpecularWide: {
     position: 'absolute',
-    width: '34%',
-    height: '170%',
-    left: '23%',
-    top: '-38%',
+    width: '68%',
+    height: '190%',
+    left: '6%',
+    top: '-45%',
+    borderRadius: 999,
+    transform: [{ rotate: '18deg' }],
+  },
+  nativeSpecularMid: {
+    position: 'absolute',
+    width: '50%',
+    height: '190%',
+    left: '15%',
+    top: '-45%',
+    borderRadius: 999,
+    transform: [{ rotate: '18deg' }],
+  },
+  nativeSpecularCore: {
+    position: 'absolute',
+    width: '30%',
+    height: '190%',
+    left: '25%',
+    top: '-45%',
+    borderRadius: 999,
     transform: [{ rotate: '18deg' }],
   },
 });

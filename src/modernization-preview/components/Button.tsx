@@ -228,29 +228,51 @@ export function CircularActionButton({
   disabled?: boolean;
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const pressScale = useSharedValue(1);
   const materialColor = tone === 'danger' ? theme.status.error : tone === 'positive' ? theme.status.success : tone === 'accent' ? theme.accent.base : null;
+  const popStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pressScale.value }],
+  }));
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      onPressIn={() => {
+        if (!disabled) {
+          triggerPreviewTapPop(pressScale, motion.reducedMotion);
+        }
+      }}
       disabled={disabled}
       accessibilityState={{ disabled }}
       hitSlop={8}
-      style={({ pressed }) => [
+      style={[
         styles.circularAction,
         {
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: materialColor ? 'transparent' : theme.colors.surfaceSecondary,
         },
-        pressed && !disabled && { transform: [{ scale: 0.97 }], opacity: 0.88 },
         disabled && { opacity: 0.9 },
       ]}
     >
-      {materialColor ? <MaterialFill color={materialColor} /> : null}
-      <View style={styles.circularActionContent}>{icon}</View>
+      <Animated.View
+        style={[
+          styles.circularActionVisual,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: materialColor ? 'transparent' : theme.colors.surfaceSecondary,
+          },
+          popStyle,
+        ]}
+      >
+        {materialColor ? <MaterialFill color={materialColor} /> : null}
+        <View style={styles.circularActionContent}>{icon}</View>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -297,6 +319,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circularAction: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  circularAction: { alignItems: 'center', justifyContent: 'center' },
+  circularActionVisual: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   circularActionContent: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
 });

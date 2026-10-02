@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 satin material + entry-action feedback corrective
+
+This Preview-only refinement keeps the approved color identities and cloudy same-hue material foundation, but softens the specular treatment so the material reads polished rather than striped. Web MaterialFill now uses a much wider, lower-contrast same-base reflection with a gradual seven-stop falloff instead of the previous narrow 0.72 peak. Native MaterialFill replaces the single hard-edged diagonal band with three overlapping, very low-opacity same-base bands to approximate a feathered reflection without a new dependency. MaterialRing uses the same wider/lower-contrast specular language while preserving its existing cloud texture and geometry.
+
+The Bottom Nav keeps the accepted 0.90 scroll compaction and 36px bottom-bounce guard. When the nav is already shrunken, tapping a destination now skips the destination-level 1.08 tap-pop because the whole nav is already restoring to full scale. At normal size, the existing fast tap-pop remains unchanged.
+
+Entry-row circular actions now use the same self-completing 1.08 tap-pop instead of the old shrink-on-hold feedback, including Quick Log add, History forward and shared remove actions. The Manage row's ellipsis IconButton explicitly opts into the same pop. Disabled row actions remain static.
+
+No semantic/accent color, material tone derivation, Theme toggle, entry-row spacing, viewport/runtime, screen structure, Brain/domain/Firebase/billing/auth behavior, dependency, lockfile, generated output, or native architecture is changed. Runtime visual approval remains required for the material refinement.
+
 ## 2026-10-02 navigation rollback + fast tap-pop corrective
 
 This pass rolls back the three navigation experiments that were not accepted in deployed review while preserving the improvements that were accepted.

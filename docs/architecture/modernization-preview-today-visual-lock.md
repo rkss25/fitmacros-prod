@@ -1,3 +1,16 @@
+## Superseding satin-material + entry-action corrective — 2026-10-02
+
+The next deployed-review candidate keeps all approved hue identities and geometry while refining shared material and press feedback:
+
+- **Material reflection:** replace the narrow/high-contrast specular stripe with a broad, low-contrast same-hue satin reflection. No white mixing and no palette change.
+- **Native material:** use three overlapping faint same-base bands instead of one hard-edged diagonal specular block.
+- **Material rings:** preserve ring/cloud geometry but widen and lower the specular highlight to match the satin fill language.
+- **Shrunken Bottom Nav taps:** when the whole nav is already at its 0.90 compact state, do not also start the destination-level pop; the whole-nav restore is the only grow animation for that tap.
+- **Entry-row actions:** CircularActionButton uses the shared fast 1.08 tap-pop; this covers row Add/Forward/Remove actions. Manage-row ellipsis explicitly uses the same pop. Disabled actions do not animate.
+- **Preserved:** 18px Bottom Nav gap, 36px bottom-bounce guard, static Top Nav, no Plus rotation, Theme toggle geometry/colors, 64px/10px compact entry spacing, and the accepted viewport corrective.
+
+Visual runtime review is required before the satin material is accepted as final.
+
 ## Superseding navigation rollback + tap-pop corrective — 2026-10-02
 
 The deployed review rejects three immediately preceding navigation experiments and locks the following replacement behavior:

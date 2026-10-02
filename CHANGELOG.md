@@ -1,3 +1,11 @@
+## 2026-10-02 — Satin material and entry-action feedback
+
+- Softened shared glossy material without changing any approved hue: web fills now use a wider/lower-contrast seven-stop same-base reflection, native fills use three faint overlapping same-base reflection bands, and material rings use a wider/lower-contrast specular profile.
+- Preserved the existing irregular same-hue cloud depth, material tone derivation and Light/Dark cloud strengths; no white highlight mixing was added.
+- Suppressed destination-level tap-pop when Bottom Nav is already shrunken, allowing the existing whole-nav 0.90 → 1.00 restoration to be the only grow motion for that tap.
+- Applied the shared fast 1.08 tap-pop to CircularActionButton entry-row actions and the Manage-row ellipsis; disabled row actions remain static.
+- Preserved the accepted Bottom Nav gap/bounce behavior, static Top Nav, no Plus rotation, Theme toggle, 64px/10px entry spacing, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas. No dependencies, lockfiles, generated outputs or unrelated files changed.
+
 ## 2026-10-02 — Navigation rollback and fast tap-pop feedback
 
 - Restored Bottom Nav scroll compaction from 0.80 to the smoother 0.90 scale while preserving the accepted 18px resting gap and 36px bottom-bounce guard.
