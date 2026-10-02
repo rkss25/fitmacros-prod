@@ -1,3 +1,13 @@
+## Superseding Dark Today depth + neutral-inset corrective — 2026-10-02
+
+- **Dark surface shadow:** retire the white reflection. Hero, Guide and Food Log keep the shared compact Today shadow, but Dark uses a very subtle black/deeper-than-canvas bottom shadow.
+- **Dark neutral utility fill:** `surfaceNeutral` is now slightly darker than `surfaceHero`. Guide highlight, Count Pill, food/photo wrappers and Show More/Less all continue to consume this single shared token.
+- **Dark pressed neutral:** `surfaceNeutralStrong` is a slightly deeper pressed state rather than a brighter gray.
+- **Light:** unchanged.
+- **Protected:** Dark Hero/Guide/Food Log surface fill, Dark material calibration, Today structure/motion, carousel and navigation behavior.
+
+Runtime visual acceptance remains required.
+
 ## Superseding Today surface-depth + Dark-material calibration — 2026-10-02
 
 - **Shared Today surface:** Hero, Guide and Food Log use `theme.colors.surfaceHero` in both Light and Dark.

@@ -48,8 +48,8 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
         surfaceEntry: '#151719',
         surfaceSoft: '#131517',
         surfaceSecondary: '#171A1C',
-        surfaceNeutral: '#131517',
-        surfaceNeutralStrong: '#181B1D',
+        surfaceNeutral: '#0F1113',
+        surfaceNeutralStrong: '#0C0E10',
         surfaceRaised: '#191C1F',
         text: '#F2F4F2',
         textMuted: '#ADB3AF',
@@ -92,7 +92,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     shadows: Platform.OS === 'web' ? {
       todaySurface: {
         boxShadow: dark
-          ? '0px 4px 7px -6px rgba(255, 255, 255, 0.12)'
+          ? '0px 4px 7px -5px rgba(0, 0, 0, 0.58)'
           : '0px 4px 8px -6px rgba(30, 67, 52, 0.24)',
       },
       subtle: { boxShadow: `0px 2px 8px rgba(0, 0, 0, ${dark ? 0.05 : 0.075})` },
@@ -100,11 +100,11 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     } : dark
       ? {
           todaySurface: {
-            shadowColor: '#FFFFFF',
-            shadowOpacity: 0.025,
+            shadowColor: '#000000',
+            shadowOpacity: 0.14,
             shadowRadius: 4,
             shadowOffset: { width: 0, height: 3 },
-            elevation: 0,
+            elevation: 1,
           },
           subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.06, shadowRadius: 7, elevation: 1 },
           raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, elevation: 2 },

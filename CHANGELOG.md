@@ -1,3 +1,10 @@
+## 2026-10-02 — Dark Today shadow and neutral-inset corrective
+
+- Replaced the rejected white Dark Today bottom reflection with a compact black/deeper-than-canvas shadow while preserving the existing Hero/Guide/Food Log surface fill.
+- Changed the shared Dark neutral utility fill to a slightly darker inset than the Today surface; Guide highlight, Count Pill, food/photo wrappers and Show More/Less inherit it automatically.
+- Dark pressed-neutral state is now deeper rather than brighter. Light theme and the previously reduced Dark material gloss are unchanged.
+- Preserved Today layout, motion, carousel, navigation and product/domain behavior.
+
 ## 2026-10-02 — Today surface depth and Dark material calibration
 
 - Tightened the shared Today surface shadow so the Light Hero has a smaller bottom-biased lift with less visible corner footprint, and Guide/Food Log use that same lift.

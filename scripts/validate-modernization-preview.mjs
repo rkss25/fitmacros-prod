@@ -99,7 +99,7 @@ if (exists('src/modernization-preview/foundation/theme.ts') && exists('src/moder
   for (const token of ["caloriesTrack: '#1B2A22'", "proteinTrack: '#2B1D1D'", "carbsTrack: '#1D2436'", "fatsTrack: '#302816'", "eatenSurface: '#14272B'", "burnedSurface: '#2C1D13'"]) {
     if (!themeSource.includes(token)) fail(`Dark metric presentation must use deep same-family tracks/surfaces: ${token}`);
   }
-  for (const token of ["canvas: '#101214'", "surface: '#111315'", "surfaceHero: '#121416'", "surfaceSection: '#121416'", "surfaceEntry: '#151719'", "surfaceRaised: '#191C1F'", "border: '#1C2023'", "borderStrong: '#24292C'", "divider: '#191D20'"]) {
+  for (const token of ["canvas: '#101214'", "surface: '#111315'", "surfaceHero: '#121416'", "surfaceSection: '#121416'", "surfaceEntry: '#151719'", "surfaceNeutral: '#0F1113'", "surfaceNeutralStrong: '#0C0E10'", "surfaceRaised: '#191C1F'", "border: '#1C2023'", "borderStrong: '#24292C'", "divider: '#191D20'"]) {
     if (!themeSource.includes(token)) fail(`Dark surface hierarchy must stay dark, close and low-contrast: ${token}`);
   }
   for (const token of ['dark ? 0.05 : 0.075', 'dark ? 0.10 : 0.12', 'shadowOpacity: 0.06', 'shadowOpacity: 0.12']) {
@@ -356,7 +356,7 @@ if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
 }
 if (exists('src/modernization-preview/foundation/theme.ts')) {
   const previewTheme = read('src/modernization-preview/foundation/theme.ts');
-  for (const token of ['todaySurface', "'0px 4px 7px -6px rgba(255, 255, 255, 0.12)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#FFFFFF'", "shadowOpacity: 0.025", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared Today surface lift contract is missing: ${token}`);
+  for (const token of ['todaySurface', "'0px 4px 7px -5px rgba(0, 0, 0, 0.58)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#000000'", "shadowOpacity: 0.14", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared Today surface lift contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/material.ts')) {
