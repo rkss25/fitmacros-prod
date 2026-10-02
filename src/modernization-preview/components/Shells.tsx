@@ -23,6 +23,8 @@ const EXPANDABLE_FOCUS_BOTTOM_GAP = 24;
 
 export type AuthenticatedScrollFocusOptions = {
   anchorY?: number;
+  ensureVisible?: boolean;
+  topGap?: number;
 };
 
 const AuthenticatedScrollFocusContext = createContext<{
@@ -388,6 +390,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
       target.measureInWindow((_targetX, targetY, _targetWidth, targetHeight) => {
         scrollRef.current?.measureInWindow((_scrollX, scrollY, _scrollWidth, scrollHeight) => {
           const hasAnchor = typeof options.anchorY === 'number';
+          const safeViewportTop = scrollY + (options.topGap ?? 12);
           const safeViewportBottom = scrollY
             + scrollHeight
             - previewLayout.bottomNavHeight
@@ -396,9 +399,15 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
           const targetBottom = targetY + targetHeight;
           const delta = hasAnchor
             ? targetY - (options.anchorY as number)
-            : targetBottom - safeViewportBottom;
+            : options.ensureVisible
+              ? targetY < safeViewportTop
+                ? targetY - safeViewportTop
+                : targetBottom > safeViewportBottom
+                  ? targetBottom - safeViewportBottom
+                  : 0
+              : targetBottom - safeViewportBottom;
 
-          if ((!hasAnchor && delta <= 1) || Math.abs(delta) <= 1) return;
+          if ((!hasAnchor && !options.ensureVisible && delta <= 1) || Math.abs(delta) <= 1) return;
 
           programmaticScrollRef.current = true;
           scheduleProgrammaticScrollEnd(500);

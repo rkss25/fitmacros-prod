@@ -1,3 +1,15 @@
+## 2026-10-02 — Today smooth-fast motion and carousel corrective
+
+- Refined shared measured collapse/removal timing from 160ms to 150ms while preserving the existing 140ms cubic ease-out expansion/insertion profile and no-stretch height+opacity architecture.
+- Repaired Today HeroCarousel after the width-alignment regression: restored a 10px page shadow gutter inside an overhanging clipped viewport, preserving full-width Hero alignment, native exact-page paging and preventing adjacent-card bleed.
+- Added Today-only keyed Food Log mutation presentation: top-row insertions reveal smoothly, deletions collapse smoothly, the first-five boundary reconciles concurrently, and empty↔populated states use the same measured reveal family.
+- Kept food state mutations immediate and independent of animation. Leaving Today cancels local presentation work; returning later renders settled state without replay.
+- Extended shared programmatic focus with minimum-movement ensure-visible support for mutation focus while preserving 24px Bottom Nav clearance and human-only Bottom Nav shrink/grow behavior.
+- Added a subtle optional 90ms count-pill opacity response for Today Food Log count changes without altering the neutral pill fill.
+- Smoothed Today Nutrition Hero calorie/macro numbers and derived ring progress over the existing 140ms standard motion while mounted.
+- Replaced the Guide highlight CircleCheck-in-filled-circle treatment with explicit positive/neutral/negative 27px Smile/Meh/Frown semantic icons; Today passes positive and the icon has no background fill.
+- Preserved Material v2 appearance, Hero content hierarchy, Guide/Food Log surfaces, Bottom Nav design, Theme toggle, viewport runtime and protected product/domain/Firebase/billing/auth/native areas.
+
 ## 2026-10-02 — Shared list motion, neutral utility surfaces and Hero width alignment
 
 - Replaced RecordList's immediate Show More/FadeIn/instant Show Less path with the shared measured height+opacity reveal: ~140ms cubic ease-out opening and 160ms cubic ease-in-out closing, with overflow rows kept at natural geometry.

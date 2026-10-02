@@ -4,6 +4,22 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 Today smooth-fast motion + carousel corrective
+
+Today now uses one compact motion language for the interactions in scope. Shared measured reveals keep 140ms cubic ease-out opening and use a refined 150ms cubic ease-in-out closing. No child geometry stretching, scaling, translated reveal content, layout interpolation, or entering/exiting layout animation is introduced.
+
+HeroCarousel keeps the corrected full-width Hero alignment while restoring carousel ownership correctly. A 10px shadow gutter now lives outside the visible Today content edge: the carousel viewport overhangs the page gutter by 10px, each exact-width page owns 10px internal horizontal shadow clearance, and the viewport clips horizontally. The Hero itself therefore remains aligned with Guide/Food Log while adjacent pages cannot bleed into the active page. Native paging, fast deceleration and page-dot settling remain intact.
+
+Today Food Log opts into keyed mutation presentation inside RecordList. New records inserted at index 0 reveal over the standard 140ms profile. Removed records remain visually renderable long enough to run the 150ms measured collapse before their visual copy is discarded. First-five boundary changes, empty/populated transitions and Show More/Less consume the same measured reveal family.
+
+Food mutation state semantics remain unchanged and immediate. Animation is presentation-only while Today is mounted. Unmounting Today cancels local timers/frames; returning later renders settled source state with no replay. Mutation focus uses the shared programmatic-scroll service only when needed, preserving the 24px full-size Bottom Nav clearance without driving Bottom Nav shrink/grow.
+
+Today Nutrition Hero calorie/macro visual values now interpolate over the existing 140ms standard motion while mounted, smoothing both number changes and derived ring progress. The Food Log count pill uses an optional 90ms subtle opacity response only on value change.
+
+Guide now accepts explicit positive/neutral/negative mood. Today passes positive. The filled CircleCheck treatment is removed; the highlight uses a larger 27px standalone Smile/Meh/Frown semantic icon with success/neutral/error color respectively. UI code never infers mood by parsing copy.
+
+Protected Brain/domain/Firebase/billing/auth/native behavior, Material v2 appearance, Bottom Nav design, Theme toggle, viewport runtime and non-Today screen behavior remain outside this corrective.
+
 ## 2026-10-02 shared list reveal/focus + neutral utility surfaces + Hero width corrective
 
 RecordList now consumes the same measured clipped reveal primitive and directional timings as ExpandableSection. The first five rows remain stable; overflow rows stay mounted at natural geometry inside MeasuredReveal. Show More uses the existing standard ~140ms cubic ease-out and then the shared bottom-safe focus service reveals the final list bottom with the same 24px clearance above the full-size Bottom Nav. Show Less uses the same 160ms cubic ease-in-out collapse and preserves the Show More/Less control's pre-collapse screen position through the shared programmatic scroll service. Programmatic list focus is therefore smooth and still cannot trigger Bottom Nav compaction.

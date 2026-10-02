@@ -1,3 +1,21 @@
+## Superseding Today smooth-fast motion + carousel corrective — 2026-10-02
+
+- **Motion principle:** Today structural changes are smooth but fast. Open/insert = existing ~140ms cubic ease-out. Close/remove = 150ms cubic ease-in-out. Height + opacity only for structural reveal/collapse.
+- **No stretching:** no layout interpolation, scaling, translated reveal content, row stretching, or enter/exit geometry animation.
+- **Hero carousel:** Hero keeps the same visible width as Guide/Food Log. The 10px shadow allowance moves into an overhanging/clipped carousel viewport so adjacent cards cannot bleed through. Native exact-page swiping/paging remains the owner.
+- **Food add:** while Today is mounted, a successful new record at index 0 reveals from zero clipped height to natural row height and pushes existing rows down naturally. Logging/navigation never waits for this presentation.
+- **Food delete:** state deletion remains immediate; the keyed visual row collapses for 150ms before its temporary visual copy is discarded.
+- **Five-row boundary:** add/delete and Show More/Less share keyed target visibility, so rows crossing the first-five boundary transition concurrently rather than popping between primary/overflow groups.
+- **Empty state:** first-food and last-food transitions use the same measured reveal family instead of a hard empty/list swap.
+- **Mutation focus:** only minimum movement needed to keep the affected visible row in the safe viewport; automatic focus retains 24px above the full-size Bottom Nav and never drives nav shrink/grow.
+- **Navigation safety:** Today-only mutation animation is local presentation. Leaving the screen cancels it; returning later shows settled state with no replay.
+- **Nutrition Hero response:** calories/macros and derived ring progress interpolate over the existing ~140ms standard motion while Today remains mounted. No whole-Hero fade or bounce.
+- **Food Log count:** optional fast ~90ms opacity response on count changes; same neutral fill.
+- **Guide mood:** explicit positive/neutral/negative semantic state; standalone ~27px Smile/Meh/Frown with no glyph background fill. Today explicitly uses positive. UI never derives mood from copy.
+- **Preserved:** brighter borderless Guide/Food Log surfaces, neutral utility fills, section spacing, full-size Bottom Nav safe focus, human-only nav compaction, Material v2, Theme toggle and viewport corrective.
+
+Runtime/device visual acceptance is still required.
+
 ## Superseding list-motion/neutral-surface/Hero-width corrective — 2026-10-02
 
 - **Show More:** same measured reveal family as section expansion: standard ~140ms cubic ease-out, height + opacity only, then bottom-safe smooth focus with 24px clearance above the full-size Bottom Nav.

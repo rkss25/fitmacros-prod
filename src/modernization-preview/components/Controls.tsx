@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -386,12 +386,39 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
   );
 }
 
-export function CountPill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
+export function CountPill({
+  children,
+  tone = 'neutral',
+  animateChanges = false,
+}: {
+  children: ReactNode;
+  tone?: 'accent' | 'neutral';
+  animateChanges?: boolean;
+}) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const previousValue = useRef(children);
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    if (previousValue.current === children) return;
+    previousValue.current = children;
+
+    if (!animateChanges || motion.reducedMotion) {
+      opacity.value = 1;
+      return;
+    }
+
+    opacity.value = 0.55;
+    opacity.value = withTiming(1, { duration: motion.fast });
+  }, [animateChanges, children, motion.fast, motion.reducedMotion, opacity]);
+
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
   return (
-    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral }]}>
+    <Animated.View style={[styles.pill, animatedStyle, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral }]}>
       <PreviewText variant="caption" style={[styles.pillText, { color: tone === 'accent' ? theme.accent.foreground : theme.colors.textMuted }]}>{children}</PreviewText>
-    </View>
+    </Animated.View>
   );
 }
 

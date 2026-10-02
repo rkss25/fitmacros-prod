@@ -91,11 +91,23 @@ export function HeroCard({
   );
 }
 
-export function SectionHeading({ title, icon, count, countTone = 'neutral' }: { title: string; icon?: ReactNode; count?: number; countTone?: 'accent' | 'neutral' }) {
+export function SectionHeading({
+  title,
+  icon,
+  count,
+  countTone = 'neutral',
+  animateCount = false,
+}: {
+  title: string;
+  icon?: ReactNode;
+  count?: number;
+  countTone?: 'accent' | 'neutral';
+  animateCount?: boolean;
+}) {
   return <View style={styles.headingLeading}>
     {icon ? <View style={styles.headerIcon}><IconStage size={22}>{icon}</IconStage></View> : null}
     <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText>
-    {typeof count === 'number' ? <CountPill tone={countTone}>{count}</CountPill> : null}
+    {typeof count === 'number' ? <CountPill tone={countTone} animateChanges={animateCount}>{count}</CountPill> : null}
   </View>;
 }
 
@@ -107,6 +119,7 @@ export function SectionHeader({
   trailing,
   icon,
   countTone = 'neutral',
+  animateCount = false,
 }: {
   title: string;
   subtitle?: string;
@@ -114,11 +127,12 @@ export function SectionHeader({
   trailing?: ReactNode;
   icon?: ReactNode;
   countTone?: 'accent' | 'neutral';
+  animateCount?: boolean;
 }) {
   return (
     <View style={styles.structuredHeader}>
       <View style={styles.headerCopy}>
-        <SectionHeading title={title} icon={icon} count={count} countTone={countTone} />
+        <SectionHeading title={title} icon={icon} count={count} countTone={countTone} animateCount={animateCount} />
         {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
       </View>
       {trailing ? <View style={styles.headerTrailing}>{trailing}</View> : null}
@@ -135,6 +149,7 @@ export function SectionCard({
   children,
   compact = false,
   headerDivider = false,
+  animateCount = false,
   style,
   ...props
 }: PropsWithChildren<ViewProps & {
@@ -145,6 +160,7 @@ export function SectionCard({
   icon?: ReactNode;
   compact?: boolean;
   headerDivider?: boolean;
+  animateCount?: boolean;
 }>) {
   const theme = usePreviewTheme();
   const hasHeader = Boolean(title || trailing || icon);
@@ -160,7 +176,7 @@ export function SectionCard({
           style,
         ]}
       >
-        <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} />
+        <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} animateCount={animateCount} />
         <View style={[styles.headerDivider, { backgroundColor: theme.colors.divider }]} />
         <View style={[styles.dividedBody, compact && styles.compactDividedBody]}>{children}</View>
       </View>
@@ -180,7 +196,7 @@ export function SectionCard({
       {hasHeader ? (
         <View style={styles.header}>
           <View style={styles.headerCopy}>
-            {title ? <SectionHeading title={title} icon={icon} count={count} /> : null}
+            {title ? <SectionHeading title={title} icon={icon} count={count} animateCount={animateCount} /> : null}
             {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
           </View>
           {trailing}

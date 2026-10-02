@@ -55,6 +55,7 @@ export function RecordSection({
   defaultExpanded = true,
   borderless = false,
   quietSurface = false,
+  animateCount = false,
 }: {
   title: string;
   icon?: ReactNode;
@@ -64,17 +65,18 @@ export function RecordSection({
   defaultExpanded?: boolean;
   borderless?: boolean;
   quietSurface?: boolean;
+  animateCount?: boolean;
 }) {
   if (collapsible) {
     return (
-      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} borderless={borderless} quietSurface={quietSurface} showDivider={!borderless}>
+      <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} borderless={borderless} quietSurface={quietSurface} showDivider={!borderless} animateCount={animateCount}>
         {children}
       </ExpandableSection>
     );
   }
 
   return (
-    <SectionCard title={title} icon={icon} count={count} headerDivider>
+    <SectionCard title={title} icon={icon} count={count} headerDivider animateCount={animateCount}>
       {children}
     </SectionCard>
   );
@@ -164,6 +166,7 @@ export function RecordList<T>({
   resetKey,
   pageSize = 5,
   divided = false,
+  animateMutations = false,
 }: {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactNode;
@@ -172,21 +175,178 @@ export function RecordList<T>({
   resetKey?: string;
   pageSize?: number;
   divided?: boolean;
+  animateMutations?: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const focusSection = useAuthenticatedScrollFocus();
   const listRef = useRef<View>(null);
   const loadControlsRef = useRef<View>(null);
+  const rowRefs = useRef<Record<string, View | null>>({});
   const pendingFocusRef = useRef<'expand' | 'collapse' | null>(null);
   const collapseAnchorYRef = useRef<number | null>(null);
+  const mutationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mutationFrameRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  const previousItemsRef = useRef<readonly T[]>(items);
   const [expanded, setExpanded] = useState(false);
+  const [visualItems, setVisualItems] = useState<readonly T[]>(items);
+  const [rowVisibility, setRowVisibility] = useState<Record<string, boolean>>(() => Object.fromEntries(
+    items.map((item, index) => [keyExtractor(item), index < pageSize]),
+  ));
+  const itemSignature = items.map(keyExtractor).join('\u001F');
+
+  const clearMutationSchedule = () => {
+    if (mutationTimerRef.current) {
+      clearTimeout(mutationTimerRef.current);
+      mutationTimerRef.current = null;
+    }
+    if (mutationFrameRef.current !== null) {
+      cancelAnimationFrame(mutationFrameRef.current);
+      mutationFrameRef.current = null;
+    }
+  };
+
+  const targetVisibility = (source: readonly T[], expandedValue: boolean) => Object.fromEntries(
+    source.map((item, index) => [keyExtractor(item), expandedValue || index < pageSize]),
+  );
+
+  useEffect(() => () => {
+    mountedRef.current = false;
+    clearMutationSchedule();
+  }, []);
 
   useEffect(() => {
     pendingFocusRef.current = null;
     collapseAnchorYRef.current = null;
     setExpanded(false);
+
+    if (animateMutations) {
+      clearMutationSchedule();
+      previousItemsRef.current = items;
+      setVisualItems(items);
+      setRowVisibility(targetVisibility(items, false));
+    }
   }, [pageSize, resetKey]);
+
+  useEffect(() => {
+    if (!animateMutations) {
+      previousItemsRef.current = items;
+      return;
+    }
+
+    const previousItems = previousItemsRef.current;
+    const previousKeys = previousItems.map(keyExtractor);
+    const nextKeys = items.map(keyExtractor);
+    if (previousKeys.join('\u001F') === nextKeys.join('\u001F')) {
+      previousItemsRef.current = items;
+      return;
+    }
+
+    clearMutationSchedule();
+
+    const nextKeySet = new Set(nextKeys);
+    const previousKeySet = new Set(previousKeys);
+    const addedKeys = nextKeys.filter((key) => !previousKeySet.has(key));
+    const removedKeys = previousKeys.filter((key) => !nextKeySet.has(key));
+    const mergedItems = [...items];
+
+    previousItems.forEach((item, index) => {
+      const key = keyExtractor(item);
+      if (!nextKeySet.has(key)) {
+        mergedItems.splice(Math.min(index, mergedItems.length), 0, item);
+      }
+    });
+
+    const initialVisibility: Record<string, boolean> = {};
+    mergedItems.forEach((item) => {
+      const key = keyExtractor(item);
+      const previousIndex = previousKeys.indexOf(key);
+      initialVisibility[key] = rowVisibility[key]
+        ?? (previousIndex >= 0 && (expanded || previousIndex < pageSize));
+    });
+    addedKeys.forEach((key) => {
+      initialVisibility[key] = false;
+    });
+
+    const nextVisibility: Record<string, boolean> = {};
+    mergedItems.forEach((item) => {
+      const key = keyExtractor(item);
+      const nextIndex = nextKeys.indexOf(key);
+      nextVisibility[key] = nextIndex >= 0 && (expanded || nextIndex < pageSize);
+    });
+
+    const removedIndex = removedKeys.length
+      ? Math.min(...removedKeys.map((key) => previousKeys.indexOf(key)).filter((index) => index >= 0))
+      : -1;
+    let anchorKey: string | null = null;
+
+    if (removedIndex >= 0) {
+      for (let index = removedIndex + 1; index < previousKeys.length; index += 1) {
+        const key = previousKeys[index];
+        if (nextKeySet.has(key) && initialVisibility[key]) {
+          anchorKey = key;
+          break;
+        }
+      }
+      if (!anchorKey) {
+        for (let index = removedIndex - 1; index >= 0; index -= 1) {
+          const key = previousKeys[index];
+          if (nextKeySet.has(key) && initialVisibility[key]) {
+            anchorKey = key;
+            break;
+          }
+        }
+      }
+    }
+
+    previousItemsRef.current = items;
+
+    const beginTransition = (anchorY: number | null) => {
+      if (!mountedRef.current) return;
+      setVisualItems(mergedItems);
+      setRowVisibility(initialVisibility);
+
+      mutationFrameRef.current = requestAnimationFrame(() => {
+        mutationFrameRef.current = null;
+        setRowVisibility(nextVisibility);
+      });
+
+      const settleDelay = motion.reducedMotion
+        ? 0
+        : Math.max(motion.standard, EXPANDABLE_COLLAPSE_DURATION);
+
+      mutationTimerRef.current = setTimeout(() => {
+        mutationTimerRef.current = null;
+        setVisualItems(items);
+        setRowVisibility(targetVisibility(items, expanded));
+
+        const addedVisibleKey = addedKeys.find((key) => {
+          const index = nextKeys.indexOf(key);
+          return index >= 0 && (expanded || index < pageSize);
+        });
+
+        mutationFrameRef.current = requestAnimationFrame(() => {
+          mutationFrameRef.current = null;
+          if (!mountedRef.current) return;
+
+          if (addedVisibleKey) {
+            focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 });
+          } else if (anchorKey && anchorY !== null) {
+            focusSection(rowRefs.current[anchorKey], { anchorY });
+          }
+        });
+      }, settleDelay);
+    };
+
+    if (anchorKey && rowRefs.current[anchorKey]) {
+      rowRefs.current[anchorKey]?.measureInWindow((_x, y) => {
+        if (mountedRef.current) beginTransition(y);
+      });
+    } else {
+      beginTransition(null);
+    }
+  }, [animateMutations, itemSignature]);
 
   useEffect(() => {
     const focusMode = pendingFocusRef.current;
@@ -213,6 +373,97 @@ export function RecordList<T>({
     return () => clearTimeout(timer);
   }, [expanded, focusSection, motion.reducedMotion, motion.standard]);
 
+  const updateExpanded = (nextExpanded: boolean) => {
+    if (animateMutations) {
+      const nextKeys = items.map(keyExtractor);
+      setRowVisibility((current) => {
+        const nextVisibility = { ...current };
+        visualItems.forEach((item) => {
+          const key = keyExtractor(item);
+          const index = nextKeys.indexOf(key);
+          nextVisibility[key] = index >= 0 && (nextExpanded || index < pageSize);
+        });
+        return nextVisibility;
+      });
+    }
+    setExpanded(nextExpanded);
+  };
+
+  const collapseOverflow = () => {
+    const control = loadControlsRef.current;
+    if (!control) {
+      pendingFocusRef.current = 'collapse';
+      updateExpanded(false);
+      return;
+    }
+
+    control.measureInWindow((_x, y) => {
+      collapseAnchorYRef.current = y;
+      pendingFocusRef.current = 'collapse';
+      updateExpanded(false);
+    });
+  };
+
+  const loadMoreControl = (
+    <View ref={loadControlsRef} style={styles.loadControls}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
+        hitSlop={4}
+        onPress={() => {
+          if (expanded) {
+            collapseOverflow();
+            return;
+          }
+          pendingFocusRef.current = 'expand';
+          updateExpanded(true);
+        }}
+        style={({ pressed }) => [
+          styles.loadMore,
+          {
+            backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral,
+          },
+        ]}
+      >
+        <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
+      </Pressable>
+    </View>
+  );
+
+  if (animateMutations) {
+    return (
+      <View ref={listRef} style={styles.listStack}>
+        <View style={styles.mutationRows}>
+          {visualItems.map((item, index) => {
+            const key = keyExtractor(item);
+            const currentIndex = items.findIndex((candidate) => keyExtractor(candidate) === key);
+            return (
+              <MeasuredReveal key={key} visible={Boolean(rowVisibility[key])}>
+                <View
+                  ref={(node) => {
+                    rowRefs.current[key] = node;
+                  }}
+                >
+                  {renderItem(item, currentIndex >= 0 ? currentIndex : index)}
+                </View>
+              </MeasuredReveal>
+            );
+          })}
+        </View>
+
+        <MeasuredReveal visible={items.length > pageSize}>
+          {loadMoreControl}
+        </MeasuredReveal>
+
+        <MeasuredReveal visible={items.length === 0}>
+          <View style={styles.emptyState}>
+            <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>
+          </View>
+        </MeasuredReveal>
+      </View>
+    );
+  }
+
   if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
 
   const hasOverflow = items.length > pageSize;
@@ -224,21 +475,6 @@ export function RecordList<T>({
       {renderItem(item, index + indexOffset)}
     </View>
   ));
-
-  const collapseOverflow = () => {
-    const control = loadControlsRef.current;
-    if (!control) {
-      pendingFocusRef.current = 'collapse';
-      setExpanded(false);
-      return;
-    }
-
-    control.measureInWindow((_x, y) => {
-      collapseAnchorYRef.current = y;
-      pendingFocusRef.current = 'collapse';
-      setExpanded(false);
-    });
-  };
 
   return (
     <View ref={listRef} style={styles.listStack}>
@@ -259,29 +495,7 @@ export function RecordList<T>({
             </View>
           </MeasuredReveal>
 
-          <View ref={loadControlsRef} style={styles.loadControls}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
-              hitSlop={4}
-              onPress={() => {
-                if (expanded) {
-                  collapseOverflow();
-                  return;
-                }
-                pendingFocusRef.current = 'expand';
-                setExpanded(true);
-              }}
-              style={({ pressed }) => [
-                styles.loadMore,
-                {
-                  backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral,
-                },
-              ]}
-            >
-              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
-            </Pressable>
-          </View>
+          {loadMoreControl}
         </>
       ) : null}
     </View>
@@ -315,6 +529,8 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 
 const styles = StyleSheet.create({
   listStack: { gap: 0 },
+  mutationRows: { width: '100%' },
+  emptyState: { paddingVertical: 2 },
   recordRows: { gap: 10 },
   dividedRecordRows: { gap: 0 },
   overflowRows: { paddingTop: 10 },

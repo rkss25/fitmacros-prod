@@ -1,16 +1,83 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewMotion } from '../foundation/motion';
 import { TrendChartShell, type PreviewChartSeries } from '../charts/TrendChartShell';
 import { HeroCard, SectionCard } from './Cards';
 import { RangeSelector } from './Controls';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
 import { MaterialRingGraphic } from './MaterialRing';
+
+type NutritionMotionValues = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+};
+
+function useAnimatedNutritionValues(values: NutritionMotionValues) {
+  const motion = usePreviewMotion();
+  const [displayValues, setDisplayValues] = useState(values);
+  const displayRef = useRef(values);
+  const frameRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+
+    const from = displayRef.current;
+    const target = values;
+    const unchanged = from.calories === target.calories
+      && from.protein === target.protein
+      && from.carbs === target.carbs
+      && from.fats === target.fats;
+
+    if (motion.reducedMotion || unchanged) {
+      displayRef.current = target;
+      setDisplayValues(target);
+      return undefined;
+    }
+
+    const startedAt = Date.now();
+    const duration = Math.max(1, motion.standard);
+
+    const tick = () => {
+      const elapsed = Math.min(1, (Date.now() - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - elapsed, 3);
+      const next = {
+        calories: from.calories + (target.calories - from.calories) * eased,
+        protein: from.protein + (target.protein - from.protein) * eased,
+        carbs: from.carbs + (target.carbs - from.carbs) * eased,
+        fats: from.fats + (target.fats - from.fats) * eased,
+      };
+      displayRef.current = next;
+      setDisplayValues(next);
+
+      if (elapsed < 1) {
+        frameRef.current = requestAnimationFrame(tick);
+      } else {
+        frameRef.current = null;
+      }
+    };
+
+    frameRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (frameRef.current !== null) {
+        cancelAnimationFrame(frameRef.current);
+        frameRef.current = null;
+      }
+    };
+  }, [motion.reducedMotion, motion.standard, values.calories, values.carbs, values.fats, values.protein]);
+
+  return displayValues;
+}
 
 export function MetricRing({
   label,
@@ -80,12 +147,13 @@ export function NutritionSummaryHero({
   const calorieRingSize = isWide ? 146 : width < 360 ? 104 : width < 400 ? 116 : 128;
   const Eaten = previewIcons.eaten;
   const Burned = previewIcons.burned;
-  const remaining = Math.max(0, targets.calories - calories + burned);
-  const calorieProgress = targets.calories > 0 ? Math.min(100, Math.max(0, (calories / targets.calories) * 100)) : 0;
+  const animated = useAnimatedNutritionValues({ calories, protein, carbs, fats });
+  const remaining = Math.max(0, targets.calories - animated.calories + burned);
+  const calorieProgress = targets.calories > 0 ? Math.min(100, Math.max(0, (animated.calories / targets.calories) * 100)) : 0;
   const macroRings = [
     {
       label: 'Protein',
-      value: protein,
+      value: animated.protein,
       target: targets.proteinG,
       color: theme.metrics.protein,
       track: theme.metricPresentation.proteinTrack,
@@ -93,7 +161,7 @@ export function NutritionSummaryHero({
     },
     {
       label: 'Carbs',
-      value: carbs,
+      value: animated.carbs,
       target: targets.carbsG,
       color: theme.metrics.carbs,
       track: theme.metricPresentation.carbsTrack,
@@ -101,7 +169,7 @@ export function NutritionSummaryHero({
     },
     {
       label: 'Fats',
-      value: fats,
+      value: animated.fats,
       target: targets.fatG,
       color: theme.metrics.fats,
       track: theme.metricPresentation.fatsTrack,
@@ -114,7 +182,7 @@ export function NutritionSummaryHero({
       <View style={[styles.calorieTriptych, isWide && styles.calorieTriptychWide]}>
         <EnergyHeroMetric
           Icon={Eaten}
-          value={calories}
+          value={animated.calories}
           label="kcal eaten"
           color={theme.metrics.eaten}
           surface={theme.metricPresentation.eatenSurface}
@@ -125,7 +193,7 @@ export function NutritionSummaryHero({
           <MetricRing
             label="kcal left"
             value={calorieProgress}
-            displayValue={remaining.toLocaleString()}
+            displayValue={Math.round(remaining).toLocaleString()}
             suffix=""
             color={theme.metrics.calories}
             trackColor={theme.metricPresentation.caloriesTrack}
@@ -183,7 +251,7 @@ function EnergyHeroMetric({
       <View style={[styles.energyIcon, { backgroundColor: surface }]}>
         <Icon size={wide ? 21 : 19} color={color} />
       </View>
-      <PreviewText variant="label" style={[styles.energyValue, wide && styles.energyValueWide]}>{value.toLocaleString()}</PreviewText>
+      <PreviewText variant="label" style={[styles.energyValue, wide && styles.energyValueWide]}>{Math.round(value).toLocaleString()}</PreviewText>
       <PreviewText variant="caption" tone="muted" style={styles.energyHelper}>{label}</PreviewText>
     </View>
   );

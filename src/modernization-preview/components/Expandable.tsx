@@ -11,7 +11,7 @@ import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
 import { useAuthenticatedScrollFocus } from './Shells';
 
-export const EXPANDABLE_COLLAPSE_DURATION = 160;
+export const EXPANDABLE_COLLAPSE_DURATION = 150;
 
 export function MeasuredReveal({
   visible,
@@ -80,6 +80,7 @@ export function ExpandableSection({
   borderless = false,
   showDivider = true,
   countTone = 'neutral',
+  animateCount = false,
   quietSurface = false,
 }: {
   title: string;
@@ -93,6 +94,7 @@ export function ExpandableSection({
   borderless?: boolean;
   showDivider?: boolean;
   countTone?: 'accent' | 'neutral';
+  animateCount?: boolean;
   quietSurface?: boolean;
 }) {
   const theme = usePreviewTheme();
@@ -169,7 +171,7 @@ export function ExpandableSection({
         }}
         style={({ pressed }) => [styles.headerPressable, pressed && { opacity: 0.88 }]}
       >
-        <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
+        <SectionHeader title={title} icon={icon} count={count} countTone={countTone} animateCount={animateCount} trailing={trailing} />
       </Pressable>
 
       {persistentContent ? (
@@ -205,15 +207,26 @@ export function GuideSection({
   primaryTitle,
   primaryDetail,
   showSupporting = true,
+  mood = 'neutral',
 }: {
   items?: string[];
   primaryTitle?: string;
   primaryDetail?: string;
   showSupporting?: boolean;
+  mood?: 'positive' | 'neutral' | 'negative';
 }) {
   const theme = usePreviewTheme();
   const GuideIcon = previewIcons.guide;
-  const HighlightIcon = previewIcons.guideHighlight;
+  const HighlightIcon = mood === 'positive'
+    ? previewIcons.guidePositive
+    : mood === 'negative'
+      ? previewIcons.guideNegative
+      : previewIcons.guideNeutral;
+  const highlightColor = mood === 'positive'
+    ? theme.status.success
+    : mood === 'negative'
+      ? theme.status.error
+      : theme.colors.neutralIcon;
   const normalized = items?.length
     ? items
     : ['You are making steady progress.', 'Consistency is supporting your current target.', 'Keep logging enough detail for useful guidance.'];
@@ -222,8 +235,8 @@ export function GuideSection({
 
   const primaryInsight = (
     <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceNeutral }]}>
-      <View style={[styles.insightGlyphWrap, { backgroundColor: theme.colors.surfaceNeutralStrong }]}>
-        <HighlightIcon size={20} color={theme.accent.foreground} />
+      <View style={styles.insightGlyphWrap}>
+        <HighlightIcon size={27} color={highlightColor} strokeWidth={2.1} />
       </View>
       <View style={styles.primaryCopy}>
         <PreviewText variant="label" style={[styles.primaryTitle, { color: theme.colors.text }]}>{title}</PreviewText>
@@ -268,7 +281,7 @@ const styles = StyleSheet.create({
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
   primaryInsight: { borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  insightGlyphWrap: { width: 38, height: 38, borderRadius: 19, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  insightGlyphWrap: { width: 38, height: 38, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13.5, lineHeight: 18, fontWeight: '700' },
   primaryDetail: { fontSize: 11.5, lineHeight: 16 },

@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEve
 import { previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
-const HERO_PAGE_SIDE_SPACE = 0;
+const HERO_PAGE_SIDE_SPACE = 10;
 const HERO_VERTICAL_SHADOW_SPACE = 14;
 
 export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel' }: { pages: readonly ReactNode[]; accessibilityLabel?: string }) {
@@ -25,39 +25,42 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
     <View
       accessibilityLabel={accessibilityLabel}
       style={[styles.root, { minHeight: heroViewportHeight + 22 }]}
-      onLayout={(event) => setPageWidth(Math.max(1, Math.round(event.nativeEvent.layout.width)))}
     >
-      {pageWidth > 0 ? (
-        <ScrollView
-          horizontal
-          pagingEnabled
-          directionalLockEnabled
-          nestedScrollEnabled
-          decelerationRate="fast"
-          bounces={false}
-          overScrollMode="never"
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={updateActivePage}
-          onScrollEndDrag={updateActivePage}
-          scrollEventThrottle={16}
-          style={{ height: heroViewportHeight, overflow: 'visible' }}
-        >
-          {pages.map((page, index) => (
-            <View
-              key={index}
-              style={{
-                width: pageWidth,
-                height: heroViewportHeight,
-                paddingHorizontal: HERO_PAGE_SIDE_SPACE,
-                paddingVertical: HERO_VERTICAL_SHADOW_SPACE,
-                overflow: 'visible',
-              }}
-            >
-              {page}
-            </View>
-          ))}
-        </ScrollView>
-      ) : null}
+      <View
+        style={[styles.viewport, { marginHorizontal: -HERO_PAGE_SIDE_SPACE }]}
+        onLayout={(event) => setPageWidth(Math.max(1, Math.round(event.nativeEvent.layout.width)))}
+      >
+        {pageWidth > 0 ? (
+          <ScrollView
+            horizontal
+            pagingEnabled
+            directionalLockEnabled
+            nestedScrollEnabled
+            decelerationRate="fast"
+            bounces={false}
+            overScrollMode="never"
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={updateActivePage}
+            onScrollEndDrag={updateActivePage}
+            scrollEventThrottle={16}
+            style={{ height: heroViewportHeight, overflow: 'hidden' }}
+          >
+            {pages.map((page, index) => (
+              <View
+                key={index}
+                style={{
+                  width: pageWidth,
+                  height: heroViewportHeight,
+                  paddingHorizontal: HERO_PAGE_SIDE_SPACE,
+                  paddingVertical: HERO_VERTICAL_SHADOW_SPACE,
+                }}
+              >
+                {page}
+              </View>
+            ))}
+          </ScrollView>
+        ) : null}
+      </View>
       <View style={styles.dots}>
         {pages.map((_, index) => (
           <View
@@ -75,6 +78,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
 
 const styles = StyleSheet.create({
   root: { width: '100%', overflow: 'visible' },
+  viewport: { alignSelf: 'stretch', overflow: 'hidden' },
   dots: { minHeight: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xxs },
   dot: { width: 7, height: 7, borderRadius: 4 },
 });

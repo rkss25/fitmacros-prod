@@ -63,6 +63,7 @@ export default function PreviewHomeScreen() {
       />
 
       <GuideSection
+        mood="positive"
         primaryTitle="You're on track with your calories today!"
         primaryDetail="You've logged a solid amount of protein and still have room for more carbs. Keep going!"
         items={[
@@ -80,6 +81,7 @@ export default function PreviewHomeScreen() {
         defaultExpanded
         borderless
         quietSurface
+        animateCount
       >
         <RecordList
           items={todayLogs}
@@ -87,6 +89,7 @@ export default function PreviewHomeScreen() {
           resetKey={TODAY}
           emptyText="No foods logged today."
           divided
+          animateMutations
           renderItem={(log) => (
             <FoodEntryRow
               food={log}
