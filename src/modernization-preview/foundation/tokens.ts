@@ -171,7 +171,7 @@ export const previewLayout = Object.freeze({
   authenticatedGutterBreakpoint: 720,
   bottomNavMaxWidth: 620,
   bottomNavHeight: 66,
-  bottomNavShrinkScale: 0.90,
+  bottomNavShrinkScale: 0.80,
   bottomNavBottomGap: 18,
   bottomNavContentGap: 14,
   topNavHeight: 58,

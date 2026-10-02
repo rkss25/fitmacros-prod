@@ -4,6 +4,20 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 synchronized navigation chrome + entry spacing corrective
+
+This focused Preview corrective updates only the shared primary navigation chrome and canonical compact entry spacing.
+
+The center Plus now rotates clockwise from 0° to +90° when Food is entered and holds at +90° for the entire time Food is active. Leaving Food rotates the same glyph counter-clockwise from +90° back to 0°. The Plus circle remains stationary. The earlier +45° state is superseded because it visually turned the Plus into an X.
+
+The Bottom Nav compact scale is now 0.80 instead of 0.90. Its 18px resting gap, 36px bottom-bounce guard, whole-nav scaling model, immediate route navigation and grow-on-interaction behavior remain unchanged.
+
+The shared primary authenticated Top Nav now consumes the exact same `navShrunken` scroll state as the Bottom Nav. Downward scrolling past the existing threshold hides the 58px toolbar while preserving the device safe-area/status-bar region. Bottom-edge elastic rebound preserves the hidden/compact state. Intentional upward scrolling away from the bottom, returning near the top, or interacting with Bottom Nav restores both chrome regions together. Deep-page Back/title headers and the always-visible Close Preview control are unchanged.
+
+Canonical compact entry rows retain the approved divided-list structure but gain more internal breathing room: minimum height increases from 58px to 64px and vertical padding from 7px to 10px. No card gaps are introduced between Today Food Log rows.
+
+No viewport/runtime, Theme toggle geometry/color, Hero/Guide/Food Log structure, broader theme/material/modal work, Brain/domain/Firebase/billing/auth behavior, or native architecture is changed.
+
 ## 2026-10-02 Plus hold-state + toggle border-box corrective
 
 This corrective supersedes the temporary Plus pulse behavior and the previous absolute-positioned Theme toggle thumb geometry.

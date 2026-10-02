@@ -17,6 +17,7 @@ import { MaterialFill } from './MaterialFill';
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
+const TOP_NAV_RESTORE_DURATION = 270;
 const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
 
 type BottomNavSharedValue = { value: number };
@@ -139,27 +140,48 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
   return Platform.OS === 'web' && !standaloneWeb ? <PublicSiteChrome>{content}</PublicSiteChrome> : content;
 }
 
-export function AuthenticatedTopNav() {
+export function AuthenticatedTopNav({ hidden = false }: { hidden?: boolean }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const { dispatch } = usePreviewState();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const Bell = previewIcons.topNotifications;
   const horizontalInset = authenticatedHorizontalInset(width);
   const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
+  const visibility = useSharedValue(hidden ? 0 : 1);
+
+  useEffect(() => {
+    const target = hidden ? 0 : 1;
+    visibility.value = motion.reducedMotion
+      ? target
+      : withTiming(target, {
+          duration: hidden ? motion.deliberate : TOP_NAV_RESTORE_DURATION,
+          easing: hidden ? Easing.inOut(Easing.quad) : Easing.out(Easing.cubic),
+        });
+  }, [hidden, motion.deliberate, motion.reducedMotion, visibility]);
+
+  const topNavAnimatedStyle = useAnimatedStyle(() => ({
+    height: insets.top + (previewLayout.topNavHeight * visibility.value),
+  }), [insets.top]);
+
+  const topNavWorkspaceAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: visibility.value,
+    transform: [{ translateY: (visibility.value - 1) * previewLayout.topNavHeight }],
+  }));
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.topNav,
         {
-          height: previewLayout.topNavHeight + insets.top,
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.divider,
         },
+        topNavAnimatedStyle,
       ]}
     >
-      <View
+      <Animated.View
         style={[
           styles.topNavWorkspace,
           {
@@ -168,6 +190,7 @@ export function AuthenticatedTopNav() {
             paddingHorizontal: horizontalInset,
             maxWidth: workspaceMaxWidth,
           },
+          topNavWorkspaceAnimatedStyle,
         ]}
       >
         <View style={styles.topNavDefaultRow}>
@@ -184,8 +207,8 @@ export function AuthenticatedTopNav() {
             />
           </View>
         </View>
-      </View>
-    </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -288,12 +311,12 @@ export function FloatingBottomNav({
         });
   }, [motion.deliberate, motion.reducedMotion, navScale, shrunken]);
 
-  const animatePlusRotation = (target: 0 | 45) => {
+  const animatePlusRotation = (target: 0 | 90) => {
     plusRotation.value = motion.reducedMotion
       ? target
       : withTiming(target, {
-          duration: target === 45 ? motion.fast : motion.standard,
-          easing: Easing.out(target === 45 ? Easing.quad : Easing.cubic),
+          duration: target === 90 ? motion.fast : motion.standard,
+          easing: Easing.out(target === 90 ? Easing.quad : Easing.cubic),
         });
   };
 
@@ -304,7 +327,7 @@ export function FloatingBottomNav({
     const leavingFood = activeRoute === 'food';
 
     if (enteringFood) {
-      animatePlusRotation(45);
+      animatePlusRotation(90);
     } else if (leavingFood) {
       animatePlusRotation(0);
     }
@@ -393,7 +416,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
 
   return (
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
-      <AuthenticatedTopNav />
+      <AuthenticatedTopNav hidden={navShrunken} />
       <ScrollView
         nativeID="fitmacros-preview-scroll-container"
         keyboardShouldPersistTaps="handled"
@@ -500,7 +523,7 @@ const styles = StyleSheet.create({
   publicChromeBody: { flex: 1 },
   publicTopNav: { minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.md },
   publicNavLinks: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.lg },
-  topNav: { minHeight: previewLayout.topNavHeight, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'visible', position: 'relative', flexShrink: 0 },
+  topNav: { borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'center', zIndex: 400, overflow: 'hidden', position: 'relative', flexShrink: 0 },
   topNavWorkspace: { width: '100%', alignSelf: 'center', justifyContent: 'center', zIndex: 2 },
   topNavDefaultRow: { width: '100%', minHeight: previewLayout.topNavHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topNavActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },

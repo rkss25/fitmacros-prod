@@ -1,3 +1,11 @@
+## 2026-10-02 — Synchronized nav chrome and compact-entry spacing
+
+- Changed the Preview Plus route-state motion from +45° to +90°: entering Food rotates clockwise and holds at +90°; leaving Food rotates counter-clockwise back to 0°.
+- Increased Bottom Nav scroll compaction from 0.90 to 0.80 while preserving its 18px resting gap, 36px bottom-bounce guard, immediate route navigation and grow-on-interaction behavior.
+- Made the primary authenticated Top Nav consume the same scroll state as Bottom Nav. The 58px toolbar now slides/fades/collapses on downward scroll while preserving the safe-area region, stays hidden through bottom bounce, and restores on intentional upward scroll, near-top position or Bottom Nav interaction.
+- Increased canonical compact entry-row breathing room from 58px/7px vertical padding to 64px/10px without changing Today Food Log's divider-list structure.
+- Left the accepted Theme toggle geometry/colors, viewport runtime, Deep Page headers, Close Preview, Hero/Guide/Food Log structure, broader theme/material/modal work, Brain/domain/Firebase/billing/auth behavior and native code unchanged.
+
 ## 2026-10-02 — Plus hold-state and toggle border-box corrective
 
 - Corrected the Preview center Plus interaction to the approved stateful behavior: enter Food rotates 0° → +45° and holds; leaving Food rotates +45° → 0° and holds. Removed the immediate auto-return pulse.

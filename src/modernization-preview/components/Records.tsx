@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   cardRow: { paddingHorizontal: 10, borderRadius: 14 },
   plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
-  compactRow: { minHeight: 58, paddingVertical: 7 },
+  compactRow: { minHeight: 64, paddingVertical: 10 },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 0 },

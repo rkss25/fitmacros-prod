@@ -1,3 +1,15 @@
+## Superseding navigation-chrome + entry-spacing corrective — 2026-10-02
+
+The latest approved runtime direction supersedes the earlier Bottom Nav scale and Plus-angle descriptions below:
+
+- **Plus transition:** 0° → +90° clockwise when entering Food, hold +90° while Food is active, then +90° → 0° counter-clockwise when leaving Food. The circle never rotates.
+- **Bottom Nav compaction:** the entire existing nav scales uniformly to 0.80 on downward scroll. The approved 18px resting gap and 36px bottom-bounce guard remain.
+- **Top Nav scroll chrome:** the primary fitmacros logo/bell/theme toolbar hides from the same shared scroll state that shrinks Bottom Nav. Only the 58px toolbar is reclaimed; the device safe-area/status-bar region remains. Bottom bounce does not restore it. Deliberate upward scroll, near-top position or Bottom Nav interaction restores both.
+- **Entry spacing:** shared compact entry rows use a 64px minimum height and 10px vertical padding while Today Food Log remains one divider-separated list with no card gaps.
+- **Theme toggle:** the now-correct 54×32 / 28px border-box geometry and colored sun/moon treatment are unchanged by this pass.
+
+Historical 2026-10-01/earlier statements below are retained as implementation history and are superseded where they conflict with these rules.
+
 ## Superseding polish + global PWA corrective — 2026-10-01
 
 The latest deployed-review decisions lock these refinements:
