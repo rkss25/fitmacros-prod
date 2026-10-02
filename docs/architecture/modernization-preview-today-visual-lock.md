@@ -1,3 +1,17 @@
+## Superseding bottom-safe focus + quiet-surface refinement — 2026-10-02
+
+- **Guide default:** collapsed.
+- **Food Log default:** explicitly expanded.
+- **No stretching or odd movement:** reveal animation is clipped height + opacity only. No child transform, LinearTransition, entering/exiting animation or layout scaling.
+- **Guide spacing:** persistent highlight has 12px bottom breathing room in collapsed state; expanded supporting content removes duplicate top padding so spacing stays consistent.
+- **Expand focus:** after the measured reveal reaches final geometry, smoothly scroll only if needed so the expanded section bottom finishes 24px above the full-size Bottom Nav footprint.
+- **Bottom Nav clearance:** focus math always reserves full-size nav height + platform bottom offset + 24px safe gap, even if the nav is currently shrunken.
+- **Collapse:** never auto-scrolls.
+- **Light quiet surface:** Guide/Food Log white veil increases from 0.64 to 0.80 and gains a subtle hairline edge. Dark mode remains unchanged.
+- **Preserved:** Material v2, IconStage geometry, navigation interaction rules, Theme toggle, entry spacing and viewport corrective.
+
+Runtime visual approval remains required for focus/transition feel and the brighter card surface.
+
 ## Superseding persistent-Guide + expand-focus corrective — 2026-10-02
 
 - **No stretching:** shared collapsibles continue to animate only a measured clipping wrapper; child text/rows/cards never receive layout scaling or LinearTransition.

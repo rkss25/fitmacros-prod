@@ -77,6 +77,7 @@ export default function PreviewHomeScreen() {
         icon={<FoodLogIcon size={20} color={theme.accent.foreground} />}
         count={todayLogs.length}
         collapsible
+        defaultExpanded
         borderless
         quietSurface
       >

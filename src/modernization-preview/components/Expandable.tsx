@@ -37,7 +37,6 @@ function MeasuredReveal({
     return {
       height: height * progress.value,
       opacity: progress.value,
-      transform: [{ translateY: (1 - progress.value) * -4 }],
     };
   }, [measuredHeight]);
 
@@ -98,6 +97,7 @@ export function ExpandableSection({
   const motion = usePreviewMotion();
   const focusSection = useAuthenticatedScrollFocus();
   const sectionRef = useRef<View>(null);
+  const pendingExpandFocus = useRef(false);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const Chevron = previewIcons.expand;
   const chevronProgress = useSharedValue(expanded ? 1 : 0);
@@ -111,6 +111,18 @@ export function ExpandableSection({
           easing: Easing.out(Easing.cubic),
         });
   }, [chevronProgress, expanded, motion.reducedMotion, motion.standard]);
+
+  useEffect(() => {
+    if (!expanded || !pendingExpandFocus.current) return;
+
+    const delay = motion.reducedMotion ? 0 : motion.standard;
+    const timer = setTimeout(() => {
+      pendingExpandFocus.current = false;
+      focusSection(sectionRef.current);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [expanded, focusSection, motion.reducedMotion, motion.standard]);
 
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${chevronProgress.value * 180}deg` }],
@@ -136,9 +148,11 @@ export function ExpandableSection({
         quietSurface && styles.quietSection,
         {
           backgroundColor: quietSurface
-            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.64)'
+            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.80)'
             : borderless ? 'transparent' : theme.colors.surfaceSection,
-          borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
+          borderColor: quietSurface
+            ? theme.mode === 'dark' ? 'transparent' : 'rgba(220,227,223,0.58)'
+            : borderless ? 'transparent' : theme.colors.border,
         },
       ]}
     >
@@ -149,7 +163,7 @@ export function ExpandableSection({
         hitSlop={4}
         onPress={() => {
           if (!expanded) {
-            focusSection(sectionRef.current);
+            pendingExpandFocus.current = true;
           }
           setExpanded((value) => !value);
         }}
@@ -165,7 +179,12 @@ export function ExpandableSection({
       ) : null}
 
       <MeasuredReveal visible={expanded}>
-        <View style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
+        <View style={[
+          styles.body,
+          persistentContent && styles.bodyAfterPersistent,
+          !showDivider && styles.bodyNoDivider,
+          { borderTopColor: theme.colors.divider },
+        ]}>
           {children}
         </View>
       </MeasuredReveal>
@@ -220,6 +239,7 @@ export function GuideSection({
       count={Math.max(1, supporting.length + 1)}
       countTone="neutral"
       persistentContent={primaryInsight}
+      defaultExpanded={false}
       borderless
       showDivider={false}
       quietSurface
@@ -237,13 +257,14 @@ export function GuideSection({
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
   borderlessSection: { borderWidth: 0 },
-  quietSection: { borderRadius: 22 },
+  quietSection: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth },
   headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },
   revealMeasureHidden: { position: 'absolute', left: 0, right: 0, opacity: 0 },
-  persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 0 },
+  persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
+  bodyAfterPersistent: { paddingTop: 0 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
   primaryInsight: { borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },

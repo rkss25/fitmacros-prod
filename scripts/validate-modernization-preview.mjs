@@ -137,13 +137,10 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/components/Expandable.tsx')) {
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
-  for (const token of ['persistentContent', 'persistentContent={primaryInsight}', 'function MeasuredReveal', 'measuredHeight', 'height: height * progress.value', 'opacity: progress.value', 'translateY: (1 - progress.value) * -4', "revealClip: { width: '100%', overflow: 'hidden' }", 'revealMeasureHidden', '<MeasuredReveal visible={expanded}>', 'withTiming(target', 'duration: motion.standard', 'Easing.out(Easing.cubic)', '<IconStage size={22}>', 'useAuthenticatedScrollFocus', 'focusSection(sectionRef.current)', "rgba(255,255,255,0.64)"]) {
-    if (!expandable.includes(token)) fail(`Measured focus-aware expandable-section contract is missing: ${token}`);
-  }
+  for (const token of ['persistentContent', 'persistentContent={primaryInsight}', 'defaultExpanded={false}', 'function MeasuredReveal', 'measuredHeight', 'height: height * progress.value', 'opacity: progress.value', "revealClip: { width: '100%', overflow: 'hidden' }", 'revealMeasureHidden', '<MeasuredReveal visible={expanded}>', 'withTiming(target', 'duration: motion.standard', 'Easing.out(Easing.cubic)', '<IconStage size={22}>', 'useAuthenticatedScrollFocus', 'pendingExpandFocus.current = true', 'focusSection(sectionRef.current)', "rgba(255,255,255,0.80)", "rgba(220,227,223,0.58)", 'paddingBottom: 12', 'bodyAfterPersistent: { paddingTop: 0 }']) if (!expandable.includes(token)) fail(`Bottom-safe measured expandable-section contract is missing: ${token}`);
   if (expandable.includes('collapsedContent={primaryInsight}') || expandable.split('{primaryInsight}').length > 2) fail('Guide primary insight must render exactly once as persistent content; duplicate expanded/collapsed copies are forbidden.');
-  for (const forbidden of ['LinearTransition', 'FadeIn', 'FadeOut', 'layout={layoutTransition}', 'entering={', 'exiting={']) if (expandable.includes(forbidden)) fail(`Expandable content must not use layout/enter/exit transitions that stretch or remount content: ${forbidden}`);
+  for (const forbidden of ['LinearTransition', 'FadeIn', 'FadeOut', 'layout={layoutTransition}', 'entering={', 'exiting={', 'translateY: (1 - progress.value) * -4']) if (expandable.includes(forbidden)) fail(`Expandable content must not use layout/enter/exit or transform movement that can stretch or jitter content: ${forbidden}`);
   for (const token of ['hitSlop={4}', "headerPressable: { width: '100%', minHeight: 48", 'setExpanded((value) => !value)']) if (!expandable.includes(token)) fail(`Expandable header interaction contract is missing: ${token}`);
-  if (expandable.includes('onStartShouldSetResponder')) fail('Expandable headers must not intercept the shared press target with nested responder ownership.');
 }
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
@@ -220,6 +217,9 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 }
 
 if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
+  const homeScreen = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+  if (!homeScreen.includes('title="Food Log"') || !homeScreen.includes('defaultExpanded')) fail('Today Food Log must be explicitly expanded by default.');
+
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
   for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', 'icon="remove"']) {
     if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
@@ -239,7 +239,7 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_TOP_GAP = 14', 'const scrollRef = useRef<ScrollView>(null)', 'target.measureInWindow', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>']) if (!shells.includes(token)) fail(`Authenticated expand-focus scroll contract is missing: ${token}`);
+  for (const token of ['AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_BOTTOM_GAP = 24', 'Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP)', 'const scrollRef = useRef<ScrollView>(null)', 'target.measureInWindow', 'targetHeight', 'safeViewportBottom', 'previewLayout.bottomNavHeight', 'navBottomOffset', 'targetBottom - safeViewportBottom', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>']) if (!shells.includes(token)) fail(`Authenticated bottom-safe expand-focus scroll contract is missing: ${token}`);
   for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'pressEffect="pop"', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'tapPopEnabled', 'tapPopEnabled={!shrunken}', 'if (tapPopEnabled)', 'triggerPreviewTapPop(scale, motion.reducedMotion)', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }

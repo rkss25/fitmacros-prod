@@ -4,6 +4,18 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 bottom-safe expand focus + quiet-surface refinement
+
+Today shared collapsibles now use final-geometry focus instead of header-to-top focus. Expansion first completes through the measured clipping wrapper, then the shared authenticated ScrollView measures the finished section bottom and performs only the minimum smooth downward scroll needed to place that bottom 24px above the full-size Bottom Nav footprint. The calculation always reserves the full 66px Bottom Nav, its platform bottom offset, and the 24px focus gap even if the nav is currently visually shrunken. Collapse never changes scroll position.
+
+The measured reveal is further simplified to height + opacity only; the 4px translate motion is removed so child content has no transform movement at all. Linear/layout/enter/exit transitions remain forbidden.
+
+Guide is explicitly collapsed by default and Food Log explicitly expanded by default on Today. Guide's persistent highlight now keeps 12px bottom breathing room when collapsed; when expanded, the supporting-body top padding is removed so the same 12px spacing remains rather than doubling.
+
+Guide/Food Log Light quietSurface is brightened from rgba white 0.64 to 0.80 and receives a very subtle hairline edge, echoing the quiet separation visible on the Hero while remaining softer than a conventional outlined card. Dark mode is unchanged.
+
+Material v2, IconStage geometry, Bottom Nav interaction/shrink behavior, static Top Nav, Theme toggle, entry spacing, viewport runtime and protected product/domain areas remain unchanged.
+
 ## 2026-10-02 persistent Guide + expand-focus corrective
 
 This pass completes the shared collapsible-section corrective without reintroducing layout stretching. Guide's primary insight is now rendered exactly once as persistent content beneath its header; only the supporting bullets are revealed/collapsed. This removes the rapid hide/show fluctuation caused by switching between duplicate expanded and collapsed highlight trees.

@@ -1,3 +1,13 @@
+## 2026-10-02 — Bottom-safe expandable focus and brighter quiet surfaces
+
+- Changed expand focus from header-to-top positioning to final-bottom visibility: after expansion settles, the viewport smoothly scrolls only when needed so the section bottom sits 24px above the full-size Bottom Nav footprint.
+- Increased authenticated scroll bottom clearance to support that 24px safe gap without clipping the final expanded content.
+- Removed the remaining 4px reveal transform; shared dropdown motion is now measured clipped height + opacity only, with no content stretching/layout interpolation.
+- Explicitly set Guide collapsed by default and Today Food Log expanded by default.
+- Added 12px collapsed Guide-highlight bottom breathing room without doubling the gap when Guide expands.
+- Brightened Guide/Food Log Light quietSurface from rgba white 0.64 to 0.80 and added a subtle hairline edge; Dark mode is unchanged.
+- Preserved Material v2, compact IconStage geometry, Bottom Nav behavior, Theme toggle, entry spacing, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas.
+
 ## 2026-10-02 — Persistent Guide and expand-focus corrective
 
 - Removed Guide highlight fluctuation by rendering its primary insight once as persistent content and revealing only supporting bullets.

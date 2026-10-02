@@ -19,7 +19,7 @@ const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
 const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
 const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
-const EXPANDABLE_FOCUS_TOP_GAP = 14;
+const EXPANDABLE_FOCUS_BOTTOM_GAP = 24;
 
 const AuthenticatedScrollFocusContext = createContext<{
   focusSection: (target: View | null) => void;
@@ -342,7 +342,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
-    + previewLayout.bottomNavContentGap;
+    + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
@@ -351,10 +351,17 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     if (!target) return;
 
     requestAnimationFrame(() => {
-      target.measureInWindow((_targetX, targetY) => {
-        scrollRef.current?.measureInWindow((_scrollX, scrollY) => {
-          const delta = targetY - scrollY - EXPANDABLE_FOCUS_TOP_GAP;
-          if (Math.abs(delta) < 2) return;
+      target.measureInWindow((_targetX, targetY, _targetWidth, targetHeight) => {
+        scrollRef.current?.measureInWindow((_scrollX, scrollY, _scrollWidth, scrollHeight) => {
+          const safeViewportBottom = scrollY
+            + scrollHeight
+            - previewLayout.bottomNavHeight
+            - navBottomOffset
+            - EXPANDABLE_FOCUS_BOTTOM_GAP;
+          const targetBottom = targetY + targetHeight;
+          const delta = targetBottom - safeViewportBottom;
+
+          if (delta <= 1) return;
 
           scrollRef.current?.scrollTo({
             y: Math.max(0, lastScrollY.current + delta),
@@ -363,7 +370,7 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
         });
       });
     });
-  }, []);
+  }, [navBottomOffset]);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
