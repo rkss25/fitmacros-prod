@@ -269,6 +269,11 @@ if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
 }
 
 
+if (exists('src/modernization-preview/components/Button.tsx')) {
+  const button = read('src/modernization-preview/components/Button.tsx');
+  for (const token of ['export function DismissButton', 'label={label}', 'framed', 'size={36}', 'pressEffect="pop"', 'previewIcons.close']) if (!button.includes(token)) fail(`Shared modal/toast dismiss-control contract is missing: ${token}`);
+}
+
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
   for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36', 'borderless = false', 'showDivider={!borderless}', 'MeasuredReveal', 'EXPANDABLE_COLLAPSE_DURATION', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'previousPrimarySet', 'nextPrimarySet', 'transitionPrimaryKeys', 'addedKeys', 'removedKeys', 'mergedItems', 'requestAnimationFrame', 'focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 })', 'focusSection(rowRefs.current[anchorKey], { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'collapseAnchorYRef', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', 'primaryVisualItems', 'overflowVisualItems', '<MeasuredReveal visible={expanded}>', 'items.length === 0', 'items.length > pageSize', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'backgroundColor: theme.colors.surfaceNeutral']) if (!records.includes(token)) fail(`Today grouped-overflow + keyed mutation contract is missing: ${token}`);
@@ -321,21 +326,23 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['const scrim = theme.colors.scrim', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 20 }', '{ borderBottomColor: theme.colors.divider }']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
+  for (const token of ['const scrim = theme.colors.scrim', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', '{ borderBottomColor: theme.colors.divider }']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
   for (const forbidden of ["rgba(0,0,0,0.68)", "rgba(0,0,0,0.62)", "detailsPanel: { borderRadius: 30, minHeight: 520", "confirmationPanel: { borderRadius: 26, minHeight: 220"]) if (overlays.includes(forbidden)) fail(`Legacy modal visual treatment must stay retired: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'FoodDetailMetric', 'label="Serving"', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
-  for (const token of ['backgroundColor: theme.colors.surfaceNeutral', 'borderColor: theme.colors.border', 'backgroundColor: theme.colors.surfaceNeutralStrong', 'borderColor: theme.colors.divider', 'styles.confirmationCopy']) if (!host.includes(token)) fail(`Food details/confirmation theme-cohesion contract is missing: ${token}`);
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', "'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'confirmationDescription']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodThumbnail label={log.name} size={82}', 'FoodDetailMetric', 'label="Serving"', 'label="Logged at"', 'foodMetaRow', 'hexToRgba(color', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['backgroundColor: theme.colors.surfaceNeutral', 'borderColor: theme.colors.divider', 'styles.confirmationCopy']) if (!host.includes(token)) fail(`Food details/confirmation theme-cohesion contract is missing: ${token}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
 
 if (exists('src/modernization-preview/components/Feedback.tsx')) {
   const feedback = read('src/modernization-preview/components/Feedback.tsx');
+  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'DismissButton label="Dismiss notification"', 'accessibilityLiveRegion="polite"']) if (!feedback.includes(token)) fail(`Shared top action-toast contract is missing: ${token}`);
+  for (const forbidden of ['bottom: 104', 'borderColor: color', 'toastDot']) if (feedback.includes(forbidden)) fail(`Legacy bottom action-toast treatment must stay retired: ${forbidden}`);
   for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }
 
@@ -356,7 +363,7 @@ if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
 }
 if (exists('src/modernization-preview/foundation/theme.ts')) {
   const previewTheme = read('src/modernization-preview/foundation/theme.ts');
-  for (const token of ['todaySurface', "'0px 4px 7px -5px rgba(0, 0, 0, 0.58)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#000000'", "shadowOpacity: 0.14", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared Today surface lift contract is missing: ${token}`);
+  for (const token of ['todaySurface', "'0px 4px 7px -5px rgba(0, 0, 0, 0.30)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#000000'", "shadowOpacity: 0.07", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared Today surface lift contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/foundation/material.ts')) {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
+import { hexToRgba } from '../foundation/material';
 import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
@@ -122,32 +123,33 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   const description = log.description || template?.description || 'Logged food';
   const serving = log.serving || template?.serving || '1 serving';
   const details = log.details || template?.details || buildFoodDetailExplanation(log.name, description, serving);
+  const loggedAt = log.timestamp.startsWith(state.homeDate) ? `Today, ${formatTime(log.timestamp)}` : formatDateTime(log.timestamp);
   return (
-    <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={620} onClose={close}>
+    <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={520} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={104} photoAttached />
+        <FoodThumbnail label={log.name} size={82} photoAttached />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>
         </View>
       </View>
-      <View accessibilityLabel={`${log.calories.toLocaleString()} calories, ${log.proteinG} grams protein, ${log.carbsG} grams carbohydrates, ${log.fatG} grams fat`} style={styles.foodDetailMetrics}>
-        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} value={log.calories.toLocaleString()} unit="Calories" />
-        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} value={`${log.proteinG}g`} unit="Protein" />
-        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} value={`${log.carbsG}g`} unit="Carbs" />
-        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} value={`${log.fatG}g`} unit="Fats" />
-      </View>
-      <View style={[styles.foodMetaList, { borderTopColor: theme.colors.divider }]}>
+
+      <View style={[styles.foodMetaRow, { borderTopColor: theme.colors.divider, borderBottomColor: theme.colors.divider }]}>
         <FoodMetaItem icon={previewIcons.weight} label="Serving" value={serving} />
-        <FoodMetaItem icon={previewIcons.mealLog} label="Category" value={log.category} />
-        <FoodMetaItem icon={previewIcons.calendar} label="Logged" value={formatDateTime(log.timestamp)} />
+        <FoodMetaItem icon={previewIcons.mealLog} label="Meal" value={log.category} divider />
+        <FoodMetaItem icon={previewIcons.calendar} label="Logged at" value={loggedAt} divider />
       </View>
-      <View style={[styles.foodDetailsNarrative, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}> 
-        <View style={styles.foodDetailsNarrativeIcon}><previewIcons.info size={20} color={theme.colors.neutralIcon} /></View>
-        <View style={styles.foodDetailsNarrativeCopy}>
-          <PreviewText variant="label">Food information</PreviewText>
+
+      <View accessibilityLabel={`${log.calories.toLocaleString()} calories, ${log.proteinG} grams protein, ${log.carbsG} grams carbohydrates, ${log.fatG} grams fat`} style={styles.foodDetailMetrics}>
+        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} label="Calories" value={`${log.calories.toLocaleString()} kcal`} />
+        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} label="Protein" value={`${log.proteinG} g`} />
+        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} label="Carbs" value={`${log.carbsG} g`} />
+        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} label="Fats" value={`${log.fatG} g`} />
+      </View>
+
+      <View style={[styles.foodDetailsNarrative, { borderTopColor: theme.colors.divider }]}>
+        <PreviewText variant="label">Food information</PreviewText>
         <PreviewText variant="detail" tone="muted" style={styles.foodDetailsNarrativeText}>{details}</PreviewText>
-        </View>
       </View>
     </ModalWindowShell>
   );
@@ -252,24 +254,28 @@ function WeightCheckInComposer() {
     </ComposerLayout>
   );
 }
-function FoodDetailMetric({ icon: Icon, color, value, unit }: { icon: PreviewIconComponent; color: string; value: string; unit: string }) {
+function FoodDetailMetric({ icon: Icon, color, label, value }: { icon: PreviewIconComponent; color: string; label: string; value: string }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.foodDetailMetric, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
-      <Icon size={20} color={color} />
-      <PreviewText variant="section" style={[styles.foodDetailMetricValue, { color }]}>{value}</PreviewText>
-      <PreviewText variant="caption" style={[styles.foodDetailMetricUnit, { color }]}>{unit}</PreviewText>
+    <View style={[styles.foodDetailMetric, { backgroundColor: hexToRgba(color, theme.mode === 'dark' ? 0.11 : 0.08), borderColor: hexToRgba(color, theme.mode === 'dark' ? 0.20 : 0.15) }]}>
+      <Icon size={18} color={color} />
+      <PreviewText variant="caption" tone="muted" style={styles.foodDetailMetricLabel}>{label}</PreviewText>
+      <PreviewText variant="label" style={styles.foodDetailMetricValue}>{value}</PreviewText>
     </View>
   );
 }
 
-function FoodMetaItem({ icon: Icon, label, value }: { icon: PreviewIconComponent; label: string; value: string }) {
+function FoodMetaItem({ icon: Icon, label, value, divider = false }: { icon: PreviewIconComponent; label: string; value: string; divider?: boolean }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.foodMetaItem, { borderBottomColor: theme.colors.divider }]}>
-      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceNeutralStrong }]}><Icon size={18} color={theme.colors.neutralIcon} /></View>
-      <PreviewText variant="detail" style={styles.foodMetaLabel}>{label}</PreviewText>
-      <PreviewText variant="label" numberOfLines={1} style={styles.foodMetaValue}>{value}</PreviewText>
+    <View style={[styles.foodMetaItem, divider && styles.foodMetaItemDivider, divider && { borderLeftColor: theme.colors.divider }]}>
+      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceNeutral }]}>
+        <Icon size={16} color={theme.colors.neutralIcon} />
+      </View>
+      <View style={styles.foodMetaCopy}>
+        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMetaLabel}>{label}</PreviewText>
+        <PreviewText variant="label" numberOfLines={1} style={styles.foodMetaValue}>{value}</PreviewText>
+      </View>
     </View>
   );
 }
@@ -497,7 +503,8 @@ function ConfirmationOverlay({
   checkInId?: string;
 }) {
   const theme = usePreviewTheme();
-  const { dispatch } = usePreviewState();
+  const { state, dispatch } = usePreviewState();
+  const foodLog = action === 'delete-food-log' && logId ? state.foodLogs.find((item) => item.id === logId) : undefined;
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const confirm = () => {
     if (action === 'delete-template' && templateId) dispatch({ type: 'DELETE_TEMPLATE', templateId });
@@ -513,8 +520,12 @@ function ConfirmationOverlay({
     : action === 'delete-template'
       ? 'Delete template?'
       : action === 'delete-food-log'
-        ? 'Delete food?'
+        ? 'Delete food entry?'
         : 'Delete record?';
+  const description = foodLog
+    ? `Removing ${foodLog.name} from today's Food Log cannot be undone.`
+    : 'This action cannot be undone.';
+
   return (
     <ConfirmationDialogShell
       title={title}
@@ -526,10 +537,16 @@ function ConfirmationOverlay({
         </>
       )}
     >
-      <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
-        <PreviewText variant="label">{subject}</PreviewText>
-        <PreviewText variant="detail" tone="muted">This action cannot be undone.</PreviewText>
-      </View>
+      <PreviewText variant="detail" tone="muted" style={styles.confirmationDescription}>{description}</PreviewText>
+      {foodLog ? (
+        <View style={styles.confirmationRecord}>
+          <FoodEntryRow food={foodLog} logged={foodLog} compact />
+        </View>
+      ) : (
+        <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
+          <PreviewText variant="label">{subject}</PreviewText>
+        </View>
+      )}
     </ConfirmationDialogShell>
   );
 }
@@ -566,25 +583,27 @@ const styles = StyleSheet.create({
   stopRecordingButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF2F2', borderWidth: 1, borderColor: '#F0CACA', alignItems: 'center', justifyContent: 'center' },
   stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
-  foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.md },
-  foodDetailCopy: { flex: 1, minWidth: 0, gap: 3 },
+  foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
+  foodDetailCopy: { flex: 1, minWidth: 0, gap: 2 },
+  foodMetaRow: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: previewSpacing.xs },
+  foodMetaItem: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
+  foodMetaItemDivider: { borderLeftWidth: StyleSheet.hairlineWidth },
+  foodMetaIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  foodMetaCopy: { flex: 1, minWidth: 0, gap: 0 },
+  foodMetaLabel: { fontSize: 9.5, lineHeight: 12 },
+  foodMetaValue: { fontSize: 11, lineHeight: 14 },
   foodDetailMetrics: { flexDirection: 'row', gap: 6 },
-  foodDetailMetric: { flex: 1, minHeight: 84, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: previewSpacing.xs },
-  foodDetailMetricValue: { fontSize: 18, lineHeight: 22 },
-  foodDetailMetricUnit: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
+  foodDetailMetric: { flex: 1, minHeight: 72, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 1, paddingVertical: 6, paddingHorizontal: 3 },
+  foodDetailMetricLabel: { fontSize: 9.5, lineHeight: 12 },
+  foodDetailMetricValue: { fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
-  foodMetaList: { borderTopWidth: StyleSheet.hairlineWidth },
-  foodMetaItem: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },
-  foodMetaIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  foodMetaLabel: { flex: 1, minWidth: 0 },
-  foodMetaValue: { maxWidth: '51%', fontSize: 12, lineHeight: 16, textAlign: 'right' },
-  foodDetailsNarrative: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.md, gap: previewSpacing.sm },
-  foodDetailsNarrativeIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(128,128,128,0.10)' },
-  foodDetailsNarrativeCopy: { flex: 1, minWidth: 0, gap: 3 },
-  foodDetailsNarrativeText: { lineHeight: 19 },
+  foodDetailsNarrative: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: previewSpacing.sm, gap: 4 },
+  foodDetailsNarrativeText: { lineHeight: 18 },
   inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },
+  confirmationDescription: { textAlign: 'center', alignSelf: 'center', maxWidth: 340, lineHeight: 19 },
+  confirmationRecord: { width: '100%' },
   confirmationCopy: { gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.sm },
 });

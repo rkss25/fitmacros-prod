@@ -1,3 +1,12 @@
+## Superseding Dark Today edge-shadow calibration — 2026-10-02
+
+- Keep the approved black/deeper-than-canvas shadow direction in Dark.
+- Reduce its strength so it only defines the lower edge rather than reading as a dark halo: web alpha is reduced to 0.30 and the native shadow opacity to 0.07.
+- Dark Hero, Guide and Food Log surface fills and shared darker neutral inset fills are unchanged.
+- Light Today shadow and all protected Today geometry/motion/navigation behavior are unchanged.
+
+Runtime visual acceptance remains required.
+
 ## Superseding Dark Today depth + neutral-inset corrective — 2026-10-02
 
 - **Dark surface shadow:** retire the white reflection. Hero, Guide and Food Log keep the shared compact Today shadow, but Dark uses a very subtle black/deeper-than-canvas bottom shadow.

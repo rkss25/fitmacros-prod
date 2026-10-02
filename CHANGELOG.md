@@ -1,3 +1,12 @@
+## 2026-10-02 — Approved compact overlays and top action toast
+
+- Implemented the approved compact Food Details modal using the shared centered modal shell: smaller food visual, compact metadata row, semantic nutrition tiles, concise information section, and no bottom Close CTA.
+- Updated destructive confirmations to use a shared destructive lead and, for food-log deletion, the canonical FoodEntryRow so thumbnail, time/meal and macro context match the entry being removed.
+- Added one shared framed X dismiss control and reused it across modal windows and action toasts.
+- Moved action feedback from the old Bottom Nav-adjacent snackbar to a compact top toast below the authenticated Top Nav, with semantic status icon, subtle shared elevation and explicit dismiss control.
+- Softened the Dark Today black bottom shadow from the previously over-dark value while preserving the approved darker-than-canvas direction.
+- Preserved Today structure, carousel, motion/focus, navigation behavior, Light theme material decisions and all protected product/domain/Firebase/auth/billing areas.
+
 ## 2026-10-02 — Dark Today shadow and neutral-inset corrective
 
 - Replaced the rejected white Dark Today bottom reflection with a compact black/deeper-than-canvas shadow while preserving the existing Hero/Guide/Food Log surface fill.

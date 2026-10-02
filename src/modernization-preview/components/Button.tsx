@@ -155,6 +155,27 @@ export function IconButton({
   );
 }
 
+export function DismissButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  const theme = usePreviewTheme();
+  const Close = previewIcons.close;
+  return (
+    <IconButton
+      label={label}
+      framed
+      size={36}
+      pressEffect="pop"
+      onPress={onPress}
+      icon={<Close size={18} color={theme.colors.neutralIcon} />}
+    />
+  );
+}
+
 export function ThemeToggle({
   mode,
   onToggle,

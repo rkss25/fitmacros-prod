@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 approved shared modal + top action-toast implementation
+
+The approved Modernization Preview overlay language is now implemented through shared owners rather than screen-specific skins. Food Details uses the centered `ModalWindowShell` in a more compact 520px maximum-width treatment with an 82px food visual, one compact metadata row, four restrained semantic nutrition tiles, and a concise Food information section. There is no bottom Close CTA; the shared upper-right dismiss control is the only close action.
+
+Destructive confirmations now use the same centered modal foundation with a restrained destructive icon/title lead and canonical actions. Food-log deletion reuses `FoodEntryRow` inside the confirmation so the preview carries the same thumbnail, time/meal context, and semantic kcal/protein/carbs/fats information as the actual row being removed.
+
+Action feedback now uses one shared top toast below the authenticated Top Nav instead of the old Bottom Nav-adjacent snackbar. Success/info/error share the same compact elevated surface, semantic status icon, auto-dismiss behavior, and the same shared X control as modal windows.
+
+The latest Dark Today shadow corrective also reduces the black bottom shadow from the prior too-heavy setting while keeping the approved darker-than-canvas depth direction. No Today layout, navigation, domain, Brain, Firebase, billing, auth or persistence behavior changed.
+
 ## 2026-10-02 Today surface-depth + Dark-material calibration
 
 Today now uses one shared calm surface-depth rule across Hero, Guide and Food Log. All three consume `surfaceHero` and the compact `todaySurface` bottom lift. Light gets a smaller bottom-biased shadow; Dark keeps the existing Hero fill and uses only a faint white bottom reflection. The Guide highlight continues to use the shared neutral utility fill.

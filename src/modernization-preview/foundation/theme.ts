@@ -92,7 +92,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     shadows: Platform.OS === 'web' ? {
       todaySurface: {
         boxShadow: dark
-          ? '0px 4px 7px -5px rgba(0, 0, 0, 0.58)'
+          ? '0px 4px 7px -5px rgba(0, 0, 0, 0.30)'
           : '0px 4px 8px -6px rgba(30, 67, 52, 0.24)',
       },
       subtle: { boxShadow: `0px 2px 8px rgba(0, 0, 0, ${dark ? 0.05 : 0.075})` },
@@ -101,7 +101,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
       ? {
           todaySurface: {
             shadowColor: '#000000',
-            shadowOpacity: 0.14,
+            shadowOpacity: 0.07,
             shadowRadius: 4,
             shadowOffset: { width: 0, height: 3 },
             elevation: 1,

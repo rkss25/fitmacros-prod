@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
-import { Button } from './Button';
+import { Button, DismissButton } from './Button';
 
 export function AppStateView({ state, title, message, onRetry }: { state: 'loading' | 'empty' | 'error'; title?: string; message?: string; onRetry?: () => void }) {
   const theme = usePreviewTheme();
@@ -23,6 +24,7 @@ export function AppStateView({ state, title, message, onRetry }: { state: 'loadi
 
 export function ToastHost() {
   const theme = usePreviewTheme();
+  const insets = useSafeAreaInsets();
   const { state, dispatch } = usePreviewState();
   useEffect(() => {
     if (!state.toast) return undefined;
@@ -31,18 +33,26 @@ export function ToastHost() {
   }, [dispatch, state.toast]);
   if (!state.toast) return null;
   const color = state.toast.tone === 'error' ? theme.status.error : state.toast.tone === 'info' ? theme.status.info : theme.status.success;
+  const StatusIcon = state.toast.tone === 'success' ? previewIcons.check : previewIcons.info;
+  const top = state.phase === 'authenticated' ? insets.top + previewLayout.topNavHeight + 8 : insets.top + previewSpacing.sm;
   return (
-    <Pressable accessibilityRole="alert" onPress={() => dispatch({ type: 'CLEAR_TOAST' })} style={[styles.toast, { backgroundColor: theme.colors.surfaceRaised, borderColor: color }, theme.shadows.raised]}>
-      <View style={[styles.toastDot, { backgroundColor: color }]} />
-      <PreviewText variant="detail" style={styles.toastText}>{state.toast.message}</PreviewText>
-    </Pressable>
+    <View pointerEvents="box-none" style={[styles.toastHost, { top }]}>
+      <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[styles.toast, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+        <View style={[styles.toastStatus, { backgroundColor: `${color}1A` }]}>
+          <StatusIcon size={18} color={color} />
+        </View>
+        <PreviewText variant="detail" style={styles.toastText}>{state.toast.message}</PreviewText>
+        <DismissButton label="Dismiss notification" onPress={() => dispatch({ type: 'CLEAR_TOAST' })} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   stateView: { borderWidth: 1, borderRadius: previewRadii.card, padding: previewSpacing.lg, alignItems: 'center', gap: previewSpacing.xs },
   center: { textAlign: 'center', maxWidth: 420 },
-  toast: { position: 'absolute', left: previewSpacing.md, right: previewSpacing.md, bottom: 104, zIndex: 8000, maxWidth: 520, alignSelf: 'center', borderWidth: 1, borderRadius: previewRadii.md, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.sm },
-  toastDot: { width: 8, height: 8, borderRadius: 4 },
-  toastText: { flex: 1 },
+  toastHost: { position: 'absolute', left: 0, right: 0, zIndex: 8000, alignItems: 'center', paddingHorizontal: previewSpacing.md },
+  toast: { width: '100%', maxWidth: 520, minHeight: 58, borderWidth: StyleSheet.hairlineWidth, borderRadius: previewRadii.card, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingLeft: previewSpacing.sm, paddingRight: 6, paddingVertical: 6 },
+  toastStatus: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  toastText: { flex: 1, minWidth: 0 },
 });
