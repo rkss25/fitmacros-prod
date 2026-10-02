@@ -21,13 +21,17 @@ const BOTTOM_NAV_TAP_RESTORE_DURATION = 270;
 const BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36;
 const EXPANDABLE_FOCUS_BOTTOM_GAP = 24;
 
+export type AuthenticatedScrollFocusOptions = {
+  anchorY?: number;
+};
+
 const AuthenticatedScrollFocusContext = createContext<{
-  focusSection: (target: View | null) => void;
+  focusSection: (target: View | null, options?: AuthenticatedScrollFocusOptions) => void;
 } | null>(null);
 
 export function useAuthenticatedScrollFocus() {
   const context = useContext(AuthenticatedScrollFocusContext);
-  return context?.focusSection ?? (() => {});
+  return context?.focusSection ?? ((_target: View | null, _options?: AuthenticatedScrollFocusOptions) => {});
 }
 
 type BottomNavSharedValue = { value: number };
@@ -377,21 +381,24 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     clearProgrammaticScrollTimer();
   }, [clearProgrammaticScrollTimer]);
 
-  const focusSection = useCallback((target: View | null) => {
+  const focusSection = useCallback((target: View | null, options: AuthenticatedScrollFocusOptions = {}) => {
     if (!target) return;
 
     requestAnimationFrame(() => {
       target.measureInWindow((_targetX, targetY, _targetWidth, targetHeight) => {
         scrollRef.current?.measureInWindow((_scrollX, scrollY, _scrollWidth, scrollHeight) => {
+          const hasAnchor = typeof options.anchorY === 'number';
           const safeViewportBottom = scrollY
             + scrollHeight
             - previewLayout.bottomNavHeight
             - navBottomOffset
             - EXPANDABLE_FOCUS_BOTTOM_GAP;
           const targetBottom = targetY + targetHeight;
-          const delta = targetBottom - safeViewportBottom;
+          const delta = hasAnchor
+            ? targetY - (options.anchorY as number)
+            : targetBottom - safeViewportBottom;
 
-          if (delta <= 1) return;
+          if ((!hasAnchor && delta <= 1) || Math.abs(delta) <= 1) return;
 
           programmaticScrollRef.current = true;
           scheduleProgrammaticScrollEnd(500);

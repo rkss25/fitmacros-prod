@@ -11,9 +11,9 @@ import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
 import { useAuthenticatedScrollFocus } from './Shells';
 
-const EXPANDABLE_COLLAPSE_DURATION = 160;
+export const EXPANDABLE_COLLAPSE_DURATION = 160;
 
-function MeasuredReveal({
+export function MeasuredReveal({
   visible,
   children,
 }: {

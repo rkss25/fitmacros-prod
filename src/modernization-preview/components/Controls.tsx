@@ -389,7 +389,7 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
 export function CountPill({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'accent' | 'neutral' }) {
   const theme = usePreviewTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceSecondary }]}>
+    <View style={[styles.pill, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral }]}>
       <PreviewText variant="caption" style={[styles.pillText, { color: tone === 'accent' ? theme.accent.foreground : theme.colors.textMuted }]}>{children}</PreviewText>
     </View>
   );

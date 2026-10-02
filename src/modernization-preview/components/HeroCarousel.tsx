@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEve
 import { previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
-const HERO_PAGE_SIDE_SPACE = 10;
+const HERO_PAGE_SIDE_SPACE = 0;
 const HERO_VERTICAL_SHADOW_SPACE = 14;
 
 export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel' }: { pages: readonly ReactNode[]; accessibilityLabel?: string }) {
@@ -40,7 +40,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
           onMomentumScrollEnd={updateActivePage}
           onScrollEndDrag={updateActivePage}
           scrollEventThrottle={16}
-          style={{ height: heroViewportHeight }}
+          style={{ height: heroViewportHeight, overflow: 'visible' }}
         >
           {pages.map((page, index) => (
             <View
@@ -50,6 +50,7 @@ export function HeroCarousel({ pages, accessibilityLabel = 'Today hero carousel'
                 height: heroViewportHeight,
                 paddingHorizontal: HERO_PAGE_SIDE_SPACE,
                 paddingVertical: HERO_VERTICAL_SHADOW_SPACE,
+                overflow: 'visible',
               }}
             >
               {page}

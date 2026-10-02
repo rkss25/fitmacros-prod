@@ -1,14 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
-
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
 import { SectionCard } from './Cards';
-import { ExpandableSection } from './Expandable';
+import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
+import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
 
 const FOOD_ART: Record<string, number> = {
@@ -176,58 +175,118 @@ export function RecordList<T>({
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
+  const focusSection = useAuthenticatedScrollFocus();
+  const listRef = useRef<View>(null);
+  const loadControlsRef = useRef<View>(null);
+  const pendingFocusRef = useRef<'expand' | 'collapse' | null>(null);
+  const collapseAnchorYRef = useRef<number | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [animatedKeys, setAnimatedKeys] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
+    pendingFocusRef.current = null;
+    collapseAnchorYRef.current = null;
     setExpanded(false);
-    setAnimatedKeys(new Set());
   }, [pageSize, resetKey]);
+
+  useEffect(() => {
+    const focusMode = pendingFocusRef.current;
+    if (!focusMode) return undefined;
+
+    const delay = motion.reducedMotion
+      ? 0
+      : focusMode === 'expand' ? motion.standard : EXPANDABLE_COLLAPSE_DURATION;
+    const timer = setTimeout(() => {
+      pendingFocusRef.current = null;
+
+      if (focusMode === 'expand') {
+        focusSection(listRef.current);
+        return;
+      }
+
+      const anchorY = collapseAnchorYRef.current;
+      collapseAnchorYRef.current = null;
+      if (anchorY !== null) {
+        focusSection(loadControlsRef.current, { anchorY });
+      }
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [expanded, focusSection, motion.reducedMotion, motion.standard]);
 
   if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
 
   const hasOverflow = items.length > pageSize;
-  const visible = expanded || !hasOverflow ? items : items.slice(0, pageSize);
+  const primaryItems = hasOverflow ? items.slice(0, pageSize) : items;
+  const overflowItems = hasOverflow ? items.slice(pageSize) : [];
+
+  const renderRows = (rows: readonly T[], indexOffset = 0) => rows.map((item, index) => (
+    <View key={keyExtractor(item)}>
+      {renderItem(item, index + indexOffset)}
+    </View>
+  ));
+
+  const collapseOverflow = () => {
+    const control = loadControlsRef.current;
+    if (!control) {
+      pendingFocusRef.current = 'collapse';
+      setExpanded(false);
+      return;
+    }
+
+    control.measureInWindow((_x, y) => {
+      collapseAnchorYRef.current = y;
+      pendingFocusRef.current = 'collapse';
+      setExpanded(false);
+    });
+  };
+
   return (
-    <View style={[styles.listStack, divided && styles.dividedListStack]}>
-      {visible.map((item, index) => {
-        const key = keyExtractor(item);
-        const row = renderItem(item, index);
-        return animatedKeys.has(key)
-          ? <Animated.View key={key} entering={FadeIn.duration(motion.fast)}>{row}</Animated.View>
-          : <View key={key}>{row}</View>;
-      })}
+    <View ref={listRef} style={styles.listStack}>
+      <View style={[styles.recordRows, divided && styles.dividedRecordRows]}>
+        {renderRows(primaryItems)}
+      </View>
+
       {hasOverflow ? (
-        <View style={[styles.loadControls, divided && styles.dividedLoadControls]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
-            hitSlop={4}
-            onPress={() => {
-              if (expanded) {
-                setExpanded(false);
-                setAnimatedKeys(new Set());
-                return;
-              }
-              setAnimatedKeys(new Set(items.slice(pageSize).map(keyExtractor)));
-              setExpanded(true);
-            }}
-            style={({ pressed }) => [
-              styles.loadMore,
-              {
-                backgroundColor: pressed ? theme.colors.surfaceSecondary : theme.colors.surfaceSoft,
-                borderColor: theme.colors.border,
-              },
-            ]}
-          >
-            <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
-          </Pressable>
-        </View>
+        <>
+          <MeasuredReveal visible={expanded}>
+            <View style={[
+              styles.recordRows,
+              styles.overflowRows,
+              divided && styles.dividedRecordRows,
+              divided && styles.dividedOverflowRows,
+            ]}>
+              {renderRows(overflowItems, pageSize)}
+            </View>
+          </MeasuredReveal>
+
+          <View ref={loadControlsRef} style={styles.loadControls}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
+              hitSlop={4}
+              onPress={() => {
+                if (expanded) {
+                  collapseOverflow();
+                  return;
+                }
+                pendingFocusRef.current = 'expand';
+                setExpanded(true);
+              }}
+              style={({ pressed }) => [
+                styles.loadMore,
+                {
+                  backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral,
+                },
+              ]}
+            >
+              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
+            </Pressable>
+          </View>
+        </>
       ) : null}
     </View>
   );
 }
-
 export function MetricDot({ color }: { color: string }) {
   return <View style={[styles.metricDot, { backgroundColor: color }]} />;
 }
@@ -240,7 +299,7 @@ function EntryImagePlaceholder({ size }: { size: number }) {
 
 export function RecordVisualSlot({ children, size = 46, label }: { children: ReactNode; size?: number; label: string }) {
   const theme = usePreviewTheme();
-  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceSoft }]}>{children}</View>;
+  return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceNeutral }]}>{children}</View>;
 }
 
 export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
@@ -255,8 +314,11 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 }
 
 const styles = StyleSheet.create({
-  listStack: { gap: 10 },
-  dividedListStack: { gap: 0 },
+  listStack: { gap: 0 },
+  recordRows: { gap: 10 },
+  dividedRecordRows: { gap: 0 },
+  overflowRows: { paddingTop: 10 },
+  dividedOverflowRows: { paddingTop: 0 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   cardRow: { paddingHorizontal: 10, borderRadius: 14 },
   plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
@@ -270,8 +332,7 @@ const styles = StyleSheet.create({
   metricDot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
-  loadControls: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
-  dividedLoadControls: { marginTop: 10, paddingTop: 2, paddingBottom: 4 },
-  loadMore: { minHeight: 36, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
+  loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
+  loadMore: { minHeight: 36, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
   loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
 });

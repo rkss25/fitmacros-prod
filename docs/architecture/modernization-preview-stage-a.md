@@ -4,6 +4,20 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 shared list reveal/focus + neutral utility surfaces + Hero width corrective
+
+RecordList now consumes the same measured clipped reveal primitive and directional timings as ExpandableSection. The first five rows remain stable; overflow rows stay mounted at natural geometry inside MeasuredReveal. Show More uses the existing standard ~140ms cubic ease-out and then the shared bottom-safe focus service reveals the final list bottom with the same 24px clearance above the full-size Bottom Nav. Show Less uses the same 160ms cubic ease-in-out collapse and preserves the Show More/Less control's pre-collapse screen position through the shared programmatic scroll service. Programmatic list focus is therefore smooth and still cannot trigger Bottom Nav compaction.
+
+The old RecordList FadeIn/animatedKeys path is removed. No row scaling, layout transition, entering/exiting geometry animation or stretching is used.
+
+Neutral CountPill fill, RecordVisualSlot/photo wrappers and Show More/Less now share theme.colors.surfaceNeutral. The Show More/Less button is borderless, using surfaceNeutralStrong only for pressed feedback. These neutral utility surfaces remain independent of Forest/Indigo/Burgundy Accent selection while retaining appropriate Light/Dark neutral contrast.
+
+RecordList now owns one consistent 10px control top gap and zero private bottom padding; the parent section's existing 12px bottom padding remains the sole final wrapper inset, matching the Guide/Food Log section-bottom rhythm.
+
+Today HeroCarousel removes the former 10px horizontal page inset, so the visible Hero edge now aligns with Guide and Food Log. Exact viewport-width paging and 14px vertical shadow room are preserved, with visible overflow retained for the Hero shadow.
+
+No Material v2, Hero contents, Bottom Nav design, Theme toggle, viewport runtime, Brain/domain/Firebase/billing/auth or native changes are included.
+
 ## 2026-10-02 directional collapse-motion corrective
 
 Shared expandable motion now uses direction-specific timing while preserving the measured clipped-height architecture. Expansion keeps the accepted fast 140ms standard timing with cubic ease-out. Collapse uses a slightly longer 160ms cubic ease-in-out so the section does not lose most of its height/opacity immediately and then finish with a barely visible tail. Chevron collapse uses the same 160ms/ease-in-out profile so its visual state stays synchronized with the body.

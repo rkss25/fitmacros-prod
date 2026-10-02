@@ -1,3 +1,14 @@
+## Superseding list-motion/neutral-surface/Hero-width corrective — 2026-10-02
+
+- **Show More:** same measured reveal family as section expansion: standard ~140ms cubic ease-out, height + opacity only, then bottom-safe smooth focus with 24px clearance above the full-size Bottom Nav.
+- **Show Less:** 160ms cubic ease-in-out, height + opacity only; preserve the Show More/Less control's pre-collapse screen position with smooth programmatic focus instead of hard list removal/clamping.
+- **Bottom Nav:** Show More/Less automatic focus is programmatic and must never drive nav shrink/grow; human scroll remains the only scroll-state owner.
+- **Neutral utility fill:** neutral Count Pill, record/photo wrapper and Show More/Less fill all use theme.colors.surfaceNeutral; pressed Show More/Less may use surfaceNeutralStrong. Accent family must not tint these fills.
+- **Show More/Less visual:** borderless.
+- **Section bottom rhythm:** Show More/Less adds no private bottom inset; parent section's canonical 12px bottom padding owns the final Guide/Food Log wrapper spacing.
+- **Hero width:** remove the 10px horizontal carousel page inset so Hero, Guide and Food Log share the same visible left/right edges. Preserve exact paging and vertical shadow clearance.
+- **No stretching:** no FadeIn-only paging workaround, LinearTransition, layout interpolation, scaling, transform movement or entering/exiting geometry animation.
+
 ## Superseding directional-collapse motion corrective — 2026-10-02
 
 - **Expand:** keep the fast existing standard timing (~140ms) with cubic ease-out.

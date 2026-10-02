@@ -1,3 +1,12 @@
+## 2026-10-02 — Shared list motion, neutral utility surfaces and Hero width alignment
+
+- Replaced RecordList's immediate Show More/FadeIn/instant Show Less path with the shared measured height+opacity reveal: ~140ms cubic ease-out opening and 160ms cubic ease-in-out closing, with overflow rows kept at natural geometry.
+- Added Show More bottom-safe focus and Show Less visual-anchor preservation through the existing programmatic-scroll channel; neither automatic movement can shrink/grow Bottom Nav.
+- Unified neutral Count Pill, record/photo wrapper and Show More/Less fills on theme.colors.surfaceNeutral; Show More/Less is now borderless and uses surfaceNeutralStrong only while pressed.
+- Normalized RecordList control spacing so Show More/Less has a 10px top gap, zero private bottom padding and leaves the parent section's canonical 12px bottom inset as the final wrapper spacing.
+- Removed Today HeroCarousel's 10px horizontal page inset so the Hero's visible width aligns with Guide/Food Log, while preserving exact viewport paging and vertical shadow clearance.
+- Preserved Material v2, Hero contents, Bottom Nav design, Theme toggle, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas.
+
 ## 2026-10-02 — Directional expandable collapse motion
 
 - Kept the current fast expansion profile unchanged at the shared standard timing with cubic ease-out.
