@@ -1,3 +1,10 @@
+## 2026-10-02 — Borderless quiet surfaces and human-only nav scroll reactions
+
+- Removed the unrequested Guide/Food Log Light quietSurface hairline border while preserving the brighter white fill; Hero and quiet cards remain borderless.
+- Separated expansion-driven programmatic scrolling from Bottom Nav scroll reactions. Automatic focus scrolls update scroll position but do not shrink or grow the Bottom Nav.
+- Added immediate human takeover on drag/touch plus settle cleanup for programmatic scroll sessions, so normal user-driven Bottom Nav behavior resumes cleanly.
+- Preserved bottom-safe final-geometry focus, no-stretch measured reveals, Guide/Food Log defaults and spacing, Material v2, IconStage geometry, Theme toggle, viewport runtime and protected product/domain areas.
+
 ## 2026-10-02 — Bottom-safe expandable focus and brighter quiet surfaces
 
 - Changed expand focus from header-to-top positioning to final-bottom visibility: after expansion settles, the viewport smoothly scrolls only when needed so the section bottom sits 24px above the full-size Bottom Nav footprint.

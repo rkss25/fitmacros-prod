@@ -1,3 +1,12 @@
+## Superseding borderless-surface + human-only nav-scroll corrective — 2026-10-02
+
+- **Guide/Food Log surface:** keep the brighter Light fill, but no border/outline is permitted. Separation comes from fill contrast, radius and existing subtle depth only.
+- **Hero:** remains unchanged and borderless.
+- **Programmatic focus scroll:** expansion-driven smooth scroll must not change Bottom Nav shrink/grow state.
+- **Human scroll ownership:** Bottom Nav scroll compaction/restoration remains driven by ordinary user scrolling; if the user takes over during an automatic focus scroll, programmatic suppression ends immediately.
+- **Offset tracking:** automatic scrolling still updates the shared current scroll offset so the next real user gesture starts from the correct position.
+- **Preserved:** bottom-safe 24px expanded-section clearance, measured height+opacity reveal with no stretching, Guide collapsed/Food Log expanded defaults, Guide spacing, Material v2, IconStage geometry, Theme toggle and viewport corrective.
+
 ## Superseding bottom-safe focus + quiet-surface refinement — 2026-10-02
 
 - **Guide default:** collapsed.

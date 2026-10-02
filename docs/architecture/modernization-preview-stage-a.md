@@ -4,6 +4,14 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 borderless quiet surfaces + human-only nav scroll corrective
+
+Guide and Food Log remain on the brighter Light quietSurface introduced in the prior pass, but the unrequested hairline edge is removed completely. Their separation remains surface/canvas/radius/depth-driven only; quietSurface itself does not add border width or a visible border color. The Hero remains unchanged and borderless.
+
+Authenticated expand-focus scrolling is now explicitly separated from user scrolling. Before the shared focus service calls ScrollView.scrollTo, it marks a programmatic-scroll session. Scroll events during that session update the tracked offset but do not run Bottom Nav shrink/grow logic. The session ends after scrolling settles or immediately if the user begins a drag/touch, at which point normal human-driven nav behavior resumes. Programmatic focus therefore preserves the Bottom Nav's current state rather than shrinking it.
+
+The existing bottom-safe final-geometry focus, measured height+opacity reveal, Guide/Food Log defaults and spacing remain unchanged. No material, toggle, viewport, domain, Firebase, billing, auth or native changes are included.
+
 ## 2026-10-02 bottom-safe expand focus + quiet-surface refinement
 
 Today shared collapsibles now use final-geometry focus instead of header-to-top focus. Expansion first completes through the measured clipping wrapper, then the shared authenticated ScrollView measures the finished section bottom and performs only the minimum smooth downward scroll needed to place that bottom 24px above the full-size Bottom Nav footprint. The calculation always reserves the full 66px Bottom Nav, its platform bottom offset, and the 24px focus gap even if the nav is currently visually shrunken. Collapse never changes scroll position.

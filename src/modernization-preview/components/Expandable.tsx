@@ -150,9 +150,7 @@ export function ExpandableSection({
           backgroundColor: quietSurface
             ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.80)'
             : borderless ? 'transparent' : theme.colors.surfaceSection,
-          borderColor: quietSurface
-            ? theme.mode === 'dark' ? 'transparent' : 'rgba(220,227,223,0.58)'
-            : borderless ? 'transparent' : theme.colors.border,
+          borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
         },
       ]}
     >
@@ -257,7 +255,7 @@ export function GuideSection({
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
   borderlessSection: { borderWidth: 0 },
-  quietSection: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth },
+  quietSection: { borderRadius: 22 },
   headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },

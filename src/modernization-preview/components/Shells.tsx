@@ -346,6 +346,36 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
+  const programmaticScrollRef = useRef(false);
+  const programmaticScrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearProgrammaticScrollTimer = useCallback(() => {
+    if (programmaticScrollEndTimerRef.current) {
+      clearTimeout(programmaticScrollEndTimerRef.current);
+      programmaticScrollEndTimerRef.current = null;
+    }
+  }, []);
+
+  const finishProgrammaticScroll = useCallback(() => {
+    clearProgrammaticScrollTimer();
+    programmaticScrollRef.current = false;
+  }, [clearProgrammaticScrollTimer]);
+
+  const scheduleProgrammaticScrollEnd = useCallback((delay = 140) => {
+    clearProgrammaticScrollTimer();
+    programmaticScrollEndTimerRef.current = setTimeout(() => {
+      programmaticScrollEndTimerRef.current = null;
+      programmaticScrollRef.current = false;
+    }, delay);
+  }, [clearProgrammaticScrollTimer]);
+
+  const beginHumanScroll = useCallback(() => {
+    finishProgrammaticScroll();
+  }, [finishProgrammaticScroll]);
+
+  useEffect(() => () => {
+    clearProgrammaticScrollTimer();
+  }, [clearProgrammaticScrollTimer]);
 
   const focusSection = useCallback((target: View | null) => {
     if (!target) return;
@@ -363,6 +393,8 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
 
           if (delta <= 1) return;
 
+          programmaticScrollRef.current = true;
+          scheduleProgrammaticScrollEnd(500);
           scrollRef.current?.scrollTo({
             y: Math.max(0, lastScrollY.current + delta),
             animated: true,
@@ -370,11 +402,18 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
         });
       });
     });
-  }, [navBottomOffset]);
+  }, [navBottomOffset, scheduleProgrammaticScrollEnd]);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
+
+    if (programmaticScrollRef.current) {
+      lastScrollY.current = y;
+      scheduleProgrammaticScrollEnd();
+      return;
+    }
+
     const maxScrollY = Math.max(
       0,
       event.nativeEvent.contentSize.height - event.nativeEvent.layoutMeasurement.height,
@@ -405,6 +444,13 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
+        onScrollBeginDrag={beginHumanScroll}
+        onTouchStart={beginHumanScroll}
+        onMomentumScrollEnd={() => {
+          if (programmaticScrollRef.current) {
+            finishProgrammaticScroll();
+          }
+        }}
         scrollEventThrottle={16}
         contentContainerStyle={[
           styles.screenContent,
