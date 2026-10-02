@@ -140,11 +140,11 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
   for (const token of ['borderless', 'showDivider={false}', 'countTone="neutral"', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'theme.accent.foreground']) if (!expandable.includes(token)) fail(`Guide borderless theme-neutral contract is missing: ${token}`);
-  for (const token of ['LinearTransition.duration(motion.standard)', 'FadeIn.duration(motion.standard)', 'FadeOut.duration(motion.fast)', 'translateY: -4', 'Easing.out(Easing.cubic)', 'layout={layoutTransition}', '<IconStage size={22}><Chevron size={18}']) if (!expandable.includes(token)) fail(`Smooth fast expandable-section motion contract is missing: ${token}`);
+  for (const token of ['function MeasuredReveal', 'measuredHeight', 'height: height * progress.value', 'opacity: progress.value', 'translateY: (1 - progress.value) * -4', "revealClip: { width: '100%', overflow: 'hidden' }", 'revealMeasureHidden', '<MeasuredReveal visible={expanded}>', '<MeasuredReveal visible={!expanded}>', 'withTiming(target', 'duration: motion.standard', 'Easing.out(Easing.cubic)', '<IconStage size={22}>']) if (!expandable.includes(token)) fail(`Measured clipped expandable-section motion contract is missing: ${token}`);
+  for (const forbidden of ['LinearTransition', 'FadeIn', 'FadeOut', 'layout={layoutTransition}', 'entering={', 'exiting={']) if (expandable.includes(forbidden)) fail(`Expandable content must not use layout/enter/exit transitions that stretch or remount content: ${forbidden}`);
   for (const token of ['hitSlop={4}', "headerPressable: { width: '100%', minHeight: 48", 'setExpanded((value) => !value)']) if (!expandable.includes(token)) fail(`Expandable header interaction contract is missing: ${token}`);
   if (expandable.includes('onStartShouldSetResponder')) fail('Expandable headers must not intercept the shared press target with nested responder ownership.');
 }
-
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
   for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);

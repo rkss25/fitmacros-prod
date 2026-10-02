@@ -4,6 +4,14 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 measured expandable corrective
+
+The immediately preceding layout-transition implementation for shared collapsible sections was rejected in runtime review because it stretched the card/body during interpolation and could leave the visual state inconsistent with the chevron. That approach is retired.
+
+ExpandableSection now keeps expanded and collapsed content trees stable and animates only a measured clipping wrapper. Each body is measured at its natural height, then the wrapper animates height, opacity and a 4px vertical settle over the existing 140ms standard motion timing. The child content itself is never scaled, stretched, layout-transitioned, or mounted/unmounted as part of the interaction. Guide collapsed content remains available, Food Log body remains viewable, and state changes only from the explicit header press. The chevron uses the same timing/easing.
+
+The new IconStage geometry, Material v2, Bottom Nav behavior, Theme toggle, viewport corrective, entry spacing and all protected product/domain areas are unchanged in this corrective.
+
 ## 2026-10-02 vivid material v2 + compact-geometry + expandable-motion corrective
 
 This Preview-only pass strengthens visual depth without dulling approved colors. The original Accent/semantic color remains the dominant base. Material tone derivation now adds exactly one restrained same-hue highlight tone (5.5% toward white in Dark, 7% in Light), while localized shadow tones are slightly deeper but smaller/lower-opacity. MaterialFill combines the vivid base with smaller dark clouds, two soft sheen patches and a broad feathered highlight; native uses matching localized clouds/patches plus three rounded reflection bands. MaterialRing mirrors the same highlight/depth profile. No semantic hue token changes.

@@ -1,3 +1,14 @@
+## Superseding measured-expandable corrective — 2026-10-02
+
+The previous Reanimated layout/fade transition for Guide/Food Log/shared collapsibles is rejected and superseded.
+
+- Expanded/collapsed content stays mounted at natural geometry.
+- A measured wrapper alone animates height, opacity and a 4px settle over the existing fast 140ms timing.
+- No LinearTransition, entering/exiting layout animation, child scaling or card stretching is allowed.
+- Guide collapsed insight remains visible when collapsed; Food Log content remains stable/viewable when expanded.
+- Expand/collapse state changes only from the user's header press; chevron motion is synchronized to the same state.
+- Material v2 and the shared IconStage geometry pass remain unchanged.
+
 ## Superseding vivid-material + geometry + expandable-motion corrective — 2026-10-02
 
 This deployed-review candidate locks the following review targets:

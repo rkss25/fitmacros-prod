@@ -1,3 +1,11 @@
+## 2026-10-02 — Measured expandable corrective
+
+- Replaced the rejected shared LinearTransition/FadeIn/FadeOut dropdown implementation that stretched section bodies and produced unstable Guide/Food Log runtime behavior.
+- ExpandableSection now measures natural expanded/collapsed content heights and animates only a clipped wrapper's height/opacity plus a 4px settle over the existing 140ms motion timing.
+- Content remains mounted at natural geometry during the transition, preventing text/row/card stretching and preserving Guide collapsed content and Food Log visibility.
+- Kept synchronized chevron motion and explicit header-only state changes.
+- Preserved Material v2, IconStage geometry, navigation behavior, Theme toggle, viewport runtime and all protected product/domain areas.
+
 ## 2026-10-02 — Vivid material v2, compact geometry and expandable motion
 
 - Strengthened Preview material depth without changing approved hue tokens: base color remains dominant, with one restrained 5.5–7% highlight tone, localized stronger same-hue shadows, soft sheen patches and broader reflection. Material rings use the matching profile.

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
@@ -9,6 +9,62 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
+
+function MeasuredReveal({
+  visible,
+  children,
+}: {
+  visible: boolean;
+  children: ReactNode;
+}) {
+  const motion = usePreviewMotion();
+  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
+  const progress = useSharedValue(visible ? 1 : 0);
+
+  useEffect(() => {
+    const target = visible ? 1 : 0;
+    progress.value = motion.reducedMotion
+      ? target
+      : withTiming(target, {
+          duration: motion.standard,
+          easing: Easing.out(Easing.cubic),
+        });
+  }, [motion.reducedMotion, motion.standard, progress, visible]);
+
+  const revealStyle = useAnimatedStyle(() => {
+    const height = measuredHeight ?? 0;
+    return {
+      height: height * progress.value,
+      opacity: progress.value,
+      transform: [{ translateY: (1 - progress.value) * -4 }],
+    };
+  }, [measuredHeight]);
+
+  const measuringHiddenContent = measuredHeight === null && !visible;
+
+  return (
+    <Animated.View
+      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      style={[
+        styles.revealClip,
+        measuredHeight === null && visible ? null : revealStyle,
+        measuringHiddenContent && styles.revealMeasureHidden,
+      ]}
+    >
+      <View
+        style={styles.revealContent}
+        onLayout={(event) => {
+          const nextHeight = Math.ceil(event.nativeEvent.layout.height);
+          setMeasuredHeight((current) => current === nextHeight ? current : nextHeight);
+        }}
+      >
+        {children}
+      </View>
+    </Animated.View>
+  );
+}
 
 export function ExpandableSection({
   title,
@@ -42,23 +98,32 @@ export function ExpandableSection({
   const chevronProgress = useSharedValue(expanded ? 1 : 0);
 
   useEffect(() => {
-    chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: motion.standard, easing: Easing.out(Easing.cubic) });
-  }, [chevronProgress, expanded, motion.standard]);
+    const target = expanded ? 1 : 0;
+    chevronProgress.value = motion.reducedMotion
+      ? target
+      : withTiming(target, {
+          duration: motion.standard,
+          easing: Easing.out(Easing.cubic),
+        });
+  }, [chevronProgress, expanded, motion.reducedMotion, motion.standard]);
 
-  const layoutTransition = LinearTransition.duration(motion.standard).easing(Easing.out(Easing.cubic));
-  const bodyEntering = FadeIn.duration(motion.standard).withInitialValues({ opacity: 0, transform: [{ translateY: -4 }] });
-  const bodyExiting = FadeOut.duration(motion.fast);
-  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
+  const chevronStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${chevronProgress.value * 180}deg` }],
+  }));
+
   const trailing = (
     <>
       {headerAction ? <View>{headerAction}</View> : null}
-      <Animated.View style={chevronStyle}><IconStage size={22}><Chevron size={18} color={theme.colors.neutralIcon} /></IconStage></Animated.View>
+      <Animated.View style={chevronStyle}>
+        <IconStage size={22}>
+          <Chevron size={18} color={theme.colors.neutralIcon} />
+        </IconStage>
+      </Animated.View>
     </>
   );
 
   return (
-    <Animated.View
-      layout={layoutTransition}
+    <View
       style={[
         styles.section,
         borderless && styles.borderlessSection,
@@ -81,16 +146,21 @@ export function ExpandableSection({
       >
         <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>
-      {expanded ? (
-        <Animated.View key="expanded" entering={bodyEntering} exiting={bodyExiting} layout={layoutTransition} style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
+
+      <MeasuredReveal visible={expanded}>
+        <View style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
           {children}
-        </Animated.View>
-      ) : collapsedContent ? (
-        <Animated.View key="collapsed" entering={bodyEntering} exiting={bodyExiting} layout={layoutTransition} style={[styles.collapsedBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
-          {collapsedContent}
-        </Animated.View>
+        </View>
+      </MeasuredReveal>
+
+      {collapsedContent ? (
+        <MeasuredReveal visible={!expanded}>
+          <View style={[styles.collapsedBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
+            {collapsedContent}
+          </View>
+        </MeasuredReveal>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -115,7 +185,7 @@ export function GuideSection({
   const supporting = primaryTitle ? normalized : normalized.slice(1);
 
   const primaryInsight = (
-    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceNeutral }]}> 
+    <View style={[styles.primaryInsight, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <View style={[styles.insightGlyphWrap, { backgroundColor: theme.colors.surfaceNeutralStrong }]}>
         <HighlightIcon size={20} color={theme.accent.foreground} />
       </View>
@@ -153,6 +223,9 @@ const styles = StyleSheet.create({
   borderlessSection: { borderWidth: 0 },
   quietSection: { borderRadius: 22 },
   headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
+  revealClip: { width: '100%', overflow: 'hidden' },
+  revealContent: { width: '100%' },
+  revealMeasureHidden: { position: 'absolute', left: 0, right: 0, opacity: 0 },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
