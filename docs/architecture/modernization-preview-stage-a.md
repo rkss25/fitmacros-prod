@@ -4,6 +4,14 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 final Today carousel + Show Less corrective
+
+The Hero carousel regression is corrected at the paging geometry owner. The Today content width is measured once at the root; carousel page width is explicitly derived as content width plus two 10px shadow gutters. The viewport is explicitly that page width and is shifted left by 10px, while each page retains 10px internal horizontal shadow clearance. This keeps the Hero card itself aligned with Guide/Food Log, keeps adjacent pages clipped, and gives native paging a stable viewport/page width instead of relying on negative-margin layout measurement.
+
+For Today RecordList, Show More/Less no longer toggles every overflow row's MeasuredReveal independently. That per-row ownership was the source of the visible flicker/stretch effect during Show Less. Overflow rows remain at natural geometry inside one grouped MeasuredReveal owned by the Show More/Less state. Individual measured row reveals are now reserved for actual add/delete/boundary mutations only. Show Less therefore performs one 150ms grouped height+opacity collapse, preserving the existing anchor focus afterward without row-by-row competing opacity/height animations.
+
+Food add/delete reconciliation, first-five boundary handling, empty-state motion, mutation focus, human-only Bottom Nav compaction, Guide mood, nutrition interpolation and all previously accepted Today styling remain unchanged.
+
 ## 2026-10-02 Today smooth-fast motion + carousel corrective
 
 Today now uses one compact motion language for the interactions in scope. Shared measured reveals keep 140ms cubic ease-out opening and use a refined 150ms cubic ease-in-out closing. No child geometry stretching, scaling, translated reveal content, layout interpolation, or entering/exiting layout animation is introduced.

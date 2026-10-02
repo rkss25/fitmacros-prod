@@ -1,3 +1,16 @@
+## Superseding final Today carousel + Show Less corrective — 2026-10-02
+
+- **Hero paging geometry:** measure normal Today content width at the carousel root; derive native page/viewport width as content width + 20px total shadow gutter. Shift the clipped viewport left 10px and keep 10px page padding on each side. Hero card edges must still align exactly with Guide/Food Log.
+- **No adjacent-card bleed:** the explicit viewport clips horizontally.
+- **Native carousel ownership:** pagingEnabled remains the paging owner; no manual drag/page math.
+- **Show More/Less ownership:** one grouped overflow MeasuredReveal owns the full overflow open/close transition.
+- **Show Less:** one 150ms cubic ease-in-out grouped height+opacity collapse. Overflow rows themselves must not each run a second reveal/collapse merely because Show Less was tapped.
+- **Mutation rows:** per-row measured reveals remain allowed only for real add/delete/first-five-boundary reconciliation.
+- **No stretching/flicker:** no layout interpolation, row scaling, entering/exiting layout animation, or stacked row+group collapse for Show Less.
+- **Preserved:** Show More/Show Less focus behavior, 24px Bottom Nav safe clearance, human-only nav compaction, Food Log mutation motion, Guide mood, nutrition interpolation, neutral fills, and all current Today spacing/surfaces.
+
+Runtime visual acceptance is still required.
+
 ## Superseding Today smooth-fast motion + carousel corrective — 2026-10-02
 
 - **Motion principle:** Today structural changes are smooth but fast. Open/insert = existing ~140ms cubic ease-out. Close/remove = 150ms cubic ease-in-out. Height + opacity only for structural reveal/collapse.

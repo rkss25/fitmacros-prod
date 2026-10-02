@@ -191,8 +191,9 @@ export function RecordList<T>({
   const previousItemsRef = useRef<readonly T[]>(items);
   const [expanded, setExpanded] = useState(false);
   const [visualItems, setVisualItems] = useState<readonly T[]>(items);
+  const [mutationPrimaryKeys, setMutationPrimaryKeys] = useState<readonly string[] | null>(null);
   const [rowVisibility, setRowVisibility] = useState<Record<string, boolean>>(() => Object.fromEntries(
-    items.map((item, index) => [keyExtractor(item), index < pageSize]),
+    items.map((item) => [keyExtractor(item), true]),
   ));
   const itemSignature = items.map(keyExtractor).join('\u001F');
 
@@ -207,8 +208,8 @@ export function RecordList<T>({
     }
   };
 
-  const targetVisibility = (source: readonly T[], expandedValue: boolean) => Object.fromEntries(
-    source.map((item, index) => [keyExtractor(item), expandedValue || index < pageSize]),
+  const allRowsVisible = (source: readonly T[]) => Object.fromEntries(
+    source.map((item) => [keyExtractor(item), true]),
   );
 
   useEffect(() => () => {
@@ -225,7 +226,8 @@ export function RecordList<T>({
       clearMutationSchedule();
       previousItemsRef.current = items;
       setVisualItems(items);
-      setRowVisibility(targetVisibility(items, false));
+      setMutationPrimaryKeys(null);
+      setRowVisibility(allRowsVisible(items));
     }
   }, [pageSize, resetKey]);
 
@@ -247,8 +249,12 @@ export function RecordList<T>({
 
     const nextKeySet = new Set(nextKeys);
     const previousKeySet = new Set(previousKeys);
+    const previousPrimarySet = new Set(previousKeys.slice(0, pageSize));
+    const nextPrimarySet = new Set(nextKeys.slice(0, pageSize));
     const addedKeys = nextKeys.filter((key) => !previousKeySet.has(key));
     const removedKeys = previousKeys.filter((key) => !nextKeySet.has(key));
+    const addedKeySet = new Set(addedKeys);
+    const removedKeySet = new Set(removedKeys);
     const mergedItems = [...items];
 
     previousItems.forEach((item, index) => {
@@ -258,22 +264,27 @@ export function RecordList<T>({
       }
     });
 
-    const initialVisibility: Record<string, boolean> = {};
-    mergedItems.forEach((item) => {
-      const key = keyExtractor(item);
-      const previousIndex = previousKeys.indexOf(key);
-      initialVisibility[key] = rowVisibility[key]
-        ?? (previousIndex >= 0 && (expanded || previousIndex < pageSize));
-    });
-    addedKeys.forEach((key) => {
-      initialVisibility[key] = false;
-    });
+    const transitionPrimaryKeys = mergedItems
+      .map(keyExtractor)
+      .filter((key) => previousPrimarySet.has(key) || nextPrimarySet.has(key));
+    const transitionPrimarySet = new Set(transitionPrimaryKeys);
 
+    const initialVisibility: Record<string, boolean> = {};
     const nextVisibility: Record<string, boolean> = {};
+
     mergedItems.forEach((item) => {
       const key = keyExtractor(item);
-      const nextIndex = nextKeys.indexOf(key);
-      nextVisibility[key] = nextIndex >= 0 && (expanded || nextIndex < pageSize);
+      initialVisibility[key] = addedKeySet.has(key)
+        ? false
+        : !expanded && nextPrimarySet.has(key) && !previousPrimarySet.has(key)
+          ? false
+          : true;
+
+      nextVisibility[key] = removedKeySet.has(key)
+        ? false
+        : !expanded && transitionPrimarySet.has(key)
+          ? nextPrimarySet.has(key)
+          : true;
     });
 
     const removedIndex = removedKeys.length
@@ -304,11 +315,14 @@ export function RecordList<T>({
 
     const beginTransition = (anchorY: number | null) => {
       if (!mountedRef.current) return;
+
       setVisualItems(mergedItems);
+      setMutationPrimaryKeys(transitionPrimaryKeys);
       setRowVisibility(initialVisibility);
 
       mutationFrameRef.current = requestAnimationFrame(() => {
         mutationFrameRef.current = null;
+        if (!mountedRef.current) return;
         setRowVisibility(nextVisibility);
       });
 
@@ -318,8 +332,11 @@ export function RecordList<T>({
 
       mutationTimerRef.current = setTimeout(() => {
         mutationTimerRef.current = null;
+        if (!mountedRef.current) return;
+
         setVisualItems(items);
-        setRowVisibility(targetVisibility(items, expanded));
+        setMutationPrimaryKeys(null);
+        setRowVisibility(allRowsVisible(items));
 
         const addedVisibleKey = addedKeys.find((key) => {
           const index = nextKeys.indexOf(key);
@@ -373,34 +390,18 @@ export function RecordList<T>({
     return () => clearTimeout(timer);
   }, [expanded, focusSection, motion.reducedMotion, motion.standard]);
 
-  const updateExpanded = (nextExpanded: boolean) => {
-    if (animateMutations) {
-      const nextKeys = items.map(keyExtractor);
-      setRowVisibility((current) => {
-        const nextVisibility = { ...current };
-        visualItems.forEach((item) => {
-          const key = keyExtractor(item);
-          const index = nextKeys.indexOf(key);
-          nextVisibility[key] = index >= 0 && (nextExpanded || index < pageSize);
-        });
-        return nextVisibility;
-      });
-    }
-    setExpanded(nextExpanded);
-  };
-
   const collapseOverflow = () => {
     const control = loadControlsRef.current;
     if (!control) {
       pendingFocusRef.current = 'collapse';
-      updateExpanded(false);
+      setExpanded(false);
       return;
     }
 
     control.measureInWindow((_x, y) => {
       collapseAnchorYRef.current = y;
       pendingFocusRef.current = 'collapse';
-      updateExpanded(false);
+      setExpanded(false);
     });
   };
 
@@ -416,7 +417,7 @@ export function RecordList<T>({
             return;
           }
           pendingFocusRef.current = 'expand';
-          updateExpanded(true);
+          setExpanded(true);
         }}
         style={({ pressed }) => [
           styles.loadMore,
@@ -431,25 +432,43 @@ export function RecordList<T>({
   );
 
   if (animateMutations) {
+    const stablePrimaryKeys = items.slice(0, pageSize).map(keyExtractor);
+    const primarySet = new Set(mutationPrimaryKeys ?? stablePrimaryKeys);
+    const primaryVisualItems = visualItems.filter((item) => primarySet.has(keyExtractor(item)));
+    const overflowVisualItems = visualItems.filter((item) => !primarySet.has(keyExtractor(item)));
+
+    const renderMutationRows = (rows: readonly T[]) => rows.map((item, index) => {
+      const key = keyExtractor(item);
+      const currentIndex = items.findIndex((candidate) => keyExtractor(candidate) === key);
+      return (
+        <MeasuredReveal key={key} visible={rowVisibility[key] !== false}>
+          <View
+            ref={(node) => {
+              rowRefs.current[key] = node;
+            }}
+          >
+            {renderItem(item, currentIndex >= 0 ? currentIndex : index)}
+          </View>
+        </MeasuredReveal>
+      );
+    });
+
     return (
       <View ref={listRef} style={styles.listStack}>
-        <View style={styles.mutationRows}>
-          {visualItems.map((item, index) => {
-            const key = keyExtractor(item);
-            const currentIndex = items.findIndex((candidate) => keyExtractor(candidate) === key);
-            return (
-              <MeasuredReveal key={key} visible={Boolean(rowVisibility[key])}>
-                <View
-                  ref={(node) => {
-                    rowRefs.current[key] = node;
-                  }}
-                >
-                  {renderItem(item, currentIndex >= 0 ? currentIndex : index)}
-                </View>
-              </MeasuredReveal>
-            );
-          })}
+        <View style={[styles.recordRows, divided && styles.dividedRecordRows]}>
+          {renderMutationRows(primaryVisualItems)}
         </View>
+
+        <MeasuredReveal visible={expanded}>
+          <View style={[
+            styles.recordRows,
+            styles.overflowRows,
+            divided && styles.dividedRecordRows,
+            divided && styles.dividedOverflowRows,
+          ]}>
+            {renderMutationRows(overflowVisualItems)}
+          </View>
+        </MeasuredReveal>
 
         <MeasuredReveal visible={items.length > pageSize}>
           {loadMoreControl}
@@ -529,7 +548,6 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 
 const styles = StyleSheet.create({
   listStack: { gap: 0 },
-  mutationRows: { width: '100%' },
   emptyState: { paddingVertical: 2 },
   recordRows: { gap: 10 },
   dividedRecordRows: { gap: 0 },

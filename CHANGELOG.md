@@ -1,3 +1,10 @@
+## 2026-10-02 — Final Today carousel and Show Less corrective
+
+- Replaced the Hero carousel's negative-margin-measured viewport with explicit paging geometry: native page/viewport width is derived from Today content width plus the two 10px shadow gutters, preserving full-width Hero alignment while restoring a stable clipped native paging viewport.
+- Changed Today Show More/Less so the overflow set is revealed/collapsed by one grouped measured wrapper instead of independently animating every overflow row.
+- Preserved individual row measured reveals only for actual food add/delete and first-five-boundary mutation reconciliation, removing the competing row+group motion that could look like flicker/stretch on Show Less.
+- Kept the 150ms Show Less collapse timing, existing focus behavior, Bottom Nav programmatic-scroll suppression, Food Log mutation presentation, Guide mood, nutrition interpolation and all unrelated Today visual contracts unchanged.
+
 ## 2026-10-02 — Today smooth-fast motion and carousel corrective
 
 - Refined shared measured collapse/removal timing from 160ms to 150ms while preserving the existing 140ms cubic ease-out expansion/insertion profile and no-stretch height+opacity architecture.
