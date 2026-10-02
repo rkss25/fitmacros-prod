@@ -56,7 +56,7 @@ export function MaterialRingGraphic({ size, stroke, progress, color, trackColor 
       <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
       <Circle cx={size / 2} cy={size / 2} r={radius} stroke={`url(#${baseGradientId})`} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={progressDash} transform={transform} />
       {clouds.map((cloud, index) => <Circle key={index} cx={size / 2} cy={size / 2} r={radius} stroke={`url(#ring-cloud-${id}-${index})`} strokeWidth={stroke} strokeOpacity={theme.mode === 'dark' ? 0.34 : 0.48} fill="none" strokeLinecap="round" strokeDasharray={progressDash} transform={transform} />)}
-      <Circle cx={size / 2} cy={size / 2} r={radius} stroke={`url(#${specularGradientId})`} strokeWidth={stroke} strokeOpacity={theme.mode === 'dark' ? 0.46 : 0.62} fill="none" strokeLinecap="round" strokeDasharray={progressDash} transform={transform} />
+      <Circle cx={size / 2} cy={size / 2} r={radius} stroke={`url(#${specularGradientId})`} strokeWidth={stroke} strokeOpacity={theme.mode === 'dark' ? 0.24 : 0.62} fill="none" strokeLinecap="round" strokeDasharray={progressDash} transform={transform} />
     </Svg>
   );
 }

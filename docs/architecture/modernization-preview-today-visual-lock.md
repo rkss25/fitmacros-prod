@@ -1,3 +1,14 @@
+## Superseding Today surface-depth + Dark-material calibration — 2026-10-02
+
+- **Shared Today surface:** Hero, Guide and Food Log use `theme.colors.surfaceHero` in both Light and Dark.
+- **Shared bottom lift:** all three use the same compact `theme.shadows.todaySurface`; Light uses a small bottom-biased green-charcoal shadow and Dark uses only a very faint white bottom reflection.
+- **Guide highlight:** stays on `theme.colors.surfaceNeutral`, the same neutral utility fill used by Count Pill, food/photo wrappers and Show More/Less.
+- **Dark material:** preserve the same glossy/material architecture but materially reduce white-highlight and specular strength. Base semantic/Accent color must dominate; shallow same-hue depth remains.
+- **Light material:** unchanged.
+- **Protected:** Today hierarchy/spacing, carousel, measured expand/collapse, focus behavior, Food Log mutations, navigation behavior and product/domain logic.
+
+Runtime visual acceptance remains required.
+
 ## Superseding known-working Hero paging + shared-Light-surface corrective — 2026-10-02
 
 - **Carousel first:** restore the last known-working native carousel contract: root-measured Today width = ScrollView viewport width = page width.

@@ -90,13 +90,34 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     metricPresentation,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
+      todaySurface: {
+        boxShadow: dark
+          ? '0px 4px 7px -6px rgba(255, 255, 255, 0.12)'
+          : '0px 4px 8px -6px rgba(30, 67, 52, 0.24)',
+      },
       subtle: { boxShadow: `0px 2px 8px rgba(0, 0, 0, ${dark ? 0.05 : 0.075})` },
       raised: { boxShadow: `0px 6px 16px rgba(0, 0, 0, ${dark ? 0.10 : 0.12})` },
     } : dark
       ? {
+          todaySurface: {
+            shadowColor: '#FFFFFF',
+            shadowOpacity: 0.025,
+            shadowRadius: 4,
+            shadowOffset: { width: 0, height: 3 },
+            elevation: 0,
+          },
           subtle: { ...previewElevation.subtle, shadowColor: '#000000', shadowOpacity: 0.06, shadowRadius: 7, elevation: 1 },
           raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, elevation: 2 },
         }
-      : previewElevation,
+      : {
+          todaySurface: {
+            shadowColor: '#1E4334',
+            shadowOpacity: 0.04,
+            shadowRadius: 4,
+            shadowOffset: { width: 0, height: 3 },
+            elevation: 1,
+          },
+          ...previewElevation,
+        },
   });
 }

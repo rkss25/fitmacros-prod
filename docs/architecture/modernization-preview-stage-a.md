@@ -4,6 +4,12 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 Today surface-depth + Dark-material calibration
+
+Today now uses one shared calm surface-depth rule across Hero, Guide and Food Log. All three consume `surfaceHero` and the compact `todaySurface` bottom lift. Light gets a smaller bottom-biased shadow; Dark keeps the existing Hero fill and uses only a faint white bottom reflection. The Guide highlight continues to use the shared neutral utility fill.
+
+Dark MaterialFill/MaterialRing retain the approved material architecture but use substantially less highlight/specular energy so strong colors remain vivid and dimensional instead of reading whitish. Light material is unchanged. No layout, motion, navigation or product/domain behavior changed.
+
 ## 2026-10-02 known-working Hero paging restoration + shared Light surface
 
 HeroCarousel is restored to the last known-working native paging geometry: the normal Today content width is measured once, that exact width is the ScrollView viewport/page width, and React Native ScrollView keeps ownership of horizontal overflow/scrolling with no explicit overflow override on the ScrollView itself. The 10px page gutter remains inside each page so paging math is unchanged. Hero width compensation is visual-only: a nested pageVisual expands across that internal gutter while the page wrapper clips cross-page bleed. No widened viewport, derived +20px page width, negative-margin paging viewport, custom snapping or drag math remains.

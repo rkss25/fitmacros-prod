@@ -1,3 +1,11 @@
+## 2026-10-02 — Today surface depth and Dark material calibration
+
+- Tightened the shared Today surface shadow so the Light Hero has a smaller bottom-biased lift with less visible corner footprint, and Guide/Food Log use that same lift.
+- Unified Guide/Food Log quiet surfaces with the Hero surface token in both themes; the Guide highlight remains on the same shared neutral utility fill used by Count Pill, food wrappers and Show More/Less.
+- In Dark, the shared Today lift becomes an extremely subtle white bottom reflection while the existing Hero surface fill stays unchanged.
+- Reduced only Dark material highlight/sheen strength for fills and rings so semantic/Accent base colors remain vivid and retain depth; Light material is unchanged.
+- Preserved Today layout, carousel, expand/collapse/focus, Food Log motion, Bottom Nav behavior, semantic colors and product/domain logic.
+
 ## 2026-10-02 — Restore known-working Hero paging and unify Light surfaces
 
 - Restored Today HeroCarousel to the last known-working native paging geometry: root width is the exact ScrollView/page width and ScrollView overflow is no longer overridden.

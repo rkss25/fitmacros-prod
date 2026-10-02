@@ -72,7 +72,7 @@ export function previewMaterialTones(base: string, mode: PreviewResolvedThemeMod
   const dark = mode === 'dark';
   return Object.freeze({
     base,
-    highlight: mixHex(base, '#FFFFFF', dark ? 0.055 : 0.070),
+    highlight: mixHex(base, '#FFFFFF', dark ? 0.025 : 0.070),
     shallow: mixHex(base, '#000000', dark ? 0.015 : 0.025),
     soft: mixHex(base, '#000000', dark ? 0.030 : 0.050),
     deep: mixHex(base, '#000000', dark ? 0.055 : 0.085),

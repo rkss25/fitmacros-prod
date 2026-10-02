@@ -150,9 +150,10 @@ export function ExpandableSection({
         styles.section,
         borderless && styles.borderlessSection,
         quietSurface && styles.quietSection,
+        quietSurface && theme.shadows.todaySurface,
         {
           backgroundColor: quietSurface
-            ? theme.mode === 'dark' ? 'rgba(255,255,255,0.035)' : theme.colors.surfaceHero
+            ? theme.colors.surfaceHero
             : borderless ? 'transparent' : theme.colors.surfaceSection,
           borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
         },

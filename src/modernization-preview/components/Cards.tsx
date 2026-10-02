@@ -35,15 +35,6 @@ export function HeroCard({
   const { width } = useWindowDimensions();
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
-  const homeShadow = Platform.OS === 'web'
-    ? { boxShadow: `0px 4px 10px rgba(30, 67, 52, ${theme.mode === 'dark' ? 0.04 : 0.055})` }
-    : {
-        shadowColor: theme.mode === 'dark' ? '#000000' : '#1E4334',
-        shadowOpacity: theme.mode === 'dark' ? 0.04 : 0.055,
-        shadowRadius: 9,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 2,
-      };
   const homeSurfaceStyle = Platform.OS === 'web'
     ? ({
         backgroundColor: theme.colors.surfaceHero,
@@ -61,7 +52,7 @@ export function HeroCard({
         style={[
           styles.homeHeroFrame,
           { height, backgroundColor: theme.colors.surfaceHero },
-          homeShadow,
+          theme.shadows.todaySurface,
         ]}
       >
         <View style={[styles.hero, styles.homeHero, homeSurfaceStyle, { height: '100%', borderWidth: 0 }, style]}>
