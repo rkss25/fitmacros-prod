@@ -6,6 +6,7 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewAutoLogOccurrence, PreviewFoodMode, PreviewFoodTemplate } from '../state/types';
 import { Button, IconButton } from './Button';
+import { IconStage } from './IconStage';
 import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips } from './Controls';
 import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
@@ -95,7 +96,7 @@ export function QuickLogActionDock({ actions }: { actions: ReadonlyArray<QuickLo
           onPress={onPress}
           style={({ pressed }) => [styles.action, pressed && { transform: [{ scale: 1.04 }] }]}
         >
-          <Icon size={21} color={theme.accent.foreground} />
+          <IconStage size={24}><Icon size={22} color={theme.accent.foreground} /></IconStage>
           <PreviewText variant="caption" style={{ color: theme.accent.foreground, fontSize: 9.5, lineHeight: 12 }}>{label}</PreviewText>
         </Pressable>
       ))}
@@ -221,7 +222,7 @@ export function AutoLogComposer({
           <View key={item.id} style={[styles.occurrence, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSoft }]}>
             <View style={styles.occurrenceTop}>
               <PreviewText variant="caption" tone="muted">Time {index + 1}</PreviewText>
-              <IconButton label={`Remove scheduled time ${index + 1}`} onPress={() => setOccurrences((current) => current.filter((occurrence) => occurrence.id !== item.id))} icon={<Delete size={17} color={theme.status.error} />} tone="danger" />
+              <IconButton label={`Remove scheduled time ${index + 1}`} onPress={() => setOccurrences((current) => current.filter((occurrence) => occurrence.id !== item.id))} icon={<Delete size={18} color={theme.status.error} />} tone="danger" />
             </View>
             <SelectionChips values={CATEGORY_OPTIONS} selected={item.category} onChange={(category) => updateOccurrence(item.id, { category })} />
             <View style={styles.twoColumn}>

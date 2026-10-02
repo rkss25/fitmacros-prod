@@ -30,6 +30,7 @@ const required = [
   'src/modernization-preview/components/HeroCarousel.tsx',
   'src/modernization-preview/components/MaterialFill.tsx',
   'src/modernization-preview/components/MaterialRing.tsx',
+  'src/modernization-preview/components/IconStage.tsx',
   'src/modernization-preview/components/DatePickerLauncher.tsx',
   'src/modernization-preview/components/Simulator.tsx',
   'src/modernization-preview/components/ProfileMorePremium.tsx',
@@ -139,8 +140,7 @@ if (exists('src/modernization-preview/components/Expandable.tsx')) {
   if (!expandable.includes('collapsedContent')) fail('Expandable sections must support stable collapsed content for Guide primary highlights.');
   if (!expandable.includes('guideHighlight')) fail('Guide collapsed highlight must use the canonical bulb/insight glyph.');
   for (const token of ['borderless', 'showDivider={false}', 'countTone="neutral"', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'theme.accent.foreground']) if (!expandable.includes(token)) fail(`Guide borderless theme-neutral contract is missing: ${token}`);
-  if (expandable.includes('LinearTransition') || expandable.includes('layout={')) fail('Expandable sections must not use layout transitions that stretch text or card edges.');
-  if (expandable.includes('FadeIn.duration')) fail('Expandable section bodies must switch cleanly without fading/reflow animation; only the chevron should move.');
+  for (const token of ['LinearTransition.duration(motion.standard)', 'FadeIn.duration(motion.standard)', 'FadeOut.duration(motion.fast)', 'translateY: -4', 'Easing.out(Easing.cubic)', 'layout={layoutTransition}', '<IconStage size={22}><Chevron size={18}']) if (!expandable.includes(token)) fail(`Smooth fast expandable-section motion contract is missing: ${token}`);
   for (const token of ['hitSlop={4}', "headerPressable: { width: '100%', minHeight: 48", 'setExpanded((value) => !value)']) if (!expandable.includes(token)) fail(`Expandable header interaction contract is missing: ${token}`);
   if (expandable.includes('onStartShouldSetResponder')) fail('Expandable headers must not intercept the shared press target with nested responder ownership.');
 }
@@ -341,6 +341,7 @@ if (!exists('src/modernization-preview/foundation/lockedIcons.tsx')) fail('Locke
 if (exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) fail('Retired Today SVG Hero/Bottom Nav surface ownership must stay removed.');
 if (!exists('src/modernization-preview/components/MaterialFill.tsx')) fail('Shared color-material fill primitive is missing.');
 if (!exists('src/modernization-preview/components/MaterialRing.tsx')) fail('Shared textured ring primitive is missing.');
+if (!exists('src/modernization-preview/components/IconStage.tsx')) fail('Shared compact-control IconStage primitive is missing.');
 if (!exists('src/modernization-preview/foundation/material.ts')) fail('Shared material tone foundation is missing.');
 if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
   const lockedIcons = read('src/modernization-preview/foundation/lockedIcons.tsx');
@@ -353,18 +354,18 @@ if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
 }
 if (exists('src/modernization-preview/foundation/material.ts')) {
   const materialFoundation = read('src/modernization-preview/foundation/material.ts');
-  for (const token of ["export type PreviewCloudTone = 'shallow' | 'soft' | 'deep'", "shallow: mixHex(base, '#000000', dark ? 0.008 : 0.015)", "soft: mixHex(base, '#000000', dark ? 0.020 : 0.035)", "deep: mixHex(base, '#000000', dark ? 0.040 : 0.065)", 'const opacity = 0.28 +']) if (!materialFoundation.includes(token)) fail(`Shallow darkening-only material foundation is missing: ${token}`);
-  if (materialFoundation.includes("mixHex(base, '#FFFFFF'")) fail('Shared cloudy material must keep the bright base as its brightest tone; it must not mix clouds toward white.');
+  for (const token of ["export type PreviewCloudTone = 'shallow' | 'soft' | 'deep'", "highlight: mixHex(base, '#FFFFFF', dark ? 0.055 : 0.070)", "shallow: mixHex(base, '#000000', dark ? 0.015 : 0.025)", "soft: mixHex(base, '#000000', dark ? 0.030 : 0.050)", "deep: mixHex(base, '#000000', dark ? 0.055 : 0.085)", 'const rx = 16 +', 'const opacity = 0.18 +']) if (!materialFoundation.includes(token)) fail(`Vivid localized-depth material foundation is missing: ${token}`);
+  if ((materialFoundation.match(/mixHex\(base, '#FFFFFF'/g) || []).length !== 1) fail('Material may use only the single restrained highlight tone; base hue must remain dominant.');
 }
 if (exists('src/modernization-preview/components/MaterialFill.tsx')) {
   const materialFill = read('src/modernization-preview/components/MaterialFill.tsx');
-  for (const token of ['createPreviewCloudLayout', 'useId', 'useMemo', 'clouds.map', 'cloud.rx.toFixed', 'cloud.ry.toFixed', "cloudStrength = theme.mode === 'dark' ? 0.52 : 0.78", 'tones.shallow', 'tones.deep', 'linear-gradient(116deg', 'transparent 8%', '0.26)} 47%', 'transparent 88%', 'linear-gradient(145deg', 'tones.base} 0%', 'tones.base} 56%', 'nativeSpecularWide', 'nativeSpecularMid', 'nativeSpecularCore', "opacity: theme.mode === 'dark' ? 0.070 : 0.100"]) if (!materialFill.includes(token)) fail(`Shared broad satin same-hue material is missing: ${token}`);
-  for (const forbidden of ['NATIVE_GRAIN_POINTS', 'nativeGrain', '3px 3px', '4px 4px', 'radial-gradient(ellipse at 15% 12%', 'tones.highlight', '0.72)} 41%', 'nativeSpecular: {']) if (materialFill.includes(forbidden)) fail(`Cloudy material must not restore dotted, fixed, white-brightened, or sharp specular overlays: ${forbidden}`);
+  for (const token of ['createPreviewCloudLayout', 'useId', 'useMemo', 'clouds.map', 'clouds.slice(0, 2)', "cloudStrength = theme.mode === 'dark' ? 0.48 : 0.68", "sheenStrength = theme.mode === 'dark' ? 0.78 : 1", 'tones.highlight', 'tones.shallow', 'tones.deep', 'linear-gradient(116deg', '0.76 * sheenStrength', 'linear-gradient(145deg', 'tones.base} 0%', 'tones.base} 46%', 'nativeSheenPatch', 'nativeSpecularWide', 'nativeSpecularMid', 'nativeSpecularCore', "opacity: theme.mode === 'dark' ? 0.090 : 0.130"]) if (!materialFill.includes(token)) fail(`Shared vivid textured material v2 is missing: ${token}`);
+  for (const forbidden of ['NATIVE_GRAIN_POINTS', 'nativeGrain', '3px 3px', '4px 4px', 'nativeSpecular: {']) if (materialFill.includes(forbidden)) fail(`Material v2 must not restore dotted grain or a single hard specular strip: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/MaterialRing.tsx')) {
   const materialRing = read('src/modernization-preview/components/MaterialRing.tsx');
-  for (const token of ['MaterialRingGraphic', 'LinearGradient', 'RadialGradient', 'createPreviewCloudLayout', 'clouds.map', 'ring-cloud-', 'specularGradientId', "cloudStrength = theme.mode === 'dark' ? 0.50 : 0.72", 'tones.shallow', 'offset="0.18"', 'stopOpacity={0.28}', 'offset="0.78"', "theme.mode === 'dark' ? 0.30 : 0.44", "theme.mode === 'dark' ? 0.34 : 0.48"]) if (!materialRing.includes(token)) fail(`Shared broad satin same-hue ring treatment is missing: ${token}`);
-  for (const forbidden of ['Mask', 'grainDot', 'grainGap', 'lightCloudId', 'deepCloudId', 'tones.highlight']) if (materialRing.includes(forbidden)) fail(`Cloudy rings must not restore fixed, dotted, or brightening texture machinery: ${forbidden}`);
+  for (const token of ['MaterialRingGraphic', 'LinearGradient', 'RadialGradient', 'createPreviewCloudLayout', 'clouds.map', 'ring-cloud-', 'specularGradientId', "cloudStrength = theme.mode === 'dark' ? 0.46 : 0.64", 'tones.highlight', 'tones.shallow', 'offset="0.48"', 'stopOpacity={0.74}', "theme.mode === 'dark' ? 0.34 : 0.48", "theme.mode === 'dark' ? 0.46 : 0.62"]) if (!materialRing.includes(token)) fail(`Shared vivid textured ring material v2 is missing: ${token}`);
+  for (const forbidden of ['Mask', 'grainDot', 'grainGap', 'lightCloudId', 'deepCloudId']) if (materialRing.includes(forbidden)) fail(`Material rings must not restore fixed or dotted texture machinery: ${forbidden}`);
 }
 for (const retiredShapeAsset of ['src/modernization-preview/assets/locked-shapes/today-hero.svg', 'src/modernization-preview/assets/locked-shapes/bottom-nav.svg']) {
   if (exists(retiredShapeAsset)) fail(`Retired notched geometry asset must stay removed: ${retiredShapeAsset}`);
@@ -395,10 +396,27 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
   }
 }
 
+if (exists('src/modernization-preview/components/IconStage.tsx')) {
+  const iconStage = read('src/modernization-preview/components/IconStage.tsx');
+  for (const token of ['export function IconStage', "alignItems: 'center'", "justifyContent: 'center'", 'offsetX', 'offsetY']) if (!iconStage.includes(token)) fail(`Shared IconStage geometry contract is missing: ${token}`);
+}
+for (const [file, tokens] of [
+  ['src/modernization-preview/components/Button.tsx', ['IconStage size={Math.max(18, Math.min(24, size - 14))}', 'IconStage size={Math.max(18, Math.min(22, size - 8))}', '...StyleSheet.absoluteFillObject']],
+  ['src/modernization-preview/components/Cards.tsx', ['<IconStage size={22}>{icon}</IconStage>', 'width: 22, height: 22']],
+  ['src/modernization-preview/components/Controls.tsx', ['<IconStage size={20}><Calendar size={18}', '<IconStage size={20}><Previous size={18}', '<IconStage size={20}><Next size={18}', 'width: 20, height: 20']],
+  ['src/modernization-preview/components/Shells.tsx', ['<IconStage size={36}><Icon size={32}', '<IconStage size={24}><Icon size={22}', 'width: 36, height: 36']],
+  ['src/modernization-preview/components/FoodWorkspace.tsx', ['<IconStage size={24}><Icon size={22}', '<Delete size={18}']],
+  ['src/modernization-preview/components/Records.tsx', ['Math.max(16, Math.round(size * 0.54))', "trailing: { flexShrink: 0, alignItems: 'center'"]],
+]) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  for (const token of tokens) if (!source.includes(token)) fail(`Compact-control optical geometry contract is missing from ${file}: ${token}`);
+}
+
 if (exists('src/modernization-preview/components/index.ts')) {
   const inventory = read('src/modernization-preview/components/index.ts');
   const canonicalComponents = [
-    'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection', 'MaterialFill', 'MaterialRingGraphic',
+    'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection', 'MaterialFill', 'MaterialRingGraphic', 'IconStage',
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
     'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',

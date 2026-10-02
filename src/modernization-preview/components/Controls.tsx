@@ -11,6 +11,7 @@ import { FormControl } from './FormControl';
 import { IconButton } from './Button';
 import { DateRangeLauncher, SingleDateLauncher, type DateRangeValue } from './DatePickerLauncher';
 import { MaterialFill } from './MaterialFill';
+import { IconStage } from './IconStage';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
 
@@ -213,9 +214,7 @@ export function RangeSelector<T extends string>({
       style={({ pressed }) => [styles.rangeOption, pressed && { opacity: 0.72 }]}
     >
       {customSelected || calendarActive ? <MaterialFill color={theme.accent.base} /> : null}
-      <View style={styles.controlIconLayer}>
-        <Calendar size={17} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
-      </View>
+      <View style={styles.controlIconLayer}><IconStage size={20}><Calendar size={18} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} /></IconStage></View>
     </Pressable>
   );
 
@@ -314,9 +313,7 @@ export function DateNavigator({
       ]}
     >
       {calendarActive ? <MaterialFill color={theme.accent.base} /> : null}
-      <View style={styles.controlIconLayer}>
-        <Calendar size={17} color={calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} />
-      </View>
+      <View style={styles.controlIconLayer}><IconStage size={20}><Calendar size={18} color={calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} /></IconStage></View>
     </Pressable>
   );
 
@@ -324,13 +321,13 @@ export function DateNavigator({
     <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
       <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
-          <Previous size={18} color={theme.colors.neutralIcon} />
+          <IconStage size={20}><Previous size={18} color={theme.colors.neutralIcon} /></IconStage>
         </Pressable>
         <View style={styles.dateCenterPill}>
           <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
-          <Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
+          <IconStage size={20}><Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} /></IconStage>
         </Pressable>
       </View>
       <View style={styles.dateCalendarSlot}>
@@ -505,7 +502,7 @@ const styles = StyleSheet.create({
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
-  controlIconLayer: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
+  controlIconLayer: { zIndex: 1, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: previewRadii.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   accentFill: { ...StyleSheet.absoluteFillObject },

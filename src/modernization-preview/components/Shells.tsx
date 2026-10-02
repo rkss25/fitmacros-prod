@@ -13,6 +13,7 @@ import { usePreviewState } from '../state/PreviewStateProvider';
 import { PreviewText } from './PreviewText';
 import { IconButton, ThemeToggle } from './Button';
 import { MaterialFill } from './MaterialFill';
+import { IconStage } from './IconStage';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
@@ -233,12 +234,12 @@ function BottomNavDestination({
         <Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>
           <MaterialFill color={theme.accent.base} />
           <View style={styles.addGlyph}>
-            <Icon size={32} color="#FFFFFF" />
+            <IconStage size={36}><Icon size={32} color="#FFFFFF" /></IconStage>
           </View>
         </Animated.View>
       ) : (
         <Animated.View style={[styles.bottomItemContent, destinationPressStyle]}>
-          <Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} />
+          <IconStage size={24}><Icon size={22} color={active ? theme.accent.foreground : theme.colors.neutralIcon} strokeWidth={2} /></IconStage>
           <PreviewText variant="caption" style={[styles.bottomLabel, { color: active ? theme.accent.foreground : theme.colors.neutralIcon }]}>{item.label}</PreviewText>
         </Animated.View>
       )}
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
   addCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  addGlyph: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
+  addGlyph: { zIndex: 1, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },

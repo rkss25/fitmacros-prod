@@ -2,6 +2,7 @@ import type { PreviewResolvedThemeMode } from './tokens';
 
 export type PreviewMaterialTones = Readonly<{
   base: string;
+  highlight: string;
   shallow: string;
   soft: string;
   deep: string;
@@ -71,9 +72,10 @@ export function previewMaterialTones(base: string, mode: PreviewResolvedThemeMod
   const dark = mode === 'dark';
   return Object.freeze({
     base,
-    shallow: mixHex(base, '#000000', dark ? 0.008 : 0.015),
-    soft: mixHex(base, '#000000', dark ? 0.020 : 0.035),
-    deep: mixHex(base, '#000000', dark ? 0.040 : 0.065),
+    highlight: mixHex(base, '#FFFFFF', dark ? 0.055 : 0.070),
+    shallow: mixHex(base, '#000000', dark ? 0.015 : 0.025),
+    soft: mixHex(base, '#000000', dark ? 0.030 : 0.050),
+    deep: mixHex(base, '#000000', dark ? 0.055 : 0.085),
   });
 }
 
@@ -84,9 +86,9 @@ export function createPreviewCloudLayout(seedValue: string, count = 7): readonly
   return Object.freeze(Array.from({ length: count }, (_, index) => {
     const x = 4 + seededUnit(seed, index * 7) * 92;
     const y = 3 + seededUnit(seed, index * 7 + 1) * 94;
-    const rx = 22 + seededUnit(seed, index * 7 + 2) * 38;
-    const ry = 18 + seededUnit(seed, index * 7 + 3) * 42;
-    const opacity = 0.28 + seededUnit(seed, index * 7 + 4) * 0.20;
+    const rx = 16 + seededUnit(seed, index * 7 + 2) * 30;
+    const ry = 14 + seededUnit(seed, index * 7 + 3) * 34;
+    const opacity = 0.18 + seededUnit(seed, index * 7 + 4) * 0.18;
     return Object.freeze({
       x,
       y,

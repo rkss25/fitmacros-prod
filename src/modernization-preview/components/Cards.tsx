@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type V
 import { previewHeroGeometry, previewHomeHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
+import { IconStage } from './IconStage';
 import { PreviewText } from './PreviewText';
 import { hexToRgba } from '../foundation/material';
 
@@ -92,7 +93,7 @@ export function HeroCard({
 
 export function SectionHeading({ title, icon, count, countTone = 'neutral' }: { title: string; icon?: ReactNode; count?: number; countTone?: 'accent' | 'neutral' }) {
   return <View style={styles.headingLeading}>
-    {icon ? <View style={styles.headerIcon}>{icon}</View> : null}
+    {icon ? <View style={styles.headerIcon}><IconStage size={22}>{icon}</IconStage></View> : null}
     <PreviewText variant="section" style={styles.sectionTitle}>{title}</PreviewText>
     {typeof count === 'number' ? <CountPill tone={countTone}>{count}</CountPill> : null}
   </View>;
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
   headingLeading: { flexDirection: 'row', alignItems: 'center', gap: 7, minWidth: 0 },
   headerCopy: { flex: 1, minWidth: 0, gap: 0 },
   headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
-  headerIcon: { flexShrink: 0 },
+  headerIcon: { width: 22, height: 22, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   subtitle: { fontSize: 12, lineHeight: 16 },
   headerDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },

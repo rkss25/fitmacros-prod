@@ -152,7 +152,7 @@ export function RecordRemoveAction({
       tone="danger"
       size={size}
       onPress={onPress}
-      icon={<ActionIcon size={Math.max(15, Math.round(size * 0.50))} color="#FFFFFF" strokeWidth={2.4} />}
+      icon={<ActionIcon size={Math.max(16, Math.round(size * 0.54))} color="#FFFFFF" strokeWidth={2.4} />}
     />
   );
 }
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 0 },
-  trailing: { flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center' },
+  trailing: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
   rowDetail: { fontSize: 11.5, lineHeight: 15 },
   metricDot: { width: 8, height: 8, borderRadius: 4 },

@@ -56,7 +56,7 @@ export default function PreviewHistoryScreen() {
           <HistorySummary range={state.historyRange} mode={summaryMode} onModeChange={setSummaryMode} />
           <RecordSection
             title="Daily Breakdown"
-            icon={<previewIcons.calendar size={17} color={theme.accent.foreground} />}
+            icon={<previewIcons.calendar size={18} color={theme.accent.foreground} />}
             count={dailyData.length}
             collapsible
           >
@@ -100,7 +100,7 @@ export default function PreviewHistoryScreen() {
             burned={0}
             targets={state.profile.nutritionTargets}
           />
-          <RecordSection title="Food Log" icon={<previewIcons.mealLog size={17} color={theme.accent.foreground} />} count={adjustmentLogs.length} collapsible>
+          <RecordSection title="Food Log" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={adjustmentLogs.length} collapsible>
             <RecordList
               items={adjustmentLogs}
               keyExtractor={(log) => log.id}

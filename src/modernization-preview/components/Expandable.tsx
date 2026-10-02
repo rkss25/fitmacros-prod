@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
@@ -8,6 +8,7 @@ import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { SectionHeader } from './Cards';
+import { IconStage } from './IconStage';
 
 export function ExpandableSection({
   title,
@@ -41,19 +42,23 @@ export function ExpandableSection({
   const chevronProgress = useSharedValue(expanded ? 1 : 0);
 
   useEffect(() => {
-    chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: motion.fast });
-  }, [chevronProgress, expanded, motion.fast]);
+    chevronProgress.value = withTiming(expanded ? 1 : 0, { duration: motion.standard, easing: Easing.out(Easing.cubic) });
+  }, [chevronProgress, expanded, motion.standard]);
 
+  const layoutTransition = LinearTransition.duration(motion.standard).easing(Easing.out(Easing.cubic));
+  const bodyEntering = FadeIn.duration(motion.standard).withInitialValues({ opacity: 0, transform: [{ translateY: -4 }] });
+  const bodyExiting = FadeOut.duration(motion.fast);
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${chevronProgress.value * 180}deg` }] }));
   const trailing = (
     <>
       {headerAction ? <View>{headerAction}</View> : null}
-      <Animated.View style={chevronStyle}><Chevron size={17} color={theme.colors.neutralIcon} /></Animated.View>
+      <Animated.View style={chevronStyle}><IconStage size={22}><Chevron size={18} color={theme.colors.neutralIcon} /></IconStage></Animated.View>
     </>
   );
 
   return (
-    <View
+    <Animated.View
+      layout={layoutTransition}
       style={[
         styles.section,
         borderless && styles.borderlessSection,
@@ -77,15 +82,15 @@ export function ExpandableSection({
         <SectionHeader title={title} icon={icon} count={count} countTone={countTone} trailing={trailing} />
       </Pressable>
       {expanded ? (
-        <View style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}> 
+        <Animated.View key="expanded" entering={bodyEntering} exiting={bodyExiting} layout={layoutTransition} style={[styles.body, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
           {children}
-        </View>
+        </Animated.View>
       ) : collapsedContent ? (
-        <View style={[styles.collapsedBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}> 
+        <Animated.View key="collapsed" entering={bodyEntering} exiting={bodyExiting} layout={layoutTransition} style={[styles.collapsedBody, !showDivider && styles.bodyNoDivider, { borderTopColor: theme.colors.divider }]}>
           {collapsedContent}
-        </View>
+        </Animated.View>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

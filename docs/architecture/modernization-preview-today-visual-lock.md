@@ -1,3 +1,16 @@
+## Superseding vivid-material + geometry + expandable-motion corrective — 2026-10-02
+
+This deployed-review candidate locks the following review targets:
+
+- **Material v2:** keep every approved base hue vivid. Base color remains dominant; depth is localized through smaller/lower-opacity same-hue shadows plus one restrained 5.5–7% highlight tone. No palette replacement and no broad gray/black wash.
+- **Recognizable texture:** fills use irregular depth clouds, small sheen patches and a broad feathered reflection; rings use the matching depth/highlight profile.
+- **Compact control geometry:** shared IconStage owns optical centering for repeated compact glyph controls. Entry remove/add/forward/manage actions, section chevrons/icons, date/calendar controls, Bottom Nav glyphs and Quick Log capture icons consume normalized stages rather than ad hoc alignment.
+- **Entry remove geometry:** remove glyph is normalized to an even logical size and its trailing slot is centered.
+- **Expandable motion:** Guide/Food Log/shared collapsibles use a fast ~140ms layout/fade transition with a 4px settling motion and synchronized chevron rotation instead of instant body mounting.
+- **Preserved:** 0.90 Bottom Nav compaction, no destination pop while shrunken, static Top Nav, no Plus rotation, corrected Theme toggle, 64px/10px entry spacing and viewport corrective.
+
+Material and transition acceptance remains visual/runtime-based.
+
 ## Superseding satin-material + entry-action corrective — 2026-10-02
 
 The next deployed-review candidate keeps all approved hue identities and geometry while refining shared material and press feedback:

@@ -1,3 +1,11 @@
+## 2026-10-02 — Vivid material v2, compact geometry and expandable motion
+
+- Strengthened Preview material depth without changing approved hue tokens: base color remains dominant, with one restrained 5.5–7% highlight tone, localized stronger same-hue shadows, soft sheen patches and broader reflection. Material rings use the matching profile.
+- Added shared IconStage geometry and applied it to repeated compact controls so SVG intrinsic boxes no longer determine visible centering. Normalized common compact glyph sizes and centered Record trailing/remove geometry.
+- Added fast smooth ExpandableSection layout/fade motion with a 4px settling transition and synchronized chevron easing for Guide, Food Log and other shared collapsibles.
+- Preserved Bottom Nav 0.90 compaction/shrunken-pop suppression, static Top Nav, no Plus rotation, Theme toggle, entry spacing, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas.
+- No dependency, lockfile, generated-output or unrelated production changes.
+
 ## 2026-10-02 — Satin material and entry-action feedback
 
 - Softened shared glossy material without changing any approved hue: web fills now use a wider/lower-contrast seven-stop same-base reflection, native fills use three faint overlapping same-base reflection bands, and material rings use a wider/lower-contrast specular profile.

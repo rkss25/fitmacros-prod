@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-02 vivid material v2 + compact-geometry + expandable-motion corrective
+
+This Preview-only pass strengthens visual depth without dulling approved colors. The original Accent/semantic color remains the dominant base. Material tone derivation now adds exactly one restrained same-hue highlight tone (5.5% toward white in Dark, 7% in Light), while localized shadow tones are slightly deeper but smaller/lower-opacity. MaterialFill combines the vivid base with smaller dark clouds, two soft sheen patches and a broad feathered highlight; native uses matching localized clouds/patches plus three rounded reflection bands. MaterialRing mirrors the same highlight/depth profile. No semantic hue token changes.
+
+A shared `IconStage` now normalizes compact-control glyph geometry rather than relying on each SVG's intrinsic box. It is applied to shared IconButton/CircularActionButton, Theme toggle glyph, section-header icons, expandable chevrons, date/calendar controls, Bottom Nav glyph stages and Quick Log capture actions. Common compact utility glyphs are normalized to even logical sizes where appropriate; Record remove actions now use a centered even-size glyph and centered trailing slot. This is a shared geometry correction, not screen-local nudging.
+
+ExpandableSection now gives Guide, Food Log and other shared collapsible sections a fast 140ms-class layout/fade transition with a tiny 4px settling motion and synchronized chevron easing. It stays deliberately quick while removing the abrupt body mount/unmount feel. Reduced-motion still collapses timing through the existing Preview motion contract.
+
+The accepted Bottom Nav 0.90 compaction, shrunken-nav pop suppression, static Top Nav, no Plus rotation, Theme toggle geometry/colors, 64px/10px entry spacing, viewport runtime and protected Brain/domain/Firebase/billing/auth/native areas remain unchanged. Runtime visual review is required before material v2 or expandable motion is considered accepted.
+
 ## 2026-10-02 satin material + entry-action feedback corrective
 
 This Preview-only refinement keeps the approved color identities and cloudy same-hue material foundation, but softens the specular treatment so the material reads polished rather than striped. Web MaterialFill now uses a much wider, lower-contrast same-base reflection with a gradual seven-stop falloff instead of the previous narrow 0.72 peak. Native MaterialFill replaces the single hard-edged diagonal band with three overlapping, very low-opacity same-base bands to approximate a feathered reflection without a new dependency. MaterialRing uses the same wider/lower-contrast specular language while preserving its existing cloud texture and geometry.

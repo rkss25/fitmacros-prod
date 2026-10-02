@@ -8,6 +8,7 @@ import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
+import { IconStage } from './IconStage';
 
 export type PreviewButtonVariant = 'primary' | 'flat-primary' | 'public-primary' | 'secondary' | 'tertiary' | 'destructive' | 'destructive-filled';
 export type PreviewButtonSize = 'compact' | 'small' | 'normal' | 'large';
@@ -148,7 +149,7 @@ export function IconButton({
       ]}
     >
       <Animated.View style={[styles.iconButtonContent, pressEffect === 'pop' && popStyle]}>
-        {icon}
+        <IconStage size={Math.max(18, Math.min(24, size - 14))}>{icon}</IconStage>
       </Animated.View>
     </Pressable>
   );
@@ -206,7 +207,7 @@ export function ThemeToggle({
           thumbStyle,
         ]}
       >
-        <Icon size={16} color={iconColor} strokeWidth={2} />
+        <IconStage size={20}><Icon size={16} color={iconColor} strokeWidth={2} /></IconStage>
       </Animated.View>
     </Pressable>
   );
@@ -271,7 +272,7 @@ export function CircularActionButton({
         ]}
       >
         {materialColor ? <MaterialFill color={materialColor} /> : null}
-        <View style={styles.circularActionContent}>{icon}</View>
+        <View style={styles.circularActionContent}><IconStage size={Math.max(18, Math.min(22, size - 8))}>{icon}</IconStage></View>
       </Animated.View>
     </Pressable>
   );
@@ -321,5 +322,5 @@ const styles = StyleSheet.create({
   },
   circularAction: { alignItems: 'center', justifyContent: 'center' },
   circularActionVisual: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  circularActionContent: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
+  circularActionContent: { ...StyleSheet.absoluteFillObject, zIndex: 1, alignItems: 'center', justifyContent: 'center' },
 });

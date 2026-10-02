@@ -8,35 +8,26 @@ function toneColor(tone: PreviewCloudTone, tones: ReturnType<typeof previewMater
   return tone === 'shallow' ? tones.shallow : tone === 'deep' ? tones.deep : tones.soft;
 }
 
-export function MaterialFill({
-  color,
-  style,
-  variant = 'material',
-}: {
-  color: string;
-  style?: ViewStyle | ViewStyle[];
-  variant?: string;
-}) {
+export function MaterialFill({ color, style, variant = 'material' }: { color: string; style?: ViewStyle | ViewStyle[]; variant?: string }) {
   const theme = usePreviewTheme();
   const id = useId();
   const tones = previewMaterialTones(color, theme.mode);
-  const clouds = useMemo(
-    () => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7),
-    [color, id, variant],
-  );
-  const cloudStrength = theme.mode === 'dark' ? 0.52 : 0.78;
+  const clouds = useMemo(() => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7), [color, id, variant]);
+  const cloudStrength = theme.mode === 'dark' ? 0.48 : 0.68;
+  const sheenStrength = theme.mode === 'dark' ? 0.78 : 1;
 
   const webStyle = Platform.OS === 'web'
     ? ({
         backgroundColor: tones.base,
         backgroundImage: [
-          `linear-gradient(116deg, transparent 8%, ${hexToRgba(tones.base, 0.03)} 20%, ${hexToRgba(tones.base, 0.10)} 33%, ${hexToRgba(tones.base, 0.26)} 47%, ${hexToRgba(tones.base, 0.12)} 61%, ${hexToRgba(tones.base, 0.04)} 74%, transparent 88%)`,
+          `linear-gradient(116deg, transparent 4%, ${hexToRgba(tones.highlight, 0.10 * sheenStrength)} 18%, ${hexToRgba(tones.highlight, 0.42 * sheenStrength)} 35%, ${hexToRgba(tones.highlight, 0.76 * sheenStrength)} 49%, ${hexToRgba(tones.highlight, 0.34 * sheenStrength)} 63%, ${hexToRgba(tones.highlight, 0.08 * sheenStrength)} 80%, transparent 94%)`,
+          ...clouds.slice(0, 2).map((cloud) => `radial-gradient(ellipse ${Math.max(12, cloud.rx * 0.72).toFixed(1)}% ${Math.max(10, cloud.ry * 0.62).toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(tones.highlight, theme.mode === 'dark' ? 0.055 : 0.085)} 0%, transparent 72%)`),
           ...clouds.map((cloud) => {
             const cloudColor = toneColor(cloud.tone, tones);
             const opacity = cloud.opacity * cloudStrength;
-            return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.54)} 32%, transparent 75%)`;
+            return `radial-gradient(ellipse ${cloud.rx.toFixed(1)}% ${cloud.ry.toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(cloudColor, opacity)} 0%, ${hexToRgba(cloudColor, opacity * 0.60)} 36%, transparent 76%)`;
           }),
-          `linear-gradient(145deg, ${tones.base} 0%, ${tones.base} 56%, ${tones.shallow} 74%, ${tones.soft} 90%, ${tones.deep} 100%)`,
+          `linear-gradient(145deg, ${tones.base} 0%, ${tones.base} 46%, ${tones.shallow} 66%, ${tones.soft} 84%, ${tones.deep} 100%)`,
         ].join(', '),
       } as unknown as ViewStyle)
     : { backgroundColor: tones.base };
@@ -45,68 +36,39 @@ export function MaterialFill({
     <View pointerEvents="none" style={[styles.fill, webStyle, style]}>
       {Platform.OS !== 'web' ? clouds.map((cloud, index) => {
         const cloudColor = toneColor(cloud.tone, tones);
-        return (
-          <View
-            key={index}
-            style={[
-              styles.nativeCloud,
-              {
-                width: `${Math.min(130, cloud.rx * 1.9)}%`,
-                height: `${Math.min(130, cloud.ry * 1.9)}%`,
-                left: `${cloud.x - cloud.rx * 0.95}%`,
-                top: `${cloud.y - cloud.ry * 0.95}%`,
-                backgroundColor: cloudColor,
-                opacity: cloud.opacity * cloudStrength * 0.34,
-              } as ViewStyle,
-            ]}
-          />
-        );
+        return <View key={`cloud-${index}`} style={[styles.nativeCloud, {
+          width: `${Math.min(115, cloud.rx * 1.9)}%`,
+          height: `${Math.min(115, cloud.ry * 1.9)}%`,
+          left: `${cloud.x - cloud.rx * 0.95}%`,
+          top: `${cloud.y - cloud.ry * 0.95}%`,
+          backgroundColor: cloudColor,
+          opacity: cloud.opacity * cloudStrength * 0.48,
+        } as ViewStyle]} />;
       }) : null}
-      {Platform.OS !== 'web' ? (
-        <>
-          <View style={[styles.nativeSpecularWide, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.025 : 0.035 }]} />
-          <View style={[styles.nativeSpecularMid, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.045 : 0.065 }]} />
-          <View style={[styles.nativeSpecularCore, { backgroundColor: tones.base, opacity: theme.mode === 'dark' ? 0.070 : 0.100 }]} />
-        </>
-      ) : null}
+      {Platform.OS !== 'web' ? clouds.slice(0, 2).map((cloud, index) => (
+        <View key={`sheen-${index}`} style={[styles.nativeSheenPatch, {
+          width: `${Math.min(72, Math.max(28, cloud.rx * 1.25))}%`,
+          height: `${Math.min(64, Math.max(22, cloud.ry * 1.10))}%`,
+          left: `${cloud.x - cloud.rx * 0.60}%`,
+          top: `${cloud.y - cloud.ry * 0.52}%`,
+          backgroundColor: tones.highlight,
+          opacity: theme.mode === 'dark' ? 0.045 : 0.075,
+        } as ViewStyle]} />
+      )) : null}
+      {Platform.OS !== 'web' ? <>
+        <View style={[styles.nativeSpecularWide, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.040 : 0.060 }]} />
+        <View style={[styles.nativeSpecularMid, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.065 : 0.095 }]} />
+        <View style={[styles.nativeSpecularCore, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.090 : 0.130 }]} />
+      </> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-  },
-  nativeCloud: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
-  nativeSpecularWide: {
-    position: 'absolute',
-    width: '68%',
-    height: '190%',
-    left: '6%',
-    top: '-45%',
-    borderRadius: 999,
-    transform: [{ rotate: '18deg' }],
-  },
-  nativeSpecularMid: {
-    position: 'absolute',
-    width: '50%',
-    height: '190%',
-    left: '15%',
-    top: '-45%',
-    borderRadius: 999,
-    transform: [{ rotate: '18deg' }],
-  },
-  nativeSpecularCore: {
-    position: 'absolute',
-    width: '30%',
-    height: '190%',
-    left: '25%',
-    top: '-45%',
-    borderRadius: 999,
-    transform: [{ rotate: '18deg' }],
-  },
+  fill: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  nativeCloud: { position: 'absolute', borderRadius: 999 },
+  nativeSheenPatch: { position: 'absolute', borderRadius: 999 },
+  nativeSpecularWide: { position: 'absolute', width: '72%', height: '190%', left: '2%', top: '-45%', borderRadius: 999, transform: [{ rotate: '18deg' }] },
+  nativeSpecularMid: { position: 'absolute', width: '50%', height: '190%', left: '13%', top: '-45%', borderRadius: 999, transform: [{ rotate: '18deg' }] },
+  nativeSpecularCore: { position: 'absolute', width: '28%', height: '190%', left: '24%', top: '-45%', borderRadius: 999, transform: [{ rotate: '18deg' }] },
 });
