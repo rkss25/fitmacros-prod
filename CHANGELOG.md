@@ -1,3 +1,12 @@
+## 2026-10-02 — iOS standalone root-height corrective
+
+- Corrected the installed-iOS-PWA-only root-height path after real-device screenshots proved normal mobile browser mode fills correctly while standalone mode can end one top-safe-area-height early.
+- Added a shared root viewport runtime above the Production/Modernization Preview split. Native remains a no-op; normal browser and Android/non-iOS standalone modes are not given a screen-height override.
+- In installed iOS PWA mode, the runtime publishes `--app-height` from the largest reliable current signal: `window.innerHeight`, visual viewport extent, document client height, or orientation-aware screen height, with delayed launch settling and resume/orientation/viewport refreshes.
+- Added a scoped `+html.tsx` override that extends html/body/#root to that resolved height only while `data-ios-standalone-viewport='true'`. The default fixed-root contract remains unchanged outside that mode.
+- Preserved Modernization Preview spacing, the approved 18px Preview Bottom Nav gap, Today/Hero/Guide/Food Log structure, navigation motion, theme behavior, Brain/domain/Firebase/billing/auth logic, and native layout behavior.
+- Added source contracts for the standalone correction and updated viewport diagnostics documentation. Real installed-PWA runtime validation is still required after deployment.
+
 ## 2026-10-02 — Global viewport instrumentation
 
 - Added an opt-in web/PWA viewport probe at the root layout above the Production/Modernization Preview split so both runtime paths can be measured from the same owner.

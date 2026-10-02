@@ -13,6 +13,7 @@ const rootLayout = read('src/app/_layout.tsx');
 const rootHtml = read('src/app/+html.tsx');
 const authenticatedShellCss = read('src/features/protected/universal/AuthenticatedWebShell.module.css');
 const bottomComposerCss = read('src/components/ui/BottomComposer.module.css');
+const viewportRuntime = read('src/runtime/viewport/GlobalViewportRuntime.web.tsx');
 
 
 describe('Expo web/PWA safe-area layout contract', () => {
@@ -45,7 +46,7 @@ describe('Expo web/PWA safe-area layout contract', () => {
     expect(tokenCss).not.toContain('data-capacitor-native');
   });
 
-  it('uses one fixed web root instead of competing viewport-height owners', () => {
+  it('uses one fixed web root by default with a scoped iOS standalone height correction', () => {
     expect(rootHtml).toContain('position: fixed;');
     expect(rootHtml).toContain('inset: 0;');
     expect(rootHtml).toContain('#root > *');
@@ -57,6 +58,16 @@ describe('Expo web/PWA safe-area layout contract', () => {
     expect(authenticatedShellCss).toContain('min-height: 0;');
     expect(authenticatedShellCss).toContain('height: 100%;');
     expect(authenticatedShellCss).not.toContain('height: var(--app-height);');
+
+    expect(viewportRuntime).toContain("data-ios-standalone-viewport");
+    expect(viewportRuntime).toContain("const APP_HEIGHT_PROPERTY = '--app-height';");
+    expect(viewportRuntime).toContain('readOrientedScreenHeight()');
+    expect(viewportRuntime).toContain('document.documentElement?.clientHeight');
+    expect(rootHtml).toContain("html[data-ios-standalone-viewport='true'] #root");
+    expect(rootHtml).toContain('position: absolute;');
+    expect(rootHtml).toContain('bottom: auto;');
+    expect(rootHtml).toContain('height: var(--app-height);');
+    expect(rootHtml).toContain('transform: translateZ(0);');
   });
 
   it('keeps the iOS standalone PWA fallback independent from native Expo rendering', () => {

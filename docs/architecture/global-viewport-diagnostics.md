@@ -59,3 +59,18 @@ The in-page overlay is provided specifically so real-device/PWA screenshots can 
 ## Evidence boundary
 
 Source tests only prove that the probe is mounted and captures the required signals without mutating viewport geometry. They do not prove the viewport defect is fixed. The defect remains open until real runtime evidence identifies the shortening layer and a separate corrective delivery passes the required platform/runtime checks.
+
+## 2026-10-02 corrective runtime
+
+Real-device comparison showed normal mobile browser mode filling its usable content viewport correctly while the installed iOS PWA still exposed a bottom strip matching the device's top safe-area height. Repository history also confirmed an earlier iOS standalone failure mode where launch-time `window.innerHeight` could be shorter than the physical standalone display.
+
+The corrective runtime now sits beside this probe, above the Production/Modernization Preview split. It is intentionally narrower than the retired mobile viewport hook:
+
+- normal browser mode is unchanged;
+- Android/non-iOS standalone mode is unchanged;
+- only installed iOS PWA mode publishes a pixel `--app-height`;
+- the height is the largest reliable current signal from `window.innerHeight`, visual viewport extent, document client height, and the orientation-aware screen height;
+- the runtime rechecks after launch settling, resize, orientation, page-show, focus/resume, visibility restore, and visual-viewport changes;
+- `+html.tsx` consumes that value only under `data-ios-standalone-viewport='true'`, extending html/body/#root to the resolved full standalone height.
+
+The probe remains observation-only. Its snapshots should now be used to confirm that `#root` and the immediate Expo child reach the physical standalone height after the corrective runtime settles. Runtime acceptance still requires live installed-PWA evidence.

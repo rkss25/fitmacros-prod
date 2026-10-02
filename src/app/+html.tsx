@@ -68,6 +68,30 @@ export default function RootHtml({ children }: PropsWithChildren) {
             min-height: 0;
           }
 
+          /*
+           * iOS installed PWAs can expose a launch-time layout viewport that is
+           * shorter than the physical standalone display by the top safe-area
+           * inset. The shared runtime only enables this override in that exact
+           * environment and publishes --app-height from the largest reliable
+           * standalone viewport signal.
+           */
+          html[data-ios-standalone-viewport='true'],
+          html[data-ios-standalone-viewport='true'] body {
+            height: var(--app-height);
+            min-height: var(--app-height);
+          }
+
+          html[data-ios-standalone-viewport='true'] #root {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: auto;
+            left: 0;
+            height: var(--app-height);
+            min-height: var(--app-height);
+            transform: translateZ(0);
+          }
+
           html[data-auth-entry-surface='protected'] .fm-public-chrome {
             visibility: hidden !important;
           }
