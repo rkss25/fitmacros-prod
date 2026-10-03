@@ -161,6 +161,7 @@ export function RecordList<T>({
   emptyText,
   resetKey,
   pageSize = 5,
+  revealMode = 'all',
   divided: _divided = true,
   animateMutations = false,
 }: {
@@ -170,6 +171,7 @@ export function RecordList<T>({
   emptyText: string;
   resetKey?: string;
   pageSize?: number;
+  revealMode?: 'all' | 'paged';
   divided?: boolean;
   animateMutations?: boolean;
 }) {
@@ -186,6 +188,7 @@ export function RecordList<T>({
   const mountedRef = useRef(true);
   const previousItemsRef = useRef<readonly T[]>(items);
   const [expanded, setExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(pageSize);
   const [visualItems, setVisualItems] = useState<readonly T[]>(items);
   const [mutationPrimaryKeys, setMutationPrimaryKeys] = useState<readonly string[] | null>(null);
   const [rowVisibility, setRowVisibility] = useState<Record<string, boolean>>(() => Object.fromEntries(
@@ -217,6 +220,7 @@ export function RecordList<T>({
     pendingFocusRef.current = null;
     collapseAnchorYRef.current = null;
     setExpanded(false);
+    setVisibleCount(pageSize);
 
     if (animateMutations) {
       clearMutationSchedule();
@@ -225,7 +229,7 @@ export function RecordList<T>({
       setMutationPrimaryKeys(null);
       setRowVisibility(allRowsVisible(items));
     }
-  }, [pageSize, resetKey]);
+  }, [pageSize, resetKey, revealMode]);
 
   useEffect(() => {
     if (!animateMutations) {
@@ -475,6 +479,48 @@ export function RecordList<T>({
   }
 
   if (!items.length) return <PreviewText variant="detail" tone="muted">{emptyText}</PreviewText>;
+
+  if (revealMode === 'paged' && !animateMutations) {
+    const cappedVisibleCount = Math.min(Math.max(pageSize, visibleCount), items.length);
+    const visibleItems = items.slice(0, cappedVisibleCount);
+    const hasMore = cappedVisibleCount < items.length;
+    const canCollapse = cappedVisibleCount > pageSize;
+
+    return (
+      <View ref={listRef} style={styles.listStack}>
+        <View style={styles.recordRows}>
+          {visibleItems.map((item, index) => (
+            <View key={keyExtractor(item)}>
+              {renderItem(item, index)}
+            </View>
+          ))}
+        </View>
+
+        {items.length > pageSize ? (
+          <View ref={loadControlsRef} style={styles.loadControls}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={hasMore ? 'Show more records' : 'Show fewer records'}
+              hitSlop={4}
+              onPress={() => {
+                if (hasMore) {
+                  setVisibleCount((current) => Math.min(items.length, Math.max(pageSize, current) + pageSize));
+                  return;
+                }
+                if (canCollapse) setVisibleCount(pageSize);
+              }}
+              style={({ pressed }) => [
+                styles.loadMore,
+                { backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral },
+              ]}
+            >
+              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{hasMore ? 'Show More' : 'Show Less'}</PreviewText>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
+    );
+  }
 
   const hasOverflow = items.length > pageSize;
   const primaryItems = hasOverflow ? items.slice(0, pageSize) : items;

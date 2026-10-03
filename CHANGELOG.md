@@ -1,3 +1,15 @@
+## 2026-10-03 — Compact Quick Log shelf and food confirmation
+
+- Wrapped Top Picks in the shared authenticated primary surface and reduced the shelf/card footprint.
+- Simplified Top Pick cards to image, food name, serving context and lower-right Accent add action; removed duplicate macro detail and favorite-marker chrome from the shelf.
+- Added shared equal-size semantic `MetricPillRow` / `MetricPill` presentation with icons and subtle borderless fills.
+- Refined `FoodLogComposer` to place the four equal calorie/macro pills beside the food photo, use compact shared SegmentedControl meal selection, and retain 0.25-serving changes in a pill-shaped serving control.
+- Removed the redundant lower nutrition block and the Food Log modal's header/footer divider lines.
+- Added opt-in compact modal geometry with equal top/right edge placement for the X dismiss control; existing modal defaults remain unchanged.
+- Added shared `RecordList` `paged` reveal behavior without changing the default reveal-all contract.
+- Quick Log Meal Library now shows 10 items initially and reveals 10 more per Show More action; search/mode reset returns it to the first 10.
+- Preserved Today source and behavior, Top/Bottom Nav, production Brain/domain/Firebase/auth/billing code, dependencies and lockfiles.
+
 ## 2026-10-03 — Reimagine Quick Log as a recipe-library workspace
 
 - Reworked Preview Quick Log into a compact recipe-library composition using the approved authenticated Today theme.

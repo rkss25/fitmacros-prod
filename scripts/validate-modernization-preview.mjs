@@ -204,6 +204,9 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   if (!overlays.includes('export function ModalWindowShell') || !overlays.includes('showCloseButton')) fail('Shared centered modal window with an explicit X close control is missing.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
   if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
+  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
+    if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/state/types.ts')) {
@@ -263,7 +266,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "type: 'log-food'"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "type: 'log-food'", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
@@ -289,8 +292,11 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36', 'borderless = true', 'quietSurface = true', 'showDivider={!borderless}', 'MeasuredReveal', 'EXPANDABLE_COLLAPSE_DURATION', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'previousPrimarySet', 'nextPrimarySet', 'transitionPrimaryKeys', 'addedKeys', 'removedKeys', 'mergedItems', 'requestAnimationFrame', 'focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 })', 'focusSection(rowRefs.current[anchorKey], { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'collapseAnchorYRef', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', 'primaryVisualItems', 'overflowVisualItems', '<MeasuredReveal visible={expanded}>', 'items.length === 0', 'items.length > pageSize', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'backgroundColor: theme.colors.surfaceNeutral']) if (!records.includes(token)) fail(`Canonical authenticated grouped-overflow + keyed mutation contract is missing: ${token}`);
   for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: 10 }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) if (!records.includes(token)) fail(`Canonical record-list structure is missing: ${token}`);
   if (!records.includes('compactRow: { minHeight: 64, paddingVertical: 10 }')) fail('Compact entry rows must keep the approved 64px minimum height and 10px vertical padding.');
-  if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('RecordList must reveal all overflow records in one Show More action and collapse directly back to the initial five.');
-  for (const forbidden of ['visibleCount + pageSize', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'dividedRecordRows', 'dividedOverflowRows', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList/RecordRowShell must not restore competing card-vs-divider presentation ownership: ${forbidden}`);
+  if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('Default RecordList reveal mode must still reveal all overflow records in one Show More action and collapse directly back to the initial five.');
+  for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", "hasMore ? 'Show More' : 'Show Less'", 'setVisibleCount(pageSize)']) {
+    if (!records.includes(token)) fail(`Large-library paged RecordList contract is missing: ${token}`);
+  }
+  for (const forbidden of ['FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'dividedRecordRows', 'dividedOverflowRows', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList/RecordRowShell must not restore competing card-vs-divider presentation ownership: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
   const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
@@ -344,7 +350,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['const scrim = theme.colors.scrim', 'PreviewSurface', 'variant="floating"', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', '{ borderBottomColor: theme.colors.divider }']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
+  for (const token of ['const scrim = theme.colors.scrim', 'PreviewSurface', 'variant="floating"', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', 'borderBottomColor: theme.colors.divider', 'borderTopColor: theme.colors.divider']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
   for (const forbidden of ["rgba(0,0,0,0.68)", "rgba(0,0,0,0.62)", "detailsPanel: { borderRadius: 30, minHeight: 520", "confirmationPanel: { borderRadius: 26, minHeight: 220"]) if (overlays.includes(forbidden)) fail(`Legacy modal visual treatment must stay retired: ${forbidden}`);
 }
 
@@ -453,7 +459,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection', 'MaterialFill', 'MaterialRingGraphic', 'IconStage',
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
     'FormControl', 'SegmentedControl', 'SelectionTrack', 'SelectionPill', 'SelectionCard', 'SelectionIndicator', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
-    'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
+    'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'MetricPillRow', 'MetricPill', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
     'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
@@ -705,7 +711,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 }
 if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
   const patterns = read('src/modernization-preview/components/AppPatterns.tsx');
-  for (const token of ['export function InsetSurface', 'export function NavigationRow', 'export function PreferenceControlRow', 'export function ToggleSettingRow', 'export function MetricGrid', 'export function MetricCell', 'export function FieldGrid', 'export function ServiceStatus', 'export function LegalBullet', 'export function StatusSummary']) {
+  for (const token of ['export function InsetSurface', 'export function NavigationRow', 'export function PreferenceControlRow', 'export function ToggleSettingRow', 'export function MetricGrid', 'export function MetricCell', 'export function MetricPillRow', 'export function MetricPill', 'export function FieldGrid', 'export function ServiceStatus', 'export function LegalBullet', 'export function StatusSummary']) {
     if (!patterns.includes(token)) fail(`Shared app pattern is missing: ${token}`);
   }
   for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', 'RecordVisualSlot', 'SwitchControl']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
@@ -717,15 +723,20 @@ if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', 'PreviewSurface', 'FoodThumbnail', 'InlineNutritionMetrics']) {
-    if (!foodShelf.includes(token)) fail(`Shared Top Picks food-shelf contract is missing: ${token}`);
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', 'PreviewSurface', 'InsetSurface', 'FoodThumbnail', 'size={92}', 'snapToInterval={120}', 'addAction']) {
+    if (!foodShelf.includes(token)) fail(`Compact wrapped Top Picks food-shelf contract is missing: ${token}`);
   }
-  if (foodShelf.includes('See All') || foodShelf.includes('See all')) fail('Top Picks must remain carousel-only without a See All affordance.');
+  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge']) {
+    if (foodShelf.includes(forbidden)) fail(`Top Picks must stay compact and detail-light: ${forbidden}`);
+  }
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  for (const token of ['export function FoodLogComposer', 'title="Log Food"', 'SelectionChips', 'Decrease serving', 'Increase serving', '0.25', 'MetricGrid', 'Log Food']) {
-    if (!foodLogComposer.includes(token)) fail(`Shared food-log confirmation composer is missing: ${token}`);
+  for (const token of ['export function FoodLogComposer', 'title="Log Food"', 'SegmentedControl<MealCategory>', 'MetricPillRow', '<MetricPill', 'Decrease serving', 'Increase serving', '0.25', 'borderRadius: previewRadii.pill', 'headerDivider={false}', 'footerDivider={false}', 'edgeDismiss', 'compact', 'Log Food']) {
+    if (!foodLogComposer.includes(token)) fail(`Compact food-log confirmation composer is missing: ${token}`);
+  }
+  for (const forbidden of ['SelectionChips', 'MetricGrid', 'MetricCell', 'nutritionPanel', 'InlineNutritionMetrics']) {
+    if (foodLogComposer.includes(forbidden)) fail(`Food Log composer must not restore redundant or oversized nutrition/category presentation: ${forbidden}`);
   }
 }
 if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {

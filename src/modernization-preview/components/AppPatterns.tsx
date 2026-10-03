@@ -2,7 +2,7 @@ import { Children, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { previewIcons, type PreviewSemanticIconName } from '../foundation/icons';
-import { previewAuthenticatedSurfaceGeometry, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { RecordRowShell, RecordVisualSlot } from './Records';
@@ -122,6 +122,35 @@ export function MetricGrid({ children }: { children: ReactNode }) {
   return <View style={styles.metricGrid}>{children}</View>;
 }
 
+export function MetricPillRow({ children }: { children: ReactNode }) {
+  return <View style={styles.metricPillRow}>{children}</View>;
+}
+
+export function MetricPill({
+  value,
+  icon,
+  color,
+}: {
+  value: string;
+  icon: ReactNode;
+  color: string;
+}) {
+  return (
+    <View style={[styles.metricPill, { backgroundColor: `${color}18` }]}>
+      {icon}
+      <PreviewText
+        variant="caption"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.82}
+        style={[styles.metricPillValue, { color }]}
+      >
+        {value}
+      </PreviewText>
+    </View>
+  );
+}
+
 export function MetricCell({
   label,
   value,
@@ -204,6 +233,19 @@ const styles = StyleSheet.create({
   preferenceText: { fontSize: 14, lineHeight: 18 },
   preferenceControl: { flexShrink: 1, maxWidth: '65%' },
   metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
+  metricPillRow: { width: '100%', flexDirection: 'row', gap: 5 },
+  metricPill: {
+    flex: 1,
+    minWidth: 0,
+    height: 32,
+    borderRadius: previewRadii.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingHorizontal: 4,
+  },
+  metricPillValue: { flexShrink: 1, fontSize: 10.5, lineHeight: 12, fontWeight: '700', textAlign: 'center' },
   metricCell: { flex: 1, minWidth: 72, minHeight: 72, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 2, padding: previewSpacing.xs },
   fieldGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
   fieldCell: { flex: 1 },

@@ -2,13 +2,12 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewFoodTemplate } from '../state/types';
-import { InsetSurface, MetricCell, MetricGrid } from './AppPatterns';
+import { InsetSurface, MetricPill, MetricPillRow } from './AppPatterns';
 import { Button, CircularActionButton } from './Button';
-import { SelectionChips } from './Controls';
-import { InlineNutritionMetrics } from './DomainRows';
+import { SegmentedControl } from './Controls';
 import { ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
@@ -62,65 +61,60 @@ export function FoodLogComposer({
       title="Log Food"
       closeLabel="Close food log"
       maxWidth={520}
+      compact
+      edgeDismiss
+      headerDivider={false}
+      footerDivider={false}
       onClose={onClose}
       footer={(
         <View style={styles.footer}>
-          <Button variant="secondary" style={styles.footerButton} onPress={onClose}>Cancel</Button>
-          <Button style={styles.footerButton} onPress={() => onSubmit({ category, servings })}>Log Food</Button>
+          <Button variant="secondary" size="small" style={styles.footerButton} onPress={onClose}>Cancel</Button>
+          <Button size="small" style={styles.footerButton} onPress={() => onSubmit({ category, servings })}>Log Food</Button>
         </View>
       )}
     >
       <View style={styles.foodTop}>
         <FoodThumbnail label={template.name} size={82} photoAttached={template.photoAttached} />
         <View style={styles.foodCopy}>
-          <PreviewText variant="section">{template.name}</PreviewText>
-          <PreviewText variant="detail" tone="muted" numberOfLines={2}>{template.description || template.serving}</PreviewText>
-          <InlineNutritionMetrics
-            calories={nutrition.calories}
-            proteinG={nutrition.proteinG}
-            carbsG={nutrition.carbsG}
-            fatG={nutrition.fatG}
-          />
+          <PreviewText variant="label" style={styles.foodName}>{template.name}</PreviewText>
+          <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodDescription}>{template.description || template.serving}</PreviewText>
+          <MetricPillRow>
+            <MetricPill color={theme.metrics.calories} value={`${nutrition.calories.toLocaleString()} kcal`} icon={<previewIcons.calories size={13} color={theme.metrics.calories} />} />
+            <MetricPill color={theme.metrics.protein} value={`${nutrition.proteinG} g`} icon={<previewIcons.protein size={13} color={theme.metrics.protein} />} />
+            <MetricPill color={theme.metrics.carbs} value={`${nutrition.carbsG} g`} icon={<previewIcons.carbs size={13} color={theme.metrics.carbs} />} />
+            <MetricPill color={theme.metrics.fats} value={`${nutrition.fatG} g`} icon={<previewIcons.fats size={13} color={theme.metrics.fats} />} />
+          </MetricPillRow>
         </View>
       </View>
 
-      <View style={styles.section}>
-        <PreviewText variant="label">Meal</PreviewText>
-        <SelectionChips values={MEAL_OPTIONS} selected={category} onChange={setCategory} />
-      </View>
+      <SegmentedControl<MealCategory>
+        accessibilityLabel="Meal category"
+        value={category}
+        onChange={setCategory}
+        compact
+        options={MEAL_OPTIONS}
+      />
 
-      <View style={styles.section}>
-        <PreviewText variant="label">Serving</PreviewText>
-        <InsetSurface style={styles.stepper}>
-          <CircularActionButton
-            label="Decrease serving"
-            tone="neutral"
-            size={40}
-            onPress={() => changeServings(-0.25)}
-            disabled={servings <= 0.25}
-            icon={<previewIcons.remove size={20} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
-          />
-          <View style={styles.stepperCopy}>
-            <PreviewText variant="section" style={styles.servingValue}>{servingLabel}</PreviewText>
-            <PreviewText variant="caption" tone="muted">{template.serving} per serving</PreviewText>
-          </View>
-          <CircularActionButton
-            label="Increase serving"
-            tone="neutral"
-            size={40}
-            onPress={() => changeServings(0.25)}
-            icon={<previewIcons.add size={20} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
-          />
-        </InsetSurface>
-      </View>
-
-      <InsetSurface style={styles.nutritionPanel}>
-        <MetricGrid>
-          <MetricCell label="Calories" value={`${nutrition.calories.toLocaleString()} kcal`} icon={<previewIcons.calories size={18} color={theme.metrics.calories} />} />
-          <MetricCell label="Protein" value={`${nutrition.proteinG} g`} icon={<previewIcons.protein size={18} color={theme.metrics.protein} />} />
-          <MetricCell label="Carbs" value={`${nutrition.carbsG} g`} icon={<previewIcons.carbs size={18} color={theme.metrics.carbs} />} />
-          <MetricCell label="Fats" value={`${nutrition.fatG} g`} icon={<previewIcons.fats size={18} color={theme.metrics.fats} />} />
-        </MetricGrid>
+      <InsetSurface style={styles.stepper}>
+        <CircularActionButton
+          label="Decrease serving"
+          tone="neutral"
+          size={36}
+          onPress={() => changeServings(-0.25)}
+          disabled={servings <= 0.25}
+          icon={<previewIcons.remove size={18} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
+        />
+        <View style={styles.stepperCopy}>
+          <PreviewText variant="label" style={styles.servingValue}>{servingLabel}</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.servingDetail}>{template.serving} per serving</PreviewText>
+        </View>
+        <CircularActionButton
+          label="Increase serving"
+          tone="neutral"
+          size={36}
+          onPress={() => changeServings(0.25)}
+          icon={<previewIcons.add size={18} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
+        />
       </InsetSurface>
     </ModalWindowShell>
   );
@@ -129,11 +123,20 @@ export function FoodLogComposer({
 const styles = StyleSheet.create({
   foodTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
   foodCopy: { flex: 1, minWidth: 0, gap: 2 },
-  section: { gap: previewSpacing.xs },
-  stepper: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs, paddingVertical: previewSpacing.xs },
-  stepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1 },
-  servingValue: { fontSize: 18, lineHeight: 22, textAlign: 'center' },
-  nutritionPanel: { padding: previewSpacing.xs },
+  foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  foodDescription: { fontSize: 12, lineHeight: 15 },
+  stepper: {
+    minHeight: 62,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: previewSpacing.xs,
+    paddingHorizontal: previewSpacing.xs,
+    paddingVertical: previewSpacing.xs,
+    borderRadius: previewRadii.pill,
+  },
+  stepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 0 },
+  servingValue: { fontSize: 15, lineHeight: 19, textAlign: 'center' },
+  servingDetail: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
   footer: { flexDirection: 'row', gap: previewSpacing.xs },
   footerButton: { flex: 1 },
 });

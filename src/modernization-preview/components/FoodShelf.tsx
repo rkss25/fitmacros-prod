@@ -2,10 +2,9 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
-import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
+import { InsetSurface } from './AppPatterns';
 import { CircularActionButton } from './Button';
-import { InlineNutritionMetrics } from './DomainRows';
 import { PreviewSurface } from './PreviewSurface';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
@@ -74,14 +73,14 @@ export function FoodShelfCarousel({
   if (!items.length) return null;
 
   return (
-    <View style={styles.section}>
+    <PreviewSurface variant="primary" style={styles.section}>
       <PreviewText variant="section" style={styles.title}>{title}</PreviewText>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.carousel}
         decelerationRate="fast"
-        snapToInterval={152}
+        snapToInterval={120}
         snapToAlignment="start"
       >
         {items.map((food) => (
@@ -93,7 +92,7 @@ export function FoodShelfCarousel({
           />
         ))}
       </ScrollView>
-    </View>
+    </PreviewSurface>
   );
 }
 
@@ -106,53 +105,41 @@ export function FoodShelfCard({
   actionState?: PreviewQuickLogActionState;
   onLog: () => void;
 }) {
-  const theme = usePreviewTheme();
-
   return (
-    <PreviewSurface variant="primary" style={styles.card}>
-      <FoodThumbnail label={food.name} size={124} photoAttached={food.photoAttached} />
+    <InsetSurface style={styles.card}>
+      <FoodThumbnail label={food.name} size={92} photoAttached={food.photoAttached} />
       <View style={styles.copy}>
-        <PreviewText variant="label" numberOfLines={2} style={styles.foodName}>{food.name}</PreviewText>
+        <PreviewText variant="label" numberOfLines={1} style={styles.foodName}>{food.name}</PreviewText>
         <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.serving}>{food.serving}</PreviewText>
-        <View style={styles.metaRow}>
-          <View style={styles.metrics}>
-            <InlineNutritionMetrics
-              calories={food.calories}
-              proteinG={food.proteinG}
-              carbsG={food.carbsG}
-              fatG={food.fatG}
-            />
-          </View>
-          <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={32} />
-        </View>
       </View>
-      {food.favorite ? (
-        <View style={[styles.favoriteBadge, { backgroundColor: theme.colors.surfaceRaised }]}>
-          <previewIcons.favorite size={13} color={theme.accent.foreground} />
-        </View>
-      ) : null}
-    </PreviewSurface>
+      <View style={styles.addAction}>
+        <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={30} />
+      </View>
+    </InsetSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: previewSpacing.xs },
-  title: { paddingHorizontal: 2 },
-  carousel: { gap: 10, paddingRight: previewSpacing.md, paddingBottom: 2 },
-  card: { width: 142, padding: 8, gap: 7, overflow: 'hidden' },
-  copy: { gap: 1 },
-  foodName: { fontSize: 13.5, lineHeight: 17, minHeight: 18 },
-  serving: { fontSize: 10.5, lineHeight: 14 },
-  metaRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 2 },
-  metrics: { flex: 1, minWidth: 0 },
-  favoriteBadge: {
-    position: 'absolute',
-    right: 8,
-    top: 8,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
+  section: {
+    width: '100%',
+    paddingHorizontal: previewSpacing.sm,
+    paddingTop: previewSpacing.sm,
+    paddingBottom: previewSpacing.sm,
+    gap: previewSpacing.xs,
+    overflow: 'hidden',
   },
+  title: { fontSize: 16, lineHeight: 20 },
+  carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
+  card: {
+    width: 112,
+    minHeight: 148,
+    padding: previewSpacing.xs,
+    paddingBottom: 36,
+    gap: 5,
+    position: 'relative',
+  },
+  copy: { gap: 0, minWidth: 0 },
+  foodName: { fontSize: 12.5, lineHeight: 16 },
+  serving: { fontSize: 10.5, lineHeight: 13 },
+  addAction: { position: 'absolute', right: 8, bottom: 8 },
 });

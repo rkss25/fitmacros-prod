@@ -125,6 +125,8 @@ export default function PreviewFoodScreen() {
             items={visible}
             keyExtractor={(item) => item.id}
             resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}`}
+            pageSize={state.foodMode === 'quick-log' ? 10 : 5}
+            revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}
             emptyText={emptyText}
             renderItem={(item) => {
               let trailing = null;

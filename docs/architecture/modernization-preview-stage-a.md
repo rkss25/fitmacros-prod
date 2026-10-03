@@ -4,6 +4,18 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 Quick Log compact shelf + Log Food refinement
+
+The recipe-library Quick Log structure remains unchanged, but the approved visual refinement is now reflected in shared ownership rather than screen-local overrides.
+
+Top Picks is now a compact wrapped food shelf: the shelf itself owns the authenticated primary surface, each food uses a quiet inset card, the cards are materially smaller, and each card shows only the food image, name, serving context and lower-right Accent add action. Detailed calorie/macro metadata is intentionally deferred to the Log Food confirmation step.
+
+The shared Log Food composer is now compact and dividerless. Its X dismiss control uses equal top/right positioning from the modal edge, meal selection consumes the shared compact SegmentedControl, serving remains 0.25-step adjustable inside a pill-shaped neutral inset, and the redundant lower nutrition panel is removed. Calories / Protein / Carbs / Fats are presented beside the food image as four equal-size shared semantic metric pills with icons and subtle borderless fills.
+
+The shared RecordList now supports a second behavior-only reveal mode for genuinely large collections. The existing default `all` reveal behavior remains unchanged for Today and ordinary record sections. Quick Log Meal Library opts into `paged` reveal with a 10-item page size, so Search/filter changes reset to the first ten and Show More reveals the next ten until the current result set is exhausted; Show Less then returns to the first ten.
+
+Today remains byte-for-byte untouched. This corrective is limited to Modernization Preview shared components and Quick Log consumption.
+
 ## 2026-10-03 Quick Log recipe-library redesign
 
 Quick Log now uses the approved authenticated Today theme while presenting food as a modern recipe-library experience. The shared Food workspace keeps the existing `Quick Log | Auto-Log | Manage` modes but uses compact tabs and a compact quiet/borderless SearchField. Quick Log no longer exposes meal-category or source filter rows.
