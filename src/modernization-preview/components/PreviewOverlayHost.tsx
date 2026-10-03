@@ -33,11 +33,9 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'log-food') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
     if (!template) return null;
-    const recentLog = state.foodLogs.find((item) => item.templateId === template.id);
     return (
       <FoodLogComposer
         template={template}
-        initialCategory={recentLog?.category || 'Lunch'}
         onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
         onSubmit={({ category, servings }) => {
           if (overlay.date) {

@@ -2,6 +2,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { InsetSurface } from './AppPatterns';
 import { CircularActionButton } from './Button';
@@ -105,14 +106,15 @@ export function FoodShelfCard({
   actionState?: PreviewQuickLogActionState;
   onLog: () => void;
 }) {
+  const theme = usePreviewTheme();
+
   return (
-    <InsetSurface style={styles.card}>
+    <InsetSurface tone="bright" style={styles.card}>
       <FoodThumbnail label={food.name} size={92} photoAttached={food.photoAttached} />
-      <View style={styles.copy}>
-        <PreviewText variant="label" numberOfLines={1} style={styles.foodName}>{food.name}</PreviewText>
-        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.serving}>{food.serving}</PreviewText>
-      </View>
-      <View style={styles.addAction}>
+      <View style={styles.cardFooter}>
+        <PreviewText variant="caption" numberOfLines={1} style={[styles.calories, { color: theme.metrics.calories }]}>
+          {food.calories.toLocaleString()} kcal
+        </PreviewText>
         <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={30} />
       </View>
     </InsetSurface>
@@ -132,14 +134,10 @@ const styles = StyleSheet.create({
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
   card: {
     width: 112,
-    minHeight: 148,
+    minHeight: 134,
     padding: previewSpacing.xs,
-    paddingBottom: 36,
-    gap: 5,
-    position: 'relative',
+    gap: 6,
   },
-  copy: { gap: 0, minWidth: 0 },
-  foodName: { fontSize: 12.5, lineHeight: 16 },
-  serving: { fontSize: 10.5, lineHeight: 13 },
-  addAction: { position: 'absolute', right: 8, bottom: 8 },
+  cardFooter: { minHeight: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  calories: { flex: 1, minWidth: 0, fontSize: 10.5, lineHeight: 13, fontWeight: '700' },
 });

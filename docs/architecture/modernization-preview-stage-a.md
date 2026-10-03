@@ -4,6 +4,16 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 Quick Log nutrition-box + neutral-tab corrective
+
+The shared segmented-tab foundation now follows the approved Accent-scope rule. Ordinary `SegmentedControl` selections use a neutral raised selection surface and normal text color; they no longer use the authenticated Accent as a filled tab background. Range/date selection keeps its existing Accent treatment because it is a different control family. This shared correction applies consistently to Food mode tabs and the Log Food meal selector without adding screen-specific overrides.
+
+The shared Log Food composer now defaults every new log confirmation to Breakfast. It no longer inherits the most recent meal category. Food identity remains at the top, while Calories / Protein / Carbs / Fats move into a separate full-width row directly beneath the image/name section. The four shared `MetricBox` cells are equal-size rounded rectangles with subtle semantic fills, icon above, and readable value + unit below. The serving control remains pill-shaped, with optically balanced Minus/Plus glyph sizing while preserving the same 0.25-step behavior.
+
+Top Picks remains inside its shared wrapper but is simplified further: each slightly brighter quiet card shows only the food image, calories at bottom-left and the Accent add action at bottom-right. Food name and serving text are intentionally omitted because the Log Food composer is the detail/confirmation step.
+
+Meal Library paging remains the previously approved 10-at-a-time behavior. Today remains byte-for-byte untouched.
+
 ## 2026-10-03 Quick Log compact shelf + Log Food refinement
 
 The recipe-library Quick Log structure remains unchanged, but the approved visual refinement is now reflected in shared ownership rather than screen-local overrides.

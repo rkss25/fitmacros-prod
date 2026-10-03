@@ -16,16 +16,18 @@ export function InsetSurface({
   ...props
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'accent' | 'semantic';
+  tone?: 'neutral' | 'bright' | 'accent' | 'semantic';
   color?: string;
   style?: StyleProp<ViewStyle>;
 } & ViewProps) {
   const theme = usePreviewTheme();
   const backgroundColor = tone === 'accent'
     ? theme.accent.surface
-    : tone === 'semantic' && color
-      ? `${color}18`
-      : theme.colors.surfaceNeutral;
+    : tone === 'bright'
+      ? theme.colors.surface
+      : tone === 'semantic' && color
+        ? `${color}18`
+        : theme.colors.surfaceNeutral;
   return <View {...props} style={[styles.insetSurface, { backgroundColor }, style]}>{children}</View>;
 }
 
@@ -122,31 +124,42 @@ export function MetricGrid({ children }: { children: ReactNode }) {
   return <View style={styles.metricGrid}>{children}</View>;
 }
 
-export function MetricPillRow({ children }: { children: ReactNode }) {
-  return <View style={styles.metricPillRow}>{children}</View>;
+export function MetricBoxRow({ children }: { children: ReactNode }) {
+  return <View style={styles.metricBoxRow}>{children}</View>;
 }
 
-export function MetricPill({
+export function MetricBox({
   value,
+  unit,
   icon,
   color,
 }: {
   value: string;
+  unit: string;
   icon: ReactNode;
   color: string;
 }) {
   return (
-    <View style={[styles.metricPill, { backgroundColor: `${color}18` }]}>
-      {icon}
-      <PreviewText
-        variant="caption"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.82}
-        style={[styles.metricPillValue, { color }]}
-      >
-        {value}
-      </PreviewText>
+    <View style={[styles.metricBox, { backgroundColor: `${color}18` }]}>
+      <View style={styles.metricBoxIcon}>{icon}</View>
+      <View style={styles.metricBoxValueRow}>
+        <PreviewText
+          variant="label"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.82}
+          style={[styles.metricBoxValue, { color }]}
+        >
+          {value}
+        </PreviewText>
+        <PreviewText
+          variant="caption"
+          numberOfLines={1}
+          style={[styles.metricBoxUnit, { color }]}
+        >
+          {unit}
+        </PreviewText>
+      </View>
     </View>
   );
 }
@@ -233,19 +246,22 @@ const styles = StyleSheet.create({
   preferenceText: { fontSize: 14, lineHeight: 18 },
   preferenceControl: { flexShrink: 1, maxWidth: '65%' },
   metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  metricPillRow: { width: '100%', flexDirection: 'row', gap: 5 },
-  metricPill: {
+  metricBoxRow: { width: '100%', flexDirection: 'row', gap: 6 },
+  metricBox: {
     flex: 1,
     minWidth: 0,
-    height: 32,
-    borderRadius: previewRadii.pill,
-    flexDirection: 'row',
+    height: 60,
+    borderRadius: previewRadii.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    paddingHorizontal: 4,
+    gap: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 7,
   },
-  metricPillValue: { flexShrink: 1, fontSize: 10.5, lineHeight: 12, fontWeight: '700', textAlign: 'center' },
+  metricBoxIcon: { height: 17, alignItems: 'center', justifyContent: 'center' },
+  metricBoxValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 2, minWidth: 0 },
+  metricBoxValue: { flexShrink: 1, fontSize: 12.5, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
+  metricBoxUnit: { flexShrink: 0, fontSize: 9.5, lineHeight: 12, fontWeight: '700' },
   metricCell: { flex: 1, minWidth: 72, minHeight: 72, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 2, padding: previewSpacing.xs },
   fieldGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
   fieldCell: { flex: 1 },

@@ -20,6 +20,11 @@ function AccentSelectionFill() {
   return <MaterialFill color={theme.accent.base} />;
 }
 
+function NeutralSelectionFill() {
+  const theme = usePreviewTheme();
+  return <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.surfaceRaised }]} />;
+}
+
 export function SelectionTrack({
   selectedIndex,
   slotCount,
@@ -60,7 +65,7 @@ export function SelectionTrack({
         range ? styles.unifiedDateControl : styles.segmentedOuter,
         !range && compact && styles.segmentedCompactOuter,
         {
-          backgroundColor: theme.colors.surfaceSecondary,
+          backgroundColor: range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral,
           borderColor: range ? theme.colors.border : theme.colors.divider,
         },
       ]}
@@ -78,7 +83,7 @@ export function SelectionTrack({
             indicatorStyle,
           ]}
         >
-          <AccentSelectionFill />
+          {range ? <AccentSelectionFill /> : <NeutralSelectionFill />}
         </Animated.View>
       ) : null}
       {children}
@@ -126,7 +131,7 @@ export function SegmentedControl<T extends string>({
               style={[
                 styles.segmentLabel,
                 compact && styles.segmentCompactLabel,
-                { color: selected ? '#FFFFFF' : theme.colors.text },
+                { color: theme.colors.text },
               ]}
             >
               {option.label}

@@ -5,7 +5,7 @@ import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewFoodTemplate } from '../state/types';
-import { InsetSurface, MetricPill, MetricPillRow } from './AppPatterns';
+import { InsetSurface, MetricBox, MetricBoxRow } from './AppPatterns';
 import { Button, CircularActionButton } from './Button';
 import { SegmentedControl } from './Controls';
 import { ModalWindowShell } from './Overlays';
@@ -30,19 +30,17 @@ function formatServingCount(value: number) {
 
 export function FoodLogComposer({
   template,
-  initialCategory = 'Lunch',
   initialServings = 1,
   onClose,
   onSubmit,
 }: {
   template: PreviewFoodTemplate;
-  initialCategory?: MealCategory;
   initialServings?: number;
   onClose: () => void;
   onSubmit: (value: { category: MealCategory; servings: number }) => void;
 }) {
   const theme = usePreviewTheme();
-  const [category, setCategory] = useState<MealCategory>(initialCategory);
+  const [category, setCategory] = useState<MealCategory>('Breakfast');
   const [servings, setServings] = useState(Math.max(0.25, initialServings));
   const nutrition = useMemo(() => ({
     calories: scaledMetric(template.calories, servings),
@@ -78,14 +76,15 @@ export function FoodLogComposer({
         <View style={styles.foodCopy}>
           <PreviewText variant="label" style={styles.foodName}>{template.name}</PreviewText>
           <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodDescription}>{template.description || template.serving}</PreviewText>
-          <MetricPillRow>
-            <MetricPill color={theme.metrics.calories} value={`${nutrition.calories.toLocaleString()} kcal`} icon={<previewIcons.calories size={13} color={theme.metrics.calories} />} />
-            <MetricPill color={theme.metrics.protein} value={`${nutrition.proteinG} g`} icon={<previewIcons.protein size={13} color={theme.metrics.protein} />} />
-            <MetricPill color={theme.metrics.carbs} value={`${nutrition.carbsG} g`} icon={<previewIcons.carbs size={13} color={theme.metrics.carbs} />} />
-            <MetricPill color={theme.metrics.fats} value={`${nutrition.fatG} g`} icon={<previewIcons.fats size={13} color={theme.metrics.fats} />} />
-          </MetricPillRow>
         </View>
       </View>
+
+      <MetricBoxRow>
+        <MetricBox value={nutrition.calories.toLocaleString()} unit="kcal" color={theme.metrics.calories} icon={<previewIcons.calories size={16} color={theme.metrics.calories} />} />
+        <MetricBox value={String(nutrition.proteinG)} unit="g" color={theme.metrics.protein} icon={<previewIcons.protein size={16} color={theme.metrics.protein} />} />
+        <MetricBox value={String(nutrition.carbsG)} unit="g" color={theme.metrics.carbs} icon={<previewIcons.carbs size={16} color={theme.metrics.carbs} />} />
+        <MetricBox value={String(nutrition.fatG)} unit="g" color={theme.metrics.fats} icon={<previewIcons.fats size={16} color={theme.metrics.fats} />} />
+      </MetricBoxRow>
 
       <SegmentedControl<MealCategory>
         accessibilityLabel="Meal category"
@@ -99,10 +98,10 @@ export function FoodLogComposer({
         <CircularActionButton
           label="Decrease serving"
           tone="neutral"
-          size={36}
+          size={38}
           onPress={() => changeServings(-0.25)}
           disabled={servings <= 0.25}
-          icon={<previewIcons.remove size={18} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
+          icon={<previewIcons.remove size={15} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
         />
         <View style={styles.stepperCopy}>
           <PreviewText variant="label" style={styles.servingValue}>{servingLabel}</PreviewText>
@@ -111,9 +110,9 @@ export function FoodLogComposer({
         <CircularActionButton
           label="Increase serving"
           tone="neutral"
-          size={36}
+          size={38}
           onPress={() => changeServings(0.25)}
-          icon={<previewIcons.add size={18} color={theme.colors.neutralIcon} strokeWidth={2.4} />}
+          icon={<previewIcons.add size={20} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
         />
       </InsetSurface>
     </ModalWindowShell>

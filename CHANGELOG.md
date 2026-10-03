@@ -1,3 +1,14 @@
+## 2026-10-03 — Refine Quick Log metrics, Top Picks and tab color scope
+
+- Corrected the shared SegmentedControl so ordinary tabs use a neutral selected surface instead of authenticated Accent fill; range/date selections retain their existing Accent behavior.
+- Changed Log Food to always open with Breakfast selected rather than inheriting the most recent meal category.
+- Replaced the cramped shared metric pills with four equal rounded semantic metric boxes: icon above, value + unit below, no border.
+- Moved the nutrition-box row below the food image/name block to give each metric enough width.
+- Kept the serving control pill-shaped and optically rebalanced the Minus/Plus glyph sizes while preserving 0.25-serving increments.
+- Simplified Top Picks cards to a slightly brighter quiet surface with food image, kcal bottom-left and Accent add action bottom-right; removed food name/serving duplication.
+- Preserved the 10-at-a-time Meal Library reveal behavior and left Today byte-for-byte unchanged.
+- No production Brain/domain/Firebase/auth/billing behavior, dependencies or lockfiles changed.
+
 ## 2026-10-03 — Compact Quick Log shelf and food confirmation
 
 - Wrapped Top Picks in the shared authenticated primary surface and reduced the shelf/card footprint.
