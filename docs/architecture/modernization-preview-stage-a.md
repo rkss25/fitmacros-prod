@@ -4,6 +4,25 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 Quick Log recipe-library redesign
+
+Quick Log now uses the approved authenticated Today theme while presenting food as a modern recipe-library experience. The shared Food workspace keeps the existing `Quick Log | Auto-Log | Manage` modes but uses compact tabs and a compact quiet/borderless SearchField. Quick Log no longer exposes meal-category or source filter rows.
+
+The Quick Log composition is now:
+- compact shared Food mode tabs
+- compact quiet Search
+- in-flow shared Photo / Barcode / Voice / Manual method grid
+- shared `FoodShelfCarousel` Top Picks shelf when Search is empty
+- shared Today-family `RecordSection -> RecordList -> FoodEntryRow` Meal Library below
+
+Top Picks intentionally has no See All affordance. It is a horizontal snapping carousel built from a deduplicated mix of recently logged and favorite food templates. Search hides the shelf and filters the full Meal Library directly.
+
+The prior floating `QuickLogActionDock` is retired in favor of `QuickLogMethodGrid`, so the four assisted/manual entry methods belong to the page hierarchy rather than competing with Bottom Nav.
+
+Logging an existing food now uses the reusable centered `FoodLogComposer` instead of the retired anchored food-category popover. The composer lets the user choose Breakfast / Lunch / Dinner / Snack, adjust servings in 0.25 increments, preview scaled nutrition, and explicitly confirm with Log Food. Preview reducer-owned logging persists the selected serving multiplier and scaled nutrition for both current Quick Log and History Adjustment flows.
+
+Today remains byte-for-byte untouched. This increment changes only Modernization Preview food presentation/state and shared Preview components; it does not alter production Brain/domain/Firebase/auth/billing behavior.
+
 ## 2026-10-03 remaining reusable-pattern extraction
 
 The Modernization Preview now treats screen files as route/data composition rather than visual-component owners. Today remains the immutable calibration screen and is not modified by this extraction.

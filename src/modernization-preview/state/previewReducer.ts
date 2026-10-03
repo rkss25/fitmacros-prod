@@ -37,8 +37,8 @@ export type PreviewAction =
   | { type: 'SET_HISTORY_RANGE'; range: PreviewState['historyRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_INSIGHTS_RANGE'; range: PreviewState['insightsRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_OVERLAY'; overlay: PreviewOverlay }
-  | { type: 'LOG_FOOD'; templateId: string; category: MealCategory }
-  | { type: 'LOG_FOOD_ON_DATE'; templateId: string; category: MealCategory; date: string }
+  | { type: 'LOG_FOOD'; templateId: string; category: MealCategory; servings?: number }
+  | { type: 'LOG_FOOD_ON_DATE'; templateId: string; category: MealCategory; date: string; servings?: number }
   | { type: 'DELETE_FOOD_LOG'; logId: string }
   | { type: 'ADD_WEIGHT_CHECKIN'; weightKg: number; photoAttached?: boolean }
   | { type: 'DELETE_WEIGHT_CHECKIN'; checkInId: string }
@@ -92,6 +92,22 @@ function cloneSimulator() {
 function previewTimestamp(sequence: number) {
   const base = Date.UTC(2026, 8, 27, 12, 0, 0);
   return new Date(base + sequence * 60_000).toISOString();
+}
+
+function normalizeServings(value?: number) {
+  if (!Number.isFinite(value) || !value) return 1;
+  return Math.max(0.25, Math.min(12, Math.round(value * 4) / 4));
+}
+
+function scaleNutrition(value: number, servings: number) {
+  const scaled = value * servings;
+  return Number.isInteger(scaled) ? scaled : Math.round(scaled * 10) / 10;
+}
+
+function loggedServingLabel(baseServing: string, servings: number) {
+  if (servings === 1) return baseServing;
+  const amount = Number.isInteger(servings) ? servings.toFixed(0) : servings.toFixed(2).replace(/0$/, '');
+  return `${amount} servings · ${baseServing} each`;
 }
 
 function withToast(state: PreviewState, message: string, tone: 'success' | 'info' | 'error' = 'success') {
@@ -267,6 +283,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
     case 'LOG_FOOD': {
       const template = state.foodTemplates.find((item) => item.id === action.templateId);
       if (!template) return state;
+      const servings = normalizeServings(action.servings);
       const nextId = state.nextId + 1;
       const nextState: PreviewState = {
         ...state,
@@ -280,14 +297,15 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             name: template.name,
             description: template.description,
             details: template.details,
-            serving: template.serving,
+            serving: loggedServingLabel(template.serving, servings),
+            servings,
             photoAttached: template.photoAttached,
             category: action.category,
             timestamp: previewTimestamp(state.nextId),
-            calories: template.calories,
-            proteinG: template.proteinG,
-            carbsG: template.carbsG,
-            fatG: template.fatG,
+            calories: scaleNutrition(template.calories, servings),
+            proteinG: scaleNutrition(template.proteinG, servings),
+            carbsG: scaleNutrition(template.carbsG, servings),
+            fatG: scaleNutrition(template.fatG, servings),
           },
           ...state.foodLogs,
         ],
@@ -300,10 +318,12 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
     case 'LOG_FOOD_ON_DATE': {
       const template = state.foodTemplates.find((item) => item.id === action.templateId);
       if (!template) return state;
+      const servings = normalizeServings(action.servings);
       const timestamp = `${action.date}T12:${String(state.nextId % 60).padStart(2, '0')}:00.000Z`;
       const nextState: PreviewState = {
         ...state,
         nextId: state.nextId + 1,
+        overlay: null,
         foodLogs: [
           {
             id: `preview-history-log-${state.nextId}`,
@@ -311,14 +331,15 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             name: template.name,
             description: template.description,
             details: template.details,
-            serving: template.serving,
+            serving: loggedServingLabel(template.serving, servings),
+            servings,
             photoAttached: template.photoAttached,
             category: action.category,
             timestamp,
-            calories: template.calories,
-            proteinG: template.proteinG,
-            carbsG: template.carbsG,
-            fatG: template.fatG,
+            calories: scaleNutrition(template.calories, servings),
+            proteinG: scaleNutrition(template.proteinG, servings),
+            carbsG: scaleNutrition(template.carbsG, servings),
+            fatG: scaleNutrition(template.fatG, servings),
           },
           ...state.foodLogs,
         ],

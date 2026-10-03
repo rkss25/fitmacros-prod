@@ -41,6 +41,7 @@ export function FoodEntryRow({
   onPress,
   supportingContent,
   compact = true,
+  showSource = true,
   presentation: _presentation = 'divider',
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
@@ -49,6 +50,7 @@ export function FoodEntryRow({
   onPress?: () => void;
   supportingContent?: ReactNode;
   compact?: boolean;
+  showSource?: boolean;
   presentation?: 'card' | 'divider';
 }) {
   const template = 'source' in food ? food : undefined;
@@ -66,7 +68,7 @@ export function FoodEntryRow({
       metadata={(
         <>
           <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />
-          {source && !logged ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{source}</PreviewText> : null}
+          {showSource && source && !logged ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMeta}>{source}</PreviewText> : null}
           {supportingContent}
         </>
       )}

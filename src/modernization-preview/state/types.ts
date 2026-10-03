@@ -69,6 +69,7 @@ export type PreviewFoodLog = {
   details?: string;
   photoAttached?: boolean;
   serving?: string;
+  servings?: number;
   category: MealCategory;
   timestamp: string;
   calories: number;
@@ -140,7 +141,7 @@ export type PreviewSimulatorState = {
 export type PreviewOverlay =
   | null
   | { type: 'search' }
-  | { type: 'food-category'; templateId: string }
+  | { type: 'log-food'; templateId: string; date?: string }
   | { type: 'food-details'; logId: string }
   | { type: 'history-day'; date: string }
   | { type: 'adjustment-add-food'; date: string }

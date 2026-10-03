@@ -29,6 +29,8 @@ const required = [
   'src/modernization-preview/components/PreviewOverlayHost.tsx',
   'src/modernization-preview/components/Status.tsx',
   'src/modernization-preview/components/FoodWorkspace.tsx',
+  'src/modernization-preview/components/FoodShelf.tsx',
+  'src/modernization-preview/components/FoodLogComposer.tsx',
   'src/modernization-preview/components/Analytics.tsx',
   'src/modernization-preview/components/HeroCarousel.tsx',
   'src/modernization-preview/components/MaterialFill.tsx',
@@ -261,7 +263,12 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  if (!foodScreen.includes('tone="positive" size={30}')) fail('Quick Log Add/success actions must use the bright positive material family.');
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "type: 'log-food'"]) {
+    if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
+  }
+  for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
+    if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore the retired filter/dock/category-popover structure: ${forbidden}`);
+  }
   if (!foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must use the shared fast tap-pop feedback.');
 }
 
@@ -450,7 +457,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
     'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
-    'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
+    'QuickLogMethodGrid', 'FoodWorkspace', 'FoodShelfCarousel', 'FoodShelfCard', 'FoodLogActionButton', 'FoodLogComposer', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
     'MetricRing', 'MetricBar', 'HistorySummaryHero', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
     'SimulatorOutlookHero', 'SimulatorInfluenceGrid', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
@@ -646,6 +653,9 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
   if (!reducer.includes("case 'SAVE_AUTO_LOG'")) fail('Preview Auto-Log schedule mutations are not reducer-owned.');
   if (!types.includes('assistedUsage:')) fail('Preview assisted-entry quota simulation state is missing.');
   if (!reducer.includes("case 'INCREMENT_ASSISTED_USAGE'")) fail('Preview assisted-entry usage mutations are not reducer-owned.');
+  for (const token of ["type: 'log-food'", 'servings?: number']) if (!types.includes(token)) fail(`Preview food-log serving/overlay contract is missing: ${token}`);
+  for (const token of ['normalizeServings', 'scaleNutrition', 'loggedServingLabel', "case 'LOG_FOOD':", "case 'LOG_FOOD_ON_DATE':"]) if (!reducer.includes(token)) fail(`Preview serving-aware food logging is missing: ${token}`);
+  if (types.includes("type: 'food-category'")) fail('Retired food-category popover overlay must not return.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
@@ -668,6 +678,12 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
     if (host.includes(forbiddenLocal)) fail(`PreviewOverlayHost still owns premature screen-local implementation: ${forbiddenLocal}`);
   }
   for (const shared of ["from './FoodWorkspace'", "from './Simulator'"]) if (!host.includes(shared)) fail(`PreviewOverlayHost is not consuming canonical shared composer module: ${shared}`);
+  for (const token of ["from './FoodLogComposer'", "overlay.type === 'log-food'", '<FoodLogComposer', "type: 'LOG_FOOD'", "type: 'LOG_FOOD_ON_DATE'"]) {
+    if (!host.includes(token)) fail(`Shared food-log confirmation routing is missing: ${token}`);
+  }
+  for (const forbidden of ["overlay.type === 'food-category'", 'function FoodCategoryPopover(', 'pendingFoodId', 'inlineCategoryPicker']) {
+    if (host.includes(forbidden)) fail(`PreviewOverlayHost must not restore the retired inline/category logging path: ${forbidden}`);
+  }
 }
 
 // Every reusable pattern outside Today must have one shared owner.
@@ -696,8 +712,21 @@ if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
-  for (const token of ['SelectionPill', 'FieldGrid', 'InsetSurface', 'variant="floating"']) if (!foodWorkspace.includes(token)) fail(`Food workspace shared-pattern convergence is missing: ${token}`);
-  for (const forbidden of ['styles.dayChip', 'styles.twoColumn', 'styles.flexField', 'theme.shadows.raised']) if (foodWorkspace.includes(forbidden)) fail(`Food workspace must not restore local reusable layout/surface ownership: ${forbidden}`);
+  for (const token of ['SelectionPill', 'FieldGrid', 'InsetSurface', 'QuickLogMethodGrid', 'compact', 'quiet', 'methodGrid']) if (!foodWorkspace.includes(token)) fail(`Food workspace shared-pattern convergence is missing: ${token}`);
+  for (const forbidden of ['QuickLogActionDock', 'styles.actionDock', 'styles.dayChip', 'styles.twoColumn', 'styles.flexField', 'theme.shadows.raised']) if (foodWorkspace.includes(forbidden)) fail(`Food workspace must not restore local reusable layout/surface ownership: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
+  const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', 'PreviewSurface', 'FoodThumbnail', 'InlineNutritionMetrics']) {
+    if (!foodShelf.includes(token)) fail(`Shared Top Picks food-shelf contract is missing: ${token}`);
+  }
+  if (foodShelf.includes('See All') || foodShelf.includes('See all')) fail('Top Picks must remain carousel-only without a See All affordance.');
+}
+if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
+  const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
+  for (const token of ['export function FoodLogComposer', 'title="Log Food"', 'SelectionChips', 'Decrease serving', 'Increase serving', '0.25', 'MetricGrid', 'Log Food']) {
+    if (!foodLogComposer.includes(token)) fail(`Shared food-log confirmation composer is missing: ${token}`);
+  }
 }
 if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {
   const profilePremium = read('src/modernization-preview/components/ProfileMorePremium.tsx');
@@ -725,7 +754,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 }
 
 const sharedConsumers = [
-  ['src/modernization-preview/screens/PreviewFoodScreen.tsx', ['FoodWorkspace', 'QuickLogActionDock']],
+  ['src/modernization-preview/screens/PreviewFoodScreen.tsx', ['FoodWorkspace', 'QuickLogMethodGrid', 'FoodShelfCarousel', 'FoodLogActionButton']],
   ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['InsightsOverallProgressHero', 'InsightsTrendExplorer', 'SimulatorOutlookHero', 'ScenarioSummaryCard', 'SimulatorInfluenceGrid']],
   ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', ['HistorySummaryHero']],
   ['src/modernization-preview/screens/PreviewMoreScreen.tsx', ['MoreSection', 'MoreProfileSummary', 'PremiumUpsellCard', 'NavigationRow', 'PreferenceControlRow', 'AccentPicker']],
@@ -829,8 +858,12 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
-  for (const token of ['QuickLogActionDock', 'PreviewSurface', 'variant="floating"']) if (!foodWorkspace.includes(token)) fail(`Quick Log dock must consume the canonical floating surface: ${token}`);
-  for (const forbidden of ['backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border', 'theme.shadows.raised]']) if (foodWorkspace.includes(forbidden)) fail(`Quick Log dock must not reconstruct floating-surface styling: ${forbidden}`);
+  for (const token of ['QuickLogMethodGrid', 'methodGrid', 'methodAction', '<IconStage size={24}><Icon size={22}', 'compact', 'quiet']) {
+    if (!foodWorkspace.includes(token)) fail(`Quick Log compact in-flow method/search contract is missing: ${token}`);
+  }
+  for (const forbidden of ['QuickLogActionDock', 'variant="floating"', 'styles.actionDock']) {
+    if (foodWorkspace.includes(forbidden)) fail(`Quick Log must not restore the floating action dock: ${forbidden}`);
+  }
 }
 for (const file of ['src/modernization-preview/screens/PreviewFoodScreen.tsx', 'src/modernization-preview/screens/PreviewHistoryScreen.tsx']) {
   const source = read(file);

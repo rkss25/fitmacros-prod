@@ -12,7 +12,6 @@ import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodEntryRow } from './DomainRows';
-import { PreviewSurface } from './PreviewSurface';
 import { FieldGrid, InsetSurface } from './AppPatterns';
 
 export type FoodWorkspaceFilterOption<T extends string> = { value: T; label: string };
@@ -50,13 +49,21 @@ export function FoodWorkspace<PrimaryFilter extends string, SecondaryFilter exte
         accessibilityLabel="Food mode"
         value={mode}
         onChange={onModeChange}
+        compact
         options={[
           { value: 'quick-log', label: 'Quick Log' },
           { value: 'auto-log', label: 'Auto-Log' },
           { value: 'manage', label: 'Manage' },
         ]}
       />
-      <SearchField value={search} onChangeText={onSearchChange} placeholder="Search for a food, brand or barcode…" />
+      <SearchField
+        value={search}
+        onChangeText={onSearchChange}
+        placeholder="Search foods, meals or brands…"
+        compact
+        quiet
+      />
+      {quickActions}
       {primaryFilter && primaryOptions && onPrimaryFilterChange ? (
         <QuickFilterRow<PrimaryFilter>
           accessibilityLabel="Primary food filter"
@@ -74,7 +81,6 @@ export function FoodWorkspace<PrimaryFilter extends string, SecondaryFilter exte
         />
       ) : null}
       {children}
-      {quickActions}
     </>
   );
 }
@@ -86,23 +92,27 @@ type QuickLogAction = {
   onPress: () => void;
 };
 
-export function QuickLogActionDock({ actions }: { actions: ReadonlyArray<QuickLogAction> }) {
+export function QuickLogMethodGrid({ actions }: { actions: ReadonlyArray<QuickLogAction> }) {
   const theme = usePreviewTheme();
   return (
-    <PreviewSurface accessibilityRole="toolbar" accessibilityLabel="Quick Log capture methods" variant="floating" style={styles.actionDock}>
+    <View accessibilityRole="toolbar" accessibilityLabel="Quick Log capture methods" style={styles.methodGrid}>
       {actions.map(({ key, label, icon: Icon, onPress }) => (
         <Pressable
           key={key}
           accessibilityRole="button"
           accessibilityLabel={`${label} log`}
           onPress={onPress}
-          style={({ pressed }) => [styles.action, pressed && { transform: [{ scale: 1.04 }] }]}
+          style={({ pressed }) => [
+            styles.methodAction,
+            { backgroundColor: theme.colors.surfaceNeutral },
+            pressed && { transform: [{ scale: 1.04 }] },
+          ]}
         >
           <IconStage size={24}><Icon size={22} color={theme.accent.foreground} /></IconStage>
-          <PreviewText variant="caption" style={{ color: theme.accent.foreground, fontSize: 9.5, lineHeight: 12 }}>{label}</PreviewText>
+          <PreviewText variant="caption" style={styles.methodLabel}>{label}</PreviewText>
         </Pressable>
       ))}
-    </PreviewSurface>
+    </View>
   );
 }
 
@@ -231,8 +241,9 @@ export function AutoLogComposer({
 }
 
 const styles = StyleSheet.create({
-  actionDock: { width: '100%', maxWidth: 520, minHeight: 54, flexDirection: 'row', justifyContent: 'space-around', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs },
-  action: { flex: 1, minWidth: 58, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  methodGrid: { width: '100%', flexDirection: 'row', gap: previewSpacing.xs },
+  methodAction: { flex: 1, minWidth: 0, minHeight: 66, borderRadius: previewRadii.card, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: previewSpacing.xs },
+  methodLabel: { fontSize: 10.5, lineHeight: 13 },
   occurrence: { padding: previewSpacing.xs, gap: previewSpacing.xs },
   occurrenceTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   dayRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

@@ -426,7 +426,17 @@ export function DateNavigator({
   );
 }
 
-export function SearchField({ value, onChangeText, placeholder = 'Search', onEscape, onKeyPress, onSubmit, autoFocus = false }: {
+export function SearchField({
+  value,
+  onChangeText,
+  placeholder = 'Search',
+  onEscape,
+  onKeyPress,
+  onSubmit,
+  autoFocus = false,
+  compact = false,
+  quiet = false,
+}: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
@@ -434,13 +444,17 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
   onKeyPress?: (key: string) => void;
   onSubmit?: () => void;
   autoFocus?: boolean;
+  compact?: boolean;
+  quiet?: boolean;
 }) {
   const theme = usePreviewTheme();
   const Search = previewIcons.topSearch;
   const Close = previewIcons.close;
   return (
     <View style={styles.searchWrap}>
-      <View style={[styles.searchIcon, { pointerEvents: "none" }]}><Search size={17} color={theme.colors.neutralIcon} /></View>
+      <View style={[styles.searchIcon, compact && styles.searchIconCompact, { pointerEvents: 'none' }]}>
+        <Search size={compact ? 16 : 17} color={theme.colors.neutralIcon} />
+      </View>
       <FormControl
         value={value}
         onChangeText={onChangeText}
@@ -454,11 +468,25 @@ export function SearchField({ value, onChangeText, placeholder = 'Search', onEsc
           onKeyPress?.(key);
         }}
         onSubmitEditing={onSubmit}
-        style={styles.searchInput}
+        style={[
+          styles.searchInput,
+          compact && styles.searchInputCompact,
+          quiet && {
+            backgroundColor: theme.colors.surfaceNeutral,
+            borderColor: 'transparent',
+            borderWidth: 0,
+          },
+        ]}
       />
       {value ? (
-        <View style={styles.clearIcon}>
-          <IconButton framed size={32} label="Clear search" onPress={() => onChangeText('')} icon={<Close size={15} color={theme.colors.neutralIcon} />} />
+        <View style={[styles.clearIcon, compact && styles.clearIconCompact]}>
+          <IconButton
+            framed={!quiet}
+            size={compact ? 30 : 32}
+            label="Clear search"
+            onPress={() => onChangeText('')}
+            icon={<Close size={14} color={theme.colors.neutralIcon} />}
+          />
         </View>
       ) : null}
     </View>
@@ -589,8 +617,11 @@ const styles = StyleSheet.create({
   dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
   searchWrap: { position: 'relative' },
   searchIcon: { position: 'absolute', left: 15, top: 15, zIndex: 2 },
+  searchIconCompact: { left: 14, top: 12 },
   clearIcon: { position: 'absolute', right: 7, top: 7, zIndex: 2 },
+  clearIconCompact: { right: 5, top: 5 },
   searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: previewRadii.pill },
+  searchInputCompact: { minHeight: 40, paddingLeft: 38, paddingRight: 40, fontSize: 14 },
   pill: { minHeight: 18, minWidth: 30, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },

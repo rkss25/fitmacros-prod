@@ -14,7 +14,9 @@ export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepP
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
 export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
 export { ComposerLayout, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
-export { QuickLogActionDock, FoodWorkspace, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
+export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
+export { FoodLogActionButton, FoodShelfCard, FoodShelfCarousel } from './FoodShelf';
+export { FoodLogComposer } from './FoodLogComposer';
 export { AppStateView, ToastHost } from './Feedback';
 export { MetricRing, MetricBar, HistorySummaryHero, NutritionSummaryHero, WeightSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
 export { HeroCarousel } from './HeroCarousel';

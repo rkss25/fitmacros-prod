@@ -15,11 +15,11 @@ import { FormControl } from './FormControl';
 import { FoodThumbnail, WeightThumbnail, RecordList, RecordSection } from './Records';
 import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
-import { AutoLogComposer, MealCategoryPicker, MEAL_CATEGORY_OPTIONS } from './FoodWorkspace';
+import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
+import { FoodLogComposer } from './FoodLogComposer';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
 
-const CATEGORIES = MEAL_CATEGORY_OPTIONS;
 
 export function PreviewOverlayHost() {
   const { state, dispatch } = usePreviewState();
@@ -30,7 +30,30 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'camera') {
     return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={() => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode } }); }} />;
   }
-  if (overlay.type === 'food-category') return <FoodCategoryPopover templateId={overlay.templateId} />;
+  if (overlay.type === 'log-food') {
+    const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
+    if (!template) return null;
+    const recentLog = state.foodLogs.find((item) => item.templateId === template.id);
+    return (
+      <FoodLogComposer
+        template={template}
+        initialCategory={recentLog?.category || 'Lunch'}
+        onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
+        onSubmit={({ category, servings }) => {
+          if (overlay.date) {
+            dispatch({ type: 'LOG_FOOD_ON_DATE', templateId: template.id, category, servings, date: overlay.date });
+            return;
+          }
+          dispatch({ type: 'SET_QUICK_LOG_ACTION', templateId: template.id, status: 'loading' });
+          dispatch({ type: 'SET_OVERLAY', overlay: null });
+          setTimeout(() => {
+            dispatch({ type: 'LOG_FOOD', templateId: template.id, category, servings });
+            setTimeout(() => dispatch({ type: 'CLEAR_QUICK_LOG_ACTION' }), 700);
+          }, 120);
+        }}
+      />
+    );
+  }
   if (overlay.type === 'food-details') return <FoodDetailsSheet logId={overlay.logId} />;
   if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
@@ -180,7 +203,6 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
   const [query, setQuery] = useState('');
-  const [pendingFoodId, setPendingFoodId] = useState<string | null>(null);
   const visible = state.foodTemplates.filter((item) => item.source === 'template').filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
   const logs = state.foodLogs.filter((item) => item.timestamp.startsWith(date));
   const totals = logs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
@@ -191,20 +213,18 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
       <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
       <RecordSection title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
       <RecordList items={visible} keyExtractor={(food) => food.id} resetKey={query} emptyText="No foods match this search." renderItem={(food) => (
-        <View key={food.id}>
-          <FoodEntryRow food={food}
-            trailing={<CircularActionButton label={`Add ${food.name}`} tone="accent" size={30} onPress={() => setPendingFoodId((current) => current === food.id ? null : food.id)} icon={<Add size={17} color="#FFFFFF" />} />}
-          />
-          {pendingFoodId === food.id ? (
-            <View style={[styles.inlineCategoryPicker, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-              <PreviewText variant="caption" tone="muted">Log as</PreviewText>
-              <MealCategoryPicker compact onSelect={(category) => {
-                dispatch({ type: 'LOG_FOOD_ON_DATE', templateId: food.id, category, date });
-                setPendingFoodId(null);
-              }} />
-            </View>
-          ) : null}
-        </View>
+        <FoodEntryRow
+          food={food}
+          trailing={(
+            <CircularActionButton
+              label={`Add ${food.name}`}
+              tone="accent"
+              size={30}
+              onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id, date } })}
+              icon={<Add size={17} color="#FFFFFF" />}
+            />
+          )}
+        />
       )} />
       </RecordSection>
     </ComposerLayout>
@@ -292,26 +312,6 @@ function formatTime(timestamp: string) {
 }
 function formatDateTime(timestamp: string) {
   return `${new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} · ${formatTime(timestamp)}`;
-}
-
-function FoodCategoryPopover({ templateId }: { templateId: string }) {
-  const { state, dispatch } = usePreviewState();
-  const item = state.foodTemplates.find((food) => food.id === templateId);
-  const rowIndex = Math.max(0, state.foodTemplates.findIndex((food) => food.id === templateId));
-  const anchorTop = Math.min(420, 190 + rowIndex * 46);
-  return (
-    <AnchoredPopover top={anchorTop} onDismiss={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <PreviewText variant="caption" tone="muted">Log {item?.name || 'food'} as</PreviewText>
-      <MealCategoryPicker onSelect={(category) => {
-        dispatch({ type: 'SET_QUICK_LOG_ACTION', templateId, status: 'loading' });
-        dispatch({ type: 'SET_OVERLAY', overlay: null });
-        setTimeout(() => {
-          dispatch({ type: 'LOG_FOOD', templateId, category });
-          setTimeout(() => dispatch({ type: 'CLEAR_QUICK_LOG_ACTION' }), 700);
-        }, 350);
-      }} />
-    </AnchoredPopover>
-  );
 }
 
 function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string }) {
@@ -599,7 +599,6 @@ const styles = StyleSheet.create({
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   foodDetailsNarrative: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: previewSpacing.sm, gap: 4 },
   foodDetailsNarrativeText: { lineHeight: 18 },
-  inlineCategoryPicker: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 4, marginBottom: 4 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },

@@ -24,6 +24,18 @@ describe('Modernization Preview reducer', () => {
     expect(initial.foodLogs).toHaveLength(createInitialPreviewState().foodLogs.length);
   });
 
+  it('scales serving-aware Quick Log nutrition without mutating the saved template', () => {
+    const initial = createInitialPreviewState();
+    const template = initial.foodTemplates.find((item) => item.id === 'food-chicken');
+    const next = previewReducer(initial, { type: 'LOG_FOOD', templateId: 'food-chicken', category: 'Lunch', servings: 1.5 });
+
+    expect(next.foodLogs[0]?.servings).toBe(1.5);
+    expect(next.foodLogs[0]?.serving).toContain('1.5 servings');
+    expect(next.foodLogs[0]?.calories).toBe(Math.round((template?.calories || 0) * 1.5 * 10) / 10);
+    expect(next.foodLogs[0]?.proteinG).toBe(Math.round((template?.proteinG || 0) * 1.5 * 10) / 10);
+    expect(initial.foodTemplates.find((item) => item.id === 'food-chicken')).toEqual(template);
+  });
+
 
   it('preserves manual photo and details through logging without a saved template', () => {
     const initial = createInitialPreviewState();

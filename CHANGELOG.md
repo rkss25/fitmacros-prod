@@ -1,3 +1,15 @@
+## 2026-10-03 — Reimagine Quick Log as a recipe-library workspace
+
+- Reworked Preview Quick Log into a compact recipe-library composition using the approved authenticated Today theme.
+- Removed Quick Log's meal/category and Recent/Favorites/Templates/System filter rows; Recent + Favorites now feed a shared Top Picks carousel while the full collection remains the Meal Library.
+- Added shared `FoodShelfCarousel`, `FoodShelfCard`, and `FoodLogActionButton` components with snapping horizontal browsing, food imagery, semantic nutrition and shared Accent actions.
+- Replaced the floating `QuickLogActionDock` with the in-flow shared `QuickLogMethodGrid` for Photo, Barcode, Voice and Manual entry.
+- Added compact/quiet shared SearchField support and applied compact Food mode tabs/search without creating screen-local styling.
+- Added the reusable `FoodLogComposer` confirmation modal with meal selection, 0.25-serving stepper, live scaled nutrition preview, Cancel and Log Food actions.
+- Retired the food-category popover/inline category logging paths; Quick Log and History Adjustment now use the same shared FoodLogComposer.
+- Extended temporary Preview food logs with an optional serving multiplier and reducer-owned nutrition scaling while preserving saved template nutrition.
+- Preserved Today source, shared Bottom/Top Nav, Brain/domain/Firebase/auth/billing logic, dependencies and lockfiles.
+
 ## 2026-10-03 — Share remaining Preview UI patterns
 
 - Extracted reusable non-Today UI patterns into canonical shared components while leaving Today unchanged as the visual calibration baseline.
