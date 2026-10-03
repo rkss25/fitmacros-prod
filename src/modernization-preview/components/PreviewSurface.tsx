@@ -1,10 +1,10 @@
 import { forwardRef, type PropsWithChildren } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { previewAuthenticatedSurfaceGeometry, previewRadii } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
-export type PreviewSurfaceVariant = 'section' | 'elevated' | 'hero' | 'today' | 'transparent';
+export type PreviewSurfaceVariant = 'primary' | 'floating' | 'transparent';
 
 type PreviewSurfaceProps = PropsWithChildren<ViewProps & {
   variant?: PreviewSurfaceVariant;
@@ -13,31 +13,19 @@ type PreviewSurfaceProps = PropsWithChildren<ViewProps & {
 /**
  * Canonical authenticated surface owner.
  *
- * The "today" variant is the visual calibration baseline: borderless,
- * 22px geometry, surfaceHero fill and the shared Today edge shadow.
- * Higher-level cards/sections may add layout/padding, but must not
- * re-implement surface fill/border/radius/shadow ownership.
+ * "primary" is derived from the approved authenticated baseline established on Today:
+ * borderless surfaceHero fill, 22px geometry and the shared authenticated edge lift.
+ * "floating" owns elevated app surfaces such as transient docks and action feedback.
+ * Higher-level components own composition/behavior only; they must not recreate
+ * fill/border/radius/shadow rules.
  */
 export const PreviewSurface = forwardRef<View, PreviewSurfaceProps>(function PreviewSurface(
-  { children, variant = 'section', style, ...props },
+  { children, variant = 'primary', style, ...props },
   ref,
 ) {
   const theme = usePreviewTheme();
-  const bordered = variant === 'section' || variant === 'elevated' || variant === 'hero';
-  const surfaceStyle = variant === 'today'
-    ? { backgroundColor: theme.colors.surfaceHero, borderColor: 'transparent' }
-    : variant === 'transparent'
-      ? { backgroundColor: 'transparent', borderColor: 'transparent' }
-      : variant === 'hero'
-        ? { backgroundColor: theme.colors.surfaceHero, borderColor: theme.colors.borderStrong }
-        : { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border };
-  const shadow = variant === 'today'
-    ? theme.shadows.todaySurface
-    : variant === 'hero'
-      ? theme.shadows.raised
-      : variant === 'elevated'
-        ? theme.shadows.subtle
-        : undefined;
+  const floating = variant === 'floating';
+  const transparent = variant === 'transparent';
 
   return (
     <View
@@ -45,11 +33,14 @@ export const PreviewSurface = forwardRef<View, PreviewSurfaceProps>(function Pre
       {...props}
       style={[
         styles.base,
-        bordered && styles.bordered,
-        variant === 'today' && styles.today,
-        variant === 'transparent' && styles.transparent,
-        surfaceStyle,
-        shadow,
+        transparent
+          ? { backgroundColor: 'transparent' }
+          : floating
+            ? { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }
+            : { backgroundColor: theme.colors.surfaceHero },
+        floating && styles.floating,
+        floating ? theme.shadows.raised : !transparent ? theme.shadows.authenticatedSurface : undefined,
+        transparent && styles.transparent,
         style,
       ]}
     >
@@ -60,14 +51,10 @@ export const PreviewSurface = forwardRef<View, PreviewSurfaceProps>(function Pre
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: previewRadii.card,
-  },
-  bordered: {
-    borderWidth: 1,
-  },
-  today: {
-    borderWidth: 0,
     borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius,
+  },
+  floating: {
+    borderWidth: StyleSheet.hairlineWidth,
   },
   transparent: {
     borderWidth: 0,

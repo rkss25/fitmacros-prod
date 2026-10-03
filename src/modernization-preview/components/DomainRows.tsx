@@ -40,8 +40,8 @@ export function FoodEntryRow({
   trailing,
   onPress,
   supportingContent,
-  compact = false,
-  presentation = 'card',
+  compact = true,
+  presentation: _presentation = 'divider',
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
@@ -72,7 +72,6 @@ export function FoodEntryRow({
       )}
       trailing={trailing}
       compact={compact}
-      card={presentation === 'card'}
     />
   );
 }
@@ -97,7 +96,6 @@ export function WeightEntryRow({ item, previousWeightKg, trailing }: { item: Pre
         </View>
       )}
       trailing={trailing}
-      card
     />
   );
 }
@@ -127,7 +125,6 @@ export function DailyBreakdownRow({
       detail={`Logged ${foods} foods`}
       metadata={<InlineNutritionMetrics calories={calories} proteinG={proteinG} carbsG={carbsG} fatG={fatG} />}
       trailing={trailing}
-      card
     />
   );
 }

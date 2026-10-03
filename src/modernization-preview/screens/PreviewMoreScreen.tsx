@@ -8,42 +8,23 @@ import type { PreviewRoute } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SurfaceCard } from '../components/Cards';
 import { PreviewText } from '../components/PreviewText';
-import { RecordRowShell } from '../components/Records';
+import { RecordRowShell, RecordVisualSlot } from '../components/Records';
 import { SelectionChips } from '../components/Controls';
 import { Button } from '../components/Button';
 import { MoreSection } from '../components/ProfileMorePremium';
-
-const ROW_TINTS: Record<string, { bg: string; fg: string }> = {
-  search: { bg: '#EEF2F4', fg: '#62717D' },
-  notifications: { bg: '#E8F2FF', fg: '#527BB5' },
-  theme: { bg: '#F1E9FF', fg: '#7B5CB7' },
-  accent: { bg: '#E8F7F1', fg: '#3F8C6F' },
-  cookies: { bg: '#F8EFE2', fg: '#A46E35' },
-  support: { bg: '#E7F6F0', fg: '#2F8B69' },
-  troubleshooting: { bg: '#E7F2FF', fg: '#4D7FB6' },
-  faq: { bg: '#F3E8FF', fg: '#865DB1' },
-  status: { bg: '#E9F7EF', fg: '#3D9265' },
-  contact: { bg: '#E9F4FF', fg: '#477DB0' },
-  feedback: { bg: '#FFEAF0', fg: '#B55A73' },
-  terms: { bg: '#EAF2FF', fg: '#547AA7' },
-  privacy: { bg: '#F0E9FF', fg: '#7658A5' },
-  subscription: { bg: '#E7F6EF', fg: '#347D5E' },
-  delete: { bg: '#FFECEF', fg: '#B35A67' },
-  signout: { bg: '#EFF0F7', fg: '#5F657A' },
-};
 
 export default function PreviewMoreScreen() {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
   const Forward = previewIcons.forward;
 
-  const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: keyof typeof previewIcons, tintKey: string = route) => {
+  const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: keyof typeof previewIcons) => {
     const Icon = previewIcons[icon];
-    const tint = ROW_TINTS[tintKey] || { bg: theme.accent.surface, fg: theme.accent.foreground };
+    const iconColor = route === 'delete-account' ? theme.status.error : theme.colors.neutralIcon;
     return (
       <RecordRowShell
         key={label}
-        leading={<View style={[styles.rowIcon, { backgroundColor: tint.bg }]}><Icon size={16} color={tint.fg} /></View>}
+        leading={<RecordVisualSlot size={34} label={`${label} icon`}><Icon size={16} color={iconColor} /></RecordVisualSlot>}
         title={label}
         detail={detail}
         onPress={() => dispatch({ type: 'NAVIGATE', route })}
@@ -86,24 +67,24 @@ export default function PreviewMoreScreen() {
 
       <MoreSection title="Settings">
         <RecordRowShell
-          leading={<View style={[styles.rowIcon, { backgroundColor: ROW_TINTS.search.bg }]}><previewIcons.topSearch size={16} color={ROW_TINTS.search.fg} /></View>}
+          leading={<RecordVisualSlot size={34} label="Search icon"><previewIcons.topSearch size={16} color={theme.colors.neutralIcon} /></RecordVisualSlot>}
           title="Search"
           detail="Find pages and features"
           onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'search' } })}
           trailing={<Forward size={15} color={theme.colors.neutralIcon} />}
           compact
         />
-        {routeRow('notifications', 'Notifications', undefined, 'topNotifications', 'notifications')}
+        {routeRow('notifications', 'Notifications', undefined, 'topNotifications')}
         <View style={styles.settingBlock}>
           <View style={styles.settingLabel}>
-            <View style={[styles.rowIcon, { backgroundColor: ROW_TINTS.theme.bg }]}><previewIcons.theme size={16} color={ROW_TINTS.theme.fg} /></View>
+            <RecordVisualSlot size={34} label="Theme icon"><previewIcons.theme size={16} color={theme.colors.neutralIcon} /></RecordVisualSlot>
             <PreviewText variant="label" style={styles.settingText}>Theme</PreviewText>
           </View>
           <View style={styles.themeChips}><SelectionChips<PreviewThemeMode> values={[{ value: 'system', label: 'System' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} selected={state.themeMode} onChange={(mode) => dispatch({ type: 'SET_THEME', mode })} /></View>
         </View>
         <View style={styles.settingBlock}>
           <View style={styles.settingLabel}>
-            <View style={[styles.rowIcon, { backgroundColor: ROW_TINTS.accent.bg }]}><previewIcons.accent size={16} color={ROW_TINTS.accent.fg} /></View>
+            <RecordVisualSlot size={34} label="Accent icon"><previewIcons.accent size={16} color={theme.colors.neutralIcon} /></RecordVisualSlot>
             <PreviewText variant="label" style={styles.settingText}>Accent</PreviewText>
           </View>
           <View style={styles.swatchRow}>
@@ -125,28 +106,28 @@ export default function PreviewMoreScreen() {
             })}
           </View>
         </View>
-        {routeRow('cookies', 'Cookie Preferences', undefined, 'cookies', 'cookies')}
+        {routeRow('cookies', 'Cookie Preferences', undefined, 'cookies')}
       </MoreSection>
 
       <MoreSection title="Help & Support">
-        {routeRow('support', 'Support Center', undefined, 'support', 'support')}
-        {routeRow('troubleshooting', 'Troubleshooting', undefined, 'troubleshooting', 'troubleshooting')}
-        {routeRow('faq', 'FAQ', undefined, 'faq', 'faq')}
-        {routeRow('status', 'Status', undefined, 'status', 'status')}
-        {routeRow('contact', 'Contact', undefined, 'contact', 'contact')}
-        {routeRow('feedback', 'Send Feedback', undefined, 'feedback', 'feedback')}
+        {routeRow('support', 'Support Center', undefined, 'support')}
+        {routeRow('troubleshooting', 'Troubleshooting', undefined, 'troubleshooting')}
+        {routeRow('faq', 'FAQ', undefined, 'faq')}
+        {routeRow('status', 'Status', undefined, 'status')}
+        {routeRow('contact', 'Contact', undefined, 'contact')}
+        {routeRow('feedback', 'Send Feedback', undefined, 'feedback')}
       </MoreSection>
 
       <MoreSection title="Legal">
-        {routeRow('terms', 'Terms of Service', undefined, 'terms', 'terms')}
-        {routeRow('privacy', 'Privacy Policy', undefined, 'privacy', 'privacy')}
+        {routeRow('terms', 'Terms of Service', undefined, 'terms')}
+        {routeRow('privacy', 'Privacy Policy', undefined, 'privacy')}
       </MoreSection>
 
       <MoreSection title="Account">
-        {routeRow('subscription', 'Subscription', state.premium ? 'Premium plan' : 'Free plan', 'subscription', 'subscription')}
-        {routeRow('delete-account', 'Delete Account', undefined, 'account', 'delete')}
+        {routeRow('subscription', 'Subscription', state.premium ? 'Premium plan' : 'Free plan', 'subscription')}
+        {routeRow('delete-account', 'Delete Account', undefined, 'account')}
         <RecordRowShell
-          leading={<View style={[styles.rowIcon, { backgroundColor: ROW_TINTS.signout.bg }]}><previewIcons.signOut size={16} color={ROW_TINTS.signout.fg} /></View>}
+          leading={<RecordVisualSlot size={34} label="Sign out icon"><previewIcons.signOut size={16} color={theme.colors.neutralIcon} /></RecordVisualSlot>}
           title="Sign Out"
           onPress={() => dispatch({ type: 'SIGN_OUT_PREVIEW' })}
           compact
@@ -166,7 +147,6 @@ const styles = StyleSheet.create({
   crownCircle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   premiumTitle: { fontSize: 16, lineHeight: 21 },
   premiumDetail: { fontSize: 11, lineHeight: 15 },
-  rowIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   settingBlock: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 3 },
   settingLabel: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   settingText: { fontSize: 14, lineHeight: 18 },

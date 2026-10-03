@@ -1,3 +1,14 @@
+## 2026-10-03 — Authenticated foundation convergence
+
+- Renamed the shared screen-specific `todaySurface` ownership to the app-level `authenticatedSurface` contract while preserving the exact approved Light/Dark values.
+- Simplified `PreviewSurface` to canonical `primary`, `floating`, and `transparent` roles; comparable cards, heroes, sections and expandables now consume the same authenticated primary surface derived from Today.
+- Retired the competing record-card dialect. Record rows now use the continuous divider-list structure by default, RecordList no longer branches between gapped cards and divided rows, and food/weight/daily domain rows no longer create independent card surfaces.
+- Preserved Today source unchanged while keeping its explicit legacy compatibility props render-neutral; Plus/Food and History inherit the same structural record language automatically.
+- Removed More's hard-coded per-destination icon tint table and reused the shared neutral record visual slot, retaining destructive semantics only where meaningful.
+- Moved Quick Log's floating capture dock, top action toast, and shared app-state presentation onto canonical shared surfaces rather than locally reconstructing background/border/shadow geometry.
+- Added validation guards preventing screen-named authenticated surface ownership, legacy card-vs-divider row branches, More's local tint palette, or local Quick Log/feedback surface reconstruction from returning.
+- No Bottom Nav, Top Nav, Today screen source, HeroCarousel behavior, Brain/domain/Firebase/auth/billing logic, dependency, or lockfile changes were included.
+
 ## 2026-10-03 — Today-baseline shared foundation cleanup
 
 - Made the approved Today surface hierarchy the canonical authenticated Preview foundation without changing the Today screen.

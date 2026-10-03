@@ -11,7 +11,7 @@ import { hexToRgba } from '../foundation/material';
 
 export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
   return (
-    <PreviewSurface {...props} variant="elevated" style={[styles.surface, style]}>
+    <PreviewSurface {...props} variant="primary" style={[styles.surface, style]}>
       {children}
     </PreviewSurface>
   );
@@ -39,7 +39,7 @@ export function HeroCard({
 
   if (geometry === 'home') {
     return (
-      <PreviewSurface {...props} variant="today" style={[styles.homeHeroFrame, { height }]}>
+      <PreviewSurface {...props} variant="primary" style={[styles.homeHeroFrame, { height }]}>
         <View style={[styles.hero, styles.homeHero, homeSurfaceStyle, { height: '100%' }, style]}>
           {children}
         </View>
@@ -48,7 +48,7 @@ export function HeroCard({
   }
 
   return (
-    <PreviewSurface {...props} variant="hero" style={[styles.hero, { height }, style]}>
+    <PreviewSurface {...props} variant="primary" style={[styles.hero, { height }, style]}>
       {children}
     </PreviewSurface>
   );
@@ -111,7 +111,6 @@ export function SectionCard({
   icon,
   children,
   compact = false,
-  headerDivider = false,
   animateCount = false,
   style,
   ...props
@@ -122,34 +121,23 @@ export function SectionCard({
   trailing?: ReactNode;
   icon?: ReactNode;
   compact?: boolean;
-  headerDivider?: boolean;
   animateCount?: boolean;
 }>) {
   const theme = usePreviewTheme();
   const hasHeader = Boolean(title || trailing || icon);
 
-  if (headerDivider && hasHeader) {
-    return (
-      <PreviewSurface {...props} variant="section" style={[styles.section, styles.dividedSection, style]}>
-        <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} animateCount={animateCount} />
-        <View style={[styles.headerDivider, { backgroundColor: theme.colors.divider }]} />
-        <View style={[styles.dividedBody, compact && styles.compactDividedBody]}>{children}</View>
-      </PreviewSurface>
-    );
-  }
-
   return (
-    <PreviewSurface {...props} variant="section" style={[styles.section, compact && styles.compactSection, style]}>
+    <PreviewSurface {...props} variant="primary" style={[styles.section, style]}>
       {hasHeader ? (
-        <View style={styles.header}>
-          <View style={styles.headerCopy}>
-            {title ? <SectionHeading title={title} icon={icon} count={count} animateCount={animateCount} /> : null}
-            {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
-          </View>
-          {trailing}
-        </View>
+        <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} animateCount={animateCount} />
       ) : null}
-      {children}
+      <View style={[
+        styles.sectionBody,
+        !hasHeader && styles.sectionBodyNoHeader,
+        compact && styles.compactSectionBody,
+      ]}>
+        {children}
+      </View>
     </PreviewSurface>
   );
 }
@@ -174,22 +162,22 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   section: {
-    padding: previewSpacing.md,
-    gap: previewSpacing.sm,
+    overflow: 'hidden',
   },
-  dividedSection: { padding: 0, gap: 0, overflow: 'hidden' },
-  compactSection: {
-    paddingVertical: previewSpacing.xs,
+  sectionBody: {
+    paddingHorizontal: previewSpacing.md,
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 8,
+  },
+  sectionBodyNoHeader: {
+    paddingTop: previewSpacing.md,
+  },
+  compactSectionBody: {
     paddingHorizontal: previewSpacing.sm,
+    paddingTop: previewSpacing.xs,
+    paddingBottom: previewSpacing.xs,
     gap: previewSpacing.xxs,
-  },
-  compactDividedBody: { paddingVertical: previewSpacing.xs, paddingHorizontal: previewSpacing.sm },
-  header: {
-    minHeight: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: previewSpacing.xs,
   },
   structuredHeader: {
     minHeight: 50,
@@ -206,6 +194,4 @@ const styles = StyleSheet.create({
   headerIcon: { width: 22, height: 22, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   subtitle: { fontSize: 12, lineHeight: 16 },
-  headerDivider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
-  dividedBody: { paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
 });

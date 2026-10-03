@@ -277,15 +277,16 @@ if (exists('src/modernization-preview/components/Button.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36', 'borderless = false', 'showDivider={!borderless}', 'MeasuredReveal', 'EXPANDABLE_COLLAPSE_DURATION', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'previousPrimarySet', 'nextPrimarySet', 'transitionPrimaryKeys', 'addedKeys', 'removedKeys', 'mergedItems', 'requestAnimationFrame', 'focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 })', 'focusSection(rowRefs.current[anchorKey], { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'collapseAnchorYRef', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', 'primaryVisualItems', 'overflowVisualItems', '<MeasuredReveal visible={expanded}>', 'items.length === 0', 'items.length > pageSize', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'backgroundColor: theme.colors.surfaceNeutral']) if (!records.includes(token)) fail(`Today grouped-overflow + keyed mutation contract is missing: ${token}`);
-  for (const token of ["recordRows: { gap: 10 }", "dividedRecordRows: { gap: 0 }", "overflowRows: { paddingTop: 10 }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) if (!records.includes(token)) fail(`RecordList motion/spacing contract is missing: ${token}`);
+  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36', 'borderless = true', 'quietSurface = true', 'showDivider={!borderless}', 'MeasuredReveal', 'EXPANDABLE_COLLAPSE_DURATION', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'previousPrimarySet', 'nextPrimarySet', 'transitionPrimaryKeys', 'addedKeys', 'removedKeys', 'mergedItems', 'requestAnimationFrame', 'focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 })', 'focusSection(rowRefs.current[anchorKey], { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'collapseAnchorYRef', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', 'primaryVisualItems', 'overflowVisualItems', '<MeasuredReveal visible={expanded}>', 'items.length === 0', 'items.length > pageSize', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'backgroundColor: theme.colors.surfaceNeutral']) if (!records.includes(token)) fail(`Canonical authenticated grouped-overflow + keyed mutation contract is missing: ${token}`);
+  for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: 10 }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) if (!records.includes(token)) fail(`Canonical record-list structure is missing: ${token}`);
   if (!records.includes('compactRow: { minHeight: 64, paddingVertical: 10 }')) fail('Compact entry rows must keep the approved 64px minimum height and 10px vertical padding.');
   if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('RecordList must reveal all overflow records in one Show More action and collapse directly back to the initial five.');
-  for (const forbidden of ['visibleCount + pageSize', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList must not restore incremental paging, enter-only fades, per-row Show More/Less height ownership, layout warping, extra bottom spacing or bordered controls: ${forbidden}`);
+  for (const forbidden of ['visibleCount + pageSize', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'dividedRecordRows', 'dividedOverflowRows', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList/RecordRowShell must not restore competing card-vs-divider presentation ownership: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
   const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
-  for (const token of ["export type PreviewSurfaceVariant = 'section' | 'elevated' | 'hero' | 'today' | 'transparent'", "variant === 'today'", "backgroundColor: theme.colors.surfaceHero", "backgroundColor: theme.colors.surfaceSection", 'theme.colors.borderStrong', 'theme.shadows.todaySurface', 'theme.shadows.raised', 'theme.shadows.subtle', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!previewSurface.includes(token)) fail(`Canonical authenticated surface contract is missing: ${token}`);
+  for (const token of ["export type PreviewSurfaceVariant = 'primary' | 'floating' | 'transparent'", "variant = 'primary'", "variant === 'floating'", "backgroundColor: theme.colors.surfaceHero", "backgroundColor: theme.colors.surfaceRaised", 'theme.colors.border', 'theme.shadows.authenticatedSurface', 'theme.shadows.raised', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!previewSurface.includes(token)) fail(`Canonical authenticated surface contract is missing: ${token}`);
+  for (const forbidden of ["'today'", "'section'", "'hero'", "'elevated'", 'todaySurface', 'surfaceSection', 'borderStrong', 'theme.shadows.subtle']) if (previewSurface.includes(forbidden)) fail(`PreviewSurface must not restore screen-specific or legacy parallel surface ownership: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/modernization-preview/components/Cards.tsx') && exists('src/modernization-preview/components/Expandable.tsx')) {
@@ -297,15 +298,15 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   if (!controls.includes("tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral")) fail('Neutral CountPill fill must use the shared subtle neutral surface, independent of Accent family.');
   for (const token of ['AccentSelectionFill', 'MaterialFill', 'theme.accent.hover']) if (!controls.includes(token)) fail(`Shared textured Accent selection contract is missing: ${token}`);
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
-  for (const token of ['homeHeroFrame', "height: '100%'", 'homeSurfaceStyle', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%', '<PreviewSurface', 'variant="today"', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!cards.includes(token)) fail(`Home HeroCard normal-wrapper/corner-gradient contract is missing: ${token}`);
+  for (const token of ['homeHeroFrame', "height: '100%'", 'homeSurfaceStyle', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%', '<PreviewSurface', 'variant="primary"', 'previewAuthenticatedSurfaceGeometry.primaryRadius', '<SectionHeader', 'styles.sectionBody']) if (!cards.includes(token)) fail(`Approved authenticated card/hero composition contract is missing: ${token}`);
   for (const token of ["theme.mode === 'dark' ? 0.028 : 0.18", "'rgba(83, 139, 178, 0.028)'"]) if (!cards.includes(token)) fail(`Dark Hero atmospheric gradients/shadow must remain subtle: ${token}`);
   for (const forbidden of ['HomeHeroSurface', 'TodaySurfaceShapes']) if (cards.includes(forbidden)) fail(`Home HeroCard must not restore SVG-owned geometry: ${forbidden}`);
-  for (const token of ['quietSurface', "variant={quietSurface ? 'today' : borderless ? 'transparent' : 'section'}", 'backgroundColor: theme.colors.surfaceNeutral', 'previewAuthenticatedSurfaceGeometry.insetRadius', "mood?: 'positive' | 'neutral' | 'negative'", 'previewIcons.guidePositive', 'previewIcons.guideNeutral', 'previewIcons.guideNegative', '<HighlightIcon size={27}', 'EXPANDABLE_COLLAPSE_DURATION = 150']) if (!expandable.includes(token)) fail(`Guide/Food Log neutral surface + semantic Guide mood contract is missing: ${token}`);
+  for (const token of ['quietSurface', "variant={borderless && !quietSurface ? 'transparent' : 'primary'}", 'backgroundColor: theme.colors.surfaceNeutral', 'previewAuthenticatedSurfaceGeometry.insetRadius', "mood?: 'positive' | 'neutral' | 'negative'", 'previewIcons.guidePositive', 'previewIcons.guideNeutral', 'previewIcons.guideNegative', '<HighlightIcon size={27}', 'EXPANDABLE_COLLAPSE_DURATION = 150']) if (!expandable.includes(token)) fail(`Authenticated expandable/Guide contract is missing: ${token}`);
   if (expandable.includes('guideHighlight') || expandable.includes('insightGlyphWrap, { backgroundColor')) fail('Guide mood icon must not restore the filled CircleCheck highlight treatment.');
   for (const forbidden of ["rgba(255,255,255,0.80)", "rgba(255,255,255,0.035)"]) if (expandable.includes(forbidden)) fail(`Today Guide/Food Log quietSurface must share the Hero surface token rather than restore an opacity veil: ${forbidden}`);
   if (expandable.includes("rgba(96,181,124,0.14)") || expandable.includes("rgba(63,117,101,0.07)") || expandable.includes('backgroundColor: theme.colors.surfaceSoft')) fail('Guide highlight must not restore Accent-tinted recommendation surfaces.');
-  if (cards.includes('theme.shadows.todaySurface') || cards.includes('borderColor: theme.colors.borderStrong')) fail('Cards must consume PreviewSurface instead of duplicating shared surface shadow/border ownership.');
-  if (expandable.includes('theme.shadows.todaySurface') || expandable.includes('backgroundColor: quietSurface') || expandable.includes('borderColor: borderless || quietSurface')) fail('ExpandableSection must consume PreviewSurface instead of duplicating Today/section surface ownership.');
+  if (cards.includes('theme.shadows.authenticatedSurface') || cards.includes('theme.shadows.todaySurface') || cards.includes('borderColor: theme.colors.borderStrong')) fail('Cards must consume PreviewSurface instead of duplicating authenticated surface shadow/border ownership.');
+  if (expandable.includes('theme.shadows.authenticatedSurface') || expandable.includes('theme.shadows.todaySurface') || expandable.includes('backgroundColor: quietSurface') || expandable.includes('borderColor: borderless || quietSurface')) fail('ExpandableSection must consume PreviewSurface instead of duplicating authenticated surface ownership.');
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
@@ -349,7 +350,7 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
 
 if (exists('src/modernization-preview/components/Feedback.tsx')) {
   const feedback = read('src/modernization-preview/components/Feedback.tsx');
-  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'DismissButton label="Dismiss notification"', 'accessibilityLiveRegion="polite"']) if (!feedback.includes(token)) fail(`Shared top action-toast contract is missing: ${token}`);
+  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'DismissButton label="Dismiss notification"', 'accessibilityLiveRegion="polite"', 'PreviewSurface', 'variant="floating"', 'variant="primary"']) if (!feedback.includes(token)) fail(`Shared top action-toast/state-surface contract is missing: ${token}`);
   for (const forbidden of ['bottom: 104', 'borderColor: color', 'toastDot']) if (feedback.includes(forbidden)) fail(`Legacy bottom action-toast treatment must stay retired: ${forbidden}`);
   for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }
@@ -372,7 +373,8 @@ if (exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
 }
 if (exists('src/modernization-preview/foundation/theme.ts')) {
   const previewTheme = read('src/modernization-preview/foundation/theme.ts');
-  for (const token of ['todaySurface', "'0px 4px 7px -5px rgba(0, 0, 0, 0.30)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#000000'", "shadowOpacity: 0.07", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared Today surface lift contract is missing: ${token}`);
+  for (const token of ['authenticatedSurface', "'0px 4px 7px -5px rgba(0, 0, 0, 0.30)'", "'0px 4px 8px -6px rgba(30, 67, 52, 0.24)'", "shadowColor: '#000000'", "shadowOpacity: 0.07", "shadowOpacity: 0.04"]) if (!previewTheme.includes(token)) fail(`Shared authenticated surface lift contract is missing: ${token}`);
+  if (previewTheme.includes('todaySurface')) fail('Authenticated foundation shadow ownership must not be screen-named.');
 }
 
 if (exists('src/modernization-preview/foundation/material.ts')) {
@@ -712,8 +714,11 @@ for (const [file, screenName] of [
   if (!source.includes('RecordRemoveAction')) fail(`${screenName} logged entries must consume the canonical RecordRemoveAction.`);
 }
 const moreScreen = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
-for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell', "dispatch({ type: 'NAVIGATE', route })"]) {
+for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell', 'RecordVisualSlot', "dispatch({ type: 'NAVIGATE', route })"]) {
   if (!moreScreen.includes(token)) fail(`More shared-screen/route contract is missing: ${token}`);
+}
+for (const forbidden of ['ROW_TINTS', '#EEF2F4', '#E8F2FF', '#F1E9FF', '#FFEAF0']) {
+  if (moreScreen.includes(forbidden)) fail(`More must not restore its former screen-local icon-wrapper palette: ${forbidden}`);
 }
 
 // Guard consumer convergence, including contracts that the old validator only checked by name.
@@ -732,6 +737,22 @@ for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScre
 for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
   if (!read(`src/modernization-preview/${file}`).includes('<RecordSection')) fail(`${file} must consume the canonical record-section header/divider contract.`);
 }
+if (exists('src/modernization-preview/components/DomainRows.tsx')) {
+  const domainRows = read('src/modernization-preview/components/DomainRows.tsx');
+  for (const token of ["compact = true", "presentation: _presentation = 'divider'", '<RecordRowShell', '<InlineNutritionMetrics']) if (!domainRows.includes(token)) fail(`Canonical domain-row structure is missing: ${token}`);
+  for (const forbidden of ["presentation = 'card'", "presentation === 'card'", 'card={', '\n      card\n']) if (domainRows.includes(forbidden)) fail(`Domain rows must not restore a competing card presentation: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
+  const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
+  for (const token of ['QuickLogActionDock', 'PreviewSurface', 'variant="floating"']) if (!foodWorkspace.includes(token)) fail(`Quick Log dock must consume the canonical floating surface: ${token}`);
+  for (const forbidden of ['backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border', 'theme.shadows.raised]']) if (foodWorkspace.includes(forbidden)) fail(`Quick Log dock must not reconstruct floating-surface styling: ${forbidden}`);
+}
+for (const file of ['src/modernization-preview/screens/PreviewFoodScreen.tsx', 'src/modernization-preview/screens/PreviewHistoryScreen.tsx']) {
+  const source = read(file);
+  if (!source.includes('<FoodEntryRow')) fail(`${file} must consume the same canonical FoodEntryRow used by Today.`);
+  if (source.includes('presentation="card"') || source.includes('card={true}')) fail(`${file} must not opt back into a competing record-card dialect.`);
+}
+
 const historySource = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
 if (historySource.includes('pageSize={10}')) fail('History Daily Breakdown must use the canonical initial five-record reveal contract.');
 const controlsSource = read('src/modernization-preview/components/Controls.tsx');

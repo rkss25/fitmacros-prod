@@ -1,8 +1,20 @@
 # Modernization Preview — Stage A foundation
 
-Updated: 2026-10-02
+Updated: 2026-10-03
 
 ## Status
+
+## 2026-10-03 authenticated foundation convergence
+
+Today remains the immutable visual calibration baseline, but shared foundation ownership is no longer screen-named. The former `todaySurface` shadow contract is now `authenticatedSurface`, and `PreviewSurface` exposes only app-level `primary`, `floating`, and `transparent` variants. The exact accepted Today fill, 22px radius and edge lift remain unchanged.
+
+Comparable authenticated structures now converge immediately on the same shared stack rather than preserving legacy alternatives. `SectionCard`, `SurfaceCard`, standard Hero surfaces, expandable sections, record sections, record lists and record rows all consume the baseline primary surface/section/header/list language. The legacy record-card path is retired: `RecordRowShell` no longer owns a separate card surface, `RecordList` no longer switches between gapped-card and divider-list geometry, and domain rows no longer select a card presentation. The existing Today-only compatibility props remain accepted where required so the Today source itself stays untouched, but they no longer create a competing rendering path.
+
+This immediately realigns existing consumers. Plus/Food Available Foods, Auto-Log and Manage now inherit the same continuous record-list skeleton as Today Food Log while retaining their own data and trailing actions. History food/daily rows inherit the same record structure. More removes its screen-local icon tint palette and uses the shared neutral record visual slot. SectionCard consumers across Insights, Simulator, Profile and deep authenticated pages inherit the same primary surface/header geometry automatically.
+
+Transient floating surfaces that were rebuilding elevation locally are also moved onto the canonical floating owner where already equivalent: Quick Log capture dock, action toast and shared app-state surface now consume `PreviewSurface` rather than restating fill/border/shadow rules.
+
+Today screen source remains unchanged. Bottom Nav, Top Nav, Hero carousel behavior, Guide behavior, Food Log motion/focus, domain/Brain/Firebase/auth/billing logic and dependencies remain untouched.
 
 ## 2026-10-03 Today-baseline shared-surface foundation cleanup
 

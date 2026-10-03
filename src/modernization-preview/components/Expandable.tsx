@@ -147,7 +147,7 @@ export function ExpandableSection({
   return (
     <PreviewSurface
       ref={sectionRef}
-      variant={quietSurface ? 'today' : borderless ? 'transparent' : 'section'}
+      variant={borderless && !quietSurface ? 'transparent' : 'primary'}
       style={styles.section}
     >
       <Pressable

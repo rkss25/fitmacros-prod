@@ -12,6 +12,7 @@ import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodEntryRow } from './DomainRows';
+import { PreviewSurface } from './PreviewSurface';
 
 export type FoodWorkspaceFilterOption<T extends string> = { value: T; label: string };
 
@@ -87,7 +88,7 @@ type QuickLogAction = {
 export function QuickLogActionDock({ actions }: { actions: ReadonlyArray<QuickLogAction> }) {
   const theme = usePreviewTheme();
   return (
-    <View accessibilityRole="toolbar" accessibilityLabel="Quick Log capture methods" style={[styles.actionDock, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+    <PreviewSurface accessibilityRole="toolbar" accessibilityLabel="Quick Log capture methods" variant="floating" style={styles.actionDock}>
       {actions.map(({ key, label, icon: Icon, onPress }) => (
         <Pressable
           key={key}
@@ -100,7 +101,7 @@ export function QuickLogActionDock({ actions }: { actions: ReadonlyArray<QuickLo
           <PreviewText variant="caption" style={{ color: theme.accent.foreground, fontSize: 9.5, lineHeight: 12 }}>{label}</PreviewText>
         </Pressable>
       ))}
-    </View>
+    </PreviewSurface>
   );
 }
 
@@ -238,7 +239,7 @@ export function AutoLogComposer({
 }
 
 const styles = StyleSheet.create({
-  actionDock: { width: '100%', maxWidth: 520, minHeight: 54, flexDirection: 'row', justifyContent: 'space-around', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs, borderWidth: 1, borderRadius: previewRadii.card },
+  actionDock: { width: '100%', maxWidth: 520, minHeight: 54, flexDirection: 'row', justifyContent: 'space-around', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs },
   action: { flex: 1, minWidth: 58, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 2 },
   occurrence: { borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, gap: previewSpacing.xs },
   occurrenceTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },

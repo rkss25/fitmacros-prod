@@ -53,8 +53,8 @@ export function RecordSection({
   children,
   collapsible = false,
   defaultExpanded = true,
-  borderless = false,
-  quietSurface = false,
+  borderless = true,
+  quietSurface = true,
   animateCount = false,
 }: {
   title: string;
@@ -76,7 +76,7 @@ export function RecordSection({
   }
 
   return (
-    <SectionCard title={title} icon={icon} count={count} headerDivider animateCount={animateCount}>
+    <SectionCard title={title} icon={icon} count={count} animateCount={animateCount}>
       {children}
     </SectionCard>
   );
@@ -90,8 +90,7 @@ export function RecordRowShell({
   trailing,
   onPress,
   accessibilityLabel,
-  compact = false,
-  card = false,
+  compact = true,
 }: {
   leading?: ReactNode;
   title: string;
@@ -101,7 +100,6 @@ export function RecordRowShell({
   onPress?: () => void;
   accessibilityLabel?: string;
   compact?: boolean;
-  card?: boolean;
 }) {
   const theme = usePreviewTheme();
   const body = (
@@ -118,9 +116,7 @@ export function RecordRowShell({
     <View style={[
       styles.row,
       compact && styles.compactRow,
-      card ? styles.cardRow : styles.plainRow,
-      card ? { backgroundColor: theme.colors.surface } : { borderBottomColor: theme.colors.divider },
-      card && theme.shadows.subtle,
+      { borderBottomColor: theme.colors.divider },
     ]}>
       {onPress ? (
         <Pressable
@@ -165,7 +161,7 @@ export function RecordList<T>({
   emptyText,
   resetKey,
   pageSize = 5,
-  divided = false,
+  divided: _divided = true,
   animateMutations = false,
 }: {
   items: readonly T[];
@@ -455,17 +451,12 @@ export function RecordList<T>({
 
     return (
       <View ref={listRef} style={styles.listStack}>
-        <View style={[styles.recordRows, divided && styles.dividedRecordRows]}>
+        <View style={styles.recordRows}>
           {renderMutationRows(primaryVisualItems)}
         </View>
 
         <MeasuredReveal visible={expanded}>
-          <View style={[
-            styles.recordRows,
-            styles.overflowRows,
-            divided && styles.dividedRecordRows,
-            divided && styles.dividedOverflowRows,
-          ]}>
+          <View style={[styles.recordRows, styles.overflowRows]}>
             {renderMutationRows(overflowVisualItems)}
           </View>
         </MeasuredReveal>
@@ -497,19 +488,14 @@ export function RecordList<T>({
 
   return (
     <View ref={listRef} style={styles.listStack}>
-      <View style={[styles.recordRows, divided && styles.dividedRecordRows]}>
+      <View style={styles.recordRows}>
         {renderRows(primaryItems)}
       </View>
 
       {hasOverflow ? (
         <>
           <MeasuredReveal visible={expanded}>
-            <View style={[
-              styles.recordRows,
-              styles.overflowRows,
-              divided && styles.dividedRecordRows,
-              divided && styles.dividedOverflowRows,
-            ]}>
+            <View style={[styles.recordRows, styles.overflowRows]}>
               {renderRows(overflowItems, pageSize)}
             </View>
           </MeasuredReveal>
@@ -549,13 +535,9 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 const styles = StyleSheet.create({
   listStack: { gap: 0 },
   emptyState: { paddingVertical: 2 },
-  recordRows: { gap: 10 },
-  dividedRecordRows: { gap: 0 },
-  overflowRows: { paddingTop: 10 },
-  dividedOverflowRows: { paddingTop: 0 },
-  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
-  cardRow: { paddingHorizontal: 10, borderRadius: 14 },
-  plainRow: { borderBottomWidth: StyleSheet.hairlineWidth },
+  recordRows: { gap: 0 },
+  overflowRows: { paddingTop: 0 },
+  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth },
   compactRow: { minHeight: 64, paddingVertical: 10 },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { flexShrink: 0 },

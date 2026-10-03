@@ -90,7 +90,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
     metricPresentation,
     status: previewStatusColors[mode],
     shadows: Platform.OS === 'web' ? {
-      todaySurface: {
+      authenticatedSurface: {
         boxShadow: dark
           ? '0px 4px 7px -5px rgba(0, 0, 0, 0.30)'
           : '0px 4px 8px -6px rgba(30, 67, 52, 0.24)',
@@ -99,7 +99,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
       raised: { boxShadow: `0px 6px 16px rgba(0, 0, 0, ${dark ? 0.10 : 0.12})` },
     } : dark
       ? {
-          todaySurface: {
+          authenticatedSurface: {
             shadowColor: '#000000',
             shadowOpacity: 0.07,
             shadowRadius: 4,
@@ -110,7 +110,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
           raised: { ...previewElevation.raised, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, elevation: 2 },
         }
       : {
-          todaySurface: {
+          authenticatedSurface: {
             shadowColor: '#1E4334',
             shadowOpacity: 0.04,
             shadowRadius: 4,
