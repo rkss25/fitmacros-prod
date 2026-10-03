@@ -4,6 +4,18 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 neutral subtle-surface rule + Quick Log control corrective
+
+The authenticated Preview now has an explicit global surface rule: **subtle structural backgrounds are neutral, never Accent-washed**. Shared components may continue to use solid Accent for intentional emphasis such as selected segmented tabs, primary actions, active navigation emphasis and logging actions, while semantic metric colors remain reserved for semantic data. Quiet/supporting surfaces use the same canonical neutral family as CountPill and record-photo wrappers.
+
+The shared SegmentedControl therefore keeps its solid Accent selected indicator and white selected label, but its surrounding track uses the neutral surface. The temporary neutral-selected-tab corrective is retired.
+
+The shared subtle-surface audit removed Accent-wash backgrounds from shared icon buttons, selection cards, CountPill Accent tone, date-range interiors, Auto-Log meal rows, onboarding icon stages, Insights status badges, Simulator influence icons, status surfaces, Premium upsell surfaces and other Preview component backgrounds. The validator now blocks `theme.accent.surface` and low-opacity Accent-background patterns from shared Preview components.
+
+Food Log serving adjustment now consumes the dedicated shared `QuantityStepper`. Its Minus/Plus buttons use the modal surface color with neutral iconography and optically balanced glyph sizing; it no longer reuses the circular food-log action button. Breakfast remains the default meal, nutrition remains four equal semantic rounded boxes below the food identity block, and the modal remains compact/dividerless.
+
+Top Picks now has exactly one section wrapper. Individual carousel items no longer introduce a second card/inset surface: each item is only the rounded food image plus kcal at bottom-left and the Accent add action at bottom-right. Meal Library retains the approved 10-at-a-time reveal behavior.
+
 ## 2026-10-03 Quick Log nutrition-box + neutral-tab corrective
 
 The shared segmented-tab foundation now follows the approved Accent-scope rule. Ordinary `SegmentedControl` selections use a neutral raised selection surface and normal text color; they no longer use the authenticated Accent as a filled tab background. Range/date selection keeps its existing Accent treatment because it is a different control family. This shared correction applies consistently to Food mode tabs and the Log Food meal selector without adding screen-specific overrides.

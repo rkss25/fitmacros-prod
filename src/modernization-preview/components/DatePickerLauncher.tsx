@@ -182,7 +182,7 @@ function RangeField({ label, value, active, onPress }: { label: string; value: s
       style={[
         styles.rangeField,
         {
-          backgroundColor: active ? theme.accent.surface : theme.colors.surfaceSoft,
+          backgroundColor: active ? theme.colors.surfaceNeutral : theme.colors.surfaceSoft,
           borderColor: active ? theme.accent.base : theme.colors.border,
         },
       ]}
@@ -249,7 +249,7 @@ function CalendarMonth({
                 onPress={() => onSelectDate(date)}
                 style={({ pressed }) => [
                   styles.dayButton,
-                  inRange && !endpoint && { backgroundColor: theme.accent.surface },
+                  inRange && !endpoint && { backgroundColor: theme.colors.surfaceNeutral },
                   endpoint && { backgroundColor: theme.accent.base },
                   disabled && { opacity: 0.28 },
                   pressed && !disabled && !endpoint && { backgroundColor: theme.colors.surfaceSecondary },

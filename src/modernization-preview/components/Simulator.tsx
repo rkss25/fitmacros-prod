@@ -127,7 +127,7 @@ export function SimulatorInfluenceGrid({ items }: { items: ReadonlyArray<Simulat
         const Icon = previewIcons[item.icon];
         return (
           <View key={item.label} style={styles.influenceItem}>
-            <View style={[styles.influenceIcon, { backgroundColor: theme.accent.surface }]}>
+            <View style={[styles.influenceIcon, { backgroundColor: theme.colors.surfaceNeutral }]}>
               <Icon size={15} color={theme.accent.foreground} />
             </View>
             <View>

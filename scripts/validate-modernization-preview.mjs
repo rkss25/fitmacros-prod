@@ -76,6 +76,14 @@ for (const absolute of previewFiles) {
   }
 }
 
+for (const absolute of previewFiles.filter((file) => file.includes(`${path.sep}components${path.sep}`))) {
+  const relative = path.relative(root, absolute);
+  const source = fs.readFileSync(absolute, 'utf8');
+  for (const token of ['theme.accent.surface', 'backgroundColor: `${theme.accent.base}', 'background: `${theme.accent.base}']) {
+    if (source.includes(token)) fail(`${relative} must use the canonical neutral surface for subtle backgrounds, not an Accent wash: ${token}`);
+  }
+}
+
 if (exists('src/app/_layout.tsx')) {
   const layout = read('src/app/_layout.tsx');
   if (!layout.includes("segments[0] === '(modernization-preview)'")) fail('Root layout does not isolate the Modernization Preview route group.');
@@ -310,7 +318,7 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   const expandable = read('src/modernization-preview/components/Expandable.tsx');
   if (!controls.includes("tone = 'neutral'")) fail('Count pills must default to neutral presentation rather than Accent.');
   for (const token of ['animateChanges = false', 'previousValue', 'opacity.value = 0.55', 'duration: motion.fast']) if (!controls.includes(token)) fail(`Subtle CountPill change motion is missing: ${token}`);
-  if (!controls.includes("tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral")) fail('Neutral CountPill fill must use the shared subtle neutral surface, independent of Accent family.');
+  if (!controls.includes("backgroundColor: theme.colors.surfaceNeutral")) fail('CountPill fill must use the shared neutral surface, independent of Accent family.');
   for (const token of ['AccentSelectionFill', 'MaterialFill', 'theme.accent.hover']) if (!controls.includes(token)) fail(`Shared textured Accent selection contract is missing: ${token}`);
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
   for (const token of ['homeHeroFrame', "height: '100%'", 'homeSurfaceStyle', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%', '<PreviewSurface', 'variant="primary"', 'previewAuthenticatedSurfaceGeometry.primaryRadius', '<SectionHeader', 'styles.sectionBody']) if (!cards.includes(token)) fail(`Approved authenticated card/hero composition contract is missing: ${token}`);
@@ -458,7 +466,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
   const canonicalComponents = [
     'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection', 'MaterialFill', 'MaterialRingGraphic', 'IconStage',
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
-    'FormControl', 'SegmentedControl', 'SelectionTrack', 'SelectionPill', 'SelectionCard', 'SelectionIndicator', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
+    'FormControl', 'SegmentedControl', 'SelectionTrack', 'SelectionPill', 'SelectionCard', 'SelectionIndicator', 'QuickFilterRow', 'QuantityStepper', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
     'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'MetricBoxRow', 'MetricBox', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
@@ -707,22 +715,26 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
     'export function SelectionPill',
     'export function SelectionCard',
     'export function SelectionIndicator',
-    'function NeutralSelectionFill',
-    'range ? <AccentSelectionFill /> : <NeutralSelectionFill />',
+    'function AccentSelectionFill',
+    '<AccentSelectionFill />',
     'range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral',
+    "{ color: selected ? '#FFFFFF' : theme.colors.text }",
+    'export function QuantityStepper',
+    'backgroundColor: theme.colors.surfaceRaised',
   ]) if (!controls.includes(token)) fail(`Shared selection/control foundation is missing: ${token}`);
   const rangeBlock = controls.slice(controls.indexOf('export function RangeSelector'), controls.indexOf('export function DateNavigator'));
   if (rangeBlock.includes('useSharedValue') || rangeBlock.includes('useAnimatedStyle')) fail('RangeSelector must consume SelectionTrack rather than own duplicate moving-indicator mechanics.');
   if (controls.includes('styles.quickFilter,') || controls.includes('styles.chip,')) fail('QuickFilterRow/SelectionChips must consume SelectionPill rather than restore parallel pill implementations.');
-  if (controls.includes("{ color: selected ? '#FFFFFF' : theme.colors.text }")) fail('Segmented tabs must not use Accent-fill white-text selection styling.');
+  if (controls.includes('NeutralSelectionFill')) fail('Segmented tabs must keep solid Accent selection while the track stays neutral; a neutral selected-indicator fork is forbidden.');
+  if (controls.includes('theme.accent.surface')) fail('Shared controls must not use subtle Accent-wash backgrounds.');
 }
 if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
   const patterns = read('src/modernization-preview/components/AppPatterns.tsx');
   for (const token of ['export function InsetSurface', 'export function NavigationRow', 'export function PreferenceControlRow', 'export function ToggleSettingRow', 'export function MetricGrid', 'export function MetricCell', 'export function MetricBoxRow', 'export function MetricBox', 'export function FieldGrid', 'export function ServiceStatus', 'export function LegalBullet', 'export function StatusSummary']) {
     if (!patterns.includes(token)) fail(`Shared app pattern is missing: ${token}`);
   }
-  for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', "tone?: 'neutral' | 'bright' | 'accent' | 'semantic'", "tone === 'bright'", 'metricBoxIcon', 'metricBoxValueRow', 'borderRadius: previewRadii.xl', 'RecordVisualSlot', 'SwitchControl']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
-  for (const forbidden of ['MetricPillRow', 'MetricPill', 'metricPill']) if (patterns.includes(forbidden)) fail(`Retired food metric-pill geometry must not return: ${forbidden}`);
+  for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', "tone?: 'neutral' | 'accent' | 'semantic'", 'theme.colors.surfaceNeutral', 'metricBoxIcon', 'metricBoxValueRow', 'borderRadius: previewRadii.xl', 'RecordVisualSlot', 'SwitchControl']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
+  for (const forbidden of ['MetricPillRow', 'MetricPill', 'metricPill', "'bright'", 'theme.accent.surface']) if (patterns.includes(forbidden)) fail(`Retired food metric-pill or subtle Accent-surface geometry must not return: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
@@ -731,18 +743,19 @@ if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', 'PreviewSurface', 'InsetSurface', 'tone="bright"', 'FoodThumbnail', 'size={92}', 'snapToInterval={120}', 'cardFooter', '{food.calories.toLocaleString()} kcal']) {
-    if (!foodShelf.includes(token)) fail(`Compact wrapped Top Picks food-shelf contract is missing: ${token}`);
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', 'FoodThumbnail', 'size={92}', 'snapToInterval={120}', 'cardFooter', '{food.calories.toLocaleString()} kcal']) {
+    if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks food-shelf contract is missing: ${token}`);
   }
-  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'addAction']) {
-    if (foodShelf.includes(forbidden)) fail(`Top Picks must stay image-first and detail-light: ${forbidden}`);
+  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'addAction', 'InsetSurface']) {
+    if (foodShelf.includes(forbidden)) fail(`Top Picks must stay single-wrapper, image-first and detail-light: ${forbidden}`);
   }
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  for (const token of ['export function FoodLogComposer', 'title="Log Food"', "useState<MealCategory>('Breakfast')", 'SegmentedControl<MealCategory>', 'MetricBoxRow', '<MetricBox', 'unit="kcal"', 'Decrease serving', 'Increase serving', '0.25', 'previewIcons.remove size={15}', 'previewIcons.add size={20}', 'borderRadius: previewRadii.pill', 'headerDivider={false}', 'footerDivider={false}', 'edgeDismiss', 'compact', 'Log Food']) {
+  for (const token of ['export function FoodLogComposer', 'title="Log Food"', "useState<MealCategory>('Breakfast')", 'SegmentedControl<MealCategory>', 'MetricBoxRow', '<MetricBox', 'unit="kcal"', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'edgeDismiss', 'compact', 'Log Food']) {
     if (!foodLogComposer.includes(token)) fail(`Compact food-log confirmation composer is missing: ${token}`);
   }
+  if (foodLogComposer.includes('CircularActionButton') || foodLogComposer.includes('styles.stepper')) fail('Food Log serving changes must use the dedicated shared QuantityStepper, not food-log action controls or local stepper geometry.');
   const foodHeaderEnd = foodLogComposer.indexOf('</View>\n\n      <MetricBoxRow>');
   if (foodHeaderEnd < 0) fail('Food Log nutrition boxes must sit below the food image/name section, not inside its text column.');
   for (const forbidden of ['initialCategory', 'SelectionChips', 'MetricPill', 'MetricGrid', 'MetricCell', 'nutritionPanel', 'InlineNutritionMetrics']) {

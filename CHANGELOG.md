@@ -1,3 +1,15 @@
+## 2026-10-03 — Normalize subtle surfaces and simplify Quick Log controls
+
+- Established a Preview-wide rule that subtle/supporting backgrounds use the canonical neutral surface instead of Accent-wash fills.
+- Restored the shared SegmentedControl's solid Accent selected indicator and white selected text while keeping the overall tab track neutral.
+- Removed subtle Accent backgrounds from shared control/card/status/date/onboarding/analytics/simulator/premium surfaces; semantic metric tints and intentional solid Accent emphasis remain unchanged.
+- Added a shared `QuantityStepper` with modal-surface Minus/Plus buttons and neutral, optically balanced glyphs; Food Log now consumes it instead of `CircularActionButton`.
+- Kept Breakfast as the Log Food default and preserved the four equal semantic nutrition boxes below the food identity block.
+- Removed the nested Top Picks item surface so the carousel has one outer section wrapper only; each item now shows image, kcal and Accent add action.
+- Preserved Quick Log Meal Library's 10-at-a-time reveal behavior.
+- Added source guards preventing subtle Accent-wash backgrounds from returning to shared Preview components.
+- No production Brain/domain/Firebase/auth/billing behavior, dependency or lockfile change.
+
 ## 2026-10-03 — Refine Quick Log metrics, Top Picks and tab color scope
 
 - Corrected the shared SegmentedControl so ordinary tabs use a neutral selected surface instead of authenticated Accent fill; range/date selections retain their existing Accent behavior.

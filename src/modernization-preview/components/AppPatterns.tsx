@@ -16,18 +16,14 @@ export function InsetSurface({
   ...props
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'bright' | 'accent' | 'semantic';
+  tone?: 'neutral' | 'accent' | 'semantic';
   color?: string;
   style?: StyleProp<ViewStyle>;
 } & ViewProps) {
   const theme = usePreviewTheme();
-  const backgroundColor = tone === 'accent'
-    ? theme.accent.surface
-    : tone === 'bright'
-      ? theme.colors.surface
-      : tone === 'semantic' && color
-        ? `${color}18`
-        : theme.colors.surfaceNeutral;
+  const backgroundColor = tone === 'semantic' && color
+    ? `${color}18`
+    : theme.colors.surfaceNeutral;
   return <View {...props} style={[styles.insetSurface, { backgroundColor }, style]}>{children}</View>;
 }
 

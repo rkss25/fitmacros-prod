@@ -124,7 +124,7 @@ export function IconButton({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const pressScale = useSharedValue(1);
-  const backgroundColor = tone === 'accent' ? theme.accent.surface : framed ? theme.colors.surface : 'transparent';
+  const backgroundColor = tone === 'accent' ? theme.colors.surfaceNeutral : framed ? theme.colors.surface : 'transparent';
   const borderColor = framed ? theme.colors.border : 'transparent';
   const popStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pressScale.value }],

@@ -4,7 +4,6 @@ import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
-import { InsetSurface } from './AppPatterns';
 import { CircularActionButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
 import { PreviewText } from './PreviewText';
@@ -109,7 +108,7 @@ export function FoodShelfCard({
   const theme = usePreviewTheme();
 
   return (
-    <InsetSurface tone="bright" style={styles.card}>
+    <View style={styles.card}>
       <FoodThumbnail label={food.name} size={92} photoAttached={food.photoAttached} />
       <View style={styles.cardFooter}>
         <PreviewText variant="caption" numberOfLines={1} style={[styles.calories, { color: theme.metrics.calories }]}>
@@ -117,7 +116,7 @@ export function FoodShelfCard({
         </PreviewText>
         <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={30} />
       </View>
-    </InsetSurface>
+    </View>
   );
 }
 
@@ -133,9 +132,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, lineHeight: 20 },
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
   card: {
-    width: 112,
-    minHeight: 134,
-    padding: previewSpacing.xs,
+    width: 104,
+    minHeight: 128,
     gap: 6,
   },
   cardFooter: { minHeight: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },

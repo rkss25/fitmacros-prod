@@ -70,7 +70,7 @@ export function OnboardingQuestionHeader({
   const theme = usePreviewTheme();
   return (
     <View style={styles.questionCopy}>
-      <View style={[styles.questionIcon, { backgroundColor: theme.accent.surface }]}>
+      <View style={[styles.questionIcon, { backgroundColor: theme.colors.surfaceNeutral }]}>
         <Icon size={34} color={theme.accent.foreground} strokeWidth={2} />
       </View>
       <PreviewText variant="title" style={styles.questionTitle}>{title}</PreviewText>
@@ -188,7 +188,7 @@ export function OnboardingWelcomeState({ name }: { name: string }) {
   const theme = usePreviewTheme();
   return (
     <View style={styles.welcome}>
-      <View style={[styles.welcomeIcon, { backgroundColor: theme.accent.surface }]}>
+      <View style={[styles.welcomeIcon, { backgroundColor: theme.colors.surfaceNeutral }]}>
         <previewIcons.check size={42} color={theme.accent.foreground} />
       </View>
       <PreviewText variant="title">Welcome, {name}!</PreviewText>

@@ -18,7 +18,7 @@ export function Badge({
 }) {
   const theme = usePreviewTheme();
   const palette = tone === 'accent'
-    ? { background: theme.accent.surface, foreground: theme.accent.foreground }
+    ? { background: theme.colors.surfaceNeutral, foreground: theme.accent.foreground }
     : tone === 'success'
       ? { background: `${theme.status.success}1F`, foreground: theme.status.success }
       : tone === 'warning'

@@ -188,7 +188,7 @@ export function MoreProfileSummary({
 export function PremiumUpsellCard({ onPress }: { onPress: () => void }) {
   const theme = usePreviewTheme();
   return (
-    <SurfaceCard style={[styles.premiumUpsell, { backgroundColor: theme.accent.surface }]}>
+    <SurfaceCard style={[styles.premiumUpsell, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <View style={styles.premiumUpsellRow}>
         <InsetSurface style={styles.premiumUpsellIcon}>
           <previewIcons.premium size={20} color={theme.accent.foreground} />

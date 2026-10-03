@@ -144,7 +144,7 @@ export function MealCategoryPicker({
             accessibilityRole="menuitem"
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(item.value)}
-            style={({ pressed }) => [styles.mealPickerRow, active && { backgroundColor: theme.accent.surface }, pressed && { opacity: 0.68 }]}
+            style={({ pressed }) => [styles.mealPickerRow, active && { backgroundColor: theme.colors.surfaceNeutral }, pressed && { opacity: 0.68 }]}
           >
             <View style={[styles.mealPickerDot, { backgroundColor: theme.accent.base }]} />
             <PreviewText variant="caption" style={{ color: active ? theme.accent.foreground : theme.colors.text }}>{item.label}</PreviewText>

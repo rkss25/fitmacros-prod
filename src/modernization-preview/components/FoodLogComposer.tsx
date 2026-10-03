@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewFoodTemplate } from '../state/types';
-import { InsetSurface, MetricBox, MetricBoxRow } from './AppPatterns';
-import { Button, CircularActionButton } from './Button';
-import { SegmentedControl } from './Controls';
+import { MetricBox, MetricBoxRow } from './AppPatterns';
+import { Button } from './Button';
+import { QuantityStepper, SegmentedControl } from './Controls';
 import { ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
@@ -94,27 +94,15 @@ export function FoodLogComposer({
         options={MEAL_OPTIONS}
       />
 
-      <InsetSurface style={styles.stepper}>
-        <CircularActionButton
-          label="Decrease serving"
-          tone="neutral"
-          size={38}
-          onPress={() => changeServings(-0.25)}
-          disabled={servings <= 0.25}
-          icon={<previewIcons.remove size={15} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
-        />
-        <View style={styles.stepperCopy}>
-          <PreviewText variant="label" style={styles.servingValue}>{servingLabel}</PreviewText>
-          <PreviewText variant="caption" tone="muted" style={styles.servingDetail}>{template.serving} per serving</PreviewText>
-        </View>
-        <CircularActionButton
-          label="Increase serving"
-          tone="neutral"
-          size={38}
-          onPress={() => changeServings(0.25)}
-          icon={<previewIcons.add size={20} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
-        />
-      </InsetSurface>
+      <QuantityStepper
+        valueLabel={servingLabel}
+        detail={`${template.serving} per serving`}
+        onDecrease={() => changeServings(-0.25)}
+        onIncrease={() => changeServings(0.25)}
+        canDecrease={servings > 0.25}
+        decreaseLabel="Decrease serving"
+        increaseLabel="Increase serving"
+      />
     </ModalWindowShell>
   );
 }
@@ -124,18 +112,6 @@ const styles = StyleSheet.create({
   foodCopy: { flex: 1, minWidth: 0, gap: 2 },
   foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
   foodDescription: { fontSize: 12, lineHeight: 15 },
-  stepper: {
-    minHeight: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: previewSpacing.xs,
-    paddingHorizontal: previewSpacing.xs,
-    paddingVertical: previewSpacing.xs,
-    borderRadius: previewRadii.pill,
-  },
-  stepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 0 },
-  servingValue: { fontSize: 15, lineHeight: 19, textAlign: 'center' },
-  servingDetail: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
   footer: { flexDirection: 'row', gap: previewSpacing.xs },
   footerButton: { flex: 1 },
 });

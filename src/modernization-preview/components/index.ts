@@ -5,7 +5,7 @@ export { MaterialRingGraphic } from './MaterialRing';
 export { IconStage } from './IconStage';
 export { ExpandableSection, GuideSection } from './Expandable';
 export { Button, IconButton, CircularActionButton } from './Button';
-export { CountPill, Divider, SegmentedControl, SelectionTrack, SelectionPill, SelectionCard, SelectionIndicator, QuickFilterRow, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';
+export { CountPill, Divider, SegmentedControl, SelectionTrack, SelectionPill, SelectionCard, SelectionIndicator, QuickFilterRow, QuantityStepper, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';
 export { SingleDateLauncher, DateRangeLauncher, type DateRangeValue } from './DatePickerLauncher';
 export { Badge, AsyncActionState } from './Status';
 export { FieldGrid, InsetSurface, LegalBullet, MetricBox, MetricBoxRow, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';

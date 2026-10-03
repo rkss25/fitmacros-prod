@@ -509,7 +509,7 @@ export function InsightsOverallProgressHero({
       <View style={styles.progressTop}>
         <OverallScoreGauge score={score} />
         <View style={styles.progressContext}>
-          <View style={[styles.progressStatus, { backgroundColor: theme.accent.surface }]}>
+          <View style={[styles.progressStatus, { backgroundColor: theme.colors.surfaceNeutral }]}>
             <View style={styles.progressStatusTitle}>
               <StatusIcon size={16} color={theme.accent.foreground} />
               <PreviewText variant="label" style={[styles.progressStatusLabel, { color: theme.accent.foreground }]}>{status}</PreviewText>

@@ -20,11 +20,6 @@ function AccentSelectionFill() {
   return <MaterialFill color={theme.accent.base} />;
 }
 
-function NeutralSelectionFill() {
-  const theme = usePreviewTheme();
-  return <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.surfaceRaised }]} />;
-}
-
 export function SelectionTrack({
   selectedIndex,
   slotCount,
@@ -83,7 +78,7 @@ export function SelectionTrack({
             indicatorStyle,
           ]}
         >
-          {range ? <AccentSelectionFill /> : <NeutralSelectionFill />}
+          <AccentSelectionFill />
         </Animated.View>
       ) : null}
       {children}
@@ -131,7 +126,7 @@ export function SegmentedControl<T extends string>({
               style={[
                 styles.segmentLabel,
                 compact && styles.segmentCompactLabel,
-                { color: theme.colors.text },
+                { color: selected ? '#FFFFFF' : theme.colors.text },
               ]}
             >
               {option.label}
@@ -227,7 +222,7 @@ export function SelectionCard({
         styles.selectionCard,
         {
           borderColor: selected ? theme.accent.foreground : theme.colors.border,
-          backgroundColor: selected && selectedFill === 'accent' ? theme.accent.surface : theme.colors.surface,
+          backgroundColor: selected && selectedFill === 'accent' ? theme.colors.surfaceNeutral : theme.colors.surface,
           borderWidth: selected && strongSelectedBorder ? 2 : 1,
         },
         style,
@@ -528,7 +523,7 @@ export function CountPill({
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
-    <Animated.View style={[styles.pill, animatedStyle, { backgroundColor: tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral }]}>
+    <Animated.View style={[styles.pill, animatedStyle, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <PreviewText variant="caption" style={[styles.pillText, { color: tone === 'accent' ? theme.accent.foreground : theme.colors.textMuted }]}>{children}</PreviewText>
     </Animated.View>
   );
@@ -541,6 +536,67 @@ export function Divider() {
 
 export function HorizontalActionDock({ children }: { children: ReactNode }) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.actionDock}>{children}</ScrollView>;
+}
+
+export function QuantityStepper({
+  valueLabel,
+  detail,
+  onDecrease,
+  onIncrease,
+  canDecrease = true,
+  decreaseLabel = 'Decrease quantity',
+  increaseLabel = 'Increase quantity',
+}: {
+  valueLabel: string;
+  detail?: string;
+  onDecrease: () => void;
+  onIncrease: () => void;
+  canDecrease?: boolean;
+  decreaseLabel?: string;
+  increaseLabel?: string;
+}) {
+  const theme = usePreviewTheme();
+  const Remove = previewIcons.remove;
+  const Add = previewIcons.add;
+
+  const action = (kind: 'decrease' | 'increase') => {
+    const decrease = kind === 'decrease';
+    const disabled = decrease && !canDecrease;
+    const Icon = decrease ? Remove : Add;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={decrease ? decreaseLabel : increaseLabel}
+        disabled={disabled}
+        onPress={decrease ? onDecrease : onIncrease}
+        style={({ pressed }) => [
+          styles.quantityStepperAction,
+          {
+            backgroundColor: theme.colors.surfaceRaised,
+            opacity: disabled ? 0.42 : pressed ? 0.82 : 1,
+          },
+          pressed && !disabled && { transform: [{ scale: 1.04 }] },
+        ]}
+      >
+        <Icon
+          size={decrease ? 15 : 18}
+          color={theme.colors.neutralIcon}
+          strokeWidth={2.3}
+        />
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={[styles.quantityStepper, { backgroundColor: theme.colors.surfaceNeutral }]}>
+      {action('decrease')}
+      <View style={styles.quantityStepperCopy}>
+        <PreviewText variant="label" style={styles.quantityStepperValue}>{valueLabel}</PreviewText>
+        {detail ? <PreviewText variant="caption" tone="muted" style={styles.quantityStepperDetail}>{detail}</PreviewText> : null}
+      </View>
+      {action('increase')}
+    </View>
+  );
 }
 
 export function SwitchControl({ value, onValueChange, label }: { value: boolean; onValueChange: (next: boolean) => void; label: string }) {
@@ -631,6 +687,26 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
+  quantityStepper: {
+    minHeight: 62,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: previewSpacing.xs,
+    paddingHorizontal: previewSpacing.xs,
+    paddingVertical: previewSpacing.xs,
+    borderRadius: previewRadii.pill,
+  },
+  quantityStepperAction: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  quantityStepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 0 },
+  quantityStepperValue: { fontSize: 15, lineHeight: 19, textAlign: 'center' },
+  quantityStepperDetail: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
   controlIconLayer: { zIndex: 1, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },

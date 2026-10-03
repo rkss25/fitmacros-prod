@@ -438,8 +438,8 @@ function VoiceCapture() {
     <ComposerLayout title="Log Food with Voice" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
       <View style={styles.voiceContent}>
         <PreviewText variant="detail" tone="muted" style={styles.center}>Tell us what you ate or drank. We'll identify it and estimate the nutrition details for your review.</PreviewText>
-        <View style={[styles.voiceCircleOuter, { backgroundColor: `${theme.accent.base}14` }]}>
-          <View style={[styles.voiceCircleMid, { backgroundColor: `${theme.accent.base}22` }]}>
+        <View style={[styles.voiceCircleOuter, { backgroundColor: theme.colors.surfaceNeutral }]}>
+          <View style={[styles.voiceCircleMid, { backgroundColor: theme.colors.surfaceNeutral }]}>
             <View style={[styles.voiceCircle, { backgroundColor: theme.accent.base }]}><Mic size={38} color="#FFFFFF" /></View>
           </View>
         </View>
