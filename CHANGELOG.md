@@ -1,3 +1,13 @@
+## 2026-10-03 — Finalize non-image Quick Log/UI corrective
+
+- Deferred all food icon/photo replacement work to a separate asset pass and removed the temporary Preview food-photo atlas experiment from the active source.
+- Restored the existing individual food-icon mappings without changing any of the 110 existing food image files.
+- Preserved the approved Top Picks structure: one section wrapper, 120px image tiles, Accent add action overlaid inside the image, and no calories/name/serving copy.
+- Preserved the shared surface rule: Guide, section, list and entry wrappers use bright `surfaceEntry`; Hero remains the intentional gradient exception.
+- Preserved the shared press-feedback families: smoother grow/pop for small icon buttons and physical depress + darker fill for pill/large buttons.
+- Preserved the approved Log Food modal without layout changes.
+- No Brain/domain/Firebase/auth/billing behavior, package dependency or lockfile changed.
+
 ## 2026-10-03 — Refine Top Picks photography, surfaces and press feedback
 
 - Kept the approved Log Food modal layout intact while allowing its serving Minus/Plus controls to inherit the new shared icon-button press motion.

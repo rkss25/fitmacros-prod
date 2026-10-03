@@ -4,6 +4,12 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 UI corrective scope finalized; food imagery deferred
+
+Food icon/photo replacement is explicitly deferred to a separate asset pass. The temporary consolidated photo-atlas experiment is not part of the current UI corrective and is removed from the active Preview source. Existing individual `public/food-icons/**` mappings remain in use until that dedicated image work begins.
+
+The approved non-image refinements remain active: Top Picks is a single wrapper with 120px image tiles and the Accent add action overlaid inside the lower-right corner, with no calories or item copy; ordinary authenticated Guide/section/list/entry wrappers use the shared bright `surfaceEntry` treatment while Hero retains its intentional gradient treatment; small icon buttons use the shared smoother grow/pop; pill/large buttons use a physical depress plus darker in-family fill; and the approved Log Food modal remains unchanged.
+
 ## 2026-10-03 Top Picks photography + shared press-feedback refinement
 
 The approved Log Food modal composition is now protected as the accepted design. This refinement does not change its layout, nutrition-box structure, Breakfast default, meal selector, serving geometry, or footer hierarchy; the serving Minus/Plus controls only inherit the new shared small-icon press motion.

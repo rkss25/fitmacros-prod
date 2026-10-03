@@ -10,32 +10,26 @@ import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from 
 import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
 
-const FOOD_PHOTO_ATLAS = require('../../../public/food-icons/food-photo-atlas.webp');
-const FOOD_ATLAS_COLUMNS = 4;
-const FOOD_ATLAS_ROWS = 3;
-
-type FoodPhotoAtlasCell = Readonly<{ col: number; row: number }>;
-
-const FOOD_ART: Record<string, FoodPhotoAtlasCell> = {
-  'chicken breast': { col: 0, row: 0 },
-  'chicken thigh': { col: 2, row: 1 },
-  'chicken shredded': { col: 0, row: 0 },
-  'chicken tenderloin': { col: 0, row: 0 },
-  'ground chicken': { col: 1, row: 2 },
-  'ground chicken (93% lean)': { col: 1, row: 2 },
-  'chicken wings': { col: 2, row: 1 },
-  'oats': { col: 1, row: 0 },
-  'banana': { col: 3, row: 2 },
-  'avocado': { col: 0, row: 1 },
-  'greek yogurt': { col: 3, row: 0 },
-  'protein yogurt': { col: 3, row: 0 },
-  'salmon': { col: 2, row: 2 },
-  'protein shake': { col: 2, row: 0 },
-  'chicken & rice bowl': { col: 1, row: 2 },
-  'turkey sandwich': { col: 3, row: 1 },
-  'egg': { col: 1, row: 1 },
-  'egg (large)': { col: 1, row: 1 },
-  'mixed greens': { col: 0, row: 2 },
+const FOOD_ART: Record<string, number> = {
+  'chicken breast': require('../../../public/food-icons/chicken-breast.webp'),
+  'chicken thigh': require('../../../public/food-icons/fried-chicken.webp'),
+  'chicken shredded': require('../../../public/food-icons/chicken-breast.webp'),
+  'chicken tenderloin': require('../../../public/food-icons/chicken-breast.webp'),
+  'ground chicken': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
+  'ground chicken (93% lean)': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
+  'chicken wings': require('../../../public/food-icons/fried-chicken.webp'),
+  'oats': require('../../../public/food-icons/oatmeal.webp'),
+  'banana': require('../../../public/food-icons/banana.webp'),
+  'avocado': require('../../../public/food-icons/avocado.webp'),
+  'greek yogurt': require('../../../public/food-icons/yogurt-bowl.webp'),
+  'protein yogurt': require('../../../public/food-icons/yogurt-bowl.webp'),
+  'salmon': require('../../../public/food-icons/salmon-fillet.webp'),
+  'protein shake': require('../../../public/food-icons/protein-shake.webp'),
+  'chicken & rice bowl': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
+  'turkey sandwich': require('../../../public/food-icons/sandwich.webp'),
+  'egg': require('../../../public/food-icons/egg.webp'),
+  'egg (large)': require('../../../public/food-icons/egg.webp'),
+  'mixed greens': require('../../../public/food-icons/salad.webp'),
 };
 
 function resolveFoodArt(label: string) {
@@ -51,23 +45,6 @@ function resolveFoodArt(label: string) {
   if (normalized.includes('green') || normalized.includes('salad')) return FOOD_ART['mixed greens'];
   return undefined;
 }
-
-function FoodAtlasImage({ cell, size }: { cell: FoodPhotoAtlasCell; size: number }) {
-  return (
-    <Image
-      source={FOOD_PHOTO_ATLAS}
-      resizeMode="stretch"
-      style={{
-        position: 'absolute',
-        width: size * FOOD_ATLAS_COLUMNS,
-        height: size * FOOD_ATLAS_ROWS,
-        left: -cell.col * size,
-        top: -cell.row * size,
-      }}
-    />
-  );
-}
-
 
 export function RecordSection({
   title,
@@ -591,8 +568,8 @@ export function RecordVisualSlot({ children, size = 46, label }: { children: Rea
 }
 
 export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
-  const cell = placeholder ? undefined : resolveFoodArt(label) || (photoAttached ? FOOD_ART['chicken & rice bowl'] : undefined);
-  return <RecordVisualSlot size={size} label={cell ? `${label} realistic food photo` : 'No photo attached'}>{cell ? <FoodAtlasImage cell={cell} size={size} /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
+  const source = placeholder ? undefined : resolveFoodArt(label) || (photoAttached ? FOOD_ART['chicken & rice bowl'] : undefined);
+  return <RecordVisualSlot size={size} label={source ? `${label} visual` : 'No photo attached'}>{source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
 }
 
 export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number; hasPhoto?: boolean }) {
@@ -616,6 +593,7 @@ const styles = StyleSheet.create({
   rowDetail: { fontSize: 11.5, lineHeight: 15 },
   metricDot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumbImage: { width: '100%', height: '100%' },
   loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
   loadMore: { minHeight: 36, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
   loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },

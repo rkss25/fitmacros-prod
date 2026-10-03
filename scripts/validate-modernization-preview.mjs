@@ -789,13 +789,15 @@ if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
     if (foodLogComposer.includes(forbidden)) fail(`Food Log composer must not restore redundant or oversized nutrition/category presentation: ${forbidden}`);
   }
 }
-if (!exists('public/food-icons/food-photo-atlas.webp')) fail('Realistic Preview food-photo atlas is missing.');
+if (exists('public/food-icons/food-photo-atlas.webp')) fail('Food-image replacement work is deferred and must stay out of the current UI corrective scope.');
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ["require('../../../public/food-icons/food-photo-atlas.webp')", 'FOOD_ATLAS_COLUMNS = 4', 'FOOD_ATLAS_ROWS = 3', 'function FoodAtlasImage', 'width: size * FOOD_ATLAS_COLUMNS', 'height: size * FOOD_ATLAS_ROWS', 'left: -cell.col * size', 'top: -cell.row * size', 'backgroundColor: theme.colors.surfaceEntry', 'realistic food photo']) {
-    if (!records.includes(token)) fail(`Realistic food-photo / bright entry-row contract is missing: ${token}`);
+  for (const token of ["require('../../../public/food-icons/chicken-breast.webp')", "require('../../../public/food-icons/oatmeal.webp')", 'styles.thumbImage', 'resizeMode="cover"', 'backgroundColor: theme.colors.surfaceEntry']) {
+    if (!records.includes(token)) fail(`Deferred-image / bright entry-row contract is missing: ${token}`);
   }
-  if (records.includes("require('../../../public/food-icons/chicken-breast.webp')") || records.includes('styles.thumbImage')) fail('Preview food thumbnails must use the consolidated realistic photo atlas rather than the legacy padded icon files.');
+  for (const forbidden of ['food-photo-atlas.webp', 'FOOD_ATLAS_COLUMNS', 'FOOD_ATLAS_ROWS', 'FoodAtlasImage']) {
+    if (records.includes(forbidden)) fail(`Food-image replacement must remain deferred from the current UI corrective: ${forbidden}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {
