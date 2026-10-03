@@ -4,6 +4,16 @@ Updated: 2026-10-02
 
 ## Status
 
+## 2026-10-03 Today-baseline shared-surface foundation cleanup
+
+Today remains the immutable calibration surface. No Today screen source, layout, spacing, motion, color, navigation, carousel, Guide behavior or Food Log behavior changed.
+
+Authenticated large-surface ownership is now centralized in one low-level `PreviewSurface` primitive derived from Today's accepted geometry and hierarchy. `HeroCard`, `SurfaceCard`, `SectionCard` and `ExpandableSection` keep their semantic APIs, but no longer independently own overlapping fill/border/radius/shadow rules. The Today variant preserves the exact accepted borderless `surfaceHero` + 22px + `todaySurface` contract; the Guide inset radius is likewise tokenized from Today's accepted 16px geometry.
+
+The duplicate `src/modernization-preview/assets/locked-icons/*.svg` source set is retired. Runtime icon ownership remains solely in `foundation/lockedIcons.tsx`, which already contains the approved colorable SVG paths consumed by `foundation/icons.tsx`. No runtime consumer referenced the duplicate asset directory.
+
+This is foundation/repository hygiene only. No non-Today screen is migrated or visually redesigned in this checkpoint.
+
 ## 2026-10-02 approved shared modal + top action-toast implementation
 
 The approved Modernization Preview overlay language is now implemented through shared owners rather than screen-specific skins. Food Details uses the centered `ModalWindowShell` in a more compact 520px maximum-width treatment with an 82px food visual, one compact metadata row, four restrained semantic nutrition tiles, and a concise Food information section. There is no bottom Close CTA; the shared upper-right dismiss control is the only close action.

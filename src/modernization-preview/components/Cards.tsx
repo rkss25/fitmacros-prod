@@ -1,27 +1,19 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
 
-import { previewHeroGeometry, previewHomeHeroGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewHeroGeometry, previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
 import { IconStage } from './IconStage';
 import { PreviewText } from './PreviewText';
+import { PreviewSurface } from './PreviewSurface';
 import { hexToRgba } from '../foundation/material';
 
 export function SurfaceCard({ children, style, ...props }: PropsWithChildren<ViewProps>) {
-  const theme = usePreviewTheme();
   return (
-    <View
-      {...props}
-      style={[
-        styles.surface,
-        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
-        theme.shadows.subtle,
-        style,
-      ]}
-    >
+    <PreviewSurface {...props} variant="elevated" style={[styles.surface, style]}>
       {children}
-    </View>
+    </PreviewSurface>
   );
 }
 
@@ -47,38 +39,18 @@ export function HeroCard({
 
   if (geometry === 'home') {
     return (
-      <View
-        {...props}
-        style={[
-          styles.homeHeroFrame,
-          { height, backgroundColor: theme.colors.surfaceHero },
-          theme.shadows.todaySurface,
-        ]}
-      >
-        <View style={[styles.hero, styles.homeHero, homeSurfaceStyle, { height: '100%', borderWidth: 0 }, style]}>
+      <PreviewSurface {...props} variant="today" style={[styles.homeHeroFrame, { height }]}>
+        <View style={[styles.hero, styles.homeHero, homeSurfaceStyle, { height: '100%' }, style]}>
           {children}
         </View>
-      </View>
+      </PreviewSurface>
     );
   }
 
   return (
-    <View
-      {...props}
-      style={[
-        styles.hero,
-        {
-          height,
-          backgroundColor: theme.colors.surfaceHero,
-          borderColor: theme.colors.borderStrong,
-          borderWidth: 1,
-        },
-        theme.shadows.raised,
-        style,
-      ]}
-    >
+    <PreviewSurface {...props} variant="hero" style={[styles.hero, { height }, style]}>
       {children}
-    </View>
+    </PreviewSurface>
   );
 }
 
@@ -158,32 +130,16 @@ export function SectionCard({
 
   if (headerDivider && hasHeader) {
     return (
-      <View
-        {...props}
-        style={[
-          styles.section,
-          styles.dividedSection,
-          { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
-          style,
-        ]}
-      >
+      <PreviewSurface {...props} variant="section" style={[styles.section, styles.dividedSection, style]}>
         <SectionHeader title={title || ''} subtitle={subtitle} count={count} trailing={trailing} icon={icon} animateCount={animateCount} />
         <View style={[styles.headerDivider, { backgroundColor: theme.colors.divider }]} />
         <View style={[styles.dividedBody, compact && styles.compactDividedBody]}>{children}</View>
-      </View>
+      </PreviewSurface>
     );
   }
 
   return (
-    <View
-      {...props}
-      style={[
-        styles.section,
-        compact && styles.compactSection,
-        { backgroundColor: theme.colors.surfaceSection, borderColor: theme.colors.border },
-        style,
-      ]}
-    >
+    <PreviewSurface {...props} variant="section" style={[styles.section, compact && styles.compactSection, style]}>
       {hasHeader ? (
         <View style={styles.header}>
           <View style={styles.headerCopy}>
@@ -194,19 +150,15 @@ export function SectionCard({
         </View>
       ) : null}
       {children}
-    </View>
+    </PreviewSurface>
   );
 }
 
 const styles = StyleSheet.create({
   surface: {
-    borderWidth: 1,
-    borderRadius: 18,
     padding: previewSpacing.md,
   },
   hero: {
-    borderWidth: 1,
-    borderRadius: 18,
     padding: previewSpacing.md,
     gap: previewSpacing.sm,
     overflow: 'hidden',
@@ -214,17 +166,14 @@ const styles = StyleSheet.create({
   },
   homeHeroFrame: {
     width: '100%',
-    borderRadius: 22,
     overflow: 'visible',
   },
   homeHero: {
-    borderRadius: 22,
+    borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius,
     paddingTop: previewSpacing.lg,
     overflow: 'hidden',
   },
   section: {
-    borderWidth: 1,
-    borderRadius: 18,
     padding: previewSpacing.md,
     gap: previewSpacing.sm,
   },

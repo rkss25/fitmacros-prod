@@ -22,6 +22,7 @@ const required = [
   'src/modernization-preview/state/onboardingModel.ts',
   'src/modernization-preview/state/PreviewStateProvider.tsx',
   'src/modernization-preview/components/Shells.tsx',
+  'src/modernization-preview/components/PreviewSurface.tsx',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/PreviewOverlayHost.tsx',
   'src/modernization-preview/components/Status.tsx',
@@ -282,6 +283,11 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('RecordList must reveal all overflow records in one Show More action and collapse directly back to the initial five.');
   for (const forbidden of ['visibleCount + pageSize', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList must not restore incremental paging, enter-only fades, per-row Show More/Less height ownership, layout warping, extra bottom spacing or bordered controls: ${forbidden}`);
 }
+if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
+  const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
+  for (const token of ["export type PreviewSurfaceVariant = 'section' | 'elevated' | 'hero' | 'today' | 'transparent'", "variant === 'today'", "backgroundColor: theme.colors.surfaceHero", "backgroundColor: theme.colors.surfaceSection", 'theme.colors.borderStrong', 'theme.shadows.todaySurface', 'theme.shadows.raised', 'theme.shadows.subtle', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!previewSurface.includes(token)) fail(`Canonical authenticated surface contract is missing: ${token}`);
+}
+
 if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/modernization-preview/components/Cards.tsx') && exists('src/modernization-preview/components/Expandable.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
   const cards = read('src/modernization-preview/components/Cards.tsx');
@@ -291,13 +297,15 @@ if (exists('src/modernization-preview/components/Controls.tsx') && exists('src/m
   if (!controls.includes("tone === 'accent' ? theme.accent.surface : theme.colors.surfaceNeutral")) fail('Neutral CountPill fill must use the shared subtle neutral surface, independent of Accent family.');
   for (const token of ['AccentSelectionFill', 'MaterialFill', 'theme.accent.hover']) if (!controls.includes(token)) fail(`Shared textured Accent selection contract is missing: ${token}`);
   if (!cards.includes("countTone = 'neutral'")) fail('Section headers must default item counts to neutral presentation.');
-  for (const token of ['homeHeroFrame', "height: '100%'", 'homeSurfaceStyle', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%', 'theme.shadows.todaySurface', "borderRadius: 22"]) if (!cards.includes(token)) fail(`Home HeroCard normal-wrapper/corner-gradient contract is missing: ${token}`);
+  for (const token of ['homeHeroFrame', "height: '100%'", 'homeSurfaceStyle', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%', '<PreviewSurface', 'variant="today"', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!cards.includes(token)) fail(`Home HeroCard normal-wrapper/corner-gradient contract is missing: ${token}`);
   for (const token of ["theme.mode === 'dark' ? 0.028 : 0.18", "'rgba(83, 139, 178, 0.028)'"]) if (!cards.includes(token)) fail(`Dark Hero atmospheric gradients/shadow must remain subtle: ${token}`);
   for (const forbidden of ['HomeHeroSurface', 'TodaySurfaceShapes']) if (cards.includes(forbidden)) fail(`Home HeroCard must not restore SVG-owned geometry: ${forbidden}`);
-  for (const token of ['quietSurface', '? theme.colors.surfaceHero', 'quietSurface && theme.shadows.todaySurface', "borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border", 'backgroundColor: theme.colors.surfaceNeutral', "mood?: 'positive' | 'neutral' | 'negative'", 'previewIcons.guidePositive', 'previewIcons.guideNeutral', 'previewIcons.guideNegative', '<HighlightIcon size={27}', 'EXPANDABLE_COLLAPSE_DURATION = 150']) if (!expandable.includes(token)) fail(`Guide/Food Log neutral surface + semantic Guide mood contract is missing: ${token}`);
+  for (const token of ['quietSurface', "variant={quietSurface ? 'today' : borderless ? 'transparent' : 'section'}", 'backgroundColor: theme.colors.surfaceNeutral', 'previewAuthenticatedSurfaceGeometry.insetRadius', "mood?: 'positive' | 'neutral' | 'negative'", 'previewIcons.guidePositive', 'previewIcons.guideNeutral', 'previewIcons.guideNegative', '<HighlightIcon size={27}', 'EXPANDABLE_COLLAPSE_DURATION = 150']) if (!expandable.includes(token)) fail(`Guide/Food Log neutral surface + semantic Guide mood contract is missing: ${token}`);
   if (expandable.includes('guideHighlight') || expandable.includes('insightGlyphWrap, { backgroundColor')) fail('Guide mood icon must not restore the filled CircleCheck highlight treatment.');
   for (const forbidden of ["rgba(255,255,255,0.80)", "rgba(255,255,255,0.035)"]) if (expandable.includes(forbidden)) fail(`Today Guide/Food Log quietSurface must share the Hero surface token rather than restore an opacity veil: ${forbidden}`);
   if (expandable.includes("rgba(96,181,124,0.14)") || expandable.includes("rgba(63,117,101,0.07)") || expandable.includes('backgroundColor: theme.colors.surfaceSoft')) fail('Guide highlight must not restore Accent-tinted recommendation surfaces.');
+  if (cards.includes('theme.shadows.todaySurface') || cards.includes('borderColor: theme.colors.borderStrong')) fail('Cards must consume PreviewSurface instead of duplicating shared surface shadow/border ownership.');
+  if (expandable.includes('theme.shadows.todaySurface') || expandable.includes('backgroundColor: quietSurface') || expandable.includes('borderColor: borderless || quietSurface')) fail('ExpandableSection must consume PreviewSurface instead of duplicating Today/section surface ownership.');
 }
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
@@ -347,6 +355,7 @@ if (exists('src/modernization-preview/components/Feedback.tsx')) {
 }
 
 if (!exists('src/modernization-preview/foundation/lockedIcons.tsx')) fail('Locked fitmacros icon source file is missing.');
+if (exists('src/modernization-preview/assets/locked-icons')) fail('Duplicate locked-icon SVG source must stay retired; foundation/lockedIcons.tsx is the single runtime/source owner.');
 if (exists('src/modernization-preview/components/TodaySurfaceShapes.tsx')) fail('Retired Today SVG Hero/Bottom Nav surface ownership must stay removed.');
 if (!exists('src/modernization-preview/components/MaterialFill.tsx')) fail('Shared color-material fill primitive is missing.');
 if (!exists('src/modernization-preview/components/MaterialRing.tsx')) fail('Shared textured ring primitive is missing.');

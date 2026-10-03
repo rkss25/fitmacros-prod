@@ -1,3 +1,4 @@
+export { PreviewSurface, type PreviewSurfaceVariant } from './PreviewSurface';
 export { SurfaceCard, HeroCard, SectionCard } from './Cards';
 export { MaterialFill } from './MaterialFill';
 export { MaterialRingGraphic } from './MaterialRing';

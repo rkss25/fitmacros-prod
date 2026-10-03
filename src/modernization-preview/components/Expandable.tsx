@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { SectionHeader } from './Cards';
 import { IconStage } from './IconStage';
 import { useAuthenticatedScrollFocus } from './Shells';
+import { PreviewSurface } from './PreviewSurface';
 
 export const EXPANDABLE_COLLAPSE_DURATION = 150;
 
@@ -144,20 +145,10 @@ export function ExpandableSection({
   );
 
   return (
-    <View
+    <PreviewSurface
       ref={sectionRef}
-      style={[
-        styles.section,
-        borderless && styles.borderlessSection,
-        quietSurface && styles.quietSection,
-        quietSurface && theme.shadows.todaySurface,
-        {
-          backgroundColor: quietSurface
-            ? theme.colors.surfaceHero
-            : borderless ? 'transparent' : theme.colors.surfaceSection,
-          borderColor: borderless || quietSurface ? 'transparent' : theme.colors.border,
-        },
-      ]}
+      variant={quietSurface ? 'today' : borderless ? 'transparent' : 'section'}
+      style={styles.section}
     >
       <Pressable
         accessibilityRole="button"
@@ -199,7 +190,7 @@ export function ExpandableSection({
           </View>
         </MeasuredReveal>
       ) : null}
-    </View>
+    </PreviewSurface>
   );
 }
 
@@ -269,9 +260,7 @@ export function GuideSection({
 }
 
 const styles = StyleSheet.create({
-  section: { borderWidth: 1, borderRadius: 18, overflow: 'hidden', width: '100%' },
-  borderlessSection: { borderWidth: 0 },
-  quietSection: { borderRadius: 22 },
+  section: { overflow: 'hidden', width: '100%' },
   headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },
@@ -281,7 +270,7 @@ const styles = StyleSheet.create({
   bodyAfterPersistent: { paddingTop: 0 },
   collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
-  primaryInsight: { borderRadius: 16, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  primaryInsight: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
   insightGlyphWrap: { width: 38, height: 38, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   primaryCopy: { flex: 1, gap: 1 },
   primaryTitle: { fontSize: 13.5, lineHeight: 18, fontWeight: '700' },

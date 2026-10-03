@@ -1,3 +1,12 @@
+## 2026-10-03 — Today-baseline shared foundation cleanup
+
+- Made the approved Today surface hierarchy the canonical authenticated Preview foundation without changing the Today screen.
+- Added one low-level `PreviewSurface` owner for section, elevated, hero, Today and transparent surface variants; existing semantic cards/expandables now delegate fill, border, radius and shadow ownership to it.
+- Tokenized Today's accepted 22px primary surface radius and 16px neutral inset radius so later screens can migrate to the same geometry without copying magic values.
+- Retired the duplicate 13-file locked-icon SVG source directory; `foundation/lockedIcons.tsx` remains the single approved glyph source.
+- Added source guards preventing Cards/ExpandableSection from reintroducing parallel Today/section surface implementations or restoring the duplicate icon source.
+- No screen migration, Today visual/behavior change, product/domain/Firebase/auth/billing change, dependency or lockfile change was included.
+
 ## 2026-10-02 — Approved compact overlays and top action toast
 
 - Implemented the approved compact Food Details modal using the shared centered modal shell: smaller food visual, compact metadata row, semantic nutrition tiles, concise information section, and no bottom Close CTA.

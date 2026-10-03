@@ -1,5 +1,13 @@
 # fitmacros deletion ledger
 
+## 2026-10-03 — Modernization Preview duplicate locked-icon source retirement
+
+Removed the 13 duplicate SVG files under `src/modernization-preview/assets/locked-icons/`.
+
+The approved runtime glyph family remains fully owned by `src/modernization-preview/foundation/lockedIcons.tsx`, with `foundation/icons.tsx` as the semantic icon registry. Preview runtime/component/screen inspection found no consumer of the duplicate asset directory, the Modernization Preview validator did not depend on those files, and the assets were not public/runtime-addressable contracts.
+
+The Preview validator now fails if the duplicate asset directory returns. No icon silhouette, runtime colorability, navigation behavior, Today visual, product logic, dependency, or public asset was removed.
+
 ## 2026-10-01 — Historical React Native migration-control retirement
 
 Removed the retired historical migration authority after the product direction moved to Modernization Preview with the existing Expo / React Native implementation retained as a frozen code baseline:

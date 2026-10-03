@@ -108,6 +108,11 @@ export const previewRadii = Object.freeze({
   pill: 999,
 });
 
+export const previewAuthenticatedSurfaceGeometry = Object.freeze({
+  primaryRadius: 22,
+  insetRadius: 16,
+});
+
 export const previewControlSizes = Object.freeze({
   minimumTouch: 44,
   preferredRow: 48,
