@@ -1,3 +1,16 @@
+## 2026-10-03 — Refine Top Picks photography, surfaces and press feedback
+
+- Kept the approved Log Food modal layout intact while allowing its serving Minus/Plus controls to inherit the new shared icon-button press motion.
+- Enlarged Top Picks to 120px photo tiles, removed calories and all item copy, and overlaid the Accent add action inside each photo's lower-right corner.
+- Added a dedicated 4×3 realistic full-bleed food-photo atlas covering every food-art class currently resolved by Modernization Preview; legacy individual food-icon files remain untouched for unrelated consumers.
+- Changed ordinary authenticated primary section/list/entry wrappers to the shared bright `surfaceEntry` fill and aligned record entry rows to the same surface.
+- Preserved Hero as the intentional exception with its existing `surfaceHero` ownership and atmospheric gradients.
+- Standardized small IconButton/CircularActionButton feedback to a smoother 1.055× grow (80ms) and return (150ms), with reduced-motion handling.
+- Standardized pill/large Button feedback to a 1.5px physical depress plus in-family darker fill and smooth release, with no scale-down.
+- Routed QuantityStepper controls through shared IconButton feedback instead of a local scale effect.
+- Added regression guards for the photo-only Top Picks contract, realistic atlas use, bright ordinary surfaces, Hero gradient exception and both shared press-feedback families.
+- No Brain/domain/Firebase/auth/billing behavior, package dependency or lockfile changed.
+
 ## 2026-10-03 — Normalize subtle surfaces and simplify Quick Log controls
 
 - Established a Preview-wide rule that subtle/supporting backgrounds use the canonical neutral surface instead of Accent-wash fills.

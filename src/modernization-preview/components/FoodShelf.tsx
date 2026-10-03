@@ -2,7 +2,6 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
-import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { CircularActionButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -80,7 +79,7 @@ export function FoodShelfCarousel({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.carousel}
         decelerationRate="fast"
-        snapToInterval={120}
+        snapToInterval={128}
         snapToAlignment="start"
       >
         {items.map((food) => (
@@ -105,16 +104,11 @@ export function FoodShelfCard({
   actionState?: PreviewQuickLogActionState;
   onLog: () => void;
 }) {
-  const theme = usePreviewTheme();
-
   return (
     <View style={styles.card}>
-      <FoodThumbnail label={food.name} size={92} photoAttached={food.photoAttached} />
-      <View style={styles.cardFooter}>
-        <PreviewText variant="caption" numberOfLines={1} style={[styles.calories, { color: theme.metrics.calories }]}>
-          {food.calories.toLocaleString()} kcal
-        </PreviewText>
-        <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={30} />
+      <FoodThumbnail label={food.name} size={120} photoAttached={food.photoAttached} />
+      <View style={styles.addAction}>
+        <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={32} />
       </View>
     </View>
   );
@@ -132,10 +126,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, lineHeight: 20 },
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
   card: {
-    width: 104,
-    minHeight: 128,
-    gap: 6,
+    width: 120,
+    height: 120,
+    position: 'relative',
   },
-  cardFooter: { minHeight: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
-  calories: { flex: 1, minWidth: 0, fontSize: 10.5, lineHeight: 13, fontWeight: '700' },
+  addAction: {
+    position: 'absolute',
+    right: 6,
+    bottom: 6,
+  },
 });

@@ -71,3 +71,35 @@ export function triggerPreviewTapPop(scale: { value: number }, reducedMotion: bo
     }),
   );
 }
+
+
+export function triggerPreviewIconPop(scale: { value: number }, reducedMotion: boolean) {
+  if (reducedMotion) {
+    scale.value = 1;
+    return;
+  }
+
+  scale.value = withSequence(
+    withTiming(previewMotion.iconButtonPopScale, {
+      duration: previewMotion.iconButtonPopGrow,
+      easing: Easing.out(Easing.cubic),
+    }),
+    withTiming(1, {
+      duration: previewMotion.iconButtonPopReturn,
+      easing: Easing.inOut(Easing.cubic),
+    }),
+  );
+}
+
+export function setPreviewPillPressDepth(depth: { value: number }, pressed: boolean, reducedMotion: boolean) {
+  const target = pressed ? previewMotion.pillPressDepth : 0;
+  if (reducedMotion) {
+    depth.value = target;
+    return;
+  }
+
+  depth.value = withTiming(target, {
+    duration: pressed ? previewMotion.pillPressIn : previewMotion.pillPressOut,
+    easing: pressed ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
+  });
+}

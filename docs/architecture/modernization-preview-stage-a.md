@@ -4,6 +4,18 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 Top Picks photography + shared press-feedback refinement
+
+The approved Log Food modal composition is now protected as the accepted design. This refinement does not change its layout, nutrition-box structure, Breakfast default, meal selector, serving geometry, or footer hierarchy; the serving Minus/Plus controls only inherit the new shared small-icon press motion.
+
+Top Picks remains a single shared section wrapper but is now photo-led. Each carousel item is a 120px square realistic food photograph with the Accent add action overlaid inside the lower-right corner. Calories, food name, serving copy and any second item/card surface are absent. The carousel snap interval is aligned to the 120px item plus the existing shared gap.
+
+All food names currently resolved by Modernization Preview now render from one dedicated realistic full-bleed 4×3 food-photo atlas at `public/food-icons/food-photo-atlas.webp`. The atlas covers the complete current Preview resolver classes (chicken, fried chicken, chicken/rice/broccoli, oatmeal, banana, avocado, yogurt, salmon, protein shake, sandwich, egg and mixed greens). The legacy individual `public/food-icons/**` library remains in place for unrelated consumers; Preview no longer uses those padded illustration files for its mapped food thumbnails.
+
+Press feedback now has two shared interaction families. Small `IconButton` and `CircularActionButton` controls use one smoother centered grow/pop: 1.055×, 80ms grow and 150ms return, with reduced-motion support. Callers no longer choose between local default/pop variants. Pill/large `Button` controls never scale; they depress by 1.5px while pressed, darken within their own color family, and return over the shared press-out timing. QuantityStepper consumes IconButton so its serving controls inherit the same small-icon behavior rather than owning another press implementation.
+
+Ordinary authenticated structural surfaces are also clarified. Shared primary section/list/entry wrappers use `surfaceEntry` (bright white in Light, subtly lifted from canvas in Dark). Record entry rows use that same fill. Hero remains the deliberate exception: its `surfaceHero` and atmospheric gradients stay independently owned by Hero composition.
+
 ## 2026-10-03 neutral subtle-surface rule + Quick Log control corrective
 
 The authenticated Preview now has an explicit global surface rule: **subtle structural backgrounds are neutral, never Accent-washed**. Shared components may continue to use solid Accent for intentional emphasis such as selected segmented tabs, primary actions, active navigation emphasis and logging actions, while semantic metric colors remain reserved for semantic data. Quiet/supporting surfaces use the same canonical neutral family as CountPill and record-photo wrappers.

@@ -208,4 +208,10 @@ export const previewMotion = Object.freeze({
   tapPopScale: 1.08,
   tapPopGrow: 45,
   tapPopReturn: 120,
+  iconButtonPopScale: 1.055,
+  iconButtonPopGrow: 80,
+  iconButtonPopReturn: 150,
+  pillPressIn: 90,
+  pillPressOut: 170,
+  pillPressDepth: 1.5,
 });

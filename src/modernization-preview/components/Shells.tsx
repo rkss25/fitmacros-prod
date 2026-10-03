@@ -189,7 +189,6 @@ export function AuthenticatedTopNav() {
           <View style={styles.topNavActions}>
             <IconButton
               label="Notifications"
-              pressEffect="pop"
               onPress={() => dispatch({ type: 'NAVIGATE', route: 'notifications' })}
               icon={<Bell size={21} color={theme.colors.neutralIcon} />}
             />

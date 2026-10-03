@@ -127,6 +127,20 @@ if (exists('src/modernization-preview/components/Cards.tsx')) {
   }
 }
 
+if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
+  const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
+  for (const token of ["variant === 'primary'", 'backgroundColor: theme.colors.surfaceEntry', 'Hero composition deliberately owns its separate surfaceHero/gradient treatment']) {
+    if (!previewSurface.includes(token)) fail(`Ordinary authenticated wrapper surface ownership is missing: ${token}`);
+  }
+  if (previewSurface.includes("backgroundColor: theme.colors.surfaceHero")) fail('Ordinary shared section wrappers must use the bright neutral surfaceEntry, not the Hero surface.');
+}
+if (exists('src/modernization-preview/components/Cards.tsx')) {
+  const cards = read('src/modernization-preview/components/Cards.tsx');
+  for (const token of ['theme.colors.surfaceHero', 'radial-gradient(circle at 0% 0%', 'radial-gradient(circle at 100% 100%']) {
+    if (!cards.includes(token)) fail(`Hero must retain its intentional distinct gradient/surface treatment: ${token}`);
+  }
+}
+
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
@@ -177,7 +191,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120', 'iconButtonPopScale: 1.055', 'iconButtonPopGrow: 80', 'iconButtonPopReturn: 150', 'pillPressIn: 90', 'pillPressOut: 170', 'pillPressDepth: 1.5']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
   for (const token of ['previewModalGeometry', 'normalMaxHeightRatio: 0.84']) if (!tokens.includes(token)) fail(`Normal modal geometry token is missing: ${token}`);
   for (const token of ['authenticatedGutterCompact: 16', 'authenticatedGutterWide: 24', 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.90', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14', 'previewHomeHeroGeometry', 'compactHeight: 286', 'wideHeight: 320']) {
     if (!tokens.includes(token)) fail(`Home structure token contract is missing: ${token}`);
@@ -186,7 +200,7 @@ if (exists('src/modernization-preview/foundation/tokens.ts')) {
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
   const motion = read('src/modernization-preview/foundation/motion.ts');
-  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'previewMotion.tapPopScale', 'previewMotion.tapPopGrow', 'previewMotion.tapPopReturn', 'withSequence', 'withTiming']) {
+  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'triggerPreviewIconPop', 'setPreviewPillPressDepth', 'previewMotion.iconButtonPopScale', 'previewMotion.iconButtonPopGrow', 'previewMotion.iconButtonPopReturn', 'previewMotion.pillPressDepth', 'withSequence', 'withTiming']) {
     if (!motion.includes(token)) fail(`Preview motion accessibility/press-feedback contract is missing: ${token}`);
   }
 } else {
@@ -448,6 +462,16 @@ if (exists('src/modernization-preview/components/IconStage.tsx')) {
   const iconStage = read('src/modernization-preview/components/IconStage.tsx');
   for (const token of ['export function IconStage', "alignItems: 'center'", "justifyContent: 'center'", 'offsetX', 'offsetY']) if (!iconStage.includes(token)) fail(`Shared IconStage geometry contract is missing: ${token}`);
 }
+if (exists('src/modernization-preview/components/Button.tsx')) {
+  const buttons = read('src/modernization-preview/components/Button.tsx');
+  for (const token of ['triggerPreviewIconPop', 'setPreviewPillPressDepth', 'transform: [{ translateY: pressDepth.value }]', 'const pressedBackground', 'theme.accent.pressed', 'theme.colors.surfaceNeutralStrong']) {
+    if (!buttons.includes(token)) fail(`Shared button interaction family is incomplete: ${token}`);
+  }
+  if (buttons.includes("pressEffect?: 'default' | 'pop'") || buttons.includes('pressEffect="pop"') || buttons.includes("scale: 0.992")) {
+    fail('Small icon buttons must share one smoothed grow effect and pill/large buttons must use depress/darken rather than local press-effect forks or scale-down.');
+  }
+}
+
 for (const [file, tokens] of [
   ['src/modernization-preview/components/Button.tsx', ['IconStage size={Math.max(18, Math.min(24, size - 14))}', 'IconStage size={Math.max(18, Math.min(22, size - 8))}', '...StyleSheet.absoluteFillObject']],
   ['src/modernization-preview/components/Cards.tsx', ['<IconStage size={22}>{icon}</IconStage>', 'width: 22, height: 22']],
@@ -720,6 +744,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
     'range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral',
     "{ color: selected ? '#FFFFFF' : theme.colors.text }",
     'export function QuantityStepper',
+    '<IconButton',
     'backgroundColor: theme.colors.surfaceRaised',
   ]) if (!controls.includes(token)) fail(`Shared selection/control foundation is missing: ${token}`);
   const rangeBlock = controls.slice(controls.indexOf('export function RangeSelector'), controls.indexOf('export function DateNavigator'));
@@ -727,6 +752,8 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
   if (controls.includes('styles.quickFilter,') || controls.includes('styles.chip,')) fail('QuickFilterRow/SelectionChips must consume SelectionPill rather than restore parallel pill implementations.');
   if (controls.includes('NeutralSelectionFill')) fail('Segmented tabs must keep solid Accent selection while the track stays neutral; a neutral selected-indicator fork is forbidden.');
   if (controls.includes('theme.accent.surface')) fail('Shared controls must not use subtle Accent-wash backgrounds.');
+  const quantityBlock = controls.slice(controls.indexOf('export function QuantityStepper'), controls.indexOf('export function SwitchControl'));
+  if (quantityBlock.includes("transform: [{ scale: 1.04 }]") || !quantityBlock.includes('<IconButton')) fail('QuantityStepper must consume the shared small-icon grow interaction instead of owning a local press scale.');
 }
 if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
   const patterns = read('src/modernization-preview/components/AppPatterns.tsx');
@@ -743,11 +770,11 @@ if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', 'FoodThumbnail', 'size={92}', 'snapToInterval={120}', 'cardFooter', '{food.calories.toLocaleString()} kcal']) {
-    if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks food-shelf contract is missing: ${token}`);
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
+    if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks photo-action contract is missing: ${token}`);
   }
-  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'addAction', 'InsetSurface']) {
-    if (foodShelf.includes(forbidden)) fail(`Top Picks must stay single-wrapper, image-first and detail-light: ${forbidden}`);
+  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface']) {
+    if (foodShelf.includes(forbidden)) fail(`Top Picks must stay single-wrapper and photo-only apart from the overlaid add action: ${forbidden}`);
   }
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
@@ -762,6 +789,15 @@ if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
     if (foodLogComposer.includes(forbidden)) fail(`Food Log composer must not restore redundant or oversized nutrition/category presentation: ${forbidden}`);
   }
 }
+if (!exists('public/food-icons/food-photo-atlas.webp')) fail('Realistic Preview food-photo atlas is missing.');
+if (exists('src/modernization-preview/components/Records.tsx')) {
+  const records = read('src/modernization-preview/components/Records.tsx');
+  for (const token of ["require('../../../public/food-icons/food-photo-atlas.webp')", 'FOOD_ATLAS_COLUMNS = 4', 'FOOD_ATLAS_ROWS = 3', 'function FoodAtlasImage', 'width: size * FOOD_ATLAS_COLUMNS', 'height: size * FOOD_ATLAS_ROWS', 'left: -cell.col * size', 'top: -cell.row * size', 'backgroundColor: theme.colors.surfaceEntry', 'realistic food photo']) {
+    if (!records.includes(token)) fail(`Realistic food-photo / bright entry-row contract is missing: ${token}`);
+  }
+  if (records.includes("require('../../../public/food-icons/chicken-breast.webp')") || records.includes('styles.thumbImage')) fail('Preview food thumbnails must use the consolidated realistic photo atlas rather than the legacy padded icon files.');
+}
+
 if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {
   const profilePremium = read('src/modernization-preview/components/ProfileMorePremium.tsx');
   for (const token of ['SelectionCard', 'SelectionIndicator', 'InsetSurface', 'PreviewSurface', 'MoreProfileSummary', 'PremiumUpsellCard', 'AccentPicker', 'ProfileOverview', 'NutritionTargetGrid', 'PremiumHeroPanel', 'PremiumFeatureGrid']) if (!profilePremium.includes(token)) fail(`Shared profile/more/premium pattern is missing: ${token}`);

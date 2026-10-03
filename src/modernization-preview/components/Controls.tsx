@@ -564,26 +564,18 @@ export function QuantityStepper({
     const disabled = decrease && !canDecrease;
     const Icon = decrease ? Remove : Add;
     return (
-      <Pressable
-        accessibilityRole="button"
+      <IconButton
         accessibilityLabel={decrease ? decreaseLabel : increaseLabel}
+        label={decrease ? decreaseLabel : increaseLabel}
         disabled={disabled}
         onPress={decrease ? onDecrease : onIncrease}
-        style={({ pressed }) => [
+        size={38}
+        style={[
           styles.quantityStepperAction,
-          {
-            backgroundColor: theme.colors.surfaceRaised,
-            opacity: disabled ? 0.42 : pressed ? 0.82 : 1,
-          },
-          pressed && !disabled && { transform: [{ scale: 1.04 }] },
+          { backgroundColor: theme.colors.surfaceRaised },
         ]}
-      >
-        <Icon
-          size={decrease ? 15 : 18}
-          color={theme.colors.neutralIcon}
-          strokeWidth={2.3}
-        />
-      </Pressable>
+        icon={<Icon size={decrease ? 15 : 18} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
+      />
     );
   };
 

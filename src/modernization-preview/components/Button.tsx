@@ -4,7 +4,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { previewAppearanceColors, previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
-import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
+import { setPreviewPillPressDepth, triggerPreviewIconPop, usePreviewMotion } from '../foundation/motion';
+import { mixHex } from '../foundation/material';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
@@ -40,6 +41,8 @@ export function Button({
   fullWidth = false,
   style,
   disabled,
+  onPressIn,
+  onPressOut,
   ...props
 }: PressableProps & {
   children: ReactNode;
@@ -50,8 +53,13 @@ export function Button({
   style?: ViewStyle | ViewStyle[];
 }) {
   const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
   const height = Math.max(previewControlSizes.minimumTouch, heights[size]);
   const authenticatedPrimary = variant === 'primary' || variant === 'flat-primary';
+  const pressDepth = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: pressDepth.value }],
+  }));
 
   const palette = authenticatedPrimary
     ? { background: theme.accent.base, border: theme.accent.base, text: '#FFFFFF' }
@@ -65,36 +73,58 @@ export function Button({
             ? { background: theme.colors.surface, border: theme.colors.borderStrong, text: theme.colors.text }
             : { background: 'transparent', border: 'transparent', text: theme.accent.foreground };
 
+  const pressedBackground = authenticatedPrimary
+    ? theme.accent.pressed
+    : variant === 'public-primary'
+      ? previewPublicPalette.forestDeep
+      : variant === 'destructive-filled'
+        ? mixHex(theme.status.error, '#000000', 0.08)
+        : variant === 'secondary'
+          ? theme.colors.surfaceNeutralStrong
+          : variant === 'destructive'
+            ? mixHex(theme.status.error, '#FFFFFF', theme.mode === 'dark' ? 0.05 : 0.90)
+            : theme.colors.surfaceNeutral;
+
   return (
-    <Pressable
-      {...props}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.base,
-        variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius,
-        {
-          minHeight: height,
-          backgroundColor: authenticatedPrimary || variant === 'destructive-filled' ? 'transparent' : pressed && variant === 'public-primary' ? previewPublicPalette.forestDeep : palette.background,
-          borderColor: palette.border,
-          opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
-        },
-        fullWidth && styles.fullWidth,
-        pressed && !disabled && styles.pressed,
-        style,
-      ]}
-    >
-      {({ pressed }) => (
-        <>
-          {authenticatedPrimary ? <MaterialFill color={pressed ? theme.accent.pressed : theme.accent.base} /> : null}
-          {variant === 'destructive-filled' ? <MaterialFill color={theme.status.error} /> : null}
-          <View style={styles.content}>
-            {icon}
-            <PreviewText variant="label" style={{ color: palette.text, textAlign: 'center' }}>{children}</PreviewText>
-          </View>
-        </>
-      )}
-    </Pressable>
+    <Animated.View style={[fullWidth && styles.fullWidth, pressStyle, style]}>
+      <Pressable
+        {...props}
+        disabled={disabled}
+        accessibilityRole="button"
+        onPressIn={(event) => {
+          if (!disabled) setPreviewPillPressDepth(pressDepth, true, motion.reducedMotion);
+          onPressIn?.(event);
+        }}
+        onPressOut={(event) => {
+          if (!disabled) setPreviewPillPressDepth(pressDepth, false, motion.reducedMotion);
+          onPressOut?.(event);
+        }}
+        style={({ pressed }) => [
+          styles.base,
+          variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius,
+          {
+            minHeight: height,
+            backgroundColor: authenticatedPrimary || variant === 'destructive-filled'
+              ? 'transparent'
+              : pressed ? pressedBackground : palette.background,
+            borderColor: palette.border,
+            opacity: disabled ? 0.5 : 1,
+          },
+          fullWidth && styles.fullWidth,
+        ]}
+      >
+        {({ pressed }) => (
+          <>
+            {authenticatedPrimary ? <MaterialFill color={pressed ? pressedBackground : theme.accent.base} /> : null}
+            {variant === 'destructive-filled' ? <MaterialFill color={pressed ? pressedBackground : theme.status.error} /> : null}
+            <View style={[styles.content, pressed && !disabled && styles.pressedContent]}>
+              {icon}
+              <PreviewText variant="label" style={{ color: palette.text, textAlign: 'center' }}>{children}</PreviewText>
+            </View>
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -109,7 +139,6 @@ export function IconButton({
   tone = 'neutral',
   framed = false,
   size = previewControlSizes.minimumTouch,
-  pressEffect = 'default',
   style,
   onPressIn,
   ...props
@@ -119,7 +148,6 @@ export function IconButton({
   tone?: 'neutral' | 'accent' | 'danger';
   framed?: boolean;
   size?: number;
-  pressEffect?: 'default' | 'pop';
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -136,19 +164,17 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPressIn={(event) => {
-        if (pressEffect === 'pop') {
-          triggerPreviewTapPop(pressScale, motion.reducedMotion);
-        }
+        if (!props.disabled) triggerPreviewIconPop(pressScale, motion.reducedMotion);
         onPressIn?.(event);
       }}
       style={({ pressed }) => [
         styles.iconButton,
         { width: size, height: size, borderRadius: size / 2, backgroundColor, borderColor, borderWidth: framed ? 1 : 0 },
         typeof style === 'function' ? style({ pressed }) : style,
-        pressEffect === 'default' && pressed && { opacity: 0.82, transform: [{ scale: 0.97 }] },
+        props.disabled && { opacity: 0.5 },
       ]}
     >
-      <Animated.View style={[styles.iconButtonContent, pressEffect === 'pop' && popStyle]}>
+      <Animated.View style={[styles.iconButtonContent, popStyle]}>
         <IconStage size={Math.max(18, Math.min(24, size - 14))}>{icon}</IconStage>
       </Animated.View>
     </Pressable>
@@ -169,7 +195,6 @@ export function DismissButton({
       label={label}
       framed
       size={36}
-      pressEffect="pop"
       onPress={onPress}
       icon={<Close size={18} color={theme.colors.neutralIcon} />}
     />
@@ -264,7 +289,7 @@ export function CircularActionButton({
       onPress={onPress}
       onPressIn={() => {
         if (!disabled) {
-          triggerPreviewTapPop(pressScale, motion.reducedMotion);
+          triggerPreviewIconPop(pressScale, motion.reducedMotion);
         }
       }}
       disabled={disabled}
@@ -309,9 +334,9 @@ const styles = StyleSheet.create({
   },
   authenticatedRadius: { borderRadius: previewRadii.pill },
   publicRadius: { borderRadius: previewRadii.md },
-  pressed: { transform: [{ scale: 0.992 }] },
   fullWidth: { alignSelf: 'stretch' },
   content: { zIndex: 1, minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
+  pressedContent: { opacity: 0.96 },
   iconButton: {
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,

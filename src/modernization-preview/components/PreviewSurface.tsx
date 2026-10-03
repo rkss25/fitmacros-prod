@@ -13,8 +13,9 @@ type PreviewSurfaceProps = PropsWithChildren<ViewProps & {
 /**
  * Canonical authenticated surface owner.
  *
- * "primary" is derived from the approved authenticated baseline established on Today:
- * borderless surfaceHero fill, 22px geometry and the shared authenticated edge lift.
+ * "primary" owns ordinary authenticated section/list/entry wrappers:
+ * bright neutral surfaceEntry fill, 22px geometry and the shared authenticated edge lift.
+ * Hero composition deliberately owns its separate surfaceHero/gradient treatment.
  * "floating" owns elevated app surfaces such as transient docks and action feedback.
  * Higher-level components own composition/behavior only; they must not recreate
  * fill/border/radius/shadow rules.
@@ -37,7 +38,7 @@ export const PreviewSurface = forwardRef<View, PreviewSurfaceProps>(function Pre
           ? { backgroundColor: 'transparent' }
           : floating
             ? { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }
-            : { backgroundColor: theme.colors.surfaceHero },
+            : { backgroundColor: theme.colors.surfaceEntry },
         floating && styles.floating,
         floating ? theme.shadows.raised : !transparent ? theme.shadows.authenticatedSurface : undefined,
         transparent && styles.transparent,
