@@ -8,6 +8,7 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
+import { PreviewSurface } from './PreviewSurface';
 
 const previewFoodCameraImage = require('../../../public/images/public-modern/bowl-640.webp');
 
@@ -96,24 +97,27 @@ function CenteredModalShell({
         <Reanimated.View
           accessibilityViewIsModal
           entering={FadeIn.duration(motion.standard)}
-          style={[
-            styles.composerPanel,
-            variant === 'details' && styles.detailsPanel,
-            variant === 'confirmation' && styles.confirmationPanel,
-            { maxWidth, maxHeight: normalMaxHeight, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-            theme.shadows.raised,
-          ]}
+          style={[styles.composerMotion, { maxWidth, maxHeight: normalMaxHeight }]}
         >
-          {title || showCloseButton ? (
-            <View style={[styles.composerHeader, variant === 'details' && styles.detailsHeader, variant === 'confirmation' && styles.confirmationHeader, { borderBottomColor: theme.colors.divider }]}>
-              <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
-              {showCloseButton ? <DismissButton label={closeLabel} onPress={onClose} /> : null}
-            </View>
-          ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={[styles.composerContent, variant === 'details' && styles.detailsContent, variant === 'confirmation' && styles.confirmationContent]} showsVerticalScrollIndicator={false}>
-            {children}
-          </ScrollView>
-          {footer ? <View style={[styles.composerFooter, variant === 'confirmation' && styles.confirmationFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
+          <PreviewSurface
+            variant="floating"
+            style={[
+              styles.composerPanel,
+              variant === 'details' && styles.detailsPanel,
+              variant === 'confirmation' && styles.confirmationPanel,
+            ]}
+          >
+            {title || showCloseButton ? (
+              <View style={[styles.composerHeader, variant === 'details' && styles.detailsHeader, variant === 'confirmation' && styles.confirmationHeader, { borderBottomColor: theme.colors.divider }]}>
+                <PreviewText variant="section" style={styles.composerTitle}>{title}</PreviewText>
+                {showCloseButton ? <DismissButton label={closeLabel} onPress={onClose} /> : null}
+              </View>
+            ) : null}
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.composerScroll} contentContainerStyle={[styles.composerContent, variant === 'details' && styles.detailsContent, variant === 'confirmation' && styles.confirmationContent]} showsVerticalScrollIndicator={false}>
+              {children}
+            </ScrollView>
+            {footer ? <View style={[styles.composerFooter, variant === 'confirmation' && styles.confirmationFooter, { borderTopColor: theme.colors.divider }]}>{footer}</View> : null}
+          </PreviewSurface>
         </Reanimated.View>
       </View>
     </Modal>
@@ -138,9 +142,9 @@ export function AnchoredPopover({ children, onDismiss, align = 'right', top = 11
   return (
     <View style={[styles.overlayRoot, { pointerEvents: "box-none" }]}>
       <Pressable accessibilityLabel="Close menu" onPress={onDismiss} style={StyleSheet.absoluteFill} />
-      <View style={[styles.popover, align === 'right' ? styles.popoverRight : styles.popoverLeft, { top, backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border }, theme.shadows.raised]}>
+      <PreviewSurface variant="floating" style={[styles.popover, align === 'right' ? styles.popoverRight : styles.popoverLeft, { top }]}>
         {children}
-      </View>
+      </PreviewSurface>
     </View>
   );
 }
@@ -224,7 +228,8 @@ const styles = StyleSheet.create({
   overlayRoot: { ...StyleSheet.absoluteFill, zIndex: 5000, justifyContent: 'flex-end' },
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
-  composerPanel: { width: '100%', maxWidth: 560, borderWidth: 1, borderRadius: 20, overflow: 'hidden' },
+  composerMotion: { width: '100%', alignSelf: 'center' },
+  composerPanel: { width: '100%', maxWidth: 560, borderRadius: 20, overflow: 'hidden' },
   detailsPanel: { borderRadius: 22 },
   confirmationPanel: { borderRadius: 22 },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
@@ -241,7 +246,7 @@ const styles = StyleSheet.create({
   confirmationIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   confirmationTitle: { textAlign: 'center', fontSize: 22, lineHeight: 27 },
   handle: { width: 44, height: 4, borderRadius: 2 },
-  popover: { position: 'absolute', minWidth: 188, borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
+  popover: { position: 'absolute', minWidth: 188, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },
   popoverLeft: { left: previewSpacing.md },
   cameraRoot: { ...StyleSheet.absoluteFill, zIndex: 5200, paddingTop: 54, paddingBottom: 16, paddingHorizontal: previewSpacing.md, justifyContent: 'space-between', backgroundColor: '#162019', overflow: 'hidden' },

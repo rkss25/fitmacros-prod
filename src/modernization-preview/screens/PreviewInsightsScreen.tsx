@@ -1,19 +1,14 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewInsightsMode, PreviewRangeSelection } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SegmentedControl, RangeSelector, CountPill } from '../components/Controls';
 import { SectionCard } from '../components/Cards';
-import { PreviewText } from '../components/PreviewText';
 import { GuideSection } from '../components/Expandable';
 import { ProjectionPathChart, type PreviewChartSeries } from '../charts/TrendChartShell';
 import { InsightsOverallProgressHero, InsightsTrendExplorer } from '../components/Analytics';
-import { ScenarioSummaryCard, SimulatorOutlookHero } from '../components/Simulator';
+import { ScenarioSummaryCard, SimulatorInfluenceGrid, SimulatorOutlookHero } from '../components/Simulator';
 
 
 type InsightRange = PreviewRangeSelection;
@@ -135,13 +130,15 @@ export default function PreviewInsightsScreen() {
           </SectionCard>
           <ScenarioSummaryCard items={scenarioSummary} onEdit={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'edit-scenario' } })} />
           <SectionCard title="Advanced Influences" subtitle="Scenario assumptions">
-            <View style={styles.influenceGrid}>
-              <Influence label="Execution" value={`${Math.round(state.simulator.execution * 100)}%`} icon="activity" />
-              <Influence label="Calorie bias" value={formatBias(state.simulator.calorieBias)} icon="calories" />
-              <Influence label="Activity bias" value={formatBias(state.simulator.activityBias)} icon="activity" />
-              <Influence label="Protein bias" value={formatBias(state.simulator.proteinBias)} icon="protein" />
-              <Influence label="Recovery" value={recoveryLabel(state.simulator.recoveryQuality)} icon="status" />
-            </View>
+            <SimulatorInfluenceGrid
+              items={[
+                { label: 'Execution', value: `${Math.round(state.simulator.execution * 100)}%`, icon: 'activity' },
+                { label: 'Calorie bias', value: formatBias(state.simulator.calorieBias), icon: 'calories' },
+                { label: 'Activity bias', value: formatBias(state.simulator.activityBias), icon: 'activity' },
+                { label: 'Protein bias', value: formatBias(state.simulator.proteinBias), icon: 'protein' },
+                { label: 'Recovery', value: recoveryLabel(state.simulator.recoveryQuality), icon: 'status' },
+              ]}
+            />
           </SectionCard>
           <GuideSection primaryTitle="You're likely to reach your goal" primaryDetail="This scenario remains reachable if the assumptions are followed consistently." items={['Maintain consistency and adjust based on observed progress.', 'Use the projected paths as guidance rather than guaranteed outcomes.', 'This simulation does not change your saved targets.']} />
         </>
@@ -150,23 +147,7 @@ export default function PreviewInsightsScreen() {
   );
 }
 
-function Influence({ label, value, icon }: { label: string; value: string; icon: keyof typeof previewIcons }) {
-  const theme = usePreviewTheme();
-  const Icon = previewIcons[icon];
-  return (
-    <View style={styles.influenceItem}>
-      <View style={[styles.influenceIcon, { backgroundColor: theme.accent.surface }]}><Icon size={15} color={theme.accent.foreground} /></View>
-      <View><PreviewText variant="label">{value}</PreviewText><PreviewText variant="caption" tone="muted">{label}</PreviewText></View>
-    </View>
-  );
-}
-
 function formatBias(value: number) { return value === 0 ? '0%' : `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`; }
 function recoveryLabel(value: number) { return value >= 0.85 ? 'Normal' : value >= 0.65 ? 'Moderate' : 'Low'; }
 function titleCase(value: string) { return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 
-const styles = StyleSheet.create({
-  influenceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  influenceItem: { minWidth: 108, flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  influenceIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-});

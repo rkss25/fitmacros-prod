@@ -6,8 +6,7 @@ import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewHistoryMode, PreviewRangeSelection } from '../state/types';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SegmentedControl, RangeSelector, DateNavigator } from '../components/Controls';
-import { HeroCard } from '../components/Cards';
-import { MetricBar, NutritionSummaryHero } from '../components/Analytics';
+import { HistorySummaryHero, NutritionSummaryHero } from '../components/Analytics';
 import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
 import { PageAction, CircularActionButton } from '../components/Button';
 import { RecordList, RecordRemoveAction, RecordSection } from '../components/Records';
@@ -53,7 +52,17 @@ export default function PreviewHistoryScreen() {
             maximumDate="2026-09-27"
             onCustomRangeChange={(customRange) => dispatch({ type: 'SET_HISTORY_RANGE', range: 'custom', customRange })}
           />
-          <HistorySummary range={state.historyRange} mode={summaryMode} onModeChange={setSummaryMode} />
+          <HistorySummaryHero
+            rangeLabel={state.historyRange}
+            mode={summaryMode}
+            onModeChange={setSummaryMode}
+            metrics={[
+              { label: 'Calories', value: 42680 * (summaryMode === 'average' ? 1 / 30 : 1), target: 60000 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'kcal', color: theme.metrics.calories, icon: <previewIcons.calories size={18} color={theme.metrics.calories} /> },
+              { label: 'Protein', value: 3720 * (summaryMode === 'average' ? 1 / 30 : 1), target: 4500 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.protein, icon: <previewIcons.protein size={18} color={theme.metrics.protein} /> },
+              { label: 'Carbs', value: 4050 * (summaryMode === 'average' ? 1 / 30 : 1), target: 7500 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.carbs, icon: <previewIcons.carbs size={18} color={theme.metrics.carbs} /> },
+              { label: 'Fat', value: 1440 * (summaryMode === 'average' ? 1 / 30 : 1), target: 2100 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.fats, icon: <previewIcons.fats size={18} color={theme.metrics.fats} /> },
+            ]}
+          />
           <RecordSection
             title="Daily Breakdown"
             icon={<previewIcons.calendar size={18} color={theme.accent.foreground} />}
@@ -125,40 +134,6 @@ export default function PreviewHistoryScreen() {
         </>
       )}
     </AuthenticatedScreenShell>
-  );
-}
-
-function HistorySummary({ range, mode, onModeChange }: { range: HistoryRange; mode: SummaryMode; onModeChange: (mode: SummaryMode) => void }) {
-  const theme = usePreviewTheme();
-  const multiplier = mode === 'average' ? 1 / 30 : 1;
-  const metrics = [
-    { label: 'Calories', value: 42680 * multiplier, target: 60000 * multiplier, unit: 'kcal', color: theme.metrics.calories, icon: <previewIcons.calories size={18} color={theme.metrics.calories} /> },
-    { label: 'Protein', value: 3720 * multiplier, target: 4500 * multiplier, unit: 'g', color: theme.metrics.protein, icon: <previewIcons.protein size={18} color={theme.metrics.protein} /> },
-    { label: 'Carbs', value: 4050 * multiplier, target: 7500 * multiplier, unit: 'g', color: theme.metrics.carbs, icon: <previewIcons.carbs size={18} color={theme.metrics.carbs} /> },
-    { label: 'Fat', value: 1440 * multiplier, target: 2100 * multiplier, unit: 'g', color: theme.metrics.fats, icon: <previewIcons.fats size={18} color={theme.metrics.fats} /> },
-  ];
-  return (
-    <HeroCard>
-      {metrics.map((metric) => (
-        <MetricBar
-          key={metric.label}
-          label={metric.label}
-          value={metric.value}
-          target={metric.target}
-          color={metric.color}
-          icon={metric.icon}
-          valueLabel={`${Math.round(metric.value).toLocaleString()} ${metric.unit}`}
-          targetLabel={`${Math.round(metric.target).toLocaleString()} ${metric.unit}`}
-        />
-      ))}
-      <SegmentedControl<SummaryMode>
-        accessibilityLabel={`${range} nutrition summary mode`}
-        value={mode}
-        onChange={onModeChange}
-        compact
-        options={[{ value: 'total', label: 'Total' }, { value: 'average', label: 'Average' }]}
-      />
-    </HeroCard>
   );
 }
 

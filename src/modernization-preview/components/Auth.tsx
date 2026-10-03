@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 
 import { previewIcons } from '../foundation/icons';
+import { previewPublicPalette, previewSpacing } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { Button } from './Button';
+import { SurfaceCard } from './Cards';
+import { FormControl } from './FormControl';
+import { PreviewText } from './PreviewText';
 
 export type PreviewAuthProvider = 'google' | 'facebook' | 'magic-email';
 
@@ -47,3 +53,87 @@ export function ProviderAuthButton({
     </Button>
   );
 }
+
+
+export function AuthBrandSlot({ children }: { children: ReactNode }) {
+  return <View style={styles.brand}>{children}</View>;
+}
+
+export function AuthIntro({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <View style={styles.heading}>
+      <PreviewText variant="hero" style={styles.title}>{title}</PreviewText>
+      <PreviewText tone="muted" style={styles.subtitle}>{subtitle}</PreviewText>
+    </View>
+  );
+}
+
+export function MagicEmailSignInCard({
+  email,
+  onEmailChange,
+  onSubmit,
+}: {
+  email: string;
+  onEmailChange: (email: string) => void;
+  onSubmit: () => void;
+}) {
+  const Mail = previewIcons.magicEmail;
+  return (
+    <SurfaceCard style={styles.emailCard}>
+      <View style={styles.emailHeading}>
+        <View style={styles.emailIcon}><Mail size={18} color={previewPublicPalette.forest} /></View>
+        <View style={styles.emailHeadingCopy}>
+          <PreviewText variant="label" style={styles.emailTitle}>Sign in with email</PreviewText>
+          <PreviewText variant="caption" tone="muted" style={styles.helper}>We'll send you a magic link to sign in instantly and securely.</PreviewText>
+        </View>
+      </View>
+      <FormControl
+        label="Email address"
+        value={email}
+        onChangeText={onEmailChange}
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        accessibilityLabel="Email address"
+      />
+      <Button variant="public-primary" fullWidth onPress={onSubmit}>Send magic link →</Button>
+    </SurfaceCard>
+  );
+}
+
+export function AuthDivider({ label = 'Or continue with' }: { label?: string }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={styles.orRow}>
+      <View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+      <PreviewText variant="caption" tone="muted" style={styles.orText}>{label}</PreviewText>
+      <View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+    </View>
+  );
+}
+
+export function AuthProviderStack({ children }: { children: ReactNode }) {
+  return <View style={styles.providers}>{children}</View>;
+}
+
+export function AuthLegalNotice({ children }: { children: ReactNode }) {
+  return <PreviewText variant="caption" tone="muted" style={styles.legal}>{children}</PreviewText>;
+}
+
+const styles = StyleSheet.create({
+  brand: { alignItems: 'center', marginBottom: 10, transform: [{ scale: 1.16 }] },
+  heading: { gap: 4, marginBottom: 8, paddingHorizontal: 18 },
+  title: { textAlign: 'center', fontSize: 29, lineHeight: 34 },
+  subtitle: { textAlign: 'center', fontSize: 13.5, lineHeight: 18 },
+  emailCard: { gap: previewSpacing.sm, padding: 13 },
+  emailHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  emailIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E9F7F1' },
+  emailHeadingCopy: { flex: 1, gap: 2 },
+  emailTitle: { fontSize: 12.5, lineHeight: 16 },
+  helper: { fontSize: 9.8, lineHeight: 13 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
+  line: { height: 1, flex: 1 },
+  orText: { fontSize: 10, lineHeight: 13 },
+  providers: { gap: 8 },
+  legal: { textAlign: 'center', fontSize: 9.3, lineHeight: 12.5, paddingHorizontal: 20, marginTop: 4 },
+});

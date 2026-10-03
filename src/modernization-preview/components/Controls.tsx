@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
@@ -20,6 +20,72 @@ function AccentSelectionFill() {
   return <MaterialFill color={theme.accent.base} />;
 }
 
+export function SelectionTrack({
+  selectedIndex,
+  slotCount,
+  accessibilityLabel,
+  compact = false,
+  variant = 'segmented',
+  children,
+}: {
+  selectedIndex: number;
+  slotCount: number;
+  accessibilityLabel: string;
+  compact?: boolean;
+  variant?: 'segmented' | 'range';
+  children: ReactNode;
+}) {
+  const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const [width, setWidth] = useState(0);
+  const animatedIndex = useSharedValue(selectedIndex);
+  const padding = variant === 'range' ? 3 : compact ? 3 : 4;
+  const slotWidth = slotCount && width ? (width - padding * 2) / slotCount : 0;
+
+  useEffect(() => {
+    animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
+  }, [animatedIndex, motion.selection, selectedIndex]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: animatedIndex.value * slotWidth }],
+  }), [slotWidth]);
+
+  const range = variant === 'range';
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={accessibilityLabel}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      style={[
+        range ? styles.unifiedDateControl : styles.segmentedOuter,
+        !range && compact && styles.segmentedCompactOuter,
+        {
+          backgroundColor: theme.colors.surfaceSecondary,
+          borderColor: range ? theme.colors.border : theme.colors.divider,
+        },
+      ]}
+    >
+      {slotWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            range ? styles.rangeIndicator : styles.segmentedIndicator,
+            !range && compact && styles.segmentedCompactIndicator,
+            {
+              width: Math.max(0, slotWidth - 2),
+              left: range ? 4 : padding + 1,
+            },
+            indicatorStyle,
+          ]}
+        >
+          <AccentSelectionFill />
+        </Animated.View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
 export function SegmentedControl<T extends string>({
   value,
   options,
@@ -34,47 +100,10 @@ export function SegmentedControl<T extends string>({
   accessibilityLabel: string;
 }) {
   const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
-  const [width, setWidth] = useState(0);
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
-  const animatedIndex = useSharedValue(selectedIndex);
-  const padding = compact ? 3 : 4;
-  const slotWidth = options.length && width ? (width - padding * 2) / options.length : 0;
-
-  useEffect(() => {
-    animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
-  }, [animatedIndex, motion.selection, selectedIndex]);
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: animatedIndex.value * slotWidth }],
-  }), [slotWidth]);
 
   return (
-    <View
-      accessibilityRole="tablist"
-      accessibilityLabel={accessibilityLabel}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={[
-        styles.segmentedOuter,
-        compact && styles.segmentedCompactOuter,
-        { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.divider },
-      ]}
-    >
-      {slotWidth > 0 ? (
-        <Animated.View
-          style={[{ pointerEvents: "none" },
-            styles.segmentedIndicator,
-            compact && styles.segmentedCompactIndicator,
-            {
-              width: Math.max(0, slotWidth - 2),
-              left: padding + 1,
-            },
-            indicatorStyle,
-          ]}
-        >
-          <AccentSelectionFill />
-        </Animated.View>
-      ) : null}
+    <SelectionTrack selectedIndex={selectedIndex} slotCount={options.length} accessibilityLabel={accessibilityLabel} compact={compact}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -105,7 +134,103 @@ export function SegmentedControl<T extends string>({
           </Pressable>
         );
       })}
+    </SelectionTrack>
+  );
+}
+
+export function SelectionPill({
+  label,
+  selected,
+  onPress,
+  disabled = false,
+  accessibilityRole = 'radio',
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+  accessibilityRole?: 'tab' | 'radio' | 'checkbox' | 'button';
+}) {
+  const theme = usePreviewTheme();
+  const state = accessibilityRole === 'checkbox'
+    ? { checked: selected, disabled }
+    : accessibilityRole === 'radio'
+      ? { checked: selected, disabled }
+      : { selected, disabled };
+  return (
+    <Pressable
+      accessibilityRole={accessibilityRole}
+      accessibilityState={state}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.selectionPill,
+        {
+          backgroundColor: selected ? 'transparent' : theme.colors.surfaceSoft,
+          borderColor: selected ? theme.accent.hover : 'transparent',
+        },
+        pressed && { opacity: 0.74 },
+        disabled && { opacity: 0.42 },
+      ]}
+    >
+      {selected ? <AccentSelectionFill /> : null}
+      <PreviewText
+        variant="caption"
+        numberOfLines={1}
+        style={[styles.selectionPillLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}
+      >
+        {label}
+      </PreviewText>
+    </Pressable>
+  );
+}
+
+export function SelectionIndicator({ selected }: { selected: boolean }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={[styles.selectionIndicatorOuter, { borderColor: selected ? theme.accent.foreground : theme.colors.textSoft }]}>
+      {selected ? <View style={[styles.selectionIndicatorInner, { backgroundColor: theme.accent.foreground }]} /> : null}
     </View>
+  );
+}
+
+export function SelectionCard({
+  selected,
+  onPress,
+  children,
+  style,
+  selectedFill = 'accent',
+  strongSelectedBorder = false,
+  accessibilityLabel,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  selectedFill?: 'accent' | 'surface';
+  strongSelectedBorder?: boolean;
+  accessibilityLabel?: string;
+}) {
+  const theme = usePreviewTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.selectionCard,
+        {
+          borderColor: selected ? theme.accent.foreground : theme.colors.border,
+          backgroundColor: selected && selectedFill === 'accent' ? theme.accent.surface : theme.colors.surface,
+          borderWidth: selected && strongSelectedBorder ? 2 : 1,
+        },
+        style,
+        pressed && { opacity: 0.78 },
+      ]}
+    >
+      {children}
+    </Pressable>
   );
 }
 
@@ -116,7 +241,6 @@ export function QuickFilterRow<T extends string>({
   onChange,
   accessibilityLabel,
 }: Omit<Parameters<typeof SegmentedControl<T>>[0], 'compact'>) {
-  const theme = usePreviewTheme();
   return (
     <ScrollView
       horizontal
@@ -126,36 +250,16 @@ export function QuickFilterRow<T extends string>({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.quickFilterContent}
     >
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected, disabled: option.disabled }}
-            disabled={option.disabled}
-            onPress={() => onChange(option.value)}
-            style={({ pressed }) => [
-              styles.quickFilter,
-              {
-                backgroundColor: selected ? 'transparent' : theme.colors.surfaceSoft,
-                borderColor: selected ? theme.accent.hover : 'transparent',
-              },
-              pressed && { opacity: 0.74 },
-              option.disabled && { opacity: 0.42 },
-            ]}
-          >
-            {selected ? <AccentSelectionFill /> : null}
-            <PreviewText
-              variant="caption"
-              numberOfLines={1}
-              style={[styles.quickFilterLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}
-            >
-              {option.label}
-            </PreviewText>
-          </Pressable>
-        );
-      })}
+      {options.map((option) => (
+        <SelectionPill
+          key={option.value}
+          label={option.label}
+          selected={option.value === value}
+          disabled={option.disabled}
+          accessibilityRole="tab"
+          onPress={() => onChange(option.value)}
+        />
+      ))}
     </ScrollView>
   );
 }
@@ -182,24 +286,12 @@ export function RangeSelector<T extends string>({
   density?: 'compact' | 'standard';
 }) {
   const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
   const Calendar = previewIcons.calendar;
-  const [width, setWidth] = useState(0);
   const [calendarActive, setCalendarActive] = useState(false);
   const hasCalendar = Boolean(onCalendar || onCustomRangeChange);
   const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
-  const animatedIndex = useSharedValue(selectedIndex);
   const totalSlots = options.length + (hasCalendar ? 1 : 0);
-  const slotWidth = width && totalSlots ? (width - 6) / totalSlots : 0;
-
-  useEffect(() => {
-    animatedIndex.value = withTiming(selectedIndex, { duration: motion.selection });
-  }, [animatedIndex, motion.selection, selectedIndex]);
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: animatedIndex.value * slotWidth }],
-  }), [slotWidth]);
 
   if (!hasCalendar && density === 'compact') {
     return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
@@ -219,25 +311,12 @@ export function RangeSelector<T extends string>({
   );
 
   return (
-    <View
-      accessibilityRole="tablist"
+    <SelectionTrack
+      selectedIndex={selectedIndex}
+      slotCount={totalSlots}
       accessibilityLabel={accessibilityLabel}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}
+      variant="range"
     >
-      {slotWidth > 0 ? (
-        <Animated.View
-          style={[{ pointerEvents: 'none' },
-            styles.rangeIndicator,
-            {
-              width: Math.max(0, slotWidth - 2),
-            },
-            indicatorStyle,
-          ]}
-        >
-          <AccentSelectionFill />
-        </Animated.View>
-      ) : null}
       {options.map((option) => {
         const selected = option.value === value && !customSelected && !calendarActive;
         return (
@@ -269,7 +348,7 @@ export function RangeSelector<T extends string>({
           </DateRangeLauncher>
         ) : calendarTrigger(onCalendar || (() => undefined))
       ) : null}
-    </View>
+    </SelectionTrack>
   );
 }
 
@@ -452,30 +531,16 @@ export function SwitchControl({ value, onValueChange, label }: { value: boolean;
 }
 
 export function SelectionChips<T extends string>({ values, selected, onChange }: { values: ReadonlyArray<{ value: T; label: string }>; selected: T; onChange: (value: T) => void }) {
-  const theme = usePreviewTheme();
   return (
     <View style={styles.chipRow}>
-      {values.map((item) => {
-        const active = selected === item.value;
-        return (
-          <Pressable
-            key={item.value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: active }}
-            onPress={() => onChange(item.value)}
-            style={({ pressed }) => [
-              styles.chip,
-              {
-                borderColor: active ? theme.accent.foreground : theme.colors.border,
-                backgroundColor: active ? theme.accent.surface : theme.colors.surface,
-              },
-              pressed && { opacity: 0.72, transform: [{ scale: 1.02 }] },
-            ]}
-          >
-            <PreviewText variant="caption" style={{ color: active ? theme.accent.foreground : theme.colors.text }}>{item.label}</PreviewText>
-          </Pressable>
-        );
-      })}
+      {values.map((item) => (
+        <SelectionPill
+          key={item.value}
+          label={item.label}
+          selected={selected === item.value}
+          onPress={() => onChange(item.value)}
+        />
+      ))}
     </View>
   );
 }
@@ -507,8 +572,11 @@ const styles = StyleSheet.create({
   segmentCompactLabel: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   quickFilterViewport: { height: 38, minHeight: 38, maxHeight: 38, flexGrow: 0, flexShrink: 0 },
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
-  quickFilter: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  quickFilterLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  selectionPill: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  selectionPillLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  selectionIndicatorOuter: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  selectionIndicatorInner: { width: 10, height: 10, borderRadius: 5 },
+  selectionCard: { borderRadius: 18, overflow: 'hidden' },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, overflow: 'hidden', position: 'relative' },
@@ -531,6 +599,4 @@ const styles = StyleSheet.create({
   switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
   controlIconLayer: { zIndex: 1, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: previewRadii.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  accentFill: { ...StyleSheet.absoluteFillObject },
 });

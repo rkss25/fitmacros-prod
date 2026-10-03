@@ -1,3 +1,14 @@
+## 2026-10-03 — Share remaining Preview UI patterns
+
+- Extracted reusable non-Today UI patterns into canonical shared components while leaving Today unchanged as the visual calibration baseline.
+- Added shared SelectionTrack, SelectionPill, SelectionCard and SelectionIndicator owners; SegmentedControl/RangeSelector now share moving-selection mechanics, while filters/chips/Auto-Log weekdays and selectable cards reuse the appropriate shared owner.
+- Added AppPatterns shared ownership for inset surfaces, navigation/preference/toggle rows, field/metric grids, status summaries and legal bullets.
+- Moved History summary presentation, Simulator influence presentation, More/Profile/Premium presentation blocks, Login composition and Onboarding presentation primitives out of screen-local implementations.
+- Migrated modal windows/popovers, Auto-Log occurrence surfaces, Simulator/Premium inset treatments and async states onto shared surface/inset primitives.
+- Made Food, History, Insights, More, deep authenticated pages, Login and Onboarding screen files composition/data-only and added guards preventing screen-local StyleSheet ownership or retired local UI helpers from returning.
+- Kept unique route/page compositions local where they are not reusable, avoiding fake “shared” wrappers that only rename screen-specific code.
+- Preserved Today source, Bottom Nav/Top Nav, Hero carousel, Guide/Food Log behavior, domain/Brain/Firebase/auth/billing behavior, dependencies and lockfiles.
+
 ## 2026-10-03 — Authenticated foundation convergence
 
 - Renamed the shared screen-specific `todaySurface` ownership to the app-level `authenticatedSurface` contract while preserving the exact approved Light/Dark values.

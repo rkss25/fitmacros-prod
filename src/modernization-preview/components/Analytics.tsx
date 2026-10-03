@@ -8,7 +8,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
 import { TrendChartShell, type PreviewChartSeries } from '../charts/TrendChartShell';
 import { HeroCard, SectionCard } from './Cards';
-import { RangeSelector } from './Controls';
+import { RangeSelector, SegmentedControl } from './Controls';
 import { PreviewText } from './PreviewText';
 import { MaterialFill } from './MaterialFill';
 import { MaterialRingGraphic } from './MaterialRing';
@@ -396,6 +396,51 @@ export function MetricBar({
         </View>
       </View>
     </View>
+  );
+}
+
+export type HistorySummaryMetric = {
+  label: string;
+  value: number;
+  target: number;
+  unit: string;
+  color: string;
+  icon?: ReactNode;
+};
+
+export function HistorySummaryHero({
+  rangeLabel,
+  mode,
+  onModeChange,
+  metrics,
+}: {
+  rangeLabel: string;
+  mode: 'total' | 'average';
+  onModeChange: (mode: 'total' | 'average') => void;
+  metrics: ReadonlyArray<HistorySummaryMetric>;
+}) {
+  return (
+    <HeroCard>
+      {metrics.map((metric) => (
+        <MetricBar
+          key={metric.label}
+          label={metric.label}
+          value={metric.value}
+          target={metric.target}
+          color={metric.color}
+          icon={metric.icon}
+          valueLabel={`${Math.round(metric.value).toLocaleString()} ${metric.unit}`}
+          targetLabel={`${Math.round(metric.target).toLocaleString()} ${metric.unit}`}
+        />
+      ))}
+      <SegmentedControl<'total' | 'average'>
+        accessibilityLabel={`${rangeLabel} nutrition summary mode`}
+        value={mode}
+        onChange={onModeChange}
+        compact
+        options={[{ value: 'total', label: 'Total' }, { value: 'average', label: 'Average' }]}
+      />
+    </HeroCard>
   );
 }
 

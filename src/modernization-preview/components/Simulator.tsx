@@ -13,6 +13,7 @@ import { ComposerLayout } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { RecordRowShell } from './Records';
 import { SelectionChips } from './Controls';
+import { FieldGrid, InsetSurface } from './AppPatterns';
 
 export type SimulatorKpi = { label: string; value: string; icon?: PreviewSemanticIconName; color?: string };
 
@@ -22,7 +23,7 @@ function SimulatorKpiCell({ item }: { item: SimulatorKpi }) {
   const color = item.color || theme.accent.foreground;
   return (
     <View style={styles.kpi}>
-      <View style={[styles.kpiIcon, { backgroundColor: `${color}18` }]}><Icon size={17} color={color} /></View>
+      <InsetSurface tone="semantic" color={color} style={styles.kpiIcon}><Icon size={17} color={color} /></InsetSurface>
       <PreviewText variant="label" style={styles.kpiValue}>{item.value}</PreviewText>
       <PreviewText variant="caption" tone="muted" style={styles.kpiLabel}>{item.label}</PreviewText>
     </View>
@@ -62,14 +63,14 @@ export function SimulatorOutlookHero({
           <PreviewText variant="title" tone="muted">→</PreviewText>
           <View><PreviewText variant="hero" style={styles.outlookWeight}>{projectedWeight}</PreviewText><PreviewText variant="caption" tone="muted">Projected weight</PreviewText></View>
         </View>
-        <View style={[styles.reachability, { backgroundColor: theme.accent.surface }]}>
+        <InsetSurface tone="accent" style={styles.reachability}>
           <View style={styles.reachabilityTitle}><Status size={17} color={theme.accent.foreground} /><PreviewText variant="label" style={{ color: theme.accent.foreground, flexShrink: 1 }}>{status}</PreviewText></View>
           <PreviewText variant="caption" tone="muted">Based on the current scenario and assumptions.</PreviewText>
-        </View>
+        </InsetSurface>
       </View>
       <View style={[styles.divider, { backgroundColor: theme.colors.divider }]} />
       <View style={styles.kpiGrid}>{kpis.map((item) => <SimulatorKpiCell key={item.label} item={item} />)}</View>
-      <View style={[styles.disclaimer, { backgroundColor: theme.colors.surfaceSoft }]}><Info size={15} color={theme.status.info} /><PreviewText variant="caption" tone="muted" style={{ flex: 1 }}>{disclaimer}</PreviewText></View>
+      <InsetSurface style={styles.disclaimer}><Info size={15} color={theme.status.info} /><PreviewText variant="caption" tone="muted" style={{ flex: 1 }}>{disclaimer}</PreviewText></InsetSurface>
     </HeroCard>
   );
 }
@@ -109,6 +110,34 @@ export function ScenarioSummaryCard({
         {items.map((item) => <SimulatorKpiCell key={item.label} item={{ ...item, icon: item.icon || summaryIcon(item.label), color: item.color || summaryColor(item.label, theme) }} />)}
       </View>
     </SectionCard>
+  );
+}
+
+export type SimulatorInfluence = {
+  label: string;
+  value: string;
+  icon: PreviewSemanticIconName;
+};
+
+export function SimulatorInfluenceGrid({ items }: { items: ReadonlyArray<SimulatorInfluence> }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={styles.influenceGrid}>
+      {items.map((item) => {
+        const Icon = previewIcons[item.icon];
+        return (
+          <View key={item.label} style={styles.influenceItem}>
+            <View style={[styles.influenceIcon, { backgroundColor: theme.accent.surface }]}>
+              <Icon size={15} color={theme.accent.foreground} />
+            </View>
+            <View>
+              <PreviewText variant="label">{item.value}</PreviewText>
+              <PreviewText variant="caption" tone="muted">{item.label}</PreviewText>
+            </View>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -168,18 +197,18 @@ export function EditScenarioComposer({
       <PreviewText variant="caption" tone="muted">Adjust this simulation only. Saved targets/profile are not modified.</PreviewText>
       <SectionCard title="Goal & Timeframe">
         <RecordRowShell leading={<previewIcons.weight size={17} color={theme.accent.foreground} />} title="Current weight" detail={`${scenario.currentWeightKg} kg`} />
-        <View style={styles.twoColumn}>
-          <View style={styles.flexField}><FormControl label="Target weight (kg)" value={draft.targetWeightKg} onChangeText={(value) => update('targetWeightKg', value)} keyboardType="decimal-pad" /></View>
-          <View style={styles.flexField}><FormControl label="Simulation horizon (weeks)" value={draft.horizonWeeks} onChangeText={(value) => update('horizonWeeks', value)} keyboardType="numeric" /></View>
-        </View>
+        <FieldGrid minWidth={145}>
+          <FormControl label="Target weight (kg)" value={draft.targetWeightKg} onChangeText={(value) => update('targetWeightKg', value)} keyboardType="decimal-pad" />
+          <FormControl label="Simulation horizon (weeks)" value={draft.horizonWeeks} onChangeText={(value) => update('horizonWeeks', value)} keyboardType="numeric" />
+        </FieldGrid>
       </SectionCard>
       <SectionCard title="Nutrition & Activity">
-        <View style={styles.twoColumn}>
-          <View style={styles.flexField}><FormControl label="Daily calories" value={draft.calories} onChangeText={(value) => update('calories', value)} keyboardType="numeric" /></View>
-          <View style={styles.flexField}><FormControl label="Protein (g)" value={draft.proteinG} onChangeText={(value) => update('proteinG', value)} keyboardType="numeric" /></View>
-          <View style={styles.flexField}><FormControl label="Carbs (g)" value={draft.carbsG} onChangeText={(value) => update('carbsG', value)} keyboardType="numeric" /></View>
-          <View style={styles.flexField}><FormControl label="Fat (g)" value={draft.fatG} onChangeText={(value) => update('fatG', value)} keyboardType="numeric" /></View>
-        </View>
+        <FieldGrid minWidth={145}>
+          <FormControl label="Daily calories" value={draft.calories} onChangeText={(value) => update('calories', value)} keyboardType="numeric" />
+          <FormControl label="Protein (g)" value={draft.proteinG} onChangeText={(value) => update('proteinG', value)} keyboardType="numeric" />
+          <FormControl label="Carbs (g)" value={draft.carbsG} onChangeText={(value) => update('carbsG', value)} keyboardType="numeric" />
+          <FormControl label="Fat (g)" value={draft.fatG} onChangeText={(value) => update('fatG', value)} keyboardType="numeric" />
+        </FieldGrid>
         <PreviewText variant="label">Activity level</PreviewText>
         <SelectionChips
           values={[{ value: 'sedentary', label: 'Sedentary' }, { value: 'light', label: 'Light' }, { value: 'moderate', label: 'Moderate' }, { value: 'active', label: 'Active' }]}
@@ -189,15 +218,15 @@ export function EditScenarioComposer({
       </SectionCard>
       <ExpandableSection title="Advanced Influences" defaultExpanded>
         <PreviewText variant="caption" tone="muted">Scenario assumptions only. They do not change saved profile or targets.</PreviewText>
-        <View style={styles.twoColumn}>
-          <View style={styles.flexField}><FormControl label="Execution (%)" value={draft.execution} onChangeText={(value) => update('execution', value)} keyboardType="numeric" /></View>
-          <View style={styles.flexField}><FormControl label="Calorie bias" value={draft.calorieBias} onChangeText={(value) => update('calorieBias', value)} keyboardType="decimal-pad" /></View>
-          <View style={styles.flexField}><FormControl label="Activity bias" value={draft.activityBias} onChangeText={(value) => update('activityBias', value)} keyboardType="decimal-pad" /></View>
-          <View style={styles.flexField}><FormControl label="Protein bias" value={draft.proteinBias} onChangeText={(value) => update('proteinBias', value)} keyboardType="decimal-pad" /></View>
-          <View style={styles.flexField}><FormControl label="Recovery quality (%)" value={draft.recoveryQuality} onChangeText={(value) => update('recoveryQuality', value)} keyboardType="numeric" /></View>
-        </View>
+        <FieldGrid minWidth={145}>
+          <FormControl label="Execution (%)" value={draft.execution} onChangeText={(value) => update('execution', value)} keyboardType="numeric" />
+          <FormControl label="Calorie bias" value={draft.calorieBias} onChangeText={(value) => update('calorieBias', value)} keyboardType="decimal-pad" />
+          <FormControl label="Activity bias" value={draft.activityBias} onChangeText={(value) => update('activityBias', value)} keyboardType="decimal-pad" />
+          <FormControl label="Protein bias" value={draft.proteinBias} onChangeText={(value) => update('proteinBias', value)} keyboardType="decimal-pad" />
+          <FormControl label="Recovery quality (%)" value={draft.recoveryQuality} onChangeText={(value) => update('recoveryQuality', value)} keyboardType="numeric" />
+        </FieldGrid>
       </ExpandableSection>
-      <View style={[styles.simulationNotice, { backgroundColor: theme.colors.surfaceSoft }]}><previewIcons.info size={16} color={theme.status.info} /><PreviewText variant="caption" tone="muted" style={{ flex: 1 }}>Changes apply only to this simulation and do not modify saved profile or targets.</PreviewText></View>
+      <InsetSurface style={styles.simulationNotice}><previewIcons.info size={16} color={theme.status.info} /><PreviewText variant="caption" tone="muted" style={{ flex: 1 }}>Changes apply only to this simulation and do not modify saved profile or targets.</PreviewText></InsetSurface>
     </ComposerLayout>
   );
 }
@@ -220,7 +249,8 @@ const styles = StyleSheet.create({
   kpiValue: { textAlign: 'center', fontSize: 10.5, lineHeight: 13 },
   kpiLabel: { textAlign: 'center', fontSize: 10.5, lineHeight: 14 },
   disclaimer: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: previewRadii.md, paddingHorizontal: previewSpacing.xs, paddingVertical: 7 },
-  twoColumn: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
-  flexField: { flex: 1, minWidth: 145 },
   simulationNotice: { flexDirection: 'row', gap: previewSpacing.xs, borderRadius: previewRadii.md, padding: previewSpacing.sm },
+  influenceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
+  influenceItem: { minWidth: 108, flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  influenceIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

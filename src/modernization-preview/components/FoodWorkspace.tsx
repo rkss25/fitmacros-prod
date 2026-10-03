@@ -7,12 +7,13 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewAutoLogOccurrence, PreviewFoodMode, PreviewFoodTemplate } from '../state/types';
 import { Button, IconButton } from './Button';
 import { IconStage } from './IconStage';
-import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips } from './Controls';
+import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips, SelectionPill } from './Controls';
 import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodEntryRow } from './DomainRows';
 import { PreviewSurface } from './PreviewSurface';
+import { FieldGrid, InsetSurface } from './AppPatterns';
 
 export type FoodWorkspaceFilterOption<T extends string> = { value: T; label: string };
 
@@ -187,50 +188,41 @@ export function AutoLogComposer({
 
       <View style={styles.composerSection}>
         <PreviewText variant="label">Date range</PreviewText>
-        <View style={styles.twoColumn}>
-          <View style={styles.flexField}><FormControl label="Start" value={startDate} onChangeText={setStartDate} placeholder="YYYY-MM-DD" /></View>
-          <View style={styles.flexField}><FormControl label="End" value={endDate} onChangeText={setEndDate} placeholder="No end date" /></View>
-        </View>
+        <FieldGrid>
+          <FormControl label="Start" value={startDate} onChangeText={setStartDate} placeholder="YYYY-MM-DD" />
+          <FormControl label="End" value={endDate} onChangeText={setEndDate} placeholder="No end date" />
+        </FieldGrid>
       </View>
 
       <View style={styles.composerSection}>
         <PreviewText variant="label">Days of week</PreviewText>
         <View style={styles.dayRow}>
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
-            const selected = days.includes(day);
-            return (
-              <Pressable
-                key={day}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: selected }}
-                onPress={() => toggleDay(day)}
-                style={({ pressed }) => [
-                  styles.dayChip,
-                  { backgroundColor: selected ? theme.accent.base : theme.colors.surfaceSoft, borderColor: selected ? theme.accent.base : theme.colors.border },
-                  pressed && { opacity: 0.72 },
-                ]}
-              >
-                <PreviewText variant="caption" style={{ color: selected ? '#FFFFFF' : theme.colors.text }}>{day}</PreviewText>
-              </Pressable>
-            );
-          })}
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+            <SelectionPill
+              key={day}
+              label={day}
+              selected={days.includes(day)}
+              accessibilityRole="checkbox"
+              onPress={() => toggleDay(day)}
+            />
+          ))}
         </View>
       </View>
 
       <View style={styles.composerSection}>
         <PreviewText variant="label">Scheduled times</PreviewText>
         {occurrences.map((item, index) => (
-          <View key={item.id} style={[styles.occurrence, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSoft }]}>
+          <InsetSurface key={item.id} style={styles.occurrence}>
             <View style={styles.occurrenceTop}>
               <PreviewText variant="caption" tone="muted">Time {index + 1}</PreviewText>
               <IconButton label={`Remove scheduled time ${index + 1}`} onPress={() => setOccurrences((current) => current.filter((occurrence) => occurrence.id !== item.id))} icon={<Delete size={18} color={theme.status.error} />} tone="danger" />
             </View>
             <SelectionChips values={CATEGORY_OPTIONS} selected={item.category} onChange={(category) => updateOccurrence(item.id, { category })} />
-            <View style={styles.twoColumn}>
-              <View style={styles.flexField}><FormControl label="Time" value={item.time} onChangeText={(time) => updateOccurrence(item.id, { time })} /></View>
-              <View style={styles.flexField}><FormControl label="Servings" value={String(item.servings)} onChangeText={(value) => updateOccurrence(item.id, { servings: Math.max(0.25, Number(value) || 1) })} keyboardType="decimal-pad" /></View>
-            </View>
-          </View>
+            <FieldGrid>
+              <FormControl label="Time" value={item.time} onChangeText={(time) => updateOccurrence(item.id, { time })} />
+              <FormControl label="Servings" value={String(item.servings)} onChangeText={(value) => updateOccurrence(item.id, { servings: Math.max(0.25, Number(value) || 1) })} keyboardType="decimal-pad" />
+            </FieldGrid>
+          </InsetSurface>
         ))}
         <Button variant="tertiary" size="small" icon={<Add size={16} color={theme.accent.foreground} />} onPress={addOccurrence}>Add another time</Button>
       </View>
@@ -241,12 +233,9 @@ export function AutoLogComposer({
 const styles = StyleSheet.create({
   actionDock: { width: '100%', maxWidth: 520, minHeight: 54, flexDirection: 'row', justifyContent: 'space-around', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.sm, paddingVertical: previewSpacing.xs },
   action: { flex: 1, minWidth: 58, minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  occurrence: { borderWidth: 1, borderRadius: previewRadii.md, padding: previewSpacing.xs, gap: previewSpacing.xs },
+  occurrence: { padding: previewSpacing.xs, gap: previewSpacing.xs },
   occurrenceTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
-  twoColumn: { flexDirection: 'row', gap: previewSpacing.xs, flexWrap: 'wrap' },
-  flexField: { flex: 1, minWidth: 130 },
   dayRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  dayChip: { minWidth: 42, minHeight: 34, borderWidth: 1, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   mealPicker: { minWidth: 160, gap: 1 },
   mealPickerCompact: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   mealPickerRow: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: previewRadii.md, paddingHorizontal: 9 },

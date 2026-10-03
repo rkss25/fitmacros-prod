@@ -5,9 +5,10 @@ export { MaterialRingGraphic } from './MaterialRing';
 export { IconStage } from './IconStage';
 export { ExpandableSection, GuideSection } from './Expandable';
 export { Button, IconButton, CircularActionButton } from './Button';
-export { CountPill, Divider, SegmentedControl, QuickFilterRow, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';
+export { CountPill, Divider, SegmentedControl, SelectionTrack, SelectionPill, SelectionCard, SelectionIndicator, QuickFilterRow, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';
 export { SingleDateLauncher, DateRangeLauncher, type DateRangeValue } from './DatePickerLauncher';
 export { Badge, AsyncActionState } from './Status';
+export { FieldGrid, InsetSurface, LegalBullet, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';
 export { FormControl } from './FormControl';
 export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell } from './Shells';
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
@@ -15,10 +16,11 @@ export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow
 export { ComposerLayout, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { QuickLogActionDock, FoodWorkspace, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { AppStateView, ToastHost } from './Feedback';
-export { MetricRing, MetricBar, NutritionSummaryHero, WeightSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
+export { MetricRing, MetricBar, HistorySummaryHero, NutritionSummaryHero, WeightSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
 export { HeroCarousel } from './HeroCarousel';
-export { SimulatorOutlookHero, ScenarioSummaryCard, EditScenarioComposer } from './Simulator';
-export { ProfileSection, MoreSection, PremiumQuotaComparison, PremiumPlanSelector, PremiumFeatureGate } from './ProfileMorePremium';
-export { ProviderAuthButton } from './Auth';
+export { SimulatorOutlookHero, SimulatorInfluenceGrid, ScenarioSummaryCard, EditScenarioComposer } from './Simulator';
+export { AccentPicker, MoreProfileSummary, MoreSection, NutritionTargetGrid, PremiumFeatureGrid, PremiumHeroPanel, PremiumQuotaComparison, PremiumPlanSelector, PremiumFeatureGate, PremiumUpsellCard, ProfileOverview, ProfileSection } from './ProfileMorePremium';
+export { AuthBrandSlot, AuthDivider, AuthIntro, AuthLegalNotice, AuthProviderStack, MagicEmailSignInCard, ProviderAuthButton } from './Auth';
+export { OnboardingBody, OnboardingChoiceGrid, OnboardingFrame, OnboardingMetricInput, OnboardingProcessingState, OnboardingQuestionHeader, OnboardingRecommendedPlan, OnboardingTextInput, OnboardingWelcomeState } from './Onboarding';
 
 export { TrendChartShell, ProjectionPathChart } from '../charts/TrendChartShell';

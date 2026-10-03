@@ -23,6 +23,8 @@ const required = [
   'src/modernization-preview/state/PreviewStateProvider.tsx',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
+  'src/modernization-preview/components/AppPatterns.tsx',
+  'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/PreviewOverlayHost.tsx',
   'src/modernization-preview/components/Status.tsx',
@@ -335,7 +337,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['const scrim = theme.colors.scrim', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', '{ borderBottomColor: theme.colors.divider }']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
+  for (const token of ['const scrim = theme.colors.scrim', 'PreviewSurface', 'variant="floating"', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', '{ borderBottomColor: theme.colors.divider }']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
   for (const forbidden of ["rgba(0,0,0,0.68)", "rgba(0,0,0,0.62)", "detailsPanel: { borderRadius: 30, minHeight: 520", "confirmationPanel: { borderRadius: 26, minHeight: 220"]) if (overlays.includes(forbidden)) fail(`Legacy modal visual treatment must stay retired: ${forbidden}`);
 }
 
@@ -443,16 +445,18 @@ if (exists('src/modernization-preview/components/index.ts')) {
   const canonicalComponents = [
     'SurfaceCard', 'HeroCard', 'SectionCard', 'ExpandableSection', 'MaterialFill', 'MaterialRingGraphic', 'IconStage',
     'Button', 'IconButton', 'CountPill', 'Badge', 'Divider',
-    'FormControl', 'SegmentedControl', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
+    'FormControl', 'SegmentedControl', 'SelectionTrack', 'SelectionPill', 'SelectionCard', 'SelectionIndicator', 'QuickFilterRow', 'SearchField', 'RangeSelector', 'DateNavigator', 'SingleDateLauncher', 'DateRangeLauncher',
+    'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
     'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogActionDock', 'FoodWorkspace', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
-    'MetricRing', 'MetricBar', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
-    'SimulatorOutlookHero', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
-    'ProfileSection', 'MoreSection', 'PremiumQuotaComparison', 'PremiumPlanSelector',
-    'ProviderAuthButton',
+    'MetricRing', 'MetricBar', 'HistorySummaryHero', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
+    'SimulatorOutlookHero', 'SimulatorInfluenceGrid', 'ProjectionPathChart', 'ScenarioSummaryCard', 'EditScenarioComposer',
+    'ProfileSection', 'ProfileOverview', 'NutritionTargetGrid', 'MoreSection', 'MoreProfileSummary', 'PremiumUpsellCard', 'AccentPicker', 'PremiumQuotaComparison', 'PremiumPlanSelector', 'PremiumHeroPanel', 'PremiumFeatureGrid',
+    'ProviderAuthButton', 'AuthBrandSlot', 'AuthIntro', 'MagicEmailSignInCard', 'AuthDivider', 'AuthProviderStack', 'AuthLegalNotice',
+    'OnboardingFrame', 'OnboardingQuestionHeader', 'OnboardingBody', 'OnboardingTextInput', 'OnboardingMetricInput', 'OnboardingChoiceGrid', 'OnboardingProcessingState', 'OnboardingRecommendedPlan', 'OnboardingWelcomeState',
   ];
   for (const component of canonicalComponents) if (!inventory.includes(component)) fail(`Canonical shared component inventory is missing: ${component}`);
 }
@@ -666,18 +670,97 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   for (const shared of ["from './FoodWorkspace'", "from './Simulator'"]) if (!host.includes(shared)) fail(`PreviewOverlayHost is not consuming canonical shared composer module: ${shared}`);
 }
 
+// Every reusable pattern outside Today must have one shared owner.
+// Screen files remain route/data composition only; shared UI geometry and reusable visual
+// patterns live under components/.
+if (exists('src/modernization-preview/components/Controls.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  for (const token of [
+    'export function SelectionTrack',
+    '<SelectionTrack selectedIndex={selectedIndex} slotCount={options.length}',
+    'variant="range"',
+    'export function SelectionPill',
+    'export function SelectionCard',
+    'export function SelectionIndicator',
+  ]) if (!controls.includes(token)) fail(`Shared selection/control foundation is missing: ${token}`);
+  const rangeBlock = controls.slice(controls.indexOf('export function RangeSelector'), controls.indexOf('export function DateNavigator'));
+  if (rangeBlock.includes('useSharedValue') || rangeBlock.includes('useAnimatedStyle')) fail('RangeSelector must consume SelectionTrack rather than own duplicate moving-indicator mechanics.');
+  if (controls.includes('styles.quickFilter,') || controls.includes('styles.chip,')) fail('QuickFilterRow/SelectionChips must consume SelectionPill rather than restore parallel pill implementations.');
+}
+if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
+  const patterns = read('src/modernization-preview/components/AppPatterns.tsx');
+  for (const token of ['export function InsetSurface', 'export function NavigationRow', 'export function PreferenceControlRow', 'export function ToggleSettingRow', 'export function MetricGrid', 'export function MetricCell', 'export function FieldGrid', 'export function ServiceStatus', 'export function LegalBullet', 'export function StatusSummary']) {
+    if (!patterns.includes(token)) fail(`Shared app pattern is missing: ${token}`);
+  }
+  for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', 'RecordVisualSlot', 'SwitchControl']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
+}
+if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
+  const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
+  for (const token of ['SelectionPill', 'FieldGrid', 'InsetSurface', 'variant="floating"']) if (!foodWorkspace.includes(token)) fail(`Food workspace shared-pattern convergence is missing: ${token}`);
+  for (const forbidden of ['styles.dayChip', 'styles.twoColumn', 'styles.flexField', 'theme.shadows.raised']) if (foodWorkspace.includes(forbidden)) fail(`Food workspace must not restore local reusable layout/surface ownership: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {
+  const profilePremium = read('src/modernization-preview/components/ProfileMorePremium.tsx');
+  for (const token of ['SelectionCard', 'SelectionIndicator', 'InsetSurface', 'PreviewSurface', 'MoreProfileSummary', 'PremiumUpsellCard', 'AccentPicker', 'ProfileOverview', 'NutritionTargetGrid', 'PremiumHeroPanel', 'PremiumFeatureGrid']) if (!profilePremium.includes(token)) fail(`Shared profile/more/premium pattern is missing: ${token}`);
+  for (const forbidden of ['radioOuter', 'radioInner']) if (profilePremium.includes(forbidden)) fail(`Premium selection must not restore a local radio implementation: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/Simulator.tsx')) {
+  const simulator = read('src/modernization-preview/components/Simulator.tsx');
+  for (const token of ['SimulatorInfluenceGrid', 'FieldGrid', 'InsetSurface']) if (!simulator.includes(token)) fail(`Simulator shared-pattern convergence is missing: ${token}`);
+  for (const forbidden of ['styles.twoColumn', 'styles.flexField']) if (simulator.includes(forbidden)) fail(`Simulator must not restore local reusable field-grid ownership: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/Auth.tsx')) {
+  const auth = read('src/modernization-preview/components/Auth.tsx');
+  for (const token of ['AuthBrandSlot', 'AuthIntro', 'MagicEmailSignInCard', 'AuthDivider', 'AuthProviderStack', 'AuthLegalNotice', 'ProviderAuthButton']) if (!auth.includes(`export function ${token}`)) fail(`Shared auth pattern is missing: ${token}`);
+}
+if (exists('src/modernization-preview/components/Onboarding.tsx')) {
+  const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
+  for (const token of ['OnboardingFrame', 'OnboardingQuestionHeader', 'OnboardingBody', 'OnboardingTextInput', 'OnboardingMetricInput', 'OnboardingChoiceGrid', 'OnboardingProcessingState', 'OnboardingRecommendedPlan', 'OnboardingWelcomeState']) if (!onboardingUi.includes(`export function ${token}`)) fail(`Shared onboarding pattern is missing: ${token}`);
+  for (const token of ['SelectionCard', 'SelectionIndicator']) if (!onboardingUi.includes(token)) fail(`Onboarding selection must consume shared selection-card ownership: ${token}`);
+}
+if (exists('src/modernization-preview/components/Overlays.tsx')) {
+  const sharedOverlays = read('src/modernization-preview/components/Overlays.tsx');
+  for (const token of ['PreviewSurface', 'variant="floating"', 'composerMotion']) if (!sharedOverlays.includes(token)) fail(`Shared overlay-surface ownership is missing: ${token}`);
+  for (const forbidden of ['theme.shadows.raised', 'backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border']) if (sharedOverlays.includes(forbidden)) fail(`Overlay shells must not reconstruct floating-surface styling: ${forbidden}`);
+}
+
 const sharedConsumers = [
   ['src/modernization-preview/screens/PreviewFoodScreen.tsx', ['FoodWorkspace', 'QuickLogActionDock']],
-  ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['InsightsOverallProgressHero', 'InsightsTrendExplorer', 'SimulatorOutlookHero', 'ScenarioSummaryCard']],
-  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', ['MetricBar']],
-  ['src/modernization-preview/screens/PreviewMoreScreen.tsx', ['MoreSection']],
-  ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx', ['ProfileSection', 'PremiumQuotaComparison', 'PremiumPlanSelector', 'AsyncActionState']],
-  ['src/modernization-preview/screens/PreviewLoginScreen.tsx', ['ProviderAuthButton']],
+  ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['InsightsOverallProgressHero', 'InsightsTrendExplorer', 'SimulatorOutlookHero', 'ScenarioSummaryCard', 'SimulatorInfluenceGrid']],
+  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', ['HistorySummaryHero']],
+  ['src/modernization-preview/screens/PreviewMoreScreen.tsx', ['MoreSection', 'MoreProfileSummary', 'PremiumUpsellCard', 'NavigationRow', 'PreferenceControlRow', 'AccentPicker']],
+  ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx', ['ProfileSection', 'ProfileOverview', 'NutritionTargetGrid', 'PremiumQuotaComparison', 'PremiumPlanSelector', 'PremiumHeroPanel', 'PremiumFeatureGrid', 'NavigationRow', 'ToggleSettingRow', 'LegalBullet', 'ServiceStatus', 'StatusSummary', 'FieldGrid', 'AsyncActionState']],
+  ['src/modernization-preview/screens/PreviewLoginScreen.tsx', ['ProviderAuthButton', 'AuthBrandSlot', 'AuthIntro', 'MagicEmailSignInCard', 'AuthDivider', 'AuthProviderStack', 'AuthLegalNotice']],
+  ['src/modernization-preview/screens/PreviewOnboardingScreen.tsx', ['OnboardingFrame', 'OnboardingQuestionHeader', 'OnboardingBody', 'OnboardingTextInput', 'OnboardingMetricInput', 'OnboardingChoiceGrid', 'OnboardingProcessingState', 'OnboardingRecommendedPlan', 'OnboardingWelcomeState']],
 ];
 for (const [file, components] of sharedConsumers) {
   if (!exists(file)) continue;
   const source = read(file);
   for (const component of components) if (!source.includes(component)) fail(`${file} does not consume canonical shared component ${component}.`);
+}
+
+for (const file of [
+  'src/modernization-preview/screens/PreviewFoodScreen.tsx',
+  'src/modernization-preview/screens/PreviewHistoryScreen.tsx',
+  'src/modernization-preview/screens/PreviewInsightsScreen.tsx',
+  'src/modernization-preview/screens/PreviewMoreScreen.tsx',
+  'src/modernization-preview/screens/PreviewDeepPageScreen.tsx',
+  'src/modernization-preview/screens/PreviewLoginScreen.tsx',
+  'src/modernization-preview/screens/PreviewOnboardingScreen.tsx',
+]) {
+  if (exists(file) && read(file).includes('StyleSheet.create(')) fail(`${file} must remain composition/data-only; reusable visual ownership belongs in shared components.`);
+}
+
+const localUiRegressions = [
+  ['src/modernization-preview/screens/PreviewHistoryScreen.tsx', ['function HistorySummary(']],
+  ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['function Influence(']],
+  ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx', ['function ToggleRow(', 'function ProfileKpi(', 'function ColorKpi(']],
+  ['src/modernization-preview/screens/PreviewOnboardingScreen.tsx', ['function QuestionHeader(', 'function MetricInput(', 'function ChoiceGrid(', 'function ProcessingState(', 'function RecommendedPlan(', 'function WelcomeState(']],
+];
+for (const [file, forbidden] of localUiRegressions) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  for (const token of forbidden) if (source.includes(token)) fail(`${file} must not restore screen-local reusable UI implementation: ${token}`);
 }
 
 if (exists('src/modernization-preview/PreviewNavigator.tsx') && exists('src/modernization-preview/state/previewReducer.test.ts')) {
@@ -720,6 +803,7 @@ for (const token of ['AuthenticatedScreenShell', 'MoreSection', 'RecordRowShell'
 for (const forbidden of ['ROW_TINTS', '#EEF2F4', '#E8F2FF', '#F1E9FF', '#FFEAF0']) {
   if (moreScreen.includes(forbidden)) fail(`More must not restore its former screen-local icon-wrapper palette: ${forbidden}`);
 }
+if (moreScreen.includes('<RecordRowShell') || moreScreen.includes('<RecordVisualSlot')) fail('More navigation rows must consume NavigationRow instead of reconstructing shared row/icon geometry.');
 
 // Guard consumer convergence, including contracts that the old validator only checked by name.
 for (const file of ['screens/PreviewHistoryScreen.tsx']) {
@@ -728,6 +812,7 @@ for (const file of ['screens/PreviewHistoryScreen.tsx']) {
   if (source.includes('floatingAction=')) fail(`${file} must not float terminal page actions over navigation.`);
 }
 const todayScreen = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+if (todayScreen.includes("from '../components/AppPatterns'") || todayScreen.includes("from '../components/Onboarding'")) fail('Today must remain untouched by non-Today shared-pattern extraction.');
 if (todayScreen.includes('<PageAction')) fail('Today must not restore the removed standalone Weight action.');
 const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
 if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');

@@ -5,6 +5,7 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
+import { InsetSurface } from './AppPatterns';
 
 export type PreviewBadgeTone = 'accent' | 'neutral' | 'success' | 'warning' | 'error' | 'info';
 
@@ -58,10 +59,10 @@ export function AsyncActionState({
   const label = status === 'loading' ? loading : status === 'success' ? success : error;
 
   return (
-    <View accessibilityLiveRegion="polite" style={[styles.asyncState, { borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceSoft }]}> 
+    <InsetSurface accessibilityLiveRegion="polite" style={styles.asyncState}>
       <Icon size={18} color={color} />
       <PreviewText variant="detail" style={{ color }}>{label}</PreviewText>
-    </View>
+    </InsetSurface>
   );
 }
 
@@ -76,8 +77,6 @@ const styles = StyleSheet.create({
   },
   asyncState: {
     minHeight: 44,
-    borderWidth: 1,
-    borderRadius: previewRadii.md,
     paddingHorizontal: previewSpacing.sm,
     flexDirection: 'row',
     alignItems: 'center',

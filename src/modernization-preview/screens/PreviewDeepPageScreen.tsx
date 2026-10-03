@@ -1,10 +1,9 @@
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 
 import { PREVIEW_SCENARIOS } from '../state/fixtures';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewDeepRoute } from '../state/types';
-import { previewAccentFamilies, previewSpacing, type PreviewAccentName, type PreviewThemeMode } from '../foundation/tokens';
+import { previewAccentFamilies, type PreviewAccentName, type PreviewThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { DeepPageShell } from '../components/Shells';
@@ -14,10 +13,20 @@ import { Button } from '../components/Button';
 import { FormControl } from '../components/FormControl';
 import { ExpandableSection } from '../components/Expandable';
 import { RecordRowShell } from '../components/Records';
-import { SearchField, SelectionChips, SwitchControl } from '../components/Controls';
+import { SearchField, SelectionChips } from '../components/Controls';
 import { AppStateView } from '../components/Feedback';
 import { AsyncActionState } from '../components/Status';
-import { PremiumPlanSelector, PremiumQuotaComparison, ProfileSection, type PremiumPlan } from '../components/ProfileMorePremium';
+import {
+  NutritionTargetGrid,
+  PremiumFeatureGrid,
+  PremiumHeroPanel,
+  PremiumPlanSelector,
+  PremiumQuotaComparison,
+  ProfileOverview,
+  ProfileSection,
+  type PremiumPlan,
+} from '../components/ProfileMorePremium';
+import { FieldGrid, LegalBullet, NavigationRow, ServiceStatus, StatusSummary, ToggleSettingRow } from '../components/AppPatterns';
 
 
 const termsContent = require('../../features/public/modern/terms.json') as Array<{ title: string; body: string; bullets?: string[] }>;
@@ -101,16 +110,14 @@ function ProfilePreview() {
   return (
     <>
       <ProfileSection title="Personal Information" editing={editing === 'personal'} onEdit={() => begin('personal')} onSave={save} onCancel={cancel}>
-        <View style={styles.profileOverview}>
-          <View style={[styles.avatar, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
-            <PreviewText variant="hero" style={{ color: theme.accent.foreground }}>{profile.name.slice(0, 1).toUpperCase()}</PreviewText>
-          </View>
-          <View style={styles.overviewMetrics}>
-            <ProfileKpi label="Current Weight" value={`${profile.currentWeightKg.toFixed(1)} kg`} icon={<previewIcons.weight size={17} color={theme.accent.foreground} />} />
-            <ProfileKpi label="BMR" value={`${profile.bmr.toLocaleString()}`} icon={<previewIcons.burned size={17} color={theme.metrics.calories} />} />
-            <ProfileKpi label="TDEE" value={`${profile.tdee.toLocaleString()}`} icon={<previewIcons.activity size={17} color={theme.accent.foreground} />} />
-          </View>
-        </View>
+        <ProfileOverview
+          name={profile.name}
+          metrics={[
+            { label: 'Current Weight', value: `${profile.currentWeightKg.toFixed(1)} kg`, icon: <previewIcons.weight size={17} color={theme.accent.foreground} /> },
+            { label: 'BMR', value: `${profile.bmr.toLocaleString()}`, icon: <previewIcons.burned size={17} color={theme.metrics.calories} /> },
+            { label: 'TDEE', value: `${profile.tdee.toLocaleString()}`, icon: <previewIcons.activity size={17} color={theme.accent.foreground} /> },
+          ]}
+        />
         {editing === 'personal' ? <FormControl label="Name" value={draft.name} onChangeText={(value) => setDraft((current) => ({ ...current, name: value }))} /> : <RecordRowShell leading={<previewIcons.profile size={17} color={theme.accent.foreground} />} title="Name" detail={profile.name} />}
         <RecordRowShell leading={<previewIcons.contact size={17} color={theme.accent.foreground} />} title="Email" detail="alex@example.com" />
         <RecordRowShell leading={<previewIcons.calendar size={17} color={theme.accent.foreground} />} title="Date of Birth" detail={profile.dateOfBirth} />
@@ -149,19 +156,21 @@ function ProfilePreview() {
 
       <ProfileSection title="Nutrition Targets" editing={editing === 'nutrition'} onEdit={() => begin('nutrition')} onSave={save} onCancel={cancel}>
         {editing === 'nutrition' ? (
-          <View style={styles.formGrid}>
-            <View style={styles.flexField}><FormControl label="Calories" value={draft.calories} onChangeText={(value) => setDraft((current) => ({ ...current, calories: value }))} keyboardType="numeric" /></View>
-            <View style={styles.flexField}><FormControl label="Protein (g)" value={draft.proteinG} onChangeText={(value) => setDraft((current) => ({ ...current, proteinG: value }))} keyboardType="numeric" /></View>
-            <View style={styles.flexField}><FormControl label="Carbs (g)" value={draft.carbsG} onChangeText={(value) => setDraft((current) => ({ ...current, carbsG: value }))} keyboardType="numeric" /></View>
-            <View style={styles.flexField}><FormControl label="Fat (g)" value={draft.fatG} onChangeText={(value) => setDraft((current) => ({ ...current, fatG: value }))} keyboardType="numeric" /></View>
-          </View>
+          <FieldGrid>
+            <FormControl label="Calories" value={draft.calories} onChangeText={(value) => setDraft((current) => ({ ...current, calories: value }))} keyboardType="numeric" />
+            <FormControl label="Protein (g)" value={draft.proteinG} onChangeText={(value) => setDraft((current) => ({ ...current, proteinG: value }))} keyboardType="numeric" />
+            <FormControl label="Carbs (g)" value={draft.carbsG} onChangeText={(value) => setDraft((current) => ({ ...current, carbsG: value }))} keyboardType="numeric" />
+            <FormControl label="Fat (g)" value={draft.fatG} onChangeText={(value) => setDraft((current) => ({ ...current, fatG: value }))} keyboardType="numeric" />
+          </FieldGrid>
         ) : (
-          <View style={styles.nutritionTargetRow}>
-            <ColorKpi label="Calories" value={`${profile.nutritionTargets.calories}`} color={theme.metrics.calories} icon={<previewIcons.calories size={18} color={theme.metrics.calories} />} />
-            <ColorKpi label="Protein" value={`${profile.nutritionTargets.proteinG}g`} color={theme.metrics.protein} icon={<previewIcons.protein size={18} color={theme.metrics.protein} />} />
-            <ColorKpi label="Carbs" value={`${profile.nutritionTargets.carbsG}g`} color={theme.metrics.carbs} icon={<previewIcons.carbs size={18} color={theme.metrics.carbs} />} />
-            <ColorKpi label="Fat" value={`${profile.nutritionTargets.fatG}g`} color={theme.metrics.fats} icon={<previewIcons.fats size={18} color={theme.metrics.fats} />} />
-          </View>
+          <NutritionTargetGrid
+            items={[
+              { label: 'Calories', value: `${profile.nutritionTargets.calories}`, color: theme.metrics.calories, icon: <previewIcons.calories size={18} color={theme.metrics.calories} /> },
+              { label: 'Protein', value: `${profile.nutritionTargets.proteinG}g`, color: theme.metrics.protein, icon: <previewIcons.protein size={18} color={theme.metrics.protein} /> },
+              { label: 'Carbs', value: `${profile.nutritionTargets.carbsG}g`, color: theme.metrics.carbs, icon: <previewIcons.carbs size={18} color={theme.metrics.carbs} /> },
+              { label: 'Fat', value: `${profile.nutritionTargets.fatG}g`, color: theme.metrics.fats, icon: <previewIcons.fats size={18} color={theme.metrics.fats} /> },
+            ]}
+          />
         )}
       </ProfileSection>
 
@@ -181,7 +190,6 @@ function ProfilePreview() {
 }
 
 function PremiumPreview() {
-  const theme = usePreviewTheme();
   const { dispatch } = usePreviewState();
   const [plan, setPlan] = useState<PremiumPlan>('annual');
   const premiumFeatures = [
@@ -195,20 +203,13 @@ function PremiumPreview() {
   ] as const;
   return (
     <>
-      <HeroCard style={styles.premiumHero}>
-        <View style={styles.premiumHeroHeader}>
-          <View style={styles.premiumHeroCopy}>
-            <PreviewText variant="caption" style={styles.premiumEyebrow}>FITMACROS PREMIUM</PreviewText>
-            <PreviewText variant="title" style={styles.premiumWhite}>Unlock Your Full Potential</PreviewText>
-            <PreviewText variant="detail" style={styles.premiumWhiteMuted}>More logging, deeper insights, advanced tools, and a completely ad-free experience.</PreviewText>
-          </View>
-          <View style={styles.premiumCrown}><previewIcons.premium size={44} color="#FFD66B" strokeWidth={1.8} /></View>
-        </View>
-        <View style={styles.trialBanner}>
-          <previewIcons.premium size={22} color="#138B5C" />
-          <View style={{ flex: 1 }}><PreviewText variant="label" style={{ color: '#103D30' }}>14-Day Free Trial</PreviewText><PreviewText variant="caption" style={{ color: '#3D6659' }}>Try all Premium features, risk free.</PreviewText></View>
-        </View>
-      </HeroCard>
+      <PremiumHeroPanel
+        eyebrow="FITMACROS PREMIUM"
+        title="Unlock Your Full Potential"
+        detail="More logging, deeper insights, advanced tools, and a completely ad-free experience."
+        trialTitle="14-Day Free Trial"
+        trialDetail="Try all Premium features, risk free."
+      />
 
       <PremiumQuotaComparison rows={[
         { label: 'Photo Log', description: 'Analyze meals from photos', free: '3/day', premium: '30/day' },
@@ -217,14 +218,7 @@ function PremiumPreview() {
       ]} />
 
       <SectionCard title="Everything You Need to Stay on Track" subtitle="Powerful tools to make healthy living easier.">
-        <View style={styles.featureGrid}>
-          {premiumFeatures.map(([label, Icon], index) => (
-            <View key={label} style={styles.featureCell}>
-              <View style={[styles.featureIcon, { backgroundColor: index % 2 ? '#E9F1FE' : '#E7F7EF' }]}><Icon size={18} color={index % 2 ? '#596B9A' : '#138B5C'} /></View>
-              <PreviewText variant="label" style={styles.featureLabel}>{label}</PreviewText>
-            </View>
-          ))}
-        </View>
+        <PremiumFeatureGrid items={premiumFeatures.map(([label, icon]) => ({ label, icon }))} />
       </SectionCard>
 
       <SectionCard>
@@ -302,12 +296,12 @@ function NotificationsPage() {
   return (
     <>
       <SectionCard title="Reminders" subtitle="Choose the reminders you want to receive">
-        <ToggleRow label="Daily logging reminder" detail="A reminder to keep your daily log up to date." value={prefs.dailyReminder} onChange={(value) => update({ dailyReminder: value })} />
+        <ToggleSettingRow label="Daily logging reminder" detail="A reminder to keep your daily log up to date." value={prefs.dailyReminder} onChange={(value) => update({ dailyReminder: value })} />
         {prefs.dailyReminder ? <FormControl label="Reminder time" value={prefs.reminderTime} onChangeText={(value) => update({ reminderTime: value })} /> : null}
-        <ToggleRow label="Weekly insights summary" detail="A weekly reminder when your insights are ready." value={prefs.weeklyInsights} onChange={(value) => update({ weeklyInsights: value })} />
+        <ToggleSettingRow label="Weekly insights summary" detail="A weekly reminder when your insights are ready." value={prefs.weeklyInsights} onChange={(value) => update({ weeklyInsights: value })} />
       </SectionCard>
       <SectionCard title="Account alerts" subtitle="Important fitmacros account updates">
-        <ToggleRow label="Account alerts" detail="Transactional alerts such as account or subscription changes." value={prefs.accountAlerts} onChange={(value) => update({ accountAlerts: value })} />
+        <ToggleSettingRow label="Account alerts" detail="Transactional alerts such as account or subscription changes." value={prefs.accountAlerts} onChange={(value) => update({ accountAlerts: value })} />
       </SectionCard>
       <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Notification preferences saved.' })}>Save notification preferences</Button>
     </>
@@ -321,10 +315,10 @@ function CookiePreferencesPage() {
   return (
     <>
       <SectionCard title="Cookie Preferences" subtitle="Control optional browser cookies and consent choices">
-        <ToggleRow label="Necessary" detail="Required for security and core service operation." value onChange={() => undefined} disabled />
-        <ToggleRow label="Analytics" detail="Help us understand product usage and improve fitmacros." value={prefs.analytics} onChange={(value) => update({ analytics: value })} />
-        <ToggleRow label="Personalization" detail="Remember optional product preferences where applicable." value={prefs.personalization} onChange={(value) => update({ personalization: value })} />
-        <ToggleRow label="Marketing" detail="Allow eligible sponsored or advertising-related cookies." value={prefs.marketing} onChange={(value) => update({ marketing: value })} />
+        <ToggleSettingRow label="Necessary" detail="Required for security and core service operation." value onChange={() => undefined} disabled />
+        <ToggleSettingRow label="Analytics" detail="Help us understand product usage and improve fitmacros." value={prefs.analytics} onChange={(value) => update({ analytics: value })} />
+        <ToggleSettingRow label="Personalization" detail="Remember optional product preferences where applicable." value={prefs.personalization} onChange={(value) => update({ personalization: value })} />
+        <ToggleSettingRow label="Marketing" detail="Allow eligible sponsored or advertising-related cookies." value={prefs.marketing} onChange={(value) => update({ marketing: value })} />
       </SectionCard>
       <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Cookie preferences saved.' })}>Save preferences</Button>
     </>
@@ -338,9 +332,9 @@ function SupportCenterPage() {
     <>
       <SearchField value={query} onChangeText={setQuery} placeholder="Search support" />
       <SectionCard title="Popular help">
-        <RecordRowShell leading={<previewIcons.faq size={18} />} title="Frequently asked questions" detail="Answers to common fitmacros questions" onPress={() => dispatch({ type: 'NAVIGATE', route: 'faq' })} trailing={<previewIcons.forward size={17} />} />
-        <RecordRowShell leading={<previewIcons.troubleshooting size={18} />} title="Troubleshooting" detail="Resolve common app and account issues" onPress={() => dispatch({ type: 'NAVIGATE', route: 'troubleshooting' })} trailing={<previewIcons.forward size={17} />} />
-        <RecordRowShell leading={<previewIcons.contact size={18} />} title="Contact support" detail="Send a message to the support team" onPress={() => dispatch({ type: 'NAVIGATE', route: 'contact' })} trailing={<previewIcons.forward size={17} />} />
+        <NavigationRow label="Frequently asked questions" detail="Answers to common fitmacros questions" icon="faq" onPress={() => dispatch({ type: 'NAVIGATE', route: 'faq' })} />
+        <NavigationRow label="Troubleshooting" detail="Resolve common app and account issues" icon="troubleshooting" onPress={() => dispatch({ type: 'NAVIGATE', route: 'troubleshooting' })} />
+        <NavigationRow label="Contact support" detail="Send a message to the support team" icon="contact" onPress={() => dispatch({ type: 'NAVIGATE', route: 'contact' })} />
       </SectionCard>
       <SectionCard title="Account & billing">
         <PreviewText variant="detail" tone="muted">Find help with subscriptions, billing recovery, food logging, account access, and data preferences.</PreviewText>
@@ -380,15 +374,14 @@ function FaqPage() {
 }
 
 function StatusPage() {
-  const theme = usePreviewTheme();
   const services = ['Authentication', 'Food logging', 'Insights & Simulator', 'Notifications', 'Billing services'];
   return (
     <>
       <HeroCard>
-        <View style={styles.statusHero}><previewIcons.status size={28} color={theme.status.success} /><View style={{ flex: 1 }}><PreviewText variant="title">All systems operational</PreviewText><PreviewText variant="caption" tone="muted">Live service status</PreviewText></View></View>
+        <StatusSummary title="All systems operational" detail="Live service status" />
       </HeroCard>
       <SectionCard title="Services">
-        {services.map((service) => <RecordRowShell key={service} title={service} trailing={<View style={styles.statusRow}><View style={[styles.statusDot, { backgroundColor: theme.status.success }]} /><PreviewText variant="caption">Operational</PreviewText></View>} />)}
+        {services.map((service) => <RecordRowShell key={service} title={service} trailing={<ServiceStatus />} />)}
       </SectionCard>
     </>
   );
@@ -428,7 +421,7 @@ function LegalContentPage({ content }: { content: Array<{ title: string; body: s
       {content.map((section, index) => (
         <SectionCard key={section.title} title={section.title}>
           <PreviewText variant="detail" tone="muted">{section.body}</PreviewText>
-          {section.bullets?.map((item) => <View key={item} style={styles.legalBullet}><View style={styles.legalDot} /><PreviewText variant="detail" tone="muted" style={{ flex: 1 }}>{item}</PreviewText></View>)}
+          {section.bullets?.map((item) => <LegalBullet key={item}><PreviewText variant="detail" tone="muted">{item}</PreviewText></LegalBullet>)}
           {index === 2 && content.length > 8 ? <PreviewText variant="caption" tone="muted">Continue scrolling for the complete policy.</PreviewText> : null}
         </SectionCard>
       ))}
@@ -436,40 +429,6 @@ function LegalContentPage({ content }: { content: Array<{ title: string; body: s
   );
 }
 
-function ToggleRow({ label, detail, value, onChange, disabled = false }: { label: string; detail: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
-  return <RecordRowShell title={label} detail={detail} trailing={<View style={{ opacity: disabled ? 0.55 : 1 }}><SwitchControl label={label} value={value} onValueChange={disabled ? () => undefined : onChange} /></View>} />;
-}
-
-function ProfileKpi({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) { return <View style={styles.kpi}>{icon}<PreviewText variant="label">{value}</PreviewText><PreviewText variant="caption" tone="muted">{label}</PreviewText></View>; }
-function ColorKpi({ label, value, color, icon }: { label: string; value: string; color: string; icon?: ReactNode }) { return <View style={[styles.colorKpi, { backgroundColor: `${color}18` }]}>{icon}<PreviewText variant="label">{value}</PreviewText><PreviewText variant="caption" tone="muted">{label}</PreviewText></View>; }
 function titleCase(value: string) { return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function goalLabel(value: string) { return value === 'cut' ? 'Fat Loss' : value === 'gain' ? 'Gain Weight' : 'Maintain'; }
 
-const styles = StyleSheet.create({
-  profileOverview: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  avatar: { width: 68, height: 68, borderRadius: 34, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  overviewMetrics: { flex: 1, flexDirection: 'row', gap: previewSpacing.xs },
-  kpiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
-  kpi: { flex: 1, minWidth: 72, alignItems: 'center', gap: 2 },
-  nutritionTargetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  colorKpi: { flex: 1, minWidth: 72, minHeight: 84, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 2, padding: previewSpacing.xs },
-  formGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
-  flexField: { flex: 1, minWidth: 130 },
-  premiumHero: { backgroundColor: '#138B5C', borderColor: '#138B5C' },
-  premiumHeroHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  premiumHeroCopy: { flex: 1, gap: 3 },
-  premiumEyebrow: { color: 'rgba(255,255,255,0.78)', letterSpacing: 1 },
-  premiumWhite: { color: '#FFFFFF' },
-  premiumWhiteMuted: { color: 'rgba(255,255,255,0.88)' },
-  premiumCrown: { width: 70, height: 70, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
-  statusHero: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  legalBullet: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.xs },
-  legalDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#3F7565', marginTop: 7 },
-  trialBanner: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm, backgroundColor: '#EAF8F0', borderRadius: 12, padding: previewSpacing.sm },
-  featureGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
-  featureCell: { width: '48%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
-  featureIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  featureLabel: { flex: 1 },
-});

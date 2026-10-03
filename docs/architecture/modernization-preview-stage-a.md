@@ -4,6 +4,24 @@ Updated: 2026-10-03
 
 ## Status
 
+## 2026-10-03 remaining reusable-pattern extraction
+
+The Modernization Preview now treats screen files as route/data composition rather than visual-component owners. Today remains the immutable calibration screen and is not modified by this extraction.
+
+Reusable patterns that exist outside Today now have explicit shared owners under `components/` instead of living inside individual screens. The shared inventory now includes the common selection-track engine, selection pills/cards/indicators, neutral/accent/semantic inset surfaces, field grids, navigation rows, preference/toggle rows, metric grids/cells, status summaries, legal bullets, History summary hero, Simulator influence grid, More/Profile/Premium presentation blocks, Login composition blocks, and the complete Onboarding presentation shell/step primitives.
+
+The extraction also removes duplicate mechanics rather than only relocating names:
+- SegmentedControl and RangeSelector share one `SelectionTrack` owner for measurement, animated index and moving Accent fill.
+- QuickFilterRow, SelectionChips and Auto-Log weekday choices share `SelectionPill`.
+- Onboarding choice cards and Premium plan cards share `SelectionCard` + `SelectionIndicator`.
+- reusable inset treatments in Auto-Log, Simulator, Premium and async states consume `InsetSurface`.
+- modal windows and anchored popovers consume the canonical floating `PreviewSurface`.
+- More and Support navigation rows consume `NavigationRow`.
+
+Primary non-Today screen files (Food, History, Insights, More, deep authenticated pages, Login and Onboarding) are now guarded against `StyleSheet.create`; reusable visual geometry belongs in shared components. Screen files retain route/state/data orchestration and genuinely page-specific composition only.
+
+This does not claim that every unique page is a “shared component.” Unique route compositions remain local by design so the repository does not replace duplication with fake abstractions. Shared ownership is required where a visual/interaction pattern is reusable across the product.
+
 ## 2026-10-03 authenticated foundation convergence
 
 Today remains the immutable visual calibration baseline, but shared foundation ownership is no longer screen-named. The former `todaySurface` shadow contract is now `authenticatedSurface`, and `PreviewSurface` exposes only app-level `primary`, `floating`, and `transparent` variants. The exact accepted Today fill, 22px radius and edge lift remain unchanged.
