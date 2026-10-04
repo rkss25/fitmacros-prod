@@ -21,6 +21,7 @@ export type PreviewDeepRoute =
   | 'preview-controls';
 export type PreviewRoute = PreviewPrimaryRoute | PreviewDeepRoute;
 export type PreviewFoodMode = 'quick-log' | 'auto-log' | 'manage';
+export type PreviewFoodDetailsContext = 'logged' | 'library' | 'top-picks' | 'auto-log' | 'manage';
 export type PreviewInsightsMode = 'insights' | 'simulator';
 export type PreviewHistoryMode = 'history' | 'adjustment';
 export type PreviewQuickRange = '1W' | '1M' | '3M' | '6M' | '1Y';
@@ -142,7 +143,7 @@ export type PreviewOverlay =
   | null
   | { type: 'search' }
   | { type: 'log-food'; templateId: string; date?: string; actionKey?: string }
-  | { type: 'food-details'; logId: string }
+  | { type: 'food-details'; context: PreviewFoodDetailsContext; logId?: string; templateId?: string }
   | { type: 'history-day'; date: string }
   | { type: 'adjustment-add-food'; date: string }
   | { type: 'weight-checkin' }

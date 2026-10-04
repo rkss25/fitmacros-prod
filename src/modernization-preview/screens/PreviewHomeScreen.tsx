@@ -103,7 +103,7 @@ export default function PreviewHomeScreen() {
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}
-              onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', logId: log.id } })}
+              onOpenDetails={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', context: 'logged', logId: log.id } })}
             />
           )}
         />

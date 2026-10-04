@@ -1,4 +1,4 @@
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewAuthenticatedSectionGeometry, previewSpacing } from '../foundation/tokens';
@@ -66,11 +66,13 @@ export function FoodShelfCarousel({
   items,
   actionState,
   onLog,
+  onOpenDetails,
 }: {
   title?: string;
   items: readonly PreviewFoodTemplate[];
   actionState?: PreviewQuickLogActionState;
   onLog: (food: PreviewFoodTemplate, actionKey: string) => void;
+  onOpenDetails?: (food: PreviewFoodTemplate) => void;
 }) {
   const theme = usePreviewTheme();
   const TopPicksIcon = previewIcons.topPicks;
@@ -96,6 +98,7 @@ export function FoodShelfCarousel({
               actionKey={`top-picks:${food.id}`}
               actionState={actionState}
               onLog={() => onLog(food, `top-picks:${food.id}`)}
+              onOpenDetails={onOpenDetails ? () => onOpenDetails(food) : undefined}
             />
           ))}
         </ScrollView>
@@ -109,15 +112,26 @@ export function FoodShelfCard({
   actionKey,
   actionState,
   onLog,
+  onOpenDetails,
 }: {
   food: PreviewFoodTemplate;
   actionKey: string;
   actionState?: PreviewQuickLogActionState;
   onLog: () => void;
+  onOpenDetails?: () => void;
 }) {
   return (
     <View style={styles.card}>
-      <FoodThumbnail foodId={food.id} label={food.name} size={120} photoAttached={food.photoAttached} />
+      {onOpenDetails ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View details for ${food.name}`}
+          onPress={onOpenDetails}
+          style={({ pressed }) => [styles.photoAction, pressed && { opacity: 0.92 }]}
+        >
+          <FoodThumbnail foodId={food.id} label={food.name} size={120} photoAttached={food.photoAttached} />
+        </Pressable>
+      ) : <FoodThumbnail foodId={food.id} label={food.name} size={120} photoAttached={food.photoAttached} />}
       <View style={styles.addAction}>
         <FoodLogActionButton food={food} actionKey={actionKey} actionState={actionState} onPress={onLog} size={32} />
       </View>
@@ -141,8 +155,10 @@ const styles = StyleSheet.create({
     height: 120,
     position: 'relative',
   },
+  photoAction: { width: 120, height: 120 },
   addAction: {
     position: 'absolute',
+    zIndex: 2,
     right: 6,
     bottom: 6,
   },

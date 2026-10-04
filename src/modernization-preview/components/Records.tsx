@@ -76,6 +76,10 @@ export function RecordRowShell({
   trailing,
   onPress,
   accessibilityLabel,
+  leadingOnPress,
+  titleOnPress,
+  leadingActionLabel,
+  titleActionLabel,
   compact = true,
 }: {
   leading?: ReactNode;
@@ -85,19 +89,54 @@ export function RecordRowShell({
   trailing?: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
+  leadingOnPress?: () => void;
+  titleOnPress?: () => void;
+  leadingActionLabel?: string;
+  titleActionLabel?: string;
   compact?: boolean;
 }) {
   const theme = usePreviewTheme();
+  const leadingNode = leading ? (
+    leadingOnPress ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={leadingActionLabel || `View ${title}`}
+        onPress={(event) => {
+          event.stopPropagation();
+          leadingOnPress();
+        }}
+        style={({ pressed }) => [styles.leadingAction, pressed && { opacity: 0.88 }]}
+      >
+        {leading}
+      </Pressable>
+    ) : <View style={styles.leading}>{leading}</View>
+  ) : null;
+
+  const titleNode = titleOnPress ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={titleActionLabel || `View ${title}`}
+      onPress={(event) => {
+        event.stopPropagation();
+        titleOnPress();
+      }}
+      style={({ pressed }) => [styles.titleAction, pressed && { opacity: 0.78 }]}
+    >
+      <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>
+    </Pressable>
+  ) : <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>;
+
   const body = (
     <>
-      {leading ? <View style={styles.leading}>{leading}</View> : null}
+      {leadingNode}
       <View style={styles.copy}>
-        <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>
+        {titleNode}
         {detail ? (typeof detail === 'string' ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.rowDetail}>{detail}</PreviewText> : detail) : null}
         {metadata}
       </View>
     </>
   );
+
   return (
     <View style={[
       styles.row,
@@ -602,6 +641,8 @@ const styles = StyleSheet.create({
   compactRow: { minHeight: 64, paddingVertical: previewAuthenticatedSectionGeometry.entryRowVerticalInset },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { flexShrink: 0 },
+  leadingAction: { flexShrink: 0 },
+  titleAction: { alignSelf: 'flex-start', maxWidth: '100%' },
   copy: { flex: 1, minWidth: 0, gap: 0 },
   trailing: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },

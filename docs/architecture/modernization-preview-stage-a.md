@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 shared food-modal handle and contextual detail refinement
+
+The food modal family now demonstrates the intended composer architecture more clearly: one shell and one food-content skeleton can produce action, detail, and destructive experiences without repeating a generic title/header.
+
+`ModalComposerShell` owns an optional drag handle. Its visible bar is intentionally small, but the gesture/accessibility area is 44px high. A downward drag closes once the shared distance or velocity threshold is met; an incomplete gesture springs the modal back into place. Food Log, Food Details, and delete-food-log use this handle and no longer render a title or X control. Other Preview modals remain unchanged until they are explicitly migrated.
+
+`FoodModalSummary` remains the single owner of food photo/name/description/serving geometry. Its copy is vertically centered beside the photo. The name has one visible line and pans horizontally only on overflow. Description has two visible lines and pans vertically only on overflow. Reduced-motion mode falls back to static bounded text. Serving presentation is contextual: a logged entry can show total quantity plus the saved per-serving amount, while library/template details show the per-serving amount only.
+
+`FoodDetailsPanel` now owns the lower Details presentation: a neutral rounded wrapper with six-line minimum reading space, capped growth, and internal vertical scrolling for long detail text. Persisted AI/manual details remain authoritative; missing details still use the deterministic presentation-only fallback.
+
+The single Food Details overlay can now resolve either a food log or a food template. Today supplies logged-record context. Quick Log Library, Top Picks, Auto-Log, and Manage supply template context. Shared row sub-actions make only the food image/name open details, so Auto-Log row configuration and trailing controls retain their existing responsibilities. Top Picks similarly keeps its Plus action independent from photo-to-details navigation.
+
 ## 2026-10-04 Quick Log Library + modal-composer convergence
 
 This checkpoint continues the non-Today ownership rule: screens may own state and composition, but reusable geometry and interaction structure remain shared. Quick Log now calls the section `Library`, shows the total count beside the heading, displays 10 records by default, and uses a shared header text action for `View All` / `View Less` only when the Library contains more than 10 foods. The shared RecordSection owns the focus-restoration behavior. Search Results are a separate section and render their complete matching set; other screens retain the existing RecordList expansion interface.

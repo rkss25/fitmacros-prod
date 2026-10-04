@@ -1,3 +1,15 @@
+## 2026-10-04 — Refine shared food modals with handle dismissal and contextual details
+
+- Added an optional shared modal handle to `ModalComposerShell`. The visible bar sits inside a 44px interaction zone, supports downward drag-to-dismiss with a velocity/distance threshold, springs back when the gesture is cancelled, and exposes an accessibility close action.
+- Removed titles and X buttons from the Food Log, Food Details, and delete-food-log composers; all three now use the shared handle as the top dismissal affordance. Existing non-food modals keep their current title/close behavior.
+- Changed the Food Log primary action label from `Log Food` to `Log`.
+- Upgraded `FoodModalSummary` so food identity stays vertically centered beside the photo. Food names remain one visual line and automatically pan horizontally only when they overflow; descriptions occupy at most two visible lines and automatically pan vertically when longer. Reduced-motion users receive bounded static text instead.
+- Standardized serving copy in the summary. Logged entries present total quantity plus per-serving context such as `300 g (100 g/serving)`; template/library contexts show the per-serving value.
+- Added the shared `FoodDetailsPanel`: a neutral rounded `Details` wrapper with at least six lines of reading space that grows to a capped height and then scrolls vertically for long content. The old Food Details divider and `Full Details` heading were removed.
+- Expanded the one Food Details overlay to support logged records and template contexts. Logged records retain logged timestamp/quantity context; Quick Log, Top Picks, Auto-Log, and Manage use the same skeleton with template/per-serving context.
+- Food photos and food names now use shared sub-actions to open Food Details without hijacking unrelated row actions. Top Picks photos open details while their overlaid Plus remains an independent logging action. Auto-Log keeps its row/config interaction while photo/name specifically open details.
+- Camera behavior, Today layout geometry, Brain/domain logic, Firebase, auth, billing, and production services were not changed.
+
 ## 2026-10-04 — Converge Quick Log Library and food modals onto shared composers
 
 - Renamed Quick Log `Meal Library` to `Library`, added its total-count pill, and replaced the Quick Log footer-style Show More/Show Less behavior with a header `View All` / `View Less` action that appears only when more than 10 Library foods exist.

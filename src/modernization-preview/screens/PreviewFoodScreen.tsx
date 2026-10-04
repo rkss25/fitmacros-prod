@@ -171,6 +171,7 @@ export default function PreviewFoodScreen() {
             items={topPicks}
             actionState={state.quickLogAction}
             onLog={(food, actionKey) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id, actionKey } })}
+            onOpenDetails={(food) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', context: 'top-picks', templateId: food.id } })}
           />
         ) : null}
 
@@ -230,11 +231,18 @@ export default function PreviewFoodScreen() {
                 );
               }
 
+              const detailContext = state.foodMode === 'auto-log'
+                ? 'auto-log'
+                : state.foodMode === 'manage'
+                  ? 'manage'
+                  : 'library';
+
               return (
                 <FoodEntryRow
                   food={item}
                   showSource={state.foodMode !== 'quick-log'}
                   trailing={trailing}
+                  onOpenDetails={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'food-details', context: detailContext, templateId: item.id } })}
                   supportingContent={state.foodMode === 'auto-log' ? (
                     <View>
                       <PreviewText variant="caption" tone="muted">

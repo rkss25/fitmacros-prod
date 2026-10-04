@@ -39,6 +39,7 @@ export function FoodEntryRow({
   logged,
   trailing,
   onPress,
+  onOpenDetails,
   supportingContent,
   compact = true,
   showSource = true,
@@ -48,6 +49,7 @@ export function FoodEntryRow({
   logged?: PreviewFoodLog;
   trailing?: ReactNode;
   onPress?: () => void;
+  onOpenDetails?: () => void;
   supportingContent?: ReactNode;
   compact?: boolean;
   showSource?: boolean;
@@ -66,6 +68,10 @@ export function FoodEntryRow({
       title={food.name}
       detail={detail}
       onPress={onPress}
+      leadingOnPress={onOpenDetails}
+      titleOnPress={onOpenDetails}
+      leadingActionLabel={onOpenDetails ? `View details for ${food.name}` : undefined}
+      titleActionLabel={onOpenDetails ? `View details for ${food.name}` : undefined}
       metadata={(
         <>
           <InlineNutritionMetrics calories={food.calories} proteinG={food.proteinG} carbsG={food.carbsG} fatG={food.fatG} />

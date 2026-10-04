@@ -6,7 +6,7 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
-import type { MealCategory, PreviewRoute } from '../state/types';
+import type { MealCategory, PreviewFoodDetailsContext, PreviewRoute } from '../state/types';
 import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell, ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
@@ -16,7 +16,7 @@ import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
-import { buildFoodFullDetails, FoodModalSummary, FoodNutritionBoxes, formatFoodServingQuantity } from './FoodModalContent';
+import { buildFoodFullDetails, FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
 
@@ -53,7 +53,7 @@ export function PreviewOverlayHost() {
       />
     );
   }
-  if (overlay.type === 'food-details') return <FoodDetailsSheet logId={overlay.logId} />;
+  if (overlay.type === 'food-details') return <FoodDetailsSheet logId={overlay.logId} templateId={overlay.templateId} context={overlay.context} />;
   if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
   if (overlay.type === 'weight-checkin') return <WeightCheckInComposer />;
@@ -135,30 +135,48 @@ function PreviewSearchSheet() {
 }
 
 
-function FoodDetailsSheet({ logId }: { logId: string }) {
-  const theme = usePreviewTheme();
+function FoodDetailsSheet({
+  logId,
+  templateId,
+  context,
+}: {
+  logId?: string;
+  templateId?: string;
+  context: PreviewFoodDetailsContext;
+}) {
   const { state, dispatch } = usePreviewState();
-  const log = state.foodLogs.find((item) => item.id === logId);
-  const template = log ? state.foodTemplates.find((item) => item.id === log.templateId) : undefined;
-  if (!log) return null;
+  const log = logId ? state.foodLogs.find((item) => item.id === logId) : undefined;
+  const template = state.foodTemplates.find((item) => item.id === (templateId || log?.templateId));
+  const food = log || template;
+  if (!food) return null;
+
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  const description = log.description || template?.description || 'Logged food';
-  const servings = log.servings || 1;
-  const perServing = resolvePerServingLabel(log.serving, template?.serving, servings);
-  const loggedQuantity = formatFoodServingQuantity(servings);
-  const details = log.details?.trim() || template?.details?.trim() || buildFoodFullDetails({
-    name: log.name,
+  const name = food.name;
+  const description = food.description || template?.description || 'Food';
+  const perServing = resolvePerServingLabel(log?.serving, template?.serving, log?.servings || 1);
+  const servingSummary = log
+    ? formatLoggedFoodServing(perServing, log.servings || 1)
+    : formatFoodPerServing(perServing);
+  const details = food.details?.trim() || template?.details?.trim() || buildFoodFullDetails({
+    name,
     description,
-    perServing,
-    servings,
-    nutrition: log,
+    servingSummary,
+    nutrition: food,
   });
-  const loggedAt = log.timestamp.startsWith(state.homeDate) ? `Today, ${formatTime(log.timestamp)}` : formatDateTime(log.timestamp);
+  const contextText = log
+    ? (log.timestamp.startsWith(state.homeDate) ? `Logged Today, ${formatTime(log.timestamp)}` : `Logged ${formatDateTime(log.timestamp)}`)
+    : context === 'auto-log' && template?.autoLogOccurrences.length
+      ? `Auto-Log · ${template.autoLogOccurrences.map((item) => `${item.category} ${item.time}`).join(' · ')}`
+      : context === 'manage'
+        ? (template?.enabled ? 'Template · Enabled' : 'Template · Disabled')
+        : undefined;
 
   return (
     <ModalComposerShell
       variant="details"
-      title="Food Details"
+      title=""
+      showCloseButton={false}
+      showHandle
       closeLabel="Close food details"
       maxWidth={520}
       compact
@@ -167,21 +185,16 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
       onClose={close}
     >
       <FoodModalSummary
-        foodId={log.templateId}
-        name={log.name}
+        foodId={log?.templateId || template?.id}
+        name={name}
         description={description}
-        descriptionLines={2}
-        photoAttached={Boolean(log.photoAttached || template?.photoAttached)}
-        supportingText={`Per serving: ${perServing} · Logged: ${loggedQuantity}`}
-        topRight={<PreviewText variant="caption" tone="muted" numberOfLines={1}>{loggedAt}</PreviewText>}
+        photoAttached={Boolean(food.photoAttached || template?.photoAttached)}
+        servingText={servingSummary}
+        contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
       />
 
-      <FoodNutritionBoxes nutrition={log} />
-
-      <View style={[styles.foodDetailsNarrative, { borderTopColor: theme.colors.divider }]}>
-        <PreviewText variant="label">Full Details</PreviewText>
-        <PreviewText variant="detail" tone="muted" style={styles.foodDetailsNarrativeText}>{details}</PreviewText>
-      </View>
+      <FoodNutritionBoxes nutrition={food} />
+      <FoodDetailsPanel details={details} />
     </ModalComposerShell>
   );
 }
@@ -512,8 +525,10 @@ function ConfirmationOverlay({
 
     return (
       <ModalComposerShell
-        title="Delete record?"
+        title=""
         showCloseButton={false}
+        showHandle
+        closeLabel="Close delete confirmation"
         maxWidth={520}
         compact
         headerDivider={false}
@@ -530,9 +545,8 @@ function ConfirmationOverlay({
           foodId={foodLog.templateId}
           name={foodLog.name}
           description={description}
-          descriptionLines={2}
           photoAttached={Boolean(foodLog.photoAttached || template?.photoAttached)}
-          supportingText={`Per serving: ${perServing} · Logged: ${formatFoodServingQuantity(servings)}`}
+          servingText={formatLoggedFoodServing(perServing, servings)}
         />
         <FoodNutritionBoxes nutrition={foodLog} />
       </ModalComposerShell>
@@ -598,8 +612,6 @@ const styles = StyleSheet.create({
   stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
-  foodDetailsNarrative: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: previewSpacing.sm, gap: 4 },
-  foodDetailsNarrativeText: { lineHeight: 18 },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },

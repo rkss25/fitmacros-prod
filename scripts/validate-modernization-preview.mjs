@@ -283,7 +283,7 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   for (const token of ['mood="positive"', 'animateCount', 'animateMutations']) if (!homeScreen.includes(token)) fail(`Today smooth-fast motion opt-in is missing: ${token}`);
 
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', '<FoodLogIcon size={19}']) {
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', '<FoodLogIcon size={19}', 'onOpenDetails', "context: 'logged'"]) {
     if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
   }
   if (home.includes('showSupporting={false}')) fail('Today Guide must reveal its supporting guidance when expanded.');
@@ -326,6 +326,15 @@ if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
     if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore the retired filter/dock/category-popover structure: ${forbidden}`);
   }
   if (foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must rely on IconButton shared feedback without the retired per-call pressEffect override.');
+}
+
+if (exists('src/modernization-preview/components/FoodShelf.tsx') && exists('src/modernization-preview/components/DomainRows.tsx') && exists('src/modernization-preview/components/Records.tsx')) {
+  const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
+  const domainRows = read('src/modernization-preview/components/DomainRows.tsx');
+  const records = read('src/modernization-preview/components/Records.tsx');
+  for (const token of ['onOpenDetails', 'View details for', 'styles.photoAction']) if (!foodShelf.includes(token)) fail(`Top Picks detail-entry contract is missing: ${token}`);
+  for (const token of ['onOpenDetails', 'leadingOnPress={onOpenDetails}', 'titleOnPress={onOpenDetails}']) if (!domainRows.includes(token)) fail(`Food row detail-entry contract is missing: ${token}`);
+  for (const token of ['leadingOnPress?:', 'titleOnPress?:', 'event.stopPropagation()', 'styles.titleAction']) if (!records.includes(token)) fail(`Shared row sub-action contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
@@ -841,7 +850,7 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  for (const token of ['export function FoodLogComposer', 'ModalComposerShell', 'title="Log Food"', 'showCloseButton={false}', "useState<MealCategory>('Breakfast')", 'FoodModalSummary', 'FoodNutritionBoxes', 'SegmentedControl<MealCategory>', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'compact', 'Log Food']) {
+  for (const token of ['export function FoodLogComposer', 'ModalComposerShell', 'title=""', 'showCloseButton={false}', 'showHandle', "useState<MealCategory>('Breakfast')", 'FoodModalSummary', 'FoodNutritionBoxes', 'SegmentedControl<MealCategory>', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'compact', '>Log</Button>']) {
     if (!foodLogComposer.includes(token)) fail(`Compact food-log composer is missing: ${token}`);
   }
   for (const forbidden of ['CircularActionButton', 'styles.stepper', 'MetricBoxRow', '<MetricBox', 'FoodThumbnail', 'edgeDismiss']) {
@@ -853,14 +862,14 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
   fail('Shared FoodModalContent owner is missing.');
 } else {
   const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
-  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function formatFoodServingQuantity', 'export function buildFoodFullDetails', 'FoodThumbnail', 'MetricBoxRow', 'descriptionLines', 'supportingText', 'topRight']) {
+  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function formatFoodServingQuantity', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'AutoRevealText', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'detailsScroll']) {
     if (!foodModalContent.includes(token)) fail(`Shared food-modal presentation contract is missing: ${token}`);
   }
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
     if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
   }
 }
@@ -874,7 +883,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'buildFoodFullDetails', 'formatFoodServingQuantity', 'title="Delete record?"', 'showCloseButton={false}', 'descriptionLines={2}', 'Full Details', 'Per serving:', 'Logged:']) {
+  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'title=""', 'showCloseButton={false}', 'showHandle']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
   }
   for (const forbidden of ['function FoodDetailMetric', 'function FoodMetaItem', 'buildFoodDetailExplanation']) {

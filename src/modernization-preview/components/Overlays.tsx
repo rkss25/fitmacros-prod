@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { BackHandler, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Animated, BackHandler, ImageBackground, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn } from 'react-native-reanimated';
 
 import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
@@ -56,7 +56,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
 }
 
 type ComposerShellProps = {
-  title: string;
+  title?: string;
   children: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
@@ -65,6 +65,7 @@ type ComposerShellProps = {
 
 type CenteredModalShellProps = ComposerShellProps & {
   showCloseButton?: boolean;
+  showHandle?: boolean;
   closeLabel?: string;
   maxWidth?: number;
   variant?: 'default' | 'details' | 'confirmation';
@@ -75,12 +76,13 @@ type CenteredModalShellProps = ComposerShellProps & {
 };
 
 function CenteredModalShell({
-  title,
+  title = '',
   children,
   onClose,
   footer,
   dim = true,
   showCloseButton = false,
+  showHandle = false,
   closeLabel = 'Close',
   maxWidth = 560,
   variant = 'default',
@@ -92,6 +94,7 @@ function CenteredModalShell({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
+  const dragY = useRef(new Animated.Value(0)).current;
   const normalMaxHeight = Math.max(
     previewModalGeometry.minimumHeight,
     Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
@@ -99,66 +102,135 @@ function CenteredModalShell({
   const scrim = theme.colors.scrim;
   const resolvedHeaderDivider = headerDivider ?? variant !== 'confirmation';
   const resolvedFooterDivider = footerDivider ?? variant !== 'confirmation';
+
+  const resetDrag = () => {
+    Animated.spring(dragY, {
+      toValue: 0,
+      damping: 20,
+      stiffness: 240,
+      mass: 0.8,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  };
+
+  const dismissFromHandle = () => {
+    if (motion.reducedMotion) {
+      onClose();
+      return;
+    }
+    Animated.timing(dragY, {
+      toValue: Math.max(240, Math.round(viewportHeight * 0.55)),
+      duration: Math.min(220, Math.max(140, motion.standard)),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(({ finished }) => {
+      if (finished) onClose();
+    });
+  };
+
+  const handlePanResponder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => showHandle,
+    onMoveShouldSetPanResponder: (_event, gesture) => showHandle && gesture.dy > 2 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+    onPanResponderMove: (_event, gesture) => {
+      dragY.setValue(Math.max(0, gesture.dy));
+    },
+    onPanResponderRelease: (_event, gesture) => {
+      if (gesture.dy >= 72 || gesture.vy >= 0.8) {
+        dismissFromHandle();
+        return;
+      }
+      resetDrag();
+    },
+    onPanResponderTerminate: resetDrag,
+  }), [dragY, motion.reducedMotion, motion.standard, onClose, showHandle, viewportHeight]);
+
   useOverlayDismiss(onClose);
+
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
-      <View style={[styles.composerOverlay, { pointerEvents: "box-none" }]}>
+      <View style={[styles.composerOverlay, { pointerEvents: 'box-none' }]}>
         {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
-        <Reanimated.View
-          accessibilityViewIsModal
-          entering={FadeIn.duration(motion.standard)}
-          style={[styles.composerMotion, { maxWidth, maxHeight: normalMaxHeight }]}
+        <Animated.View
+          style={[
+            styles.composerMotion,
+            { maxWidth, maxHeight: normalMaxHeight, transform: [{ translateY: dragY }] },
+          ]}
         >
-          <PreviewSurface
-            variant="floating"
-            style={[
-              styles.composerPanel,
-              variant === 'details' && styles.detailsPanel,
-              variant === 'confirmation' && styles.confirmationPanel,
-            ]}
+          <Reanimated.View
+            accessibilityViewIsModal
+            entering={FadeIn.duration(motion.standard)}
+            style={styles.composerMotionInner}
           >
-            {title || showCloseButton ? (
-              <View style={[
-                styles.composerHeader,
-                compact && styles.compactComposerHeader,
-                edgeDismiss && styles.edgeDismissHeader,
-                variant === 'details' && styles.detailsHeader,
-                variant === 'confirmation' && styles.confirmationHeader,
-                { borderBottomColor: theme.colors.divider, borderBottomWidth: resolvedHeaderDivider ? StyleSheet.hairlineWidth : 0 },
-              ]}>
-                <PreviewText variant="section" style={[styles.composerTitle, compact && styles.compactComposerTitle]}>{title}</PreviewText>
-                {showCloseButton ? (
-                  edgeDismiss
-                    ? <View style={styles.edgeDismiss}><DismissButton label={closeLabel} onPress={onClose} /></View>
-                    : <DismissButton label={closeLabel} onPress={onClose} />
-                ) : null}
-              </View>
-            ) : null}
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              style={styles.composerScroll}
-              contentContainerStyle={[
-                styles.composerContent,
-                compact && styles.compactComposerContent,
-                variant === 'details' && styles.detailsContent,
-                variant === 'confirmation' && styles.confirmationContent,
+            <PreviewSurface
+              variant="floating"
+              style={[
+                styles.composerPanel,
+                variant === 'details' && styles.detailsPanel,
+                variant === 'confirmation' && styles.confirmationPanel,
               ]}
-              showsVerticalScrollIndicator={false}
             >
-              {children}
-            </ScrollView>
-            {footer ? (
-              <View style={[
-                styles.composerFooter,
-                compact && styles.compactComposerFooter,
-                variant === 'confirmation' && styles.confirmationFooter,
-                { borderTopColor: theme.colors.divider, borderTopWidth: resolvedFooterDivider ? StyleSheet.hairlineWidth : 0 },
-              ]}>
-                {footer}
-              </View>
-            ) : null}
-          </PreviewSurface>
-        </Reanimated.View>
+              {showHandle ? (
+                <View
+                  {...handlePanResponder.panHandlers}
+                  accessible
+                  accessibilityRole="button"
+                  accessibilityLabel={closeLabel}
+                  accessibilityHint="Drag down to close this modal"
+                  accessibilityActions={[{ name: 'activate', label: closeLabel }]}
+                  onAccessibilityAction={(event) => {
+                    if (event.nativeEvent.actionName === 'activate') onClose();
+                  }}
+                  style={styles.composerHandleHitArea}
+                >
+                  <View style={[styles.composerHandle, { backgroundColor: theme.colors.borderStrong }]} />
+                </View>
+              ) : null}
+
+              {title || showCloseButton ? (
+                <View style={[
+                  styles.composerHeader,
+                  compact && styles.compactComposerHeader,
+                  edgeDismiss && styles.edgeDismissHeader,
+                  variant === 'details' && styles.detailsHeader,
+                  variant === 'confirmation' && styles.confirmationHeader,
+                  { borderBottomColor: theme.colors.divider, borderBottomWidth: resolvedHeaderDivider ? StyleSheet.hairlineWidth : 0 },
+                ]}>
+                  {title ? <PreviewText variant="section" style={[styles.composerTitle, compact && styles.compactComposerTitle]}>{title}</PreviewText> : <View style={styles.composerTitle} />}
+                  {showCloseButton ? (
+                    edgeDismiss
+                      ? <View style={styles.edgeDismiss}><DismissButton label={closeLabel} onPress={onClose} /></View>
+                      : <DismissButton label={closeLabel} onPress={onClose} />
+                  ) : null}
+                </View>
+              ) : null}
+
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                style={styles.composerScroll}
+                contentContainerStyle={[
+                  styles.composerContent,
+                  compact && styles.compactComposerContent,
+                  showHandle && styles.handleComposerContent,
+                  variant === 'details' && styles.detailsContent,
+                  variant === 'confirmation' && styles.confirmationContent,
+                ]}
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+
+              {footer ? (
+                <View style={[
+                  styles.composerFooter,
+                  compact && styles.compactComposerFooter,
+                  variant === 'confirmation' && styles.confirmationFooter,
+                  { borderTopColor: theme.colors.divider, borderTopWidth: resolvedFooterDivider ? StyleSheet.hairlineWidth : 0 },
+                ]}>
+                  {footer}
+                </View>
+              ) : null}
+            </PreviewSurface>
+          </Reanimated.View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -167,7 +239,7 @@ function CenteredModalShell({
 export type ModalComposerShellProps = CenteredModalShellProps;
 
 export function ModalComposerShell(props: ModalComposerShellProps) {
-  const closeLabel = props.closeLabel || `Close ${props.title.toLowerCase()}`;
+  const closeLabel = props.closeLabel || (props.title ? `Close ${props.title.toLowerCase()}` : 'Close modal');
   return (
     <CenteredModalShell
       {...props}
@@ -279,7 +351,10 @@ const styles = StyleSheet.create({
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerMotion: { width: '100%', alignSelf: 'center' },
-  composerPanel: { width: '100%', maxWidth: 560, borderRadius: 20, overflow: 'hidden' },
+  composerMotionInner: { width: '100%', maxHeight: '100%' },
+  composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden' },
+  composerHandleHitArea: { height: 44, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  composerHandle: { width: 42, height: 4, borderRadius: 999 },
   detailsPanel: { borderRadius: 22 },
   confirmationPanel: { borderRadius: 22 },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md },
@@ -293,6 +368,7 @@ const styles = StyleSheet.create({
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
   compactComposerContent: { paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, gap: previewSpacing.xs },
+  handleComposerContent: { paddingTop: 0 },
   detailsContent: { paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.sm, gap: previewSpacing.sm },
   confirmationContent: { paddingHorizontal: previewSpacing.md, paddingTop: 0, paddingBottom: previewSpacing.sm, justifyContent: 'center', gap: previewSpacing.sm },
   composerFooter: { padding: previewSpacing.sm, gap: previewSpacing.xs },

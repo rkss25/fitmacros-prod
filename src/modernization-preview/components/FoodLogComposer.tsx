@@ -5,7 +5,7 @@ import { previewSpacing } from '../foundation/tokens';
 import type { MealCategory, PreviewFoodTemplate } from '../state/types';
 import { Button } from './Button';
 import { QuantityStepper, SegmentedControl } from './Controls';
-import { FoodModalSummary, FoodNutritionBoxes, formatFoodServingQuantity } from './FoodModalContent';
+import { FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatFoodServingQuantity } from './FoodModalContent';
 import { ModalComposerShell } from './Overlays';
 
 const MEAL_OPTIONS: ReadonlyArray<{ value: MealCategory; label: string }> = [
@@ -47,8 +47,10 @@ export function FoodLogComposer({
 
   return (
     <ModalComposerShell
-      title="Log Food"
+      title=""
       showCloseButton={false}
+      showHandle
+      closeLabel="Close food log"
       maxWidth={520}
       compact
       headerDivider={false}
@@ -57,7 +59,7 @@ export function FoodLogComposer({
       footer={(
         <View style={styles.footer}>
           <Button variant="secondary" size="small" style={styles.footerButton} onPress={onClose}>Cancel</Button>
-          <Button size="small" style={styles.footerButton} onPress={() => onSubmit({ category, servings })}>Log Food</Button>
+          <Button size="small" style={styles.footerButton} onPress={() => onSubmit({ category, servings })}>Log</Button>
         </View>
       )}
     >
@@ -66,6 +68,7 @@ export function FoodLogComposer({
         name={template.name}
         description={template.description || template.serving}
         photoAttached={template.photoAttached}
+        servingText={formatFoodPerServing(template.serving)}
       />
 
       <FoodNutritionBoxes nutrition={nutrition} />

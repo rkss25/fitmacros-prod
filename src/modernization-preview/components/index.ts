@@ -17,7 +17,7 @@ export { ComposerLayout, ModalComposerShell, ModalWindowShell, AnchoredPopover, 
 export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { FoodLogActionButton, FoodShelfCard, FoodShelfCarousel } from './FoodShelf';
 export { FoodLogComposer } from './FoodLogComposer';
-export { FoodModalSummary, FoodNutritionBoxes, buildFoodFullDetails, formatFoodServingQuantity } from './FoodModalContent';
+export { FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, buildFoodFullDetails, formatFoodPerServing, formatFoodServingQuantity, formatLoggedFoodServing } from './FoodModalContent';
 export { AppStateView, ToastHost } from './Feedback';
 export { MetricRing, MetricBar, HistorySummaryHero, NutritionSummaryHero, WeightSummaryHero, InsightsOverallProgressHero, InsightsTrendExplorer } from './Analytics';
 export { HeroCarousel } from './HeroCarousel';

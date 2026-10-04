@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { usePreviewMotion } from '../foundation/motion';
+import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { PreviewText } from './PreviewText';
@@ -15,43 +16,136 @@ export type FoodNutritionValues = {
   fatG: number;
 };
 
+function AutoRevealText({
+  children,
+  axis,
+  visibleLines,
+  lineHeight,
+  variant,
+  tone = 'primary',
+  style,
+}: {
+  children: string;
+  axis: 'horizontal' | 'vertical';
+  visibleLines: number;
+  lineHeight: number;
+  variant: 'caption' | 'label';
+  tone?: 'primary' | 'muted';
+  style?: StyleProp<TextStyle>;
+}) {
+  const motion = usePreviewMotion();
+  const scrollRef = useRef<ScrollView>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [viewportSize, setViewportSize] = useState(0);
+  const [contentSize, setContentSize] = useState(0);
+  const horizontal = axis === 'horizontal';
+  const overflow = contentSize > viewportSize + 2;
+
+  useEffect(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    scrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
+    if (!overflow || motion.reducedMotion) return undefined;
+
+    let cancelled = false;
+    const maxOffset = Math.max(0, contentSize - viewportSize);
+    const travelDelay = Math.max(1300, Math.min(3600, 1300 + maxOffset * 14));
+
+    const schedule = (towardEnd: boolean) => {
+      timerRef.current = setTimeout(() => {
+        if (cancelled) return;
+        scrollRef.current?.scrollTo({
+          x: horizontal && towardEnd ? maxOffset : 0,
+          y: !horizontal && towardEnd ? maxOffset : 0,
+          animated: true,
+        });
+        timerRef.current = setTimeout(() => {
+          if (!cancelled) schedule(!towardEnd);
+        }, travelDelay);
+      }, 1100);
+    };
+
+    schedule(true);
+    return () => {
+      cancelled = true;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [contentSize, horizontal, motion.reducedMotion, overflow, viewportSize]);
+
+  if (motion.reducedMotion) {
+    return (
+      <PreviewText variant={variant} tone={tone} numberOfLines={visibleLines} style={style}>
+        {children}
+      </PreviewText>
+    );
+  }
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      horizontal={horizontal}
+      scrollEnabled={false}
+      nestedScrollEnabled={false}
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
+      onContentSizeChange={(width, height) => setContentSize(horizontal ? width : height)}
+      style={[
+        horizontal ? styles.horizontalReveal : styles.verticalReveal,
+        { height: lineHeight * visibleLines },
+      ]}
+      contentContainerStyle={horizontal ? styles.horizontalRevealContent : undefined}
+    >
+      <PreviewText
+        variant={variant}
+        tone={tone}
+        numberOfLines={horizontal ? 1 : undefined}
+        style={style}
+      >
+        {children}
+      </PreviewText>
+    </ScrollView>
+  );
+}
+
 export function FoodModalSummary({
   foodId,
   name,
   description,
   photoAttached = false,
   photoSize = 82,
-  descriptionLines = 1,
-  supportingText,
-  topRight,
+  servingText,
+  contextText,
 }: {
   foodId?: string;
   name: string;
   description?: string;
   photoAttached?: boolean;
   photoSize?: number;
-  descriptionLines?: number;
-  supportingText?: string;
-  topRight?: ReactNode;
+  servingText?: string;
+  contextText?: ReactNode;
 }) {
   return (
     <View style={styles.summary}>
       <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} />
       <View style={styles.summaryCopy}>
-        <View style={styles.summaryHeading}>
-          <PreviewText variant="label" numberOfLines={1} style={styles.foodName}>{name}</PreviewText>
-          {topRight ? <View style={styles.topRight}>{topRight}</View> : null}
-        </View>
+        <AutoRevealText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
+          {name}
+        </AutoRevealText>
         {description ? (
-          <PreviewText variant="caption" tone="muted" numberOfLines={descriptionLines} style={styles.description}>
+          <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.description}>
             {description}
+          </AutoRevealText>
+        ) : null}
+        {servingText ? (
+          <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.servingText}>
+            {servingText}
           </PreviewText>
         ) : null}
-        {supportingText ? (
-          <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.supportingText}>
-            {supportingText}
-          </PreviewText>
-        ) : null}
+        {contextText ? <View style={styles.contextText}>{contextText}</View> : null}
       </View>
     </View>
   );
@@ -69,35 +163,101 @@ export function FoodNutritionBoxes({ nutrition }: { nutrition: FoodNutritionValu
   );
 }
 
+export function FoodDetailsPanel({ details }: { details: string }) {
+  const theme = usePreviewTheme();
+  return (
+    <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
+      <PreviewText variant="label">Details</PreviewText>
+      <ScrollView
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={details.length > 220}
+        style={styles.detailsScroll}
+        contentContainerStyle={styles.detailsScrollContent}
+      >
+        <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+      </ScrollView>
+    </View>
+  );
+}
+
 export function formatFoodServingQuantity(value = 1) {
   const safeValue = Number.isFinite(value) && value > 0 ? value : 1;
   const amount = Number.isInteger(safeValue) ? safeValue.toFixed(0) : safeValue.toFixed(2).replace(/0$/, '');
   return `${amount} ${safeValue === 1 ? 'serving' : 'servings'}`;
 }
 
+function formatNumber(value: number) {
+  return Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function pluralizeServingUnit(unit: string, amount: number) {
+  if (Math.abs(amount - 1) < 0.0001) return unit;
+  const normalized = unit.toLowerCase();
+  const plurals: Record<string, string> = {
+    piece: 'pieces',
+    slice: 'slices',
+    cup: 'cups',
+    bowl: 'bowls',
+    sandwich: 'sandwiches',
+    egg: 'eggs',
+  };
+  return plurals[normalized] || unit;
+}
+
+function parseServingMeasure(serving: string) {
+  const match = serving.trim().match(/^(\d+(?:\.\d+)?)\s*(g|kg|mg|ml|l|oz|lb|piece|pieces|slice|slices|cup|cups|bowl|bowls|sandwich|sandwiches|egg|eggs)$/i);
+  if (!match) return null;
+  return { amount: Number(match[1]), unit: match[2] };
+}
+
+export function formatFoodPerServing(serving: string) {
+  const normalized = serving.trim() || '1 serving';
+  return /serving/i.test(normalized) ? normalized : `${normalized}/serving`;
+}
+
+export function formatLoggedFoodServing(perServing: string, servings = 1) {
+  const safeServings = Number.isFinite(servings) && servings > 0 ? servings : 1;
+  if (/serving/i.test(perServing)) return formatFoodServingQuantity(safeServings);
+
+  const parsed = parseServingMeasure(perServing);
+  if (!parsed) {
+    return safeServings === 1
+      ? `${perServing} (${formatFoodPerServing(perServing)})`
+      : `${formatFoodServingQuantity(safeServings)} (${formatFoodPerServing(perServing)})`;
+  }
+
+  const totalAmount = parsed.amount * safeServings;
+  const totalUnit = pluralizeServingUnit(parsed.unit, totalAmount);
+  return `${formatNumber(totalAmount)} ${totalUnit} (${formatNumber(parsed.amount)} ${parsed.unit}/serving)`;
+}
+
 export function buildFoodFullDetails({
   name,
   description,
-  perServing,
-  servings = 1,
+  servingSummary,
   nutrition,
 }: {
   name: string;
   description?: string;
-  perServing: string;
-  servings?: number;
+  servingSummary: string;
   nutrition: FoodNutritionValues;
 }) {
   const identity = description?.trim() ? `${name.trim()} (${description.trim()})` : name.trim();
-  return `${identity} was logged as ${formatFoodServingQuantity(servings)}, with ${perServing} per serving, providing ${nutrition.calories.toLocaleString()} kcal, ${nutrition.proteinG} g protein, ${nutrition.carbsG} g carbs, and ${nutrition.fatG} g fat.`;
+  return `${identity}. Serving: ${servingSummary}. Nutrition provides ${nutrition.calories.toLocaleString()} kcal, ${nutrition.proteinG} g protein, ${nutrition.carbsG} g carbs, and ${nutrition.fatG} g fat.`;
 }
 
 const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  summaryCopy: { flex: 1, minWidth: 0, gap: 2 },
-  summaryHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.xs },
-  foodName: { flex: 1, minWidth: 0, fontSize: 16, lineHeight: 20, fontWeight: '700' },
-  topRight: { flexShrink: 0, maxWidth: '48%', alignItems: 'flex-end' },
+  summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
+  horizontalReveal: { width: '100%', overflow: 'hidden' },
+  horizontalRevealContent: { flexGrow: 0, paddingRight: previewSpacing.sm },
+  verticalReveal: { width: '100%', overflow: 'hidden' },
+  foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
   description: { fontSize: 12, lineHeight: 15 },
-  supportingText: { fontSize: 11, lineHeight: 14, paddingTop: 1 },
+  servingText: { fontSize: 11, lineHeight: 14, paddingTop: 1 },
+  contextText: { minHeight: 14, justifyContent: 'center' },
+  detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs },
+  detailsScroll: { maxHeight: 190 },
+  detailsScrollContent: { minHeight: 114 },
+  detailsText: { lineHeight: 19 },
 });
