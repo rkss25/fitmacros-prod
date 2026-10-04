@@ -1,3 +1,12 @@
+## 2026-10-04 — Correct food-modal handle geometry, serving flow and Details disclosure
+
+- Changed the shared modal handle hit target from a 44px layout row to an absolute 44px gesture/accessibility zone. The visible handle now sits near the modal edge without the invisible target pushing modal content downward.
+- Added a shared absolute `topRightMetadata` slot to `ModalComposerShell`. Logged Food Details uses it for a compact two-line timestamp in `dd-MMM-yy` and `h:mm AM/PM` format, so timestamp metadata no longer consumes a food-summary row.
+- Corrected the shared description auto-reveal viewport to shrink to one line when the description only needs one line and cap at two lines only when needed. Serving information therefore follows the actual description height immediately.
+- Replaced the forced six-line Food Details minimum height with content-driven sizing. Details up to five lines shrink naturally; longer text shows five lines plus `… read more`, expands up to ten lines, and becomes vertically scrollable only beyond ten lines. `read less` collapses it again.
+- Balanced shared modal no-footer bottom spacing to the same 16px inset used on the sides and kept the Details wrapper on equal 12px internal padding.
+- No food data, nutrition math, logging behavior, Today geometry, camera behavior, Firebase, auth, billing, Brain/domain logic, or production service code changed.
+
 ## 2026-10-04 — Refine shared food modals with handle dismissal and contextual details
 
 - Added an optional shared modal handle to `ModalComposerShell`. The visible bar sits inside a 44px interaction zone, supports downward drag-to-dismiss with a velocity/distance threshold, springs back when the gesture is cancelled, and exposes an accessibility close action.

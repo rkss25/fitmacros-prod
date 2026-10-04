@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 food-modal geometry and progressive Details refinement
+
+The shared modal handle no longer owns layout height. `ModalComposerShell` positions its 44px drag/accessibility target absolutely at the top of the floating surface, while the visible 42×4 handle retains a small deliberate visual inset. This preserves a user-friendly gesture target without creating the oversized blank band visible in the prior runtime state.
+
+`ModalComposerShell` also exposes an absolute `topRightMetadata` slot. Logged Food Details uses the slot for a two-line `dd-MMM-yy` / `h:mm AM/PM` timestamp. The slot is independent of the food-summary flow and does not create an additional content row.
+
+`FoodModalSummary` keeps name, description and serving text in one natural vertical flow. The one-line name contract is unchanged. Description still reveals vertically when more than two lines are required, but its viewport now shrinks to the measured one-line height when appropriate, so serving text immediately follows the actual description rather than a reserved two-line box.
+
+`FoodDetailsPanel` is now progressive rather than minimum-height driven. One through five lines use natural content height. More than five lines remain clipped to five lines with `… read more`; expansion exposes up to ten lines, with internal scrolling only when the content exceeds ten lines, and `read less` restores the compact state. The wrapper retains equal shared padding on every edge.
+
+For no-footer composer states, the bottom inset is now the same 16px as the horizontal modal inset. Footer-bearing Food Log/Delete compositions retain their existing footer-owned bottom spacing. This keeps the correction in shared geometry instead of creating Food Details-specific margin patches.
+
 ## 2026-10-04 shared food-modal handle and contextual detail refinement
 
 The food modal family now demonstrates the intended composer architecture more clearly: one shell and one food-content skeleton can produce action, detail, and destructive experiences without repeating a generic title/header.

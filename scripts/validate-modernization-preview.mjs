@@ -862,14 +862,14 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
   fail('Shared FoodModalContent owner is missing.');
 } else {
   const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
-  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function formatFoodServingQuantity', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'AutoRevealText', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'detailsScroll']) {
+  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function FoodLoggedTimestamp', 'export function formatFoodServingQuantity', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'AutoRevealText', 'resolvedViewportSize', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'DETAILS_COLLAPSED_LINES = 5', 'DETAILS_EXPANDED_LINES = 10', "'… read more'", "'read less'", 'detailsCollapsedViewport', 'detailsExpandedScroll', "padStart(2, '0')", "timeZone: 'UTC'"]) {
     if (!foodModalContent.includes(token)) fail(`Shared food-modal presentation contract is missing: ${token}`);
   }
 }
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
     if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
   }
 }
@@ -883,7 +883,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'title=""', 'showCloseButton={false}', 'showHandle']) {
+  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'FoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'topRightMetadata={log ? <FoodLoggedTimestamp timestamp={log.timestamp} /> : undefined}', 'title=""', 'showCloseButton={false}', 'showHandle']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
   }
   for (const forbidden of ['function FoodDetailMetric', 'function FoodMetaItem', 'buildFoodDetailExplanation']) {

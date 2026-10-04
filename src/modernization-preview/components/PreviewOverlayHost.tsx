@@ -16,7 +16,7 @@ import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
-import { buildFoodFullDetails, FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
+import { buildFoodFullDetails, FoodDetailsPanel, FoodLoggedTimestamp, FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
 
@@ -163,13 +163,11 @@ function FoodDetailsSheet({
     servingSummary,
     nutrition: food,
   });
-  const contextText = log
-    ? (log.timestamp.startsWith(state.homeDate) ? `Logged Today, ${formatTime(log.timestamp)}` : `Logged ${formatDateTime(log.timestamp)}`)
-    : context === 'auto-log' && template?.autoLogOccurrences.length
-      ? `Auto-Log · ${template.autoLogOccurrences.map((item) => `${item.category} ${item.time}`).join(' · ')}`
-      : context === 'manage'
-        ? (template?.enabled ? 'Template · Enabled' : 'Template · Disabled')
-        : undefined;
+  const contextText = !log && context === 'auto-log' && template?.autoLogOccurrences.length
+    ? `Auto-Log · ${template.autoLogOccurrences.map((item) => `${item.category} ${item.time}`).join(' · ')}`
+    : !log && context === 'manage'
+      ? (template?.enabled ? 'Template · Enabled' : 'Template · Disabled')
+      : undefined;
 
   return (
     <ModalComposerShell
@@ -182,6 +180,7 @@ function FoodDetailsSheet({
       compact
       headerDivider={false}
       footerDivider={false}
+      topRightMetadata={log ? <FoodLoggedTimestamp timestamp={log.timestamp} /> : undefined}
       onClose={close}
     >
       <FoodModalSummary

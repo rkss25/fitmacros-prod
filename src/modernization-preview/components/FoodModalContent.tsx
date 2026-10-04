@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
@@ -83,6 +83,11 @@ function AutoRevealText({
     );
   }
 
+  const maximumViewportSize = lineHeight * visibleLines;
+  const resolvedViewportSize = horizontal
+    ? lineHeight
+    : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
+
   return (
     <ScrollView
       ref={scrollRef}
@@ -95,7 +100,7 @@ function AutoRevealText({
       onContentSizeChange={(width, height) => setContentSize(horizontal ? width : height)}
       style={[
         horizontal ? styles.horizontalReveal : styles.verticalReveal,
-        { height: lineHeight * visibleLines },
+        { height: resolvedViewportSize },
       ]}
       contentContainerStyle={horizontal ? styles.horizontalRevealContent : undefined}
     >
@@ -163,19 +168,76 @@ export function FoodNutritionBoxes({ nutrition }: { nutrition: FoodNutritionValu
   );
 }
 
+const DETAILS_LINE_HEIGHT = 19;
+const DETAILS_COLLAPSED_LINES = 5;
+const DETAILS_EXPANDED_LINES = 10;
+
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
+  const [expanded, setExpanded] = useState(false);
+  const [lineCount, setLineCount] = useState(0);
+  const hasMore = lineCount > DETAILS_COLLAPSED_LINES;
+  const needsExpandedScroll = lineCount > DETAILS_EXPANDED_LINES;
+
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <PreviewText variant="label">Details</PreviewText>
-      <ScrollView
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={details.length > 220}
-        style={styles.detailsScroll}
-        contentContainerStyle={styles.detailsScrollContent}
-      >
-        <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
-      </ScrollView>
+
+      {expanded && needsExpandedScroll ? (
+        <ScrollView
+          nestedScrollEnabled
+          showsVerticalScrollIndicator
+          style={styles.detailsExpandedScroll}
+        >
+          <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+        </ScrollView>
+      ) : (
+        <View style={!expanded ? styles.detailsCollapsedViewport : styles.detailsExpandedViewport}>
+          <PreviewText
+            variant="detail"
+            tone="muted"
+            style={styles.detailsText}
+            onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}
+          >
+            {details}
+          </PreviewText>
+        </View>
+      )}
+
+      {hasMore ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? 'Show less food details' : 'Read more food details'}
+          onPress={() => setExpanded((current) => !current)}
+          hitSlop={4}
+          style={({ pressed }) => [styles.detailsReadAction, pressed && { opacity: 0.7 }]}
+        >
+          <PreviewText variant="caption" tone="accent" style={styles.detailsReadActionText}>
+            {expanded ? 'read less' : '… read more'}
+          </PreviewText>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function FoodLoggedTimestamp({ timestamp }: { timestamp: string }) {
+  const date = new Date(timestamp);
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const month = months[date.getUTCMonth()] || '';
+  const year = String(date.getUTCFullYear()).slice(-2);
+  const time = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  });
+
+  return (
+    <View style={styles.loggedTimestamp}>
+      <PreviewText variant="caption" tone="muted" style={styles.loggedTimestampText}>{`${day}-${month}-${year}`}</PreviewText>
+      <PreviewText variant="caption" tone="muted" style={styles.loggedTimestampText}>{time}</PreviewText>
     </View>
   );
 }
@@ -256,8 +318,13 @@ const styles = StyleSheet.create({
   description: { fontSize: 12, lineHeight: 15 },
   servingText: { fontSize: 11, lineHeight: 14, paddingTop: 1 },
   contextText: { minHeight: 14, justifyContent: 'center' },
-  detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs },
-  detailsScroll: { maxHeight: 190 },
-  detailsScrollContent: { minHeight: 114 },
-  detailsText: { lineHeight: 19 },
+  detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
+  detailsCollapsedViewport: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES, overflow: 'hidden' },
+  detailsExpandedViewport: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
+  detailsExpandedScroll: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
+  detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
+  detailsReadAction: { alignSelf: 'flex-end', minHeight: 24, justifyContent: 'center', paddingHorizontal: 2 },
+  detailsReadActionText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  loggedTimestamp: { alignItems: 'flex-end' },
+  loggedTimestampText: { fontSize: 10.5, lineHeight: 13, textAlign: 'right' },
 });

@@ -61,6 +61,7 @@ type ComposerShellProps = {
   onClose: () => void;
   footer?: ReactNode;
   dim?: boolean;
+  topRightMetadata?: ReactNode;
 };
 
 type CenteredModalShellProps = ComposerShellProps & {
@@ -81,6 +82,7 @@ function CenteredModalShell({
   onClose,
   footer,
   dim = true,
+  topRightMetadata,
   showCloseButton = false,
   showHandle = false,
   closeLabel = 'Close',
@@ -185,6 +187,12 @@ function CenteredModalShell({
                 </View>
               ) : null}
 
+              {topRightMetadata ? (
+                <View pointerEvents="none" style={styles.composerTopRightMetadata}>
+                  {topRightMetadata}
+                </View>
+              ) : null}
+
               {title || showCloseButton ? (
                 <View style={[
                   styles.composerHeader,
@@ -210,8 +218,10 @@ function CenteredModalShell({
                   styles.composerContent,
                   compact && styles.compactComposerContent,
                   showHandle && styles.handleComposerContent,
+                  topRightMetadata && styles.metadataComposerContent,
                   variant === 'details' && styles.detailsContent,
                   variant === 'confirmation' && styles.confirmationContent,
+                  !footer && styles.composerContentNoFooter,
                 ]}
                 showsVerticalScrollIndicator={false}
               >
@@ -352,9 +362,20 @@ const styles = StyleSheet.create({
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerMotion: { width: '100%', alignSelf: 'center' },
   composerMotionInner: { width: '100%', maxHeight: '100%' },
-  composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden' },
-  composerHandleHitArea: { height: 44, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden', position: 'relative' },
+  composerHandleHitArea: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: previewControlSizes.minimumTouch,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 10,
+    zIndex: 6,
+  },
   composerHandle: { width: 42, height: 4, borderRadius: 999 },
+  composerTopRightMetadata: { position: 'absolute', top: 8, right: previewSpacing.md, zIndex: 5, alignItems: 'flex-end' },
   detailsPanel: { borderRadius: 22 },
   confirmationPanel: { borderRadius: 22 },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md },
@@ -368,8 +389,10 @@ const styles = StyleSheet.create({
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
   compactComposerContent: { paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, gap: previewSpacing.xs },
-  handleComposerContent: { paddingTop: 0 },
-  detailsContent: { paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.sm, gap: previewSpacing.sm },
+  handleComposerContent: { paddingTop: previewSpacing.xl },
+  metadataComposerContent: { paddingTop: previewSpacing.xxl },
+  composerContentNoFooter: { paddingBottom: previewSpacing.md },
+  detailsContent: { paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.sm, paddingBottom: previewSpacing.md, gap: previewSpacing.sm },
   confirmationContent: { paddingHorizontal: previewSpacing.md, paddingTop: 0, paddingBottom: previewSpacing.sm, justifyContent: 'center', gap: previewSpacing.sm },
   composerFooter: { padding: previewSpacing.sm, gap: previewSpacing.xs },
   compactComposerFooter: { paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.md },
