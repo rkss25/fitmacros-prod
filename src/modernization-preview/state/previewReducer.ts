@@ -37,7 +37,7 @@ export type PreviewAction =
   | { type: 'SET_HISTORY_RANGE'; range: PreviewState['historyRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_INSIGHTS_RANGE'; range: PreviewState['insightsRange']; customRange?: { start: string; end: string } }
   | { type: 'SET_OVERLAY'; overlay: PreviewOverlay }
-  | { type: 'LOG_FOOD'; templateId: string; category: MealCategory; servings?: number }
+  | { type: 'LOG_FOOD'; templateId: string; category: MealCategory; servings?: number; actionKey?: string }
   | { type: 'LOG_FOOD_ON_DATE'; templateId: string; category: MealCategory; date: string; servings?: number }
   | { type: 'DELETE_FOOD_LOG'; logId: string }
   | { type: 'ADD_WEIGHT_CHECKIN'; weightKg: number; photoAttached?: boolean }
@@ -52,7 +52,7 @@ export type PreviewAction =
   | { type: 'UPDATE_NUTRITION_TARGETS'; targets: PreviewState['profile']['nutritionTargets'] }
   | { type: 'UPDATE_SIMULATOR'; key: keyof PreviewState['simulator']; value: string | number }
   | { type: 'SET_SCENARIO'; scenario: PreviewScenarioKey }
-  | { type: 'SET_QUICK_LOG_ACTION'; templateId: string; status: 'loading' | 'success' }
+  | { type: 'SET_QUICK_LOG_ACTION'; templateId: string; actionKey: string; status: 'loading' | 'success' }
   | { type: 'CLEAR_QUICK_LOG_ACTION' }
   | { type: 'UPDATE_NOTIFICATION_PREFERENCES'; patch: Partial<PreviewState['preferences']['notifications']> }
   | { type: 'UPDATE_COOKIE_PREFERENCES'; patch: Partial<PreviewState['preferences']['cookies']> }
@@ -289,7 +289,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         ...state,
         nextId,
         overlay: null,
-        quickLogAction: { templateId: template.id, status: 'success' },
+        quickLogAction: action.actionKey ? { templateId: template.id, actionKey: action.actionKey, status: 'success' } : null,
         foodLogs: [
           {
             id: `preview-log-${state.nextId}`,
@@ -480,7 +480,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
     case 'SET_SCENARIO':
       return applyScenario(state, action.scenario);
     case 'SET_QUICK_LOG_ACTION':
-      return { ...state, quickLogAction: { templateId: action.templateId, status: action.status } };
+      return { ...state, quickLogAction: { templateId: action.templateId, actionKey: action.actionKey, status: action.status } };
     case 'CLEAR_QUICK_LOG_ACTION':
       return { ...state, quickLogAction: null };
     case 'UPDATE_NOTIFICATION_PREFERENCES':

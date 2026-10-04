@@ -42,10 +42,11 @@ export function PreviewOverlayHost() {
             dispatch({ type: 'LOG_FOOD_ON_DATE', templateId: template.id, category, servings, date: overlay.date });
             return;
           }
-          dispatch({ type: 'SET_QUICK_LOG_ACTION', templateId: template.id, status: 'loading' });
+          const actionKey = overlay.actionKey || `quick-log:${template.id}`;
+          dispatch({ type: 'SET_QUICK_LOG_ACTION', templateId: template.id, actionKey, status: 'loading' });
           dispatch({ type: 'SET_OVERLAY', overlay: null });
           setTimeout(() => {
-            dispatch({ type: 'LOG_FOOD', templateId: template.id, category, servings });
+            dispatch({ type: 'LOG_FOOD', templateId: template.id, category, servings, actionKey });
             setTimeout(() => dispatch({ type: 'CLEAR_QUICK_LOG_ACTION' }), 700);
           }, 120);
         }}

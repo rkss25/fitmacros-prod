@@ -1,3 +1,11 @@
+## 2026-10-04 — Harden Quick Log action feedback, recommendations and search
+
+- Scoped the Quick Log `plus → spinner → check` transition to the exact control that initiated the log, so the same food shown in Top Picks and Meal Library no longer animates in both places.
+- Stabilized Top Picks around favorite status, historical recency and time-of-day meal affinity. Preview-session logs are excluded from recommendation ranking, so logging a food no longer immediately reshuffles Top Picks.
+- Added the authenticated accent border to the Quick Log search field while it is focused.
+- Search now renders its own `Search Results` section instead of relabeling/filtering Top Picks or Meal Library in place.
+- Extended reducer/source validation to protect these interaction contracts. Camera implementation remains unchanged in this checkpoint and is the next planned Quick Log task.
+
 ## 2026-10-04 — Complete Preview photo coverage for current food fixtures
 
 - Kept the locked 21-image Option B WebP sample library unchanged.

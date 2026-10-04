@@ -11,18 +11,20 @@ import { FoodThumbnail } from './Records';
 
 export function FoodLogActionButton({
   food,
+  actionKey,
   actionState,
   onPress,
   size = 30,
 }: {
   food: PreviewFoodTemplate;
+  actionKey: string;
   actionState?: PreviewQuickLogActionState;
   onPress: () => void;
   size?: number;
 }) {
   const Increase = previewIcons.increase;
   const Check = previewIcons.check;
-  const status = actionState?.templateId === food.id ? actionState.status : null;
+  const status = actionState?.templateId === food.id && actionState.actionKey === actionKey ? actionState.status : null;
 
   if (status === 'loading') {
     return (
@@ -68,7 +70,7 @@ export function FoodShelfCarousel({
   title?: string;
   items: readonly PreviewFoodTemplate[];
   actionState?: PreviewQuickLogActionState;
-  onLog: (food: PreviewFoodTemplate) => void;
+  onLog: (food: PreviewFoodTemplate, actionKey: string) => void;
 }) {
   const theme = usePreviewTheme();
   const TopPicksIcon = previewIcons.topPicks;
@@ -91,8 +93,9 @@ export function FoodShelfCarousel({
             <FoodShelfCard
               key={food.id}
               food={food}
+              actionKey={`top-picks:${food.id}`}
               actionState={actionState}
-              onLog={() => onLog(food)}
+              onLog={() => onLog(food, `top-picks:${food.id}`)}
             />
           ))}
         </ScrollView>
@@ -103,10 +106,12 @@ export function FoodShelfCarousel({
 
 export function FoodShelfCard({
   food,
+  actionKey,
   actionState,
   onLog,
 }: {
   food: PreviewFoodTemplate;
+  actionKey: string;
   actionState?: PreviewQuickLogActionState;
   onLog: () => void;
 }) {
@@ -114,7 +119,7 @@ export function FoodShelfCard({
     <View style={styles.card}>
       <FoodThumbnail foodId={food.id} label={food.name} size={120} photoAttached={food.photoAttached} />
       <View style={styles.addAction}>
-        <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={32} />
+        <FoodLogActionButton food={food} actionKey={actionKey} actionState={actionState} onPress={onLog} size={32} />
       </View>
     </View>
   );

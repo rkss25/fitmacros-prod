@@ -24,6 +24,33 @@ describe('Modernization Preview reducer', () => {
     expect(initial.foodLogs).toHaveLength(createInitialPreviewState().foodLogs.length);
   });
 
+  it('scopes Quick Log async feedback to the initiating action key', () => {
+    let state = createInitialPreviewState();
+    state = previewReducer(state, {
+      type: 'SET_QUICK_LOG_ACTION',
+      templateId: 'food-chicken',
+      actionKey: 'top-picks:food-chicken',
+      status: 'loading',
+    });
+    expect(state.quickLogAction).toEqual({
+      templateId: 'food-chicken',
+      actionKey: 'top-picks:food-chicken',
+      status: 'loading',
+    });
+
+    state = previewReducer(state, {
+      type: 'LOG_FOOD',
+      templateId: 'food-chicken',
+      category: 'Lunch',
+      actionKey: 'top-picks:food-chicken',
+    });
+    expect(state.quickLogAction).toEqual({
+      templateId: 'food-chicken',
+      actionKey: 'top-picks:food-chicken',
+      status: 'success',
+    });
+  });
+
   it('scales serving-aware Quick Log nutrition without mutating the saved template', () => {
     const initial = createInitialPreviewState();
     const template = initial.foodTemplates.find((item) => item.id === 'food-chicken');

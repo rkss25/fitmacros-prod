@@ -319,13 +319,27 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", '<previewIcons.mealLog size={19}', "type: 'log-food'", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
     if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore the retired filter/dock/category-popover structure: ${forbidden}`);
   }
   if (foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must rely on IconButton shared feedback without the retired per-call pressEffect override.');
+}
+
+if (exists('src/modernization-preview/components/Controls.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  for (const token of ['export function SearchField', 'const [focused, setFocused] = useState(false)', 'onFocus={() => setFocused(true)}', 'onBlur={() => setFocused(false)}', "borderColor: focused ? theme.accent.base : 'transparent'", 'borderWidth: 1']) {
+    if (!controls.includes(token)) fail(`SearchField active-accent border contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/state/types.ts') && exists('src/modernization-preview/state/previewReducer.ts')) {
+  const previewTypes = read('src/modernization-preview/state/types.ts');
+  const previewReducer = read('src/modernization-preview/state/previewReducer.ts');
+  if (!previewTypes.includes('actionKey: string') || !previewTypes.includes('actionKey?: string')) fail('Quick Log action state must retain the initiating control key through the overlay contract.');
+  if (!previewReducer.includes('actionKey: action.actionKey') || !previewReducer.includes('actionKey: string')) fail('Quick Log reducer must retain the initiating control key through loading and success states.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
@@ -818,7 +832,7 @@ if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeader title={title} icon={<TopPicksIcon size={19}', 'const TopPicksIcon = previewIcons.topPicks', 'const Increase = previewIcons.increase', 'styles.sectionBody', 'previewAuthenticatedSectionGeometry.headerToContentGap', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeader title={title} icon={<TopPicksIcon size={19}', 'const TopPicksIcon = previewIcons.topPicks', 'const Increase = previewIcons.increase', 'styles.sectionBody', 'previewAuthenticatedSectionGeometry.headerToContentGap', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6', 'actionState.actionKey === actionKey', 'top-picks:']) {
     if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks photo-action contract is missing: ${token}`);
   }
   for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface', 'styles.title']) {

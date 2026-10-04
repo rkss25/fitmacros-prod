@@ -4,6 +4,16 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 Quick Log interaction hardening
+
+Quick Log now treats an add action as an interaction-instance concern rather than a food-ID concern. The shared async state carries an `actionKey` from the originating control through the log overlay, loading state, and success state. A food can therefore exist in Top Picks and Meal Library simultaneously without both controls showing the `plus → spinner → check` transition.
+
+Top Picks is now a stable recommendation surface rather than a live mirror of the current logging action. Its Preview ranking combines favorite status, historical recency, explicit recent-source status, and the user's current time-of-day meal category. Logs created during the active Preview session are excluded from this ranking, so logging a food does not immediately reshuffle recommendations. This remains Preview recommendation behavior only; production recommendation ownership is not introduced here.
+
+The shared SearchField keeps its quiet neutral appearance at rest but shows a one-pixel authenticated accent border while focused. Within Food, non-empty search text now produces a distinct `Search Results` section using the same canonical food-row/action components; Top Picks and Meal Library remain their own surfaces rather than being filtered and relabeled as search output.
+
+Source hardening now checks the initiating-action key contract, stable Top Picks inputs, dedicated Search Results section, and focused search border. The existing camera/mock capture flow is intentionally untouched in this checkpoint; the next authorized task is the actual camera interface.
+
 ## 2026-10-04 Preview photo-coverage completion
 
 The locked 21-image Option B WebP library remains the canonical Modernization Preview photography sample. To keep the deployed Preview visually consistent while the final food-media catalog is still incomplete, existing chicken-variant fixtures temporarily reuse the approved chicken-breast photograph and the existing Egg fixture temporarily reuses the approved scrambled-eggs photograph.

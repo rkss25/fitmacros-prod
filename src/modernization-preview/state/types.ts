@@ -141,7 +141,7 @@ export type PreviewSimulatorState = {
 export type PreviewOverlay =
   | null
   | { type: 'search' }
-  | { type: 'log-food'; templateId: string; date?: string }
+  | { type: 'log-food'; templateId: string; date?: string; actionKey?: string }
   | { type: 'food-details'; logId: string }
   | { type: 'history-day'; date: string }
   | { type: 'adjustment-add-food'; date: string }
@@ -156,6 +156,7 @@ export type PreviewOverlay =
 
 export type PreviewQuickLogActionState = null | {
   templateId: string;
+  actionKey: string;
   status: 'loading' | 'success';
 };
 

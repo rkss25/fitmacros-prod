@@ -459,6 +459,7 @@ export function SearchField({
   const theme = usePreviewTheme();
   const Search = previewIcons.topSearch;
   const Close = previewIcons.close;
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.searchWrap}>
       <View style={[styles.searchIcon, compact && styles.searchIconCompact, { pointerEvents: 'none' }]}>
@@ -470,6 +471,8 @@ export function SearchField({
         placeholder={placeholder}
         accessibilityLabel={placeholder}
         autoFocus={autoFocus}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         returnKeyType="go"
         onKeyPress={(event) => {
           const key = event.nativeEvent.key;
@@ -482,8 +485,8 @@ export function SearchField({
           compact && styles.searchInputCompact,
           quiet && {
             backgroundColor: theme.colors.surfaceNeutral,
-            borderColor: 'transparent',
-            borderWidth: 0,
+            borderColor: focused ? theme.accent.base : 'transparent',
+            borderWidth: 1,
           },
         ]}
       />

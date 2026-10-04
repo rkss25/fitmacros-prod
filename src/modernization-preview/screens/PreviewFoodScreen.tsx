@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import type { PreviewFoodMode } from '../state/types';
+import type { MealCategory, PreviewFoodLog, PreviewFoodMode, PreviewFoodTemplate } from '../state/types';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SwitchControl } from '../components/Controls';
@@ -19,6 +19,56 @@ type EnabledFilter = 'All' | 'Enabled' | 'Disabled';
 
 const MEAL_FILTERS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Meals'].map((value) => ({ value: value as MealFilter, label: value }));
 const ENABLED_FILTERS = ['All', 'Enabled', 'Disabled'].map((value) => ({ value: value as EnabledFilter, label: value }));
+
+function getTimeOfDayCategory(hour: number): MealCategory {
+  if (hour >= 5 && hour < 11) return 'Breakfast';
+  if (hour >= 11 && hour < 15) return 'Lunch';
+  if (hour >= 15 && hour < 18) return 'Snack';
+  if (hour >= 18 && hour < 23) return 'Dinner';
+  return 'Snack';
+}
+
+function buildTopPicks(
+  templates: readonly PreviewFoodTemplate[],
+  logs: readonly PreviewFoodLog[],
+  preferredCategory: MealCategory,
+) {
+  const historicalLogs = logs
+    .filter((log) => !log.id.startsWith('preview-log-') && !log.id.startsWith('preview-history-log-'))
+    .slice()
+    .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+  const recentRank = new Map<string, number>();
+  const historicalCategories = new Map<string, Set<MealCategory>>();
+
+  historicalLogs.forEach((log, index) => {
+    if (!recentRank.has(log.templateId)) recentRank.set(log.templateId, index);
+    const categories = historicalCategories.get(log.templateId) || new Set<MealCategory>();
+    categories.add(log.category);
+    historicalCategories.set(log.templateId, categories);
+  });
+
+  return templates
+    .filter((item) => item.enabled || item.source === 'system')
+    .map((item) => {
+      const recentIndex = recentRank.get(item.id);
+      const timeMatch = Boolean(
+        historicalCategories.get(item.id)?.has(preferredCategory)
+        || item.autoLogOccurrences.some((occurrence) => occurrence.category === preferredCategory),
+      );
+      const qualifies = item.favorite || item.source === 'recent' || recentIndex !== undefined || timeMatch;
+      const score =
+        (timeMatch ? 1200 : 0)
+        + (item.favorite ? 900 : 0)
+        + (item.source === 'recent' ? 450 : 0)
+        + (recentIndex !== undefined ? Math.max(100, 500 - recentIndex * 40) : 0);
+
+      return { item, qualifies, score };
+    })
+    .filter(({ qualifies }) => qualifies)
+    .sort((a, b) => b.score - a.score || Date.parse(b.item.createdAt) - Date.parse(a.item.createdAt))
+    .slice(0, 8)
+    .map(({ item }) => item);
+}
 
 export default function PreviewFoodScreen() {
   const theme = usePreviewTheme();
@@ -38,9 +88,7 @@ export default function PreviewFoodScreen() {
     else dispatch({ type: 'SET_OVERLAY', overlay: { type: 'camera', mode: kind } });
   };
 
-  const visible = useMemo(() => state.foodTemplates.filter((item) => {
-    if (search && !`${item.name} ${item.description}`.toLowerCase().includes(search.toLowerCase())) return false;
-
+  const modeVisible = useMemo(() => state.foodTemplates.filter((item) => {
     if (state.foodMode === 'manage') {
       if (enabledFilter === 'Enabled' && !item.enabled) return false;
       if (enabledFilter === 'Disabled' && item.enabled) return false;
@@ -55,26 +103,20 @@ export default function PreviewFoodScreen() {
     }
 
     return item.enabled || item.source === 'system';
-  }), [enabledFilter, mealFilter, search, state.foodMode, state.foodTemplates]);
+  }), [enabledFilter, mealFilter, state.foodMode, state.foodTemplates]);
 
-  const topPicks = useMemo(() => {
-    const recentOrder = new Map<string, number>();
-    state.foodLogs.forEach((log, index) => {
-      if (!recentOrder.has(log.templateId)) recentOrder.set(log.templateId, index);
-    });
+  const searchQuery = search.trim().toLowerCase();
+  const searchActive = Boolean(searchQuery);
+  const searchResults = useMemo(() => {
+    if (!searchQuery) return [];
+    return modeVisible.filter((item) => `${item.name} ${item.description}`.toLowerCase().includes(searchQuery));
+  }, [modeVisible, searchQuery]);
 
-    return state.foodTemplates
-      .filter((item) => item.enabled || item.source === 'system')
-      .filter((item) => item.favorite || recentOrder.has(item.id))
-      .sort((a, b) => {
-        const aRecent = recentOrder.get(a.id);
-        const bRecent = recentOrder.get(b.id);
-        const aScore = (a.favorite ? 1000 : 0) + (aRecent !== undefined ? 1000 - Math.min(aRecent, 999) : 0) + a.loggedCount;
-        const bScore = (b.favorite ? 1000 : 0) + (bRecent !== undefined ? 1000 - Math.min(bRecent, 999) : 0) + b.loggedCount;
-        return bScore - aScore;
-      })
-      .slice(0, 8);
-  }, [state.foodLogs, state.foodTemplates]);
+  const preferredCategory = getTimeOfDayCategory(new Date().getHours());
+  const topPicks = useMemo(
+    () => buildTopPicks(state.foodTemplates, state.foodLogs, preferredCategory),
+    [preferredCategory, state.foodLogs, state.foodTemplates],
+  );
 
   const quickActions = state.foodMode === 'quick-log' ? (
     <QuickLogMethodGrid actions={[
@@ -90,7 +132,13 @@ export default function PreviewFoodScreen() {
   const secondaryFilter = state.foodMode === 'quick-log' ? undefined : enabledFilter;
   const secondaryOptions = state.foodMode === 'quick-log' ? undefined : ENABLED_FILTERS;
   const mealLibraryTitle = state.foodMode === 'quick-log' ? 'Meal Library' : 'Available Foods';
-  const emptyText = state.foodMode === 'quick-log' ? 'No foods match your search.' : 'No foods match these filters.';
+  const sectionTitle = searchActive ? 'Search Results' : mealLibraryTitle;
+  const sectionItems = searchActive ? searchResults : modeVisible;
+  const emptyText = searchActive
+    ? 'No foods match your search.'
+    : state.foodMode === 'quick-log'
+      ? 'No foods are available.'
+      : 'No foods match these filters.';
 
   return (
     <AuthenticatedScreenShell activeRoute="food">
@@ -112,17 +160,17 @@ export default function PreviewFoodScreen() {
             title="Top Picks"
             items={topPicks}
             actionState={state.quickLogAction}
-            onLog={(food) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id } })}
+            onLog={(food, actionKey) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id, actionKey } })}
           />
         ) : null}
 
         <RecordSection
-          title={mealLibraryTitle}
-          icon={<previewIcons.mealLog size={19} color={theme.accent.foreground} />}
-          count={state.foodMode === 'quick-log' ? undefined : visible.length}
+          title={sectionTitle}
+          icon={searchActive ? <previewIcons.topSearch size={19} color={theme.accent.foreground} /> : <previewIcons.mealLog size={19} color={theme.accent.foreground} />}
+          count={searchActive || state.foodMode !== 'quick-log' ? sectionItems.length : undefined}
         >
           <RecordList
-            items={visible}
+            items={sectionItems}
             keyExtractor={(item) => item.id}
             resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}`}
             pageSize={state.foodMode === 'quick-log' ? 10 : 5}
@@ -132,11 +180,13 @@ export default function PreviewFoodScreen() {
               let trailing = null;
 
               if (state.foodMode === 'quick-log') {
+                const actionKey = `${searchActive ? 'search-results' : 'meal-library'}:${item.id}`;
                 trailing = (
                   <FoodLogActionButton
                     food={item}
+                    actionKey={actionKey}
                     actionState={state.quickLogAction}
-                    onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: item.id } })}
+                    onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: item.id, actionKey } })}
                   />
                 );
               }
