@@ -176,6 +176,12 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
   const [expanded, setExpanded] = useState(false);
   const [lineCount, setLineCount] = useState(0);
+
+  useEffect(() => {
+    setExpanded(false);
+    setLineCount(0);
+  }, [details]);
+
   const hasMore = lineCount > DETAILS_COLLAPSED_LINES;
   const needsExpandedScroll = lineCount > DETAILS_EXPANDED_LINES;
 

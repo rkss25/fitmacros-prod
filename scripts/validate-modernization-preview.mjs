@@ -869,7 +869,7 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', "variant === 'details' && styles.detailsContent", 'showHandle && styles.handleComposerContent', 'topRightMetadata && styles.metadataComposerContent', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
     if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
   }
 }

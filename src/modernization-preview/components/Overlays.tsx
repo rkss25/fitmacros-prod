@@ -217,10 +217,10 @@ function CenteredModalShell({
                 contentContainerStyle={[
                   styles.composerContent,
                   compact && styles.compactComposerContent,
-                  showHandle && styles.handleComposerContent,
-                  topRightMetadata && styles.metadataComposerContent,
                   variant === 'details' && styles.detailsContent,
                   variant === 'confirmation' && styles.confirmationContent,
+                  showHandle && styles.handleComposerContent,
+                  topRightMetadata && styles.metadataComposerContent,
                   !footer && styles.composerContentNoFooter,
                 ]}
                 showsVerticalScrollIndicator={false}
