@@ -91,15 +91,33 @@ export function triggerPreviewIconPop(scale: { value: number }, reducedMotion: b
   );
 }
 
-export function setPreviewPillPressDepth(depth: { value: number }, pressed: boolean, reducedMotion: boolean) {
-  const target = pressed ? previewMotion.pillPressDepth : 0;
+export function triggerPreviewTileIconPop(scale: { value: number }, reducedMotion: boolean) {
   if (reducedMotion) {
-    depth.value = target;
+    scale.value = 1;
     return;
   }
 
-  depth.value = withTiming(target, {
-    duration: pressed ? previewMotion.pillPressIn : previewMotion.pillPressOut,
+  scale.value = withSequence(
+    withTiming(previewMotion.tileIconPopScale, {
+      duration: previewMotion.tileIconPopGrow,
+      easing: Easing.out(Easing.cubic),
+    }),
+    withTiming(1, {
+      duration: previewMotion.tileIconPopReturn,
+      easing: Easing.inOut(Easing.cubic),
+    }),
+  );
+}
+
+export function setPreviewPressProgress(progress: { value: number }, pressed: boolean, reducedMotion: boolean) {
+  const target = pressed ? 1 : 0;
+  if (reducedMotion) {
+    progress.value = target;
+    return;
+  }
+
+  progress.value = withTiming(target, {
+    duration: pressed ? previewMotion.controlPressIn : previewMotion.controlPressOut,
     easing: pressed ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
   });
 }

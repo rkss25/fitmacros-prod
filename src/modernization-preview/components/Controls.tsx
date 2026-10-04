@@ -399,15 +399,24 @@ export function DateNavigator({
   return (
     <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
       <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Previous date" onPress={onPrevious} style={({ pressed }) => [styles.dateArrowAction, pressed && { opacity: 0.7 }]}>
-          <IconStage size={20}><Previous size={18} color={theme.colors.neutralIcon} /></IconStage>
-        </Pressable>
+        <IconButton
+          label="Previous date"
+          size={36}
+          onPress={onPrevious}
+          style={styles.dateArrowAction}
+          icon={<Previous size={18} color={theme.colors.neutralIcon} />}
+        />
         <View style={styles.dateCenterPill}>
           <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Next date" disabled={!canGoNext} onPress={onNext} style={({ pressed }) => [styles.dateArrowAction, !canGoNext && { opacity: 0.35 }, pressed && canGoNext && { opacity: 0.7 }]}>
-          <IconStage size={20}><Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} /></IconStage>
-        </Pressable>
+        <IconButton
+          label="Next date"
+          size={36}
+          disabled={!canGoNext}
+          onPress={onNext}
+          style={styles.dateArrowAction}
+          icon={<Next size={18} color={canGoNext ? theme.colors.neutralIcon : theme.colors.textSoft} />}
+        />
       </View>
       <View style={styles.dateCalendarSlot}>
         {onDateChange && selectedDate ? (
@@ -563,6 +572,8 @@ export function QuantityStepper({
     const decrease = kind === 'decrease';
     const disabled = decrease && !canDecrease;
     const Icon = decrease ? Remove : Add;
+    const iconSize = decrease ? 13 : 18;
+    const strokeWidth = decrease ? 2 : 2.3;
     return (
       <IconButton
         accessibilityLabel={decrease ? decreaseLabel : increaseLabel}
@@ -574,7 +585,7 @@ export function QuantityStepper({
           styles.quantityStepperAction,
           { backgroundColor: theme.colors.surfaceRaised },
         ]}
-        icon={<Icon size={decrease ? 15 : 18} color={theme.colors.neutralIcon} strokeWidth={2.3} />}
+        icon={<Icon size={iconSize} color={theme.colors.neutralIcon} strokeWidth={strokeWidth} />}
       />
     );
   };
@@ -665,7 +676,7 @@ const styles = StyleSheet.create({
   dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
   dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
   dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  dateArrowAction: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
+  dateArrowAction: { flex: 1, width: 'auto', height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
   dateCenterPill: { flex: 3, minWidth: 0, height: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
   dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
   searchWrap: { position: 'relative' },

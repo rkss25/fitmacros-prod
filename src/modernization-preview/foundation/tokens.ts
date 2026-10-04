@@ -211,7 +211,9 @@ export const previewMotion = Object.freeze({
   iconButtonPopScale: 1.055,
   iconButtonPopGrow: 80,
   iconButtonPopReturn: 150,
-  pillPressIn: 90,
-  pillPressOut: 170,
-  pillPressDepth: 1.5,
+  tileIconPopScale: 1.035,
+  tileIconPopGrow: 80,
+  tileIconPopReturn: 150,
+  controlPressIn: 90,
+  controlPressOut: 160,
 });

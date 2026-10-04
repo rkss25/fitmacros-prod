@@ -5,8 +5,7 @@ import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { MealCategory, PreviewAutoLogOccurrence, PreviewFoodMode, PreviewFoodTemplate } from '../state/types';
-import { Button, IconButton } from './Button';
-import { IconStage } from './IconStage';
+import { ActionTileButton, Button, IconButton } from './Button';
 import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips, SelectionPill } from './Controls';
 import { FormControl } from './FormControl';
 import { ComposerLayout } from './Overlays';
@@ -97,20 +96,13 @@ export function QuickLogMethodGrid({ actions }: { actions: ReadonlyArray<QuickLo
   return (
     <View accessibilityRole="toolbar" accessibilityLabel="Quick Log capture methods" style={styles.methodGrid}>
       {actions.map(({ key, label, icon: Icon, onPress }) => (
-        <Pressable
+        <ActionTileButton
           key={key}
-          accessibilityRole="button"
-          accessibilityLabel={`${label} log`}
+          label={label}
+          accessibilityLabel={label + ' log'}
           onPress={onPress}
-          style={({ pressed }) => [
-            styles.methodAction,
-            { backgroundColor: theme.colors.surfaceNeutral },
-            pressed && { transform: [{ scale: 1.04 }] },
-          ]}
-        >
-          <IconStage size={24}><Icon size={22} color={theme.accent.foreground} /></IconStage>
-          <PreviewText variant="caption" style={styles.methodLabel}>{label}</PreviewText>
-        </Pressable>
+          icon={<Icon size={22} color={theme.accent.foreground} />}
+        />
       ))}
     </View>
   );
@@ -242,8 +234,6 @@ export function AutoLogComposer({
 
 const styles = StyleSheet.create({
   methodGrid: { width: '100%', flexDirection: 'row', gap: previewSpacing.xs },
-  methodAction: { flex: 1, minWidth: 0, minHeight: 66, borderRadius: previewRadii.card, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: previewSpacing.xs },
-  methodLabel: { fontSize: 10.5, lineHeight: 13 },
   occurrence: { padding: previewSpacing.xs, gap: previewSpacing.xs },
   occurrenceTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   dayRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

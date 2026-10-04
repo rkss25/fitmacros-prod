@@ -191,7 +191,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120', 'iconButtonPopScale: 1.055', 'iconButtonPopGrow: 80', 'iconButtonPopReturn: 150', 'pillPressIn: 90', 'pillPressOut: 170', 'pillPressDepth: 1.5']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120', 'iconButtonPopScale: 1.055', 'iconButtonPopGrow: 80', 'iconButtonPopReturn: 150', 'tileIconPopScale: 1.035', 'tileIconPopGrow: 80', 'tileIconPopReturn: 150', 'controlPressIn: 90', 'controlPressOut: 160']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
   for (const token of ['previewModalGeometry', 'normalMaxHeightRatio: 0.84']) if (!tokens.includes(token)) fail(`Normal modal geometry token is missing: ${token}`);
   for (const token of ['authenticatedGutterCompact: 16', 'authenticatedGutterWide: 24', 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.90', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14', 'previewHomeHeroGeometry', 'compactHeight: 286', 'wideHeight: 320']) {
     if (!tokens.includes(token)) fail(`Home structure token contract is missing: ${token}`);
@@ -200,7 +200,7 @@ if (exists('src/modernization-preview/foundation/tokens.ts')) {
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
   const motion = read('src/modernization-preview/foundation/motion.ts');
-  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'triggerPreviewIconPop', 'setPreviewPillPressDepth', 'previewMotion.iconButtonPopScale', 'previewMotion.iconButtonPopGrow', 'previewMotion.iconButtonPopReturn', 'previewMotion.pillPressDepth', 'withSequence', 'withTiming']) {
+  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'triggerPreviewIconPop', 'triggerPreviewTileIconPop', 'setPreviewPressProgress', 'previewMotion.iconButtonPopScale', 'previewMotion.iconButtonPopGrow', 'previewMotion.iconButtonPopReturn', 'previewMotion.tileIconPopScale', 'previewMotion.controlPressIn', 'previewMotion.controlPressOut', 'withSequence', 'withTiming']) {
     if (!motion.includes(token)) fail(`Preview motion accessibility/press-feedback contract is missing: ${token}`);
   }
 } else {
@@ -209,7 +209,7 @@ if (exists('src/modernization-preview/foundation/motion.ts')) {
 
 if (exists('src/modernization-preview/components/DatePickerLauncher.tsx')) {
   const datePicker = read('src/modernization-preview/components/DatePickerLauncher.tsx');
-  for (const token of ['ModalWindowShell', 'SingleDateLauncher', 'DateRangeLauncher', 'buildMonthGrid', 'Choose date', 'Choose date range', '>Cancel<', "mode === 'range' ? 'Apply' : 'Done'"]) {
+  for (const token of ['ModalWindowShell', 'SingleDateLauncher', 'DateRangeLauncher', 'buildMonthGrid', 'Choose date', 'Choose date range', '>Cancel<', "mode === 'range' ? 'Apply' : 'Done'", 'IconButton', 'label="Previous month"', 'label="Next month"']) {
     if (!datePicker.includes(token)) fail(`Shared cross-platform date-picker contract is missing: ${token}`);
   }
   if (datePicker.includes('DateTimePicker') || datePicker.includes("type: 'date'") || datePicker.includes('showPicker')) fail('Modernization Preview date selection must use the shared fitmacros calendar popup rather than platform-sized native picker UI.');
@@ -270,7 +270,7 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   for (const token of ['AuthenticatedScrollFocusOptions', 'anchorY?: number', 'ensureVisible?: boolean', 'topGap?: number', 'safeViewportTop', 'options.ensureVisible', 'AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_BOTTOM_GAP = 24', 'Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP)', 'const scrollRef = useRef<ScrollView>(null)', 'programmaticScrollRef', 'programmaticScrollEndTimerRef', 'beginHumanScroll', 'scheduleProgrammaticScrollEnd', 'programmaticScrollRef.current = true', 'if (programmaticScrollRef.current)', 'lastScrollY.current = y', 'onScrollBeginDrag={beginHumanScroll}', 'onTouchStart={beginHumanScroll}', 'onMomentumScrollEnd', 'target.measureInWindow', 'targetHeight', 'hasAnchor', 'targetY - (options.anchorY as number)', 'safeViewportBottom', 'previewLayout.bottomNavHeight', 'navBottomOffset', 'targetBottom - safeViewportBottom', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>']) if (!shells.includes(token)) fail(`Authenticated bottom-safe expand-focus scroll contract is missing: ${token}`);
-  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'pressEffect="pop"', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'tapPopEnabled', 'tapPopEnabled={!shrunken}', 'if (tapPopEnabled)', 'triggerPreviewTapPop(scale, motion.reducedMotion)', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
+  for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'tapPopEnabled', 'tapPopEnabled={!shrunken}', 'if (tapPopEnabled)', 'triggerPreviewTapPop(scale, motion.reducedMotion)', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
   for (const forbidden of ['navigationDelay', 'setTimeout(() =>', 'restoreFromTap', "activeRoute === 'food' ? 18 : 0", 'plusRotation', 'animatePlusRotation', 'TOP_NAV_RESTORE_DURATION', 'AuthenticatedTopNav({ hidden', '<AuthenticatedTopNav hidden=', 'topNavAnimatedStyle', 'topNavWorkspaceAnimatedStyle', 'withSpring', 'pressed ? 1.055 : 1']) if (shells.includes(forbidden)) fail(`Retired Bottom Nav rotation/slow-hold/Top Nav hiding behavior must stay removed: ${forbidden}`);
@@ -294,7 +294,7 @@ if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
     if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore the retired filter/dock/category-popover structure: ${forbidden}`);
   }
-  if (!foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must use the shared fast tap-pop feedback.');
+  if (foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must rely on IconButton shared feedback without the retired per-call pressEffect override.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
@@ -306,7 +306,16 @@ if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/Button.tsx')) {
   const button = read('src/modernization-preview/components/Button.tsx');
-  for (const token of ['export function DismissButton', 'label={label}', 'framed', 'size={36}', 'pressEffect="pop"', 'previewIcons.close']) if (!button.includes(token)) fail(`Shared modal/toast dismiss-control contract is missing: ${token}`);
+  for (const token of ['export function DismissButton', 'label={label}', 'framed', 'size={36}', 'previewIcons.close', 'export function ActionTileButton', 'triggerPreviewTileIconPop', 'setPreviewPressProgress', 'pressedLayerStyle', 'compressed variant="button-pressed"']) if (!button.includes(token)) fail(`Shared button interaction contract is missing: ${token}`);
+  for (const forbidden of ['setPreviewPillPressDepth', 'translateY: pressDepth.value', 'pressedContent']) if (button.includes(forbidden)) fail(`Large/pill buttons must keep centered geometry with material-only press feedback: ${forbidden}`);
+}
+if (exists('src/modernization-preview/components/MaterialFill.tsx')) {
+  const materialFill = read('src/modernization-preview/components/MaterialFill.tsx');
+  for (const token of ['compressed = false', 'compressionStrength', 'compressed ? 0.72 : 1']) if (!materialFill.includes(token)) fail(`Compressed material press state is missing: ${token}`);
+}
+if (exists('src/modernization-preview/components/Controls.tsx')) {
+  const controls = read('src/modernization-preview/components/Controls.tsx');
+  for (const token of ['label="Previous date"', 'label="Next date"', 'const iconSize = decrease ? 13 : 18', 'const strokeWidth = decrease ? 2 : 2.3']) if (!controls.includes(token)) fail(`Shared icon/quantity-control interaction contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
@@ -315,14 +324,14 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: 10 }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) if (!records.includes(token)) fail(`Canonical record-list structure is missing: ${token}`);
   if (!records.includes('compactRow: { minHeight: 64, paddingVertical: 10 }')) fail('Compact entry rows must keep the approved 64px minimum height and 10px vertical padding.');
   if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('Default RecordList reveal mode must still reveal all overflow records in one Show More action and collapse directly back to the initial five.');
-  for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", "hasMore ? 'Show More' : 'Show Less'", 'setVisibleCount(pageSize)']) {
-    if (!records.includes(token)) fail(`Large-library paged RecordList contract is missing: ${token}`);
+  for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", "hasMore ? 'Show More' : 'Show Less'", 'setVisibleCount(pageSize)', 'const collapsePagedOverflow', "pendingFocusRef.current = 'expand'", '[expanded, visibleCount, focusSection']) {
+    if (!records.includes(token)) fail(`Large-library paged RecordList/focus contract is missing: ${token}`);
   }
   for (const forbidden of ['FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'dividedRecordRows', 'dividedOverflowRows', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList/RecordRowShell must not restore competing card-vs-divider presentation ownership: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
   const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
-  for (const token of ["export type PreviewSurfaceVariant = 'primary' | 'floating' | 'transparent'", "variant = 'primary'", "variant === 'floating'", "backgroundColor: theme.colors.surfaceHero", "backgroundColor: theme.colors.surfaceRaised", 'theme.colors.border', 'theme.shadows.authenticatedSurface', 'theme.shadows.raised', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!previewSurface.includes(token)) fail(`Canonical authenticated surface contract is missing: ${token}`);
+  for (const token of ["export type PreviewSurfaceVariant = 'primary' | 'floating' | 'transparent'", "variant = 'primary'", "variant === 'floating'", "backgroundColor: theme.colors.surfaceEntry", "backgroundColor: theme.colors.surfaceRaised", 'theme.colors.border', 'theme.shadows.authenticatedSurface', 'theme.shadows.raised', 'previewAuthenticatedSurfaceGeometry.primaryRadius']) if (!previewSurface.includes(token)) fail(`Canonical authenticated surface contract is missing: ${token}`);
   for (const forbidden of ["'today'", "'section'", "'hero'", "'elevated'", 'todaySurface', 'surfaceSection', 'borderStrong', 'theme.shadows.subtle']) if (previewSurface.includes(forbidden)) fail(`PreviewSurface must not restore screen-specific or legacy parallel surface ownership: ${forbidden}`);
 }
 
@@ -351,12 +360,13 @@ if (exists('src/modernization-preview/components/Button.tsx')) {
   for (const token of ['export function ThemeToggle', "accessibilityRole=\"switch\"", 'THEME_TOGGLE_WIDTH = 54', 'THEME_TOGGLE_HEIGHT = 32', 'THEME_TOGGLE_THUMB_SIZE = 28', 'THEME_TOGGLE_BORDER_WIDTH = 1', 'THEME_TOGGLE_INNER_GAP = 1', 'THEME_TOGGLE_LIGHT_X = 0', 'THEME_TOGGLE_DARK_X =', 'THEME_TOGGLE_BORDER_WIDTH * 2', 'THEME_TOGGLE_INNER_GAP * 2', 'borderWidth: THEME_TOGGLE_BORDER_WIDTH', 'padding: THEME_TOGGLE_INNER_GAP', "alignItems: 'flex-start'", 'withTiming(', 'previewAppearanceColors.darkThemeIcon', 'previewAppearanceColors.lightThemeIcon', 'backgroundColor: theme.colors.surfaceNeutral', 'color={iconColor}']) if (!buttons.includes(token)) fail(`Compact Light/Dark toggle contract is missing: ${token}`);
   for (const forbidden of ['THEME_TOGGLE_THUMB_SIZE = 26', 'THEME_TOGGLE_INSET', 'THEME_TOGGLE_TRAVEL', "position: 'absolute'"]) if (buttons.includes(forbidden)) fail(`Theme toggle must keep the 28px thumb on the corrected border-box geometry: ${forbidden}`);
   for (const forbidden of ['#FFF3CF', '#E3A52B']) if (buttons.includes(forbidden)) fail(`Theme toggle must not restore the aggressive highlighted treatment: ${forbidden}`);
-  for (const token of ["pressEffect?: 'default' | 'pop'", "pressEffect === 'pop'", 'triggerPreviewTapPop(pressScale, motion.reducedMotion)', 'iconButtonContent']) if (!buttons.includes(token)) fail(`Shared IconButton tap-pop contract is missing: ${token}`);
+  for (const token of ['triggerPreviewIconPop(pressScale, motion.reducedMotion)', 'iconButtonContent']) if (!buttons.includes(token)) fail(`Shared IconButton tap-pop contract is missing: ${token}`);
+  for (const forbidden of ["pressEffect?: 'default' | 'pop'", "pressEffect === 'pop'"]) if (buttons.includes(forbidden)) fail(`Shared IconButton must not restore per-call press-effect forks: ${forbidden}`);
   if (!buttons.includes("tone?: 'accent' | 'positive' | 'danger' | 'neutral'") || !buttons.includes("tone === 'positive' ? theme.status.success")) fail('Shared circular actions must support the bright positive material family.');
-  for (const token of ['export function CircularActionButton', 'triggerPreviewTapPop(pressScale, motion.reducedMotion)', 'styles.circularActionVisual', 'circularActionVisual']) if (!buttons.includes(token)) fail(`Circular/entry-row action tap-pop contract is missing: ${token}`);
+  for (const token of ['export function CircularActionButton', 'triggerPreviewIconPop(pressScale, motion.reducedMotion)', 'styles.circularActionVisual', 'circularActionVisual']) if (!buttons.includes(token)) fail(`Circular/entry-row action tap-pop contract is missing: ${token}`);
   if (buttons.includes("pressed && !disabled && { transform: [{ scale: 0.97 }]")) fail('Circular/entry-row actions must not retain the old shrink-on-hold feedback.');
   for (const token of ['authenticatedRadius', 'borderRadius: previewRadii.pill', "variant === 'public-primary' ? styles.publicRadius : styles.authenticatedRadius"]) if (!buttons.includes(token)) fail(`Canonical flat authenticated Button contract is missing: ${token}`);
-  if (!buttons.includes('MaterialFill') || !buttons.includes("<MaterialFill color={pressed ? theme.accent.pressed : theme.accent.base} />")) fail('Authenticated primary buttons must consume the shared color-material fill.');
+  for (const token of ['MaterialFill', 'const materialBaseColor', '<MaterialFill color={materialBaseColor} />', 'compressed variant="button-pressed"']) if (!buttons.includes(token)) fail(`Authenticated primary buttons must consume the shared centered material press treatment: ${token}`);
   for (const forbidden of ['PrimaryButtonFill', 'previewPrimaryHighlight']) if (buttons.includes(forbidden)) fail(`Authenticated Button must stay shared rather than restoring legacy decorative ownership: ${forbidden}`);
 }
 
@@ -464,20 +474,20 @@ if (exists('src/modernization-preview/components/IconStage.tsx')) {
 }
 if (exists('src/modernization-preview/components/Button.tsx')) {
   const buttons = read('src/modernization-preview/components/Button.tsx');
-  for (const token of ['triggerPreviewIconPop', 'setPreviewPillPressDepth', 'transform: [{ translateY: pressDepth.value }]', 'const pressedBackground', 'theme.accent.pressed', 'theme.colors.surfaceNeutralStrong']) {
+  for (const token of ['triggerPreviewIconPop', 'triggerPreviewTileIconPop', 'setPreviewPressProgress', 'const pressedBackground', 'theme.accent.pressed', 'theme.colors.surfaceNeutralStrong', 'export function ActionTileButton']) {
     if (!buttons.includes(token)) fail(`Shared button interaction family is incomplete: ${token}`);
   }
-  if (buttons.includes("pressEffect?: 'default' | 'pop'") || buttons.includes('pressEffect="pop"') || buttons.includes("scale: 0.992")) {
-    fail('Small icon buttons must share one smoothed grow effect and pill/large buttons must use depress/darken rather than local press-effect forks or scale-down.');
+  for (const forbidden of ["pressEffect?: 'default' | 'pop'", 'pressEffect="pop"', "scale: 0.992", 'setPreviewPillPressDepth', 'translateY: pressDepth.value']) {
+    if (buttons.includes(forbidden)) fail(`Shared button interaction family must keep small-icon pop, stationary action tiles and centered material-only large-button feedback: ${forbidden}`);
   }
 }
 
 for (const [file, tokens] of [
-  ['src/modernization-preview/components/Button.tsx', ['IconStage size={Math.max(18, Math.min(24, size - 14))}', 'IconStage size={Math.max(18, Math.min(22, size - 8))}', '...StyleSheet.absoluteFillObject']],
+  ['src/modernization-preview/components/Button.tsx', ['IconStage size={Math.max(18, Math.min(24, size - 14))}', 'IconStage size={Math.max(18, Math.min(22, size - 8))}', '<IconStage size={24}>{icon}</IconStage>', '...StyleSheet.absoluteFillObject']],
   ['src/modernization-preview/components/Cards.tsx', ['<IconStage size={22}>{icon}</IconStage>', 'width: 22, height: 22']],
-  ['src/modernization-preview/components/Controls.tsx', ['<IconStage size={20}><Calendar size={18}', '<IconStage size={20}><Previous size={18}', '<IconStage size={20}><Next size={18}', 'width: 20, height: 20']],
+  ['src/modernization-preview/components/Controls.tsx', ['<IconStage size={20}><Calendar size={18}', 'label="Previous date"', 'label="Next date"', 'width: 20, height: 20']],
   ['src/modernization-preview/components/Shells.tsx', ['<IconStage size={36}><Icon size={32}', '<IconStage size={24}><Icon size={22}', 'width: 36, height: 36']],
-  ['src/modernization-preview/components/FoodWorkspace.tsx', ['<IconStage size={24}><Icon size={22}', '<Delete size={18}']],
+  ['src/modernization-preview/components/FoodWorkspace.tsx', ['ActionTileButton', 'icon={<Icon size={22}', '<Delete size={18}']],
   ['src/modernization-preview/components/Records.tsx', ['Math.max(16, Math.round(size * 0.54))', "trailing: { flexShrink: 0, alignItems: 'center'"]],
 ]) {
   if (!exists(file)) continue;
@@ -765,15 +775,15 @@ if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
-  for (const token of ['SelectionPill', 'FieldGrid', 'InsetSurface', 'QuickLogMethodGrid', 'compact', 'quiet', 'methodGrid']) if (!foodWorkspace.includes(token)) fail(`Food workspace shared-pattern convergence is missing: ${token}`);
-  for (const forbidden of ['QuickLogActionDock', 'styles.actionDock', 'styles.dayChip', 'styles.twoColumn', 'styles.flexField', 'theme.shadows.raised']) if (foodWorkspace.includes(forbidden)) fail(`Food workspace must not restore local reusable layout/surface ownership: ${forbidden}`);
+  for (const token of ['SelectionPill', 'FieldGrid', 'InsetSurface', 'QuickLogMethodGrid', 'ActionTileButton', 'compact', 'quiet', 'methodGrid']) if (!foodWorkspace.includes(token)) fail(`Food workspace shared-pattern convergence is missing: ${token}`);
+  for (const forbidden of ['QuickLogActionDock', 'styles.actionDock', 'styles.dayChip', 'styles.twoColumn', 'styles.flexField', 'theme.shadows.raised', 'methodAction', 'methodLabel', 'scale: 1.04']) if (foodWorkspace.includes(forbidden)) fail(`Food workspace must not restore local reusable layout/surface/interaction ownership: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeading title={title} />', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
     if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks photo-action contract is missing: ${token}`);
   }
-  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface']) {
+  for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface', 'styles.title']) {
     if (foodShelf.includes(forbidden)) fail(`Top Picks must stay single-wrapper and photo-only apart from the overlaid add action: ${forbidden}`);
   }
 }
@@ -930,7 +940,7 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
-  for (const token of ['QuickLogMethodGrid', 'methodGrid', 'methodAction', '<IconStage size={24}><Icon size={22}', 'compact', 'quiet']) {
+  for (const token of ['QuickLogMethodGrid', 'methodGrid', 'ActionTileButton', 'icon={<Icon size={22}', 'compact', 'quiet']) {
     if (!foodWorkspace.includes(token)) fail(`Quick Log compact in-flow method/search contract is missing: ${token}`);
   }
   for (const forbidden of ['QuickLogActionDock', 'variant="floating"', 'styles.actionDock']) {

@@ -1,14 +1,24 @@
 # Modernization Preview — Stage A foundation
 
-Updated: 2026-10-03
+Updated: 2026-10-04
 
 ## Status
+
+## 2026-10-04 Quick Log shared interaction/focus corrective
+
+The approved Food Log composition remains protected. This corrective changes only shared ownership and interaction polish: Top Picks now consumes the same canonical section-heading typography as Meal Library; the existing 10-at-a-time Quick Log RecordList path now participates in the same authenticated bottom-safe expand/collapse focus contract used by Today; and QuantityStepper keeps its dedicated shared owner with optically rebalanced Minus/Plus glyphs.
+
+Press feedback is now explicitly geometry-stable for large/pill controls. Shared `Button` never translates or scales on press. Instead, the control stays centered while a smooth in-family darker material state crossfades in with compressed highlight/specular strength, then restores on release. Small icon buttons continue to use the shared 1.055× / 80ms / 150ms centered pop. Medium Quick Log action tiles now consume shared `ActionTileButton`: the outer tile remains stationary, its neutral material compresses, and only the icon receives a restrained centered pop.
+
+Date previous/next controls and calendar month previous/next controls consume the canonical IconButton interaction instead of local opacity-only implementations. The obsolete per-call `pressEffect` override is removed from the Manage action.
+
+Food photography replacement remains a separate pending design/asset pass. Existing individual `public/food-icons/**` mappings remain unchanged in this corrective.
 
 ## 2026-10-03 UI corrective scope finalized; food imagery deferred
 
 Food icon/photo replacement is explicitly deferred to a separate asset pass. The temporary consolidated photo-atlas experiment is not part of the current UI corrective and is removed from the active Preview source. Existing individual `public/food-icons/**` mappings remain in use until that dedicated image work begins.
 
-The approved non-image refinements remain active: Top Picks is a single wrapper with 120px image tiles and the Accent add action overlaid inside the lower-right corner, with no calories or item copy; ordinary authenticated Guide/section/list/entry wrappers use the shared bright `surfaceEntry` treatment while Hero retains its intentional gradient treatment; small icon buttons use the shared smoother grow/pop; pill/large buttons use a physical depress plus darker in-family fill; and the approved Log Food modal remains unchanged.
+The approved non-image refinements remain active: Top Picks is a single wrapper with 120px image tiles and the Accent add action overlaid inside the lower-right corner, with no calories or item copy; ordinary authenticated Guide/section/list/entry wrappers use the shared bright `surfaceEntry` treatment while Hero retains its intentional gradient treatment; small icon buttons use the shared smoother grow/pop; pill/large buttons keep centered geometry and use material compression/darkening rather than positional movement; and the approved Log Food modal remains unchanged.
 
 ## 2026-10-03 Top Picks photography + shared press-feedback refinement
 

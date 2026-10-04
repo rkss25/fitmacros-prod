@@ -4,8 +4,8 @@ import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { CircularActionButton } from './Button';
+import { SectionHeading } from './Cards';
 import { PreviewSurface } from './PreviewSurface';
-import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
 export function FoodLogActionButton({
@@ -73,7 +73,7 @@ export function FoodShelfCarousel({
 
   return (
     <PreviewSurface variant="primary" style={styles.section}>
-      <PreviewText variant="section" style={styles.title}>{title}</PreviewText>
+      <SectionHeading title={title} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
     gap: previewSpacing.xs,
     overflow: 'hidden',
   },
-  title: { fontSize: 16, lineHeight: 20 },
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
   card: {
     width: 120,

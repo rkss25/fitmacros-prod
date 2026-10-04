@@ -1,3 +1,13 @@
+## 2026-10-04 — Align Quick Log shared focus and interaction feedback
+
+- Unified Top Picks heading typography with the canonical shared section heading used by Meal Library instead of keeping a smaller local title style.
+- Extended the existing authenticated bottom-safe RecordList focus contract to Quick Log's 10-at-a-time paged Show More / Show Less path without changing its paging behavior.
+- Optically rebalanced the shared QuantityStepper Minus/Plus glyphs while preserving the approved Food Log modal composition.
+- Replaced large/pill Button downward translation with stationary centered material compression: in-family darkening, reduced material highlight, smooth press/release, and no scale or positional shift.
+- Added a shared ActionTileButton interaction owner for Photo / Barcode / Voice / Manual: the tile stays stationary while its neutral material compresses and its icon receives a restrained centered pop.
+- Routed date-navigation and calendar month icon actions through the canonical shared IconButton pop interaction and removed the stale per-call Manage pressEffect override.
+- Food photography replacement remains deferred; no existing food image asset, production Brain/domain/Firebase/auth/billing behavior, dependency or lockfile changed.
+
 ## 2026-10-03 — Finalize non-image Quick Log/UI corrective
 
 - Deferred all food icon/photo replacement work to a separate asset pass and removed the temporary Preview food-photo atlas experiment from the active source.

@@ -158,7 +158,6 @@ export default function PreviewFoodScreen() {
                 trailing = (
                   <IconButton
                     label={`Manage ${item.name}`}
-                    pressEffect="pop"
                     onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manage-menu', templateId: item.id } })}
                     icon={<More size={20} color={theme.accent.foreground} />}
                   />

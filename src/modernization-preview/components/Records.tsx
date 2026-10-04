@@ -388,7 +388,7 @@ export function RecordList<T>({
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [expanded, focusSection, motion.reducedMotion, motion.standard]);
+  }, [expanded, visibleCount, focusSection, motion.reducedMotion, motion.standard]);
 
   const collapseOverflow = () => {
     const control = loadControlsRef.current;
@@ -402,6 +402,21 @@ export function RecordList<T>({
       collapseAnchorYRef.current = y;
       pendingFocusRef.current = 'collapse';
       setExpanded(false);
+    });
+  };
+
+  const collapsePagedOverflow = () => {
+    const control = loadControlsRef.current;
+    if (!control) {
+      pendingFocusRef.current = 'collapse';
+      setVisibleCount(pageSize);
+      return;
+    }
+
+    control.measureInWindow((_x, y) => {
+      collapseAnchorYRef.current = y;
+      pendingFocusRef.current = 'collapse';
+      setVisibleCount(pageSize);
     });
   };
 
@@ -504,10 +519,11 @@ export function RecordList<T>({
               hitSlop={4}
               onPress={() => {
                 if (hasMore) {
+                  pendingFocusRef.current = 'expand';
                   setVisibleCount((current) => Math.min(items.length, Math.max(pageSize, current) + pageSize));
                   return;
                 }
-                if (canCollapse) setVisibleCount(pageSize);
+                if (canCollapse) collapsePagedOverflow();
               }}
               style={({ pressed }) => [
                 styles.loadMore,

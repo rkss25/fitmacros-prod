@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { Button } from './Button';
+import { Button, IconButton } from './Button';
 import { ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 
@@ -222,13 +222,23 @@ function CalendarMonth({
   return (
     <View style={styles.calendar}>
       <View style={styles.monthHeader}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Previous month" disabled={!canPrevious} onPress={onPreviousMonth} style={({ pressed }) => [styles.monthAction, !canPrevious && styles.disabledAction, pressed && canPrevious && { opacity: 0.65 }]}>
-          <Previous size={19} color={canPrevious ? theme.colors.neutralIcon : theme.colors.textSoft} />
-        </Pressable>
+        <IconButton
+          label="Previous month"
+          size={40}
+          disabled={!canPrevious}
+          onPress={onPreviousMonth}
+          style={styles.monthAction}
+          icon={<Previous size={19} color={canPrevious ? theme.colors.neutralIcon : theme.colors.textSoft} />}
+        />
         <PreviewText variant="label" style={styles.monthTitle}>{formatMonthLabel(visibleMonth)}</PreviewText>
-        <Pressable accessibilityRole="button" accessibilityLabel="Next month" disabled={!canNext} onPress={onNextMonth} style={({ pressed }) => [styles.monthAction, !canNext && styles.disabledAction, pressed && canNext && { opacity: 0.65 }]}>
-          <Next size={19} color={canNext ? theme.colors.neutralIcon : theme.colors.textSoft} />
-        </Pressable>
+        <IconButton
+          label="Next month"
+          size={40}
+          disabled={!canNext}
+          onPress={onNextMonth}
+          style={styles.monthAction}
+          icon={<Next size={19} color={canNext ? theme.colors.neutralIcon : theme.colors.textSoft} />}
+        />
       </View>
       <View style={styles.weekHeader}>
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, index) => <PreviewText key={`${label}-${index}`} variant="caption" tone="muted" style={styles.weekday}>{label}</PreviewText>)}
@@ -315,7 +325,6 @@ const styles = StyleSheet.create({
   calendar: { gap: previewSpacing.xs },
   monthHeader: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthAction: { width: 40, height: 40, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
-  disabledAction: { opacity: 0.35 },
   monthTitle: { flex: 1, textAlign: 'center', fontSize: 14, lineHeight: 18 },
   weekHeader: { flexDirection: 'row' },
   weekday: { width: `${100 / 7}%`, textAlign: 'center', fontSize: 10, lineHeight: 14, fontWeight: '700' },

@@ -8,20 +8,21 @@ function toneColor(tone: PreviewCloudTone, tones: ReturnType<typeof previewMater
   return tone === 'shallow' ? tones.shallow : tone === 'deep' ? tones.deep : tones.soft;
 }
 
-export function MaterialFill({ color, style, variant = 'material' }: { color: string; style?: ViewStyle | ViewStyle[]; variant?: string }) {
+export function MaterialFill({ color, style, variant = 'material', compressed = false }: { color: string; style?: ViewStyle | ViewStyle[]; variant?: string; compressed?: boolean }) {
   const theme = usePreviewTheme();
   const id = useId();
   const tones = previewMaterialTones(color, theme.mode);
   const clouds = useMemo(() => createPreviewCloudLayout(`${variant}-${id}-${color}`, 7), [color, id, variant]);
-  const cloudStrength = theme.mode === 'dark' ? 0.48 : 0.68;
-  const sheenStrength = theme.mode === 'dark' ? 0.34 : 1;
+  const compressionStrength = compressed ? 0.48 : 1;
+  const cloudStrength = (theme.mode === 'dark' ? 0.48 : 0.68) * (compressed ? 0.72 : 1);
+  const sheenStrength = (theme.mode === 'dark' ? 0.34 : 1) * compressionStrength;
 
   const webStyle = Platform.OS === 'web'
     ? ({
         backgroundColor: tones.base,
         backgroundImage: [
           `linear-gradient(116deg, transparent 4%, ${hexToRgba(tones.highlight, 0.10 * sheenStrength)} 18%, ${hexToRgba(tones.highlight, 0.42 * sheenStrength)} 35%, ${hexToRgba(tones.highlight, 0.76 * sheenStrength)} 49%, ${hexToRgba(tones.highlight, 0.34 * sheenStrength)} 63%, ${hexToRgba(tones.highlight, 0.08 * sheenStrength)} 80%, transparent 94%)`,
-          ...clouds.slice(0, 2).map((cloud) => `radial-gradient(ellipse ${Math.max(12, cloud.rx * 0.72).toFixed(1)}% ${Math.max(10, cloud.ry * 0.62).toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(tones.highlight, theme.mode === 'dark' ? 0.024 : 0.085)} 0%, transparent 72%)`),
+          ...clouds.slice(0, 2).map((cloud) => `radial-gradient(ellipse ${Math.max(12, cloud.rx * 0.72).toFixed(1)}% ${Math.max(10, cloud.ry * 0.62).toFixed(1)}% at ${cloud.x.toFixed(1)}% ${cloud.y.toFixed(1)}%, ${hexToRgba(tones.highlight, (theme.mode === 'dark' ? 0.024 : 0.085) * compressionStrength)} 0%, transparent 72%)`),
           ...clouds.map((cloud) => {
             const cloudColor = toneColor(cloud.tone, tones);
             const opacity = cloud.opacity * cloudStrength;
@@ -52,13 +53,13 @@ export function MaterialFill({ color, style, variant = 'material' }: { color: st
           left: `${cloud.x - cloud.rx * 0.60}%`,
           top: `${cloud.y - cloud.ry * 0.52}%`,
           backgroundColor: tones.highlight,
-          opacity: theme.mode === 'dark' ? 0.018 : 0.075,
+          opacity: (theme.mode === 'dark' ? 0.018 : 0.075) * compressionStrength,
         } as ViewStyle]} />
       )) : null}
       {Platform.OS !== 'web' ? <>
-        <View style={[styles.nativeSpecularWide, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.016 : 0.060 }]} />
-        <View style={[styles.nativeSpecularMid, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.026 : 0.095 }]} />
-        <View style={[styles.nativeSpecularCore, { backgroundColor: tones.highlight, opacity: theme.mode === 'dark' ? 0.040 : 0.130 }]} />
+        <View style={[styles.nativeSpecularWide, { backgroundColor: tones.highlight, opacity: (theme.mode === 'dark' ? 0.016 : 0.060) * compressionStrength }]} />
+        <View style={[styles.nativeSpecularMid, { backgroundColor: tones.highlight, opacity: (theme.mode === 'dark' ? 0.026 : 0.095) * compressionStrength }]} />
+        <View style={[styles.nativeSpecularCore, { backgroundColor: tones.highlight, opacity: (theme.mode === 'dark' ? 0.040 : 0.130) * compressionStrength }]} />
       </> : null}
     </View>
   );
