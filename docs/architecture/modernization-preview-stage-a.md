@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 stable Food Details maximize/minimize contract
+
+Food Details now reuses the same measured height-reveal primitive as Guide rather than maintaining its own mount/swap animation. `MeasuredReveal` controls only the additional five-line height beneath one persistent Details ScrollView. The visible text surface therefore remains mounted across both states, eliminating the previous flicker caused by replacing collapsed and expanded text trees.
+
+The Details header always exposes a true maximize/minimize action using Lucide `Maximize2` and `Minimize2`. Compact mode provides a five-line viewport. Maximized mode adds the measured second five-line block and therefore reaches a ten-line viewport regardless of the actual text length. If text extends beyond that maximized viewport, the same mounted ScrollView becomes scrollable.
+
+While maximized content remains below the current scroll position, a small down chevron near the lower-right of the Details viewport pulses in opacity and vertical position. It disappears at the bottom and does not animate when reduced motion is enabled.
+
+`ModalComposerShell.preserveTopOnResize` now records the initially centered modal top once. After that first measurement, the overlay changes to top-anchored layout using the captured top inset. Internal growth no longer feeds a per-frame height delta back into a transform, so expanding Details leaves the modal top fixed and moves only the bottom boundary.
+
+The long Cottage Cheese fixture remains the single deterministic stress case. Its food name is long enough for the horizontal billboard, its description is now intentionally much longer for a complete vertical billboard pass, and its persisted Details text remains longer than the ten-line maximized viewport.
+
 ## 2026-10-04 final food-modal interaction convergence
 
 Food Log now consumes two additional shared control options rather than local geometry. `SegmentedControl.borderless` removes only the outer meal-category border, preserving the neutral track and accent selection. `QuantityStepper.compact` removes the old second helper line and tightens the wrapper around its shared minus/plus actions.

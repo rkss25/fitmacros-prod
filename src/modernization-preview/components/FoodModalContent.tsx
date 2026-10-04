@@ -7,6 +7,7 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
+import { MeasuredReveal } from './Expandable';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
@@ -246,46 +247,129 @@ export function FoodNutritionBoxes({ nutrition }: { nutrition: FoodNutritionValu
 const DETAILS_LINE_HEIGHT = 19;
 const DETAILS_COLLAPSED_LINES = 5;
 const DETAILS_EXPANDED_LINES = 10;
+const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
+const DETAILS_MAXIMIZED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES;
+const DETAILS_EXPANSION_HEIGHT = DETAILS_MAXIMIZED_HEIGHT - DETAILS_COLLAPSED_HEIGHT;
+
+function DetailsScrollCue({ visible }: { visible: boolean }) {
+  const theme = usePreviewTheme();
+  const motion = usePreviewMotion();
+  const pulse = useRef(new Animated.Value(0)).current;
+  const DownIcon = previewIcons.expand;
+
+  useEffect(() => {
+    pulse.stopAnimation();
+    pulse.setValue(0);
+    if (!visible || motion.reducedMotion) return undefined;
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 520,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: Platform.OS !== 'web',
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 520,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: Platform.OS !== 'web',
+        }),
+      ]),
+    );
+
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(0);
+    };
+  }, [motion.reducedMotion, pulse, visible]);
+
+  if (!visible) return null;
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.detailsScrollCue,
+        {
+          backgroundColor: theme.colors.surfaceRaised,
+          opacity: motion.reducedMotion
+            ? 0.84
+            : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.38, 1] }),
+          transform: [{
+            translateY: motion.reducedMotion
+              ? 0
+              : pulse.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }),
+          }],
+        },
+      ]}
+    >
+      <DownIcon size={15} color={theme.colors.neutralIcon} />
+    </Animated.View>
+  );
+}
 
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
+  const scrollRef = useRef<ScrollView | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const ExpandIcon = expanded ? previewIcons.collapse : previewIcons.expand;
+  const [contentHeight, setContentHeight] = useState(0);
+  const [scrollOffset, setScrollOffset] = useState(0);
+  const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
+  const hasMoreBelow = expanded
+    && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2
+    && scrollOffset + DETAILS_MAXIMIZED_HEIGHT < contentHeight - 3;
 
   useEffect(() => {
     setExpanded(false);
+    setScrollOffset(0);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [details]);
+
+  useEffect(() => {
+    if (expanded) return;
+    setScrollOffset(0);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [expanded]);
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <View style={styles.detailsHeader}>
         <PreviewText variant="label">Details</PreviewText>
         <IconButton
-          label={expanded ? 'Collapse details' : 'Expand details'}
+          label={expanded ? 'Minimize details' : 'Maximize details'}
           size={32}
           onPress={() => setExpanded((current) => !current)}
-          icon={<ExpandIcon size={16} color={theme.colors.neutralIcon} />}
+          icon={<ToggleIcon size={16} color={theme.colors.neutralIcon} />}
         />
       </View>
 
-      {expanded ? (
+      <View style={styles.detailsViewport}>
+        <View style={styles.detailsCollapsedSpace} />
+        <MeasuredReveal visible={expanded}>
+          <View style={styles.detailsExpansionSpace} />
+        </MeasuredReveal>
+
         <ScrollView
+          ref={scrollRef}
           nestedScrollEnabled
-          showsVerticalScrollIndicator
-          style={styles.detailsExpandedScroll}
+          scrollEnabled={expanded}
+          showsVerticalScrollIndicator={expanded && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2}
+          scrollEventThrottle={16}
+          style={StyleSheet.absoluteFill}
+          contentContainerStyle={styles.detailsScrollContent}
+          onContentSizeChange={(_width, height) => setContentHeight(height)}
+          onScroll={(event) => setScrollOffset(event.nativeEvent.contentOffset.y)}
         >
           <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
         </ScrollView>
-      ) : (
-        <PreviewText
-          variant="detail"
-          tone="muted"
-          numberOfLines={DETAILS_COLLAPSED_LINES}
-          style={styles.detailsText}
-        >
-          {details}
-        </PreviewText>
-      )}
+
+        <DetailsScrollCue visible={hasMoreBelow} />
+      </View>
     </View>
   );
 }
@@ -388,6 +472,19 @@ const styles = StyleSheet.create({
   contextText: { minHeight: 14, justifyContent: 'center' },
   detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
   detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
-  detailsExpandedScroll: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
+  detailsViewport: { position: 'relative', overflow: 'hidden' },
+  detailsCollapsedSpace: { height: DETAILS_COLLAPSED_HEIGHT },
+  detailsExpansionSpace: { height: DETAILS_EXPANSION_HEIGHT },
+  detailsScrollContent: { paddingBottom: 2 },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
+  detailsScrollCue: {
+    position: 'absolute',
+    right: 4,
+    bottom: 3,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

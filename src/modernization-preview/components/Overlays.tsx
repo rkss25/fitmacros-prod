@@ -101,11 +101,7 @@ function CenteredModalShell({
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
   const dragY = useRef(new Animated.Value(0)).current;
-  const [initialPanelHeight, setInitialPanelHeight] = useState<number | null>(null);
-  const [currentPanelHeight, setCurrentPanelHeight] = useState(0);
-  const anchoredGrowthOffset = preserveTopOnResize && initialPanelHeight !== null
-    ? Math.max(0, (currentPanelHeight - initialPanelHeight) / 2)
-    : 0;
+  const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
   const normalMaxHeight = Math.max(
     previewModalGeometry.minimumHeight,
     Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
@@ -158,20 +154,28 @@ function CenteredModalShell({
 
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
-      <View style={[styles.composerOverlay, { pointerEvents: 'box-none' }]}>
+      <View style={[
+        styles.composerOverlay,
+        preserveTopOnResize && anchoredTop !== null && styles.composerOverlayTopAnchored,
+        { pointerEvents: 'box-none' },
+      ]}>
         {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
         <Animated.View
           onLayout={(event) => {
-            const nextHeight = event.nativeEvent.layout.height;
-            setCurrentPanelHeight(nextHeight);
-            if (preserveTopOnResize && initialPanelHeight === null && nextHeight > 0) setInitialPanelHeight(nextHeight);
+            if (!preserveTopOnResize || anchoredTop !== null) return;
+            const initialHeight = event.nativeEvent.layout.height;
+            if (initialHeight <= 0) return;
+            setAnchoredTop(Math.max(previewSpacing.lg, (viewportHeight - initialHeight) / 2));
           }}
           style={[
             styles.composerMotion,
+            preserveTopOnResize && anchoredTop !== null && {
+              marginTop: Math.max(0, anchoredTop - previewSpacing.lg),
+            },
             {
               maxWidth,
               maxHeight: normalMaxHeight,
-              transform: [{ translateY: anchoredGrowthOffset }, { translateY: dragY }],
+              transform: [{ translateY: dragY }],
             },
           ]}
         >
@@ -379,6 +383,7 @@ const styles = StyleSheet.create({
   overlayRoot: { ...StyleSheet.absoluteFill, zIndex: 5000, justifyContent: 'flex-end' },
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
+  composerOverlayTopAnchored: { justifyContent: 'flex-start' },
   composerMotion: { width: '100%', alignSelf: 'center' },
   composerMotionInner: { width: '100%', maxHeight: '100%' },
   composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden', position: 'relative' },

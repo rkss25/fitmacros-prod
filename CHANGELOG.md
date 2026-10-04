@@ -1,3 +1,13 @@
+## 2026-10-04 — Stabilize Food Details maximize/minimize with Guide reveal logic
+
+- Replaced the Food Details chevron disclosure with Lucide `Maximize2` / `Minimize2` icons from the shared semantic icon registry. The maximize/minimize action is always available and no longer depends on text length.
+- Reused the existing Guide `MeasuredReveal` primitive for Details height animation. The Details text/ScrollView stays mounted once while a measured five-line spacer reveals or collapses beneath it, avoiding the previous text remount/resize flicker.
+- Collapsed Details keeps a five-line viewport. Maximized Details grows to a ten-line viewport regardless of whether the current text is short or long; content beyond that viewport scrolls internally.
+- Added a subtle pulsing down-arrow cue while maximized Details still has unread content below the current scroll position. The cue disappears automatically once the user reaches the bottom and remains static/quiet for reduced-motion users.
+- Reworked `ModalComposerShell.preserveTopOnResize` to capture the initially centered top position once and then anchor the composer from that top edge. It no longer recalculates a translation on every resize frame, so Guide-style reveal animation can grow only the modal bottom without fighting a second layout animation.
+- Extended the existing Cottage Cheese Preview fixture with an unmistakably long description for validating the complete vertical billboard cycle and retained deliberately long Details content for testing maximize, scroll cue and internal scrolling.
+- No serving math, nutrition calculations, food persistence, camera flow, Firebase, Brain/domain logic, auth, billing or production services changed.
+
 ## 2026-10-04 — Finalize compact Food Log serving controls and deterministic food-detail expansion
 
 - Removed the Food Log meal-category track border through a shared `borderless` SegmentedControl option; the neutral track and selected accent pill remain unchanged.
