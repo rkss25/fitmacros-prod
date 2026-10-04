@@ -1,3 +1,10 @@
+## 2026-10-04 — Standardize food-modal vertical rhythm and extend overflow fixture
+
+- Added an explicit shared `contentGap` contract to `ModalComposerShell` so related composers can use one section-to-section rhythm without depending on the shell's `compact`, `details` or `confirmation` defaults.
+- Food Log, Food Details and delete-food-log now all request the same `previewSpacing.sm` vertical section gap. Their presentation can still differ, but the internal rhythm between food summary, nutrition, controls/details and actions is no longer accidentally tighter in Food Log.
+- Expanded the existing long-name/long-description cottage-cheese Preview fixture with a deliberately long persisted `details` value that exceeds the 10-line expanded viewport. Searching for `Cottage` now provides one deterministic food for testing horizontal name reveal, vertical description reveal, five-line Details collapse, `… read more`, `read less`, and expanded vertical scrolling.
+- No modal geometry, Food Details icon hierarchy, Food Log/Delete visual alignment, nutrition math, camera flow, Firebase, Brain/domain logic, auth, billing, or production services changed.
+
 ## 2026-10-04 — Top-align Food Details metadata and add overflow test fixture
 
 - Added a `details` presentation mode to the shared `FoodModalSummary`. Food Log and delete confirmation retain their approved centered, icon-free presentation; Food Details now top-aligns its text stack with the photo.

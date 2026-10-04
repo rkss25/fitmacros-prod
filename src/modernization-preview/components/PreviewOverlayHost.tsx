@@ -180,6 +180,7 @@ function FoodDetailsSheet({
       compact
       headerDivider={false}
       footerDivider={false}
+      contentGap={previewSpacing.sm}
       onClose={close}
     >
       <FoodModalSummary
@@ -533,6 +534,7 @@ function ConfirmationOverlay({
         compact
         headerDivider={false}
         footerDivider={false}
+        contentGap={previewSpacing.sm}
         onClose={close}
         footer={(
           <View style={styles.modalActionRow}>

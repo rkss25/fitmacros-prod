@@ -4,6 +4,12 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 shared food-modal vertical rhythm + long Details fixture
+
+The food modal family now opts into one explicit section-gap contract rather than inheriting different gap values from `compact`, `details` and `confirmation` shell variants. `ModalComposerShell` exposes `contentGap`, applied after all variant styles, and Food Log, Food Details and delete-food-log each set it to `previewSpacing.sm`. This keeps their skeleton rhythm consistent while preserving screen-specific content and alignment.
+
+The existing `food-cottage-cheese-fruit` test fixture now includes persisted `details` text intentionally long enough to exceed the expanded 10-line Details viewport. The same fixture therefore exercises every overflow state in one place: one-line horizontal food-name reveal, two-line vertical description reveal, five-line collapsed Details, `… read more`, ten-line expanded cap, internal vertical scrolling and `read less`. It remains normal Preview data and retains the canonical cottage-cheese food photo.
+
 ## 2026-10-04 Food Details metadata hierarchy + overflow test case
 
 `FoodModalSummary` now has two presentation modes rather than two implementations. The default `centered` mode remains the Food Log/Delete presentation already accepted in runtime. The `details` mode top-aligns the copy stack with the food photo and adds shared semantic metadata rows beneath the name.

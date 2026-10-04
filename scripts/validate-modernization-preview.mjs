@@ -850,7 +850,7 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  for (const token of ['export function FoodLogComposer', 'ModalComposerShell', 'title=""', 'showCloseButton={false}', 'showHandle', "useState<MealCategory>('Breakfast')", 'FoodModalSummary', 'FoodNutritionBoxes', 'SegmentedControl<MealCategory>', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'compact', '>Log</Button>']) {
+  for (const token of ['export function FoodLogComposer', 'ModalComposerShell', 'title=""', 'showCloseButton={false}', 'showHandle', "useState<MealCategory>('Breakfast')", 'FoodModalSummary', 'FoodNutritionBoxes', 'SegmentedControl<MealCategory>', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'contentGap={previewSpacing.sm}', 'compact', '>Log</Button>']) {
     if (!foodLogComposer.includes(token)) fail(`Compact food-log composer is missing: ${token}`);
   }
   for (const forbidden of ['CircularActionButton', 'styles.stepper', 'MetricBoxRow', '<MetricBox', 'FoodThumbnail', 'edgeDismiss']) {
@@ -869,7 +869,7 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', "variant === 'details' && styles.detailsContent", 'showHandle && styles.handleComposerContent', 'topRightMetadata && styles.metadataComposerContent', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', "variant === 'details' && styles.detailsContent", 'showHandle && styles.handleComposerContent', 'topRightMetadata && styles.metadataComposerContent', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'contentGap?: number', 'contentGap !== undefined && { gap: contentGap }', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
     if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
   }
 }
@@ -883,7 +883,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'formatFoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}', 'presentation="details"', 'title=""', 'showCloseButton={false}', 'showHandle']) {
+  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'formatFoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}', 'presentation="details"', 'title=""', 'showCloseButton={false}', 'showHandle', 'contentGap={previewSpacing.sm}']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
   }
   for (const forbidden of ['function FoodDetailMetric', 'function FoodMetaItem', 'buildFoodDetailExplanation']) {
@@ -948,7 +948,7 @@ if (exists('src/modernization-preview/foundation/icons.tsx')) {
 }
 if (exists('src/modernization-preview/state/fixtures.ts')) {
   const fixtures = read('src/modernization-preview/state/fixtures.ts');
-  for (const token of ["id: 'food-cottage-cheese-fruit'", 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl', 'Creamy low-fat cottage cheese topped with strawberries, blueberries, sliced banana, toasted almonds, chia seeds and a light drizzle of honey']) {
+  for (const token of ["id: 'food-cottage-cheese-fruit'", 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl', 'Creamy low-fat cottage cheese topped with strawberries, blueberries, sliced banana, toasted almonds, chia seeds and a light drizzle of honey', 'This deliberately long Preview detail is also used to verify the collapsed five-line state', 'the ten-line maximum expanded viewport and the internal vertical scrolling behavior']) {
     if (!fixtures.includes(token)) fail(`Preview overflow-test food fixture is missing: ${token}`);
   }
 }

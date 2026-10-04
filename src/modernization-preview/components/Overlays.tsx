@@ -74,6 +74,7 @@ type CenteredModalShellProps = ComposerShellProps & {
   edgeDismiss?: boolean;
   headerDivider?: boolean;
   footerDivider?: boolean;
+  contentGap?: number;
 };
 
 function CenteredModalShell({
@@ -92,6 +93,7 @@ function CenteredModalShell({
   edgeDismiss = false,
   headerDivider,
   footerDivider,
+  contentGap,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -222,6 +224,7 @@ function CenteredModalShell({
                   showHandle && styles.handleComposerContent,
                   topRightMetadata && styles.metadataComposerContent,
                   !footer && styles.composerContentNoFooter,
+                  contentGap !== undefined && { gap: contentGap },
                 ]}
                 showsVerticalScrollIndicator={false}
               >

@@ -55,6 +55,7 @@ export function FoodLogComposer({
       compact
       headerDivider={false}
       footerDivider={false}
+      contentGap={previewSpacing.sm}
       onClose={onClose}
       footer={(
         <View style={styles.footer}>

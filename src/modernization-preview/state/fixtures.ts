@@ -248,6 +248,7 @@ export const previewFoodTemplates: PreviewFoodTemplate[] = [
     id: 'food-cottage-cheese-fruit',
     name: 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl',
     description: 'Creamy low-fat cottage cheese topped with strawberries, blueberries, sliced banana, toasted almonds, chia seeds and a light drizzle of honey for a fresh high-protein breakfast.',
+    details: 'A high-protein breakfast bowl made with creamy low-fat cottage cheese as the base, topped with fresh strawberries, blueberries and sliced banana for natural sweetness and texture. Toasted almonds add crunch and healthy fats, while chia seeds contribute extra fiber and a light drizzle of honey rounds out the flavor. The serving is designed as one complete bowl and can be eaten as breakfast, a substantial snack or a post-workout meal. The fruit can vary by season without changing the basic preparation, and the almonds may be lightly toasted just before serving for a stronger aroma. For the best texture, keep the cottage cheese chilled and add the fruit and crunchy toppings immediately before eating. If prepared ahead, store the dairy base and toppings separately so the nuts and seeds stay crisp. This deliberately long Preview detail is also used to verify the collapsed five-line state, the read-more expansion, the ten-line maximum expanded viewport and the internal vertical scrolling behavior for content that exceeds that viewport.',
     serving: '1 bowl',
     calories: 220,
     proteinG: 24,
