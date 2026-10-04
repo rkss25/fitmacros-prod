@@ -1,3 +1,12 @@
+## 2026-10-04 — Consolidate Preview icon and record-reveal ownership
+
+- Re-established one canonical Plus/Minus family for ordinary Preview actions: Lucide Plus/Minus are owned by the semantic icon registry and shared by quantity, food-log add and logged-entry remove actions at matching geometry/stroke. The locked custom Plus is now isolated to the special center Bottom Nav action.
+- Added a locked custom Top Picks section icon and routed Top Picks through it; Meal Library now uses the same locked food icon as Food Log.
+- Unified Today and Quick Log Show More / Show Less onto the same MeasuredReveal lifecycle and 200ms record reveal/focus timing while preserving Quick Log's 10-at-a-time paging rule.
+- Added shared first-record optical compensation so section header-to-visible-content rhythm remains consistent when entry rows have no top divider.
+- Preserved the approved Food Log modal composition, Today Hero/Guide structure, Bottom Nav behavior, Quick Log paging semantics, Brain/domain/Firebase/auth/billing logic, dependencies and food-image assets.
+- Representative professional food photography remains a separate design-validation deliverable and is not committed by this corrective.
+
 ## 2026-10-04 — Normalize authenticated section title-to-content rhythm
 
 - Added one shared authenticated section geometry token for the header-to-first-content gap.

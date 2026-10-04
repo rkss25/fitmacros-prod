@@ -76,6 +76,20 @@ for (const absolute of previewFiles) {
   }
 }
 
+for (const absolute of previewFiles) {
+  const relative = path.relative(root, absolute);
+  const source = fs.readFileSync(absolute, 'utf8');
+  if (relative !== 'src/modernization-preview/foundation/icons.tsx' && /import\s*\{[^}]*\b(?:Plus|Minus)\b[^}]*\}\s*from\s*['"]lucide-react-native['"]/.test(source)) {
+    fail(`${relative} must consume the canonical Preview Plus/Minus registry instead of importing a local Lucide variant.`);
+  }
+  for (const forbidden of ['previewIcons.add', 'previewIcons.remove']) {
+    if (source.includes(forbidden)) fail(`${relative} must use previewIcons.increase/decrease; retired Plus/Minus alias found: ${forbidden}`);
+  }
+  if (source.includes('LockedAddIcon') && !['src/modernization-preview/foundation/icons.tsx', 'src/modernization-preview/foundation/lockedIcons.tsx'].includes(relative)) {
+    fail(`${relative} must not consume the custom Bottom Nav Plus directly.`);
+  }
+}
+
 for (const absolute of previewFiles.filter((file) => file.includes(`${path.sep}components${path.sep}`))) {
   const relative = path.relative(root, absolute);
   const source = fs.readFileSync(absolute, 'utf8');
@@ -191,9 +205,9 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
-  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120', 'iconButtonPopScale: 1.055', 'iconButtonPopGrow: 80', 'iconButtonPopReturn: 150', 'tileIconPopScale: 1.035', 'tileIconPopGrow: 80', 'tileIconPopReturn: 150', 'controlPressIn: 90', 'controlPressOut: 160']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
+  for (const token of ['selection: 70', 'fast: 90', 'standard: 140', 'deliberate: 180', 'tapPopScale: 1.08', 'tapPopGrow: 45', 'tapPopReturn: 120', 'iconButtonPopScale: 1.055', 'iconButtonPopGrow: 80', 'iconButtonPopReturn: 150', 'tileIconPopScale: 1.035', 'tileIconPopGrow: 80', 'tileIconPopReturn: 150', 'controlPressIn: 90', 'controlPressOut: 160', 'recordReveal: 200']) if (!tokens.includes(token)) fail(`Professional motion timing contract is missing: ${token}`);
   for (const token of ['previewModalGeometry', 'normalMaxHeightRatio: 0.84']) if (!tokens.includes(token)) fail(`Normal modal geometry token is missing: ${token}`);
-  for (const token of ['previewAuthenticatedSectionGeometry', 'headerToContentGap: previewSpacing.sm']) if (!tokens.includes(token)) fail(`Authenticated section rhythm token is missing: ${token}`);
+  for (const token of ['previewAuthenticatedSectionGeometry', 'headerToContentGap: previewSpacing.sm', 'entryRowVerticalInset: 10']) if (!tokens.includes(token)) fail(`Authenticated section rhythm token is missing: ${token}`);
   for (const token of ['authenticatedGutterCompact: 16', 'authenticatedGutterWide: 24', 'bottomNavHeight: 66', 'bottomNavShrinkScale: 0.90', 'bottomNavBottomGap: 18', 'bottomNavContentGap: 14', 'previewHomeHeroGeometry', 'compactHeight: 286', 'wideHeight: 320']) {
     if (!tokens.includes(token)) fail(`Home structure token contract is missing: ${token}`);
   }
@@ -201,11 +215,26 @@ if (exists('src/modernization-preview/foundation/tokens.ts')) {
 
 if (exists('src/modernization-preview/foundation/motion.ts')) {
   const motion = read('src/modernization-preview/foundation/motion.ts');
-  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'triggerPreviewIconPop', 'triggerPreviewTileIconPop', 'setPreviewPressProgress', 'previewMotion.iconButtonPopScale', 'previewMotion.iconButtonPopGrow', 'previewMotion.iconButtonPopReturn', 'previewMotion.tileIconPopScale', 'previewMotion.controlPressIn', 'previewMotion.controlPressOut', 'withSequence', 'withTiming']) {
+  for (const token of ['AccessibilityInfo', 'prefers-reduced-motion: reduce', 'reduceMotionChanged', 'usePreviewMotion', 'triggerPreviewTapPop', 'triggerPreviewIconPop', 'triggerPreviewTileIconPop', 'setPreviewPressProgress', 'previewMotion.iconButtonPopScale', 'previewMotion.iconButtonPopGrow', 'previewMotion.iconButtonPopReturn', 'previewMotion.tileIconPopScale', 'previewMotion.controlPressIn', 'previewMotion.controlPressOut', 'previewMotion.recordReveal', 'withSequence', 'withTiming']) {
     if (!motion.includes(token)) fail(`Preview motion accessibility/press-feedback contract is missing: ${token}`);
   }
 } else {
   fail('Preview motion accessibility foundation is missing.');
+}
+
+if (exists('src/modernization-preview/foundation/icons.tsx') && exists('src/modernization-preview/foundation/lockedIcons.tsx')) {
+  const icons = read('src/modernization-preview/foundation/icons.tsx');
+  const lockedIcons = read('src/modernization-preview/foundation/lockedIcons.tsx');
+  for (const token of ['Plus,', 'Minus,', 'bottomNavAdd: LockedAddIcon', 'increase: Plus', 'decrease: Minus', 'topPicks: LockedTopPicksIcon', 'mealLog: LockedMealLogIcon']) {
+    if (!icons.includes(token)) fail(`Canonical Preview icon ownership is missing: ${token}`);
+  }
+  for (const forbidden of ['  add: LockedAddIcon', '  remove: Minus']) if (icons.includes(forbidden)) fail(`Retired Preview Plus/Minus alias must stay removed: ${forbidden}`);
+  for (const token of ['const TOP_PICKS =', 'LockedTopPicksIcon', 'LockedAddIcon']) if (!lockedIcons.includes(token)) fail(`Locked custom icon family is missing: ${token}`);
+}
+
+if (exists('src/modernization-preview/navigation/routes.ts')) {
+  const routes = read('src/modernization-preview/navigation/routes.ts');
+  if (!routes.includes("route: 'food', label: 'Food', description: 'Quick Log, Auto-Log and Manage', icon: 'mealLog'")) fail('Food route must use the food semantic icon outside the special Bottom Nav Plus treatment.');
 }
 
 if (exists('src/modernization-preview/components/DatePickerLauncher.tsx')) {
@@ -253,7 +282,7 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   for (const token of ['mood="positive"', 'animateCount', 'animateMutations']) if (!homeScreen.includes(token)) fail(`Today smooth-fast motion opt-in is missing: ${token}`);
 
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', 'icon="remove"']) {
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', '<FoodLogIcon size={19}']) {
     if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
   }
   if (home.includes('showSupporting={false}')) fail('Today Guide must reveal its supporting guidance when expanded.');
@@ -283,13 +312,13 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   if (!shells.includes('height: previewLayout.topNavHeight + insets.top') || !shells.includes('minHeight: previewLayout.topNavHeight') || !shells.includes("overflow: 'visible'")) fail('Top Nav must remain statically visible at its token-owned height.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
   for (const forbidden of ['bottomActiveIndicator', 'BottomNavSurface', 'bottomNavIndicatorGeometry', 'previousBottomNavRoute', 'previousBottomNavWidth', 'translateY: -11']) if (shells.includes(forbidden)) fail(`Bottom Nav must not restore a moving highlighter or custom surface geometry: ${forbidden}`);
-  if (!shells.includes('<MaterialFill color={theme.accent.base} />') || !shells.includes('<Icon size={32} color="#FFFFFF" />')) fail('Bottom Nav Plus must use a transparent glyph inside a separately material-filled Accent circle.');
+  if (!shells.includes('const Icon = isAdd ? previewIcons.bottomNavAdd : previewIcons[item.icon]') || !shells.includes('<MaterialFill color={theme.accent.base} />') || !shells.includes('<Icon size={32} color="#FFFFFF" />')) fail('Bottom Nav Plus must exclusively use the locked custom Plus inside the separately material-filled Accent circle.');
   if (!shells.includes("bottom: bottomOffset") || !shells.includes("bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.xs")) fail('Bottom Nav and dock must share the low, safe bottom-anchor contract.');
 }
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "type: 'log-food'", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", '<previewIcons.mealLog size={19}', "type: 'log-food'", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
@@ -316,19 +345,23 @@ if (exists('src/modernization-preview/components/MaterialFill.tsx')) {
 }
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['label="Previous date"', 'label="Next date"', 'const iconSize = decrease ? 13 : 18', 'const strokeWidth = decrease ? 2 : 2.3']) if (!controls.includes(token)) fail(`Shared icon/quantity-control interaction contract is missing: ${token}`);
+  for (const token of ['label="Previous date"', 'label="Next date"', 'const Decrease = previewIcons.decrease', 'const Increase = previewIcons.increase', 'const iconSize = 18', 'const strokeWidth = 2.3']) if (!controls.includes(token)) fail(`Shared icon/quantity-control interaction contract is missing: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'minHeight: 36', 'borderless = true', 'quietSurface = true', 'showDivider={!borderless}', 'MeasuredReveal', 'EXPANDABLE_COLLAPSE_DURATION', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'previousPrimarySet', 'nextPrimarySet', 'transitionPrimaryKeys', 'addedKeys', 'removedKeys', 'mergedItems', 'requestAnimationFrame', 'focusSection(rowRefs.current[addedVisibleKey], { ensureVisible: true, topGap: 12 })', 'focusSection(rowRefs.current[anchorKey], { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'collapseAnchorYRef', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', 'primaryVisualItems', 'overflowVisualItems', '<MeasuredReveal visible={expanded}>', 'items.length === 0', 'items.length > pageSize', 'theme.colors.surfaceNeutral', 'theme.colors.surfaceNeutralStrong', 'backgroundColor: theme.colors.surfaceNeutral']) if (!records.includes(token)) fail(`Canonical authenticated grouped-overflow + keyed mutation contract is missing: ${token}`);
-  for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: 10 }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) if (!records.includes(token)) fail(`Canonical record-list structure is missing: ${token}`);
-  if (!records.includes('compactRow: { minHeight: 64, paddingVertical: 10 }')) fail('Compact entry rows must keep the approved 64px minimum height and 10px vertical padding.');
-  if (!records.includes("expanded ? 'Show Less' : 'Show More'")) fail('Default RecordList reveal mode must still reveal all overflow records in one Show More action and collapse directly back to the initial five.');
-  for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", "hasMore ? 'Show More' : 'Show Less'", 'setVisibleCount(pageSize)', 'const collapsePagedOverflow', "pendingFocusRef.current = 'expand'", '[expanded, visibleCount, focusSection']) {
-    if (!records.includes(token)) fail(`Large-library paged RecordList/focus contract is missing: ${token}`);
+  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'borderless = true', 'quietSurface = true', 'MeasuredReveal', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'addedKeys', 'removedKeys', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'const renderLoadControl', 'const renderStaticRows', 'duration={motion.recordReveal}', 'motion.recordReveal', 'overflowPages', 'page.start < cappedVisibleCount', 'previewAuthenticatedSectionGeometry.entryRowVerticalInset', "icon = 'decrease'", 'strokeWidth={2.3}']) {
+    if (!records.includes(token)) fail(`Canonical RecordList shared reveal/focus/icon/spacing contract is missing: ${token}`);
   }
-  for (const forbidden of ['FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'dividedLoadControls', 'dividedRecordRows', 'dividedOverflowRows', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle', 'borderWidth: 1, paddingHorizontal: previewSpacing.md', 'const updateExpanded =', 'styles.mutationRows']) if (records.includes(forbidden)) fail(`RecordList/RecordRowShell must not restore competing card-vs-divider presentation ownership: ${forbidden}`);
+  for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: previewAuthenticatedSectionGeometry.entryRowVerticalInset }", "listStack: { gap: 0, marginTop: -previewAuthenticatedSectionGeometry.entryRowVerticalInset }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) {
+    if (!records.includes(token)) fail(`Canonical record-list geometry is missing: ${token}`);
+  }
+  for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", 'setVisibleCount(pageSize)', 'const collapsePagedOverflow', "pendingFocusRef.current = 'expand'", 'renderLoadControl({', 'showMore: hasMore']) {
+    if (!records.includes(token)) fail(`Large-library paged RecordList contract is missing: ${token}`);
+  }
+  for (const forbidden of ['visibleItems.map', "icon = 'remove'", "icon?: 'remove'", 'focusMode === \'expand\' ? motion.standard', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle']) {
+    if (records.includes(forbidden)) fail(`RecordList must not restore an instant paged branch or competing row/icon ownership: ${forbidden}`);
+  }
 }
 if (exists('src/modernization-preview/components/PreviewSurface.tsx')) {
   const previewSurface = read('src/modernization-preview/components/PreviewSurface.tsx');
@@ -781,7 +814,7 @@ if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
-  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeader title={title} />', 'styles.sectionBody', 'previewAuthenticatedSectionGeometry.headerToContentGap', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
+  for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeader title={title} icon={<TopPicksIcon size={19}', 'const TopPicksIcon = previewIcons.topPicks', 'const Increase = previewIcons.increase', 'styles.sectionBody', 'previewAuthenticatedSectionGeometry.headerToContentGap', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6']) {
     if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks photo-action contract is missing: ${token}`);
   }
   for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface', 'styles.title']) {

@@ -115,6 +115,7 @@ export const previewAuthenticatedSurfaceGeometry = Object.freeze({
 
 export const previewAuthenticatedSectionGeometry = Object.freeze({
   headerToContentGap: previewSpacing.sm,
+  entryRowVerticalInset: 10,
 });
 
 export const previewControlSizes = Object.freeze({
@@ -220,4 +221,5 @@ export const previewMotion = Object.freeze({
   tileIconPopReturn: 150,
   controlPressIn: 90,
   controlPressOut: 160,
+  recordReveal: 200,
 });

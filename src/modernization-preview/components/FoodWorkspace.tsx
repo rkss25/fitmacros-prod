@@ -168,7 +168,7 @@ export function AutoLogComposer({
     ? template.autoLogOccurrences.map((item) => ({ ...item }))
     : [{ id: nextOccurrenceId, category: 'Breakfast', time: '08:00', servings: 1 }]);
   const Delete = previewIcons.delete;
-  const Add = previewIcons.add;
+  const Increase = previewIcons.increase;
 
   const updateOccurrence = (id: string, patch: Partial<PreviewAutoLogOccurrence>) => {
     setOccurrences((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
@@ -226,7 +226,7 @@ export function AutoLogComposer({
             </FieldGrid>
           </InsetSurface>
         ))}
-        <Button variant="tertiary" size="small" icon={<Add size={16} color={theme.accent.foreground} />} onPress={addOccurrence}>Add another time</Button>
+        <Button variant="tertiary" size="small" icon={<Increase size={16} color={theme.accent.foreground} strokeWidth={2.3} />} onPress={addOccurrence}>Add another time</Button>
       </View>
     </ComposerLayout>
   );

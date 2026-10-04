@@ -13,7 +13,7 @@ export type PreviewRouteDefinition = {
 export const PREVIEW_PRIMARY_ROUTES: ReadonlyArray<PreviewRouteDefinition> = [
   { route: 'home', label: 'Today', description: 'Today overview with Nutrients and Weight modes', icon: 'home', group: 'primary', keywords: ['today', 'nutrients', 'weight'] },
   { route: 'history', label: 'History', description: 'History review and adjustment', icon: 'history', group: 'primary', keywords: ['history', 'adjustment', 'daily breakdown'] },
-  { route: 'food', label: 'Food', description: 'Quick Log, Auto-Log and Manage', icon: 'add', group: 'primary', keywords: ['food', 'quick log', 'auto log', 'manage', 'templates'] },
+  { route: 'food', label: 'Food', description: 'Quick Log, Auto-Log and Manage', icon: 'mealLog', group: 'primary', keywords: ['food', 'quick log', 'auto log', 'manage', 'templates'] },
   { route: 'insights', label: 'Insights', description: 'Insights and Simulator', icon: 'insights', group: 'primary', keywords: ['insights', 'simulator', 'trends', 'projection'] },
   { route: 'more', label: 'More', description: 'Profile, settings, help and account', icon: 'more', group: 'primary', keywords: ['more', 'settings', 'account'] },
 ];

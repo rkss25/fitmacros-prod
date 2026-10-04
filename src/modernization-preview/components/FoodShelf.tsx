@@ -2,6 +2,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewAuthenticatedSectionGeometry, previewSpacing } from '../foundation/tokens';
+import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { CircularActionButton } from './Button';
 import { SectionHeader } from './Cards';
@@ -19,7 +20,7 @@ export function FoodLogActionButton({
   onPress: () => void;
   size?: number;
 }) {
-  const Add = previewIcons.add;
+  const Increase = previewIcons.increase;
   const Check = previewIcons.check;
   const status = actionState?.templateId === food.id ? actionState.status : null;
 
@@ -53,7 +54,7 @@ export function FoodLogActionButton({
       tone="accent"
       size={size}
       onPress={onPress}
-      icon={<Add size={Math.max(16, Math.round(size * 0.56))} color="#FFFFFF" />}
+      icon={<Increase size={Math.max(16, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.3} />}
     />
   );
 }
@@ -69,11 +70,14 @@ export function FoodShelfCarousel({
   actionState?: PreviewQuickLogActionState;
   onLog: (food: PreviewFoodTemplate) => void;
 }) {
+  const theme = usePreviewTheme();
+  const TopPicksIcon = previewIcons.topPicks;
+
   if (!items.length) return null;
 
   return (
     <PreviewSurface variant="primary" style={styles.section}>
-      <SectionHeader title={title} />
+      <SectionHeader title={title} icon={<TopPicksIcon size={19} color={theme.accent.foreground} />} />
       <View style={styles.sectionBody}>
         <ScrollView
           horizontal

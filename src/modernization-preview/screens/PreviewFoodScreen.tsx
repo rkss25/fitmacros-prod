@@ -118,7 +118,7 @@ export default function PreviewFoodScreen() {
 
         <RecordSection
           title={mealLibraryTitle}
-          icon={state.foodMode === 'quick-log' ? undefined : <previewIcons.mealLog size={18} color={theme.accent.foreground} />}
+          icon={<previewIcons.mealLog size={19} color={theme.accent.foreground} />}
           count={state.foodMode === 'quick-log' ? undefined : visible.length}
         >
           <RecordList

@@ -51,6 +51,7 @@ export function usePreviewMotion() {
     fast: reducedMotion ? 0 : previewMotion.fast,
     standard: reducedMotion ? 0 : previewMotion.standard,
     deliberate: reducedMotion ? 0 : previewMotion.deliberate,
+    recordReveal: reducedMotion ? 0 : previewMotion.recordReveal,
   }), [reducedMotion]);
 }
 

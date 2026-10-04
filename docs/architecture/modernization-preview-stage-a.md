@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 shared icon and record-reveal ownership corrective
+
+Preview icon ownership is now explicit. Ordinary increase/decrease actions use the one Lucide Plus/Minus pair exposed by `previewIcons.increase` and `previewIcons.decrease`; callers may not import competing Plus/Minus variants. The locked custom Plus is exposed only as `bottomNavAdd` and the Bottom Nav selects it explicitly for the center Food action. Food's normal semantic route icon is the locked meal/food glyph rather than the navigation-only custom Plus.
+
+Section identity stays in the locked fitmacros glyph family. Top Picks now has its own locked custom section icon, while Meal Library consumes the same locked food icon already used by Food Log. Utility and interaction controls continue to use Lucide icons.
+
+Record reveal ownership is also unified. Today and Quick Log both use `MeasuredReveal` for Show More / Show Less, with a shared 200ms record reveal/focus timing. Quick Log still exposes records ten at a time; only its page eligibility differs from Today's all-overflow behavior. The former instant sliced paged branch is removed. Collapse anchor preservation, bottom-safe focus and reduced-motion behavior remain shared.
+
+Entry-row sections now compensate for the compact row's internal top inset at the `RecordList` owner, so the first visible thumbnail/text aligns optically with the shared 12px section header-to-content rhythm even though record rows intentionally have no top divider.
+
+Food photography replacement remains separate from this code corrective; existing `public/food-icons/**` assets are unchanged.
+
 ## 2026-10-04 authenticated section-rhythm corrective
 
 Authenticated section headers now share one canonical title-to-first-content rhythm. `previewAuthenticatedSectionGeometry.headerToContentGap` owns the 12px gap. `SectionCard`, `ExpandableSection` (including Guide and Food Log persistent/expanded/collapsed bodies), and Top Picks all consume that same shared value.

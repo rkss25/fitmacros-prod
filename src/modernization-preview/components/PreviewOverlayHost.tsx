@@ -204,7 +204,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
   const visible = state.foodTemplates.filter((item) => item.source === 'template').filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
   const logs = state.foodLogs.filter((item) => item.timestamp.startsWith(date));
   const totals = logs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
-  const Add = previewIcons.add;
+  const Increase = previewIcons.increase;
   return (
     <ComposerLayout title={`Add food · ${formatDate(date)}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
       <InlineNutritionMetrics calories={totals.calories} proteinG={totals.protein} carbsG={totals.carbs} fatG={totals.fats} style={styles.modalNutritionSummary} />
@@ -219,7 +219,7 @@ function AdjustmentAddFoodSheet({ date }: { date: string }) {
               tone="accent"
               size={30}
               onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id, date } })}
-              icon={<Add size={17} color="#FFFFFF" />}
+              icon={<Increase size={17} color="#FFFFFF" strokeWidth={2.3} />}
             />
           )}
         />

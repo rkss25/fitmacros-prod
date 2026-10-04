@@ -17,9 +17,11 @@ export const EXPANDABLE_COLLAPSE_DURATION = 150;
 export function MeasuredReveal({
   visible,
   children,
+  duration,
 }: {
   visible: boolean;
   children: ReactNode;
+  duration?: number;
 }) {
   const motion = usePreviewMotion();
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
@@ -30,10 +32,10 @@ export function MeasuredReveal({
     progress.value = motion.reducedMotion
       ? target
       : withTiming(target, {
-          duration: visible ? motion.standard : EXPANDABLE_COLLAPSE_DURATION,
+          duration: duration ?? (visible ? motion.standard : EXPANDABLE_COLLAPSE_DURATION),
           easing: visible ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
         });
-  }, [motion.reducedMotion, motion.standard, progress, visible]);
+  }, [duration, motion.reducedMotion, motion.standard, progress, visible]);
 
   const revealStyle = useAnimatedStyle(() => {
     const height = measuredHeight ?? 0;

@@ -219,8 +219,8 @@ function BottomNavDestination({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const scale = useSharedValue(1);
-  const Icon = previewIcons[item.icon];
   const isAdd = item.route === 'food';
+  const Icon = isAdd ? previewIcons.bottomNavAdd : previewIcons[item.icon];
 
   const destinationPressStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],

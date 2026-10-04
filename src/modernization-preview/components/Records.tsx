@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { previewIcons } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSectionGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
@@ -135,12 +135,12 @@ export function RecordRemoveAction({
   label,
   onPress,
   size = 28,
-  icon = 'remove',
+  icon = 'decrease',
 }: {
   label: string;
   onPress: () => void;
   size?: number;
-  icon?: 'remove' | 'delete';
+  icon?: 'decrease' | 'delete';
 }) {
   const ActionIcon = previewIcons[icon];
   return (
@@ -149,7 +149,7 @@ export function RecordRemoveAction({
       tone="danger"
       size={size}
       onPress={onPress}
-      icon={<ActionIcon size={Math.max(16, Math.round(size * 0.54))} color="#FFFFFF" strokeWidth={2.4} />}
+      icon={<ActionIcon size={Math.max(16, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.3} />}
     />
   );
 }
@@ -369,9 +369,7 @@ export function RecordList<T>({
     const focusMode = pendingFocusRef.current;
     if (!focusMode) return undefined;
 
-    const delay = motion.reducedMotion
-      ? 0
-      : focusMode === 'expand' ? motion.standard : EXPANDABLE_COLLAPSE_DURATION;
+    const delay = motion.reducedMotion ? 0 : motion.recordReveal;
     const timer = setTimeout(() => {
       pendingFocusRef.current = null;
 
@@ -388,7 +386,7 @@ export function RecordList<T>({
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [expanded, visibleCount, focusSection, motion.reducedMotion, motion.standard]);
+  }, [expanded, visibleCount, focusSection, motion.recordReveal, motion.reducedMotion]);
 
   const collapseOverflow = () => {
     const control = loadControlsRef.current;
@@ -420,20 +418,19 @@ export function RecordList<T>({
     });
   };
 
-  const loadMoreControl = (
+  const renderLoadControl = ({
+    showMore,
+    onPress,
+  }: {
+    showMore: boolean;
+    onPress: () => void;
+  }) => (
     <View ref={loadControlsRef} style={styles.loadControls}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={expanded ? 'Show fewer records' : 'Show all records'}
+        accessibilityLabel={showMore ? 'Show more records' : 'Show fewer records'}
         hitSlop={4}
-        onPress={() => {
-          if (expanded) {
-            collapseOverflow();
-            return;
-          }
-          pendingFocusRef.current = 'expand';
-          setExpanded(true);
-        }}
+        onPress={onPress}
         style={({ pressed }) => [
           styles.loadMore,
           {
@@ -441,10 +438,28 @@ export function RecordList<T>({
           },
         ]}
       >
-        <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{expanded ? 'Show Less' : 'Show More'}</PreviewText>
+        <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{showMore ? 'Show More' : 'Show Less'}</PreviewText>
       </Pressable>
     </View>
   );
+
+  const loadMoreControl = renderLoadControl({
+    showMore: !expanded,
+    onPress: () => {
+      if (expanded) {
+        collapseOverflow();
+        return;
+      }
+      pendingFocusRef.current = 'expand';
+      setExpanded(true);
+    },
+  });
+
+  const renderStaticRows = (rows: readonly T[], indexOffset = 0) => rows.map((item, index) => (
+    <View key={keyExtractor(item)}>
+      {renderItem(item, index + indexOffset)}
+    </View>
+  ));
 
   if (animateMutations) {
     const stablePrimaryKeys = items.slice(0, pageSize).map(keyExtractor);
@@ -474,7 +489,7 @@ export function RecordList<T>({
           {renderMutationRows(primaryVisualItems)}
         </View>
 
-        <MeasuredReveal visible={expanded}>
+        <MeasuredReveal visible={expanded} duration={motion.recordReveal}>
           <View style={[styles.recordRows, styles.overflowRows]}>
             {renderMutationRows(overflowVisualItems)}
           </View>
@@ -497,43 +512,47 @@ export function RecordList<T>({
 
   if (revealMode === 'paged' && !animateMutations) {
     const cappedVisibleCount = Math.min(Math.max(pageSize, visibleCount), items.length);
-    const visibleItems = items.slice(0, cappedVisibleCount);
+    const primaryItems = items.slice(0, Math.min(pageSize, items.length));
+    const overflowPages: Array<{ start: number; items: readonly T[] }> = [];
+
+    for (let start = pageSize; start < items.length; start += pageSize) {
+      overflowPages.push({ start, items: items.slice(start, Math.min(items.length, start + pageSize)) });
+    }
+
     const hasMore = cappedVisibleCount < items.length;
     const canCollapse = cappedVisibleCount > pageSize;
 
     return (
       <View ref={listRef} style={styles.listStack}>
         <View style={styles.recordRows}>
-          {visibleItems.map((item, index) => (
-            <View key={keyExtractor(item)}>
-              {renderItem(item, index)}
-            </View>
-          ))}
+          {renderStaticRows(primaryItems)}
         </View>
 
-        {items.length > pageSize ? (
-          <View ref={loadControlsRef} style={styles.loadControls}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={hasMore ? 'Show more records' : 'Show fewer records'}
-              hitSlop={4}
-              onPress={() => {
+        {overflowPages.map((page) => (
+          <MeasuredReveal
+            key={`page-${page.start}`}
+            visible={page.start < cappedVisibleCount}
+            duration={motion.recordReveal}
+          >
+            <View style={[styles.recordRows, styles.overflowRows]}>
+              {renderStaticRows(page.items, page.start)}
+            </View>
+          </MeasuredReveal>
+        ))}
+
+        {items.length > pageSize
+          ? renderLoadControl({
+              showMore: hasMore,
+              onPress: () => {
                 if (hasMore) {
                   pendingFocusRef.current = 'expand';
                   setVisibleCount((current) => Math.min(items.length, Math.max(pageSize, current) + pageSize));
                   return;
                 }
                 if (canCollapse) collapsePagedOverflow();
-              }}
-              style={({ pressed }) => [
-                styles.loadMore,
-                { backgroundColor: pressed ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral },
-              ]}
-            >
-              <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{hasMore ? 'Show More' : 'Show Less'}</PreviewText>
-            </Pressable>
-          </View>
-        ) : null}
+              },
+            })
+          : null}
       </View>
     );
   }
@@ -542,23 +561,17 @@ export function RecordList<T>({
   const primaryItems = hasOverflow ? items.slice(0, pageSize) : items;
   const overflowItems = hasOverflow ? items.slice(pageSize) : [];
 
-  const renderRows = (rows: readonly T[], indexOffset = 0) => rows.map((item, index) => (
-    <View key={keyExtractor(item)}>
-      {renderItem(item, index + indexOffset)}
-    </View>
-  ));
-
   return (
     <View ref={listRef} style={styles.listStack}>
       <View style={styles.recordRows}>
-        {renderRows(primaryItems)}
+        {renderStaticRows(primaryItems)}
       </View>
 
       {hasOverflow ? (
         <>
-          <MeasuredReveal visible={expanded}>
+          <MeasuredReveal visible={expanded} duration={motion.recordReveal}>
             <View style={[styles.recordRows, styles.overflowRows]}>
-              {renderRows(overflowItems, pageSize)}
+              {renderStaticRows(overflowItems, pageSize)}
             </View>
           </MeasuredReveal>
 
@@ -595,12 +608,12 @@ export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number
 }
 
 const styles = StyleSheet.create({
-  listStack: { gap: 0 },
+  listStack: { gap: 0, marginTop: -previewAuthenticatedSectionGeometry.entryRowVerticalInset },
   emptyState: { paddingVertical: 2 },
   recordRows: { gap: 0 },
   overflowRows: { paddingTop: 0 },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth },
-  compactRow: { minHeight: 64, paddingVertical: 10 },
+  compactRow: { minHeight: 64, paddingVertical: previewAuthenticatedSectionGeometry.entryRowVerticalInset },
   rowBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { flexShrink: 0 },
   copy: { flex: 1, minWidth: 0, gap: 0 },

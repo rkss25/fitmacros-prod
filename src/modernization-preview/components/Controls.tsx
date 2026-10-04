@@ -565,15 +565,15 @@ export function QuantityStepper({
   increaseLabel?: string;
 }) {
   const theme = usePreviewTheme();
-  const Remove = previewIcons.remove;
-  const Add = previewIcons.add;
+  const Decrease = previewIcons.decrease;
+  const Increase = previewIcons.increase;
 
   const action = (kind: 'decrease' | 'increase') => {
     const decrease = kind === 'decrease';
     const disabled = decrease && !canDecrease;
-    const Icon = decrease ? Remove : Add;
-    const iconSize = decrease ? 13 : 18;
-    const strokeWidth = decrease ? 2 : 2.3;
+    const Icon = decrease ? Decrease : Increase;
+    const iconSize = 18;
+    const strokeWidth = 2.3;
     return (
       <IconButton
         accessibilityLabel={decrease ? decreaseLabel : increaseLabel}

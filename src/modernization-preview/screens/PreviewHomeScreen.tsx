@@ -75,7 +75,7 @@ export default function PreviewHomeScreen() {
 
       <RecordSection
         title="Food Log"
-        icon={<FoodLogIcon size={20} color={theme.accent.foreground} />}
+        icon={<FoodLogIcon size={19} color={theme.accent.foreground} />}
         count={todayLogs.length}
         collapsible
         defaultExpanded
@@ -100,7 +100,6 @@ export default function PreviewHomeScreen() {
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}
                   size={30}
-                  icon="remove"
                   onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: log.name, action: 'delete-food-log', logId: log.id } })}
                 />
               )}

@@ -34,6 +34,7 @@ import {
   Monitor,
   Moon,
   Palette,
+  Plus,
   PencilLine,
   RefreshCw,
   Repeat2,
@@ -75,6 +76,7 @@ import {
   LockedMealLogIcon,
   LockedMoreIcon,
   LockedProteinIcon,
+  LockedTopPicksIcon,
 } from './lockedIcons';
 
 export type PreviewIconComponent = ComponentType<LucideProps>;
@@ -84,7 +86,7 @@ export const previewIcons = Object.freeze({
   topNotifications: Bell,
   home: LockedHomeIcon,
   history: LockedHistoryIcon,
-  add: LockedAddIcon,
+  bottomNavAdd: LockedAddIcon,
   insights: LockedInsightsIcon,
   more: LockedMoreIcon,
   overflow: EllipsisVertical,
@@ -97,7 +99,8 @@ export const previewIcons = Object.freeze({
   forward: ChevronRight,
   edit: PencilLine,
   delete: Trash2,
-  remove: Minus,
+  increase: Plus,
+  decrease: Minus,
   signOut: LogOut,
   profile: UserRound,
   account: ContactRound,
@@ -130,6 +133,7 @@ export const previewIcons = Object.freeze({
   favorite: Star,
   autoLog: Repeat2,
   guide: LockedGuideIcon,
+  topPicks: LockedTopPicksIcon,
   guidePositive: Smile,
   guideNeutral: Meh,
   guideNegative: Frown,
