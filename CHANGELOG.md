@@ -1,3 +1,13 @@
+## 2026-10-04 — Lock professional food photography into Modernization Preview
+
+- Locked the approved Option B photography direction into 21 canonical Preview food-photo assets: warm lifestyle food photography, portrait-like shallow depth of field, softly blurred backgrounds, no baked UI/text, and one reusable square source per food.
+- Optimized every locked photo to 384×384 WebP at quality 72 / method 6. The complete 21-image library is 571,146 bytes (~558 KiB) and every individual image stays below 64 KiB.
+- Added a shared `assets/foodArtwork.ts` owner so Top Picks, Meal Library, Today Food Log, Food Details and the Log Food composer resolve the same photo from the stable food/template id instead of maintaining screen-specific image mappings.
+- Preserved the existing `public/food-icons/**` library as fallback coverage for foods that do not yet have approved photography; the legacy icon library was not replaced.
+- Added 11 Preview-only dummy food templates so the newly approved second photography batch is browsable through the existing 10-at-a-time Quick Log Meal Library paging without changing production food/domain behavior.
+- Added a canonical photo manifest and validator guards for the approved asset set, WebP optimization/file-size budget, shared artwork owner and stable-id consumption.
+- No production Brain/domain/Firebase/auth/billing/persistence behavior, dependency, lockfile, Bottom Nav behavior or approved Food Log interaction was changed.
+
 ## 2026-10-04 — Consolidate Preview icon and record-reveal ownership
 
 - Re-established one canonical Plus/Minus family for ordinary Preview actions: Lucide Plus/Minus are owned by the semantic icon registry and shared by quantity, food-log add and logged-entry remove actions at matching geometry/stroke. The locked custom Plus is now isolated to the special center Bottom Nav action.

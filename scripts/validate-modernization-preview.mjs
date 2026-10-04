@@ -16,6 +16,7 @@ const required = [
   'src/modernization-preview/foundation/theme.ts',
   'src/modernization-preview/foundation/icons.tsx',
   'src/modernization-preview/foundation/material.ts',
+  'src/modernization-preview/assets/foodArtwork.ts',
   'src/modernization-preview/state/types.ts',
   'src/modernization-preview/state/fixtures.ts',
   'src/modernization-preview/state/previewReducer.ts',
@@ -423,7 +424,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', "'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'confirmationDescription']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodThumbnail label={log.name} size={82}', 'FoodDetailMetric', 'label="Serving"', 'label="Logged at"', 'foodMetaRow', 'hexToRgba(color', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodThumbnail foodId={log.templateId} label={log.name} size={82}', 'FoodDetailMetric', 'label="Serving"', 'label="Logged at"', 'foodMetaRow', 'hexToRgba(color', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
   for (const token of ['backgroundColor: theme.colors.surfaceNeutral', 'borderColor: theme.colors.divider', 'styles.confirmationCopy']) if (!host.includes(token)) fail(`Food details/confirmation theme-cohesion contract is missing: ${token}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
@@ -485,15 +486,15 @@ if (exists('src/modernization-preview/foundation/tokens.ts')) {
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
   const canonicalIconKeys = [
-    'topSearch', 'topNotifications', 'home', 'history', 'add', 'insights', 'more', 'overflow', 'back', 'calendar',
-    'expand', 'collapse', 'edit', 'delete', 'remove', 'signOut', 'profile', 'account', 'subscription', 'premium', 'settings', 'theme',
+    'topSearch', 'topNotifications', 'home', 'history', 'bottomNavAdd', 'insights', 'more', 'overflow', 'back', 'calendar',
+    'expand', 'collapse', 'edit', 'delete', 'increase', 'decrease', 'signOut', 'profile', 'account', 'subscription', 'premium', 'settings', 'theme',
     'systemTheme', 'lightTheme', 'darkTheme', 'accent', 'cookies', 'support', 'faq', 'troubleshooting', 'status', 'contact',
-    'feedback', 'terms', 'privacy', 'magicEmail', 'photo', 'barcode', 'voice', 'manual', 'favorite', 'autoLog', 'guide', 'guidePositive', 'guideNeutral', 'guideNegative',
+    'feedback', 'terms', 'privacy', 'magicEmail', 'photo', 'barcode', 'voice', 'manual', 'favorite', 'autoLog', 'guide', 'topPicks', 'guidePositive', 'guideNeutral', 'guideNegative',
     'calories', 'eaten', 'burned', 'protein', 'carbs', 'fats', 'weight', 'activity', 'goal', 'exportPdf', 'reset',
     'restorePurchase', 'info', 'imagePlaceholder',
   ];
   for (const key of canonicalIconKeys) if (!icons.includes(`${key}:`)) fail(`Canonical Preview icon registry is missing semantic key: ${key}`);
-  if (!icons.includes('remove: Minus')) fail('Generic logged-record remove action must retain the shared Minus semantic icon.');
+  for (const token of ['increase: Plus', 'decrease: Minus', 'bottomNavAdd: LockedAddIcon', 'topPicks: LockedTopPicksIcon']) if (!icons.includes(token)) fail(`Canonical Preview icon ownership is missing: ${token}`);
   for (const token of ['LockedHomeIcon', 'LockedHistoryIcon', 'LockedAddIcon', 'LockedInsightsIcon', 'LockedMoreIcon', 'LockedGuideIcon', 'LockedEatenIcon', 'LockedMealLogIcon', 'LockedCaloriesIcon', 'LockedBurnedIcon', 'LockedProteinIcon', 'LockedCarbsIcon', 'LockedFatsIcon']) {
     if (!icons.includes(token)) fail(`Locked fitmacros icon family is missing from the semantic registry: ${token}`);
   }
@@ -695,6 +696,9 @@ if (exists('src/modernization-preview/state/fixtures.ts')) {
     'auto-log-configured', 'async-error-quota', 'theme-accent-review', 'destructive-review',
   ]) if (!fixtures.includes(`key: '${scenario}'`)) fail(`Preview fixture catalog is missing deterministic scenario: ${scenario}`);
   if (fixtures.includes('structuredClone')) fail('Preview fixtures use structuredClone, which is avoided for cross-runtime compatibility.');
+  for (const foodId of ['food-scrambled-eggs', 'food-apple', 'food-blueberries', 'food-steak', 'food-broccoli', 'food-shrimp', 'food-pasta-tomato', 'food-brown-rice', 'food-sweet-potato', 'food-tuna-salad', 'food-cottage-cheese-fruit']) {
+    if (!fixtures.includes(`id: '${foodId}'`)) fail(`Preview photography fixture catalog is missing food: ${foodId}`);
+  }
 }
 
 if (exists('src/modernization-preview/state/onboardingModel.ts')) {
@@ -833,15 +837,57 @@ if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
     if (foodLogComposer.includes(forbidden)) fail(`Food Log composer must not restore redundant or oversized nutrition/category presentation: ${forbidden}`);
   }
 }
-if (exists('public/food-icons/food-photo-atlas.webp')) fail('Food-image replacement work is deferred and must stay out of the current UI corrective scope.');
+const canonicalFoodPhotoFiles = [
+  'chicken-breast.webp', 'oatmeal.webp', 'banana.webp', 'avocado.webp', 'greek-yogurt.webp', 'salmon.webp',
+  'protein-shake.webp', 'scrambled-eggs.webp', 'mixed-greens-salad.webp', 'chicken-rice-bowl.webp',
+  'turkey-sandwich.webp', 'apple.webp', 'blueberries.webp', 'steak.webp', 'broccoli.webp', 'shrimp.webp',
+  'pasta-tomato-sauce.webp', 'brown-rice.webp', 'sweet-potato.webp', 'tuna-salad.webp', 'cottage-cheese-fruit.webp',
+];
+if (!exists('public/food-photos/manifest.json')) fail('Canonical Preview food-photo manifest is missing.');
+else {
+  const manifest = JSON.parse(read('public/food-photos/manifest.json'));
+  if (manifest?.style !== 'Option B — warm lifestyle food photography with portrait-like shallow depth of field and softly blurred background') fail('Preview food-photo style lock does not match the approved Option B direction.');
+  if (manifest?.optimization?.dimensions !== '384x384' || manifest?.optimization?.format !== 'WebP' || manifest?.optimization?.quality !== 72 || manifest?.optimization?.method !== 6) fail('Preview food-photo optimization contract must remain 384x384 WebP quality 72, method 6.');
+  if (!Array.isArray(manifest?.assets) || manifest.assets.length !== canonicalFoodPhotoFiles.length) fail('Preview food-photo manifest must contain exactly the locked canonical asset set.');
+}
+for (const file of canonicalFoodPhotoFiles) {
+  const relative = `public/food-photos/${file}`;
+  if (!exists(relative)) {
+    fail(`Missing canonical Preview food photo: ${relative}`);
+    continue;
+  }
+  if (fs.statSync(path.join(root, relative)).size > 65536) fail(`Preview food photo exceeds the 64KiB loading budget: ${relative}`);
+}
+if (exists('src/modernization-preview/assets/foodArtwork.ts')) {
+  const foodArtwork = read('src/modernization-preview/assets/foodArtwork.ts');
+  for (const token of ['PHOTO_ART_BY_ID', 'PHOTO_ART_BY_LABEL', 'LEGACY_FOOD_ICON_ART', 'resolvePreviewFoodArtwork', 'previewAttachedFoodFallback', "require('../../../public/food-photos/chicken-breast.webp')", "require('../../../public/food-photos/cottage-cheese-fruit.webp')"]) {
+    if (!foodArtwork.includes(token)) fail(`Canonical shared food-artwork owner is incomplete: ${token}`);
+  }
+}
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ["require('../../../public/food-icons/chicken-breast.webp')", "require('../../../public/food-icons/oatmeal.webp')", 'styles.thumbImage', 'resizeMode="cover"', 'backgroundColor: theme.colors.surfaceEntry']) {
-    if (!records.includes(token)) fail(`Deferred-image / bright entry-row contract is missing: ${token}`);
+  for (const token of ['resolvePreviewFoodArtwork', 'previewAttachedFoodFallback', 'foodId?: string', 'resolvePreviewFoodArtwork(foodId, label)', 'styles.thumbImage', 'resizeMode="cover"']) {
+    if (!records.includes(token)) fail(`Canonical food-photo Record thumbnail contract is missing: ${token}`);
   }
-  for (const forbidden of ['food-photo-atlas.webp', 'FOOD_ATLAS_COLUMNS', 'FOOD_ATLAS_ROWS', 'FoodAtlasImage']) {
-    if (records.includes(forbidden)) fail(`Food-image replacement must remain deferred from the current UI corrective: ${forbidden}`);
+  for (const forbidden of ['const FOOD_ART', 'resolveFoodArt(', 'food-photo-atlas.webp', 'FOOD_ATLAS_COLUMNS', 'FOOD_ATLAS_ROWS', 'FoodAtlasImage']) {
+    if (records.includes(forbidden)) fail(`Records must not restore local or atlas-based food-artwork ownership: ${forbidden}`);
   }
+}
+if (exists('src/modernization-preview/components/DomainRows.tsx')) {
+  const rows = read('src/modernization-preview/components/DomainRows.tsx');
+  if (!rows.includes("const artworkFoodId = 'templateId' in food ? food.templateId : food.id") || !rows.includes('FoodThumbnail foodId={artworkFoodId}')) fail('FoodEntryRow must pass the stable food/template id into the shared artwork resolver.');
+}
+if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
+  const shelf = read('src/modernization-preview/components/FoodShelf.tsx');
+  if (!shelf.includes('FoodThumbnail foodId={food.id}')) fail('Top Picks must use the same stable-id food photography as all other food surfaces.');
+}
+if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
+  const composer = read('src/modernization-preview/components/FoodLogComposer.tsx');
+  if (!composer.includes('FoodThumbnail foodId={template.id}')) fail('Food Log composer must use the canonical food photo for the selected template.');
+}
+if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
+  const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  if (!host.includes('FoodThumbnail foodId={log.templateId} label={log.name} size={82}')) fail('Food Details must use the canonical food photo for the logged template.');
 }
 
 if (exists('src/modernization-preview/components/ProfileMorePremium.tsx')) {

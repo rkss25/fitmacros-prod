@@ -148,7 +148,7 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   return (
     <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={520} onClose={close}>
       <View style={styles.foodDetailTop}>
-        <FoodThumbnail label={log.name} size={82} photoAttached />
+        <FoodThumbnail foodId={log.templateId} label={log.name} size={82} photoAttached />
         <View style={styles.foodDetailCopy}>
           <PreviewText variant="section">{log.name}</PreviewText>
           <PreviewText variant="detail" tone="muted">{description}</PreviewText>

@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 canonical Preview food-photography library
+
+The previously deferred food-photography work is now explicitly approved and completed for Modernization Preview. This section supersedes the older deferral notes below while preserving them as historical checkpoint records.
+
+The canonical photography direction is **Option B**: warm lifestyle food photography with portrait-like shallow depth of field and softly blurred backgrounds. Each food uses one reusable square source image across Top Picks, Meal Library, Today Food Log, Food Details and Log Food confirmation. Screen components own crop/size only; they do not own alternate artwork for the same food.
+
+The approved Preview library contains 21 optimized photographs under `public/food-photos/**`, including the locked Chicken Breast sample plus both approved ten-image batches. Every asset is 384×384 WebP at quality 72 / method 6, every image remains below 64 KiB, and the complete set is 571,146 bytes (~558 KiB). `public/food-photos/manifest.json` records the locked style, optimization contract, byte size and SHA-256 for every asset.
+
+`src/modernization-preview/assets/foodArtwork.ts` is the single shared artwork owner. It resolves approved photography primarily by stable Preview food/template id and provides label aliases only as a fallback for ad-hoc Preview entries. Existing `public/food-icons/**` assets remain intact as fallback coverage for foods that do not yet have approved photography; this is not a blanket replacement of the legacy icon library.
+
+Eleven Preview-only dummy templates expose the newly approved second-batch foods through the existing Meal Library. This changes Preview fixture breadth only. Quick Log remains 10-at-a-time, Top Picks ranking remains unchanged, and no production food database/domain logic is introduced or modified.
+
 ## 2026-10-04 shared icon and record-reveal ownership corrective
 
 Preview icon ownership is now explicit. Ordinary increase/decrease actions use the one Lucide Plus/Minus pair exposed by `previewIcons.increase` and `previewIcons.decrease`; callers may not import competing Plus/Minus variants. The locked custom Plus is exposed only as `bottomNavAdd` and the Bottom Nav selects it explicitly for the center Food action. Food's normal semantic route icon is the locked meal/food glyph rather than the navigation-only custom Plus.

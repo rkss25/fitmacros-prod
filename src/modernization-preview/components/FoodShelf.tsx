@@ -112,7 +112,7 @@ export function FoodShelfCard({
 }) {
   return (
     <View style={styles.card}>
-      <FoodThumbnail label={food.name} size={120} photoAttached={food.photoAttached} />
+      <FoodThumbnail foodId={food.id} label={food.name} size={120} photoAttached={food.photoAttached} />
       <View style={styles.addAction}>
         <FoodLogActionButton food={food} actionState={actionState} onPress={onLog} size={32} />
       </View>

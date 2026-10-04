@@ -58,10 +58,11 @@ export function FoodEntryRow({
     ? `${formatTime(logged.timestamp)}  ·  ${logged.category}`
     : template?.serving || '1 serving';
   const source = template ? (template.source === 'system' ? 'System' : template.source === 'recent' ? 'Recent' : 'Template') : undefined;
+  const artworkFoodId = 'templateId' in food ? food.templateId : food.id;
 
   return (
     <RecordRowShell
-      leading={<FoodThumbnail label={food.name} size={46} photoAttached={food.photoAttached} />}
+      leading={<FoodThumbnail foodId={artworkFoodId} label={food.name} size={46} photoAttached={food.photoAttached} />}
       title={food.name}
       detail={detail}
       onPress={onPress}

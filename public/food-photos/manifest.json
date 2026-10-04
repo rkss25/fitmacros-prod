@@ -1,0 +1,182 @@
+{
+  "style": "Option B — warm lifestyle food photography with portrait-like shallow depth of field and softly blurred background",
+  "usage": "Modernization Preview canonical preview food photography",
+  "optimization": {
+    "dimensions": "384x384",
+    "format": "WebP",
+    "quality": 72,
+    "method": 6,
+    "max_bytes": 65536
+  },
+  "total_bytes": 571146,
+  "assets": [
+    {
+      "file": "apple.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 21330,
+      "sha256": "472c215c40de59d20e60bf2e52b7b886d61cd2a4b0f1c127439b07bad4cb2983"
+    },
+    {
+      "file": "avocado.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 22010,
+      "sha256": "1680f81ed076763c873dc901e9f949c14a0155f00ea6a2e974dfc38203ad634b"
+    },
+    {
+      "file": "banana.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 18710,
+      "sha256": "c02ec63fb29187e09e7740ddd29929691c9a2c9021a236820b8deadf511b0ead"
+    },
+    {
+      "file": "blueberries.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 22230,
+      "sha256": "421a414e4eb9c2de38bc01cffe36ea06b347b65641b41e9e0dea507ae9277341"
+    },
+    {
+      "file": "broccoli.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 37160,
+      "sha256": "ac66996b124533d5d60434252406ed026695b68f265b6a0d4e2d34e9c6868977"
+    },
+    {
+      "file": "brown-rice.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 22058,
+      "sha256": "cf4588e133ae2886a3e767d6ddb27c9af31aeb9edb3a762037f5e4bc60248063"
+    },
+    {
+      "file": "chicken-breast.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 26020,
+      "sha256": "d1b57da0b1187aed87285aadefacaca991130f854d04b928a2d0ffab81205352"
+    },
+    {
+      "file": "chicken-rice-bowl.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 34454,
+      "sha256": "c5a1028109a095a085494a61690aad80a1910c6d0c8b8efe15d5789ec3c9fde7"
+    },
+    {
+      "file": "cottage-cheese-fruit.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 21734,
+      "sha256": "86841df986e4c13e6e2657e8481294318aefe2edb20091f885fcf391289a7267"
+    },
+    {
+      "file": "greek-yogurt.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 26664,
+      "sha256": "8653d4ca5508ce97a25d0bf469a3b13a2cc10862e6f65de92d265591ada3ed5c"
+    },
+    {
+      "file": "mixed-greens-salad.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 32154,
+      "sha256": "947d6d3d2e0c45f9620019cad850054032b11476d5fe1c6b302d53a40df4684c"
+    },
+    {
+      "file": "oatmeal.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 28510,
+      "sha256": "7dbcb6878fe90b8cd721b83cf5d7ce2b52d77a6aecbb41d9cf50ef86329acb04"
+    },
+    {
+      "file": "pasta-tomato-sauce.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 28464,
+      "sha256": "9867c70d8c6506688bbfd37333cc0986f941706d99769b0a2f0548776259b0a8"
+    },
+    {
+      "file": "protein-shake.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 21964,
+      "sha256": "f8c095efd0203088f2927c41c5c3ee85c4a3a61d24f809d778ea28b5de6461f0"
+    },
+    {
+      "file": "salmon.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 29790,
+      "sha256": "7bc2111d058341d92fee9753bd555e3f43847740be30a9163db405a8a4abd8fb"
+    },
+    {
+      "file": "scrambled-eggs.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 25990,
+      "sha256": "1a705ac08e06e5acfb739a94407ca974f12dcf7cf696a11ef20047905741200d"
+    },
+    {
+      "file": "shrimp.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 30486,
+      "sha256": "29ba1206446886e3896aae2c6b20fb804c7a99f3be5f37ef612f44f04f268078"
+    },
+    {
+      "file": "steak.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 31836,
+      "sha256": "4f2248dec432b8b8c59bcf6dabf89aaf2b9c6cf86b91542686a01cbc59f7baf6"
+    },
+    {
+      "file": "sweet-potato.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 33164,
+      "sha256": "a3eb62fa958a76ec00ea3088462bdcded9bf764eae801e0922be8ca6b416792d"
+    },
+    {
+      "file": "tuna-salad.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 26498,
+      "sha256": "3384c0adffe5f2f638e5c89e49642a9f8f747d35256b4bb0bb5d69c507b47e69"
+    },
+    {
+      "file": "turkey-sandwich.webp",
+      "width": 384,
+      "height": 384,
+      "format": "webp",
+      "bytes": 29920,
+      "sha256": "c1600402ea74c3f238dbff29d78dd3b83e9486c419cf4012dce216a07ab5cab0"
+    }
+  ]
+}

@@ -72,7 +72,7 @@ export function FoodLogComposer({
       )}
     >
       <View style={styles.foodTop}>
-        <FoodThumbnail label={template.name} size={82} photoAttached={template.photoAttached} />
+        <FoodThumbnail foodId={template.id} label={template.name} size={82} photoAttached={template.photoAttached} />
         <View style={styles.foodCopy}>
           <PreviewText variant="label" style={styles.foodName}>{template.name}</PreviewText>
           <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodDescription}>{template.description || template.serving}</PreviewText>

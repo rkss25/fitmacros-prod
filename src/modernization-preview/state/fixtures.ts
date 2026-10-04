@@ -195,6 +195,61 @@ export const previewFoodTemplates: PreviewFoodTemplate[] = [
     autoLogOccurrences: [],
   },
   {
+    id: 'food-scrambled-eggs', name: 'Scrambled Eggs', description: 'Soft scrambled with chives', serving: '2 eggs',
+    calories: 180, proteinG: 12, carbsG: 2, fatG: 13, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-09-06T07:30:00.000Z', loggedCount: 6, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-apple', name: 'Apple', description: 'Fresh, medium', serving: '1 medium',
+    calories: 95, proteinG: 0, carbsG: 25, fatG: 0, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-09-05T10:00:00.000Z', loggedCount: 4, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-blueberries', name: 'Blueberries', description: 'Fresh berries', serving: '1 cup',
+    calories: 84, proteinG: 1, carbsG: 21, fatG: 0, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-09-04T10:00:00.000Z', loggedCount: 5, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-steak', name: 'Grilled Steak', description: 'Lean grilled steak', serving: '100 g',
+    calories: 271, proteinG: 26, carbsG: 0, fatG: 19, favorite: false, source: 'template', enabled: true,
+    createdAt: '2026-09-03T18:00:00.000Z', loggedCount: 5, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-broccoli', name: 'Roasted Broccoli', description: 'Roasted with olive oil', serving: '1 cup',
+    calories: 90, proteinG: 4, carbsG: 11, fatG: 4, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-09-02T18:00:00.000Z', loggedCount: 3, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-shrimp', name: 'Grilled Shrimp', description: 'Garlic herb grilled', serving: '100 g',
+    calories: 120, proteinG: 24, carbsG: 1, fatG: 2, favorite: false, source: 'template', enabled: true,
+    createdAt: '2026-09-01T18:00:00.000Z', loggedCount: 4, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-pasta-tomato', name: 'Pasta with Tomato Sauce', description: 'Tomato basil pasta', serving: '1.5 cups',
+    calories: 420, proteinG: 14, carbsG: 75, fatG: 8, favorite: false, source: 'template', enabled: true,
+    createdAt: '2026-08-30T18:00:00.000Z', loggedCount: 3, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-brown-rice', name: 'Brown Rice', description: 'Cooked', serving: '1 cup',
+    calories: 216, proteinG: 5, carbsG: 45, fatG: 2, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-08-29T18:00:00.000Z', loggedCount: 4, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-sweet-potato', name: 'Roasted Sweet Potato', description: 'Herb roasted wedges', serving: '1 cup',
+    calories: 180, proteinG: 3, carbsG: 41, fatG: 2, favorite: false, source: 'system', enabled: true,
+    createdAt: '2026-08-28T18:00:00.000Z', loggedCount: 3, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-tuna-salad', name: 'Tuna Salad', description: 'Tuna, celery and herbs', serving: '1 cup',
+    calories: 320, proteinG: 35, carbsG: 5, fatG: 18, favorite: false, source: 'template', enabled: true,
+    createdAt: '2026-08-27T12:00:00.000Z', loggedCount: 3, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
+    id: 'food-cottage-cheese-fruit', name: 'Cottage Cheese with Fruit', description: 'Cottage cheese and mixed berries', serving: '1 bowl',
+    calories: 220, proteinG: 24, carbsG: 20, fatG: 5, favorite: false, source: 'template', enabled: true,
+    createdAt: '2026-08-26T08:00:00.000Z', loggedCount: 3, autoLogEnabled: false, autoLogOccurrences: [],
+  },
+  {
     id: 'food-chicken-thigh', name: 'Chicken Thigh', description: 'Roasted, skinless', serving: '100 g',
     calories: 209, proteinG: 26, carbsG: 0, fatG: 11, favorite: false, source: 'template', enabled: true,
     createdAt: '2026-09-06T08:00:00.000Z', loggedCount: 8, autoLogEnabled: false, autoLogOccurrences: [],

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { previewAttachedFoodFallback, resolvePreviewFoodArtwork } from '../assets/foodArtwork';
 import { previewIcons } from '../foundation/icons';
 import { previewAuthenticatedSectionGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
@@ -9,42 +10,6 @@ import { SectionCard } from './Cards';
 import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
 import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
-
-const FOOD_ART: Record<string, number> = {
-  'chicken breast': require('../../../public/food-icons/chicken-breast.webp'),
-  'chicken thigh': require('../../../public/food-icons/fried-chicken.webp'),
-  'chicken shredded': require('../../../public/food-icons/chicken-breast.webp'),
-  'chicken tenderloin': require('../../../public/food-icons/chicken-breast.webp'),
-  'ground chicken': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
-  'ground chicken (93% lean)': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
-  'chicken wings': require('../../../public/food-icons/fried-chicken.webp'),
-  'oats': require('../../../public/food-icons/oatmeal.webp'),
-  'banana': require('../../../public/food-icons/banana.webp'),
-  'avocado': require('../../../public/food-icons/avocado.webp'),
-  'greek yogurt': require('../../../public/food-icons/yogurt-bowl.webp'),
-  'protein yogurt': require('../../../public/food-icons/yogurt-bowl.webp'),
-  'salmon': require('../../../public/food-icons/salmon-fillet.webp'),
-  'protein shake': require('../../../public/food-icons/protein-shake.webp'),
-  'chicken & rice bowl': require('../../../public/food-icons/meal-chicken-rice-broccoli.webp'),
-  'turkey sandwich': require('../../../public/food-icons/sandwich.webp'),
-  'egg': require('../../../public/food-icons/egg.webp'),
-  'egg (large)': require('../../../public/food-icons/egg.webp'),
-  'mixed greens': require('../../../public/food-icons/salad.webp'),
-};
-
-function resolveFoodArt(label: string) {
-  const normalized = label.trim().toLowerCase();
-  if (FOOD_ART[normalized]) return FOOD_ART[normalized];
-  if (normalized.includes('chicken')) return FOOD_ART['chicken breast'];
-  if (normalized.includes('yogurt')) return FOOD_ART['greek yogurt'];
-  if (normalized.includes('oat')) return FOOD_ART.oats;
-  if (normalized.includes('salmon')) return FOOD_ART.salmon;
-  if (normalized.includes('banana')) return FOOD_ART.banana;
-  if (normalized.includes('avocado')) return FOOD_ART.avocado;
-  if (normalized.includes('egg')) return FOOD_ART.egg;
-  if (normalized.includes('green') || normalized.includes('salad')) return FOOD_ART['mixed greens'];
-  return undefined;
-}
 
 export function RecordSection({
   title,
@@ -596,8 +561,8 @@ export function RecordVisualSlot({ children, size = 46, label }: { children: Rea
   return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceNeutral }]}>{children}</View>;
 }
 
-export function FoodThumbnail({ label, size = 46, placeholder = false, photoAttached = false }: { label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
-  const source = placeholder ? undefined : resolveFoodArt(label) || (photoAttached ? FOOD_ART['chicken & rice bowl'] : undefined);
+export function FoodThumbnail({ foodId, label, size = 46, placeholder = false, photoAttached = false }: { foodId?: string; label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
+  const source = placeholder ? undefined : resolvePreviewFoodArtwork(foodId, label) || (photoAttached ? previewAttachedFoodFallback : undefined);
   return <RecordVisualSlot size={size} label={source ? `${label} visual` : 'No photo attached'}>{source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
 }
 
