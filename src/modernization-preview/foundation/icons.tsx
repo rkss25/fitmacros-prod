@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import {
   Activity,
+  AlignLeft,
   ArrowLeft,
   ContactRound,
   Bell,
@@ -13,6 +14,7 @@ import {
   ChevronUp,
   CircleCheckBig,
   CircleHelp,
+  Clock3,
   Cookie,
   CreditCard,
   Crown,
@@ -140,6 +142,9 @@ export const previewIcons = Object.freeze({
   calories: LockedCaloriesIcon,
   eaten: LockedEatenIcon,
   mealLog: LockedMealLogIcon,
+  foodDescription: AlignLeft,
+  foodServing: Scale,
+  foodTimestamp: Clock3,
   burned: LockedBurnedIcon,
   protein: LockedProteinIcon,
   carbs: LockedCarbsIcon,

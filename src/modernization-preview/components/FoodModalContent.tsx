@@ -116,6 +116,21 @@ function AutoRevealText({
   );
 }
 
+function FoodDetailMetaRow({
+  icon,
+  children,
+}: {
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.detailMetaRow}>
+      <View style={styles.detailMetaIcon}>{icon}</View>
+      <View style={styles.detailMetaValue}>{children}</View>
+    </View>
+  );
+}
+
 export function FoodModalSummary({
   foodId,
   name,
@@ -123,7 +138,9 @@ export function FoodModalSummary({
   photoAttached = false,
   photoSize = 82,
   servingText,
+  timestampText,
   contextText,
+  presentation = 'centered',
 }: {
   foodId?: string;
   name: string;
@@ -131,25 +148,59 @@ export function FoodModalSummary({
   photoAttached?: boolean;
   photoSize?: number;
   servingText?: string;
+  timestampText?: string;
   contextText?: ReactNode;
+  presentation?: 'centered' | 'details';
 }) {
+  const theme = usePreviewTheme();
+  const detailsPresentation = presentation === 'details';
+  const DescriptionIcon = previewIcons.foodDescription;
+  const ServingIcon = previewIcons.foodServing;
+  const TimestampIcon = previewIcons.foodTimestamp;
+
   return (
-    <View style={styles.summary}>
+    <View style={[styles.summary, detailsPresentation && styles.summaryDetails]}>
       <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} />
-      <View style={styles.summaryCopy}>
+      <View style={[styles.summaryCopy, detailsPresentation && styles.summaryCopyDetails]}>
         <AutoRevealText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
           {name}
         </AutoRevealText>
-        {description ? (
-          <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.description}>
-            {description}
-          </AutoRevealText>
-        ) : null}
-        {servingText ? (
-          <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.servingText}>
-            {servingText}
-          </PreviewText>
-        ) : null}
+
+        {detailsPresentation ? (
+          <>
+            {description ? (
+              <FoodDetailMetaRow icon={<DescriptionIcon size={13} color={theme.colors.textMuted} />}>
+                <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.detailMetaText}>
+                  {description}
+                </AutoRevealText>
+              </FoodDetailMetaRow>
+            ) : null}
+            {servingText ? (
+              <FoodDetailMetaRow icon={<ServingIcon size={13} color={theme.colors.textMuted} />}>
+                <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{servingText}</PreviewText>
+              </FoodDetailMetaRow>
+            ) : null}
+            {timestampText ? (
+              <FoodDetailMetaRow icon={<TimestampIcon size={13} color={theme.colors.textMuted} />}>
+                <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{timestampText}</PreviewText>
+              </FoodDetailMetaRow>
+            ) : null}
+          </>
+        ) : (
+          <>
+            {description ? (
+              <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.description}>
+                {description}
+              </AutoRevealText>
+            ) : null}
+            {servingText ? (
+              <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.servingText}>
+                {servingText}
+              </PreviewText>
+            ) : null}
+          </>
+        )}
+
         {contextText ? <View style={styles.contextText}>{contextText}</View> : null}
       </View>
     </View>
@@ -227,7 +278,7 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   );
 }
 
-export function FoodLoggedTimestamp({ timestamp }: { timestamp: string }) {
+export function formatFoodLoggedTimestamp(timestamp: string) {
   const date = new Date(timestamp);
   const day = String(date.getUTCDate()).padStart(2, '0');
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -240,12 +291,7 @@ export function FoodLoggedTimestamp({ timestamp }: { timestamp: string }) {
     timeZone: 'UTC',
   });
 
-  return (
-    <View style={styles.loggedTimestamp}>
-      <PreviewText variant="caption" tone="muted" style={styles.loggedTimestampText}>{`${day}-${month}-${year}`}</PreviewText>
-      <PreviewText variant="caption" tone="muted" style={styles.loggedTimestampText}>{time}</PreviewText>
-    </View>
-  );
+  return `${day}-${month}-${year} ${time}`;
 }
 
 export function formatFoodServingQuantity(value = 1) {
@@ -316,7 +362,13 @@ export function buildFoodFullDetails({
 
 const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
+  summaryDetails: { alignItems: 'flex-start' },
   summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
+  summaryCopyDetails: { justifyContent: 'flex-start', gap: 3 },
+  detailMetaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minWidth: 0 },
+  detailMetaIcon: { width: 14, height: 15, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  detailMetaValue: { flex: 1, minWidth: 0 },
+  detailMetaText: { fontSize: 12, lineHeight: 15 },
   horizontalReveal: { width: '100%', overflow: 'hidden' },
   horizontalRevealContent: { flexGrow: 0, paddingRight: previewSpacing.sm },
   verticalReveal: { width: '100%', overflow: 'hidden' },
@@ -331,6 +383,4 @@ const styles = StyleSheet.create({
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
   detailsReadAction: { alignSelf: 'flex-end', minHeight: 24, justifyContent: 'center', paddingHorizontal: 2 },
   detailsReadActionText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  loggedTimestamp: { alignItems: 'flex-end' },
-  loggedTimestampText: { fontSize: 10.5, lineHeight: 13, textAlign: 'right' },
 });

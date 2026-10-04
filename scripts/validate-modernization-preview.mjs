@@ -862,7 +862,7 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
   fail('Shared FoodModalContent owner is missing.');
 } else {
   const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
-  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function FoodLoggedTimestamp', 'export function formatFoodServingQuantity', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'AutoRevealText', 'resolvedViewportSize', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'DETAILS_COLLAPSED_LINES = 5', 'DETAILS_EXPANDED_LINES = 10', "'… read more'", "'read less'", 'detailsCollapsedViewport', 'detailsExpandedScroll', "padStart(2, '0')", "timeZone: 'UTC'"]) {
+  for (const token of ['export function FoodModalSummary', "presentation?: 'centered' | 'details'", "presentation === 'details'", 'previewIcons.foodDescription', 'previewIcons.foodServing', 'previewIcons.foodTimestamp', 'summaryDetails', 'summaryCopyDetails', 'detailMetaRow', 'timestampText', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function formatFoodLoggedTimestamp', 'export function formatFoodServingQuantity', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'AutoRevealText', 'resolvedViewportSize', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'DETAILS_COLLAPSED_LINES = 5', 'DETAILS_EXPANDED_LINES = 10', "'… read more'", "'read less'", 'detailsCollapsedViewport', 'detailsExpandedScroll', "padStart(2, '0')", "timeZone: 'UTC'"]) {
     if (!foodModalContent.includes(token)) fail(`Shared food-modal presentation contract is missing: ${token}`);
   }
 }
@@ -883,7 +883,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'FoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'topRightMetadata={log ? <FoodLoggedTimestamp timestamp={log.timestamp} /> : undefined}', 'title=""', 'showCloseButton={false}', 'showHandle']) {
+  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'formatFoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}', 'presentation="details"', 'title=""', 'showCloseButton={false}', 'showHandle']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
   }
   for (const forbidden of ['function FoodDetailMetric', 'function FoodMetaItem', 'buildFoodDetailExplanation']) {
@@ -938,6 +938,19 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const composer = read('src/modernization-preview/components/FoodLogComposer.tsx');
   if (!composer.includes('FoodThumbnail foodId={template.id}')) fail('Food Log composer must use the canonical food photo for the selected template.');
+}
+
+if (exists('src/modernization-preview/foundation/icons.tsx')) {
+  const icons = read('src/modernization-preview/foundation/icons.tsx');
+  for (const token of ['AlignLeft', 'Clock3', 'foodDescription: AlignLeft', 'foodServing: Scale', 'foodTimestamp: Clock3']) {
+    if (!icons.includes(token)) fail(`Shared food-detail semantic icon contract is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/state/fixtures.ts')) {
+  const fixtures = read('src/modernization-preview/state/fixtures.ts');
+  for (const token of ["id: 'food-cottage-cheese-fruit'", 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl', 'Creamy low-fat cottage cheese topped with strawberries, blueberries, sliced banana, toasted almonds, chia seeds and a light drizzle of honey']) {
+    if (!fixtures.includes(token)) fail(`Preview overflow-test food fixture is missing: ${token}`);
+  }
 }
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');

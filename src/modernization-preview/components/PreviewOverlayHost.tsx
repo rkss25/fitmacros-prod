@@ -16,7 +16,7 @@ import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
-import { buildFoodFullDetails, FoodDetailsPanel, FoodLoggedTimestamp, FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
+import { buildFoodFullDetails, FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, formatFoodLoggedTimestamp, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
 
@@ -180,7 +180,6 @@ function FoodDetailsSheet({
       compact
       headerDivider={false}
       footerDivider={false}
-      topRightMetadata={log ? <FoodLoggedTimestamp timestamp={log.timestamp} /> : undefined}
       onClose={close}
     >
       <FoodModalSummary
@@ -189,7 +188,9 @@ function FoodDetailsSheet({
         description={description}
         photoAttached={Boolean(food.photoAttached || template?.photoAttached)}
         servingText={servingSummary}
+        timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}
         contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
+        presentation="details"
       />
 
       <FoodNutritionBoxes nutrition={food} />

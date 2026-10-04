@@ -1,3 +1,13 @@
+## 2026-10-04 — Top-align Food Details metadata and add overflow test fixture
+
+- Added a `details` presentation mode to the shared `FoodModalSummary`. Food Log and delete confirmation retain their approved centered, icon-free presentation; Food Details now top-aligns its text stack with the photo.
+- Added shared semantic Lucide metadata icons for Food Details: `AlignLeft` for description, `Scale` for serving, and `Clock3` for logged timestamp.
+- Food Details now presents name first, then description, serving, and timestamp as one coherent right-side stack. Description, serving, and timestamp use the same 12px/15px muted metadata typography.
+- Logged timestamp returned to the food identity stack and is displayed on one line as `dd-MMM-yy h:mm AM/PM`, e.g. `01-Sep-26 12:30 PM`; the modal-level upper-right timestamp slot is no longer used by Food Details.
+- Preserved the existing one-line horizontal name reveal and two-line vertical description reveal; only Food Details uses the icon metadata dialect.
+- Expanded the existing cottage-cheese Preview fixture into an intentionally long food name and long description while keeping its canonical food-photo ID, giving a deterministic runtime case for testing both overflow animations.
+- No Food Log/Delete layout, nutrition math, logging behavior, camera flow, Firebase, Brain/domain logic, auth, billing, or production services changed.
+
 ## 2026-10-04 — Correct food-modal handle geometry, serving flow and Details disclosure
 
 - Changed the shared modal handle hit target from a 44px layout row to an absolute 44px gesture/accessibility zone. The visible handle now sits near the modal edge without the invisible target pushing modal content downward.
