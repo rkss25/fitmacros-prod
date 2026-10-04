@@ -491,7 +491,12 @@ export function SearchField({
         ]}
       />
       {value ? (
-        <View style={[styles.clearIcon, compact && styles.clearIconCompact]}>
+        <View style={[
+          styles.clearIcon,
+          compact && styles.clearIconCompact,
+          quiet && styles.clearIconQuiet,
+          quiet && { backgroundColor: theme.colors.canvas },
+        ]}>
           <IconButton
             framed={!quiet}
             size={compact ? 30 : 32}
@@ -687,6 +692,7 @@ const styles = StyleSheet.create({
   searchIconCompact: { left: 14, top: 12 },
   clearIcon: { position: 'absolute', right: 7, top: 7, zIndex: 2 },
   clearIconCompact: { right: 5, top: 5 },
+  clearIconQuiet: { borderRadius: previewRadii.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: previewRadii.pill },
   searchInputCompact: { minHeight: 40, paddingLeft: 38, paddingRight: 40, fontSize: 14 },
   pill: { minHeight: 18, minWidth: 30, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },

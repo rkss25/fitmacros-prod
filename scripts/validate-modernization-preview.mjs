@@ -319,7 +319,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Meal Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", "pageSize={state.foodMode === 'quick-log' ? 10 : 5}", "revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", 'libraryExpanded', 'sectionItems.slice(0, 10)', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'count={sectionItems.length}', "pageSize={state.foodMode === 'quick-log' ? Math.max(displayItems.length, 1) : 5}", 'revealMode="all"']) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
@@ -330,7 +330,7 @@ if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
-  for (const token of ['export function SearchField', 'const [focused, setFocused] = useState(false)', 'onFocus={() => setFocused(true)}', 'onBlur={() => setFocused(false)}', "borderColor: focused ? theme.accent.base : 'transparent'", 'borderWidth: 1']) {
+  for (const token of ['export function SearchField', 'const [focused, setFocused] = useState(false)', 'onFocus={() => setFocused(true)}', 'onBlur={() => setFocused(false)}', "borderColor: focused ? theme.accent.base : 'transparent'", 'borderWidth: 1', 'styles.clearIconQuiet', 'backgroundColor: theme.colors.canvas']) {
     if (!controls.includes(token)) fail(`SearchField active-accent border contract is missing: ${token}`);
   }
 }
@@ -841,16 +841,47 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
 }
 if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
   const foodLogComposer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  for (const token of ['export function FoodLogComposer', 'title="Log Food"', "useState<MealCategory>('Breakfast')", 'SegmentedControl<MealCategory>', 'MetricBoxRow', '<MetricBox', 'unit="kcal"', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'edgeDismiss', 'compact', 'Log Food']) {
-    if (!foodLogComposer.includes(token)) fail(`Compact food-log confirmation composer is missing: ${token}`);
+  for (const token of ['export function FoodLogComposer', 'ModalComposerShell', 'title="Log Food"', 'showCloseButton={false}', "useState<MealCategory>('Breakfast')", 'FoodModalSummary', 'FoodNutritionBoxes', 'SegmentedControl<MealCategory>', '<QuantityStepper', 'Decrease serving', 'Increase serving', '0.25', 'headerDivider={false}', 'footerDivider={false}', 'compact', 'Log Food']) {
+    if (!foodLogComposer.includes(token)) fail(`Compact food-log composer is missing: ${token}`);
   }
-  if (foodLogComposer.includes('CircularActionButton') || foodLogComposer.includes('styles.stepper')) fail('Food Log serving changes must use the dedicated shared QuantityStepper, not food-log action controls or local stepper geometry.');
-  const foodHeaderEnd = foodLogComposer.indexOf('</View>\n\n      <MetricBoxRow>');
-  if (foodHeaderEnd < 0) fail('Food Log nutrition boxes must sit below the food image/name section, not inside its text column.');
-  for (const forbidden of ['initialCategory', 'SelectionChips', 'MetricPill', 'MetricGrid', 'MetricCell', 'nutritionPanel', 'InlineNutritionMetrics']) {
-    if (foodLogComposer.includes(forbidden)) fail(`Food Log composer must not restore redundant or oversized nutrition/category presentation: ${forbidden}`);
+  for (const forbidden of ['CircularActionButton', 'styles.stepper', 'MetricBoxRow', '<MetricBox', 'FoodThumbnail', 'edgeDismiss']) {
+    if (foodLogComposer.includes(forbidden)) fail(`Food Log must consume shared modal/food presentation ownership instead of local duplicates: ${forbidden}`);
   }
 }
+
+if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
+  fail('Shared FoodModalContent owner is missing.');
+} else {
+  const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
+  for (const token of ['export function FoodModalSummary', 'export function FoodNutritionBoxes', 'export function formatFoodServingQuantity', 'export function buildFoodFullDetails', 'FoodThumbnail', 'MetricBoxRow', 'descriptionLines', 'supportingText', 'topRight']) {
+    if (!foodModalContent.includes(token)) fail(`Shared food-modal presentation contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/Overlays.tsx')) {
+  const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+    if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/Records.tsx')) {
+  const records = read('src/modernization-preview/components/Records.tsx');
+  for (const token of ['viewControl?:', 'SectionTextAction', "'View All'", "'View Less'", 'requestAnimationFrame(() => focusSection(sectionRef.current']) {
+    if (!records.includes(token)) fail(`Shared RecordSection View All/View Less focus contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
+  const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'buildFoodFullDetails', 'formatFoodServingQuantity', 'title="Delete record?"', 'showCloseButton={false}', 'descriptionLines={2}', 'Full Details', 'Per serving:', 'Logged:']) {
+    if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
+  }
+  for (const forbidden of ['function FoodDetailMetric', 'function FoodMetaItem', 'buildFoodDetailExplanation']) {
+    if (overlayHost.includes(forbidden)) fail(`Food details must not retain retired local presentation ownership: ${forbidden}`);
+  }
+}
+
 const canonicalFoodPhotoFiles = [
   'chicken-breast.webp', 'oatmeal.webp', 'banana.webp', 'avocado.webp', 'greek-yogurt.webp', 'salmon.webp',
   'protein-shake.webp', 'scrambled-eggs.webp', 'mixed-greens-salad.webp', 'chicken-rice-bowl.webp',

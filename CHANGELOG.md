@@ -1,3 +1,16 @@
+## 2026-10-04 — Converge Quick Log Library and food modals onto shared composers
+
+- Renamed Quick Log `Meal Library` to `Library`, added its total-count pill, and replaced the Quick Log footer-style Show More/Show Less behavior with a header `View All` / `View Less` action that appears only when more than 10 Library foods exist.
+- Quick Log still shows the first 10 Library foods by default; `View All` now renders the complete Library in one pass. Search Results also render their full matching set without the Library expansion control. Auto-Log, Manage and other record lists keep their existing shared RecordList behavior.
+- Added shared `SectionTextAction` and RecordSection-owned focus restoration so the new header action follows the existing authenticated scroll/focus contract.
+- Removed the Food Log modal X because its Cancel action already owns dismissal.
+- Promoted `ModalComposerShell` as the canonical modal skeleton with configurable close-button ownership; `ModalWindowShell` remains a legacy-compatible alias while remaining modals migrate incrementally.
+- Added shared `FoodModalSummary` and `FoodNutritionBoxes` presentation primitives. Food Log, Food Details and delete-food-log confirmation now consume the same photo/name/description and kcal/macro skeleton rather than maintaining lookalike local implementations.
+- Food Details now shows the logged timestamp at the upper right, one-line per-serving/logged-quantity metadata, the shared nutrition boxes, and a `Full Details` section. When persisted details are absent, a deterministic presentation-only sentence is composed from name, description, serving quantity and kcal/macros.
+- Delete-food-log confirmation is now the compact `Delete record?` composer using the same shared food summary and nutrition boxes, with only Cancel/Delete actions.
+- The quiet SearchField clear X now sits in a canvas-filled wrapper while the active accent-border behavior remains unchanged.
+- Camera implementation remains intentionally untouched in this checkpoint.
+
 ## 2026-10-04 — Harden Quick Log action feedback, recommendations and search
 
 - Scoped the Quick Log `plus → spinner → check` transition to the exact control that initiated the log, so the same food shown in Top Picks and Meal Library no longer animates in both places.

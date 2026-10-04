@@ -76,6 +76,7 @@ export default function PreviewFoodScreen() {
   const [search, setSearch] = useState('');
   const [mealFilter, setMealFilter] = useState<MealFilter>('All');
   const [enabledFilter, setEnabledFilter] = useState<EnabledFilter>('Enabled');
+  const [libraryExpanded, setLibraryExpanded] = useState(false);
   const More = previewIcons.overflow;
   const assistedLimits = state.premium ? { photo: 30, barcode: 50, voice: 30 } : { photo: 3, barcode: 5, voice: 3 };
 
@@ -131,9 +132,12 @@ export default function PreviewFoodScreen() {
   const primaryOptions = state.foodMode === 'auto-log' ? MEAL_FILTERS : undefined;
   const secondaryFilter = state.foodMode === 'quick-log' ? undefined : enabledFilter;
   const secondaryOptions = state.foodMode === 'quick-log' ? undefined : ENABLED_FILTERS;
-  const mealLibraryTitle = state.foodMode === 'quick-log' ? 'Meal Library' : 'Available Foods';
-  const sectionTitle = searchActive ? 'Search Results' : mealLibraryTitle;
+  const libraryTitle = state.foodMode === 'quick-log' ? 'Library' : 'Available Foods';
+  const sectionTitle = searchActive ? 'Search Results' : libraryTitle;
   const sectionItems = searchActive ? searchResults : modeVisible;
+  const quickLogLibrary = state.foodMode === 'quick-log' && !searchActive;
+  const canToggleLibrary = quickLogLibrary && sectionItems.length > 10;
+  const displayItems = quickLogLibrary && !libraryExpanded ? sectionItems.slice(0, 10) : sectionItems;
   const emptyText = searchActive
     ? 'No foods match your search.'
     : state.foodMode === 'quick-log'
@@ -144,9 +148,15 @@ export default function PreviewFoodScreen() {
     <AuthenticatedScreenShell activeRoute="food">
       <FoodWorkspace<MealFilter, EnabledFilter>
         mode={state.foodMode}
-        onModeChange={(mode: PreviewFoodMode) => dispatch({ type: 'SET_FOOD_MODE', mode })}
+        onModeChange={(mode: PreviewFoodMode) => {
+          setLibraryExpanded(false);
+          dispatch({ type: 'SET_FOOD_MODE', mode });
+        }}
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(value) => {
+          setLibraryExpanded(false);
+          setSearch(value);
+        }}
         primaryFilter={primaryFilter}
         primaryOptions={primaryOptions}
         onPrimaryFilterChange={setMealFilter}
@@ -167,14 +177,20 @@ export default function PreviewFoodScreen() {
         <RecordSection
           title={sectionTitle}
           icon={searchActive ? <previewIcons.topSearch size={19} color={theme.accent.foreground} /> : <previewIcons.mealLog size={19} color={theme.accent.foreground} />}
-          count={searchActive || state.foodMode !== 'quick-log' ? sectionItems.length : undefined}
+          count={sectionItems.length}
+          viewControl={canToggleLibrary ? {
+            expanded: libraryExpanded,
+            onExpandedChange: setLibraryExpanded,
+            moreLabel: 'View All',
+            lessLabel: 'View Less',
+          } : undefined}
         >
           <RecordList
-            items={sectionItems}
+            items={displayItems}
             keyExtractor={(item) => item.id}
-            resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}`}
-            pageSize={state.foodMode === 'quick-log' ? 10 : 5}
-            revealMode={state.foodMode === 'quick-log' ? 'paged' : 'all'}
+            resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}-${libraryExpanded}`}
+            pageSize={state.foodMode === 'quick-log' ? Math.max(displayItems.length, 1) : 5}
+            revealMode="all"
             emptyText={emptyText}
             renderItem={(item) => {
               let trailing = null;

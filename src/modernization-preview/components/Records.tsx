@@ -6,7 +6,7 @@ import { previewAuthenticatedSectionGeometry, previewRadii, previewSpacing } fro
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
-import { SectionCard } from './Cards';
+import { SectionCard, SectionTextAction } from './Cards';
 import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
 import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
@@ -21,6 +21,7 @@ export function RecordSection({
   borderless = true,
   quietSurface = true,
   animateCount = false,
+  viewControl,
 }: {
   title: string;
   icon?: ReactNode;
@@ -31,7 +32,25 @@ export function RecordSection({
   borderless?: boolean;
   quietSurface?: boolean;
   animateCount?: boolean;
+  viewControl?: {
+    expanded: boolean;
+    onExpandedChange: (expanded: boolean) => void;
+    moreLabel?: string;
+    lessLabel?: string;
+  };
 }) {
+  const focusSection = useAuthenticatedScrollFocus();
+  const sectionRef = useRef<View>(null);
+  const viewAction = viewControl ? (
+    <SectionTextAction
+      label={viewControl.expanded ? (viewControl.lessLabel || 'View Less') : (viewControl.moreLabel || 'View All')}
+      onPress={() => {
+        viewControl.onExpandedChange(!viewControl.expanded);
+        requestAnimationFrame(() => focusSection(sectionRef.current, { ensureVisible: true, topGap: 12 }));
+      }}
+    />
+  ) : undefined;
+
   if (collapsible) {
     return (
       <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} borderless={borderless} quietSurface={quietSurface} showDivider={!borderless} animateCount={animateCount}>
@@ -41,9 +60,11 @@ export function RecordSection({
   }
 
   return (
-    <SectionCard title={title} icon={icon} count={count} animateCount={animateCount}>
-      {children}
-    </SectionCard>
+    <View ref={sectionRef}>
+      <SectionCard title={title} icon={icon} count={count} trailing={viewAction} animateCount={animateCount}>
+        {children}
+      </SectionCard>
+    </View>
   );
 }
 

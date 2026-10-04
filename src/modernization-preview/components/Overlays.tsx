@@ -36,7 +36,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
   const theme = usePreviewTheme();
   const Delete = previewIcons.delete;
   return (
-    <ModalWindowShell
+    <ModalComposerShell
       variant="confirmation"
       title=""
       closeLabel="Close confirmation"
@@ -51,7 +51,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
         <PreviewText variant="section" style={styles.confirmationTitle}>{title}</PreviewText>
       </View>
       {children}
-    </ModalWindowShell>
+    </ModalComposerShell>
   );
 }
 
@@ -164,32 +164,22 @@ function CenteredModalShell({
   );
 }
 
-export function ModalComposerShell(props: ComposerShellProps) {
-  return <CenteredModalShell {...props} showCloseButton closeLabel={`Close ${props.title.toLowerCase()}`} />;
-}
+export type ModalComposerShellProps = CenteredModalShellProps;
 
-export function ModalWindowShell(props: ComposerShellProps & {
-  closeLabel?: string;
-  maxWidth?: number;
-  variant?: 'default' | 'details' | 'confirmation';
-  compact?: boolean;
-  edgeDismiss?: boolean;
-  headerDivider?: boolean;
-  footerDivider?: boolean;
-}) {
+export function ModalComposerShell(props: ModalComposerShellProps) {
+  const closeLabel = props.closeLabel || `Close ${props.title.toLowerCase()}`;
   return (
     <CenteredModalShell
       {...props}
-      showCloseButton
-      closeLabel={props.closeLabel}
-      maxWidth={props.maxWidth}
-      variant={props.variant}
-      compact={props.compact}
-      edgeDismiss={props.edgeDismiss}
-      headerDivider={props.headerDivider}
-      footerDivider={props.footerDivider}
+      showCloseButton={props.showCloseButton ?? true}
+      closeLabel={closeLabel}
     />
   );
+}
+
+/** Legacy-compatible alias while existing Preview modals migrate to ModalComposerShell. */
+export function ModalWindowShell(props: ModalComposerShellProps) {
+  return <ModalComposerShell {...props} />;
 }
 
 export function ComposerLayout(props: ComposerShellProps) {

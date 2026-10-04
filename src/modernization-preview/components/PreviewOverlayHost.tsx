@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
-import { hexToRgba } from '../foundation/material';
+import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory, PreviewRoute } from '../state/types';
-import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalWindowShell } from './Overlays';
+import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell, ModalWindowShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
@@ -17,6 +16,7 @@ import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
+import { buildFoodFullDetails, FoodModalSummary, FoodNutritionBoxes, formatFoodServingQuantity } from './FoodModalContent';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
 
@@ -143,37 +143,46 @@ function FoodDetailsSheet({ logId }: { logId: string }) {
   if (!log) return null;
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const description = log.description || template?.description || 'Logged food';
-  const serving = log.serving || template?.serving || '1 serving';
-  const details = log.details || template?.details || buildFoodDetailExplanation(log.name, description, serving);
+  const servings = log.servings || 1;
+  const perServing = resolvePerServingLabel(log.serving, template?.serving, servings);
+  const loggedQuantity = formatFoodServingQuantity(servings);
+  const details = log.details?.trim() || template?.details?.trim() || buildFoodFullDetails({
+    name: log.name,
+    description,
+    perServing,
+    servings,
+    nutrition: log,
+  });
   const loggedAt = log.timestamp.startsWith(state.homeDate) ? `Today, ${formatTime(log.timestamp)}` : formatDateTime(log.timestamp);
+
   return (
-    <ModalWindowShell variant="details" title="Food Details" closeLabel="Close food details" maxWidth={520} onClose={close}>
-      <View style={styles.foodDetailTop}>
-        <FoodThumbnail foodId={log.templateId} label={log.name} size={82} photoAttached />
-        <View style={styles.foodDetailCopy}>
-          <PreviewText variant="section">{log.name}</PreviewText>
-          <PreviewText variant="detail" tone="muted">{description}</PreviewText>
-        </View>
-      </View>
+    <ModalComposerShell
+      variant="details"
+      title="Food Details"
+      closeLabel="Close food details"
+      maxWidth={520}
+      compact
+      headerDivider={false}
+      footerDivider={false}
+      onClose={close}
+    >
+      <FoodModalSummary
+        foodId={log.templateId}
+        name={log.name}
+        description={description}
+        descriptionLines={2}
+        photoAttached={Boolean(log.photoAttached || template?.photoAttached)}
+        supportingText={`Per serving: ${perServing} · Logged: ${loggedQuantity}`}
+        topRight={<PreviewText variant="caption" tone="muted" numberOfLines={1}>{loggedAt}</PreviewText>}
+      />
 
-      <View style={[styles.foodMetaRow, { borderTopColor: theme.colors.divider, borderBottomColor: theme.colors.divider }]}>
-        <FoodMetaItem icon={previewIcons.weight} label="Serving" value={serving} />
-        <FoodMetaItem icon={previewIcons.mealLog} label="Meal" value={log.category} divider />
-        <FoodMetaItem icon={previewIcons.calendar} label="Logged at" value={loggedAt} divider />
-      </View>
-
-      <View accessibilityLabel={`${log.calories.toLocaleString()} calories, ${log.proteinG} grams protein, ${log.carbsG} grams carbohydrates, ${log.fatG} grams fat`} style={styles.foodDetailMetrics}>
-        <FoodDetailMetric icon={previewIcons.calories} color={theme.metrics.calories} label="Calories" value={`${log.calories.toLocaleString()} kcal`} />
-        <FoodDetailMetric icon={previewIcons.protein} color={theme.metrics.protein} label="Protein" value={`${log.proteinG} g`} />
-        <FoodDetailMetric icon={previewIcons.carbs} color={theme.metrics.carbs} label="Carbs" value={`${log.carbsG} g`} />
-        <FoodDetailMetric icon={previewIcons.fats} color={theme.metrics.fats} label="Fats" value={`${log.fatG} g`} />
-      </View>
+      <FoodNutritionBoxes nutrition={log} />
 
       <View style={[styles.foodDetailsNarrative, { borderTopColor: theme.colors.divider }]}>
-        <PreviewText variant="label">Food information</PreviewText>
+        <PreviewText variant="label">Full Details</PreviewText>
         <PreviewText variant="detail" tone="muted" style={styles.foodDetailsNarrativeText}>{details}</PreviewText>
       </View>
-    </ModalWindowShell>
+    </ModalComposerShell>
   );
 }
 
@@ -273,34 +282,14 @@ function WeightCheckInComposer() {
     </ComposerLayout>
   );
 }
-function FoodDetailMetric({ icon: Icon, color, label, value }: { icon: PreviewIconComponent; color: string; label: string; value: string }) {
-  const theme = usePreviewTheme();
-  return (
-    <View style={[styles.foodDetailMetric, { backgroundColor: hexToRgba(color, theme.mode === 'dark' ? 0.11 : 0.08), borderColor: hexToRgba(color, theme.mode === 'dark' ? 0.20 : 0.15) }]}>
-      <Icon size={18} color={color} />
-      <PreviewText variant="caption" tone="muted" style={styles.foodDetailMetricLabel}>{label}</PreviewText>
-      <PreviewText variant="label" style={styles.foodDetailMetricValue}>{value}</PreviewText>
-    </View>
-  );
-}
-
-function FoodMetaItem({ icon: Icon, label, value, divider = false }: { icon: PreviewIconComponent; label: string; value: string; divider?: boolean }) {
-  const theme = usePreviewTheme();
-  return (
-    <View style={[styles.foodMetaItem, divider && styles.foodMetaItemDivider, divider && { borderLeftColor: theme.colors.divider }]}>
-      <View style={[styles.foodMetaIcon, { backgroundColor: theme.colors.surfaceNeutral }]}>
-        <Icon size={16} color={theme.colors.neutralIcon} />
-      </View>
-      <View style={styles.foodMetaCopy}>
-        <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.foodMetaLabel}>{label}</PreviewText>
-        <PreviewText variant="label" numberOfLines={1} style={styles.foodMetaValue}>{value}</PreviewText>
-      </View>
-    </View>
-  );
-}
-
-function buildFoodDetailExplanation(name: string, description: string, serving: string) {
-  return `Nutrition is based on the saved ${serving} serving for ${name}${description ? ` (${description.toLowerCase()})` : ''}. Portion size, preparation method, sauces, oils and brand differences can change the estimate.`;
+function resolvePerServingLabel(logServing: string | undefined, templateServing: string | undefined, servings: number) {
+  if (templateServing) return templateServing;
+  if (!logServing) return '1 serving';
+  if (servings !== 1 && logServing.includes('·')) {
+    const base = logServing.split('·').pop()?.trim().replace(/ each$/, '');
+    if (base) return base;
+  }
+  return logServing;
 }
 
 function formatDate(date: string) {
@@ -514,16 +503,47 @@ function ConfirmationOverlay({
       dispatch({ type: 'SET_TOAST', message: 'Account deletion confirmed.', tone: 'info' });
     }
   };
+
+  if (foodLog) {
+    const template = state.foodTemplates.find((item) => item.id === foodLog.templateId);
+    const description = foodLog.description || template?.description || 'Logged food';
+    const servings = foodLog.servings || 1;
+    const perServing = resolvePerServingLabel(foodLog.serving, template?.serving, servings);
+
+    return (
+      <ModalComposerShell
+        title="Delete record?"
+        showCloseButton={false}
+        maxWidth={520}
+        compact
+        headerDivider={false}
+        footerDivider={false}
+        onClose={close}
+        footer={(
+          <View style={styles.modalActionRow}>
+            <Button variant="secondary" style={styles.modalActionButton} onPress={close}>Cancel</Button>
+            <Button variant="destructive-filled" style={styles.modalActionButton} onPress={confirm}>Delete</Button>
+          </View>
+        )}
+      >
+        <FoodModalSummary
+          foodId={foodLog.templateId}
+          name={foodLog.name}
+          description={description}
+          descriptionLines={2}
+          photoAttached={Boolean(foodLog.photoAttached || template?.photoAttached)}
+          supportingText={`Per serving: ${perServing} · Logged: ${formatFoodServingQuantity(servings)}`}
+        />
+        <FoodNutritionBoxes nutrition={foodLog} />
+      </ModalComposerShell>
+    );
+  }
+
   const title = action === 'delete-account'
     ? 'Delete account?'
     : action === 'delete-template'
       ? 'Delete template?'
-      : action === 'delete-food-log'
-        ? 'Delete food entry?'
-        : 'Delete record?';
-  const description = foodLog
-    ? `Removing ${foodLog.name} from today's Food Log cannot be undone.`
-    : 'This action cannot be undone.';
+      : 'Delete record?';
 
   return (
     <ConfirmationDialogShell
@@ -536,19 +556,14 @@ function ConfirmationOverlay({
         </>
       )}
     >
-      <PreviewText variant="detail" tone="muted" style={styles.confirmationDescription}>{description}</PreviewText>
-      {foodLog ? (
-        <View style={styles.confirmationRecord}>
-          <FoodEntryRow food={foodLog} logged={foodLog} compact />
-        </View>
-      ) : (
-        <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
-          <PreviewText variant="label">{subject}</PreviewText>
-        </View>
-      )}
+      <PreviewText variant="detail" tone="muted" style={styles.confirmationDescription}>This action cannot be undone.</PreviewText>
+      <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
+        <PreviewText variant="label">{subject}</PreviewText>
+      </View>
     </ConfirmationDialogShell>
   );
 }
+
 const styles = StyleSheet.create({
   searchResults: { gap: 4 },
   searchResult: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
@@ -582,19 +597,6 @@ const styles = StyleSheet.create({
   stopRecordingButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF2F2', borderWidth: 1, borderColor: '#F0CACA', alignItems: 'center', justifyContent: 'center' },
   stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
-  foodDetailTop: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  foodDetailCopy: { flex: 1, minWidth: 0, gap: 2 },
-  foodMetaRow: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: previewSpacing.xs },
-  foodMetaItem: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
-  foodMetaItemDivider: { borderLeftWidth: StyleSheet.hairlineWidth },
-  foodMetaIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  foodMetaCopy: { flex: 1, minWidth: 0, gap: 0 },
-  foodMetaLabel: { fontSize: 9.5, lineHeight: 12 },
-  foodMetaValue: { fontSize: 11, lineHeight: 14 },
-  foodDetailMetrics: { flexDirection: 'row', gap: 6 },
-  foodDetailMetric: { flex: 1, minHeight: 72, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 1, paddingVertical: 6, paddingHorizontal: 3 },
-  foodDetailMetricLabel: { fontSize: 9.5, lineHeight: 12 },
-  foodDetailMetricValue: { fontSize: 13, lineHeight: 17, fontWeight: '700', textAlign: 'center' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   foodDetailsNarrative: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: previewSpacing.sm, gap: 4 },
   foodDetailsNarrativeText: { lineHeight: 18 },
@@ -602,6 +604,5 @@ const styles = StyleSheet.create({
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },
   confirmationDescription: { textAlign: 'center', alignSelf: 'center', maxWidth: 340, lineHeight: 19 },
-  confirmationRecord: { width: '100%' },
   confirmationCopy: { gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.sm },
 });

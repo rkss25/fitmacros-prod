@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 Quick Log Library + modal-composer convergence
+
+This checkpoint continues the non-Today ownership rule: screens may own state and composition, but reusable geometry and interaction structure remain shared. Quick Log now calls the section `Library`, shows the total count beside the heading, displays 10 records by default, and uses a shared header text action for `View All` / `View Less` only when the Library contains more than 10 foods. The shared RecordSection owns the focus-restoration behavior. Search Results are a separate section and render their complete matching set; other screens retain the existing RecordList expansion interface.
+
+`ModalComposerShell` is now the canonical Preview modal skeleton. Its close control is configurable so modal actions can own dismissal when appropriate. `ModalWindowShell` remains as a compatibility alias while older modals are migrated safely rather than through a broad refactor.
+
+Food Log, Food Details, and delete-food-log confirmation now share `FoodModalSummary` and `FoodNutritionBoxes`. The shared summary owns the photo, one-line food name, bounded description, optional upper-right content, and optional one-line supporting metadata. Food Details uses the upper-right slot for the logged timestamp, shows per-serving and logged-quantity metadata, and finishes with `Full Details`. Persisted AI/manual details are shown when present; otherwise the presentation builds a deterministic fallback sentence from the stored food identity, serving and nutrition values without persisting synthetic data.
+
+Food Log and delete-food-log confirmation intentionally hide the modal X because both already expose Cancel actions. Food Details keeps its close affordance because it has no footer dismissal action. This is configuration of one composer skeleton, not separate modal implementations.
+
+The SearchField clear action now uses a canvas-filled wrapper inside the quiet neutral search field. The previously approved accent focus border remains unchanged.
+
 ## 2026-10-04 Quick Log interaction hardening
 
 Quick Log now treats an add action as an interaction-instance concern rather than a food-ID concern. The shared async state carries an `actionKey` from the originating control through the log overlay, loading state, and success state. A food can therefore exist in Top Picks and Meal Library simultaneously without both controls showing the `plus → spinner → check` transition.
