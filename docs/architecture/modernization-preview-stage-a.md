@@ -4,6 +4,12 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 Preview photo-coverage completion
+
+The locked 21-image Option B WebP library remains the canonical Modernization Preview photography sample. To keep the deployed Preview visually consistent while the final food-media catalog is still incomplete, existing chicken-variant fixtures temporarily reuse the approved chicken-breast photograph and the existing Egg fixture temporarily reuses the approved scrambled-eggs photograph.
+
+These are explicit Preview presentation aliases owned only by `assets/foodArtwork.ts`. They do not alter food/template identity, nutrition data, ranking, production food-domain behavior, or persistence. The aliases are expected to be replaced by exact per-food media when the finalized library is moved to Firebase after modernization approval.
+
 ## 2026-10-04 canonical Preview food-photography library
 
 The previously deferred food-photography work is now explicitly approved and completed for Modernization Preview. This section supersedes the older deferral notes below while preserving them as historical checkpoint records.

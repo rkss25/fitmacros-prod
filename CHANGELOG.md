@@ -1,3 +1,11 @@
+## 2026-10-04 — Complete Preview photo coverage for current food fixtures
+
+- Kept the locked 21-image Option B WebP sample library unchanged.
+- Added temporary Preview-only artwork aliases so existing chicken-variant fixtures and the current Egg fixture resolve to the closest approved photographic sample instead of falling back to legacy illustration icons.
+- This keeps Top Picks and the visible Meal Library consistently photographic while the modernization Preview is under review.
+- These aliases are intentionally presentation-only; they do not change food identity, nutrition/domain data, production persistence, or the later plan to host the finalized media library in Firebase.
+- Extended the Preview source validator so the temporary sample-photo coverage cannot silently regress.
+
 ## 2026-10-04 — Lock professional food photography into Modernization Preview
 
 - Locked the approved Option B photography direction into 21 canonical Preview food-photo assets: warm lifestyle food photography, portrait-like shallow depth of field, softly blurred backgrounds, no baked UI/text, and one reusable square source per food.

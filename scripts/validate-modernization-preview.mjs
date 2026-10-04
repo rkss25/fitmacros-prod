@@ -860,7 +860,7 @@ for (const file of canonicalFoodPhotoFiles) {
 }
 if (exists('src/modernization-preview/assets/foodArtwork.ts')) {
   const foodArtwork = read('src/modernization-preview/assets/foodArtwork.ts');
-  for (const token of ['PHOTO_ART_BY_ID', 'PHOTO_ART_BY_LABEL', 'LEGACY_FOOD_ICON_ART', 'resolvePreviewFoodArtwork', 'previewAttachedFoodFallback', "require('../../../public/food-photos/chicken-breast.webp')", "require('../../../public/food-photos/cottage-cheese-fruit.webp')"]) {
+  for (const token of ['PHOTO_ART_BY_ID', 'PHOTO_ART_BY_LABEL', 'LEGACY_FOOD_ICON_ART', 'resolvePreviewFoodArtwork', 'previewAttachedFoodFallback', "require('../../../public/food-photos/chicken-breast.webp')", "require('../../../public/food-photos/cottage-cheese-fruit.webp')", "'food-chicken-shredded': require('../../../public/food-photos/chicken-breast.webp')", "'food-egg': require('../../../public/food-photos/scrambled-eggs.webp')", "'egg (large)': require('../../../public/food-photos/scrambled-eggs.webp')"]) {
     if (!foodArtwork.includes(token)) fail(`Canonical shared food-artwork owner is incomplete: ${token}`);
   }
 }
