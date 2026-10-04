@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
@@ -16,7 +16,7 @@ export type FoodNutritionValues = {
   fatG: number;
 };
 
-function AutoRevealText({
+function BillboardText({
   children,
   axis,
   visibleLines,
@@ -34,85 +34,127 @@ function AutoRevealText({
   style?: StyleProp<TextStyle>;
 }) {
   const motion = usePreviewMotion();
-  const scrollRef = useRef<ScrollView>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [viewportSize, setViewportSize] = useState(0);
+  const offset = useRef(new Animated.Value(0)).current;
+  const [viewportWidth, setViewportWidth] = useState(0);
   const [contentSize, setContentSize] = useState(0);
   const horizontal = axis === 'horizontal';
-  const overflow = contentSize > viewportSize + 2;
-
-  useEffect(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-
-    scrollRef.current?.scrollTo({ x: 0, y: 0, animated: false });
-    if (!overflow || motion.reducedMotion) return undefined;
-
-    let cancelled = false;
-    const maxOffset = Math.max(0, contentSize - viewportSize);
-    const travelDelay = Math.max(1300, Math.min(3600, 1300 + maxOffset * 14));
-
-    const schedule = (towardEnd: boolean) => {
-      timerRef.current = setTimeout(() => {
-        if (cancelled) return;
-        scrollRef.current?.scrollTo({
-          x: horizontal && towardEnd ? maxOffset : 0,
-          y: !horizontal && towardEnd ? maxOffset : 0,
-          animated: true,
-        });
-        timerRef.current = setTimeout(() => {
-          if (!cancelled) schedule(!towardEnd);
-        }, travelDelay);
-      }, 1100);
-    };
-
-    schedule(true);
-    return () => {
-      cancelled = true;
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [contentSize, horizontal, motion.reducedMotion, overflow, viewportSize]);
-
-  if (motion.reducedMotion) {
-    return (
-      <PreviewText variant={variant} tone={tone} numberOfLines={visibleLines} style={style}>
-        {children}
-      </PreviewText>
-    );
-  }
-
   const maximumViewportSize = lineHeight * visibleLines;
   const resolvedViewportSize = horizontal
     ? lineHeight
     : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
+  const overflow = horizontal
+    ? contentSize > viewportWidth + 2
+    : contentSize > maximumViewportSize + 2;
+  const repeatGap = horizontal ? previewSpacing.lg : lineHeight;
+
+  useEffect(() => {
+    offset.stopAnimation();
+    offset.setValue(0);
+    if (!overflow || motion.reducedMotion || contentSize <= 0) return undefined;
+
+    const distance = contentSize + repeatGap;
+    const speedPxPerSecond = horizontal ? 30 : 18;
+    const duration = Math.max(2400, Math.round((distance / speedPxPerSecond) * 1000));
+    const loop = Animated.loop(
+      Animated.timing(offset, {
+        toValue: -distance,
+        duration,
+        easing: Easing.linear,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      { resetBeforeIteration: true },
+    );
+
+    loop.start();
+    return () => {
+      loop.stop();
+      offset.setValue(0);
+    };
+  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, repeatGap]);
+
+  const measurement = horizontal ? (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.billboardMeasure}
+    >
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        showsHorizontalScrollIndicator={false}
+        style={{ height: lineHeight }}
+        onContentSizeChange={(width) => setContentSize(width)}
+      >
+        <PreviewText variant={variant} tone={tone} numberOfLines={1} style={[style, styles.billboardHorizontalCopy]}>
+          {children}
+        </PreviewText>
+      </ScrollView>
+    </View>
+  ) : (
+    <PreviewText
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      variant={variant}
+      tone={tone}
+      style={[style, styles.billboardMeasure]}
+      onTextLayout={(event) => setContentSize(Math.max(lineHeight, event.nativeEvent.lines.length * lineHeight))}
+    >
+      {children}
+    </PreviewText>
+  );
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      horizontal={horizontal}
-      scrollEnabled={false}
-      nestedScrollEnabled={false}
-      showsHorizontalScrollIndicator={false}
-      showsVerticalScrollIndicator={false}
-      onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
-      onContentSizeChange={(width, height) => setContentSize(horizontal ? width : height)}
-      style={[
-        horizontal ? styles.horizontalReveal : styles.verticalReveal,
-        { height: resolvedViewportSize },
-      ]}
-      contentContainerStyle={horizontal ? styles.horizontalRevealContent : undefined}
+    <View
+      style={[styles.billboardViewport, { height: resolvedViewportSize }]}
+      onLayout={(event) => {
+        if (horizontal) setViewportWidth(event.nativeEvent.layout.width);
+      }}
     >
-      <PreviewText
-        variant={variant}
-        tone={tone}
-        numberOfLines={horizontal ? 1 : undefined}
-        style={style}
-      >
-        {children}
-      </PreviewText>
-    </ScrollView>
+      {measurement}
+
+      {overflow && !motion.reducedMotion ? (
+        <Animated.View
+          style={[
+            horizontal ? styles.billboardHorizontalTrack : styles.billboardVerticalTrack,
+            { transform: [horizontal ? { translateX: offset } : { translateY: offset }] },
+          ]}
+        >
+          <PreviewText
+            variant={variant}
+            tone={tone}
+            numberOfLines={horizontal ? 1 : undefined}
+            style={[style, horizontal ? styles.billboardHorizontalCopy : styles.billboardVerticalCopy]}
+          >
+            {children}
+          </PreviewText>
+
+          <View style={horizontal ? { width: repeatGap } : { height: repeatGap }} />
+
+          <View
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={horizontal ? styles.billboardHorizontalCopy : styles.billboardVerticalCopy}
+          >
+            <PreviewText
+              variant={variant}
+              tone={tone}
+              numberOfLines={horizontal ? 1 : undefined}
+              style={style}
+            >
+              {children}
+            </PreviewText>
+          </View>
+        </Animated.View>
+      ) : (
+        <PreviewText variant={variant} tone={tone} numberOfLines={visibleLines} style={style}>
+          {children}
+        </PreviewText>
+      )}
+    </View>
   );
 }
 
@@ -140,7 +182,6 @@ export function FoodModalSummary({
   servingText,
   timestampText,
   contextText,
-  presentation = 'centered',
 }: {
   foodId?: string;
   name: string;
@@ -150,56 +191,39 @@ export function FoodModalSummary({
   servingText?: string;
   timestampText?: string;
   contextText?: ReactNode;
-  presentation?: 'centered' | 'details';
 }) {
   const theme = usePreviewTheme();
-  const detailsPresentation = presentation === 'details';
   const DescriptionIcon = previewIcons.foodDescription;
   const ServingIcon = previewIcons.foodServing;
   const TimestampIcon = previewIcons.foodTimestamp;
 
   return (
-    <View style={[styles.summary, detailsPresentation && styles.summaryDetails]}>
+    <View style={styles.summary}>
       <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} />
-      <View style={[styles.summaryCopy, detailsPresentation && styles.summaryCopyDetails]}>
-        <AutoRevealText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
+      <View style={styles.summaryCopy}>
+        <BillboardText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
           {name}
-        </AutoRevealText>
+        </BillboardText>
 
-        {detailsPresentation ? (
-          <>
-            {description ? (
-              <FoodDetailMetaRow icon={<DescriptionIcon size={13} color={theme.colors.textMuted} />}>
-                <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.detailMetaText}>
-                  {description}
-                </AutoRevealText>
-              </FoodDetailMetaRow>
-            ) : null}
-            {servingText ? (
-              <FoodDetailMetaRow icon={<ServingIcon size={13} color={theme.colors.textMuted} />}>
-                <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{servingText}</PreviewText>
-              </FoodDetailMetaRow>
-            ) : null}
-            {timestampText ? (
-              <FoodDetailMetaRow icon={<TimestampIcon size={13} color={theme.colors.textMuted} />}>
-                <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{timestampText}</PreviewText>
-              </FoodDetailMetaRow>
-            ) : null}
-          </>
-        ) : (
-          <>
-            {description ? (
-              <AutoRevealText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.description}>
-                {description}
-              </AutoRevealText>
-            ) : null}
-            {servingText ? (
-              <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.servingText}>
-                {servingText}
-              </PreviewText>
-            ) : null}
-          </>
-        )}
+        {description ? (
+          <FoodDetailMetaRow icon={<DescriptionIcon size={13} color={theme.colors.textMuted} />}>
+            <BillboardText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.detailMetaText}>
+              {description}
+            </BillboardText>
+          </FoodDetailMetaRow>
+        ) : null}
+
+        {servingText ? (
+          <FoodDetailMetaRow icon={<ServingIcon size={13} color={theme.colors.textMuted} />}>
+            <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{servingText}</PreviewText>
+          </FoodDetailMetaRow>
+        ) : null}
+
+        {timestampText ? (
+          <FoodDetailMetaRow icon={<TimestampIcon size={13} color={theme.colors.textMuted} />}>
+            <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{timestampText}</PreviewText>
+          </FoodDetailMetaRow>
+        ) : null}
 
         {contextText ? <View style={styles.contextText}>{contextText}</View> : null}
       </View>
@@ -226,39 +250,58 @@ const DETAILS_EXPANDED_LINES = 10;
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
   const [expanded, setExpanded] = useState(false);
-  const [lineCount, setLineCount] = useState(0);
+  const [lineCount, setLineCount] = useState<number | null>(null);
 
   useEffect(() => {
     setExpanded(false);
-    setLineCount(0);
+    setLineCount(null);
   }, [details]);
 
-  const hasMore = lineCount > DETAILS_COLLAPSED_LINES;
-  const needsExpandedScroll = lineCount > DETAILS_EXPANDED_LINES;
+  const hasMore = lineCount !== null && lineCount > DETAILS_COLLAPSED_LINES;
+  const needsExpandedScroll = lineCount !== null && lineCount > DETAILS_EXPANDED_LINES;
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
+      <View
+        pointerEvents="none"
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.detailsMeasure}
+      >
+        <PreviewText
+          variant="detail"
+          tone="muted"
+          style={styles.detailsText}
+          onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}
+        >
+          {details}
+        </PreviewText>
+      </View>
+
       <PreviewText variant="label">Details</PreviewText>
 
-      {expanded && needsExpandedScroll ? (
-        <ScrollView
-          nestedScrollEnabled
-          showsVerticalScrollIndicator
-          style={styles.detailsExpandedScroll}
-        >
-          <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
-        </ScrollView>
-      ) : (
-        <View style={!expanded ? styles.detailsCollapsedViewport : styles.detailsExpandedViewport}>
-          <PreviewText
-            variant="detail"
-            tone="muted"
-            style={styles.detailsText}
-            onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}
+      {expanded ? (
+        needsExpandedScroll ? (
+          <ScrollView
+            nestedScrollEnabled
+            showsVerticalScrollIndicator
+            style={styles.detailsExpandedScroll}
           >
-            {details}
-          </PreviewText>
-        </View>
+            <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+          </ScrollView>
+        ) : (
+          <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+        )
+      ) : (
+        <PreviewText
+          variant="detail"
+          tone="muted"
+          numberOfLines={lineCount === null || hasMore ? DETAILS_COLLAPSED_LINES : undefined}
+          style={styles.detailsText}
+        >
+          {details}
+        </PreviewText>
       )}
 
       {hasMore ? (
@@ -361,24 +404,22 @@ export function buildFoodFullDetails({
 }
 
 const styles = StyleSheet.create({
-  summary: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
-  summaryDetails: { alignItems: 'flex-start' },
-  summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
-  summaryCopyDetails: { justifyContent: 'flex-start', gap: 3 },
+  summary: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.sm },
+  summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 3 },
   detailMetaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minWidth: 0 },
   detailMetaIcon: { width: 14, height: 15, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   detailMetaValue: { flex: 1, minWidth: 0 },
   detailMetaText: { fontSize: 12, lineHeight: 15 },
-  horizontalReveal: { width: '100%', overflow: 'hidden' },
-  horizontalRevealContent: { flexGrow: 0, paddingRight: previewSpacing.sm },
-  verticalReveal: { width: '100%', overflow: 'hidden' },
+  billboardViewport: { width: '100%', overflow: 'hidden', position: 'relative' },
+  billboardMeasure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
+  billboardHorizontalTrack: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'nowrap' },
+  billboardVerticalTrack: { width: '100%' },
+  billboardHorizontalCopy: { flexShrink: 0 },
+  billboardVerticalCopy: { width: '100%' },
   foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
-  description: { fontSize: 12, lineHeight: 15 },
-  servingText: { fontSize: 11, lineHeight: 14, paddingTop: 1 },
   contextText: { minHeight: 14, justifyContent: 'center' },
   detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
-  detailsCollapsedViewport: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES, overflow: 'hidden' },
-  detailsExpandedViewport: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
+  detailsMeasure: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, top: previewSpacing.sm, opacity: 0 },
   detailsExpandedScroll: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
   detailsReadAction: { alignSelf: 'flex-end', minHeight: 24, justifyContent: 'center', paddingHorizontal: 2 },

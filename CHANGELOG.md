@@ -1,3 +1,13 @@
+## 2026-10-04 — Unify food-modal identity styling and continuous overflow behavior
+
+- Removed the remaining centered/details presentation split from the shared `FoodModalSummary`. Food Log, Food Details and delete-food-log now all consume the same top-aligned photo/name/metadata skeleton with the same Lucide description and serving rows; logged contexts may additionally supply the same timestamp row.
+- Delete confirmation now includes the logged timestamp through the same optional shared metadata slot used by Food Details. Food Log naturally omits timestamp because the record does not exist yet.
+- Replaced the old end-and-reverse overflow behavior with a continuous billboard loop. Long names move left continuously through a duplicated horizontal track and repeat; long descriptions move upward continuously through a duplicated vertical track and repeat. Reduced-motion mode keeps bounded static text.
+- Fixed Details overflow detection by measuring the full text in an independent invisible measurement layer rather than measuring inside the five-line clipped viewport. Content over five lines now reliably exposes `… read more`; expansion shows up to ten lines and scrolls internally beyond ten lines, with `read less` restoring the compact state.
+- Retained the existing long cottage-cheese Preview fixture, whose long name, description and persisted details exercise all billboard and Details disclosure states.
+- Updated source guards to enforce shared food-summary/photo ownership and remove the stale direct FoodThumbnail assertion.
+- No nutrition math, logging semantics, modal handle behavior, camera flow, Firebase, Brain/domain logic, auth, billing, or production services changed.
+
 ## 2026-10-04 — Standardize food-modal vertical rhythm and extend overflow fixture
 
 - Added an explicit shared `contentGap` contract to `ModalComposerShell` so related composers can use one section-to-section rhythm without depending on the shell's `compact`, `details` or `confirmation` defaults.

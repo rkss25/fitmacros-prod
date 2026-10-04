@@ -4,6 +4,16 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 unified food identity skeleton + billboard overflow correction
+
+`FoodModalSummary` now has one presentation contract. Food Log, Food Details and delete-food-log all use the same top-aligned photo/name/metadata structure and the same Lucide metadata dialect. Description uses `AlignLeft`, serving uses `Scale`, and logged timestamp uses `Clock3` when a timestamp exists. This removes the previous centered/details styling split while keeping content optional by context.
+
+Overflow motion is now billboard-style rather than ping-pong. The one-line food name continuously travels left across a duplicated horizontal track and repeats from the identical second copy; the two-line description continuously travels upward across the same duplicated-track pattern. There is no reverse leg. Reduced-motion users continue to receive bounded static text.
+
+`FoodDetailsPanel` now determines overflow from a separate invisible full-text measurement layer with the same inner width as the visible Details copy. The visible collapsed copy is independently limited to five lines, so clipping can no longer suppress the measured line count. More than five lines reliably exposes `… read more`; expansion shows the full text up to ten lines and uses internal vertical scrolling only beyond that limit. `read less` returns to the five-line state.
+
+The existing `food-cottage-cheese-fruit` fixture remains the deterministic stress case: its intentionally long name exercises horizontal billboard motion, its intentionally long description exercises vertical billboard motion, and its persisted long `details` value exceeds the ten-line expanded viewport so the full read-more/read-less/scroll path can be tested from one food.
+
 ## 2026-10-04 shared food-modal vertical rhythm + long Details fixture
 
 The food modal family now opts into one explicit section-gap contract rather than inheriting different gap values from `compact`, `details` and `confirmation` shell variants. `ModalComposerShell` exposes `contentGap`, applied after all variant styles, and Food Log, Food Details and delete-food-log each set it to `previewSpacing.sm`. This keeps their skeleton rhythm consistent while preserving screen-specific content and alignment.

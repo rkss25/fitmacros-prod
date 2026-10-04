@@ -191,7 +191,6 @@ function FoodDetailsSheet({
         servingText={servingSummary}
         timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}
         contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
-        presentation="details"
       />
 
       <FoodNutritionBoxes nutrition={food} />
@@ -549,6 +548,7 @@ function ConfirmationOverlay({
           description={description}
           photoAttached={Boolean(foodLog.photoAttached || template?.photoAttached)}
           servingText={formatLoggedFoodServing(perServing, servings)}
+          timestampText={formatFoodLoggedTimestamp(foodLog.timestamp)}
         />
         <FoodNutritionBoxes nutrition={foodLog} />
       </ModalComposerShell>
