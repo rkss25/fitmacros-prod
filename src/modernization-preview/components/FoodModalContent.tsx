@@ -6,6 +6,7 @@ import { usePreviewMotion } from '../foundation/motion';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
+import { IconButton } from './Button';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
@@ -35,42 +36,61 @@ function BillboardText({
 }) {
   const motion = usePreviewMotion();
   const offset = useRef(new Animated.Value(0)).current;
-  const [viewportWidth, setViewportWidth] = useState(0);
+  const [viewportSize, setViewportSize] = useState(0);
   const [contentSize, setContentSize] = useState(0);
   const horizontal = axis === 'horizontal';
   const maximumViewportSize = lineHeight * visibleLines;
   const resolvedViewportSize = horizontal
     ? lineHeight
     : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
-  const overflow = horizontal
-    ? contentSize > viewportWidth + 2
-    : contentSize > maximumViewportSize + 2;
-  const repeatGap = horizontal ? previewSpacing.lg : lineHeight;
+  const overflow = contentSize > viewportSize + 2;
 
   useEffect(() => {
     offset.stopAnimation();
     offset.setValue(0);
-    if (!overflow || motion.reducedMotion || contentSize <= 0) return undefined;
+    if (!overflow || motion.reducedMotion || contentSize <= 0 || viewportSize <= 0) return undefined;
 
-    const distance = contentSize + repeatGap;
     const speedPxPerSecond = horizontal ? 30 : 18;
-    const duration = Math.max(2400, Math.round((distance / speedPxPerSecond) * 1000));
-    const loop = Animated.loop(
-      Animated.timing(offset, {
-        toValue: -distance,
-        duration,
-        easing: Easing.linear,
-        useNativeDriver: Platform.OS !== 'web',
-      }),
-      { resetBeforeIteration: true },
-    );
+    const firstDuration = Math.max(2200, Math.round((contentSize / speedPxPerSecond) * 1000));
+    const repeatDuration = Math.max(3200, Math.round(((viewportSize + contentSize) / speedPxPerSecond) * 1000));
+    const useNativeDriver = Platform.OS !== 'web';
+    let repeatLoop: Animated.CompositeAnimation | null = null;
 
-    loop.start();
+    const firstRun = Animated.timing(offset, {
+      toValue: -contentSize,
+      duration: firstDuration,
+      easing: Easing.linear,
+      useNativeDriver,
+    });
+
+    firstRun.start(({ finished }) => {
+      if (!finished) return;
+      offset.setValue(viewportSize);
+      repeatLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(offset, {
+            toValue: -contentSize,
+            duration: repeatDuration,
+            easing: Easing.linear,
+            useNativeDriver,
+          }),
+          Animated.timing(offset, {
+            toValue: viewportSize,
+            duration: 0,
+            useNativeDriver,
+          }),
+        ]),
+        { resetBeforeIteration: false },
+      );
+      repeatLoop.start();
+    });
+
     return () => {
-      loop.stop();
+      firstRun.stop();
+      repeatLoop?.stop();
       offset.setValue(0);
     };
-  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, repeatGap]);
+  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, viewportSize]);
 
   const measurement = horizontal ? (
     <View
@@ -109,9 +129,7 @@ function BillboardText({
   return (
     <View
       style={[styles.billboardViewport, { height: resolvedViewportSize }]}
-      onLayout={(event) => {
-        if (horizontal) setViewportWidth(event.nativeEvent.layout.width);
-      }}
+      onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
     >
       {measurement}
 
@@ -130,24 +148,6 @@ function BillboardText({
           >
             {children}
           </PreviewText>
-
-          <View style={horizontal ? { width: repeatGap } : { height: repeatGap }} />
-
-          <View
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={horizontal ? styles.billboardHorizontalCopy : styles.billboardVerticalCopy}
-          >
-            <PreviewText
-              variant={variant}
-              tone={tone}
-              numberOfLines={horizontal ? 1 : undefined}
-              style={style}
-            >
-              {children}
-            </PreviewText>
-          </View>
         </Animated.View>
       ) : (
         <PreviewText variant={variant} tone={tone} numberOfLines={visibleLines} style={style}>
@@ -250,73 +250,42 @@ const DETAILS_EXPANDED_LINES = 10;
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
   const [expanded, setExpanded] = useState(false);
-  const [lineCount, setLineCount] = useState<number | null>(null);
+  const ExpandIcon = expanded ? previewIcons.collapse : previewIcons.expand;
 
   useEffect(() => {
     setExpanded(false);
-    setLineCount(null);
   }, [details]);
-
-  const hasMore = lineCount !== null && lineCount > DETAILS_COLLAPSED_LINES;
-  const needsExpandedScroll = lineCount !== null && lineCount > DETAILS_EXPANDED_LINES;
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
-      <View
-        pointerEvents="none"
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={styles.detailsMeasure}
-      >
-        <PreviewText
-          variant="detail"
-          tone="muted"
-          style={styles.detailsText}
-          onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}
-        >
-          {details}
-        </PreviewText>
+      <View style={styles.detailsHeader}>
+        <PreviewText variant="label">Details</PreviewText>
+        <IconButton
+          label={expanded ? 'Collapse details' : 'Expand details'}
+          size={32}
+          onPress={() => setExpanded((current) => !current)}
+          icon={<ExpandIcon size={16} color={theme.colors.neutralIcon} />}
+        />
       </View>
 
-      <PreviewText variant="label">Details</PreviewText>
-
       {expanded ? (
-        needsExpandedScroll ? (
-          <ScrollView
-            nestedScrollEnabled
-            showsVerticalScrollIndicator
-            style={styles.detailsExpandedScroll}
-          >
-            <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
-          </ScrollView>
-        ) : (
+        <ScrollView
+          nestedScrollEnabled
+          showsVerticalScrollIndicator
+          style={styles.detailsExpandedScroll}
+        >
           <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
-        )
+        </ScrollView>
       ) : (
         <PreviewText
           variant="detail"
           tone="muted"
-          numberOfLines={lineCount === null || hasMore ? DETAILS_COLLAPSED_LINES : undefined}
+          numberOfLines={DETAILS_COLLAPSED_LINES}
           style={styles.detailsText}
         >
           {details}
         </PreviewText>
       )}
-
-      {hasMore ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={expanded ? 'Show less food details' : 'Read more food details'}
-          onPress={() => setExpanded((current) => !current)}
-          hitSlop={4}
-          style={({ pressed }) => [styles.detailsReadAction, pressed && { opacity: 0.7 }]}
-        >
-          <PreviewText variant="caption" tone="accent" style={styles.detailsReadActionText}>
-            {expanded ? 'read less' : '… read more'}
-          </PreviewText>
-        </Pressable>
-      ) : null}
     </View>
   );
 }
@@ -343,49 +312,48 @@ export function formatFoodServingQuantity(value = 1) {
   return `${amount} ${safeValue === 1 ? 'serving' : 'servings'}`;
 }
 
+type SupportedFoodServingUnit = 'g' | 'pc';
+
+type SupportedFoodServingMeasure = {
+  amount: number;
+  unit: SupportedFoodServingUnit;
+};
+
 function formatNumber(value: number) {
   return Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
 }
 
-function pluralizeServingUnit(unit: string, amount: number) {
-  if (Math.abs(amount - 1) < 0.0001) return unit;
-  const normalized = unit.toLowerCase();
-  const plurals: Record<string, string> = {
-    piece: 'pieces',
-    slice: 'slices',
-    cup: 'cups',
-    bowl: 'bowls',
-    sandwich: 'sandwiches',
-    egg: 'eggs',
+function parseServingMeasure(serving: string): SupportedFoodServingMeasure | null {
+  const match = serving.trim().match(/^(\d+(?:\.\d+)?)\s*(g|pc|pcs|piece|pieces)$/i);
+  if (!match) return null;
+  const rawUnit = match[2].toLowerCase();
+  return {
+    amount: Number(match[1]),
+    unit: rawUnit === 'g' ? 'g' : 'pc',
   };
-  return plurals[normalized] || unit;
 }
 
-function parseServingMeasure(serving: string) {
-  const match = serving.trim().match(/^(\d+(?:\.\d+)?)\s*(g|kg|mg|ml|l|oz|lb|piece|pieces|slice|slices|cup|cups|bowl|bowls|sandwich|sandwiches|egg|eggs)$/i);
-  if (!match) return null;
-  return { amount: Number(match[1]), unit: match[2] };
+function formatServingAmount(amount: number, unit: SupportedFoodServingUnit) {
+  const value = formatNumber(amount);
+  if (unit === 'g') return `${value}g`;
+  return `${value}${Math.abs(amount - 1) < 0.0001 ? 'pc' : 'pcs'}`;
+}
+
+export function getFoodServingStep(serving: string) {
+  return parseServingMeasure(serving)?.unit === 'pc' ? 1 : 0.25;
 }
 
 export function formatFoodPerServing(serving: string) {
-  const normalized = serving.trim() || '1 serving';
-  return /serving/i.test(normalized) ? normalized : `${normalized}/serving`;
+  const parsed = parseServingMeasure(serving);
+  if (!parsed) return '1pc/serving';
+  return `${formatServingAmount(parsed.amount, parsed.unit)}/serving`;
 }
 
 export function formatLoggedFoodServing(perServing: string, servings = 1) {
   const safeServings = Number.isFinite(servings) && servings > 0 ? servings : 1;
-  if (/serving/i.test(perServing)) return formatFoodServingQuantity(safeServings);
-
-  const parsed = parseServingMeasure(perServing);
-  if (!parsed) {
-    return safeServings === 1
-      ? `${perServing} (${formatFoodPerServing(perServing)})`
-      : `${formatFoodServingQuantity(safeServings)} (${formatFoodPerServing(perServing)})`;
-  }
-
+  const parsed = parseServingMeasure(perServing) || { amount: 1, unit: 'pc' as const };
   const totalAmount = parsed.amount * safeServings;
-  const totalUnit = pluralizeServingUnit(parsed.unit, totalAmount);
-  return `${formatNumber(totalAmount)} ${totalUnit} (${formatNumber(parsed.amount)} ${parsed.unit}/serving)`;
+  return `${formatServingAmount(totalAmount, parsed.unit)} (${formatServingAmount(parsed.amount, parsed.unit)}/serving)`;
 }
 
 export function buildFoodFullDetails({
@@ -419,9 +387,7 @@ const styles = StyleSheet.create({
   foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
   contextText: { minHeight: 14, justifyContent: 'center' },
   detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
-  detailsMeasure: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, top: previewSpacing.sm, opacity: 0 },
+  detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   detailsExpandedScroll: { maxHeight: DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
-  detailsReadAction: { alignSelf: 'flex-end', minHeight: 24, justifyContent: 'center', paddingHorizontal: 2 },
-  detailsReadActionText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
 });

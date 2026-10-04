@@ -25,6 +25,7 @@ export function SelectionTrack({
   slotCount,
   accessibilityLabel,
   compact = false,
+  borderless = false,
   variant = 'segmented',
   children,
 }: {
@@ -32,6 +33,7 @@ export function SelectionTrack({
   slotCount: number;
   accessibilityLabel: string;
   compact?: boolean;
+  borderless?: boolean;
   variant?: 'segmented' | 'range';
   children: ReactNode;
 }) {
@@ -59,9 +61,10 @@ export function SelectionTrack({
       style={[
         range ? styles.unifiedDateControl : styles.segmentedOuter,
         !range && compact && styles.segmentedCompactOuter,
+        !range && borderless && styles.segmentedBorderlessOuter,
         {
           backgroundColor: range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral,
-          borderColor: range ? theme.colors.border : theme.colors.divider,
+          borderColor: borderless && !range ? 'transparent' : range ? theme.colors.border : theme.colors.divider,
         },
       ]}
     >
@@ -91,19 +94,21 @@ export function SegmentedControl<T extends string>({
   options,
   onChange,
   compact = false,
+  borderless = false,
   accessibilityLabel,
 }: {
   value: T;
   options: ReadonlyArray<SegmentedOption<T>>;
   onChange: (value: T) => void;
   compact?: boolean;
+  borderless?: boolean;
   accessibilityLabel: string;
 }) {
   const theme = usePreviewTheme();
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
 
   return (
-    <SelectionTrack selectedIndex={selectedIndex} slotCount={options.length} accessibilityLabel={accessibilityLabel} compact={compact}>
+    <SelectionTrack selectedIndex={selectedIndex} slotCount={options.length} accessibilityLabel={accessibilityLabel} compact={compact} borderless={borderless}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -561,6 +566,7 @@ export function QuantityStepper({
   onDecrease,
   onIncrease,
   canDecrease = true,
+  compact = false,
   decreaseLabel = 'Decrease quantity',
   increaseLabel = 'Increase quantity',
 }: {
@@ -569,6 +575,7 @@ export function QuantityStepper({
   onDecrease: () => void;
   onIncrease: () => void;
   canDecrease?: boolean;
+  compact?: boolean;
   decreaseLabel?: string;
   increaseLabel?: string;
 }) {
@@ -588,9 +595,10 @@ export function QuantityStepper({
         label={decrease ? decreaseLabel : increaseLabel}
         disabled={disabled}
         onPress={decrease ? onDecrease : onIncrease}
-        size={38}
+        size={compact ? 34 : 38}
         style={[
           styles.quantityStepperAction,
+          compact && styles.quantityStepperActionCompact,
           { backgroundColor: theme.colors.surfaceRaised },
         ]}
         icon={<Icon size={iconSize} color={theme.colors.neutralIcon} strokeWidth={strokeWidth} />}
@@ -599,10 +607,10 @@ export function QuantityStepper({
   };
 
   return (
-    <View style={[styles.quantityStepper, { backgroundColor: theme.colors.surfaceNeutral }]}>
+    <View style={[styles.quantityStepper, compact && styles.quantityStepperCompact, { backgroundColor: theme.colors.surfaceNeutral }]}>
       {action('decrease')}
       <View style={styles.quantityStepperCopy}>
-        <PreviewText variant="label" style={styles.quantityStepperValue}>{valueLabel}</PreviewText>
+        <PreviewText variant="label" style={[styles.quantityStepperValue, compact && styles.quantityStepperValueCompact]}>{valueLabel}</PreviewText>
         {detail ? <PreviewText variant="caption" tone="muted" style={styles.quantityStepperDetail}>{detail}</PreviewText> : null}
       </View>
       {action('increase')}
@@ -656,6 +664,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   segmentedCompactOuter: { height: 38, padding: 3 },
+  segmentedBorderlessOuter: { borderWidth: 0 },
   segmentedIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   segmentedCompactIndicator: { top: 3, bottom: 3 },
   segment: {
@@ -708,6 +717,12 @@ const styles = StyleSheet.create({
     paddingVertical: previewSpacing.xs,
     borderRadius: previewRadii.pill,
   },
+  quantityStepperCompact: {
+    minHeight: 42,
+    paddingHorizontal: previewSpacing.xxs,
+    paddingVertical: previewSpacing.xxs,
+    gap: 6,
+  },
   quantityStepperAction: {
     width: 38,
     height: 38,
@@ -716,8 +731,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
+  quantityStepperActionCompact: { width: 34, height: 34, borderRadius: 17 },
   quantityStepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 0 },
   quantityStepperValue: { fontSize: 15, lineHeight: 19, textAlign: 'center' },
+  quantityStepperValueCompact: { fontSize: 14, lineHeight: 17 },
   quantityStepperDetail: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },

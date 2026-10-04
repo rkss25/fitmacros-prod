@@ -1,3 +1,15 @@
+## 2026-10-04 — Finalize compact Food Log serving controls and deterministic food-detail expansion
+
+- Removed the Food Log meal-category track border through a shared `borderless` SegmentedControl option; the neutral track and selected accent pill remain unchanged.
+- Added a shared compact QuantityStepper mode and removed Food Log's duplicate per-serving helper line from the stepper. The control now hugs the minus/plus actions with the same compact rhythm as the meal-category control.
+- Simplified Preview food serving units to grams and pieces only. The shared serving formatter now emits compact live summaries such as `100g (100g/serving)`, `1pc (1pc/serving)`, and `2pcs (1pc/serving)`.
+- Food Log's serving summary now updates from the same servings multiplier that recalculates kcal/macros. Piece-based foods step in whole servings; gram-based foods retain quarter-serving increments.
+- Corrected billboard restart geometry. The first name/description run exits completely; subsequent runs restart outside the opposite edge and travel in the same direction. Long names enter from the right and move left; long descriptions enter from below and move upward. No ping-pong/reverse motion is used.
+- Replaced Details overflow detection and read-more text with an always-available shared expand/collapse icon. Collapsed Details shows up to five lines; expanded Details grows naturally up to a ten-line viewport and scrolls internally beyond that.
+- Added shared modal top-edge preservation for resizable content. Food Details opts in, so expanding/collapsing Details keeps the modal's original top edge fixed and moves only the bottom boundary.
+- Retained the long Cottage Cheese Preview fixture for testing long-name, long-description and long-details behavior.
+- No nutrition formulas, log persistence semantics, camera flow, Firebase, Brain/domain logic, auth, billing, or production services changed.
+
 ## 2026-10-04 — Unify food-modal identity styling and continuous overflow behavior
 
 - Removed the remaining centered/details presentation split from the shared `FoodModalSummary`. Food Log, Food Details and delete-food-log now all consume the same top-aligned photo/name/metadata skeleton with the same Lucide description and serving rows; logged contexts may additionally supply the same timestamp row.

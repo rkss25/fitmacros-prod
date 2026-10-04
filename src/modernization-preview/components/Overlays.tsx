@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, BackHandler, ImageBackground, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn } from 'react-native-reanimated';
 
@@ -75,6 +75,7 @@ type CenteredModalShellProps = ComposerShellProps & {
   headerDivider?: boolean;
   footerDivider?: boolean;
   contentGap?: number;
+  preserveTopOnResize?: boolean;
 };
 
 function CenteredModalShell({
@@ -94,11 +95,17 @@ function CenteredModalShell({
   headerDivider,
   footerDivider,
   contentGap,
+  preserveTopOnResize = false,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
   const dragY = useRef(new Animated.Value(0)).current;
+  const [initialPanelHeight, setInitialPanelHeight] = useState<number | null>(null);
+  const [currentPanelHeight, setCurrentPanelHeight] = useState(0);
+  const anchoredGrowthOffset = preserveTopOnResize && initialPanelHeight !== null
+    ? Math.max(0, (currentPanelHeight - initialPanelHeight) / 2)
+    : 0;
   const normalMaxHeight = Math.max(
     previewModalGeometry.minimumHeight,
     Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
@@ -154,9 +161,18 @@ function CenteredModalShell({
       <View style={[styles.composerOverlay, { pointerEvents: 'box-none' }]}>
         {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
         <Animated.View
+          onLayout={(event) => {
+            const nextHeight = event.nativeEvent.layout.height;
+            setCurrentPanelHeight(nextHeight);
+            if (preserveTopOnResize && initialPanelHeight === null && nextHeight > 0) setInitialPanelHeight(nextHeight);
+          }}
           style={[
             styles.composerMotion,
-            { maxWidth, maxHeight: normalMaxHeight, transform: [{ translateY: dragY }] },
+            {
+              maxWidth,
+              maxHeight: normalMaxHeight,
+              transform: [{ translateY: anchoredGrowthOffset }, { translateY: dragY }],
+            },
           ]}
         >
           <Reanimated.View

@@ -5,7 +5,7 @@ import { previewSpacing } from '../foundation/tokens';
 import type { MealCategory, PreviewFoodTemplate } from '../state/types';
 import { Button } from './Button';
 import { QuantityStepper, SegmentedControl } from './Controls';
-import { FoodModalSummary, FoodNutritionBoxes, formatFoodPerServing, formatFoodServingQuantity } from './FoodModalContent';
+import { FoodModalSummary, FoodNutritionBoxes, formatFoodServingQuantity, formatLoggedFoodServing, getFoodServingStep } from './FoodModalContent';
 import { ModalComposerShell } from './Overlays';
 
 const MEAL_OPTIONS: ReadonlyArray<{ value: MealCategory; label: string }> = [
@@ -32,7 +32,12 @@ export function FoodLogComposer({
   onSubmit: (value: { category: MealCategory; servings: number }) => void;
 }) {
   const [category, setCategory] = useState<MealCategory>('Breakfast');
-  const [servings, setServings] = useState(Math.max(0.25, initialServings));
+  const servingStep = getFoodServingStep(template.serving);
+  const minimumServings = servingStep === 1 ? 1 : 0.25;
+  const normalizedInitialServings = servingStep === 1
+    ? Math.max(1, Math.round(initialServings))
+    : Math.max(0.25, Math.round(initialServings * 4) / 4);
+  const [servings, setServings] = useState(normalizedInitialServings);
   const nutrition = useMemo(() => ({
     calories: scaledMetric(template.calories, servings),
     proteinG: scaledMetric(template.proteinG, servings),
@@ -40,9 +45,14 @@ export function FoodLogComposer({
     fatG: scaledMetric(template.fatG, servings),
   }), [servings, template.calories, template.carbsG, template.fatG, template.proteinG]);
   const servingLabel = formatFoodServingQuantity(servings);
+  const servingSummary = formatLoggedFoodServing(template.serving, servings);
 
-  const changeServings = (delta: number) => {
-    setServings((current) => Math.max(0.25, Math.min(12, Math.round((current + delta) * 4) / 4)));
+  const changeServings = (direction: -1 | 1) => {
+    setServings((current) => {
+      const next = current + direction * servingStep;
+      if (servingStep === 1) return Math.max(1, Math.min(12, Math.round(next)));
+      return Math.max(0.25, Math.min(12, Math.round(next * 4) / 4));
+    });
   };
 
   return (
@@ -69,7 +79,7 @@ export function FoodLogComposer({
         name={template.name}
         description={template.description || template.serving}
         photoAttached={template.photoAttached}
-        servingText={formatFoodPerServing(template.serving)}
+        servingText={servingSummary}
       />
 
       <FoodNutritionBoxes nutrition={nutrition} />
@@ -79,15 +89,16 @@ export function FoodLogComposer({
         value={category}
         onChange={setCategory}
         compact
+        borderless
         options={MEAL_OPTIONS}
       />
 
       <QuantityStepper
         valueLabel={servingLabel}
-        detail={`${template.serving} per serving`}
-        onDecrease={() => changeServings(-0.25)}
-        onIncrease={() => changeServings(0.25)}
-        canDecrease={servings > 0.25}
+        compact
+        onDecrease={() => changeServings(-1)}
+        onIncrease={() => changeServings(1)}
+        canDecrease={servings > minimumServings}
         decreaseLabel="Decrease serving"
         increaseLabel="Increase serving"
       />

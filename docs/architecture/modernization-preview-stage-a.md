@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 final food-modal interaction convergence
+
+Food Log now consumes two additional shared control options rather than local geometry. `SegmentedControl.borderless` removes only the outer meal-category border, preserving the neutral track and accent selection. `QuantityStepper.compact` removes the old second helper line and tightens the wrapper around its shared minus/plus actions.
+
+The Preview serving contract is intentionally simplified to `g` and `pc`. The shared formatter owns all visible serving math. A 100 g food at one serving renders `100g (100g/serving)`; at two servings it renders `200g (100g/serving)`. A one-piece food renders `1pc (1pc/serving)` and `2pcs (1pc/serving)` as quantity increases. The same servings multiplier continues to scale kcal and macros.
+
+`BillboardText` now follows the intended one-direction billboard cycle. Its first run begins in the normal visible position and travels until the entire string has cleared the leading edge. Later runs reset fully outside the opposite edge and travel through the viewport in the same direction: right-to-left for names and bottom-to-top for descriptions. Restart distance is based on the actual viewport plus full content size, so the next run cannot appear before the prior run has fully cleared.
+
+`FoodDetailsPanel` no longer depends on text-line measurement. Its expand/collapse control is always present in the Details header. Collapsed mode renders up to five lines; expanded mode permits up to ten lines and uses internal scrolling for longer content. `ModalComposerShell.preserveTopOnResize` records the initial centered panel height and offsets later growth by half the delta, cancelling the normal re-centering effect. Food Details uses this contract so expansion preserves the original top edge while only the bottom extends downward.
+
+The existing long Cottage Cheese fixture remains the deterministic stress case for horizontal name billboard motion, vertical description billboard motion, and long Details scrolling.
+
 ## 2026-10-04 unified food identity skeleton + billboard overflow correction
 
 `FoodModalSummary` now has one presentation contract. Food Log, Food Details and delete-food-log all use the same top-aligned photo/name/metadata structure and the same Lucide metadata dialect. Description uses `AlignLeft`, serving uses `Scale`, and logged timestamp uses `Clock3` when a timestamp exists. This removes the previous centered/details styling split while keeping content optional by context.

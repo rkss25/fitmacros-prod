@@ -181,6 +181,7 @@ function FoodDetailsSheet({
       headerDivider={false}
       footerDivider={false}
       contentGap={previewSpacing.sm}
+      preserveTopOnResize
       onClose={close}
     >
       <FoodModalSummary
