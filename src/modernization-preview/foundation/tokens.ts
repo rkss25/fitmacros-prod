@@ -113,6 +113,10 @@ export const previewAuthenticatedSurfaceGeometry = Object.freeze({
   insetRadius: 16,
 });
 
+export const previewAuthenticatedSectionGeometry = Object.freeze({
+  headerToContentGap: previewSpacing.sm,
+});
+
 export const previewControlSizes = Object.freeze({
   minimumTouch: 44,
   preferredRow: 48,

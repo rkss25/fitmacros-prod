@@ -4,6 +4,14 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-04 authenticated section-rhythm corrective
+
+Authenticated section headers now share one canonical title-to-first-content rhythm. `previewAuthenticatedSectionGeometry.headerToContentGap` owns the 12px gap. `SectionCard`, `ExpandableSection` (including Guide and Food Log persistent/expanded/collapsed bodies), and Top Picks all consume that same shared value.
+
+Top Picks also consumes the canonical `SectionHeader` geometry instead of rendering a bare heading with a local gap. This aligns its title/content relationship with Meal Library, Guide and Food Log without changing the Top Picks photo-only item contract, row internals, section-to-section spacing, or any business/domain behavior.
+
+Food photography remains a separate design-validation pass and no food asset is changed by this spacing corrective.
+
 ## 2026-10-04 Quick Log shared interaction/focus corrective
 
 The approved Food Log composition remains protected. This corrective changes only shared ownership and interaction polish: Top Picks now consumes the same canonical section-heading typography as Meal Library; the existing 10-at-a-time Quick Log RecordList path now participates in the same authenticated bottom-safe expand/collapse focus contract used by Today; and QuantityStepper keeps its dedicated shared owner with optically rebalanced Minus/Plus glyphs.

@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
 
-import { previewAuthenticatedSurfaceGeometry, previewHeroGeometry, previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewHeroGeometry, previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CountPill } from './Controls';
 import { IconStage } from './IconStage';
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   sectionBody: {
     paddingHorizontal: previewSpacing.md,
-    paddingTop: 10,
+    paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap,
     paddingBottom: 12,
     gap: 8,
   },

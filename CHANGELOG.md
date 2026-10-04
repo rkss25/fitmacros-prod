@@ -1,3 +1,11 @@
+## 2026-10-04 — Normalize authenticated section title-to-content rhythm
+
+- Added one shared authenticated section geometry token for the header-to-first-content gap.
+- Routed SectionCard, ExpandableSection/Guide/Food Log, and Top Picks through the same 12px section rhythm instead of keeping separate local top-padding/gap values.
+- Top Picks now uses the canonical SectionHeader geometry rather than rendering a bare SectionHeading with its own local section gap.
+- Preserved Top Picks image/card behavior, Meal Library rows, Guide content, Food Log rows, outer inter-section spacing, Bottom Nav behavior, and all production/domain logic.
+- Food photography replacement remains deferred to the separate design-validation asset pass; no food image files changed.
+
 ## 2026-10-04 — Align Quick Log shared focus and interaction feedback
 
 - Unified Top Picks heading typography with the canonical shared section heading used by Meal Library instead of keeping a smaller local title style.

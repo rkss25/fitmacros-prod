@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
-import { previewAuthenticatedSurfaceGeometry, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -265,10 +265,10 @@ const styles = StyleSheet.create({
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },
   revealMeasureHidden: { position: 'absolute', left: 0, right: 0, opacity: 0 },
-  persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
-  body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12, gap: 8 },
+  persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap, paddingBottom: 12 },
+  body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap, paddingBottom: 12, gap: 8 },
   bodyAfterPersistent: { paddingTop: 0 },
-  collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: 10, paddingBottom: 12 },
+  collapsedBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap, paddingBottom: 12 },
   bodyNoDivider: { borderTopWidth: 0 },
   primaryInsight: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
   insightGlyphWrap: { width: 38, height: 38, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },

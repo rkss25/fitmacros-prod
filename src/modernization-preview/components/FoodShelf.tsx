@@ -1,10 +1,10 @@
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSectionGeometry, previewSpacing } from '../foundation/tokens';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { CircularActionButton } from './Button';
-import { SectionHeading } from './Cards';
+import { SectionHeader } from './Cards';
 import { PreviewSurface } from './PreviewSurface';
 import { FoodThumbnail } from './Records';
 
@@ -73,24 +73,26 @@ export function FoodShelfCarousel({
 
   return (
     <PreviewSurface variant="primary" style={styles.section}>
-      <SectionHeading title={title} />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.carousel}
-        decelerationRate="fast"
-        snapToInterval={128}
-        snapToAlignment="start"
-      >
-        {items.map((food) => (
-          <FoodShelfCard
-            key={food.id}
-            food={food}
-            actionState={actionState}
-            onLog={() => onLog(food)}
-          />
-        ))}
-      </ScrollView>
+      <SectionHeader title={title} />
+      <View style={styles.sectionBody}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.carousel}
+          decelerationRate="fast"
+          snapToInterval={128}
+          snapToAlignment="start"
+        >
+          {items.map((food) => (
+            <FoodShelfCard
+              key={food.id}
+              food={food}
+              actionState={actionState}
+              onLog={() => onLog(food)}
+            />
+          ))}
+        </ScrollView>
+      </View>
     </PreviewSurface>
   );
 }
@@ -117,11 +119,12 @@ export function FoodShelfCard({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    paddingHorizontal: previewSpacing.sm,
-    paddingTop: previewSpacing.sm,
-    paddingBottom: previewSpacing.sm,
-    gap: previewSpacing.xs,
     overflow: 'hidden',
+  },
+  sectionBody: {
+    paddingHorizontal: previewSpacing.md,
+    paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap,
+    paddingBottom: previewSpacing.sm,
   },
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
   card: {
