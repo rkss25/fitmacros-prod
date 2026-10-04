@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Animated, BackHandler, ImageBackground, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn } from 'react-native-reanimated';
 
@@ -103,7 +103,7 @@ function CenteredModalShell({
   const resolvedHeaderDivider = headerDivider ?? variant !== 'confirmation';
   const resolvedFooterDivider = footerDivider ?? variant !== 'confirmation';
 
-  const resetDrag = () => {
+  const resetDrag = useCallback(() => {
     Animated.spring(dragY, {
       toValue: 0,
       damping: 20,
@@ -111,9 +111,9 @@ function CenteredModalShell({
       mass: 0.8,
       useNativeDriver: Platform.OS !== 'web',
     }).start();
-  };
+  }, [dragY]);
 
-  const dismissFromHandle = () => {
+  const dismissFromHandle = useCallback(() => {
     if (motion.reducedMotion) {
       onClose();
       return;
@@ -125,7 +125,7 @@ function CenteredModalShell({
     }).start(({ finished }) => {
       if (finished) onClose();
     });
-  };
+  }, [dragY, motion.reducedMotion, motion.standard, onClose, viewportHeight]);
 
   const handlePanResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => showHandle,
@@ -141,7 +141,7 @@ function CenteredModalShell({
       resetDrag();
     },
     onPanResponderTerminate: resetDrag,
-  }), [dragY, motion.reducedMotion, motion.standard, onClose, showHandle, viewportHeight]);
+  }), [dismissFromHandle, dragY, resetDrag, showHandle]);
 
   useOverlayDismiss(onClose);
 
