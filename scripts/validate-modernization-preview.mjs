@@ -935,9 +935,12 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   const shelf = read('src/modernization-preview/components/FoodShelf.tsx');
   if (!shelf.includes('FoodThumbnail foodId={food.id}')) fail('Top Picks must use the same stable-id food photography as all other food surfaces.');
 }
-if (exists('src/modernization-preview/components/FoodLogComposer.tsx')) {
+if (exists('src/modernization-preview/components/FoodLogComposer.tsx') && exists('src/modernization-preview/components/FoodModalContent.tsx')) {
   const composer = read('src/modernization-preview/components/FoodLogComposer.tsx');
-  if (!composer.includes('FoodThumbnail foodId={template.id}')) fail('Food Log composer must use the canonical food photo for the selected template.');
+  const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
+  if (!composer.includes('<FoodModalSummary') || !composer.includes('foodId={template.id}') || !foodModalContent.includes('<FoodThumbnail foodId={foodId}')) {
+    fail('Food Log must route its canonical food photo through the shared FoodModalSummary/FoodThumbnail ownership.');
+  }
 }
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
