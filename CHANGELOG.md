@@ -1,3 +1,11 @@
+## 2026-10-05 — Add basic native Photo and Barcode camera interfaces
+
+- Replaced the Modernization Preview's static simulated camera background with the shared Expo `CameraView`, using the already-installed camera and image-picker dependencies and existing app camera permission configuration.
+- Photo now opens directly into a clean neutral camera interface with close/flash controls, one pill-style zoom selector, native photo capture, direct device photo-library upload and camera flip.
+- Barcode now opens directly into its scanner interface with automatic barcode detection and a persistent neutral barcode-number field that can be populated by a scan or typed directly. Barcode intentionally has no photo upload or shutter action.
+- Added shared permission/loading/unavailable states: Photo retains photo-library upload when camera access is unavailable, while Barcode retains manual number entry.
+- Kept the existing Preview-local post-capture/post-scan handoff intact; no production scanner processing, Firebase, Brain/domain, food calculations, auth or billing behavior changed.
+
 ## 2026-10-05 — Clean stale Modernization Preview contracts without changing approved behavior
 
 - Aligned the Modernization Preview source validator with the implementation currently approved on `main`; contradictory guards for retired Food Details/delete-confirmation structures and the old remove-icon contract were removed or converted into anti-regression checks.

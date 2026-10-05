@@ -22,8 +22,8 @@ The Preview uses deterministic local fixtures and Preview state. It does not mig
 | Adjustment add food | Shared `ComposerLayout` workspace | History → Adjustment → Add food |
 | Food — Quick Log | `PreviewFoodScreen` + `FoodWorkspace`, Quick Log methods, Top Picks and Library | Center + → Quick Log |
 | Quick Log food logging | Shared `FoodLogComposer` | Quick Log → select a food log action |
-| Quick Log — Photo | Shared `CameraCaptureShell` photo mode | Quick Log → Photo |
-| Quick Log — Barcode | Shared `CameraCaptureShell` barcode mode | Quick Log → Barcode |
+| Quick Log — Photo | Shared `CameraCaptureShell` using live device camera + photo-library upload | Quick Log → Photo |
+| Quick Log — Barcode | Shared `CameraCaptureShell` using live barcode detection + direct barcode-number entry | Quick Log → Barcode |
 | Quick Log — Voice | Shared Voice capture overlay | Quick Log → Voice |
 | Quick Log — Manual | Shared manual-food composer | Quick Log → Manual, or complete an assisted-entry simulation |
 | Food — Auto-Log | Same Food workspace and shared food-row system with Auto-Log controls | Premium fixture → Food → Auto-Log |

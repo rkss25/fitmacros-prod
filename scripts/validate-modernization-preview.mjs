@@ -260,12 +260,18 @@ for (const legacyPicker of ['src/modernization-preview/components/NativeDatePick
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
-  if (!overlays.includes("import { BackHandler, ImageBackground, Modal,") || !overlays.includes('<Modal transparent visible')) fail('Shared Preview modal shells must portal through React Native Modal so nested calendar/composer content cannot corrupt trigger geometry.');
+  if (!overlays.includes("import { ActivityIndicator, Animated, BackHandler, Modal,") || !overlays.includes('<Modal transparent visible')) fail('Shared Preview modal shells must portal through React Native Modal so nested calendar/composer content cannot corrupt trigger geometry.');
   if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
   if (!overlays.includes('showCloseButton={props.showCloseButton ?? true}') || !overlays.includes('closeLabel={closeLabel}')) fail('Shared centered modal composer with an explicit configurable close control is missing.');
   if (overlays.includes('ModalWindowShell')) fail('Retired ModalWindowShell compatibility alias must stay removed.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
   if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
+  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'useCameraPermissions', '<CameraView', 'takePictureAsync({ quality: 0.9 })', 'launchImageLibraryAsync({', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", "zoomLabel === preset.label", "styles.zoomControl"]) {
+    if (!overlays.includes(token)) fail(`Shared camera interface contract is missing: ${token}`);
+  }
+  for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', "backgroundColor: theme.accent.base"]) {
+    if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/accent-driven camera treatment: ${forbidden}`);
+  }
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
   }

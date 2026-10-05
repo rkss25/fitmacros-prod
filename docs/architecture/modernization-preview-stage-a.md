@@ -66,6 +66,14 @@ It owns `Show More / Show Less`, reveal timing, mutation presentation where enab
 
 Food Log, Food Details and delete-food-log confirmation share food presentation primitives. Food Details uses `FoodDetailsPanel` for bounded details expansion/internal scrolling rather than defining a separate modal-scroll system.
 
+## Camera capture
+
+`CameraCaptureShell` is the shared Preview camera owner for Photo and Barcode. It now uses the real Expo `CameraView` when permission/device support is available rather than a static simulated camera image.
+
+Photo mode owns a neutral native-style camera surface with close/flash controls, a single pill-style zoom selector, direct photo capture, device photo-library upload and camera flip. Barcode mode owns the same neutral shell with automatic device barcode detection plus a persistent barcode-number field that can be populated by scanning or direct typing. Barcode mode intentionally has no photo upload or shutter action.
+
+Camera permission/loading/unavailable states remain inside the shared shell. Photo can still use the device library if camera access is unavailable; Barcode can still use manual number entry. The Preview handoff after capture/selection/barcode confirmation remains Preview-local and does not write production data.
+
 ## Food text overflow
 
 `BillboardText` is shared by the food modal summary. The current contract is:
