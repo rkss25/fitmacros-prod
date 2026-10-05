@@ -7,7 +7,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory, PreviewFoodDetailsContext, PreviewRoute } from '../state/types';
-import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell, ModalWindowShell } from './Overlays';
+import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
 import { FormControl } from './FormControl';
@@ -92,7 +92,7 @@ function PreviewSearchSheet() {
   };
 
   return (
-    <ModalWindowShell title="Search" closeLabel="Close search" maxWidth={560} onClose={close}>
+    <ModalComposerShell title="Search" closeLabel="Close search" maxWidth={560} onClose={close}>
       <SearchField
         value={query}
         onChangeText={(value) => { setQuery(value); setActiveSearchIndex(-1); }}
@@ -130,7 +130,7 @@ function PreviewSearchSheet() {
           }) : <PreviewText variant="caption" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>}
         </View>
       ) : <PreviewText variant="caption" tone="muted">Search pages, settings, and Preview features.</PreviewText>}
-    </ModalWindowShell>
+    </ModalComposerShell>
   );
 }
 
@@ -208,7 +208,7 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
   const displayLogs = logs.length ? logs : state.foodLogs.slice(0, 4).map((item, index) => ({ ...item, id: `${date}-sample-${index}`, timestamp: `${date}T${String(12 + index).padStart(2, '0')}:15:00.000Z` }));
   const totals = displayLogs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
   return (
-    <ModalWindowShell
+    <ModalComposerShell
       title={formatDate(date)}
       maxWidth={640}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
@@ -218,7 +218,7 @@ function HistoryDayDetailsSheet({ date }: { date: string }) {
       <RecordSection title="Foods logged" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={displayLogs.length}>
         <RecordList items={displayLogs} keyExtractor={(log) => log.id} emptyText="No foods logged." renderItem={(log) => <FoodEntryRow food={log} logged={log} />} />
       </RecordSection>
-    </ModalWindowShell>
+    </ModalComposerShell>
   );
 }
 

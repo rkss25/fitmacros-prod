@@ -95,7 +95,6 @@ export default function PreviewHomeScreen() {
               food={log}
               logged={log}
               compact
-              presentation="divider"
               trailing={(
                 <RecordRemoveAction
                   label={`Remove ${log.name}`}

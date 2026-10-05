@@ -1,5 +1,5 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
 
 import { previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewHeroGeometry, previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -103,27 +103,6 @@ export function SectionHeader({
   );
 }
 
-export function SectionTextAction({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
-  const theme = usePreviewTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={4}
-      onPress={onPress}
-      style={({ pressed }) => [styles.sectionTextAction, pressed && { opacity: 0.68 }]}
-    >
-      <PreviewText variant="caption" style={[styles.sectionTextActionLabel, { color: theme.accent.foreground }]}>{label}</PreviewText>
-    </Pressable>
-  );
-}
-
 export function SectionCard({
   title,
   subtitle,
@@ -212,8 +191,6 @@ const styles = StyleSheet.create({
   headingLeading: { flexDirection: 'row', alignItems: 'center', gap: 7, minWidth: 0 },
   headerCopy: { flex: 1, minWidth: 0, gap: 0 },
   headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
-  sectionTextAction: { minHeight: 44, minWidth: 56, paddingHorizontal: 2, alignItems: 'flex-end', justifyContent: 'center' },
-  sectionTextActionLabel: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
   headerIcon: { width: 22, height: 22, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
   subtitle: { fontSize: 12, lineHeight: 16 },

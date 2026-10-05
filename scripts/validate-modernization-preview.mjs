@@ -195,9 +195,10 @@ if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const rows = read('src/modernization-preview/components/DomainRows.tsx');
   for (const token of ['theme.metrics.calories', 'theme.metrics.protein', 'theme.metrics.carbs', 'theme.metrics.fats']) if (!rows.includes(token)) fail(`Logged-food nutrition row is missing semantic metric color: ${token}`);
   if (!rows.includes('export function InlineNutritionMetrics')) fail('Food/history nutrition metadata must be owned by the shared InlineNutritionMetrics primitive.');
-  for (const token of ["presentation?: 'card' | 'divider'", '<InlineNutritionMetrics calories={food.calories}', "card={presentation === 'card'}"]) if (!rows.includes(token)) fail(`Food entry divider/semantic nutrition contract is missing: ${token}`);
+  for (const token of ['<InlineNutritionMetrics calories={food.calories}', 'RecordRowShell', 'leadingOnPress={onOpenDetails}', 'titleOnPress={onOpenDetails}', 'compact={compact}']) if (!rows.includes(token)) fail(`Food entry shared row/semantic nutrition contract is missing: ${token}`);
+  for (const forbidden of ["presentation?: 'card' | 'divider'", '_presentation']) if (rows.includes(forbidden)) fail(`FoodEntryRow must not restore the retired no-op presentation API: ${forbidden}`);
   if (!rows.includes('previousWeightKg')) fail('WeightEntryRow must present trend direction/value relative to the previous check-in.');
-  for (const token of ['RecordRowShell', 'WeightThumbnail', 'card']) if (!rows.includes(token)) fail(`WeightEntryRow must use the canonical logged-record card/photo structure: ${token}`);
+  for (const token of ['RecordRowShell', 'WeightThumbnail']) if (!rows.includes(token)) fail(`WeightEntryRow must use the canonical logged-record row/photo structure: ${token}`);
 }
 
 if (exists('src/modernization-preview/components/Controls.tsx')) {
@@ -247,7 +248,7 @@ if (exists('src/modernization-preview/navigation/routes.ts')) {
 
 if (exists('src/modernization-preview/components/DatePickerLauncher.tsx')) {
   const datePicker = read('src/modernization-preview/components/DatePickerLauncher.tsx');
-  for (const token of ['ModalWindowShell', 'SingleDateLauncher', 'DateRangeLauncher', 'buildMonthGrid', 'Choose date', 'Choose date range', '>Cancel<', "mode === 'range' ? 'Apply' : 'Done'", 'IconButton', 'label="Previous month"', 'label="Next month"']) {
+  for (const token of ['ModalComposerShell', 'SingleDateLauncher', 'DateRangeLauncher', 'buildMonthGrid', 'Choose date', 'Choose date range', '>Cancel<', "mode === 'range' ? 'Apply' : 'Done'", 'IconButton', 'label="Previous month"', 'label="Next month"']) {
     if (!datePicker.includes(token)) fail(`Shared cross-platform date-picker contract is missing: ${token}`);
   }
   if (datePicker.includes('DateTimePicker') || datePicker.includes("type: 'date'") || datePicker.includes('showPicker')) fail('Modernization Preview date selection must use the shared fitmacros calendar popup rather than platform-sized native picker UI.');
@@ -261,7 +262,8 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
   if (!overlays.includes("import { BackHandler, ImageBackground, Modal,") || !overlays.includes('<Modal transparent visible')) fail('Shared Preview modal shells must portal through React Native Modal so nested calendar/composer content cannot corrupt trigger geometry.');
   if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
-  if (!overlays.includes('export function ModalWindowShell') || !overlays.includes('showCloseButton')) fail('Shared centered modal window with an explicit X close control is missing.');
+  if (!overlays.includes('showCloseButton={props.showCloseButton ?? true}') || !overlays.includes('closeLabel={closeLabel}')) fail('Shared centered modal composer with an explicit configurable close control is missing.');
+  if (overlays.includes('ModalWindowShell')) fail('Retired ModalWindowShell compatibility alias must stay removed.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
   if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
@@ -412,7 +414,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   for (const token of ["revealMode = 'all'", "revealMode?: 'all' | 'paged'", 'const [visibleCount, setVisibleCount] = useState(pageSize)', "revealMode === 'paged'", 'setVisibleCount(pageSize)', 'const collapsePagedOverflow', "pendingFocusRef.current = 'expand'", 'renderLoadControl({', 'showMore: hasMore']) {
     if (!records.includes(token)) fail(`Large-library paged RecordList contract is missing: ${token}`);
   }
-  for (const forbidden of ['visibleItems.map', "icon = 'remove'", "icon?: 'remove'", 'focusMode === \'expand\' ? motion.standard', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle']) {
+  for (const forbidden of ['visibleItems.map', "icon = 'remove'", "icon?: 'remove'", 'viewControl', 'SectionTextAction', 'focusMode === \'expand\' ? motion.standard', 'FadeIn', 'animatedKeys', 'LinearTransition', 'layout={', 'cardRow:', 'card?: boolean', 'theme.shadows.subtle']) {
     if (records.includes(forbidden)) fail(`RecordList must not restore an instant paged branch or competing row/icon ownership: ${forbidden}`);
   }
 }
@@ -459,7 +461,7 @@ if (exists('src/modernization-preview/components/Button.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['export function RecordRemoveAction', "icon = 'remove'", 'previewIcons[icon]', 'CircularActionButton']) if (!records.includes(token)) fail(`Canonical logged-entry remove action is missing: ${token}`);
+  for (const token of ['export function RecordRemoveAction', "icon = 'decrease'", "icon?: 'decrease' | 'delete'", 'previewIcons[icon]', 'CircularActionButton']) if (!records.includes(token)) fail(`Canonical logged-entry remove action is missing: ${token}`);
 }
 for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', 'src/modernization-preview/screens/PreviewHistoryScreen.tsx']) {
   if (!exists(file)) continue;
@@ -475,9 +477,9 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"', "'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'confirmationDescription']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalWindowShell', 'variant="details"', 'title="Food Details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodThumbnail foodId={log.templateId} label={log.name} size={82}', 'FoodDetailMetric', 'label="Serving"', 'label="Logged at"', 'foodMetaRow', 'hexToRgba(color', 'Food information']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
-  for (const token of ['backgroundColor: theme.colors.surfaceNeutral', 'borderColor: theme.colors.divider', 'styles.confirmationCopy']) if (!host.includes(token)) fail(`Food details/confirmation theme-cohesion contract is missing: ${token}`);
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  for (const token of ['ModalComposerShell', 'variant="details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
+  for (const forbidden of ["'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'FoodDetailMetric', 'Food information']) if (host.includes(forbidden)) fail(`Retired food modal presentation must stay removed: ${forbidden}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
 }
@@ -591,7 +593,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'MetricBoxRow', 'MetricBox', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
-    'ComposerLayout', 'ModalWindowShell', 'AnchoredPopover', 'CameraCaptureShell',
+    'ComposerLayout', 'ModalComposerShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogMethodGrid', 'FoodWorkspace', 'FoodShelfCarousel', 'FoodShelfCard', 'FoodLogActionButton', 'FoodLogComposer', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
     'MetricRing', 'MetricBar', 'HistorySummaryHero', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
@@ -904,7 +906,7 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'preserveTopOnResize?: boolean', 'contentScrollEnabled?: boolean', 'contentScrollEnabled = true', 'scrollEnabled={contentScrollEnabled}', 'anchoredTop', 'composerOverlayTopAnchored', 'setAnchoredTop(Math.max(previewSpacing.lg, (viewportHeight - initialHeight) / 2))', 'marginTop: Math.max(0, anchoredTop - previewSpacing.lg)', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', "variant === 'details' && styles.detailsContent", 'showHandle && styles.handleComposerContent', 'topRightMetadata && styles.metadataComposerContent', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'contentGap?: number', 'contentGap !== undefined && { gap: contentGap }', 'accessibilityHint="Drag down to close this modal"', 'export function ModalWindowShell', '<ModalComposerShell {...props} />']) {
+  for (const token of ['export function ModalComposerShell', 'showCloseButton={props.showCloseButton ?? true}', 'showHandle?: boolean', 'topRightMetadata?: ReactNode', 'preserveTopOnResize?: boolean', 'contentScrollEnabled?: boolean', 'contentScrollEnabled = true', 'scrollEnabled={contentScrollEnabled}', 'anchoredTop', 'composerOverlayTopAnchored', 'setAnchoredTop(Math.max(previewSpacing.lg, (viewportHeight - initialHeight) / 2))', 'marginTop: Math.max(0, anchoredTop - previewSpacing.lg)', 'PanResponder.create', 'gesture.dy >= 72', 'composerHandleHitArea', "position: 'absolute'", 'height: previewControlSizes.minimumTouch', 'composerTopRightMetadata', "variant === 'details' && styles.detailsContent", 'showHandle && styles.handleComposerContent', 'topRightMetadata && styles.metadataComposerContent', 'composerContentNoFooter', 'paddingBottom: previewSpacing.md', 'contentGap?: number', 'contentGap !== undefined && { gap: contentGap }', 'accessibilityHint="Drag down to close this modal"', '<ModalComposerShell {...props} />']) {
     if (!overlays.includes(token)) fail(`Canonical modal composer migration contract is missing: ${token}`);
   }
 }
@@ -1154,12 +1156,20 @@ for (const file of ['src/modernization-preview/screens/PreviewFoodScreen.tsx', '
   if (source.includes('presentation="card"') || source.includes('card={true}')) fail(`${file} must not opt back into a competing record-card dialect.`);
 }
 
+const cardsSource = read('src/modernization-preview/components/Cards.tsx');
+for (const forbidden of ['export function SectionTextAction', 'sectionTextAction:', 'sectionTextActionLabel:']) if (cardsSource.includes(forbidden)) fail(`Retired section-header text-action path must stay removed: ${forbidden}`);
+const componentIndexSource = read('src/modernization-preview/components/index.ts');
+for (const forbidden of ['SectionTextAction', 'ModalWindowShell']) if (componentIndexSource.includes(forbidden)) fail(`Retired Preview component export must stay removed: ${forbidden}`);
+const homeSource = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
+if (homeSource.includes('presentation="divider"')) fail('Today FoodEntryRow must not restore the retired no-op presentation prop.');
+
 const historySource = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
 if (historySource.includes('pageSize={10}')) fail('History Daily Breakdown must use the canonical initial five-record reveal contract.');
 const controlsSource = read('src/modernization-preview/components/Controls.tsx');
 if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsSource.includes('flexGrow: 0, flexShrink: 0')) fail('Quick filters must reserve a fixed, non-growing viewport.');
 const overlaySource = read('src/modernization-preview/components/Overlays.tsx');
-if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('return <ModalWindowShell variant="confirmation" title={title}')) fail('Confirmations must consume the shared compact ModalWindowShell variant.');
+if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('<ModalComposerShell') || !overlaySource.includes('variant="confirmation"')) fail('Confirmations must consume the shared compact ModalComposerShell variant.');
+if (overlaySource.includes('ModalWindowShell')) fail('Retired ModalWindowShell alias must stay removed from the canonical overlay owner.');
 
 if (failures.length) {
   console.error(`Modernization Preview source validation failed (${failures.length}):`);

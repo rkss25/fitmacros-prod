@@ -1,3 +1,12 @@
+## 2026-10-05 — Clean stale Modernization Preview contracts without changing approved behavior
+
+- Aligned the Modernization Preview source validator with the implementation currently approved on `main`; contradictory guards for retired Food Details/delete-confirmation structures and the old remove-icon contract were removed or converted into anti-regression checks.
+- Removed the dormant `RecordSection.viewControl` / section text-action disclosure path. Current `RecordList` Show More/Show Less behavior is unchanged and remains the only active list disclosure owner.
+- Removed the no-op `FoodEntryRow.presentation` API and its Today call-site prop. `FoodEntryRow` rendering is unchanged because the prop was not consumed.
+- Retired the pass-through `ModalWindowShell` compatibility alias and moved its remaining Search, History-day and calendar call sites directly to the same `ModalComposerShell` implementation, preserving modal geometry and behavior.
+- Rewrote active Modernization Preview architecture/coverage/Today documents as current-state references so superseded requirements no longer sit beside active contracts. Historical decisions remain in Git history and existing changelog entries.
+- No approved UI, layout, interaction, filtering, product state semantics, food calculations, Preview fixture behavior, Firebase, Brain/domain, auth, billing or production behavior changed.
+
 ## 2026-10-05 — Fix logical page end and harden billboard tap pause
 
 - Authenticated page scroll snapshots now distinguish the physical ScrollView content height from a logical content height that excludes structural bottom clearance reserved for Bottom Nav, floating scroll navigation and bottom docks.

@@ -287,11 +287,6 @@ export function ModalComposerShell(props: ModalComposerShellProps) {
   );
 }
 
-/** Legacy-compatible alias while existing Preview modals migrate to ModalComposerShell. */
-export function ModalWindowShell(props: ModalComposerShellProps) {
-  return <ModalComposerShell {...props} />;
-}
-
 export function ComposerLayout(props: ComposerShellProps) {
   return <ModalComposerShell {...props} />;
 }

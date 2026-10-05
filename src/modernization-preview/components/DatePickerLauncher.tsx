@@ -5,7 +5,7 @@ import { previewIcons } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { Button, IconButton } from './Button';
-import { ModalWindowShell } from './Overlays';
+import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 
 export type DateRangeValue = { start: string; end: string };
@@ -151,7 +151,7 @@ function CalendarModal({
   );
 
   return (
-    <ModalWindowShell title={title} closeLabel={`Close ${title.toLowerCase()}`} maxWidth={390} onClose={onClose} footer={footer}>
+    <ModalComposerShell title={title} closeLabel={`Close ${title.toLowerCase()}`} maxWidth={390} onClose={onClose} footer={footer}>
       {mode === 'range' && range ? (
         <View style={styles.rangeFields}>
           <RangeField label="Start" value={range.start} active={rangeStage === 'start'} onPress={() => onRangeStageChange?.('start')} />
@@ -168,7 +168,7 @@ function CalendarModal({
         onNextMonth={() => setVisibleMonth((month) => shiftMonth(month, 1))}
         onSelectDate={onSelectDate}
       />
-    </ModalWindowShell>
+    </ModalComposerShell>
   );
 }
 

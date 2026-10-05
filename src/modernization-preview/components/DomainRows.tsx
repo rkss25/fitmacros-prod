@@ -43,7 +43,6 @@ export function FoodEntryRow({
   supportingContent,
   compact = true,
   showSource = true,
-  presentation: _presentation = 'divider',
 }: {
   food: PreviewFoodTemplate | PreviewFoodLog;
   logged?: PreviewFoodLog;
@@ -53,7 +52,6 @@ export function FoodEntryRow({
   supportingContent?: ReactNode;
   compact?: boolean;
   showSource?: boolean;
-  presentation?: 'card' | 'divider';
 }) {
   const template = 'source' in food ? food : undefined;
   const detail = logged

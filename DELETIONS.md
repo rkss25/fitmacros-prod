@@ -1,5 +1,17 @@
 # fitmacros deletion ledger
 
+## 2026-10-05 — Modernization Preview stale-contract cleanup
+
+Removed verified-dead compatibility/API surface after repository-wide consumer checks:
+
+- dormant `RecordSection.viewControl` and its section-focus/ref plumbing;
+- unused `SectionTextAction` shared component/export;
+- ignored `FoodEntryRow.presentation` prop;
+- pass-through `ModalWindowShell` alias/export after moving its remaining callers directly to `ModalComposerShell`.
+
+These removals do not remove product capability or alter current rendering. The active Show More/Show Less RecordList behavior, canonical ModalComposerShell implementation, food row structure, Today composition and all Preview state semantics are preserved. The source validator now prevents these stale contracts from returning.
+
+
 ## 2026-10-03 — Modernization Preview duplicate locked-icon source retirement
 
 Removed the 13 duplicate SVG files under `src/modernization-preview/assets/locked-icons/`.

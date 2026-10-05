@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { previewAttachedFoodFallback, resolvePreviewFoodArtwork } from '../assets/foodArtwork';
 import { previewIcons } from '../foundation/icons';
@@ -6,7 +6,7 @@ import { previewAuthenticatedSectionGeometry, previewRadii, previewSpacing } fro
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
-import { SectionCard, SectionTextAction } from './Cards';
+import { SectionCard } from './Cards';
 import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
 import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
@@ -21,8 +21,6 @@ export function RecordSection({
   borderless = true,
   quietSurface = true,
   animateCount = false,
-  viewControl,
-  sectionRef,
 }: {
   title: string;
   icon?: ReactNode;
@@ -33,29 +31,7 @@ export function RecordSection({
   borderless?: boolean;
   quietSurface?: boolean;
   animateCount?: boolean;
-  viewControl?: {
-    expanded: boolean;
-    onExpandedChange: (expanded: boolean) => void;
-    moreLabel?: string;
-    lessLabel?: string;
-  };
-  sectionRef?: RefObject<View | null>;
 }) {
-  const focusSection = useAuthenticatedScrollFocus();
-  const internalSectionRef = useRef<View>(null);
-  const resolvedSectionRef = sectionRef ?? internalSectionRef;
-  const viewAction = viewControl ? (
-    <SectionTextAction
-      label={viewControl.expanded ? (viewControl.lessLabel || 'View Less') : (viewControl.moreLabel || 'View All')}
-      onPress={() => {
-        const nextExpanded = !viewControl.expanded;
-        viewControl.onExpandedChange(nextExpanded);
-        if (!nextExpanded) return;
-        requestAnimationFrame(() => focusSection(resolvedSectionRef.current, { ensureVisible: true, topGap: 12 }));
-      }}
-    />
-  ) : undefined;
-
   if (collapsible) {
     return (
       <ExpandableSection title={title} icon={icon} count={count} defaultExpanded={defaultExpanded} borderless={borderless} quietSurface={quietSurface} showDivider={!borderless} animateCount={animateCount}>
@@ -65,14 +41,13 @@ export function RecordSection({
   }
 
   return (
-    <View ref={resolvedSectionRef}>
-      <SectionCard title={title} icon={icon} count={count} trailing={viewAction} animateCount={animateCount}>
+    <View>
+      <SectionCard title={title} icon={icon} count={count} animateCount={animateCount}>
         {children}
       </SectionCard>
     </View>
   );
 }
-
 export function RecordRowShell({
   leading,
   title,

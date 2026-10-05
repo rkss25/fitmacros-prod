@@ -1,5 +1,5 @@
 export { PreviewSurface, type PreviewSurfaceVariant } from './PreviewSurface';
-export { SurfaceCard, HeroCard, SectionCard, SectionTextAction } from './Cards';
+export { SurfaceCard, HeroCard, SectionCard } from './Cards';
 export { MaterialFill } from './MaterialFill';
 export { MaterialRingGraphic } from './MaterialRing';
 export { IconStage } from './IconStage';
@@ -14,7 +14,7 @@ export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepP
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
 export { ScrollJumpButton, AuthenticatedScrollJumpAction, hasScrollableOverflow, resolveScrollJumpDirection } from './ScrollNavigation';
 export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
-export { ComposerLayout, ModalComposerShell, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
+export { ComposerLayout, ModalComposerShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 export { FoodLogActionButton, FoodShelfCard, FoodShelfCarousel } from './FoodShelf';
 export { FoodLogComposer } from './FoodLogComposer';
