@@ -36,6 +36,7 @@ export type AuthenticatedScrollSnapshot = {
 type AuthenticatedScrollController = {
   focusSection: (target: View | null, options?: AuthenticatedScrollFocusOptions) => void;
   scrollToTop: () => void;
+  scrollToBottom: () => void;
   getScrollSnapshot: () => AuthenticatedScrollSnapshot;
   subscribeScroll: (listener: (snapshot: AuthenticatedScrollSnapshot) => void) => () => void;
 };
@@ -405,6 +406,12 @@ export function AuthenticatedScreenShell({
     finishProgrammaticScroll();
   }, [finishProgrammaticScroll]);
 
+  const publishScrollSnapshot = useCallback((patch: Partial<AuthenticatedScrollSnapshot>) => {
+    const next = { ...scrollSnapshotRef.current, ...patch };
+    scrollSnapshotRef.current = next;
+    scrollSubscribersRef.current.forEach((listener) => listener(next));
+  }, []);
+
   const getScrollSnapshot = useCallback(() => scrollSnapshotRef.current, []);
   const subscribeScroll = useCallback((listener: (snapshot: AuthenticatedScrollSnapshot) => void) => {
     scrollSubscribersRef.current.add(listener);
@@ -461,16 +468,21 @@ export function AuthenticatedScreenShell({
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, [scheduleProgrammaticScrollEnd]);
 
+  const scrollToBottom = useCallback(() => {
+    programmaticScrollRef.current = true;
+    setNavShrunken(true);
+    scheduleProgrammaticScrollEnd(500);
+    scrollRef.current?.scrollToEnd({ animated: true });
+  }, [scheduleProgrammaticScrollEnd]);
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
-    const snapshot: AuthenticatedScrollSnapshot = {
+    publishScrollSnapshot({
       y,
       viewportHeight: event.nativeEvent.layoutMeasurement.height,
       contentHeight: event.nativeEvent.contentSize.height,
-    };
-    scrollSnapshotRef.current = snapshot;
-    scrollSubscribersRef.current.forEach((listener) => listener(snapshot));
+    });
 
     if (programmaticScrollRef.current) {
       lastScrollY.current = y;
@@ -502,9 +514,10 @@ export function AuthenticatedScreenShell({
   const scrollController = useMemo<AuthenticatedScrollController>(() => ({
     focusSection,
     scrollToTop,
+    scrollToBottom,
     getScrollSnapshot,
     subscribeScroll,
-  }), [focusSection, getScrollSnapshot, scrollToTop, subscribeScroll]);
+  }), [focusSection, getScrollSnapshot, scrollToBottom, scrollToTop, subscribeScroll]);
 
   return (
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
@@ -515,6 +528,8 @@ export function AuthenticatedScreenShell({
           nativeID="fitmacros-preview-scroll-container"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          onLayout={(event) => publishScrollSnapshot({ viewportHeight: event.nativeEvent.layout.height })}
+          onContentSizeChange={(_width, height) => publishScrollSnapshot({ contentHeight: height })}
           onScroll={handleScroll}
           onScrollBeginDrag={beginHumanScroll}
           onTouchStart={beginHumanScroll}

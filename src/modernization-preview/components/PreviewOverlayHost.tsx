@@ -182,6 +182,7 @@ function FoodDetailsSheet({
       footerDivider={false}
       contentGap={previewSpacing.sm}
       preserveTopOnResize
+      contentScrollEnabled={false}
       onClose={close}
     >
       <FoodModalSummary

@@ -8,7 +8,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
 import { MeasuredReveal } from './Expandable';
-import { ScrollJumpButton } from './ScrollNavigation';
+import { ScrollJumpButton, resolveScrollJumpDirection, type ScrollJumpDirection, type ScrollJumpMetrics } from './ScrollNavigation';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
@@ -118,54 +118,55 @@ function BillboardText({
     : [styles.billboardVerticalFrame, { height: travelDistance }];
 
   return (
-    <View
-      style={[styles.billboardViewport, { height: resolvedViewportSize }]}
-      onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
-    >
+    <View style={styles.billboardRoot}>
       {measurement}
-
-      {overflow && !motion.reducedMotion ? (
-        <Animated.View
-          style={[
-            horizontal ? styles.billboardHorizontalTrack : styles.billboardVerticalTrack,
-            { transform: [horizontal ? { translateX: offset } : { translateY: offset }] },
-          ]}
-        >
-          {[0, 1].map((copyIndex) => (
-            <View
-              key={copyIndex}
-              accessible={copyIndex === 0}
-              accessibilityElementsHidden={copyIndex !== 0}
-              importantForAccessibility={copyIndex === 0 ? 'auto' : 'no-hide-descendants'}
-              style={copyFrameStyle}
-            >
-              <PreviewText
-                variant={variant}
-                tone={tone}
-                numberOfLines={horizontal ? 1 : undefined}
-                ellipsizeMode={horizontal ? 'clip' : undefined}
-                style={[
-                  style,
-                  horizontal && { width: contentSize },
-                  !horizontal && { height: contentSize, width: '100%' },
-                ]}
+      <View
+        style={[styles.billboardViewport, { height: resolvedViewportSize }]}
+        onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
+      >
+        {overflow && !motion.reducedMotion ? (
+          <Animated.View
+            style={[
+              horizontal ? styles.billboardHorizontalTrack : styles.billboardVerticalTrack,
+              { transform: [horizontal ? { translateX: offset } : { translateY: offset }] },
+            ]}
+          >
+            {[0, 1].map((copyIndex) => (
+              <View
+                key={copyIndex}
+                accessible={copyIndex === 0}
+                accessibilityElementsHidden={copyIndex !== 0}
+                importantForAccessibility={copyIndex === 0 ? 'auto' : 'no-hide-descendants'}
+                style={copyFrameStyle}
               >
-                {children}
-              </PreviewText>
-            </View>
-          ))}
-        </Animated.View>
-      ) : (
-        <PreviewText
-          variant={variant}
-          tone={tone}
-          numberOfLines={visibleLines}
-          ellipsizeMode={horizontal ? 'clip' : undefined}
-          style={style}
-        >
-          {children}
-        </PreviewText>
-      )}
+                <PreviewText
+                  variant={variant}
+                  tone={tone}
+                  numberOfLines={horizontal ? 1 : undefined}
+                  ellipsizeMode={horizontal ? 'clip' : undefined}
+                  style={[
+                    style,
+                    horizontal && { width: contentSize },
+                    !horizontal && { height: contentSize, width: '100%' },
+                  ]}
+                >
+                  {children}
+                </PreviewText>
+              </View>
+            ))}
+          </Animated.View>
+        ) : (
+          <PreviewText
+            variant={variant}
+            tone={tone}
+            numberOfLines={visibleLines}
+            ellipsizeMode={horizontal ? 'clip' : undefined}
+            style={style}
+          >
+            {children}
+          </PreviewText>
+        )}
+      </View>
     </View>
   );
 }
@@ -260,28 +261,31 @@ const DETAILS_COLLAPSED_LINES = 5;
 const DETAILS_EXPANDED_LINES = 10;
 const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
 const DETAILS_MAXIMIZED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES;
-const DETAILS_JUMP_SWITCH_OFFSET = 24;
 
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
   const scrollRef = useRef<ScrollView | null>(null);
-  const jumpDirectionRef = useRef<'up' | 'down'>('down');
+  const metricsRef = useRef<ScrollJumpMetrics>({ offset: 0, viewportSize: 0, contentSize: 0 });
+  const directionRef = useRef<ScrollJumpDirection>(null);
   const [expanded, setExpanded] = useState(false);
-  const [jumpDirection, setJumpDirection] = useState<'up' | 'down'>('down');
+  const [jumpDirection, setJumpDirection] = useState<ScrollJumpDirection>(null);
   const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
-  useEffect(() => {
-    jumpDirectionRef.current = 'down';
-    setJumpDirection('down');
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [details]);
-
-  const updateJumpDirection = (offset: number) => {
-    const nextDirection = offset >= DETAILS_JUMP_SWITCH_OFFSET ? 'up' : 'down';
-    if (jumpDirectionRef.current === nextDirection) return;
-    jumpDirectionRef.current = nextDirection;
+  const updateScrollMetrics = (patch: Partial<ScrollJumpMetrics>) => {
+    const nextMetrics = { ...metricsRef.current, ...patch };
+    metricsRef.current = nextMetrics;
+    const nextDirection = resolveScrollJumpDirection(nextMetrics);
+    if (directionRef.current === nextDirection) return;
+    directionRef.current = nextDirection;
     setJumpDirection(nextDirection);
   };
+
+  useEffect(() => {
+    metricsRef.current = { ...metricsRef.current, offset: 0 };
+    directionRef.current = resolveScrollJumpDirection(metricsRef.current);
+    setJumpDirection(directionRef.current);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [details]);
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
@@ -317,29 +321,29 @@ export function FoodDetailsPanel({ details }: { details: string }) {
               styles.detailsScrollSurface,
               Platform.OS === 'web' ? ({ touchAction: 'pan-y', overscrollBehavior: 'contain' } as any) : null,
             ]}
-            contentContainerStyle={styles.detailsScrollContent}
-            onScroll={(event) => {
-              updateJumpDirection(Math.max(0, event.nativeEvent.contentOffset.y));
-            }}
+            onLayout={(event) => updateScrollMetrics({ viewportSize: event.nativeEvent.layout.height })}
+            onContentSizeChange={(_width, height) => updateScrollMetrics({ contentSize: height })}
+            onScroll={(event) => updateScrollMetrics({ offset: Math.max(0, event.nativeEvent.contentOffset.y) })}
           >
             <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
           </ScrollView>
         </MeasuredReveal>
 
-        <View pointerEvents="box-none" style={styles.detailsJumpOverlay}>
-          <ScrollJumpButton
-            direction={jumpDirection}
-            label={jumpDirection === 'down' ? 'Scroll to bottom of details' : 'Scroll to top of details'}
-            pulse
-            onPress={() => {
-              if (jumpDirection === 'down') {
-                scrollRef.current?.scrollToEnd({ animated: true });
-                return;
-              }
-              scrollRef.current?.scrollTo({ y: 0, animated: true });
-            }}
-          />
-        </View>
+        {jumpDirection ? (
+          <View pointerEvents="box-none" style={styles.detailsJumpOverlay}>
+            <ScrollJumpButton
+              direction={jumpDirection}
+              label={jumpDirection === 'down' ? 'Scroll to bottom of details' : 'Scroll to top of details'}
+              onPress={() => {
+                if (jumpDirection === 'down') {
+                  scrollRef.current?.scrollToEnd({ animated: true });
+                  return;
+                }
+                scrollRef.current?.scrollTo({ y: 0, animated: true });
+              }}
+            />
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -433,8 +437,9 @@ const styles = StyleSheet.create({
   detailMetaIcon: { width: 14, height: 15, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   detailMetaValue: { flex: 1, minWidth: 0 },
   detailMetaText: { fontSize: 12, lineHeight: 15 },
+  billboardRoot: { width: '100%', position: 'relative' },
   billboardViewport: { width: '100%', overflow: 'hidden', position: 'relative' },
-  billboardMeasure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
+  billboardMeasure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0, zIndex: -1 },
   billboardHorizontalTrack: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'nowrap' },
   billboardVerticalTrack: { width: '100%' },
   billboardHorizontalFrame: { flexShrink: 0 },
@@ -447,7 +452,6 @@ const styles = StyleSheet.create({
   detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   detailsViewport: { position: 'relative', overflow: 'hidden' },
   detailsScrollSurface: { flex: 1 },
-  detailsScrollContent: { paddingBottom: 32 },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
   detailsJumpOverlay: { position: 'absolute', left: 0, right: 0, bottom: 3, zIndex: 3, alignItems: 'center' },
 });

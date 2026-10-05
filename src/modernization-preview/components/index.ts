@@ -12,7 +12,7 @@ export { FieldGrid, InsetSurface, LegalBullet, MetricBox, MetricBoxRow, MetricCe
 export { FormControl } from './FormControl';
 export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell, useAuthenticatedScrollController } from './Shells';
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
-export { ScrollJumpButton, AuthenticatedScrollToTopAction } from './ScrollNavigation';
+export { ScrollJumpButton, AuthenticatedScrollJumpAction, resolveScrollJumpDirection } from './ScrollNavigation';
 export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
 export { ComposerLayout, ModalComposerShell, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';

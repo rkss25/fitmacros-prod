@@ -6,17 +6,35 @@ import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { useAuthenticatedScrollController } from './Shells';
 
+export type ScrollJumpDirection = 'up' | 'down' | null;
+
+export type ScrollJumpMetrics = {
+  offset: number;
+  viewportSize: number;
+  contentSize: number;
+};
+
+const SCROLL_EDGE_EPSILON = 4;
+
+export function resolveScrollJumpDirection({
+  offset,
+  viewportSize,
+  contentSize,
+}: ScrollJumpMetrics): ScrollJumpDirection {
+  if (viewportSize <= 0 || contentSize <= viewportSize + SCROLL_EDGE_EPSILON) return null;
+  const atBottom = Math.max(0, offset) + viewportSize >= contentSize - SCROLL_EDGE_EPSILON;
+  return atBottom ? 'up' : 'down';
+}
+
 export function ScrollJumpButton({
   direction,
   label,
   onPress,
-  pulse = false,
   size = 28,
 }: {
-  direction: 'up' | 'down';
+  direction: Exclude<ScrollJumpDirection, null>;
   label: string;
   onPress: () => void;
-  pulse?: boolean;
   size?: number;
 }) {
   const theme = usePreviewTheme();
@@ -27,7 +45,7 @@ export function ScrollJumpButton({
   useEffect(() => {
     animation.stopAnimation();
     animation.setValue(0);
-    if (!pulse || motion.reducedMotion) return undefined;
+    if (motion.reducedMotion) return undefined;
 
     const loop = Animated.loop(
       Animated.sequence([
@@ -51,7 +69,7 @@ export function ScrollJumpButton({
       loop.stop();
       animation.setValue(0);
     };
-  }, [animation, motion.reducedMotion, pulse]);
+  }, [animation, motion.reducedMotion]);
 
   return (
     <Animated.View
@@ -62,16 +80,16 @@ export function ScrollJumpButton({
           height: size,
           borderRadius: size / 2,
           backgroundColor: theme.colors.surfaceRaised,
-          opacity: pulse && !motion.reducedMotion
-            ? animation.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] })
-            : 0.9,
+          opacity: motion.reducedMotion
+            ? 0.9
+            : animation.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }),
           transform: [{
-            translateY: pulse && !motion.reducedMotion
-              ? animation.interpolate({
+            translateY: motion.reducedMotion
+              ? 0
+              : animation.interpolate({
                   inputRange: [0, 1],
                   outputRange: direction === 'down' ? [0, 3] : [0, -3],
-                })
-              : 0,
+                }),
           }],
         },
       ]}
@@ -89,42 +107,47 @@ export function ScrollJumpButton({
   );
 }
 
-export function AuthenticatedScrollToTopAction({
-  enabled,
-  minScrollY = 960,
-  minViewportMultiples = 1.75,
-}: {
-  enabled: boolean;
-  minScrollY?: number;
-  minViewportMultiples?: number;
-}) {
+export function AuthenticatedScrollJumpAction({ enabled }: { enabled: boolean }) {
   const scrollController = useAuthenticatedScrollController();
-  const [visible, setVisible] = useState(false);
+  const directionRef = useRef<ScrollJumpDirection>(null);
+  const [direction, setDirection] = useState<ScrollJumpDirection>(null);
 
   useEffect(() => {
     if (!enabled || !scrollController) {
-      setVisible(false);
+      directionRef.current = null;
+      setDirection(null);
       return undefined;
     }
 
-    const updateVisibility = (snapshot: { y: number; viewportHeight: number }) => {
-      const threshold = Math.max(minScrollY, snapshot.viewportHeight * minViewportMultiples);
-      setVisible(snapshot.y >= threshold);
+    const updateDirection = (snapshot: { y: number; viewportHeight: number; contentHeight: number }) => {
+      const next = resolveScrollJumpDirection({
+        offset: snapshot.y,
+        viewportSize: snapshot.viewportHeight,
+        contentSize: snapshot.contentHeight,
+      });
+      if (directionRef.current === next) return;
+      directionRef.current = next;
+      setDirection(next);
     };
 
-    updateVisibility(scrollController.getScrollSnapshot());
-    return scrollController.subscribeScroll(updateVisibility);
-  }, [enabled, minScrollY, minViewportMultiples, scrollController]);
+    updateDirection(scrollController.getScrollSnapshot());
+    return scrollController.subscribeScroll(updateDirection);
+  }, [enabled, scrollController]);
 
-  if (!enabled || !visible || !scrollController) return null;
+  if (!enabled || !direction || !scrollController) return null;
 
   return (
     <View pointerEvents="box-none">
       <ScrollJumpButton
-        direction="up"
-        label="Scroll to top"
-        onPress={() => scrollController.scrollToTop()}
-        size={32}
+        direction={direction}
+        label={direction === 'down' ? 'Scroll to bottom' : 'Scroll to top'}
+        onPress={() => {
+          if (direction === 'down') {
+            scrollController.scrollToBottom();
+            return;
+          }
+          scrollController.scrollToTop();
+        }}
       />
     </View>
   );

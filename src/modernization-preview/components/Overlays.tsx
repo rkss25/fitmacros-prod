@@ -76,6 +76,7 @@ type CenteredModalShellProps = ComposerShellProps & {
   footerDivider?: boolean;
   contentGap?: number;
   preserveTopOnResize?: boolean;
+  contentScrollEnabled?: boolean;
 };
 
 function CenteredModalShell({
@@ -96,6 +97,7 @@ function CenteredModalShell({
   footerDivider,
   contentGap,
   preserveTopOnResize = false,
+  contentScrollEnabled = true,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -236,6 +238,7 @@ function CenteredModalShell({
               <ScrollView
                 nestedScrollEnabled
                 directionalLockEnabled
+                scrollEnabled={contentScrollEnabled}
                 keyboardShouldPersistTaps="handled"
                 style={styles.composerScroll}
                 contentContainerStyle={[

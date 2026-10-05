@@ -4,6 +4,16 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 unified scroll geometry + corrected vertical billboard measurement
+
+Scroll-jump presentation and state are now shared. `ScrollJumpButton` is the only arrow-button visual and always uses the approved neutral breathing treatment. `resolveScrollJumpDirection` is the only direction/visibility rule: no overflow means no control, overflow above the bottom means ↓, and the true bottom means ↑. Food Details and authenticated Quick Log both consume this contract.
+
+AuthenticatedScreenShell publishes its scroll snapshot on `onScroll`, `onLayout`, and `onContentSizeChange`. This matters for progressive Library disclosure because adding another 10 rows updates the shared direction immediately even before the user performs another gesture. The controller owns both `scrollToTop` and `scrollToBottom`, so the centered page control always navigates to a true end of the current page content.
+
+Food Details still keeps one persistent always-scrollable internal ScrollView, but the parent modal's content ScrollView is disabled for this sheet. This gives vertical touch ownership to one surface instead of making mobile web arbitrate between two nested vertical scrollers. Arrow visibility uses the internal ScrollView's real layout/content/offset measurements and never line counts. The artificial 32px content padding was removed so it cannot manufacture overflow for short Details text.
+
+The long-description failure was presentation-side, not fixture-side. The Cottage Cheese fixture already contained a long description, but the hidden vertical measurement lived inside the clipped viewport whose initial height was one line; on web that could keep the measured content at one line. BillboardText now places the invisible full-text measurement outside the clipped child viewport while retaining the same width. The viewport can therefore resolve to the intended two-line height for genuinely long descriptions and animate the full multi-sentence copy.
+
 ## 2026-10-05 progressive Library + shared bidirectional scroll navigation
 
 Quick Log Library now delegates disclosure to the existing shared RecordList paged mode. The canonical initial page is 10 rows. Show More reveals one additional 10-row page at a time until all records are visible; only then does the control become Show Less, which returns directly to the minimum 10. The paged path intentionally performs no authenticated focus/scroll command for either action.

@@ -1,3 +1,15 @@
+## 2026-10-05 — Unify scroll-jump state and fix long-description billboard measurement
+
+- Consolidated Quick Log page navigation and Food Details navigation onto one shared `ScrollJumpButton` visual and one shared `resolveScrollJumpDirection` state resolver. Both surfaces now use the same neutral wrapper, icon sizing, hit area, and breathing animation.
+- Scroll-jump visibility is based only on real scroll geometry. If content fits, no arrow renders. If content extends below the viewport, the shared control shows ↓. At the true bottom it switches to ↑. The same rule applies to Food Details and the Quick Log page.
+- AuthenticatedScreenShell now publishes scroll snapshots not only while scrolling but also when viewport/content size changes, so Show More immediately changes ↑ back to ↓ when new rows are added. The shell now owns both true `scrollToTop` and true `scrollToBottom`.
+- Disabled the parent modal content scroller specifically for Food Details, leaving its persistent internal Details ScrollView as the sole vertical gesture owner. This removes nested parent/child competition that caused inconsistent manual Details scrolling on mobile web.
+- Removed the artificial Details content bottom padding that could falsely make short content look scrollable. A short Chicken Breast Details body therefore renders no scroll arrow.
+- Reworked billboard measurement so the invisible full-text measurement is a sibling of the clipped viewport instead of living inside it. This breaks the previous circular one-line height constraint that made the genuinely long Cottage Cheese description appear to be only "Creamy low-fat cottage cheese".
+- Retained the continuous two-copy billboard and deliberate repeat gaps, and strengthened the Cottage Cheese runtime description again as a clearly multi-sentence stress case.
+- Quick Log keeps the approved progressive 10-row Show More/Show Less behavior unchanged.
+- No nutrition math, food persistence, camera flow, Firebase, Brain/domain logic, auth, billing, or unrelated production screens changed.
+
 ## 2026-10-05 — Consolidate progressive Library disclosure and bidirectional scroll navigation
 
 - Reverted Quick Log Library from the destination-like View All/View Less behavior to the shared RecordList Show More/Show Less progressive disclosure. The Library starts at 10 rows, each Show More reveals the next 10, and Show Less returns directly to the minimum 10.

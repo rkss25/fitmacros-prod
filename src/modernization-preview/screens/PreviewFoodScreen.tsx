@@ -9,7 +9,7 @@ import { AuthenticatedScreenShell } from '../components/Shells';
 import { SwitchControl } from '../components/Controls';
 import { PreviewText } from '../components/PreviewText';
 import { RecordList, RecordSection } from '../components/Records';
-import { AuthenticatedScrollToTopAction } from '../components/ScrollNavigation';
+import { AuthenticatedScrollJumpAction } from '../components/ScrollNavigation';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton } from '../components/Button';
 import { FoodWorkspace, QuickLogMethodGrid } from '../components/FoodWorkspace';
@@ -145,7 +145,7 @@ export default function PreviewFoodScreen() {
   return (
     <AuthenticatedScreenShell
       activeRoute="food"
-      floatingOverlay={quickLogLibrary ? <AuthenticatedScrollToTopAction enabled /> : undefined}
+      floatingOverlay={quickLogLibrary ? <AuthenticatedScrollJumpAction enabled /> : undefined}
     >
       <FoodWorkspace<MealFilter, EnabledFilter>
         mode={state.foodMode}
