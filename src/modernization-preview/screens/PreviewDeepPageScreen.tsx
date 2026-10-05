@@ -260,7 +260,6 @@ function PreviewControls() {
       </SectionCard>
       <SectionCard title="Preview lifecycle">
         <Button variant="secondary" onPress={() => dispatch({ type: 'SET_SCENARIO', scenario: 'empty-new-user' })}>Review empty-data fixture</Button>
-        <Button variant="secondary" onPress={() => dispatch({ type: 'SET_SCENARIO', scenario: 'async-error-quota' })}>Review quota/error fixture</Button>
         <Button variant="secondary" onPress={() => dispatch({ type: 'SET_SCENARIO', scenario: 'destructive-review' })}>Review destructive confirmation</Button>
         <Button variant="secondary" onPress={() => dispatch({ type: 'RESET_PREVIEW' })}>Restart Preview from Login</Button>
       </SectionCard>

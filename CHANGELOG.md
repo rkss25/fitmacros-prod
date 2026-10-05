@@ -1,3 +1,11 @@
+## 2026-10-05 — Use only local camera zoom capability and make Modernization unlimited
+
+- Removed the forced 2×/3× web camera zoom options and the Min/Mid/Max fallback. PWA/web Photo now renders only the minimum, current and maximum zoom factors actually reported by the local camera track; if usable zoom capability is not reported, the zoom pill is omitted rather than simulated.
+- Front/back camera changes refresh the local zoom capability, while native iOS continues to use device-reported physical lenses.
+- Removed the Modernization Preview assisted-entry quota system entirely: no assisted-usage state, increment action, daily-limit gate, quota toast, or quota review scenario remains.
+- Photo, Barcode and Voice can now be exercised repeatedly for Preview testing without closing/reopening Modernization. Product quota copy remains presentation-only and does not gate Preview behavior.
+- No production entitlement, billing, scanner quota, Firebase, Brain/domain or production persistence behavior changed.
+
 ## 2026-10-05 — Correct PWA camera zoom and processing typography
 
 - Fixed the missing Photo zoom control on the mobile-web/PWA path. The Preview now queries the browser camera track for reported zoom min/max/current values, maps those factors to the CameraView zoom range, refreshes capability when front/back changes, and keeps the existing smoothly sliding Reanimated pill indicator.

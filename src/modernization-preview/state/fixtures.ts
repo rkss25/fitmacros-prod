@@ -443,12 +443,11 @@ export const PREVIEW_SCENARIOS: ReadonlyArray<{
   description: string;
 }> = [
   { key: 'baseline-free', label: 'Baseline Free', description: 'Typical profile, current-day logs, limited templates, no Premium.' },
-  { key: 'premium-trial', label: 'Premium / trial', description: 'Premium entitlement and expanded assisted-entry/template access.' },
+  { key: 'premium-trial', label: 'Premium / trial', description: 'Premium entitlement presentation and expanded template state.' },
   { key: 'empty-new-user', label: 'Empty / new user', description: 'Minimal records for reviewing empty states.' },
   { key: 'rich-history', label: 'Rich history', description: 'Dense nutrition history, recent usage, favorites and adjustments.' },
   { key: 'sparse-weight', label: 'Sparse weight', description: 'Few real check-ins plus projection/target series.' },
   { key: 'auto-log-configured', label: 'Auto-Log configured', description: 'Enabled/disabled schedules with multiple occurrences.' },
-  { key: 'async-error-quota', label: 'Async / error / quota', description: 'Shared loading, recoverable error and quota review state.' },
   { key: 'theme-accent-review', label: 'Theme / accent review', description: 'Foundation state for reviewing all theme/accent combinations.' },
   { key: 'destructive-review', label: 'Destructive / confirmation', description: 'Confirmation-shell review for destructive Preview-only actions.' },
 ];
@@ -501,7 +500,6 @@ export function createInitialPreviewState(entry: PreviewEntryPoint = 'login'): P
       notifications: { dailyReminder: true, reminderTime: '20:00', weeklyInsights: false, accountAlerts: true },
       cookies: { analytics: true, personalization: true, marketing: false },
     },
-    assistedUsage: { photo: 1, barcode: 2, voice: 1 },
     quickLogAction: null,
     overlay: null,
     toast: null,

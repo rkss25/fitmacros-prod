@@ -16,7 +16,6 @@ import type {
   PreviewScenarioKey,
   PreviewState,
   PreviewAutoLogOccurrence,
-  PreviewAssistedEntryKind,
 } from './types';
 import type { PreviewAccentName, PreviewThemeMode } from '../foundation/tokens';
 
@@ -56,7 +55,6 @@ export type PreviewAction =
   | { type: 'CLEAR_QUICK_LOG_ACTION' }
   | { type: 'UPDATE_NOTIFICATION_PREFERENCES'; patch: Partial<PreviewState['preferences']['notifications']> }
   | { type: 'UPDATE_COOKIE_PREFERENCES'; patch: Partial<PreviewState['preferences']['cookies']> }
-  | { type: 'INCREMENT_ASSISTED_USAGE'; kind: PreviewAssistedEntryKind }
   | { type: 'SET_TOAST'; message: string; tone?: 'success' | 'info' | 'error' }
   | { type: 'CLEAR_TOAST' }
   | { type: 'SIGN_OUT_PREVIEW' }
@@ -132,7 +130,6 @@ function applyScenario(state: PreviewState, scenario: PreviewScenarioKey): Previ
       notifications: { ...state.preferences.notifications },
       cookies: { ...state.preferences.cookies },
     },
-    assistedUsage: { ...state.assistedUsage },
     quickLogAction: null,
   };
 
@@ -178,8 +175,6 @@ function applyScenario(state: PreviewState, scenario: PreviewScenarioKey): Previ
         premium: true,
         foodMode: 'auto-log',
       };
-    case 'async-error-quota':
-      return withToast({ ...base, premium: false, assistedUsage: { photo: 3, barcode: 5, voice: 3 } }, 'Preview quota reached. Retry or change the review scenario.', 'error');
     case 'theme-accent-review':
       return {
         ...base,
@@ -503,8 +498,6 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           cookies: { ...state.preferences.cookies, ...action.patch },
         },
       };
-    case 'INCREMENT_ASSISTED_USAGE':
-      return { ...state, assistedUsage: { ...state.assistedUsage, [action.kind]: state.assistedUsage[action.kind] + 1 } };
     case 'SET_TOAST':
       return withToast(state, action.message, action.tone || 'info');
     case 'CLEAR_TOAST':
@@ -550,7 +543,6 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           notifications: { dailyReminder: true, reminderTime: '20:00', weeklyInsights: false, accountAlerts: true },
           cookies: { analytics: true, personalization: true, marketing: false },
         },
-        assistedUsage: { photo: 1, barcode: 2, voice: 1 },
         quickLogAction: null,
         overlay: null,
         toast: null,

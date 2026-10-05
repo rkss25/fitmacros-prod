@@ -270,10 +270,10 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   if (overlays.includes('ModalWindowShell')) fail('Retired ModalWindowShell compatibility alias must stay removed.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
   if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
-  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'useCameraPermissions', '<CameraView', 'takePictureAsync({ quality: 0.9 })', 'launchImageLibraryAsync({', 'allowsMultipleSelection: false', 'getAvailableLensesAsync', 'readBrowserZoomCapability', 'getCapabilities?.().zoom', "showWebZoomControl = mode === 'photo' && Platform.OS === 'web'", "zoom={mode === 'photo' ? cameraZoom : 0}", "selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}", 'lensIndicatorStyle', 'withTiming(index, { duration: 180 })', 'cameraFlashOn', 'cameraFlashOff', 'processPreviewAssistedEntry', 'Scanning your meal…', 'Looking up this product…', 'processingStatusWrap', 'variant="label" style={styles.processingTitle}', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", 'accessibilityLabel="Send barcode"', "backgroundColor: 'rgba(17,20,19,0.72)'"]) {
+  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'useCameraPermissions', '<CameraView', 'takePictureAsync({ quality: 0.9 })', 'launchImageLibraryAsync({', 'allowsMultipleSelection: false', 'getAvailableLensesAsync', 'readBrowserZoomCapability', 'getCapabilities?.().zoom', "showWebZoomControl = mode === 'photo' && Platform.OS === 'web' && browserZoomOptions.length > 1", "zoom={mode === 'photo' ? cameraZoom : 0}", "selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}", 'lensIndicatorStyle', 'withTiming(index, { duration: 180 })', 'cameraFlashOn', 'cameraFlashOff', 'processPreviewAssistedEntry', 'Scanning your meal…', 'Looking up this product…', 'processingStatusWrap', 'variant="label" style={styles.processingTitle}', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", 'accessibilityLabel="Send barcode"', "backgroundColor: 'rgba(17,20,19,0.72)'"]) {
     if (!overlays.includes(token)) fail(`Shared camera/processing interface contract is missing: ${token}`);
   }
-  for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', ">Upload Photo<", ">Flip<", 'Flashlight', 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
+  for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', "[capability.min, 2, 3, capability.max]", "label: 'Min'", "label: 'Mid'", "label: 'Max'", ">Upload Photo<", ">Flip<", 'Flashlight', 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
@@ -763,8 +763,9 @@ if (exists('src/modernization-preview/state/fixtures.ts')) {
   const fixtures = read('src/modernization-preview/state/fixtures.ts');
   for (const scenario of [
     'baseline-free', 'premium-trial', 'empty-new-user', 'rich-history', 'sparse-weight',
-    'auto-log-configured', 'async-error-quota', 'theme-accent-review', 'destructive-review',
+    'auto-log-configured', 'theme-accent-review', 'destructive-review',
   ]) if (!fixtures.includes(`key: '${scenario}'`)) fail(`Preview fixture catalog is missing deterministic scenario: ${scenario}`);
+  for (const forbidden of ['async-error-quota', 'Preview quota reached', 'assistedUsage:']) if (fixtures.includes(forbidden)) fail(`Preview fixtures must stay free of assisted-entry quota state: ${forbidden}`);
   if (fixtures.includes('structuredClone')) fail('Preview fixtures use structuredClone, which is avoided for cross-runtime compatibility.');
   for (const foodId of ['food-scrambled-eggs', 'food-apple', 'food-blueberries', 'food-steak', 'food-broccoli', 'food-shrimp', 'food-pasta-tomato', 'food-brown-rice', 'food-sweet-potato', 'food-tuna-salad', 'food-cottage-cheese-fruit']) {
     if (!fixtures.includes(`id: '${foodId}'`)) fail(`Preview photography fixture catalog is missing food: ${foodId}`);
@@ -800,6 +801,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 if (exists('src/modernization-preview/screens/PreviewDeepPageScreen.tsx')) {
   const deep = read('src/modernization-preview/screens/PreviewDeepPageScreen.tsx');
   if (!deep.includes('<AppStateView')) fail('Preview Review Controls must consume the shared AppStateView primitive.');
+  for (const forbidden of ['async-error-quota', 'Review quota/error fixture']) if (deep.includes(forbidden)) fail(`Preview Review Controls must not restore quota-blocking fixtures: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/state/types.ts') && exists('src/modernization-preview/state/previewReducer.ts')) {
@@ -807,8 +809,9 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
   const reducer = read('src/modernization-preview/state/previewReducer.ts');
   for (const token of ['autoLogStartDate', 'autoLogEndDate', 'autoLogDays']) if (!types.includes(token)) fail(`Preview Auto-Log temporary schedule state is missing: ${token}`);
   if (!reducer.includes("case 'SAVE_AUTO_LOG'")) fail('Preview Auto-Log schedule mutations are not reducer-owned.');
-  if (!types.includes('assistedUsage:')) fail('Preview assisted-entry quota simulation state is missing.');
-  if (!reducer.includes("case 'INCREMENT_ASSISTED_USAGE'")) fail('Preview assisted-entry usage mutations are not reducer-owned.');
+  for (const forbidden of ['assistedUsage:', 'PreviewAssistedEntryKind', "case 'INCREMENT_ASSISTED_USAGE'", "type: 'INCREMENT_ASSISTED_USAGE'", 'async-error-quota', 'Preview quota reached']) {
+    if (types.includes(forbidden) || reducer.includes(forbidden)) fail(`Modernization Preview must remain unlimited for assisted-entry testing: ${forbidden}`);
+  }
   for (const token of ["type: 'log-food'", 'servings?: number']) if (!types.includes(token)) fail(`Preview food-log serving/overlay contract is missing: ${token}`);
   for (const token of ['normalizeServings', 'scaleNutrition', 'loggedServingLabel', "case 'LOG_FOOD':", "case 'LOG_FOOD_ON_DATE':"]) if (!reducer.includes(token)) fail(`Preview serving-aware food logging is missing: ${token}`);
   if (types.includes("type: 'food-category'")) fail('Retired food-category popover overlay must not return.');
@@ -817,7 +820,7 @@ if (exists('src/modernization-preview/state/types.ts') && exists('src/modernizat
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const food = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
   if (food.includes('PremiumFeatureGate')) fail('Modernization Preview must remain freely navigable; Auto-Log review cannot be blocked by the production Premium gate.');
-  if (!food.includes('assistedLimits')) fail('Preview Food assisted-entry quota simulation is missing.');
+  for (const forbidden of ['assistedLimits', 'assistedUsage', 'daily Preview limit reached']) if (food.includes(forbidden)) fail(`Modernization Preview assisted entry must remain unlimited: ${forbidden}`);
 }
 
 if (exists('src/modernization-preview/screens/PreviewDeepPageScreen.tsx')) {
@@ -940,6 +943,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
   for (const token of ['onComplete={(draft)', "overlay: { type: 'manual-food', source: overlay.mode, draft }", 'draft?: PreviewAssistedFoodDraft', 'if (draft) return draft;', 'imageUri={photoUri}', 'photoKind={photoKind}']) if (!overlayHost.includes(token)) fail(`Assisted camera-to-composer handoff is missing: ${token}`);
+  if (overlayHost.includes('INCREMENT_ASSISTED_USAGE')) fail('Modernization Preview assisted-entry handoff must not restore usage counting.');
 
   for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'formatFoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}', 'timestampText={formatFoodLoggedTimestamp(foodLog.timestamp)}', 'title=""', 'showCloseButton={false}', 'showHandle', 'contentGap={previewSpacing.sm}', 'preserveTopOnResize', 'contentScrollEnabled={false}']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);

@@ -78,13 +78,8 @@ export default function PreviewFoodScreen() {
   const [mealFilter, setMealFilter] = useState<MealFilter>('All');
   const [enabledFilter, setEnabledFilter] = useState<EnabledFilter>('Enabled');
   const More = previewIcons.overflow;
-  const assistedLimits = state.premium ? { photo: 30, barcode: 50, voice: 30 } : { photo: 3, barcode: 5, voice: 3 };
 
   const openAssistedEntry = (kind: 'photo' | 'barcode' | 'voice') => {
-    if (state.assistedUsage[kind] >= assistedLimits[kind]) {
-      dispatch({ type: 'SET_TOAST', message: `${kind === 'photo' ? 'Photo' : kind === 'barcode' ? 'Barcode' : 'Voice'} Log daily Preview limit reached.`, tone: 'error' });
-      return;
-    }
     if (kind === 'voice') dispatch({ type: 'SET_OVERLAY', overlay: { type: 'voice' } });
     else dispatch({ type: 'SET_OVERLAY', overlay: { type: 'camera', mode: kind } });
   };

@@ -163,12 +163,6 @@ describe('Modernization Preview deterministic fixtures', () => {
   });
 
 
-  it('tracks assisted-entry usage only in temporary Preview state', () => {
-    const initial = createInitialPreviewState();
-    const next = previewReducer(initial, { type: 'INCREMENT_ASSISTED_USAGE', kind: 'voice' });
-    expect(next.assistedUsage.voice).toBe(initial.assistedUsage.voice + 1);
-    expect(initial.assistedUsage.voice).toBe(1);
-  });
 
   it('routes the destructive review fixture into the shared confirmation path', () => {
     const initial = createInitialPreviewState();

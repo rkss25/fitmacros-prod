@@ -340,18 +340,11 @@ function formatZoomFactor(value: number) {
 }
 
 function buildBrowserZoomOptions(capability: BrowserZoomCapability | null): CameraZoomOption[] {
-  if (!capability || capability.max <= capability.min) {
-    return [
-      { id: 'zoom-min', label: 'Min', normalizedZoom: 0 },
-      { id: 'zoom-mid', label: 'Mid', normalizedZoom: 0.5 },
-      { id: 'zoom-max', label: 'Max', normalizedZoom: 1 },
-    ];
-  }
+  if (!capability || capability.max <= capability.min) return [];
 
-  const candidates = [capability.min, 2, 3, capability.max]
-    .filter((value) => value >= capability.min && value <= capability.max)
-    .filter((value, index, values) => values.findIndex((candidate) => Math.abs(candidate - value) < 0.05) === index)
-    .slice(0, 4);
+  const candidates = [capability.min, capability.current, capability.max]
+    .filter((value) => Number.isFinite(value) && value >= capability.min && value <= capability.max)
+    .filter((value, index, values) => values.findIndex((candidate) => Math.abs(candidate - value) < 0.05) === index);
 
   return candidates.map((value) => ({
     id: `zoom-${value}`,
@@ -434,7 +427,7 @@ export function CameraCaptureShell({
   const [selectedLens, setSelectedLens] = useState<string | undefined>(undefined);
   const [browserZoomCapability, setBrowserZoomCapability] = useState<BrowserZoomCapability | null>(null);
   const [cameraZoom, setCameraZoom] = useState(0);
-  const [selectedZoomId, setSelectedZoomId] = useState('zoom-min');
+  const [selectedZoomId, setSelectedZoomId] = useState('');
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = (mode === 'photo' ? flashEnabled : torchEnabled) ? previewIcons.cameraFlashOn : previewIcons.cameraFlashOff;
@@ -499,15 +492,21 @@ export function CameraCaptureShell({
     if (mode !== 'photo' || Platform.OS !== 'web') {
       setBrowserZoomCapability(null);
       setCameraZoom(0);
-      setSelectedZoomId('zoom-min');
+      setSelectedZoomId('');
       return;
     }
 
     const capability = await readBrowserZoomCapability(facing);
     const options = buildBrowserZoomOptions(capability);
-    const current = capability && capability.max > capability.min
-      ? (capability.current - capability.min) / (capability.max - capability.min)
-      : 0;
+    if (!capability || options.length < 2) {
+      setBrowserZoomCapability(capability);
+      setCameraZoom(0);
+      setSelectedZoomId('');
+      lensIndicatorIndex.value = 0;
+      return;
+    }
+
+    const current = (capability.current - capability.min) / (capability.max - capability.min);
     const nearestIndex = options.reduce((bestIndex, option, index) => {
       const best = options[bestIndex];
       return Math.abs(option.normalizedZoom - current) < Math.abs(best.normalizedZoom - current) ? index : bestIndex;
@@ -515,7 +514,7 @@ export function CameraCaptureShell({
 
     setBrowserZoomCapability(capability);
     setCameraZoom(Math.max(0, Math.min(1, current)));
-    setSelectedZoomId(options[nearestIndex]?.id || 'zoom-min');
+    setSelectedZoomId(options[nearestIndex].id);
     lensIndicatorIndex.value = nearestIndex;
   }, [facing, lensIndicatorIndex, mode]);
 
@@ -615,7 +614,7 @@ export function CameraCaptureShell({
   const cameraAvailable = Boolean(permission?.granted && !cameraError && !processing);
   const browserZoomOptions = buildBrowserZoomOptions(browserZoomCapability);
   const showNativeLensControl = mode === 'photo' && Platform.OS === 'ios' && lensOptions.length > 1;
-  const showWebZoomControl = mode === 'photo' && Platform.OS === 'web';
+  const showWebZoomControl = mode === 'photo' && Platform.OS === 'web' && browserZoomOptions.length > 1;
 
   if (processing) {
     return (
@@ -864,7 +863,7 @@ export function CameraCaptureShell({
                 setLensOptions([]);
                 setBrowserZoomCapability(null);
                 setCameraZoom(0);
-                setSelectedZoomId('zoom-min');
+                setSelectedZoomId('');
                 lensIndicatorIndex.value = 0;
               }}
               style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}

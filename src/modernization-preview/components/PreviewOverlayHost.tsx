@@ -28,7 +28,7 @@ export function PreviewOverlayHost() {
 
   if (overlay.type === 'search') return <PreviewSearchSheet />;
   if (overlay.type === 'camera') {
-    return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={(draft) => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode, draft } }); }} />;
+    return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={(draft) => { dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode, draft } }); }} />;
   }
   if (overlay.type === 'log-food') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
@@ -441,7 +441,6 @@ function VoiceCapture() {
   const stopAndProcess = () => {
     if (phase !== 'recording') return;
     setPhase('processing');
-    dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: 'voice' });
     setTimeout(() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'voice' } }), 700);
   };
   return (

@@ -72,11 +72,15 @@ Food Log, Food Details and delete-food-log confirmation share food presentation 
 
 Photo opens directly into the camera. Close, library, flash and flip are compact neutral icon controls. Library selection calls the platform image-library entry point. Photo capture/selection immediately stops the live camera and shows the selected photo with a compact upper-screen processing status before moving directly into the Meal Composer; there is no extra photo-confirmation screen. Processing copy uses the existing Preview label and caption typography variants only; the camera flow does not define its own text scale.
 
-On native iOS, the zoom/lens pill is populated from `CameraView.getAvailableLensesAsync()` for the currently active front/back camera. On web/PWA, the Preview reads the device/browser camera track's reported zoom min/max/current capability and maps those real factors into the CameraView normalized zoom range; when the browser does not expose numeric factors, the same pill falls back to truthful Min/Mid/Max levels rather than fabricating zoom multipliers. Front/back changes refresh the capability. The selection indicator moves continuously with Reanimated rather than appearing/disappearing.
+On native iOS, the zoom/lens pill is populated from `CameraView.getAvailableLensesAsync()` for the currently active front/back camera. On web/PWA, the Preview reads only the local camera track's reported minimum, current and maximum zoom values and maps those exact factors into the CameraView normalized zoom range. It does not insert intermediate multipliers or fallback zoom values. If the browser exposes no usable zoom capability, no zoom pill is shown. Front/back changes refresh the local capability. The selection indicator moves continuously with Reanimated rather than appearing/disappearing.
 
 Barcode opens directly into automatic barcode scanning. A detected code fills the same barcode value used by manual entry, locks duplicate scans, immediately stops the camera and enters the processing state. If scanning cannot detect the code, the user can type it into the neutral dark camera-control field and press Send. Barcode has no photo upload or shutter action.
 
 The processing presentation deliberately mirrors the future production handoff but uses `previewAssistedProcessing.ts` with deterministic local results. It does not import production scanner API, Firebase or auth ownership and does not transmit Preview-captured media. The returned draft is passed straight into the existing Meal Composer. Photo carries the selected/captured image into the composer's Photo section; Barcode carries the shared generic barcode visual. Preview-local save/log state retains that presentation metadata.
+
+## Preview testing limits
+
+Modernization Preview interactions are intentionally unlimited for review. Photo, Barcode and Voice assisted-entry actions do not keep or enforce usage counters, and no quota fixture can block continued testing. Product-plan quota copy may still appear where the product design itself is being reviewed, but it is presentation only and never gates Preview behavior.
 
 ## Preview exit
 

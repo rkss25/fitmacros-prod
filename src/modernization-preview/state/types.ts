@@ -33,7 +33,6 @@ export type PreviewScenarioKey =
   | 'rich-history'
   | 'sparse-weight'
   | 'auto-log-configured'
-  | 'async-error-quota'
   | 'theme-accent-review'
   | 'destructive-review';
 
@@ -182,8 +181,6 @@ export type PreviewQuickLogActionState = null | {
   status: 'loading' | 'success';
 };
 
-export type PreviewAssistedEntryKind = 'photo' | 'barcode' | 'voice';
-
 export type PreviewPreferences = {
   notifications: {
     dailyReminder: boolean;
@@ -230,7 +227,6 @@ export type PreviewState = {
   weightCheckIns: PreviewWeightCheckIn[];
   simulator: PreviewSimulatorState;
   preferences: PreviewPreferences;
-  assistedUsage: Record<PreviewAssistedEntryKind, number>;
   quickLogAction: PreviewQuickLogActionState;
   overlay: PreviewOverlay;
   toast: PreviewToast;
