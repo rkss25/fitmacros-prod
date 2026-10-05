@@ -1,3 +1,14 @@
+## 2026-10-05 — Align progressive focus, overflow controls and billboard testing
+
+- Reconnected the shared paged RecordList path to the same existing Show More focus scheduler used by the normal reveal path. Quick Log can still reveal 10 rows at a time, but the interaction behavior is no longer a separate implementation. Show Less remains intentionally focus-neutral and returns directly to the minimum page.
+- Added shared floating-overlay clearance to AuthenticatedScreenShell. Any screen using the centered floating scroll navigator now reserves one minimum-touch target plus medium spacing beneath its scroll content, preventing Show More/Show Less or other terminal controls from colliding with the floating arrow.
+- Added `hasScrollableOverflow` to the shared ScrollNavigation owner and made `resolveScrollJumpDirection` consume it. Food Details now uses that same predicate for Maximize eligibility: when the complete Details body already fits inside the compact five-line viewport, neither Maximize nor a scroll arrow is rendered.
+- Minimize remains available after an overflowed Details panel has been maximized, even when all content then fits inside the larger ten-line viewport.
+- Corrected vertical BillboardText overflow detection so animation starts only when the measured rendered description height actually exceeds the two-line viewport. Vertical measurement now uses the full hidden text's rendered layout height instead of line-array reporting.
+- Expanded the Cottage Cheese runtime description to well over 700 characters and added a source guard so this stress fixture cannot silently become short again. It is intentionally excessive to make two-line vertical overflow testing unmistakable.
+- Updated the long Details fixture wording to match the new overflow-aware Maximize/Minimize behavior.
+- No nutrition math, food persistence, camera flow, Firebase, Brain/domain logic, auth, billing, or unrelated production screens changed.
+
 ## 2026-10-05 — Unify scroll-jump state and fix long-description billboard measurement
 
 - Consolidated Quick Log page navigation and Food Details navigation onto one shared `ScrollJumpButton` visual and one shared `resolveScrollJumpDirection` state resolver. Both surfaces now use the same neutral wrapper, icon sizing, hit area, and breathing animation.

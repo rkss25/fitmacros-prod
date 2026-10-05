@@ -374,6 +374,9 @@ export function AuthenticatedScreenShell({
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
+  const floatingOverlayClearance = floatingOverlay
+    ? previewControlSizes.minimumTouch + previewSpacing.md
+    : 0;
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
@@ -543,7 +546,7 @@ export function AuthenticatedScreenShell({
             styles.screenContent,
             {
               paddingHorizontal: horizontalInset,
-              paddingBottom: bottomNavClearance + (bottomDock ? 54 : 0),
+              paddingBottom: bottomNavClearance + (bottomDock ? 54 : 0) + floatingOverlayClearance,
               width: '100%',
               maxWidth: contentWidth,
               alignSelf: 'center',

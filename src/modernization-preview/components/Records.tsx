@@ -418,6 +418,10 @@ export function RecordList<T>({
     return () => clearTimeout(timer);
   }, [expanded, visibleCount, focusSection, motion.recordReveal, motion.reducedMotion]);
 
+  const scheduleExpandFocus = () => {
+    pendingFocusRef.current = 'expand';
+  };
+
   const collapseOverflow = () => {
     const control = loadControlsRef.current;
     if (!control) {
@@ -469,7 +473,7 @@ export function RecordList<T>({
         collapseOverflow();
         return;
       }
-      pendingFocusRef.current = 'expand';
+      scheduleExpandFocus();
       setExpanded(true);
     },
   });
@@ -564,6 +568,7 @@ export function RecordList<T>({
               showMore: hasMore,
               onPress: () => {
                 if (hasMore) {
+                  scheduleExpandFocus();
                   setVisibleCount((current) => Math.min(items.length, Math.max(pageSize, current) + pageSize));
                   return;
                 }

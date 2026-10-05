@@ -16,12 +16,19 @@ export type ScrollJumpMetrics = {
 
 const SCROLL_EDGE_EPSILON = 4;
 
+export function hasScrollableOverflow({
+  viewportSize,
+  contentSize,
+}: Pick<ScrollJumpMetrics, 'viewportSize' | 'contentSize'>) {
+  return viewportSize > 0 && contentSize > viewportSize + SCROLL_EDGE_EPSILON;
+}
+
 export function resolveScrollJumpDirection({
   offset,
   viewportSize,
   contentSize,
 }: ScrollJumpMetrics): ScrollJumpDirection {
-  if (viewportSize <= 0 || contentSize <= viewportSize + SCROLL_EDGE_EPSILON) return null;
+  if (!hasScrollableOverflow({ viewportSize, contentSize })) return null;
   const atBottom = Math.max(0, offset) + viewportSize >= contentSize - SCROLL_EDGE_EPSILON;
   return atBottom ? 'up' : 'down';
 }

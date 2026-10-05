@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 shared focus + overflow-aware controls
+
+Paged Library disclosure no longer owns a separate focus behavior. Both the standard RecordList reveal path and the paged path call the same `scheduleExpandFocus` owner before revealing additional records; the existing shared post-reveal effect performs the focus. The only paged difference is quantity: Quick Log reveals ten rows per step. Show Less intentionally does not schedule focus and collapses directly to the minimum page.
+
+AuthenticatedScreenShell now reserves shared bottom clearance whenever a floating overlay is present. The clearance is one canonical minimum-touch target plus medium spacing on top of the existing Bottom Nav clearance, so a centered scroll-jump control cannot visually collide with terminal in-flow actions such as Show More/Show Less.
+
+ScrollNavigation owns both direction and overflow semantics. `hasScrollableOverflow` is the reusable predicate; `resolveScrollJumpDirection` delegates to it before deciding ↓ versus ↑. FoodDetailsPanel uses the same predicate against the canonical five-line compact viewport to decide whether Maximize is useful. Short Details therefore show neither Maximize nor a scroll arrow. Overflowed Details show Maximize; after expansion Minimize remains available as the return action even if the ten-line viewport now fits the whole body.
+
+BillboardText's description contract is now explicit: the visible description viewport is at most two lines, static text stays static when its full rendered height fits those two lines, and vertical animation begins only when the measured rendered height exceeds that boundary. Measurement uses the hidden full-width text's actual layout height rather than `onTextLayout` line counting.
+
+The Cottage Cheese fixture is deliberately extreme and guarded at 700+ description characters. Its purpose is not realistic copy length; it is a deterministic stress fixture proving that the shared two-line vertical billboard can visibly overflow and animate.
+
 ## 2026-10-05 unified scroll geometry + corrected vertical billboard measurement
 
 Scroll-jump presentation and state are now shared. `ScrollJumpButton` is the only arrow-button visual and always uses the approved neutral breathing treatment. `resolveScrollJumpDirection` is the only direction/visibility rule: no overflow means no control, overflow above the bottom means ↓, and the true bottom means ↑. Food Details and authenticated Quick Log both consume this contract.

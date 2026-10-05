@@ -8,7 +8,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
 import { MeasuredReveal } from './Expandable';
-import { ScrollJumpButton, resolveScrollJumpDirection, type ScrollJumpDirection, type ScrollJumpMetrics } from './ScrollNavigation';
+import { ScrollJumpButton, hasScrollableOverflow, resolveScrollJumpDirection, type ScrollJumpDirection, type ScrollJumpMetrics } from './ScrollNavigation';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
@@ -42,10 +42,15 @@ function BillboardText({
   const [contentSize, setContentSize] = useState(0);
   const horizontal = axis === 'horizontal';
   const maximumViewportSize = lineHeight * visibleLines;
+  const verticalOverflow = !horizontal && contentSize > maximumViewportSize + 2;
   const resolvedViewportSize = horizontal
     ? lineHeight
-    : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
-  const overflow = contentSize > viewportSize + 2;
+    : verticalOverflow
+      ? maximumViewportSize
+      : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
+  const overflow = horizontal
+    ? contentSize > viewportSize + 2
+    : verticalOverflow;
   const repeatGap = horizontal ? 32 : lineHeight;
   const travelDistance = contentSize + repeatGap;
 
@@ -107,7 +112,7 @@ function BillboardText({
       variant={variant}
       tone={tone}
       style={[style, styles.billboardMeasure]}
-      onTextLayout={(event) => setContentSize(Math.max(lineHeight, event.nativeEvent.lines.length * lineHeight))}
+      onLayout={(event) => setContentSize(Math.max(lineHeight, Math.ceil(event.nativeEvent.layout.height)))}
     >
       {children}
     </PreviewText>
@@ -267,13 +272,25 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   const scrollRef = useRef<ScrollView | null>(null);
   const metricsRef = useRef<ScrollJumpMetrics>({ offset: 0, viewportSize: 0, contentSize: 0 });
   const directionRef = useRef<ScrollJumpDirection>(null);
+  const canExpandRef = useRef(false);
   const [expanded, setExpanded] = useState(false);
   const [jumpDirection, setJumpDirection] = useState<ScrollJumpDirection>(null);
+  const [canExpand, setCanExpand] = useState(false);
   const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const updateScrollMetrics = (patch: Partial<ScrollJumpMetrics>) => {
     const nextMetrics = { ...metricsRef.current, ...patch };
     metricsRef.current = nextMetrics;
+
+    const nextCanExpand = hasScrollableOverflow({
+      viewportSize: DETAILS_COLLAPSED_HEIGHT,
+      contentSize: nextMetrics.contentSize,
+    });
+    if (canExpandRef.current !== nextCanExpand) {
+      canExpandRef.current = nextCanExpand;
+      setCanExpand(nextCanExpand);
+    }
+
     const nextDirection = resolveScrollJumpDirection(nextMetrics);
     if (directionRef.current === nextDirection) return;
     directionRef.current = nextDirection;
@@ -281,9 +298,12 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   };
 
   useEffect(() => {
-    metricsRef.current = { ...metricsRef.current, offset: 0 };
-    directionRef.current = resolveScrollJumpDirection(metricsRef.current);
-    setJumpDirection(directionRef.current);
+    setExpanded(false);
+    canExpandRef.current = false;
+    setCanExpand(false);
+    metricsRef.current = { ...metricsRef.current, offset: 0, contentSize: 0 };
+    directionRef.current = null;
+    setJumpDirection(null);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [details]);
 
@@ -291,12 +311,14 @@ export function FoodDetailsPanel({ details }: { details: string }) {
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
       <View style={styles.detailsHeader}>
         <PreviewText variant="label">Details</PreviewText>
-        <IconButton
-          label={expanded ? 'Minimize details' : 'Maximize details'}
-          size={32}
-          onPress={() => setExpanded((current) => !current)}
-          icon={<ToggleIcon size={16} color={theme.colors.neutralIcon} />}
-        />
+        {expanded || canExpand ? (
+          <IconButton
+            label={expanded ? 'Minimize details' : 'Maximize details'}
+            size={32}
+            onPress={() => setExpanded((current) => !current)}
+            icon={<ToggleIcon size={16} color={theme.colors.neutralIcon} />}
+          />
+        ) : null}
       </View>
 
       <View style={styles.detailsViewport}>

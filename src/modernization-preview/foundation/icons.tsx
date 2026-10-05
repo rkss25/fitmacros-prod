@@ -97,7 +97,6 @@ export const previewIcons = Object.freeze({
   more: LockedMoreIcon,
   overflow: EllipsisVertical,
   back: ArrowLeft,
-  returnUp: ArrowUp,
   scrollUp: ArrowUp,
   scrollDown: ArrowDown,
   previous: ChevronLeft,
