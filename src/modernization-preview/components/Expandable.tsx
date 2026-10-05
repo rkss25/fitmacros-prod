@@ -18,10 +18,16 @@ export function MeasuredReveal({
   visible,
   children,
   duration,
+  collapsedHeight = 0,
+  expandedHeight,
+  fill = false,
 }: {
   visible: boolean;
   children: ReactNode;
   duration?: number;
+  collapsedHeight?: number;
+  expandedHeight?: number;
+  fill?: boolean;
 }) {
   const motion = usePreviewMotion();
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
@@ -38,32 +44,36 @@ export function MeasuredReveal({
   }, [duration, motion.reducedMotion, motion.standard, progress, visible]);
 
   const revealStyle = useAnimatedStyle(() => {
-    const height = measuredHeight ?? 0;
+    const height = expandedHeight ?? measuredHeight ?? collapsedHeight;
     return {
-      height: height * progress.value,
-      opacity: progress.value,
+      height: collapsedHeight + Math.max(0, height - collapsedHeight) * progress.value,
+      opacity: collapsedHeight > 0 ? 1 : progress.value,
     };
-  }, [measuredHeight]);
+  }, [collapsedHeight, expandedHeight, measuredHeight]);
 
-  const measuringHiddenContent = measuredHeight === null && !visible;
+  const persistentCollapsedContent = collapsedHeight > 0;
+  const measuringHiddenContent = expandedHeight === undefined
+    && measuredHeight === null
+    && !visible
+    && !persistentCollapsedContent;
 
   return (
     <Animated.View
-      pointerEvents={visible ? 'auto' : 'none'}
-      accessibilityElementsHidden={!visible}
-      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      pointerEvents={visible || persistentCollapsedContent ? 'auto' : 'none'}
+      accessibilityElementsHidden={!visible && !persistentCollapsedContent}
+      importantForAccessibility={visible || persistentCollapsedContent ? 'auto' : 'no-hide-descendants'}
       style={[
         styles.revealClip,
-        measuredHeight === null && visible ? null : revealStyle,
+        expandedHeight === undefined && measuredHeight === null && visible ? null : revealStyle,
         measuringHiddenContent && styles.revealMeasureHidden,
       ]}
     >
       <View
-        style={styles.revealContent}
-        onLayout={(event) => {
+        style={[styles.revealContent, fill && styles.revealContentFill]}
+        onLayout={expandedHeight === undefined ? (event) => {
           const nextHeight = Math.ceil(event.nativeEvent.layout.height);
           setMeasuredHeight((current) => current === nextHeight ? current : nextHeight);
-        }}
+        } : undefined}
       >
         {children}
       </View>
@@ -266,6 +276,7 @@ const styles = StyleSheet.create({
   headerPressable: { width: '100%', minHeight: 48, justifyContent: 'center' },
   revealClip: { width: '100%', overflow: 'hidden' },
   revealContent: { width: '100%' },
+  revealContentFill: { height: '100%' },
   revealMeasureHidden: { position: 'absolute', left: 0, right: 0, opacity: 0 },
   persistentBody: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap, paddingBottom: 12 },
   body: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.md, paddingTop: previewAuthenticatedSectionGeometry.headerToContentGap, paddingBottom: 12, gap: 8 },

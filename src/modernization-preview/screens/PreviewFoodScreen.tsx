@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
@@ -8,7 +8,8 @@ import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SwitchControl } from '../components/Controls';
 import { PreviewText } from '../components/PreviewText';
-import { RecordList, RecordSection, SectionReturnToTopAction } from '../components/Records';
+import { RecordList, RecordSection } from '../components/Records';
+import { AuthenticatedScrollToTopAction } from '../components/ScrollNavigation';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton } from '../components/Button';
 import { FoodWorkspace, QuickLogMethodGrid } from '../components/FoodWorkspace';
@@ -76,8 +77,6 @@ export default function PreviewFoodScreen() {
   const [search, setSearch] = useState('');
   const [mealFilter, setMealFilter] = useState<MealFilter>('All');
   const [enabledFilter, setEnabledFilter] = useState<EnabledFilter>('Enabled');
-  const [libraryExpanded, setLibraryExpanded] = useState(false);
-  const librarySectionRef = useRef<View>(null);
   const More = previewIcons.overflow;
   const assistedLimits = state.premium ? { photo: 30, barcode: 50, voice: 30 } : { photo: 3, barcode: 5, voice: 3 };
 
@@ -137,8 +136,6 @@ export default function PreviewFoodScreen() {
   const sectionTitle = searchActive ? 'Search Results' : libraryTitle;
   const sectionItems = searchActive ? searchResults : modeVisible;
   const quickLogLibrary = state.foodMode === 'quick-log' && !searchActive;
-  const canToggleLibrary = quickLogLibrary && sectionItems.length > 10;
-  const displayItems = quickLogLibrary && !libraryExpanded ? sectionItems.slice(0, 10) : sectionItems;
   const emptyText = searchActive
     ? 'No foods match your search.'
     : state.foodMode === 'quick-log'
@@ -148,25 +145,15 @@ export default function PreviewFoodScreen() {
   return (
     <AuthenticatedScreenShell
       activeRoute="food"
-      floatingOverlay={canToggleLibrary && libraryExpanded ? (
-        <SectionReturnToTopAction
-          enabled
-          targetRef={librarySectionRef}
-          label="Back to top of Library"
-        />
-      ) : undefined}
+      floatingOverlay={quickLogLibrary ? <AuthenticatedScrollToTopAction enabled /> : undefined}
     >
       <FoodWorkspace<MealFilter, EnabledFilter>
         mode={state.foodMode}
         onModeChange={(mode: PreviewFoodMode) => {
-          setLibraryExpanded(false);
           dispatch({ type: 'SET_FOOD_MODE', mode });
         }}
         search={search}
-        onSearchChange={(value) => {
-          setLibraryExpanded(false);
-          setSearch(value);
-        }}
+        onSearchChange={setSearch}
         primaryFilter={primaryFilter}
         primaryOptions={primaryOptions}
         onPrimaryFilterChange={setMealFilter}
@@ -186,23 +173,16 @@ export default function PreviewFoodScreen() {
         ) : null}
 
         <RecordSection
-          sectionRef={librarySectionRef}
           title={sectionTitle}
           icon={searchActive ? <previewIcons.topSearch size={19} color={theme.accent.foreground} /> : <previewIcons.mealLog size={19} color={theme.accent.foreground} />}
           count={sectionItems.length}
-          viewControl={canToggleLibrary ? {
-            expanded: libraryExpanded,
-            onExpandedChange: setLibraryExpanded,
-            moreLabel: 'View All',
-            lessLabel: 'View Less',
-          } : undefined}
         >
           <RecordList
-            items={displayItems}
+            items={sectionItems}
             keyExtractor={(item) => item.id}
-            resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}-${libraryExpanded}`}
-            pageSize={state.foodMode === 'quick-log' ? Math.max(displayItems.length, 1) : 5}
-            revealMode="all"
+            resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}`}
+            pageSize={quickLogLibrary ? 10 : state.foodMode === 'quick-log' ? Math.max(sectionItems.length, 1) : 5}
+            revealMode={quickLogLibrary ? 'paged' : 'all'}
             emptyText={emptyText}
             renderItem={(item) => {
               let trailing = null;

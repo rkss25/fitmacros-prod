@@ -1,3 +1,16 @@
+## 2026-10-05 — Consolidate progressive Library disclosure and bidirectional scroll navigation
+
+- Reverted Quick Log Library from the destination-like View All/View Less behavior to the shared RecordList Show More/Show Less progressive disclosure. The Library starts at 10 rows, each Show More reveals the next 10, and Show Less returns directly to the minimum 10.
+- Removed focus/reposition commands from the paged Show More/Show Less path so both actions keep the viewport steady except for unavoidable platform clamping after rows are removed.
+- Added one shared neutral ScrollJumpButton with true up/down semantic icons and the same theme-friendly circular treatment approved for Food Details.
+- Added AuthenticatedScrollToTopAction on top of the existing authenticated scroll owner. On long Quick Log Library pages it appears centered immediately above Bottom Nav only after a substantial scroll threshold and always scrolls to true page y=0.
+- Simplified Food Details scrolling completely: one persistent ScrollView is vertically scrollable in both compact and maximized states, with bounce/overscroll enabled and no text-length/content-height eligibility checks. The parent modal composer is also explicitly nested-scroll enabled so the inner Details viewport has a deterministic gesture path on mobile.
+- Extended the Guide MeasuredReveal primitive with optional explicit collapsed/expanded heights. Food Details now animates the real scroll viewport from 5 lines to 10 lines with the shared Guide timing/easing path instead of layering an absolute ScrollView over reveal spacers.
+- Food Details uses ScrollJumpButton internally. At/near the top it shows the approved pulsing down arrow and scrolls to the true content bottom; after meaningful scrolling it switches to the matching up arrow and scrolls back to y=0.
+- Added deliberate billboard repeat spacing while preserving a seamless two-copy loop: 32 px for food names and one text line for descriptions.
+- Expanded the Cottage Cheese runtime description into a deliberately multi-sentence stress case so the complete vertical billboard cycle and repeat gap are unmistakable.
+- No nutrition math, food persistence, camera flow, Firebase, Brain/domain logic, auth, billing, or unrelated production screens changed.
+
 ## 2026-10-05 — Finalize seamless food billboards and scroll navigation
 
 - Replaced the restart-based food name/description animation with a duplicated continuous billboard track. The second identical copy immediately follows the first, so long names move left and long descriptions move upward without an empty interval or visible restart.

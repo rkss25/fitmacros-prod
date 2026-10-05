@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import {
   Activity,
   AlignLeft,
+  ArrowDown,
   ArrowLeft,
   ArrowUp,
   ContactRound,
@@ -97,6 +98,8 @@ export const previewIcons = Object.freeze({
   overflow: EllipsisVertical,
   back: ArrowLeft,
   returnUp: ArrowUp,
+  scrollUp: ArrowUp,
+  scrollDown: ArrowDown,
   previous: ChevronLeft,
   next: ChevronRight,
   calendar: CalendarDays,

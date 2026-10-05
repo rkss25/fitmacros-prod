@@ -4,6 +4,22 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 progressive Library + shared bidirectional scroll navigation
+
+Quick Log Library now delegates disclosure to the existing shared RecordList paged mode. The canonical initial page is 10 rows. Show More reveals one additional 10-row page at a time until all records are visible; only then does the control become Show Less, which returns directly to the minimum 10. The paged path intentionally performs no authenticated focus/scroll command for either action.
+
+Scroll navigation now has one presentation owner: ScrollJumpButton. It preserves the approved neutral surface and neutral icon treatment, supports both up and down directions, and optionally pulses without owning scroll logic. Food Details consumes it for internal end-to-end navigation; AuthenticatedScrollToTopAction consumes it for long-page navigation.
+
+AuthenticatedScreenShell remains the page-scroll authority and now exposes scrollToTop through its existing scroll controller. The long-page up button is centered immediately above Bottom Nav, stays hidden until at least 960 px and 1.75 viewport heights of downward travel, and always targets true page y=0 rather than a Library anchor.
+
+Food Details no longer asks whether content is long enough to scroll. Its one ScrollView is always mounted, always scroll-enabled, and allowed to bounce even for short content. The containing modal ScrollView is explicitly nested-scroll and directional-lock enabled so mobile gesture ownership is deliberate rather than platform-default. MeasuredReveal now optionally supports explicit collapsed and expanded heights while preserving its existing Guide defaults. Food Details uses that same shared animation around the real ScrollView, moving from a 5-line viewport to a 10-line viewport without an absolute touch layer.
+
+The internal jump button depends only on scroll position. Near the top it is the approved pulsing down arrow and calls scrollToEnd; after the user moves meaningfully down it becomes the matching up arrow and calls scrollTo y=0. No line count, content-height eligibility, or more-below calculation participates.
+
+Billboard repetition remains continuous but now includes a deliberate separator between copies: 32 px horizontally for names and one line-height vertically for descriptions. The track travels by exactly one content copy plus that gap, keeping the loop seamless while making the restart visually understandable.
+
+The Cottage Cheese fixture keeps its long name and long Details body, while its description is now an intentionally multi-sentence mobile stress case designed to make the complete vertical cycle and one-line repeat gap directly observable.
+
 ## 2026-10-05 seamless billboard and shared scroll-navigation contract
 
 Food-name and description overflow now use two identical measured copies in one continuously translated track. The animation distance is exactly one full copy, so the second copy occupies the same visual position at the loop boundary and the reset is invisible. Horizontal names use clipping rather than ellipsis. Vertical descriptions use the identical continuous-copy principle, ensuring the description viewport never goes empty between cycles.

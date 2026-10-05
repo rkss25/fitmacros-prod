@@ -234,6 +234,8 @@ function CenteredModalShell({
               ) : null}
 
               <ScrollView
+                nestedScrollEnabled
+                directionalLockEnabled
                 keyboardShouldPersistTaps="handled"
                 style={styles.composerScroll}
                 contentContainerStyle={[

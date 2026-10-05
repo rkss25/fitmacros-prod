@@ -8,7 +8,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
 import { SectionCard, SectionTextAction } from './Cards';
 import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
-import { useAuthenticatedScrollController, useAuthenticatedScrollFocus } from './Shells';
+import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
 
 export function RecordSection({
@@ -70,51 +70,6 @@ export function RecordSection({
         {children}
       </SectionCard>
     </View>
-  );
-}
-
-export function SectionReturnToTopAction({
-  enabled,
-  targetRef,
-  label = 'Back to top of section',
-  minScrollY = 960,
-  minViewportMultiples = 1.75,
-}: {
-  enabled: boolean;
-  targetRef: RefObject<View | null>;
-  label?: string;
-  minScrollY?: number;
-  minViewportMultiples?: number;
-}) {
-  const scrollController = useAuthenticatedScrollController();
-  const [visible, setVisible] = useState(false);
-  const UpIcon = previewIcons.returnUp;
-
-  useEffect(() => {
-    if (!enabled || !scrollController) {
-      setVisible(false);
-      return undefined;
-    }
-
-    const updateVisibility = (snapshot: { y: number; viewportHeight: number }) => {
-      const threshold = Math.max(minScrollY, snapshot.viewportHeight * minViewportMultiples);
-      setVisible(snapshot.y >= threshold);
-    };
-
-    updateVisibility(scrollController.getScrollSnapshot());
-    return scrollController.subscribeScroll(updateVisibility);
-  }, [enabled, minScrollY, minViewportMultiples, scrollController]);
-
-  if (!enabled || !visible || !scrollController) return null;
-
-  return (
-    <CircularActionButton
-      label={label}
-      tone="accent"
-      size={44}
-      onPress={() => scrollController.focusSection(targetRef.current, { ensureVisible: true, topGap: 12 })}
-      icon={<UpIcon size={20} color="#FFFFFF" strokeWidth={2.4} />}
-    />
   );
 }
 
@@ -479,18 +434,7 @@ export function RecordList<T>({
   };
 
   const collapsePagedOverflow = () => {
-    const control = loadControlsRef.current;
-    if (!control) {
-      pendingFocusRef.current = 'collapse';
-      setVisibleCount(pageSize);
-      return;
-    }
-
-    control.measureInWindow((_x, y) => {
-      collapseAnchorYRef.current = y;
-      pendingFocusRef.current = 'collapse';
-      setVisibleCount(pageSize);
-    });
+    setVisibleCount(pageSize);
   };
 
   const renderLoadControl = ({
@@ -620,7 +564,6 @@ export function RecordList<T>({
               showMore: hasMore,
               onPress: () => {
                 if (hasMore) {
-                  pendingFocusRef.current = 'expand';
                   setVisibleCount((current) => Math.min(items.length, Math.max(pageSize, current) + pageSize));
                   return;
                 }

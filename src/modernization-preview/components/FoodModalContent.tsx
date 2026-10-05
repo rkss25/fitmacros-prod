@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
@@ -8,6 +8,7 @@ import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
 import { MeasuredReveal } from './Expandable';
+import { ScrollJumpButton } from './ScrollNavigation';
 import { PreviewText } from './PreviewText';
 import { FoodThumbnail } from './Records';
 
@@ -45,6 +46,8 @@ function BillboardText({
     ? lineHeight
     : Math.min(maximumViewportSize, Math.max(lineHeight, contentSize || lineHeight));
   const overflow = contentSize > viewportSize + 2;
+  const repeatGap = horizontal ? 32 : lineHeight;
+  const travelDistance = contentSize + repeatGap;
 
   useEffect(() => {
     offset.stopAnimation();
@@ -52,10 +55,10 @@ function BillboardText({
     if (!overflow || motion.reducedMotion || contentSize <= 0 || viewportSize <= 0) return undefined;
 
     const speedPxPerSecond = horizontal ? 30 : 18;
-    const duration = Math.max(2800, Math.round((contentSize / speedPxPerSecond) * 1000));
+    const duration = Math.max(2800, Math.round((travelDistance / speedPxPerSecond) * 1000));
     const loop = Animated.loop(
       Animated.timing(offset, {
-        toValue: -contentSize,
+        toValue: -travelDistance,
         duration,
         easing: Easing.linear,
         useNativeDriver: Platform.OS !== 'web',
@@ -68,7 +71,7 @@ function BillboardText({
       loop.stop();
       offset.setValue(0);
     };
-  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, viewportSize]);
+  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, travelDistance, viewportSize]);
 
   const measurement = horizontal ? (
     <View
@@ -110,9 +113,9 @@ function BillboardText({
     </PreviewText>
   );
 
-  const copyStyle = horizontal
-    ? [styles.billboardHorizontalCopy, { width: contentSize }]
-    : [styles.billboardVerticalCopy, { height: contentSize }];
+  const copyFrameStyle = horizontal
+    ? [styles.billboardHorizontalFrame, { width: travelDistance }]
+    : [styles.billboardVerticalFrame, { height: travelDistance }];
 
   return (
     <View
@@ -134,14 +137,18 @@ function BillboardText({
               accessible={copyIndex === 0}
               accessibilityElementsHidden={copyIndex !== 0}
               importantForAccessibility={copyIndex === 0 ? 'auto' : 'no-hide-descendants'}
-              style={copyStyle}
+              style={copyFrameStyle}
             >
               <PreviewText
                 variant={variant}
                 tone={tone}
                 numberOfLines={horizontal ? 1 : undefined}
                 ellipsizeMode={horizontal ? 'clip' : undefined}
-                style={style}
+                style={[
+                  style,
+                  horizontal && { width: contentSize },
+                  !horizontal && { height: contentSize, width: '100%' },
+                ]}
               >
                 {children}
               </PreviewText>
@@ -253,118 +260,28 @@ const DETAILS_COLLAPSED_LINES = 5;
 const DETAILS_EXPANDED_LINES = 10;
 const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
 const DETAILS_MAXIMIZED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES;
-const DETAILS_EXPANSION_HEIGHT = DETAILS_MAXIMIZED_HEIGHT - DETAILS_COLLAPSED_HEIGHT;
-
-function DetailsScrollCue({
-  visible,
-  onPress,
-}: {
-  visible: boolean;
-  onPress: () => void;
-}) {
-  const theme = usePreviewTheme();
-  const motion = usePreviewMotion();
-  const pulse = useRef(new Animated.Value(0)).current;
-  const DownIcon = previewIcons.expand;
-
-  useEffect(() => {
-    pulse.stopAnimation();
-    pulse.setValue(0);
-    if (!visible || motion.reducedMotion) return undefined;
-
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 520,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-        Animated.timing(pulse, {
-          toValue: 0,
-          duration: 520,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-      ]),
-    );
-
-    loop.start();
-    return () => {
-      loop.stop();
-      pulse.setValue(0);
-    };
-  }, [motion.reducedMotion, pulse, visible]);
-
-  if (!visible) return null;
-
-  return (
-    <Animated.View
-      style={[
-        styles.detailsScrollCue,
-        {
-          backgroundColor: theme.colors.surfaceRaised,
-          opacity: motion.reducedMotion
-            ? 0.88
-            : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.48, 1] }),
-          transform: [{
-            translateY: motion.reducedMotion
-              ? 0
-              : pulse.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }),
-          }],
-        },
-      ]}
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Scroll to bottom of details"
-        hitSlop={8}
-        onPress={onPress}
-        style={styles.detailsScrollCueButton}
-      >
-        <DownIcon size={15} color={theme.colors.neutralIcon} />
-      </Pressable>
-    </Animated.View>
-  );
-}
+const DETAILS_JUMP_SWITCH_OFFSET = 24;
 
 export function FoodDetailsPanel({ details }: { details: string }) {
   const theme = usePreviewTheme();
   const scrollRef = useRef<ScrollView | null>(null);
+  const jumpDirectionRef = useRef<'up' | 'down'>('down');
   const [expanded, setExpanded] = useState(false);
-  const [contentHeight, setContentHeight] = useState(0);
-  const [hasMoreBelow, setHasMoreBelow] = useState(false);
-  const hasMoreBelowRef = useRef(false);
-  const scrollOffsetRef = useRef(0);
+  const [jumpDirection, setJumpDirection] = useState<'up' | 'down'>('down');
   const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
-  const updateHasMoreBelow = useCallback((offset: number, nextContentHeight = contentHeight) => {
-    const nextHasMore = expanded
-      && nextContentHeight > DETAILS_MAXIMIZED_HEIGHT + 2
-      && offset + DETAILS_MAXIMIZED_HEIGHT < nextContentHeight - 3;
-    if (hasMoreBelowRef.current === nextHasMore) return;
-    hasMoreBelowRef.current = nextHasMore;
-    setHasMoreBelow(nextHasMore);
-  }, [contentHeight, expanded]);
-
   useEffect(() => {
-    setExpanded(false);
-    scrollOffsetRef.current = 0;
-    hasMoreBelowRef.current = false;
-    setHasMoreBelow(false);
+    jumpDirectionRef.current = 'down';
+    setJumpDirection('down');
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [details]);
 
-  useEffect(() => {
-    if (expanded) {
-      requestAnimationFrame(() => updateHasMoreBelow(scrollOffsetRef.current));
-      return;
-    }
-    scrollOffsetRef.current = 0;
-    hasMoreBelowRef.current = false;
-    setHasMoreBelow(false);
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [expanded, updateHasMoreBelow]);
+  const updateJumpDirection = (offset: number) => {
+    const nextDirection = offset >= DETAILS_JUMP_SWITCH_OFFSET ? 'up' : 'down';
+    if (jumpDirectionRef.current === nextDirection) return;
+    jumpDirectionRef.current = nextDirection;
+    setJumpDirection(nextDirection);
+  };
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
@@ -379,45 +296,50 @@ export function FoodDetailsPanel({ details }: { details: string }) {
       </View>
 
       <View style={styles.detailsViewport}>
-        <View style={styles.detailsCollapsedSpace} />
-        <MeasuredReveal visible={expanded}>
-          <View style={styles.detailsExpansionSpace} />
+        <MeasuredReveal
+          visible={expanded}
+          collapsedHeight={DETAILS_COLLAPSED_HEIGHT}
+          expandedHeight={DETAILS_MAXIMIZED_HEIGHT}
+          fill
+        >
+          <ScrollView
+            ref={scrollRef}
+            nestedScrollEnabled
+            directionalLockEnabled
+            scrollEnabled
+            alwaysBounceVertical
+            bounces
+            overScrollMode="always"
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            style={[
+              styles.detailsScrollSurface,
+              Platform.OS === 'web' ? ({ touchAction: 'pan-y', overscrollBehavior: 'contain' } as any) : null,
+            ]}
+            contentContainerStyle={styles.detailsScrollContent}
+            onScroll={(event) => {
+              updateJumpDirection(Math.max(0, event.nativeEvent.contentOffset.y));
+            }}
+          >
+            <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+          </ScrollView>
         </MeasuredReveal>
 
-        <ScrollView
-          ref={scrollRef}
-          nestedScrollEnabled
-          directionalLockEnabled
-          scrollEnabled={expanded}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={expanded && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2}
-          scrollEventThrottle={16}
-          style={[
-            StyleSheet.absoluteFill,
-            styles.detailsScrollSurface,
-            Platform.OS === 'web' ? ({ touchAction: 'pan-y', overscrollBehavior: 'contain' } as any) : null,
-          ]}
-          contentContainerStyle={styles.detailsScrollContent}
-          onContentSizeChange={(_width, height) => {
-            setContentHeight(height);
-            updateHasMoreBelow(scrollOffsetRef.current, height);
-          }}
-          onScroll={(event) => {
-            const nextOffset = event.nativeEvent.contentOffset.y;
-            scrollOffsetRef.current = nextOffset;
-            updateHasMoreBelow(nextOffset);
-          }}
-        >
-          <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
-        </ScrollView>
-
-        <DetailsScrollCue
-          visible={hasMoreBelow}
-          onPress={() => {
-            const targetY = Math.max(0, contentHeight - DETAILS_MAXIMIZED_HEIGHT);
-            requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: targetY, animated: true }));
-          }}
-        />
+        <View pointerEvents="box-none" style={styles.detailsJumpOverlay}>
+          <ScrollJumpButton
+            direction={jumpDirection}
+            label={jumpDirection === 'down' ? 'Scroll to bottom of details' : 'Scroll to top of details'}
+            pulse
+            onPress={() => {
+              if (jumpDirection === 'down') {
+                scrollRef.current?.scrollToEnd({ animated: true });
+                return;
+              }
+              scrollRef.current?.scrollTo({ y: 0, animated: true });
+            }}
+          />
+        </View>
       </View>
     </View>
   );
@@ -515,6 +437,8 @@ const styles = StyleSheet.create({
   billboardMeasure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
   billboardHorizontalTrack: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'nowrap' },
   billboardVerticalTrack: { width: '100%' },
+  billboardHorizontalFrame: { flexShrink: 0 },
+  billboardVerticalFrame: { width: '100%', flexShrink: 0 },
   billboardHorizontalCopy: { flexShrink: 0 },
   billboardVerticalCopy: { width: '100%' },
   foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
@@ -522,22 +446,8 @@ const styles = StyleSheet.create({
   detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
   detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   detailsViewport: { position: 'relative', overflow: 'hidden' },
-  detailsCollapsedSpace: { height: DETAILS_COLLAPSED_HEIGHT },
-  detailsExpansionSpace: { height: DETAILS_EXPANSION_HEIGHT },
-  detailsScrollSurface: { zIndex: 1 },
-  detailsScrollContent: { paddingBottom: 28 },
+  detailsScrollSurface: { flex: 1 },
+  detailsScrollContent: { paddingBottom: 32 },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
-  detailsScrollCue: {
-    position: 'absolute',
-    left: '50%',
-    marginLeft: -14,
-    bottom: 3,
-    zIndex: 3,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  detailsScrollCueButton: { width: '100%', height: '100%', borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  detailsJumpOverlay: { position: 'absolute', left: 0, right: 0, bottom: 3, zIndex: 3, alignItems: 'center' },
 });

@@ -35,6 +35,7 @@ export type AuthenticatedScrollSnapshot = {
 
 type AuthenticatedScrollController = {
   focusSection: (target: View | null, options?: AuthenticatedScrollFocusOptions) => void;
+  scrollToTop: () => void;
   getScrollSnapshot: () => AuthenticatedScrollSnapshot;
   subscribeScroll: (listener: (snapshot: AuthenticatedScrollSnapshot) => void) => () => void;
 };
@@ -453,6 +454,13 @@ export function AuthenticatedScreenShell({
     });
   }, [navBottomOffset, scheduleProgrammaticScrollEnd]);
 
+  const scrollToTop = useCallback(() => {
+    programmaticScrollRef.current = true;
+    setNavShrunken(false);
+    scheduleProgrammaticScrollEnd(500);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [scheduleProgrammaticScrollEnd]);
+
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
@@ -493,9 +501,10 @@ export function AuthenticatedScreenShell({
 
   const scrollController = useMemo<AuthenticatedScrollController>(() => ({
     focusSection,
+    scrollToTop,
     getScrollSnapshot,
     subscribeScroll,
-  }), [focusSection, getScrollSnapshot, subscribeScroll]);
+  }), [focusSection, getScrollSnapshot, scrollToTop, subscribeScroll]);
 
   return (
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
@@ -648,7 +657,7 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
-  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'flex-end', alignSelf: 'center' },
+  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'center', alignSelf: 'center' },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },
