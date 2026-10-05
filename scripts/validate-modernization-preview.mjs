@@ -10,6 +10,8 @@ const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 
 const required = [
   'src/modernization-preview/PreviewRoot.tsx',
+  'src/modernization-preview/PreviewRuntimeContext.tsx',
+  'src/modernization-preview/assisted/previewAssistedProcessing.ts',
   'src/modernization-preview/PreviewNavigator.tsx',
   'src/modernization-preview/PreviewRouteEntry.tsx',
   'src/modernization-preview/foundation/tokens.ts',
@@ -158,6 +160,8 @@ if (exists('src/modernization-preview/components/Cards.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
+  for (const forbidden of ['export function ClosePreviewControl', 'closePreview:', 'closePreviewText:']) if (shells.includes(forbidden)) fail(`Floating Close Preview control must stay retired: ${forbidden}`);
+
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
   if (!shells.includes("height: '100%'") || !shells.includes('paddingHorizontal: previewSpacing.xs')) fail('Floating Bottom Nav must remain full-width, simple and compactable without custom geometry.');
@@ -266,11 +270,11 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   if (overlays.includes('ModalWindowShell')) fail('Retired ModalWindowShell compatibility alias must stay removed.');
   if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
   if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
-  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'useCameraPermissions', '<CameraView', 'takePictureAsync({ quality: 0.9 })', 'launchImageLibraryAsync({', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", "zoomLabel === preset.label", "styles.zoomControl"]) {
-    if (!overlays.includes(token)) fail(`Shared camera interface contract is missing: ${token}`);
+  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'useCameraPermissions', '<CameraView', 'takePictureAsync({ quality: 0.9 })', 'launchImageLibraryAsync({', 'allowsMultipleSelection: false', 'getAvailableLensesAsync', "selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}", 'lensIndicatorStyle', 'withTiming(index, { duration: 180 })', 'cameraFlashOn', 'cameraFlashOff', 'processPreviewAssistedEntry', 'Scanning your meal…', 'Looking up this product…', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", 'accessibilityLabel="Send barcode"', "backgroundColor: 'rgba(17,20,19,0.72)'"]) {
+    if (!overlays.includes(token)) fail(`Shared camera/processing interface contract is missing: ${token}`);
   }
-  for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', "backgroundColor: theme.accent.base"]) {
-    if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/accent-driven camera treatment: ${forbidden}`);
+  for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', ">Upload Photo<", ">Flip<", 'Flashlight', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
+    if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
@@ -370,6 +374,8 @@ if (exists('src/modernization-preview/screens/PreviewMoreScreen.tsx')) {
   const more = read('src/modernization-preview/screens/PreviewMoreScreen.tsx');
   if (more.includes('SearchField') || more.includes('PREVIEW_SEARCH_INDEX') || more.includes('Search fitmacros')) fail('More must invoke the shared Search overlay rather than duplicate search implementation.');
   for (const token of ['title="Search"', "type: 'SET_OVERLAY', overlay: { type: 'search' }", 'SelectionChips<PreviewThemeMode>', "type: 'SET_THEME'", 'MoreSection title="Settings"']) if (!more.includes(token)) fail(`More settings contract is missing: ${token}`);
+  for (const token of ['usePreviewRuntime', 'MoreSection title="Preview"', 'label="Exit Preview"', 'detail="Return to Admin"', 'onPress={exitPreview}']) if (!more.includes(token)) fail(`Preview exit ownership in More is missing: ${token}`);
+
 }
 
 
@@ -411,6 +417,7 @@ if (!exists('src/modernization-preview/components/ScrollNavigation.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
+  for (const token of ['imageUri?: string', "photoKind?: 'captured' | 'barcode'", "photoKind === 'barcode'", '<Barcode size={Math.round(size * 0.48)}']) if (!records.includes(token)) fail(`Assisted food-photo thumbnail contract is missing: ${token}`);
   for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'borderless = true', 'quietSurface = true', 'MeasuredReveal', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'addedKeys', 'removedKeys', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'const renderLoadControl', 'const renderStaticRows', 'duration={motion.recordReveal}', 'motion.recordReveal', 'overflowPages', 'page.start < cappedVisibleCount', 'previewAuthenticatedSectionGeometry.entryRowVerticalInset', "icon = 'decrease'", 'strokeWidth={2.3}']) {
     if (!records.includes(token)) fail(`Canonical RecordList shared reveal/focus/icon/spacing contract is missing: ${token}`);
   }
@@ -650,6 +657,9 @@ if (exists('src/modernization-preview/PreviewRoot.tsx')) {
   const previewRootSource = read('src/modernization-preview/PreviewRoot.tsx');
   for (const token of ["height: '100%'", "minHeight: '100%'", 'PreviewBottomNavMotionProvider']) if (!previewRootSource.includes(token)) fail(`Preview root must fill the global viewport and preserve cross-route Bottom Nav motion: ${token}`);
   if (previewRootSource.includes('useWindowDimensions')) fail('Preview root must not compete with the global web/PWA viewport owner.');
+  for (const token of ['PreviewRuntimeProvider', 'onExit={onClose}']) if (!previewRootSource.includes(token)) fail(`Preview runtime boundary is missing: ${token}`);
+  if (previewRootSource.includes('ClosePreviewControl') || previewRootSource.includes('Close Preview')) fail('Preview root must not restore the global floating Close Preview control.');
+
 }
 
 if (exists('src/app/(modernization-preview)/modernization.web.tsx')) {
@@ -929,6 +939,8 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  for (const token of ['onComplete={(draft)', "overlay: { type: 'manual-food', source: overlay.mode, draft }", 'draft?: PreviewAssistedFoodDraft', 'if (draft) return draft;', 'imageUri={photoUri}', 'photoKind={photoKind}']) if (!overlayHost.includes(token)) fail(`Assisted camera-to-composer handoff is missing: ${token}`);
+
   for (const token of ['FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'formatFoodLoggedTimestamp', 'buildFoodFullDetails', 'formatFoodPerServing', 'formatLoggedFoodServing', 'PreviewFoodDetailsContext', "context === 'auto-log'", "context === 'manage'", 'timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}', 'timestampText={formatFoodLoggedTimestamp(foodLog.timestamp)}', 'title=""', 'showCloseButton={false}', 'showHandle', 'contentGap={previewSpacing.sm}', 'preserveTopOnResize', 'contentScrollEnabled={false}']) {
     if (!overlayHost.includes(token)) fail(`Food details/delete composer convergence is missing: ${token}`);
   }
@@ -1168,6 +1180,12 @@ const componentIndexSource = read('src/modernization-preview/components/index.ts
 for (const forbidden of ['SectionTextAction', 'ModalWindowShell']) if (componentIndexSource.includes(forbidden)) fail(`Retired Preview component export must stay removed: ${forbidden}`);
 const homeSource = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
 if (homeSource.includes('presentation="divider"')) fail('Today FoodEntryRow must not restore the retired no-op presentation prop.');
+
+const previewAssistedProcessor = read('src/modernization-preview/assisted/previewAssistedProcessing.ts');
+for (const token of ['processPreviewAssistedEntry', "mode: 'photo'", "mode: 'barcode'", "photoKind: 'captured'", "photoKind: 'barcode'"]) if (!previewAssistedProcessor.includes(token)) fail(`Preview assisted-processing simulator is incomplete: ${token}`);
+for (const forbidden of ['scannerApi', 'estimateFoodPhoto', 'lookupBarcodeProduct', 'firebase', 'auth.currentUser']) if (previewAssistedProcessor.includes(forbidden)) fail(`Preview assisted processor must stay isolated from production scanner/auth ownership: ${forbidden}`);
+const previewRuntimeContext = read('src/modernization-preview/PreviewRuntimeContext.tsx');
+for (const token of ['PreviewRuntimeProvider', 'usePreviewRuntime', 'exitPreview']) if (!previewRuntimeContext.includes(token)) fail(`Preview runtime exit context is missing: ${token}`);
 
 const historySource = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
 if (historySource.includes('pageSize={10}')) fail('History Daily Breakdown must use the canonical initial five-record reveal contract.');

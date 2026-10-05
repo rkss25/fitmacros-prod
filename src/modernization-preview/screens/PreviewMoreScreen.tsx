@@ -6,9 +6,11 @@ import { AuthenticatedScreenShell } from '../components/Shells';
 import { SelectionChips } from '../components/Controls';
 import { MoreSection, MoreProfileSummary, PremiumUpsellCard, AccentPicker } from '../components/ProfileMorePremium';
 import { NavigationRow, PreferenceControlRow } from '../components/AppPatterns';
+import { usePreviewRuntime } from '../PreviewRuntimeContext';
 
 export default function PreviewMoreScreen() {
   const { state, dispatch } = usePreviewState();
+  const { exitPreview } = usePreviewRuntime();
 
   const routeRow = (route: PreviewRoute, label: string, detail: string | undefined, icon: Parameters<typeof NavigationRow>[0]['icon']) => (
     <NavigationRow
@@ -64,6 +66,16 @@ export default function PreviewMoreScreen() {
       <MoreSection title="Legal">
         {routeRow('terms', 'Terms of Service', undefined, 'terms')}
         {routeRow('privacy', 'Privacy Policy', undefined, 'privacy')}
+      </MoreSection>
+
+      <MoreSection title="Preview">
+        <NavigationRow
+          label="Exit Preview"
+          detail="Return to Admin"
+          icon="close"
+          showForward={false}
+          onPress={exitPreview}
+        />
       </MoreSection>
 
       <MoreSection title="Account">

@@ -39,12 +39,16 @@ export type PreviewScenarioKey =
 
 export type MealCategory = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
+export type PreviewFoodPhotoKind = 'captured' | 'barcode';
+
 export type PreviewFoodTemplate = {
   id: string;
   name: string;
   description: string;
   details?: string;
   photoAttached?: boolean;
+  photoUri?: string;
+  photoKind?: PreviewFoodPhotoKind;
   serving: string;
   calories: number;
   proteinG: number;
@@ -69,6 +73,8 @@ export type PreviewFoodLog = {
   description?: string;
   details?: string;
   photoAttached?: boolean;
+  photoUri?: string;
+  photoKind?: PreviewFoodPhotoKind;
   serving?: string;
   servings?: number;
   category: MealCategory;
@@ -139,6 +145,21 @@ export type PreviewSimulatorState = {
   recoveryQuality: number;
 };
 
+export type PreviewAssistedFoodDraft = {
+  name: string;
+  description: string;
+  details?: string;
+  serving: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  photoAttached: boolean;
+  photoUri?: string;
+  photoKind?: PreviewFoodPhotoKind;
+  barcode?: string;
+};
+
 export type PreviewOverlay =
   | null
   | { type: 'search' }
@@ -147,7 +168,7 @@ export type PreviewOverlay =
   | { type: 'history-day'; date: string }
   | { type: 'adjustment-add-food'; date: string }
   | { type: 'weight-checkin' }
-  | { type: 'manual-food'; source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string }
+  | { type: 'manual-food'; source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string; draft?: PreviewAssistedFoodDraft }
   | { type: 'camera'; mode: 'photo' | 'barcode' }
   | { type: 'voice' }
   | { type: 'edit-scenario' }

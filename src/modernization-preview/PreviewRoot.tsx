@@ -5,30 +5,33 @@ import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewTheme
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
 import type { PreviewEntryPoint } from './state/types';
 import PreviewNavigator from './PreviewNavigator';
-import { ClosePreviewControl, PreviewBottomNavMotionProvider } from './components/Shells';
+import { PreviewBottomNavMotionProvider } from './components/Shells';
+import { PreviewRuntimeProvider } from './PreviewRuntimeContext';
 import { PreviewOverlayHost } from './components/PreviewOverlayHost';
 import { ToastHost } from './components/Feedback';
 
 export default function PreviewRoot({ onClose, entry = 'login' }: { onClose: () => void; entry?: PreviewEntryPoint }) {
   return (
-    <PreviewStateProvider entry={entry}>
-      <PreviewThemeRuntime onClose={onClose} />
-    </PreviewStateProvider>
+    <PreviewRuntimeProvider onExit={onClose}>
+      <PreviewStateProvider entry={entry}>
+        <PreviewThemeRuntime />
+      </PreviewStateProvider>
+    </PreviewRuntimeProvider>
   );
 }
 
-function PreviewThemeRuntime({ onClose }: { onClose: () => void }) {
+function PreviewThemeRuntime() {
   const { state } = usePreviewState();
   const mode = state.phase === 'login' ? 'light' : state.themeMode;
   const accent = state.phase === 'login' ? 'forest' : state.accent;
   return (
     <PreviewThemeProvider mode={mode} accent={accent}>
-      <PreviewSurface onClose={onClose} />
+      <PreviewSurface />
     </PreviewThemeProvider>
   );
 }
 
-function PreviewSurface({ onClose }: { onClose: () => void }) {
+function PreviewSurface() {
   const theme = usePreviewTheme();
   return (
     <View nativeID="fitmacros-modernization-preview-root" style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -38,7 +41,6 @@ function PreviewSurface({ onClose }: { onClose: () => void }) {
       </PreviewBottomNavMotionProvider>
       <PreviewOverlayHost />
       <ToastHost />
-      <ClosePreviewControl onClose={onClose} />
     </View>
   );
 }

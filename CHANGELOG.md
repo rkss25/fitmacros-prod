@@ -1,3 +1,15 @@
+## 2026-10-05 — Complete assisted camera handoff and simplify native controls
+
+- Removed the extra review/confirmation step from Photo and Barcode assisted entry. Photo capture/library selection and detected/manual barcodes now stop the live camera immediately, show a dedicated processing presentation, then open the existing Meal Composer already populated for review/editing.
+- Photo processing displays the selected/captured image behind a neutral loader with progressive copy; the same image is handed into the Meal Composer Photo section and retained in Preview-local saved/logged presentation state.
+- Barcode detection populates the manual barcode value and submits automatically; manual entry uses the exact same processing path via its Send control. Barcode results carry a shared generic barcode visual into the Meal Composer.
+- Replaced visible Upload/Flip labels with icon-only camera controls matching Close. Flash/torch now use Lucide Zap/ZapOff icon states with no Auto label.
+- Replaced hard-coded fake 1×/2×/3× camera zoom values with iOS physical lens discovery from the active front/back CameraView. The neutral pill renders only actual reported lens options and moves one Reanimated selection indicator smoothly between them; platforms without physical-lens metadata do not fabricate factors.
+- Changed the barcode manual-entry surface from whitish form styling to the same neutral translucent camera-control treatment.
+- Retired the globally floating Close Preview control and moved Preview exit to More → Preview → Exit Preview through a Preview-only runtime context.
+- Kept Modernization Preview processing isolated: deterministic local assisted results mimic the production handoff shape without importing the production Firebase/auth scanner API or transmitting Preview-captured media.
+- No production scanner API, Firebase, Brain/domain calculations, billing, auth semantics, or production food persistence changed.
+
 ## 2026-10-05 — Add basic native Photo and Barcode camera interfaces
 
 - Replaced the Modernization Preview's static simulated camera background with the shared Expo `CameraView`, using the already-installed camera and image-picker dependencies and existing app camera permission configuration.

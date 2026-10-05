@@ -89,32 +89,6 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function ClosePreviewControl({ onClose }: { onClose: () => void }) {
-  const theme = usePreviewTheme();
-  const Close = previewIcons.close;
-  const insets = useSafeAreaInsets();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Close Modernization Preview and return to Admin"
-      onPress={onClose}
-      style={({ pressed }) => [
-        styles.closePreview,
-        {
-          top: Math.max(5, insets.top + 3),
-          backgroundColor: theme.colors.surfaceRaised,
-          borderColor: theme.colors.border,
-        },
-        theme.shadows.raised,
-        pressed && { transform: [{ scale: 1.035 }] },
-      ]}
-    >
-      <Close size={14} color={theme.colors.neutralIcon} />
-      <PreviewText variant="caption" style={styles.closePreviewText}>Close Preview</PreviewText>
-    </Pressable>
-  );
-}
-
 function useStandaloneDisplayMode() {
   const [standalone, setStandalone] = useState(false);
   useEffect(() => {
@@ -667,8 +641,6 @@ const styles = StyleSheet.create({
   brandMark: { width: 27, height: 27 },
   brandMarkCompact: { width: 23, height: 23 },
   brandWordmark: { fontSize: 16.5, lineHeight: 20, fontWeight: '700', letterSpacing: -0.25 },
-  closePreview: { position: 'absolute', zIndex: 10000, alignSelf: 'center', minHeight: 32, borderWidth: 1, borderRadius: previewRadii.pill, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  closePreviewText: { fontSize: 10.5, lineHeight: 13, fontWeight: '700' },
   loginContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   loginInner: { width: '100%', maxWidth: 430, gap: previewSpacing.md },
   publicChromeRoot: { flex: 1 },

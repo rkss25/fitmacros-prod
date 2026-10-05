@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
-import Reanimated, { FadeIn } from 'react-native-reanimated';
-import { CameraView, useCameraPermissions, type BarcodeScanningResult, type CameraType, type FlashMode } from 'expo-camera';
+import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { CameraView, useCameraPermissions, type BarcodeScanningResult, type CameraType } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,8 @@ import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
+import type { PreviewAssistedFoodDraft } from '../state/types';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -305,83 +307,230 @@ export function AnchoredPopover({ children, onDismiss, align = 'right', top = 11
   );
 }
 
-export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo' | 'barcode'; onClose: () => void; onComplete: () => void }) {
+const CAMERA_LENS_OPTION_WIDTH = 74;
+
+type CameraLensOption = {
+  id: string;
+  label: string;
+};
+
+function normalizeLensLabel(deviceType: string) {
+  const value = deviceType.toLowerCase();
+  if (value.includes('ultra')) return 'Ultra Wide';
+  if (value.includes('tele')) return 'Tele';
+  if (value.includes('true depth') || value.includes('truedepth')) return 'Front';
+  if (value.includes('wide')) return 'Wide';
+  return 'Camera';
+}
+
+export function CameraCaptureShell({
+  mode,
+  onClose,
+  onComplete,
+}: {
+  mode: 'photo' | 'barcode';
+  onClose: () => void;
+  onComplete: (draft: PreviewAssistedFoodDraft) => void;
+}) {
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>('back');
-  const [flash, setFlash] = useState<FlashMode>('auto');
+  const [flashEnabled, setFlashEnabled] = useState(false);
   const [torchEnabled, setTorchEnabled] = useState(false);
-  const [zoom, setZoom] = useState(0);
-  const [zoomLabel, setZoomLabel] = useState('1×');
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const [processingPhotoUri, setProcessingPhotoUri] = useState('');
+  const [processingBarcode, setProcessingBarcode] = useState('');
+  const [processingMessageIndex, setProcessingMessageIndex] = useState(0);
   const [barcodeValue, setBarcodeValue] = useState('');
   const [scanLocked, setScanLocked] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [lensOptions, setLensOptions] = useState<CameraLensOption[]>([]);
+  const [selectedLens, setSelectedLens] = useState<string | undefined>(undefined);
+  const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
-  const Flash = previewIcons.cameraFlash;
+  const FlashIcon = (mode === 'photo' ? flashEnabled : torchEnabled) ? previewIcons.cameraFlashOn : previewIcons.cameraFlashOff;
   const Gallery = previewIcons.cameraGallery;
   const Flip = previewIcons.cameraFlip;
   const Barcode = previewIcons.barcode;
   const Forward = previewIcons.forward;
   const title = mode === 'photo' ? 'Photo' : 'Barcode';
+  const processingMessages = mode === 'photo'
+    ? ['Scanning your meal…', 'Identifying foods and portions…', 'Estimating nutrition…']
+    : ['Looking up this product…', 'Reading serving and nutrition details…', 'Almost ready…'];
 
-  const cyclePhotoFlash = () => {
-    setFlash((current) => current === 'off' ? 'auto' : current === 'auto' ? 'on' : 'off');
-  };
+  const lensIndicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: lensIndicatorIndex.value * CAMERA_LENS_OPTION_WIDTH }],
+  }));
 
-  const handlePhotoCapture = async () => {
-    if (!cameraReady || busy || !cameraRef.current) return;
+  useEffect(() => {
+    if (!processing) {
+      setProcessingMessageIndex(0);
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setProcessingMessageIndex((current) => Math.min(current + 1, processingMessages.length - 1));
+    }, 850);
+    return () => clearInterval(timer);
+  }, [processing, processingMessages.length]);
+
+  const refreshLensOptions = useCallback(async () => {
+    if (mode !== 'photo' || Platform.OS !== 'ios' || !cameraRef.current) {
+      setLensOptions([]);
+      setSelectedLens(undefined);
+      lensIndicatorIndex.value = 0;
+      return;
+    }
+    try {
+      const lenses = await cameraRef.current.getAvailableLensesAsync();
+      const normalized = lenses
+        .map((deviceType) => ({ id: deviceType, label: normalizeLensLabel(deviceType) }))
+        .filter((item, index, array) => item.id && array.findIndex((candidate) => candidate.id === item.id) === index)
+        .sort((a, b) => {
+          const rank = (label: string) => label === 'Ultra Wide' ? 0 : label === 'Wide' ? 1 : label === 'Tele' ? 2 : 3;
+          return rank(a.label) - rank(b.label);
+        })
+        .slice(0, 4);
+      setLensOptions(normalized);
+      if (!normalized.length) {
+        setSelectedLens(undefined);
+        lensIndicatorIndex.value = 0;
+        return;
+      }
+      const defaultIndex = Math.max(0, normalized.findIndex((item) => item.label === 'Wide'));
+      setSelectedLens(normalized[defaultIndex].id);
+      lensIndicatorIndex.value = defaultIndex;
+    } catch {
+      setLensOptions([]);
+      setSelectedLens(undefined);
+      lensIndicatorIndex.value = 0;
+    }
+  }, [lensIndicatorIndex, mode]);
+
+  const finishPhotoProcessing = useCallback(async (photoUri: string) => {
+    setProcessingPhotoUri(photoUri);
+    setProcessingBarcode('');
+    setProcessing(true);
     setBusy(true);
     setStatusMessage('');
     try {
-      await cameraRef.current.takePictureAsync({ quality: 0.9 });
-      onComplete();
+      const draft = await processPreviewAssistedEntry({ mode: 'photo', photoUri });
+      onComplete(draft);
+    } catch {
+      setProcessing(false);
+      setStatusMessage('We could not scan this photo. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }, [onComplete]);
+
+  const finishBarcodeProcessing = useCallback(async (rawBarcode: string) => {
+    const barcode = rawBarcode.replace(/[^0-9]/g, '').slice(0, 32);
+    if (barcode.length < 6 || processing || busy) {
+      if (barcode.length > 0 && barcode.length < 6) setStatusMessage('Enter a valid barcode.');
+      return;
+    }
+    setBarcodeValue(barcode);
+    setScanLocked(true);
+    setProcessingBarcode(barcode);
+    setProcessingPhotoUri('');
+    setProcessing(true);
+    setBusy(true);
+    setStatusMessage('');
+    try {
+      const draft = await processPreviewAssistedEntry({ mode: 'barcode', barcode });
+      onComplete(draft);
+    } catch {
+      setProcessing(false);
+      setScanLocked(false);
+      setStatusMessage('We could not find this barcode. Check the number and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, onComplete, processing]);
+
+  const handlePhotoCapture = async () => {
+    if (!cameraReady || busy || processing || !cameraRef.current) return;
+    setBusy(true);
+    setStatusMessage('');
+    try {
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.9 });
+      if (!photo?.uri) throw new Error('Camera did not return a photo.');
+      await finishPhotoProcessing(photo.uri);
     } catch {
       setStatusMessage('Could not capture the photo. Please try again.');
-    } finally {
       setBusy(false);
     }
   };
 
   const handlePhotoUpload = async () => {
-    if (busy) return;
+    if (busy || processing) return;
     setBusy(true);
     setStatusMessage('');
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: false,
+        allowsMultipleSelection: false,
         quality: 1,
       });
-      if (!result.canceled && result.assets?.[0]) onComplete();
+      const asset = !result.canceled ? result.assets?.[0] : undefined;
+      if (asset?.uri) await finishPhotoProcessing(asset.uri);
+      else setBusy(false);
     } catch {
-      setStatusMessage('Could not open your photo library.');
-    } finally {
       setBusy(false);
+      setStatusMessage('Could not open your photo library.');
     }
   };
 
   const handleBarcodeScanned = (result: BarcodeScanningResult) => {
-    const value = result.data.trim();
-    if (!value) return;
+    const value = result.data.replace(/[^0-9]/g, '').slice(0, 32);
+    if (!value || scanLocked || busy || processing) return;
     setBarcodeValue(value);
     setScanLocked(true);
-    setStatusMessage('Barcode detected');
+    void finishBarcodeProcessing(value);
   };
 
-  const submitBarcode = () => {
-    if (!barcodeValue.trim()) return;
-    onComplete();
-  };
+  const cameraAvailable = Boolean(permission?.granted && !cameraError && !processing);
+  const showLensControl = mode === 'photo' && lensOptions.length > 1;
 
-  const cameraAvailable = Boolean(permission?.granted && !cameraError);
-  const flashLabel = mode === 'photo'
-    ? (flash === 'auto' ? 'Auto' : flash === 'on' ? 'On' : 'Off')
-    : (torchEnabled ? 'On' : 'Off');
+  if (processing) {
+    return (
+      <View
+        style={[
+          styles.cameraProcessingRoot,
+          {
+            paddingTop: Math.max(insets.top + 8, 20),
+            paddingBottom: Math.max(insets.bottom + 12, 20),
+          },
+        ]}
+        accessibilityLabel={processingMessages[processingMessageIndex]}
+      >
+        {processingPhotoUri ? (
+          <Image source={{ uri: processingPhotoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.barcodeProcessingBackground]}>
+            <View style={styles.barcodeProcessingVisual}>
+              <Barcode size={74} color="#DDE2DF" />
+              <PreviewText variant="label" style={styles.barcodeProcessingNumber}>{processingBarcode}</PreviewText>
+            </View>
+          </View>
+        )}
+        <View style={styles.processingDim} />
+        <View style={styles.processingContent}>
+          <ActivityIndicator size="large" color="#FFFFFF" />
+          <PreviewText variant="section" style={styles.processingTitle}>{processingMessages[processingMessageIndex]}</PreviewText>
+          <PreviewText variant="caption" style={styles.processingDetail}>
+            {mode === 'photo' ? 'We’ll fill the meal details for you.' : 'We’ll fill the product details for you.'}
+          </PreviewText>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -399,10 +548,14 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
           ref={cameraRef}
           style={StyleSheet.absoluteFill}
           facing={facing}
-          flash={mode === 'photo' ? flash : 'off'}
+          selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}
+          flash={mode === 'photo' && flashEnabled ? 'on' : 'off'}
           enableTorch={mode === 'barcode' && torchEnabled}
-          zoom={mode === 'photo' ? zoom : 0}
-          onCameraReady={() => setCameraReady(true)}
+          zoom={0}
+          onCameraReady={() => {
+            setCameraReady(true);
+            void refreshLensOptions();
+          }}
           onMountError={(event) => {
             setCameraReady(false);
             setCameraError(event.message || 'Camera unavailable');
@@ -422,7 +575,7 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
           accessibilityRole="button"
           accessibilityLabel="Close camera"
           onPress={onClose}
-          style={({ pressed }) => [styles.cameraHeaderButton, pressed && styles.cameraControlPressed]}
+          style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
         >
           <Close size={24} color="#FFFFFF" />
         </Pressable>
@@ -431,12 +584,15 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={mode === 'photo' ? `Flash ${flashLabel}` : `Torch ${flashLabel}`}
-          onPress={mode === 'photo' ? cyclePhotoFlash : () => setTorchEnabled((value) => !value)}
-          style={({ pressed }) => [styles.cameraFlashButton, pressed && styles.cameraControlPressed]}
+          accessibilityLabel={mode === 'photo'
+            ? `Turn flash ${flashEnabled ? 'off' : 'on'}`
+            : `Turn torch ${torchEnabled ? 'off' : 'on'}`}
+          onPress={mode === 'photo'
+            ? () => setFlashEnabled((value) => !value)
+            : () => setTorchEnabled((value) => !value)}
+          style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
         >
-          <Flash size={19} color="#FFFFFF" />
-          <PreviewText variant="caption" style={styles.cameraControlLabel}>{flashLabel}</PreviewText>
+          <FlashIcon size={22} color="#FFFFFF" />
         </Pressable>
       </View>
 
@@ -451,7 +607,7 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
             <PreviewText variant="label" style={styles.cameraStatusTitle}>Camera access is required</PreviewText>
             <PreviewText variant="caption" style={styles.cameraStatusText}>
               {mode === 'photo'
-                ? 'Allow camera access to take a photo, or upload one from your device.'
+                ? 'Allow camera access to take a photo, or choose one from your device.'
                 : 'Allow camera access to scan, or enter the barcode number below.'}
             </PreviewText>
             {permission.canAskAgain ? (
@@ -470,7 +626,7 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
             <PreviewText variant="label" style={styles.cameraStatusTitle}>Camera unavailable</PreviewText>
             <PreviewText variant="caption" style={styles.cameraStatusText}>
               {mode === 'photo'
-                ? 'You can still upload a photo from your device.'
+                ? 'You can still choose a photo from your device.'
                 : 'You can still enter the barcode number below.'}
             </PreviewText>
           </View>
@@ -493,44 +649,44 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
 
       {mode === 'photo' ? (
         <View style={styles.photoCameraFooter}>
-          <View style={styles.zoomControl} accessibilityLabel="Camera zoom">
-            {[
-              { label: '1×', value: 0 },
-              { label: '2×', value: 0.16 },
-              { label: '3×', value: 0.32 },
-            ].map((preset) => {
-              const selected = zoomLabel === preset.label;
-              return (
-                <Pressable
-                  key={preset.label}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Zoom ${preset.label}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    setZoom(preset.value);
-                    setZoomLabel(preset.label);
-                  }}
-                  style={({ pressed }) => [
-                    styles.zoomOption,
-                    selected && styles.zoomOptionSelected,
-                    pressed && styles.cameraControlPressed,
-                  ]}
-                >
-                  <PreviewText variant="caption" style={selected ? styles.zoomOptionTextSelected : styles.zoomOptionText}>{preset.label}</PreviewText>
-                </Pressable>
-              );
-            })}
-          </View>
+          {showLensControl ? (
+            <View
+              style={[styles.zoomControl, { width: lensOptions.length * CAMERA_LENS_OPTION_WIDTH + 6 }]}
+              accessibilityLabel="Camera lenses"
+            >
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.zoomIndicator, { width: CAMERA_LENS_OPTION_WIDTH }, lensIndicatorStyle]}
+              />
+              {lensOptions.map((option, index) => {
+                const selected = selectedLens === option.id;
+                return (
+                  <Pressable
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Use ${option.label} camera lens`}
+                    accessibilityState={{ selected }}
+                    onPress={() => {
+                      setSelectedLens(option.id);
+                      lensIndicatorIndex.value = withTiming(index, { duration: 180 });
+                    }}
+                    style={({ pressed }) => [styles.zoomOption, pressed && styles.cameraControlPressed]}
+                  >
+                    <PreviewText variant="caption" style={selected ? styles.zoomOptionTextSelected : styles.zoomOptionText}>{option.label}</PreviewText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
           <View style={styles.cameraControls}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Upload photo"
+              accessibilityLabel="Choose photo from library"
               onPress={() => void handlePhotoUpload()}
-              style={({ pressed }) => [styles.cameraSideControl, pressed && styles.cameraControlPressed]}
+              style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
             >
-              <Gallery size={22} color="#FFFFFF" />
-              <PreviewText variant="caption" style={styles.cameraControlLabel}>Upload Photo</PreviewText>
+              <Gallery size={23} color="#FFFFFF" />
             </Pressable>
 
             <Pressable
@@ -552,13 +708,13 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
               accessibilityLabel="Flip camera"
               onPress={() => {
                 setFacing((current) => current === 'back' ? 'front' : 'back');
-                setZoom(0);
-                setZoomLabel('1×');
+                setSelectedLens(undefined);
+                setLensOptions([]);
+                lensIndicatorIndex.value = 0;
               }}
-              style={({ pressed }) => [styles.cameraSideControl, pressed && styles.cameraControlPressed]}
+              style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
             >
-              <Flip size={22} color="#FFFFFF" />
-              <PreviewText variant="caption" style={styles.cameraControlLabel}>Flip</PreviewText>
+              <Flip size={23} color="#FFFFFF" />
             </Pressable>
           </View>
 
@@ -568,38 +724,37 @@ export function CameraCaptureShell({ mode, onClose, onComplete }: { mode: 'photo
         <View style={styles.barcodeFooter}>
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
-            <Barcode size={20} color="#5F6663" />
+            <Barcode size={20} color="rgba(255,255,255,0.76)" />
             <TextInput
               value={barcodeValue}
               onChangeText={(value) => {
-                setBarcodeValue(value);
-                if (!value.trim()) {
-                  setScanLocked(false);
-                  setStatusMessage('');
-                }
+                const normalized = value.replace(/[^0-9]/g, '').slice(0, 32);
+                setBarcodeValue(normalized);
+                setScanLocked(false);
+                setStatusMessage('');
               }}
               accessibilityLabel="Barcode number"
               placeholder="Enter barcode number"
-              placeholderTextColor="#8A918E"
+              placeholderTextColor="rgba(255,255,255,0.48)"
               keyboardType="number-pad"
               inputMode="numeric"
               returnKeyType="go"
               maxLength={32}
-              onSubmitEditing={submitBarcode}
+              onSubmitEditing={() => void finishBarcodeProcessing(barcodeValue)}
               style={styles.barcodeInput}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Continue with barcode"
-              disabled={!barcodeValue.trim()}
-              onPress={submitBarcode}
+              accessibilityLabel="Send barcode"
+              disabled={barcodeValue.trim().length < 6 || busy}
+              onPress={() => void finishBarcodeProcessing(barcodeValue)}
               style={({ pressed }) => [
                 styles.barcodeContinue,
-                !barcodeValue.trim() && styles.barcodeContinueDisabled,
-                pressed && barcodeValue.trim() && styles.cameraControlPressed,
+                barcodeValue.trim().length < 6 && styles.barcodeContinueDisabled,
+                pressed && barcodeValue.trim().length >= 6 && styles.cameraControlPressed,
               ]}
             >
-              <Forward size={18} color={barcodeValue.trim() ? '#151918' : '#8A918E'} />
+              <Forward size={18} color={barcodeValue.trim().length >= 6 ? '#FFFFFF' : 'rgba(255,255,255,0.38)'} />
             </Pressable>
           </View>
         </View>
@@ -664,6 +819,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B0D0C',
     overflow: 'hidden',
   },
+  cameraProcessingRoot: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 5200,
+    backgroundColor: '#0B0D0C',
+    overflow: 'hidden',
+  },
   cameraFallbackBackground: { backgroundColor: '#111412' },
   cameraTopShade: {
     position: 'absolute',
@@ -671,14 +832,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 150,
-    backgroundColor: 'rgba(0,0,0,0.26)',
+    backgroundColor: 'rgba(0,0,0,0.24)',
   },
   cameraBottomShade: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: 250,
+    height: 235,
     backgroundColor: 'rgba(0,0,0,0.34)',
   },
   cameraHeader: {
@@ -688,11 +849,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  cameraHeaderButton: {
+  cameraIconButton: {
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
     borderRadius: previewRadii.pill,
-    backgroundColor: 'rgba(17,20,19,0.56)',
+    backgroundColor: 'rgba(17,20,19,0.58)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.24)',
     alignItems: 'center',
@@ -703,20 +864,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     flex: 1,
   },
-  cameraFlashButton: {
-    minWidth: 60,
-    height: previewControlSizes.minimumTouch,
-    paddingHorizontal: previewSpacing.xs,
-    borderRadius: previewRadii.pill,
-    backgroundColor: 'rgba(17,20,19,0.56)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.24)',
-    flexDirection: 'row',
-    gap: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cameraControlLabel: { color: '#FFFFFF', textAlign: 'center' },
   cameraControlPressed: { opacity: 0.72 },
   cameraControlDisabled: { opacity: 0.45 },
   cameraStage: {
@@ -789,6 +936,7 @@ const styles = StyleSheet.create({
     gap: previewSpacing.sm,
   },
   zoomControl: {
+    height: 38,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 3,
@@ -796,16 +944,25 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(17,20,19,0.62)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.22)',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  zoomIndicator: {
+    position: 'absolute',
+    left: 3,
+    top: 3,
+    bottom: 3,
+    borderRadius: previewRadii.pill,
+    backgroundColor: '#FFFFFF',
   },
   zoomOption: {
-    minWidth: 46,
+    width: CAMERA_LENS_OPTION_WIDTH,
     height: 32,
-    paddingHorizontal: previewSpacing.xs,
     borderRadius: previewRadii.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
-  zoomOptionSelected: { backgroundColor: '#FFFFFF' },
   zoomOptionText: { color: 'rgba(255,255,255,0.82)' },
   zoomOptionTextSelected: { color: '#151918', fontWeight: '700' },
   cameraControls: {
@@ -814,13 +971,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingVertical: previewSpacing.xs,
-  },
-  cameraSideControl: {
-    width: 92,
-    minHeight: 58,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
   },
   captureOuter: {
     width: 76,
@@ -854,9 +1004,9 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 56,
     borderRadius: previewRadii.pill,
-    backgroundColor: 'rgba(250,251,250,0.96)',
+    backgroundColor: 'rgba(17,20,19,0.72)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(17,20,19,0.16)',
+    borderColor: 'rgba(255,255,255,0.24)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: previewSpacing.xs,
@@ -867,7 +1017,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 48,
-    color: '#151918',
+    color: '#FFFFFF',
     fontSize: 16,
     paddingVertical: 0,
     outlineStyle: 'none',
@@ -876,12 +1026,41 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.12)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(17,20,19,0.16)',
+    borderColor: 'rgba(255,255,255,0.20)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  barcodeContinueDisabled: { backgroundColor: '#EFF1F0' },
+  barcodeContinueDisabled: { opacity: 0.52 },
+  barcodeProcessingBackground: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#171A18',
+  },
+  barcodeProcessingVisual: {
+    minWidth: 230,
+    minHeight: 160,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: previewSpacing.sm,
+    padding: previewSpacing.lg,
+  },
+  barcodeProcessingNumber: { color: '#FFFFFF', textAlign: 'center' },
+  processingDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,9,8,0.50)' },
+  processingContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: previewSpacing.sm,
+    paddingHorizontal: previewSpacing.xl,
+    zIndex: 2,
+  },
+  processingTitle: { color: '#FFFFFF', textAlign: 'center' },
+  processingDetail: { color: 'rgba(255,255,255,0.76)', textAlign: 'center' },
 
 });

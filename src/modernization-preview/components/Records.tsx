@@ -594,9 +594,40 @@ export function RecordVisualSlot({ children, size = 46, label }: { children: Rea
   return <View accessibilityLabel={label} style={[styles.thumb, { width: size, height: size, borderRadius: Math.max(previewRadii.md, Math.round(size * 0.18)), backgroundColor: theme.colors.surfaceNeutral }]}>{children}</View>;
 }
 
-export function FoodThumbnail({ foodId, label, size = 46, placeholder = false, photoAttached = false }: { foodId?: string; label: string; size?: number; placeholder?: boolean; photoAttached?: boolean }) {
-  const source = placeholder ? undefined : resolvePreviewFoodArtwork(foodId, label) || (photoAttached ? previewAttachedFoodFallback : undefined);
-  return <RecordVisualSlot size={size} label={source ? `${label} visual` : 'No photo attached'}>{source ? <Image source={source} style={styles.thumbImage} resizeMode="cover" /> : <EntryImagePlaceholder size={size} />}</RecordVisualSlot>;
+export function FoodThumbnail({
+  foodId,
+  label,
+  size = 46,
+  placeholder = false,
+  photoAttached = false,
+  imageUri,
+  photoKind,
+}: {
+  foodId?: string;
+  label: string;
+  size?: number;
+  placeholder?: boolean;
+  photoAttached?: boolean;
+  imageUri?: string;
+  photoKind?: 'captured' | 'barcode';
+}) {
+  const theme = usePreviewTheme();
+  const Barcode = previewIcons.barcode;
+  const source = imageUri
+    ? { uri: imageUri }
+    : placeholder || photoKind === 'barcode'
+      ? undefined
+      : resolvePreviewFoodArtwork(foodId, label) || (photoAttached ? previewAttachedFoodFallback : undefined);
+  const hasVisual = Boolean(source || photoKind === 'barcode');
+  return (
+    <RecordVisualSlot size={size} label={hasVisual ? `${label} visual` : 'No photo attached'}>
+      {source
+        ? <Image source={source} style={styles.thumbImage} resizeMode="cover" />
+        : photoKind === 'barcode'
+          ? <Barcode size={Math.round(size * 0.48)} color={theme.colors.neutralIcon} />
+          : <EntryImagePlaceholder size={size} />}
+    </RecordVisualSlot>
+  );
 }
 
 export function WeightThumbnail({ size = 46, hasPhoto = false }: { size?: number; hasPhoto?: boolean }) {

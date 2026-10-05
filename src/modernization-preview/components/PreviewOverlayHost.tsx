@@ -6,7 +6,7 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
-import type { MealCategory, PreviewFoodDetailsContext, PreviewRoute } from '../state/types';
+import type { MealCategory, PreviewAssistedFoodDraft, PreviewFoodDetailsContext, PreviewRoute } from '../state/types';
 import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { Button, IconButton, CircularActionButton } from './Button';
@@ -28,7 +28,7 @@ export function PreviewOverlayHost() {
 
   if (overlay.type === 'search') return <PreviewSearchSheet />;
   if (overlay.type === 'camera') {
-    return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={() => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode } }); }} />;
+    return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={(draft) => { dispatch({ type: 'INCREMENT_ASSISTED_USAGE', kind: overlay.mode }); dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode, draft } }); }} />;
   }
   if (overlay.type === 'log-food') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
@@ -57,7 +57,7 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
   if (overlay.type === 'weight-checkin') return <WeightCheckInComposer />;
-  if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} />;
+  if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} draft={overlay.draft} />;
   if (overlay.type === 'voice') return <VoiceCapture />;
   if (overlay.type === 'auto-log') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
@@ -190,6 +190,8 @@ function FoodDetailsSheet({
         name={name}
         description={description}
         photoAttached={Boolean(food.photoAttached || template?.photoAttached)}
+        imageUri={food.photoUri || template?.photoUri}
+        photoKind={food.photoKind || template?.photoKind}
         servingText={servingSummary}
         timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}
         contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
@@ -317,21 +319,22 @@ function formatDateTime(timestamp: string) {
   return `${new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} · ${formatTime(timestamp)}`;
 }
 
-function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string }) {
+function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string; draft?: PreviewAssistedFoodDraft }) {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
   const existing = templateId ? state.foodTemplates.find((item) => item.id === templateId) : undefined;
   const preset = useMemo(() => {
     if (existing) return existing;
-    if (source === 'photo') return { name: 'Chicken & Rice Bowl', description: 'Grilled chicken, brown rice and broccoli', details: 'Estimated from the identified chicken, brown rice and broccoli portions in the captured meal photo. Review serving size and preparation if oils, sauces or extras were used.', serving: '1 bowl', calories: 520, proteinG: 42, carbsG: 55, fatG: 14 };
-    if (source === 'barcode') return { name: 'Protein Yogurt', description: 'High-protein vanilla yogurt', details: 'Nutrition was read from the matched packaged-food profile for one cup. Confirm the serving size against the label if the container contains multiple servings.', serving: '1 cup', calories: 160, proteinG: 20, carbsG: 12, fatG: 3 };
-    if (source === 'voice') return { name: 'Turkey Sandwich', description: 'Turkey, lettuce and tomato on whole-grain bread', details: 'Estimated from the described sandwich ingredients and a one-sandwich serving. Condiments, cheese, bread size and extra fillings can change the result.', serving: '1 sandwich', calories: 430, proteinG: 30, carbsG: 46, fatG: 12 };
-    return { name: '', description: '', details: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0 };
-  }, [existing, source]);
+    if (draft) return draft;
+    if (source === 'voice') return { name: 'Turkey Sandwich', description: 'Turkey, lettuce and tomato on whole-grain bread', details: 'Estimated from the described sandwich ingredients and a one-sandwich serving. Condiments, cheese, bread size and extra fillings can change the result.', serving: '1 sandwich', calories: 430, proteinG: 30, carbsG: 46, fatG: 12, photoAttached: false };
+    return { name: '', description: '', details: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0, photoAttached: false };
+  }, [draft, existing, source]);
   const [name, setName] = useState(preset.name);
   const [description, setDescription] = useState(preset.description);
   const [serving, setServing] = useState(preset.serving);
-  const [photoAttached, setPhotoAttached] = useState(existing?.photoAttached || source === 'photo');
+  const [photoAttached, setPhotoAttached] = useState(Boolean(existing?.photoAttached || preset.photoAttached || source === 'photo' || source === 'barcode'));
+  const [photoUri] = useState(existing?.photoUri || draft?.photoUri);
+  const [photoKind] = useState(existing?.photoKind || draft?.photoKind);
   const [calories, setCalories] = useState(String(preset.calories));
   const [protein, setProtein] = useState(String(preset.proteinG));
   const [carbs, setCarbs] = useState(String(preset.carbsG));
@@ -346,6 +349,8 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
     description,
     details,
     photoAttached,
+    photoUri,
+    photoKind,
     serving,
     calories: Number(calories) || 0,
     proteinG: Number(protein) || 0,
@@ -360,7 +365,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
       title={sourceLabel}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={existing ? (
-        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
+        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, photoUri, photoKind, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
       ) : chooseCategory ? (
         <View style={styles.categoryFooter}>
           <PreviewText variant="label">Log this food as</PreviewText>
@@ -378,7 +383,7 @@ function ManualFoodComposer({ source, templateId }: { source: 'manual' | 'photo'
           onPress={() => setPhotoAttached((value) => !value)}
           style={styles.manualPhoto}
         >
-          <FoodThumbnail label={name || (source === 'barcode' ? 'Protein Yogurt' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} />
+          <FoodThumbnail label={name || (source === 'barcode' ? 'Barcode Product' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} imageUri={photoUri} photoKind={photoKind} />
           <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><previewIcons.photo size={14} color={theme.accent.foreground} /></View>
         </Pressable>
         <View style={styles.manualTopCopy}>

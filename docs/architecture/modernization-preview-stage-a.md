@@ -68,11 +68,19 @@ Food Log, Food Details and delete-food-log confirmation share food presentation 
 
 ## Camera capture
 
-`CameraCaptureShell` is the shared Preview camera owner for Photo and Barcode. It now uses the real Expo `CameraView` when permission/device support is available rather than a static simulated camera image.
+`CameraCaptureShell` is the shared Preview camera owner for Photo and Barcode. It uses the real Expo `CameraView` for device capture while keeping scanner processing isolated from production Firebase/auth during Preview review.
 
-Photo mode owns a neutral native-style camera surface with close/flash controls, a single pill-style zoom selector, direct photo capture, device photo-library upload and camera flip. Barcode mode owns the same neutral shell with automatic device barcode detection plus a persistent barcode-number field that can be populated by scanning or direct typing. Barcode mode intentionally has no photo upload or shutter action.
+Photo opens directly into the camera. Close, library, flash and flip are compact neutral icon controls. Library selection calls the native image library directly and never opens a second camera path. Photo capture/selection immediately stops the live camera and shows the selected photo beneath a neutral spinner/message sequence before moving directly into the Meal Composer; there is no extra photo-confirmation screen.
 
-Camera permission/loading/unavailable states remain inside the shared shell. Photo can still use the device library if camera access is unavailable; Barcode can still use manual number entry. The Preview handoff after capture/selection/barcode confirmation remains Preview-local and does not write production data.
+On iOS, the zoom/lens pill is populated from `CameraView.getAvailableLensesAsync()` for the currently active front/back camera. The selection indicator moves continuously with Reanimated rather than appearing/disappearing. The Preview does not invent unavailable zoom factors on platforms where Expo does not expose physical lens capability.
+
+Barcode opens directly into automatic barcode scanning. A detected code fills the same barcode value used by manual entry, locks duplicate scans, immediately stops the camera and enters the processing state. If scanning cannot detect the code, the user can type it into the neutral dark camera-control field and press Send. Barcode has no photo upload or shutter action.
+
+The processing presentation deliberately mirrors the future production handoff but uses `previewAssistedProcessing.ts` with deterministic local results. It does not import production scanner API, Firebase or auth ownership and does not transmit Preview-captured media. The returned draft is passed straight into the existing Meal Composer. Photo carries the selected/captured image into the composer's Photo section; Barcode carries the shared generic barcode visual. Preview-local save/log state retains that presentation metadata.
+
+## Preview exit
+
+The always-floating `Close Preview` control is retired. Preview exit is now an explicit `More -> Preview -> Exit Preview` row backed by `PreviewRuntimeContext`. This keeps the exit action available only inside the isolated Preview without overlaying camera or app UI.
 
 ## Food text overflow
 
