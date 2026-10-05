@@ -10,8 +10,8 @@ export { SingleDateLauncher, DateRangeLauncher, type DateRangeValue } from './Da
 export { Badge, AsyncActionState } from './Status';
 export { FieldGrid, InsetSurface, LegalBullet, MetricBox, MetricBoxRow, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';
 export { FormControl } from './FormControl';
-export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell } from './Shells';
-export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
+export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell, useAuthenticatedScrollController } from './Shells';
+export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction, SectionReturnToTopAction } from './Records';
 export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
 export { ComposerLayout, ModalComposerShell, ModalWindowShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
 export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';

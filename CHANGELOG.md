@@ -1,3 +1,15 @@
+## 2026-10-05 — Finalize seamless food billboards and scroll navigation
+
+- Replaced the restart-based food name/description animation with a duplicated continuous billboard track. The second identical copy immediately follows the first, so long names move left and long descriptions move upward without an empty interval or visible restart.
+- Removed visible ellipsis from the horizontal billboard path by rendering the full measured one-line copy with clipping.
+- Strengthened the Cottage Cheese test description so it spans many wrapped mobile lines and can visibly exercise the complete vertical cycle.
+- Centered the maximized Details down-arrow cue and made it clickable. Tapping it performs an animated scroll directly to the bottom of the Details content.
+- Hardened manual Details scrolling: the stable nested ScrollView now uses directional lock, explicit web vertical-pan/overscroll containment, a scroll-offset ref instead of frame-by-frame React state, and only updates React state when the boolean "more below" cue actually changes.
+- Added a shared authenticated scroll-controller subscription and floating action layer. Quick Log Library uses the shared `SectionReturnToTopAction` rather than introducing screen-owned page scrolling.
+- While Library is expanded, a Lucide `ArrowUp` action appears at the lower-right only after a substantial threshold: at least 960 px and 1.75 viewport heights down. Tapping it smoothly returns to the Library section top.
+- `View Less` now only collapses Library and issues no focus or scroll request. `View All` retains its existing expansion/focus behavior.
+- No nutrition math, food persistence, camera flow, Firebase, Brain/domain logic, auth, billing, or unrelated production screens changed.
+
 ## 2026-10-04 — Stabilize Food Details maximize/minimize with Guide reveal logic
 
 - Replaced the Food Details chevron disclosure with Lucide `Maximize2` / `Minimize2` icons from the shared semantic icon registry. The maximize/minimize action is always available and no longer depends on text length.

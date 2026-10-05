@@ -4,6 +4,18 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 seamless billboard and shared scroll-navigation contract
+
+Food-name and description overflow now use two identical measured copies in one continuously translated track. The animation distance is exactly one full copy, so the second copy occupies the same visual position at the loop boundary and the reset is invisible. Horizontal names use clipping rather than ellipsis. Vertical descriptions use the identical continuous-copy principle, ensuring the description viewport never goes empty between cycles.
+
+The Cottage Cheese fixture remains the deterministic stress case and now contains enough description text to span many wrapped phone lines, making the full vertical cycle directly observable.
+
+The maximized Details continuation cue is centered and interactive. It pulses only while more content remains below and performs an animated scroll directly to the internal content bottom when pressed. Manual nested scrolling remains on the same persistent ScrollView, with directional locking and explicit mobile-web vertical-pan/overscroll containment. Scroll offset lives in a ref; React state changes only when the cue's visible/hidden boolean changes, avoiding frame-by-frame rerenders while dragging.
+
+Authenticated page scrolling now exposes one shared controller alongside `focusSection`: `AuthenticatedScreenShell` owns current scroll snapshots, subscriptions and a safe floating-action layer above Bottom Nav. `SectionReturnToTopAction` consumes those shared contracts and stays hidden until the page is genuinely far down (maximum of 960 px or 1.75 viewport heights).
+
+Quick Log Library keeps the existing `View All` expansion/focus behavior. `View Less` is intentionally asymmetric: it changes only expanded state and never calls the focus/scroll owner, minimizing collapse-induced viewport movement.
+
 ## 2026-10-04 stable Food Details maximize/minimize contract
 
 Food Details now reuses the same measured height-reveal primitive as Guide rather than maintaining its own mount/swap animation. `MeasuredReveal` controls only the additional five-line height beneath one persistent Details ScrollView. The visible text surface therefore remains mounted across both states, eliminating the previous flicker caused by replacing collapsed and expanded text trees.

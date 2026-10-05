@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
@@ -8,7 +8,7 @@ import { usePreviewState } from '../state/PreviewStateProvider';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { SwitchControl } from '../components/Controls';
 import { PreviewText } from '../components/PreviewText';
-import { RecordList, RecordSection } from '../components/Records';
+import { RecordList, RecordSection, SectionReturnToTopAction } from '../components/Records';
 import { FoodEntryRow } from '../components/DomainRows';
 import { IconButton } from '../components/Button';
 import { FoodWorkspace, QuickLogMethodGrid } from '../components/FoodWorkspace';
@@ -77,6 +77,7 @@ export default function PreviewFoodScreen() {
   const [mealFilter, setMealFilter] = useState<MealFilter>('All');
   const [enabledFilter, setEnabledFilter] = useState<EnabledFilter>('Enabled');
   const [libraryExpanded, setLibraryExpanded] = useState(false);
+  const librarySectionRef = useRef<View>(null);
   const More = previewIcons.overflow;
   const assistedLimits = state.premium ? { photo: 30, barcode: 50, voice: 30 } : { photo: 3, barcode: 5, voice: 3 };
 
@@ -145,7 +146,16 @@ export default function PreviewFoodScreen() {
       : 'No foods match these filters.';
 
   return (
-    <AuthenticatedScreenShell activeRoute="food">
+    <AuthenticatedScreenShell
+      activeRoute="food"
+      floatingOverlay={canToggleLibrary && libraryExpanded ? (
+        <SectionReturnToTopAction
+          enabled
+          targetRef={librarySectionRef}
+          label="Back to top of Library"
+        />
+      ) : undefined}
+    >
       <FoodWorkspace<MealFilter, EnabledFilter>
         mode={state.foodMode}
         onModeChange={(mode: PreviewFoodMode) => {
@@ -176,6 +186,7 @@ export default function PreviewFoodScreen() {
         ) : null}
 
         <RecordSection
+          sectionRef={librarySectionRef}
           title={sectionTitle}
           icon={searchActive ? <previewIcons.topSearch size={19} color={theme.accent.foreground} /> : <previewIcons.mealLog size={19} color={theme.accent.foreground} />}
           count={sectionItems.length}

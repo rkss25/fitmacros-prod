@@ -319,7 +319,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", 'libraryExpanded', 'sectionItems.slice(0, 10)', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'count={sectionItems.length}', "pageSize={state.foodMode === 'quick-log' ? Math.max(displayItems.length, 1) : 5}", 'revealMode="all"']) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", 'libraryExpanded', 'librarySectionRef', 'SectionReturnToTopAction', 'floatingOverlay={canToggleLibrary && libraryExpanded', 'sectionRef={librarySectionRef}', 'sectionItems.slice(0, 10)', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'count={sectionItems.length}', "pageSize={state.foodMode === 'quick-log' ? Math.max(displayItems.length, 1) : 5}", 'revealMode="all"']) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
@@ -370,6 +370,13 @@ if (exists('src/modernization-preview/components/MaterialFill.tsx')) {
 if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
   for (const token of ['label="Previous date"', 'label="Next date"', 'const Decrease = previewIcons.decrease', 'const Increase = previewIcons.increase', 'const iconSize = 18', 'const strokeWidth = 2.3']) if (!controls.includes(token)) fail(`Shared icon/quantity-control interaction contract is missing: ${token}`);
+}
+
+if (exists('src/modernization-preview/components/Shells.tsx')) {
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  for (const token of ['export type AuthenticatedScrollSnapshot', 'export function useAuthenticatedScrollController', 'getScrollSnapshot', 'subscribeScroll', 'scrollSubscribersRef', 'floatingOverlay?: ReactNode', 'floatingOverlayWrap']) {
+    if (!shells.includes(token)) fail(`Authenticated scroll-controller/floating-action contract is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
@@ -865,10 +872,10 @@ if (!exists('src/modernization-preview/components/FoodModalContent.tsx')) {
   fail('Shared FoodModalContent owner is missing.');
 } else {
   const foodModalContent = read('src/modernization-preview/components/FoodModalContent.tsx');
-  for (const token of ['export function FoodModalSummary', 'previewIcons.foodDescription', 'previewIcons.foodServing', 'previewIcons.foodTimestamp', 'detailMetaRow', 'timestampText', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function formatFoodLoggedTimestamp', 'export function formatFoodServingQuantity', 'export function getFoodServingStep', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'BillboardText', 'Animated.loop', 'Easing.linear', 'viewportSize', 'toValue: -contentSize', 'toValue: viewportSize', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'MeasuredReveal', 'DETAILS_COLLAPSED_LINES = 5', 'DETAILS_EXPANDED_LINES = 10', 'DETAILS_COLLAPSED_HEIGHT', 'DETAILS_MAXIMIZED_HEIGHT', 'DETAILS_EXPANSION_HEIGHT', 'previewIcons.detailMaximize', 'previewIcons.detailMinimize', "label={expanded ? 'Minimize details' : 'Maximize details'}", '<MeasuredReveal visible={expanded}>', 'DetailsScrollCue', 'hasMoreBelow', 'contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2', 'showsVerticalScrollIndicator={expanded && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2}', 'detailsScrollCue', "padStart(2, '0')", "timeZone: 'UTC'"]) {
+  for (const token of ['export function FoodModalSummary', 'previewIcons.foodDescription', 'previewIcons.foodServing', 'previewIcons.foodTimestamp', 'detailMetaRow', 'timestampText', 'export function FoodNutritionBoxes', 'export function FoodDetailsPanel', 'export function formatFoodLoggedTimestamp', 'export function formatFoodServingQuantity', 'export function getFoodServingStep', 'export function formatFoodPerServing', 'export function formatLoggedFoodServing', 'export function buildFoodFullDetails', 'BillboardText', 'Animated.loop', 'Easing.linear', 'toValue: -contentSize', '[0, 1].map((copyIndex)', 'ellipsizeMode="clip"', 'axis="horizontal"', 'axis="vertical"', 'FoodThumbnail', 'MetricBoxRow', 'servingText', 'contextText', 'MeasuredReveal', 'DETAILS_COLLAPSED_LINES = 5', 'DETAILS_EXPANDED_LINES = 10', 'DETAILS_COLLAPSED_HEIGHT', 'DETAILS_MAXIMIZED_HEIGHT', 'DETAILS_EXPANSION_HEIGHT', 'previewIcons.detailMaximize', 'previewIcons.detailMinimize', "label={expanded ? 'Minimize details' : 'Maximize details'}", '<MeasuredReveal visible={expanded}>', 'DetailsScrollCue', 'accessibilityLabel="Scroll to bottom of details"', 'scrollRef.current?.scrollTo({ y: targetY, animated: true })', "left: '50%'", 'detailsScrollSurface', "touchAction: 'pan-y'", 'scrollOffsetRef', 'hasMoreBelowRef', 'hasMoreBelow', "padStart(2, '0')", "timeZone: 'UTC'"]) {
     if (!foodModalContent.includes(token)) fail(`Shared food-modal presentation contract is missing: ${token}`);
   }
-  for (const forbidden of ["presentation?: 'centered' | 'details'", "presentation === 'details'", 'AutoRevealText', 'towardEnd', "'… read more'", "'read less'", 'detailsMeasure', 'lineCount', 'numberOfLines={DETAILS_COLLAPSED_LINES}', 'detailsExpandedScroll']) {
+  for (const forbidden of ["presentation?: 'centered' | 'details'", "presentation === 'details'", 'AutoRevealText', 'towardEnd', 'firstRun', 'repeatDuration', "'… read more'", "'read less'", 'detailsMeasure', 'lineCount', 'numberOfLines={DETAILS_COLLAPSED_LINES}', 'detailsExpandedScroll', 'setScrollOffset']) {
     if (foodModalContent.includes(forbidden)) fail(`Food modal shared skeleton must not retain the retired split/reverse-reveal implementation: ${forbidden}`);
   }
 }
@@ -882,9 +889,10 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['viewControl?:', 'SectionTextAction', "'View All'", "'View Less'", 'requestAnimationFrame(() => focusSection(sectionRef.current']) {
-    if (!records.includes(token)) fail(`Shared RecordSection View All/View Less focus contract is missing: ${token}`);
+  for (const token of ['viewControl?:', 'SectionTextAction', "'View All'", "'View Less'", 'const nextExpanded = !viewControl.expanded', 'if (!nextExpanded) return', 'requestAnimationFrame(() => focusSection(resolvedSectionRef.current', 'export function SectionReturnToTopAction', 'minScrollY = 960', 'minViewportMultiples = 1.75', 'previewIcons.returnUp', 'scrollController.subscribeScroll', 'targetRef.current']) {
+    if (!records.includes(token)) fail(`Shared RecordSection View All/View Less/return-to-top contract is missing: ${token}`);
   }
+  if (records.includes('viewControl.onExpandedChange(!viewControl.expanded);\n        requestAnimationFrame')) fail('View Less must not restore automatic focus/repositioning.');
 }
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
@@ -951,13 +959,13 @@ if (exists('src/modernization-preview/components/FoodLogComposer.tsx') && exists
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
-  for (const token of ['AlignLeft', 'Clock3', 'Maximize2', 'Minimize2', 'foodDescription: AlignLeft', 'foodServing: Scale', 'foodTimestamp: Clock3', 'detailMaximize: Maximize2', 'detailMinimize: Minimize2']) {
+  for (const token of ['AlignLeft', 'ArrowUp', 'Clock3', 'Maximize2', 'Minimize2', 'returnUp: ArrowUp', 'foodDescription: AlignLeft', 'foodServing: Scale', 'foodTimestamp: Clock3', 'detailMaximize: Maximize2', 'detailMinimize: Minimize2']) {
     if (!icons.includes(token)) fail(`Shared food-detail semantic icon contract is missing: ${token}`);
   }
 }
 if (exists('src/modernization-preview/state/fixtures.ts')) {
   const fixtures = read('src/modernization-preview/state/fixtures.ts');
-  for (const token of ["id: 'food-cottage-cheese-fruit'", 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl', 'intentionally long enough to verify the full vertical billboard cycle', 'This deliberately long Preview detail is also used to verify the compact five-line viewport', 'the always-available Maximize2 and Minimize2 control', 'the flashing down-arrow cue', 'the internal vertical scrolling behavior for content that continues below the maximized viewport']) {
+  for (const token of ["id: 'food-cottage-cheese-fruit'", 'Cottage Cheese, Mixed Berries, Banana, Honey & Toasted Almond Breakfast Bowl', 'span many wrapped lines on a phone', 'duplicate copy continues immediately from below without ever leaving the description area empty', 'This deliberately long Preview detail is also used to verify the compact five-line viewport', 'the always-available Maximize2 and Minimize2 control', 'the flashing down-arrow cue', 'the internal vertical scrolling behavior for content that continues below the maximized viewport']) {
     if (!fixtures.includes(token)) fail(`Preview overflow-test food fixture is missing: ${token}`);
   }
 }

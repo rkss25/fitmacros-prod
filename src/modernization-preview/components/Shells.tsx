@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -27,12 +27,26 @@ export type AuthenticatedScrollFocusOptions = {
   topGap?: number;
 };
 
-const AuthenticatedScrollFocusContext = createContext<{
+export type AuthenticatedScrollSnapshot = {
+  y: number;
+  viewportHeight: number;
+  contentHeight: number;
+};
+
+type AuthenticatedScrollController = {
   focusSection: (target: View | null, options?: AuthenticatedScrollFocusOptions) => void;
-} | null>(null);
+  getScrollSnapshot: () => AuthenticatedScrollSnapshot;
+  subscribeScroll: (listener: (snapshot: AuthenticatedScrollSnapshot) => void) => () => void;
+};
+
+const AuthenticatedScrollFocusContext = createContext<AuthenticatedScrollController | null>(null);
+
+export function useAuthenticatedScrollController() {
+  return useContext(AuthenticatedScrollFocusContext);
+}
 
 export function useAuthenticatedScrollFocus() {
-  const context = useContext(AuthenticatedScrollFocusContext);
+  const context = useAuthenticatedScrollController();
   return context?.focusSection ?? ((_target: View | null, _options?: AuthenticatedScrollFocusOptions) => {});
 }
 
@@ -336,7 +350,17 @@ export function FloatingBottomNav({
     </View>
   );
 }
-export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: { children: ReactNode; activeRoute: PreviewPrimaryRoute; bottomDock?: ReactNode }) {
+export function AuthenticatedScreenShell({
+  children,
+  activeRoute,
+  bottomDock,
+  floatingOverlay,
+}: {
+  children: ReactNode;
+  activeRoute: PreviewPrimaryRoute;
+  bottomDock?: ReactNode;
+  floatingOverlay?: ReactNode;
+}) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -351,6 +375,8 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
+  const scrollSnapshotRef = useRef<AuthenticatedScrollSnapshot>({ y: 0, viewportHeight: 0, contentHeight: 0 });
+  const scrollSubscribersRef = useRef(new Set<(snapshot: AuthenticatedScrollSnapshot) => void>());
   const programmaticScrollRef = useRef(false);
   const programmaticScrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -377,6 +403,14 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const beginHumanScroll = useCallback(() => {
     finishProgrammaticScroll();
   }, [finishProgrammaticScroll]);
+
+  const getScrollSnapshot = useCallback(() => scrollSnapshotRef.current, []);
+  const subscribeScroll = useCallback((listener: (snapshot: AuthenticatedScrollSnapshot) => void) => {
+    scrollSubscribersRef.current.add(listener);
+    return () => {
+      scrollSubscribersRef.current.delete(listener);
+    };
+  }, []);
 
   useEffect(() => () => {
     clearProgrammaticScrollTimer();
@@ -422,6 +456,13 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = Math.max(0, event.nativeEvent.contentOffset.y);
     const delta = y - lastScrollY.current;
+    const snapshot: AuthenticatedScrollSnapshot = {
+      y,
+      viewportHeight: event.nativeEvent.layoutMeasurement.height,
+      contentHeight: event.nativeEvent.contentSize.height,
+    };
+    scrollSnapshotRef.current = snapshot;
+    scrollSubscribersRef.current.forEach((listener) => listener(snapshot));
 
     if (programmaticScrollRef.current) {
       lastScrollY.current = y;
@@ -450,51 +491,75 @@ export function AuthenticatedScreenShell({ children, activeRoute, bottomDock }: 
     lastScrollY.current = y;
   };
 
+  const scrollController = useMemo<AuthenticatedScrollController>(() => ({
+    focusSection,
+    getScrollSnapshot,
+    subscribeScroll,
+  }), [focusSection, getScrollSnapshot, subscribeScroll]);
+
   return (
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
-      <ScrollView
-        ref={scrollRef}
-        nativeID="fitmacros-preview-scroll-container"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        onScrollBeginDrag={beginHumanScroll}
-        onTouchStart={beginHumanScroll}
-        onMomentumScrollEnd={() => {
-          if (programmaticScrollRef.current) {
-            finishProgrammaticScroll();
-          }
-        }}
-        scrollEventThrottle={16}
-        contentContainerStyle={[
-          styles.screenContent,
-          {
-            paddingHorizontal: horizontalInset,
-            paddingBottom: bottomNavClearance + (bottomDock ? 54 : 0),
-            width: '100%',
-            maxWidth: contentWidth,
-            alignSelf: 'center',
-          },
-        ]}
-      >
-        <AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>
-          {children}
-        </AuthenticatedScrollFocusContext.Provider>
-      </ScrollView>
-      {bottomDock ? (
-        <View
-          style={[
-            styles.bottomDockWrap,
+      <AuthenticatedScrollFocusContext.Provider value={scrollController}>
+        <ScrollView
+          ref={scrollRef}
+          nativeID="fitmacros-preview-scroll-container"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          onScroll={handleScroll}
+          onScrollBeginDrag={beginHumanScroll}
+          onTouchStart={beginHumanScroll}
+          onMomentumScrollEnd={() => {
+            if (programmaticScrollRef.current) {
+              finishProgrammaticScroll();
+            }
+          }}
+          scrollEventThrottle={16}
+          contentContainerStyle={[
+            styles.screenContent,
             {
-              bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.xs,
+              paddingHorizontal: horizontalInset,
+              paddingBottom: bottomNavClearance + (bottomDock ? 54 : 0),
+              width: '100%',
               maxWidth: contentWidth,
+              alignSelf: 'center',
             },
           ]}
         >
-          {bottomDock}
-        </View>
-      ) : null}
+          {children}
+        </ScrollView>
+
+        {bottomDock ? (
+          <View
+            style={[
+              styles.bottomDockWrap,
+              {
+                bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.xs,
+                maxWidth: contentWidth,
+              },
+            ]}
+          >
+            {bottomDock}
+          </View>
+        ) : null}
+
+        {floatingOverlay ? (
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.floatingOverlayWrap,
+              {
+                bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.sm,
+                maxWidth: contentWidth,
+                paddingHorizontal: horizontalInset,
+              },
+            ]}
+          >
+            {floatingOverlay}
+          </View>
+        ) : null}
+      </AuthenticatedScrollFocusContext.Provider>
+
       <FloatingBottomNav
         activeRoute={activeRoute}
         shrunken={navShrunken}
@@ -583,6 +648,7 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
+  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'flex-end', alignSelf: 'center' },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },

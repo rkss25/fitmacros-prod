@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
@@ -52,43 +52,20 @@ function BillboardText({
     if (!overflow || motion.reducedMotion || contentSize <= 0 || viewportSize <= 0) return undefined;
 
     const speedPxPerSecond = horizontal ? 30 : 18;
-    const firstDuration = Math.max(2200, Math.round((contentSize / speedPxPerSecond) * 1000));
-    const repeatDuration = Math.max(3200, Math.round(((viewportSize + contentSize) / speedPxPerSecond) * 1000));
-    const useNativeDriver = Platform.OS !== 'web';
-    let repeatLoop: Animated.CompositeAnimation | null = null;
+    const duration = Math.max(2800, Math.round((contentSize / speedPxPerSecond) * 1000));
+    const loop = Animated.loop(
+      Animated.timing(offset, {
+        toValue: -contentSize,
+        duration,
+        easing: Easing.linear,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      { resetBeforeIteration: true },
+    );
 
-    const firstRun = Animated.timing(offset, {
-      toValue: -contentSize,
-      duration: firstDuration,
-      easing: Easing.linear,
-      useNativeDriver,
-    });
-
-    firstRun.start(({ finished }) => {
-      if (!finished) return;
-      offset.setValue(viewportSize);
-      repeatLoop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(offset, {
-            toValue: -contentSize,
-            duration: repeatDuration,
-            easing: Easing.linear,
-            useNativeDriver,
-          }),
-          Animated.timing(offset, {
-            toValue: viewportSize,
-            duration: 0,
-            useNativeDriver,
-          }),
-        ]),
-        { resetBeforeIteration: false },
-      );
-      repeatLoop.start();
-    });
-
+    loop.start();
     return () => {
-      firstRun.stop();
-      repeatLoop?.stop();
+      loop.stop();
       offset.setValue(0);
     };
   }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, viewportSize]);
@@ -108,7 +85,13 @@ function BillboardText({
         style={{ height: lineHeight }}
         onContentSizeChange={(width) => setContentSize(width)}
       >
-        <PreviewText variant={variant} tone={tone} numberOfLines={1} style={[style, styles.billboardHorizontalCopy]}>
+        <PreviewText
+          variant={variant}
+          tone={tone}
+          numberOfLines={1}
+          ellipsizeMode="clip"
+          style={[style, styles.billboardHorizontalCopy]}
+        >
           {children}
         </PreviewText>
       </ScrollView>
@@ -127,6 +110,10 @@ function BillboardText({
     </PreviewText>
   );
 
+  const copyStyle = horizontal
+    ? [styles.billboardHorizontalCopy, { width: contentSize }]
+    : [styles.billboardVerticalCopy, { height: contentSize }];
+
   return (
     <View
       style={[styles.billboardViewport, { height: resolvedViewportSize }]}
@@ -141,17 +128,34 @@ function BillboardText({
             { transform: [horizontal ? { translateX: offset } : { translateY: offset }] },
           ]}
         >
-          <PreviewText
-            variant={variant}
-            tone={tone}
-            numberOfLines={horizontal ? 1 : undefined}
-            style={[style, horizontal ? styles.billboardHorizontalCopy : styles.billboardVerticalCopy]}
-          >
-            {children}
-          </PreviewText>
+          {[0, 1].map((copyIndex) => (
+            <View
+              key={copyIndex}
+              accessible={copyIndex === 0}
+              accessibilityElementsHidden={copyIndex !== 0}
+              importantForAccessibility={copyIndex === 0 ? 'auto' : 'no-hide-descendants'}
+              style={copyStyle}
+            >
+              <PreviewText
+                variant={variant}
+                tone={tone}
+                numberOfLines={horizontal ? 1 : undefined}
+                ellipsizeMode={horizontal ? 'clip' : undefined}
+                style={style}
+              >
+                {children}
+              </PreviewText>
+            </View>
+          ))}
         </Animated.View>
       ) : (
-        <PreviewText variant={variant} tone={tone} numberOfLines={visibleLines} style={style}>
+        <PreviewText
+          variant={variant}
+          tone={tone}
+          numberOfLines={visibleLines}
+          ellipsizeMode={horizontal ? 'clip' : undefined}
+          style={style}
+        >
           {children}
         </PreviewText>
       )}
@@ -251,7 +255,13 @@ const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
 const DETAILS_MAXIMIZED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES;
 const DETAILS_EXPANSION_HEIGHT = DETAILS_MAXIMIZED_HEIGHT - DETAILS_COLLAPSED_HEIGHT;
 
-function DetailsScrollCue({ visible }: { visible: boolean }) {
+function DetailsScrollCue({
+  visible,
+  onPress,
+}: {
+  visible: boolean;
+  onPress: () => void;
+}) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const pulse = useRef(new Animated.Value(0)).current;
@@ -290,16 +300,13 @@ function DetailsScrollCue({ visible }: { visible: boolean }) {
 
   return (
     <Animated.View
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
       style={[
         styles.detailsScrollCue,
         {
           backgroundColor: theme.colors.surfaceRaised,
           opacity: motion.reducedMotion
-            ? 0.84
-            : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.38, 1] }),
+            ? 0.88
+            : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.48, 1] }),
           transform: [{
             translateY: motion.reducedMotion
               ? 0
@@ -308,7 +315,15 @@ function DetailsScrollCue({ visible }: { visible: boolean }) {
         },
       ]}
     >
-      <DownIcon size={15} color={theme.colors.neutralIcon} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Scroll to bottom of details"
+        hitSlop={8}
+        onPress={onPress}
+        style={styles.detailsScrollCueButton}
+      >
+        <DownIcon size={15} color={theme.colors.neutralIcon} />
+      </Pressable>
     </Animated.View>
   );
 }
@@ -318,23 +333,38 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   const scrollRef = useRef<ScrollView | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
-  const [scrollOffset, setScrollOffset] = useState(0);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  const hasMoreBelowRef = useRef(false);
+  const scrollOffsetRef = useRef(0);
   const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
-  const hasMoreBelow = expanded
-    && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2
-    && scrollOffset + DETAILS_MAXIMIZED_HEIGHT < contentHeight - 3;
+
+  const updateHasMoreBelow = useCallback((offset: number, nextContentHeight = contentHeight) => {
+    const nextHasMore = expanded
+      && nextContentHeight > DETAILS_MAXIMIZED_HEIGHT + 2
+      && offset + DETAILS_MAXIMIZED_HEIGHT < nextContentHeight - 3;
+    if (hasMoreBelowRef.current === nextHasMore) return;
+    hasMoreBelowRef.current = nextHasMore;
+    setHasMoreBelow(nextHasMore);
+  }, [contentHeight, expanded]);
 
   useEffect(() => {
     setExpanded(false);
-    setScrollOffset(0);
+    scrollOffsetRef.current = 0;
+    hasMoreBelowRef.current = false;
+    setHasMoreBelow(false);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [details]);
 
   useEffect(() => {
-    if (expanded) return;
-    setScrollOffset(0);
+    if (expanded) {
+      requestAnimationFrame(() => updateHasMoreBelow(scrollOffsetRef.current));
+      return;
+    }
+    scrollOffsetRef.current = 0;
+    hasMoreBelowRef.current = false;
+    setHasMoreBelow(false);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [expanded]);
+  }, [expanded, updateHasMoreBelow]);
 
   return (
     <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
@@ -357,18 +387,37 @@ export function FoodDetailsPanel({ details }: { details: string }) {
         <ScrollView
           ref={scrollRef}
           nestedScrollEnabled
+          directionalLockEnabled
           scrollEnabled={expanded}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={expanded && contentHeight > DETAILS_MAXIMIZED_HEIGHT + 2}
           scrollEventThrottle={16}
-          style={StyleSheet.absoluteFill}
+          style={[
+            StyleSheet.absoluteFill,
+            styles.detailsScrollSurface,
+            Platform.OS === 'web' ? ({ touchAction: 'pan-y', overscrollBehavior: 'contain' } as any) : null,
+          ]}
           contentContainerStyle={styles.detailsScrollContent}
-          onContentSizeChange={(_width, height) => setContentHeight(height)}
-          onScroll={(event) => setScrollOffset(event.nativeEvent.contentOffset.y)}
+          onContentSizeChange={(_width, height) => {
+            setContentHeight(height);
+            updateHasMoreBelow(scrollOffsetRef.current, height);
+          }}
+          onScroll={(event) => {
+            const nextOffset = event.nativeEvent.contentOffset.y;
+            scrollOffsetRef.current = nextOffset;
+            updateHasMoreBelow(nextOffset);
+          }}
         >
           <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
         </ScrollView>
 
-        <DetailsScrollCue visible={hasMoreBelow} />
+        <DetailsScrollCue
+          visible={hasMoreBelow}
+          onPress={() => {
+            const targetY = Math.max(0, contentHeight - DETAILS_MAXIMIZED_HEIGHT);
+            requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: targetY, animated: true }));
+          }}
+        />
       </View>
     </View>
   );
@@ -475,16 +524,20 @@ const styles = StyleSheet.create({
   detailsViewport: { position: 'relative', overflow: 'hidden' },
   detailsCollapsedSpace: { height: DETAILS_COLLAPSED_HEIGHT },
   detailsExpansionSpace: { height: DETAILS_EXPANSION_HEIGHT },
-  detailsScrollContent: { paddingBottom: 2 },
+  detailsScrollSurface: { zIndex: 1 },
+  detailsScrollContent: { paddingBottom: 28 },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
   detailsScrollCue: {
     position: 'absolute',
-    right: 4,
+    left: '50%',
+    marginLeft: -14,
     bottom: 3,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    zIndex: 3,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  detailsScrollCueButton: { width: '100%', height: '100%', borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });
