@@ -4,6 +4,14 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 logical content end + hardened shared billboard pause
+
+Authenticated scrolling now separates physical layout extent from navigable content extent. `structuralBottomClearance` remains the single source used by the ScrollView's bottom padding, while `AuthenticatedScrollSnapshot.logicalContentHeight` subtracts that structural clearance from the native content height. The centered shared scroll-jump action consumes logical content height, so blank safety padding does not masquerade as additional list content after Show More focus.
+
+The physical ScrollView still retains its safe bottom padding and `scrollToBottom` behavior. This change is specifically about direction/visibility semantics: when the meaningful list end is already inside the viewport, the control resolves to ↑ even if native scrolling could still move through structural blank space.
+
+`BillboardText` remains the only name/description marquee owner. It now attaches one listener to its shared Animated value and keeps the live position in `currentOffsetRef`. Pausing stops the active animation and records that live value directly; resuming starts the remaining-distance animation from the stored offset. The Pressable owns the gesture explicitly through a small hitSlop and non-interactive animated children, making the Food Details name and description use the same reliable tap-to-pause/resume path.
+
 ## 2026-10-05 final shared clearance + billboard pause contract
 
 Scroll-jump layout geometry is now canonical in `previewScrollJumpGeometry`: the visible control is 28 px, content clearance uses the small shared spacing token, and the Bottom Nav gap uses the shared small spacing tier. The larger interactive area remains invisible through `hitSlop` and does not participate in layout.

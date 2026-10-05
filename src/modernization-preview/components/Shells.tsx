@@ -31,6 +31,7 @@ export type AuthenticatedScrollSnapshot = {
   y: number;
   viewportHeight: number;
   contentHeight: number;
+  logicalContentHeight: number;
 };
 
 type AuthenticatedScrollController = {
@@ -377,10 +378,18 @@ export function AuthenticatedScreenShell({
   const floatingOverlayClearance = floatingOverlay
     ? previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap
     : 0;
+  const structuralBottomClearance = bottomNavClearance
+    + (bottomDock ? 54 : 0)
+    + floatingOverlayClearance;
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
-  const scrollSnapshotRef = useRef<AuthenticatedScrollSnapshot>({ y: 0, viewportHeight: 0, contentHeight: 0 });
+  const scrollSnapshotRef = useRef<AuthenticatedScrollSnapshot>({
+    y: 0,
+    viewportHeight: 0,
+    contentHeight: 0,
+    logicalContentHeight: 0,
+  });
   const scrollSubscribersRef = useRef(new Set<(snapshot: AuthenticatedScrollSnapshot) => void>());
   const programmaticScrollRef = useRef(false);
   const programmaticScrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -410,10 +419,14 @@ export function AuthenticatedScreenShell({
   }, [finishProgrammaticScroll]);
 
   const publishScrollSnapshot = useCallback((patch: Partial<AuthenticatedScrollSnapshot>) => {
-    const next = { ...scrollSnapshotRef.current, ...patch };
+    const nextPhysical = { ...scrollSnapshotRef.current, ...patch };
+    const next: AuthenticatedScrollSnapshot = {
+      ...nextPhysical,
+      logicalContentHeight: Math.max(0, nextPhysical.contentHeight - structuralBottomClearance),
+    };
     scrollSnapshotRef.current = next;
     scrollSubscribersRef.current.forEach((listener) => listener(next));
-  }, []);
+  }, [structuralBottomClearance]);
 
   const getScrollSnapshot = useCallback(() => scrollSnapshotRef.current, []);
   const subscribeScroll = useCallback((listener: (snapshot: AuthenticatedScrollSnapshot) => void) => {
@@ -547,7 +560,7 @@ export function AuthenticatedScreenShell({
             styles.screenContent,
             {
               paddingHorizontal: horizontalInset,
-              paddingBottom: bottomNavClearance + (bottomDock ? 54 : 0) + floatingOverlayClearance,
+              paddingBottom: structuralBottomClearance,
               width: '100%',
               maxWidth: contentWidth,
               alignSelf: 'center',

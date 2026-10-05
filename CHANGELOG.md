@@ -1,3 +1,12 @@
+## 2026-10-05 — Fix logical page end and harden billboard tap pause
+
+- Authenticated page scroll snapshots now distinguish the physical ScrollView content height from a logical content height that excludes structural bottom clearance reserved for Bottom Nav, floating scroll navigation and bottom docks.
+- The shared authenticated scroll-jump action resolves hidden/↓/↑ against logical content height. Once meaningful content is already within the current viewport, trailing structural blank space no longer keeps the control incorrectly pointing down.
+- The existing physical bottom padding is preserved for safe visual layout; this change only corrects navigation semantics and does not compress the approved spacing.
+- Hardened shared BillboardText tap-to-pause by continuously tracking the live Animated offset rather than relying on a stop callback. A tap now stops the active animation, records the exact current offset synchronously from the shared listener, and resume continues from that stored position.
+- The shared billboard Pressable now owns its tap surface explicitly with hitSlop, propagation stop and pointer-events-disabled animated children. This applies equally to the Food Details name and description; no Food Details-specific pause implementation was added.
+- No food calculations, persistence, camera flow, Firebase, Brain/domain logic, auth, billing or unrelated screens changed.
+
 ## 2026-10-05 — Finalize shared scroll clearance and readable billboards
 
 - Replaced the oversized floating-navigation reservation with a canonical scroll-jump geometry token. The visible arrow remains 28 px, while its larger hit target continues to come from hitSlop and no longer inflates layout spacing.

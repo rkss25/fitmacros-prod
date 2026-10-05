@@ -127,11 +127,11 @@ export function AuthenticatedScrollJumpAction({ enabled }: { enabled: boolean })
       return undefined;
     }
 
-    const updateDirection = (snapshot: { y: number; viewportHeight: number; contentHeight: number }) => {
+    const updateDirection = (snapshot: { y: number; viewportHeight: number; logicalContentHeight: number }) => {
       const next = resolveScrollJumpDirection({
         offset: snapshot.y,
         viewportSize: snapshot.viewportHeight,
-        contentSize: snapshot.contentHeight,
+        contentSize: snapshot.logicalContentHeight,
       });
       if (directionRef.current === next) return;
       directionRef.current = next;

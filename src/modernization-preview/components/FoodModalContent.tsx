@@ -40,6 +40,7 @@ function BillboardText({
   const offset = useRef(new Animated.Value(0)).current;
   const animationRef = useRef<Animated.CompositeAnimation | null>(null);
   const animationStarterRef = useRef<(fromOffset: number) => void>(() => {});
+  const currentOffsetRef = useRef(0);
   const pausedOffsetRef = useRef(0);
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -60,10 +61,18 @@ function BillboardText({
   const travelDistance = contentSize + repeatGap;
 
   useEffect(() => {
+    const listenerId = offset.addListener(({ value }) => {
+      currentOffsetRef.current = value;
+    });
+    return () => offset.removeListener(listenerId);
+  }, [offset]);
+
+  useEffect(() => {
     let cancelled = false;
     animationRef.current?.stop();
     offset.stopAnimation();
     offset.setValue(0);
+    currentOffsetRef.current = 0;
     pausedOffsetRef.current = 0;
     pausedRef.current = false;
     setPaused(false);
@@ -95,6 +104,7 @@ function BillboardText({
       animation.start(({ finished }) => {
         if (!finished || cancelled || pausedRef.current) return;
         offset.setValue(0);
+        currentOffsetRef.current = 0;
         pausedOffsetRef.current = 0;
         runFrom(0);
       });
@@ -122,12 +132,12 @@ function BillboardText({
       return;
     }
 
-    offset.stopAnimation((value) => {
-      animationRef.current = null;
-      pausedOffsetRef.current = value;
-      pausedRef.current = true;
-      setPaused(true);
-    });
+    animationRef.current?.stop();
+    animationRef.current = null;
+    offset.stopAnimation();
+    pausedOffsetRef.current = currentOffsetRef.current;
+    pausedRef.current = true;
+    setPaused(true);
   };
 
   const measurement = horizontal ? (
@@ -185,12 +195,17 @@ function BillboardText({
             ? 'Resume scrolling text'
             : 'Pause scrolling text'
           : undefined}
-        onPress={togglePaused}
-        style={[styles.billboardViewport, { height: resolvedViewportSize }]}
+        hitSlop={6}
+        onPress={(event) => {
+          event.stopPropagation();
+          togglePaused();
+        }}
+        style={[styles.billboardViewport, overflow && styles.billboardInteractive, { height: resolvedViewportSize }]}
         onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
       >
         {overflow && !motion.reducedMotion ? (
           <Animated.View
+            pointerEvents="none"
             style={[
               horizontal ? styles.billboardHorizontalTrack : styles.billboardVerticalTrack,
               { transform: [horizontal ? { translateX: offset } : { translateY: offset }] },
@@ -521,6 +536,7 @@ const styles = StyleSheet.create({
   detailMetaText: { fontSize: 12, lineHeight: 15 },
   billboardRoot: { width: '100%', position: 'relative' },
   billboardViewport: { width: '100%', overflow: 'hidden', position: 'relative' },
+  billboardInteractive: { zIndex: 2 },
   billboardMeasure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0, zIndex: -1 },
   billboardHorizontalTrack: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'nowrap' },
   billboardVerticalTrack: { width: '100%' },
