@@ -118,6 +118,12 @@ export const previewAuthenticatedSectionGeometry = Object.freeze({
   entryRowVerticalInset: 10,
 });
 
+export const previewScrollJumpGeometry = Object.freeze({
+  visibleSize: 28,
+  contentGap: previewSpacing.xs,
+  navGap: previewSpacing.sm,
+});
+
 export const previewControlSizes = Object.freeze({
   minimumTouch: 44,
   preferredRow: 48,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
@@ -38,6 +38,11 @@ function BillboardText({
 }) {
   const motion = usePreviewMotion();
   const offset = useRef(new Animated.Value(0)).current;
+  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
+  const animationStarterRef = useRef<(fromOffset: number) => void>(() => {});
+  const pausedOffsetRef = useRef(0);
+  const pausedRef = useRef(false);
+  const [paused, setPaused] = useState(false);
   const [viewportSize, setViewportSize] = useState(0);
   const [contentSize, setContentSize] = useState(0);
   const horizontal = axis === 'horizontal';
@@ -55,28 +60,75 @@ function BillboardText({
   const travelDistance = contentSize + repeatGap;
 
   useEffect(() => {
+    let cancelled = false;
+    animationRef.current?.stop();
     offset.stopAnimation();
     offset.setValue(0);
-    if (!overflow || motion.reducedMotion || contentSize <= 0 || viewportSize <= 0) return undefined;
+    pausedOffsetRef.current = 0;
+    pausedRef.current = false;
+    setPaused(false);
 
-    const speedPxPerSecond = horizontal ? 30 : 18;
-    const duration = Math.max(2800, Math.round((travelDistance / speedPxPerSecond) * 1000));
-    const loop = Animated.loop(
-      Animated.timing(offset, {
+    if (!overflow || motion.reducedMotion || contentSize <= 0 || viewportSize <= 0) {
+      animationStarterRef.current = () => {};
+      return undefined;
+    }
+
+    const speedPxPerSecond = horizontal ? 22 : 14;
+
+    const runFrom = (fromOffset: number) => {
+      if (cancelled || pausedRef.current) return;
+
+      const clampedOffset = Math.min(0, Math.max(-travelDistance, fromOffset));
+      const travelled = Math.min(travelDistance, Math.max(0, -clampedOffset));
+      const remainingDistance = Math.max(1, travelDistance - travelled);
+      const duration = Math.max(240, Math.round((remainingDistance / speedPxPerSecond) * 1000));
+
+      offset.setValue(clampedOffset);
+      const animation = Animated.timing(offset, {
         toValue: -travelDistance,
         duration,
         easing: Easing.linear,
         useNativeDriver: Platform.OS !== 'web',
-      }),
-      { resetBeforeIteration: true },
-    );
+      });
+      animationRef.current = animation;
 
-    loop.start();
-    return () => {
-      loop.stop();
-      offset.setValue(0);
+      animation.start(({ finished }) => {
+        if (!finished || cancelled || pausedRef.current) return;
+        offset.setValue(0);
+        pausedOffsetRef.current = 0;
+        runFrom(0);
+      });
     };
-  }, [contentSize, horizontal, motion.reducedMotion, offset, overflow, travelDistance, viewportSize]);
+
+    animationStarterRef.current = runFrom;
+    runFrom(0);
+
+    return () => {
+      cancelled = true;
+      animationRef.current?.stop();
+      animationRef.current = null;
+      animationStarterRef.current = () => {};
+      offset.stopAnimation();
+    };
+  }, [children, contentSize, horizontal, motion.reducedMotion, offset, overflow, travelDistance, viewportSize]);
+
+  const togglePaused = () => {
+    if (!overflow || motion.reducedMotion) return;
+
+    if (pausedRef.current) {
+      pausedRef.current = false;
+      setPaused(false);
+      animationStarterRef.current(pausedOffsetRef.current);
+      return;
+    }
+
+    offset.stopAnimation((value) => {
+      animationRef.current = null;
+      pausedOffsetRef.current = value;
+      pausedRef.current = true;
+      setPaused(true);
+    });
+  };
 
   const measurement = horizontal ? (
     <View
@@ -125,7 +177,15 @@ function BillboardText({
   return (
     <View style={styles.billboardRoot}>
       {measurement}
-      <View
+      <Pressable
+        disabled={!overflow || motion.reducedMotion}
+        accessibilityRole={overflow && !motion.reducedMotion ? 'button' : undefined}
+        accessibilityLabel={overflow && !motion.reducedMotion
+          ? paused
+            ? 'Resume scrolling text'
+            : 'Pause scrolling text'
+          : undefined}
+        onPress={togglePaused}
         style={[styles.billboardViewport, { height: resolvedViewportSize }]}
         onLayout={(event) => setViewportSize(horizontal ? event.nativeEvent.layout.width : event.nativeEvent.layout.height)}
       >
@@ -171,7 +231,7 @@ function BillboardText({
             {children}
           </PreviewText>
         )}
-      </View>
+      </Pressable>
     </View>
   );
 }

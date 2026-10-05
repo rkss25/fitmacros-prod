@@ -4,6 +4,14 @@ Updated: 2026-10-04
 
 ## Status
 
+## 2026-10-05 final shared clearance + billboard pause contract
+
+Scroll-jump layout geometry is now canonical in `previewScrollJumpGeometry`: the visible control is 28 px, content clearance uses the small shared spacing token, and the Bottom Nav gap uses the shared small spacing tier. The larger interactive area remains invisible through `hitSlop` and does not participate in layout.
+
+`AuthenticatedScreenShell` consumes this geometry both when calculating scroll-content bottom padding and when calculating the safe bottom edge used by `focusSection`. This makes progressive Show More focus and the resting scrolled-to-bottom state obey the same clearance around the centered scroll-jump control. Show Less remains intentionally focus-neutral.
+
+`BillboardText` remains the single overflow-animation owner for both food names and descriptions. Horizontal motion now runs at 22 px/s and vertical motion at 14 px/s. An overflowing billboard is itself tappable: the first tap stops its shared Animated value at the exact current offset and the next tap resumes the remaining distance from that offset. Each billboard maintains its own pause state, so name and description can be paused independently. Text that does not overflow is not exposed as an interactive pause target.
+
 ## 2026-10-05 shared focus + overflow-aware controls
 
 Paged Library disclosure no longer owns a separate focus behavior. Both the standard RecordList reveal path and the paged path call the same `scheduleExpandFocus` owner before revealing additional records; the existing shared post-reveal effect performs the focus. The only paged difference is quantity: Quick Log reveals ten rows per step. Show Less intentionally does not schedule focus and collapses directly to the minimum page.

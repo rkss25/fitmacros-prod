@@ -1,3 +1,13 @@
+## 2026-10-05 — Finalize shared scroll clearance and readable billboards
+
+- Replaced the oversized floating-navigation reservation with a canonical scroll-jump geometry token. The visible arrow remains 28 px, while its larger hit target continues to come from hitSlop and no longer inflates layout spacing.
+- AuthenticatedScreenShell now reserves only the visible scroll-jump size plus a small shared content gap, and its shared focus calculation subtracts that exact same clearance. Show More focus therefore settles with the same visual breathing room that the resting layout has above the centered scroll arrow.
+- The floating arrow's gap above Bottom Nav is also sourced from the same shared scroll-jump geometry token, removing another local spacing value.
+- Slowed the shared food billboard from 30→22 px/s horizontally and 18→14 px/s vertically.
+- Added tap-to-pause/tap-to-resume directly to the shared BillboardText overflow behavior. Pausing freezes the animation at its exact current offset; resuming continues from that same position rather than restarting. Name and description billboards inherit the same behavior automatically and pause independently.
+- Static text that fits its viewport remains non-interactive, and reduced-motion mode continues to render without animated billboard interaction.
+- No new screen-specific components or one-off navigation/overflow behaviors were introduced.
+
 ## 2026-10-05 — Align progressive focus, overflow controls and billboard testing
 
 - Reconnected the shared paged RecordList path to the same existing Show More focus scheduler used by the normal reveal path. Quick Log can still reveal 10 rows at a time, but the interaction behavior is no longer a separate implementation. Show Less remains intentionally focus-neutral and returns directly to the minimum page.

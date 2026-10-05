@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
-import { previewControlSizes, previewLayout, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
@@ -375,7 +375,7 @@ export function AuthenticatedScreenShell({
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
   const floatingOverlayClearance = floatingOverlay
-    ? previewControlSizes.minimumTouch + previewSpacing.md
+    ? previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap
     : 0;
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
@@ -439,7 +439,8 @@ export function AuthenticatedScreenShell({
             + scrollHeight
             - previewLayout.bottomNavHeight
             - navBottomOffset
-            - EXPANDABLE_FOCUS_BOTTOM_GAP;
+            - EXPANDABLE_FOCUS_BOTTOM_GAP
+            - floatingOverlayClearance;
           const targetBottom = targetY + targetHeight;
           const delta = hasAnchor
             ? targetY - (options.anchorY as number)
@@ -462,7 +463,7 @@ export function AuthenticatedScreenShell({
         });
       });
     });
-  }, [navBottomOffset, scheduleProgrammaticScrollEnd]);
+  }, [floatingOverlayClearance, navBottomOffset, scheduleProgrammaticScrollEnd]);
 
   const scrollToTop = useCallback(() => {
     programmaticScrollRef.current = true;
@@ -576,7 +577,7 @@ export function AuthenticatedScreenShell({
             style={[
               styles.floatingOverlayWrap,
               {
-                bottom: previewLayout.bottomNavHeight + navBottomOffset + previewSpacing.sm,
+                bottom: previewLayout.bottomNavHeight + navBottomOffset + previewScrollJumpGeometry.navGap,
                 maxWidth: contentWidth,
                 paddingHorizontal: horizontalInset,
               },

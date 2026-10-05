@@ -3,6 +3,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
+import { previewScrollJumpGeometry } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { useAuthenticatedScrollController } from './Shells';
 
@@ -37,7 +38,7 @@ export function ScrollJumpButton({
   direction,
   label,
   onPress,
-  size = 28,
+  size = previewScrollJumpGeometry.visibleSize,
 }: {
   direction: Exclude<ScrollJumpDirection, null>;
   label: string;
