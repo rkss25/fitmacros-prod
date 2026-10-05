@@ -1,3 +1,11 @@
+## 2026-10-05 — Correct PWA camera zoom and processing typography
+
+- Fixed the missing Photo zoom control on the mobile-web/PWA path. The Preview now queries the browser camera track for reported zoom min/max/current values, maps those factors to the CameraView zoom range, refreshes capability when front/back changes, and keeps the existing smoothly sliding Reanimated pill indicator.
+- When a browser does not expose numeric zoom factors, the pill remains functional using truthful Min/Mid/Max CameraView levels rather than inventing device multipliers.
+- Kept native iOS physical-lens discovery intact for device-reported lens switching.
+- Replaced the oversized centered processing hierarchy with a compact upper-screen status pill using only the existing Preview typography variants (label + caption) and a small loader.
+- No food processing, assisted-result mapping, Preview persistence, Firebase, Brain/domain, billing or authentication behavior changed.
+
 ## 2026-10-05 — Complete assisted camera handoff and simplify native controls
 
 - Removed the extra review/confirmation step from Photo and Barcode assisted entry. Photo capture/library selection and detected/manual barcodes now stop the live camera immediately, show a dedicated processing presentation, then open the existing Meal Composer already populated for review/editing.

@@ -314,6 +314,87 @@ type CameraLensOption = {
   label: string;
 };
 
+type CameraZoomOption = {
+  id: string;
+  label: string;
+  normalizedZoom: number;
+};
+
+type BrowserZoomCapability = {
+  min: number;
+  max: number;
+  current: number;
+};
+
+type BrowserCameraStream = {
+  getVideoTracks?: () => Array<{
+    getCapabilities?: () => { zoom?: { min?: number; max?: number } };
+    getSettings?: () => { zoom?: number };
+  }>;
+  getTracks?: () => Array<{ stop?: () => void }>;
+};
+
+function formatZoomFactor(value: number) {
+  const rounded = Math.round(value * 10) / 10;
+  return `${String(rounded).replace(/\.0$/, '')}×`;
+}
+
+function buildBrowserZoomOptions(capability: BrowserZoomCapability | null): CameraZoomOption[] {
+  if (!capability || capability.max <= capability.min) {
+    return [
+      { id: 'zoom-min', label: 'Min', normalizedZoom: 0 },
+      { id: 'zoom-mid', label: 'Mid', normalizedZoom: 0.5 },
+      { id: 'zoom-max', label: 'Max', normalizedZoom: 1 },
+    ];
+  }
+
+  const candidates = [capability.min, 2, 3, capability.max]
+    .filter((value) => value >= capability.min && value <= capability.max)
+    .filter((value, index, values) => values.findIndex((candidate) => Math.abs(candidate - value) < 0.05) === index)
+    .slice(0, 4);
+
+  return candidates.map((value) => ({
+    id: `zoom-${value}`,
+    label: formatZoomFactor(value),
+    normalizedZoom: (value - capability.min) / (capability.max - capability.min),
+  }));
+}
+
+async function readBrowserZoomCapability(facing: CameraType): Promise<BrowserZoomCapability | null> {
+  if (Platform.OS !== 'web') return null;
+  const browserNavigator = (globalThis as typeof globalThis & {
+    navigator?: {
+      mediaDevices?: {
+        getUserMedia?: (constraints: unknown) => Promise<BrowserCameraStream>;
+      };
+    };
+  }).navigator;
+  if (!browserNavigator?.mediaDevices?.getUserMedia) return null;
+
+  let stream: BrowserCameraStream | null = null;
+  try {
+    stream = await browserNavigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: facing === 'back' ? 'environment' : 'user' } },
+    });
+    const track = stream.getVideoTracks?.()[0];
+    const zoom = track?.getCapabilities?.().zoom;
+    if (!zoom || !Number.isFinite(zoom.min) || !Number.isFinite(zoom.max)) return null;
+    const min = Number(zoom.min);
+    const max = Number(zoom.max);
+    const current = Number(track?.getSettings?.().zoom);
+    return {
+      min,
+      max,
+      current: Number.isFinite(current) ? Math.min(max, Math.max(min, current)) : min,
+    };
+  } catch {
+    return null;
+  } finally {
+    stream?.getTracks?.().forEach((track) => track.stop?.());
+  }
+}
+
 function normalizeLensLabel(deviceType: string) {
   const value = deviceType.toLowerCase();
   if (value.includes('ultra')) return 'Ultra Wide';
@@ -351,6 +432,9 @@ export function CameraCaptureShell({
   const [statusMessage, setStatusMessage] = useState('');
   const [lensOptions, setLensOptions] = useState<CameraLensOption[]>([]);
   const [selectedLens, setSelectedLens] = useState<string | undefined>(undefined);
+  const [browserZoomCapability, setBrowserZoomCapability] = useState<BrowserZoomCapability | null>(null);
+  const [cameraZoom, setCameraZoom] = useState(0);
+  const [selectedZoomId, setSelectedZoomId] = useState('zoom-min');
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = (mode === 'photo' ? flashEnabled : torchEnabled) ? previewIcons.cameraFlashOn : previewIcons.cameraFlashOff;
@@ -410,6 +494,39 @@ export function CameraCaptureShell({
       lensIndicatorIndex.value = 0;
     }
   }, [lensIndicatorIndex, mode]);
+
+  const refreshBrowserZoomCapability = useCallback(async () => {
+    if (mode !== 'photo' || Platform.OS !== 'web') {
+      setBrowserZoomCapability(null);
+      setCameraZoom(0);
+      setSelectedZoomId('zoom-min');
+      return;
+    }
+
+    const capability = await readBrowserZoomCapability(facing);
+    const options = buildBrowserZoomOptions(capability);
+    const current = capability && capability.max > capability.min
+      ? (capability.current - capability.min) / (capability.max - capability.min)
+      : 0;
+    const nearestIndex = options.reduce((bestIndex, option, index) => {
+      const best = options[bestIndex];
+      return Math.abs(option.normalizedZoom - current) < Math.abs(best.normalizedZoom - current) ? index : bestIndex;
+    }, 0);
+
+    setBrowserZoomCapability(capability);
+    setCameraZoom(Math.max(0, Math.min(1, current)));
+    setSelectedZoomId(options[nearestIndex]?.id || 'zoom-min');
+    lensIndicatorIndex.value = nearestIndex;
+  }, [facing, lensIndicatorIndex, mode]);
+
+  useEffect(() => {
+    if (!cameraReady || mode !== 'photo') return;
+    if (Platform.OS === 'web') {
+      void refreshBrowserZoomCapability();
+      return;
+    }
+    void refreshLensOptions();
+  }, [cameraReady, facing, mode, refreshBrowserZoomCapability, refreshLensOptions]);
 
   const finishPhotoProcessing = useCallback(async (photoUri: string) => {
     setProcessingPhotoUri(photoUri);
@@ -496,7 +613,9 @@ export function CameraCaptureShell({
   };
 
   const cameraAvailable = Boolean(permission?.granted && !cameraError && !processing);
-  const showLensControl = mode === 'photo' && lensOptions.length > 1;
+  const browserZoomOptions = buildBrowserZoomOptions(browserZoomCapability);
+  const showNativeLensControl = mode === 'photo' && Platform.OS === 'ios' && lensOptions.length > 1;
+  const showWebZoomControl = mode === 'photo' && Platform.OS === 'web';
 
   if (processing) {
     return (
@@ -521,12 +640,16 @@ export function CameraCaptureShell({
           </View>
         )}
         <View style={styles.processingDim} />
-        <View style={styles.processingContent}>
-          <ActivityIndicator size="large" color="#FFFFFF" />
-          <PreviewText variant="section" style={styles.processingTitle}>{processingMessages[processingMessageIndex]}</PreviewText>
-          <PreviewText variant="caption" style={styles.processingDetail}>
-            {mode === 'photo' ? 'We’ll fill the meal details for you.' : 'We’ll fill the product details for you.'}
-          </PreviewText>
+        <View style={[styles.processingStatusWrap, { top: Math.max(insets.top + 12, 20) }]}>
+          <View style={styles.processingStatus}>
+            <ActivityIndicator size="small" color="#FFFFFF" />
+            <View style={styles.processingStatusCopy}>
+              <PreviewText variant="label" style={styles.processingTitle}>{processingMessages[processingMessageIndex]}</PreviewText>
+              <PreviewText variant="caption" style={styles.processingDetail}>
+                {mode === 'photo' ? 'We’ll fill the meal details for you.' : 'We’ll fill the product details for you.'}
+              </PreviewText>
+            </View>
+          </View>
         </View>
       </View>
     );
@@ -551,10 +674,9 @@ export function CameraCaptureShell({
           selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}
           flash={mode === 'photo' && flashEnabled ? 'on' : 'off'}
           enableTorch={mode === 'barcode' && torchEnabled}
-          zoom={0}
+          zoom={mode === 'photo' ? cameraZoom : 0}
           onCameraReady={() => {
             setCameraReady(true);
-            void refreshLensOptions();
           }}
           onMountError={(event) => {
             setCameraReady(false);
@@ -649,7 +771,7 @@ export function CameraCaptureShell({
 
       {mode === 'photo' ? (
         <View style={styles.photoCameraFooter}>
-          {showLensControl ? (
+          {showNativeLensControl ? (
             <View
               style={[styles.zoomControl, { width: lensOptions.length * CAMERA_LENS_OPTION_WIDTH + 6 }]}
               accessibilityLabel="Camera lenses"
@@ -668,6 +790,36 @@ export function CameraCaptureShell({
                     accessibilityState={{ selected }}
                     onPress={() => {
                       setSelectedLens(option.id);
+                      setCameraZoom(0);
+                      lensIndicatorIndex.value = withTiming(index, { duration: 180 });
+                    }}
+                    style={({ pressed }) => [styles.zoomOption, pressed && styles.cameraControlPressed]}
+                  >
+                    <PreviewText variant="caption" style={selected ? styles.zoomOptionTextSelected : styles.zoomOptionText}>{option.label}</PreviewText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : showWebZoomControl ? (
+            <View
+              style={[styles.zoomControl, { width: browserZoomOptions.length * CAMERA_LENS_OPTION_WIDTH + 6 }]}
+              accessibilityLabel="Camera zoom"
+            >
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.zoomIndicator, { width: CAMERA_LENS_OPTION_WIDTH }, lensIndicatorStyle]}
+              />
+              {browserZoomOptions.map((option, index) => {
+                const selected = selectedZoomId === option.id;
+                return (
+                  <Pressable
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Zoom ${option.label}`}
+                    accessibilityState={{ selected }}
+                    onPress={() => {
+                      setSelectedZoomId(option.id);
+                      setCameraZoom(option.normalizedZoom);
                       lensIndicatorIndex.value = withTiming(index, { duration: 180 });
                     }}
                     style={({ pressed }) => [styles.zoomOption, pressed && styles.cameraControlPressed]}
@@ -710,6 +862,9 @@ export function CameraCaptureShell({
                 setFacing((current) => current === 'back' ? 'front' : 'back');
                 setSelectedLens(undefined);
                 setLensOptions([]);
+                setBrowserZoomCapability(null);
+                setCameraZoom(0);
+                setSelectedZoomId('zoom-min');
                 lensIndicatorIndex.value = 0;
               }}
               style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
@@ -1052,15 +1207,28 @@ const styles = StyleSheet.create({
   },
   barcodeProcessingNumber: { color: '#FFFFFF', textAlign: 'center' },
   processingDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,9,8,0.50)' },
-  processingContent: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: previewSpacing.sm,
-    paddingHorizontal: previewSpacing.xl,
+  processingStatusWrap: {
+    position: 'absolute',
+    left: previewSpacing.md,
+    right: previewSpacing.md,
     zIndex: 2,
+    alignItems: 'center',
   },
-  processingTitle: { color: '#FFFFFF', textAlign: 'center' },
-  processingDetail: { color: 'rgba(255,255,255,0.76)', textAlign: 'center' },
+  processingStatus: {
+    maxWidth: 420,
+    minHeight: previewControlSizes.minimumTouch,
+    paddingHorizontal: previewSpacing.sm,
+    paddingVertical: previewSpacing.xs,
+    borderRadius: previewRadii.pill,
+    backgroundColor: 'rgba(17,20,19,0.76)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.22)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: previewSpacing.xs,
+  },
+  processingStatusCopy: { flexShrink: 1, gap: 1 },
+  processingTitle: { color: '#FFFFFF' },
+  processingDetail: { color: 'rgba(255,255,255,0.72)' },
 
 });
