@@ -392,7 +392,11 @@ export function CameraCaptureShell({
 }) {
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
-  const { height: cameraViewportHeight } = useWindowDimensions();
+  const { height: cameraViewportHeight, width: cameraViewportWidth } = useWindowDimensions();
+  const [cameraLayoutViewport, setCameraLayoutViewport] = useState(() => ({
+    height: cameraViewportHeight,
+    width: cameraViewportWidth,
+  }));
   const cameraRef = useRef<CameraView>(null);
   const webVideoRef = useRef<any>(null);
   const webPhotoSessionRef = useRef<any>(null);
@@ -417,6 +421,7 @@ export function CameraCaptureShell({
   const [photoFlashSupported, setPhotoFlashSupported] = useState(Platform.OS !== 'web');
   const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
+  const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -434,6 +439,19 @@ export function CameraCaptureShell({
       translateX: lensIndicatorIndex.value * (Platform.OS === 'web' ? CAMERA_ZOOM_OPTION_WIDTH : CAMERA_LENS_OPTION_WIDTH),
     }],
   }));
+
+  useEffect(() => {
+    setCameraLayoutViewport((current) => {
+      const orientationChanged = Math.abs(cameraViewportWidth - current.width) > 80;
+      if (orientationChanged) {
+        return { height: cameraViewportHeight, width: cameraViewportWidth };
+      }
+      if (cameraViewportHeight > current.height) {
+        return { ...current, height: cameraViewportHeight };
+      }
+      return current;
+    });
+  }, [cameraViewportHeight, cameraViewportWidth]);
 
   const refreshLensOptions = useCallback(async () => {
     if (mode !== 'photo' || Platform.OS !== 'ios' || !cameraRef.current) {
@@ -648,10 +666,16 @@ export function CameraCaptureShell({
   const cameraTopOffset = Math.max(insets.top + 8, 20);
   const cameraBottomOffset = Math.max(insets.bottom + 12, 20);
   const cameraChromeGap = previewSpacing.md;
+  const stableCameraViewportHeight = mode === 'barcode'
+    ? cameraLayoutViewport.height
+    : cameraViewportHeight;
+  const barcodeViewportExtension = mode === 'barcode'
+    ? Math.max(0, stableCameraViewportHeight - cameraViewportHeight)
+    : 0;
   const cameraLayoutFooterHeight = mode === 'photo'
     ? cameraFooterHeight
     : PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT;
-  const cameraMaxShadeDepth = Math.max(96, Math.floor((cameraViewportHeight - 280) / 2));
+  const cameraMaxShadeDepth = Math.max(96, Math.floor((stableCameraViewportHeight - 280) / 2));
   const cameraShadeDepth = Math.min(
     cameraMaxShadeDepth,
     Math.max(
@@ -659,6 +683,7 @@ export function CameraCaptureShell({
       cameraBottomOffset + cameraLayoutFooterHeight + cameraChromeGap,
     ),
   );
+  const barcodeFooterBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
 
   if (processing) {
     return (
@@ -694,7 +719,10 @@ export function CameraCaptureShell({
 
   return (
     <View
-      style={styles.cameraRoot}
+      style={[
+        styles.cameraRoot,
+        mode === 'barcode' && { bottom: -barcodeViewportExtension },
+      ]}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
       {cameraAvailable ? (
@@ -937,7 +965,10 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.cameraFooterStatus}>{statusMessage}</PreviewText> : null}
         </View>
       ) : (
-        <View style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}>
+        <View
+          style={[styles.barcodeFooter, { bottom: barcodeFooterBottom }]}
+          onLayout={(event) => setBarcodeFooterHeight(event.nativeEvent.layout.height)}
+        >
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
             <Barcode size={20} color="rgba(255,255,255,0.76)" />

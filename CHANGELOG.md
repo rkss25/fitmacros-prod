@@ -1,3 +1,15 @@
+## 2026-10-06 — Center Barcode entry and stabilize Voice typing
+
+- Centered the Barcode manual-entry pill vertically inside the lower dark camera region instead of anchoring it near the bottom safe area.
+- Stabilized Barcode camera layout against software-keyboard viewport shrink so manually typing a barcode no longer recomputes the camera shade depth or pushes the scan guide upward. Photo remains unchanged as the camera baseline.
+- Corrected Voice Log keyboard behavior by removing top-pinned resize handling, making the modal minimum height responsive to the reduced keyboard viewport, and collapsing the central voice stage while the text field is actively focused.
+- Reduced the idle Voice input wrapper to exactly one standard icon-control height. The same persistent TextInput now expands into a rounded two-row composer when focused or populated, with text above and controls below.
+- Added content-size measurement so the Voice text area and wrapper grow naturally with longer messages, while retaining the explicit larger writing-area toggle.
+- Added the large central Mic treatment. During recording the central stack is Mic -> Listening… -> live metering gauge -> real duration, while Cancel / Stop / Send remain in the bottom composer control.
+- Kept generated transcript text exclusively in the same editable input. Starting/transcribing/processing status remains outside the text field and no separate review text box is introduced.
+- Updated the active Modernization architecture and source validator for the centered Barcode footer, keyboard-stable camera framing, responsive modal viewport, auto-growing text composer, and large Mic/listening/gauge hierarchy.
+- No Manual Meal redesign, production scanner-result behavior, Firebase, Brain/domain logic, billing, entitlements, authentication semantics, or production food persistence changed.
+
 ## 2026-10-06 — Align Barcode to Photo baseline and expand Voice assistant composer
 
 - Kept Photo as the camera geometry owner and stopped Barcode from deriving a competing vertical baseline from its shorter barcode-entry footer. Barcode now consumes the normal Photo footer baseline while retaining its shorter/wider guide and barcode-specific input/torch behavior.
