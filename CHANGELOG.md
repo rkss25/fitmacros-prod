@@ -1,3 +1,12 @@
+## 2026-10-06 — Consolidate camera zoom presets and compact scanner controls
+
+- Moved the canonical camera zoom-preset calculation into the shared camera-hardware owner and migrated the production Meal Scanner plus Modernization Preview to consume the same `0.5x / 1x / 2x` capability-aware contract.
+- Raw digital camera maxima such as `10x` are no longer surfaced as Modernization zoom presets. Each canonical preset is shown only when it is inside the active camera's reported zoom range.
+- Reduced the Modernization zoom pill to a compact 30px control with narrower options, existing caption typography and a restrained translucent sliding selection indicator.
+- Replaced the Barcode guide's decorative center scan line with the same four-corner guide language used by Photo, sized shorter/wider for barcodes.
+- Kept native Photo library selection on the platform image-library API. Mobile web/PWA remains subject to the browser-owned iOS image chooser and does not add another fitmacros menu.
+- Preserved unlimited Modernization assisted-entry testing and the existing capture/processing/composer handoff. No production scanner result logic, Firebase, Brain/domain, billing, entitlement or persistence behavior changed.
+
 ## 2026-10-05 — Use only local camera zoom capability and make Modernization unlimited
 
 - Removed the forced 2×/3× web camera zoom options and the Min/Mid/Max fallback. PWA/web Photo now renders only the minimum, current and maximum zoom factors actually reported by the local camera track; if usable zoom capability is not reported, the zoom pill is omitted rather than simulated.

@@ -11,6 +11,7 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import type { PreviewAssistedFoodDraft } from '../state/types';
+import { buildCameraZoomPresets } from '../../components/ui/cameraHardwareControls';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -307,7 +308,8 @@ export function AnchoredPopover({ children, onDismiss, align = 'right', top = 11
   );
 }
 
-const CAMERA_LENS_OPTION_WIDTH = 74;
+const CAMERA_LENS_OPTION_WIDTH = 58;
+const CAMERA_ZOOM_OPTION_WIDTH = 48;
 
 type CameraLensOption = {
   id: string;
@@ -321,6 +323,7 @@ type CameraZoomOption = {
 };
 
 type BrowserZoomCapability = {
+  supported: boolean;
   min: number;
   max: number;
   current: number;
@@ -334,22 +337,13 @@ type BrowserCameraStream = {
   getTracks?: () => Array<{ stop?: () => void }>;
 };
 
-function formatZoomFactor(value: number) {
-  const rounded = Math.round(value * 10) / 10;
-  return `${String(rounded).replace(/\.0$/, '')}×`;
-}
-
 function buildBrowserZoomOptions(capability: BrowserZoomCapability | null): CameraZoomOption[] {
-  if (!capability || capability.max <= capability.min) return [];
+  if (!capability?.supported || capability.max <= capability.min) return [];
 
-  const candidates = [capability.min, capability.current, capability.max]
-    .filter((value) => Number.isFinite(value) && value >= capability.min && value <= capability.max)
-    .filter((value, index, values) => values.findIndex((candidate) => Math.abs(candidate - value) < 0.05) === index);
-
-  return candidates.map((value) => ({
-    id: `zoom-${value}`,
-    label: formatZoomFactor(value),
-    normalizedZoom: (value - capability.min) / (capability.max - capability.min),
+  return buildCameraZoomPresets(capability, capability.current).map((preset: { label: string; value: number }) => ({
+    id: `zoom-${preset.value}`,
+    label: preset.label.replace('x', '×'),
+    normalizedZoom: (preset.value - capability.min) / (capability.max - capability.min),
   }));
 }
 
@@ -377,9 +371,10 @@ async function readBrowserZoomCapability(facing: CameraType): Promise<BrowserZoo
     const max = Number(zoom.max);
     const current = Number(track?.getSettings?.().zoom);
     return {
+      supported: true,
       min,
       max,
-      current: Number.isFinite(current) ? Math.min(max, Math.max(min, current)) : min,
+      current: Number.isFinite(current) ? Math.min(max, Math.max(min, current)) : Math.min(max, Math.max(min, 1)),
     };
   } catch {
     return null;
@@ -395,6 +390,18 @@ function normalizeLensLabel(deviceType: string) {
   if (value.includes('true depth') || value.includes('truedepth')) return 'Front';
   if (value.includes('wide')) return 'Wide';
   return 'Camera';
+}
+
+function CameraGuideFrame({ compact = false, label }: { compact?: boolean; label: string }) {
+  const compactCorner = compact ? styles.barcodeGuideCorner : undefined;
+  return (
+    <View style={compact ? styles.barcodeGuide : styles.photoGuide} accessibilityLabel={label}>
+      <View style={[styles.guideCorner, compactCorner, styles.cornerTL]} />
+      <View style={[styles.guideCorner, compactCorner, styles.cornerTR]} />
+      <View style={[styles.guideCorner, compactCorner, styles.cornerBL]} />
+      <View style={[styles.guideCorner, compactCorner, styles.cornerBR]} />
+    </View>
+  );
 }
 
 export function CameraCaptureShell({
@@ -441,7 +448,9 @@ export function CameraCaptureShell({
     : ['Looking up this product…', 'Reading serving and nutrition details…', 'Almost ready…'];
 
   const lensIndicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: lensIndicatorIndex.value * CAMERA_LENS_OPTION_WIDTH }],
+    transform: [{
+      translateX: lensIndicatorIndex.value * (Platform.OS === 'web' ? CAMERA_ZOOM_OPTION_WIDTH : CAMERA_LENS_OPTION_WIDTH),
+    }],
   }));
 
   useEffect(() => {
@@ -752,17 +761,10 @@ export function CameraCaptureShell({
             </PreviewText>
           </View>
         ) : mode === 'photo' ? (
-          <View style={styles.photoGuide} accessibilityLabel="Food photo framing guide">
-            <View style={[styles.guideCorner, styles.cornerTL]} />
-            <View style={[styles.guideCorner, styles.cornerTR]} />
-            <View style={[styles.guideCorner, styles.cornerBL]} />
-            <View style={[styles.guideCorner, styles.cornerBR]} />
-          </View>
+          <CameraGuideFrame label="Food photo framing guide" />
         ) : (
           <View style={styles.barcodeGuideWrap}>
-            <View style={styles.barcodeGuide} accessibilityLabel="Barcode scan guide">
-              <View style={styles.scanLine} />
-            </View>
+            <CameraGuideFrame compact label="Barcode scan guide" />
             <PreviewText variant="caption" style={styles.barcodeInstruction}>Align barcode inside the frame</PreviewText>
           </View>
         )}
@@ -777,7 +779,7 @@ export function CameraCaptureShell({
             >
               <Reanimated.View
                 pointerEvents="none"
-                style={[styles.zoomIndicator, { width: CAMERA_LENS_OPTION_WIDTH }, lensIndicatorStyle]}
+                style={[styles.zoomIndicator, { width: CAMERA_ZOOM_OPTION_WIDTH }, lensIndicatorStyle]}
               />
               {lensOptions.map((option, index) => {
                 const selected = selectedLens === option.id;
@@ -792,7 +794,7 @@ export function CameraCaptureShell({
                       setCameraZoom(0);
                       lensIndicatorIndex.value = withTiming(index, { duration: 180 });
                     }}
-                    style={({ pressed }) => [styles.zoomOption, pressed && styles.cameraControlPressed]}
+                    style={({ pressed }) => [styles.zoomOption, { width: CAMERA_LENS_OPTION_WIDTH }, pressed && styles.cameraControlPressed]}
                   >
                     <PreviewText variant="caption" style={selected ? styles.zoomOptionTextSelected : styles.zoomOptionText}>{option.label}</PreviewText>
                   </Pressable>
@@ -801,7 +803,7 @@ export function CameraCaptureShell({
             </View>
           ) : showWebZoomControl ? (
             <View
-              style={[styles.zoomControl, { width: browserZoomOptions.length * CAMERA_LENS_OPTION_WIDTH + 6 }]}
+              style={[styles.zoomControl, { width: browserZoomOptions.length * CAMERA_ZOOM_OPTION_WIDTH + 4 }]}
               accessibilityLabel="Camera zoom"
             >
               <Reanimated.View
@@ -821,7 +823,7 @@ export function CameraCaptureShell({
                       setCameraZoom(option.normalizedZoom);
                       lensIndicatorIndex.value = withTiming(index, { duration: 180 });
                     }}
-                    style={({ pressed }) => [styles.zoomOption, pressed && styles.cameraControlPressed]}
+                    style={({ pressed }) => [styles.zoomOption, { width: CAMERA_ZOOM_OPTION_WIDTH }, pressed && styles.cameraControlPressed]}
                   >
                     <PreviewText variant="caption" style={selected ? styles.zoomOptionTextSelected : styles.zoomOptionText}>{option.label}</PreviewText>
                   </Pressable>
@@ -1073,16 +1075,12 @@ const styles = StyleSheet.create({
     gap: previewSpacing.sm,
   },
   barcodeGuide: {
-    width: '88%',
-    maxWidth: 560,
-    height: 160,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.94)',
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: '86%',
+    maxWidth: 520,
+    height: 124,
+    position: 'relative',
   },
-  scanLine: { width: '88%', height: 1, backgroundColor: 'rgba(255,255,255,0.72)' },
+  barcodeGuideCorner: { width: 24, height: 24 },
   barcodeInstruction: { color: 'rgba(255,255,255,0.82)', textAlign: 'center' },
   photoCameraFooter: {
     zIndex: 2,
@@ -1090,35 +1088,34 @@ const styles = StyleSheet.create({
     gap: previewSpacing.sm,
   },
   zoomControl: {
-    height: 38,
+    height: 30,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 3,
+    padding: 2,
     borderRadius: previewRadii.pill,
-    backgroundColor: 'rgba(17,20,19,0.62)',
+    backgroundColor: 'rgba(17,20,19,0.48)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: 'rgba(255,255,255,0.18)',
     overflow: 'hidden',
     position: 'relative',
   },
   zoomIndicator: {
     position: 'absolute',
-    left: 3,
-    top: 3,
-    bottom: 3,
+    left: 2,
+    top: 2,
+    bottom: 2,
     borderRadius: previewRadii.pill,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   zoomOption: {
-    width: CAMERA_LENS_OPTION_WIDTH,
-    height: 32,
+    height: 26,
     borderRadius: previewRadii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
   },
-  zoomOptionText: { color: 'rgba(255,255,255,0.82)' },
-  zoomOptionTextSelected: { color: '#151918', fontWeight: '700' },
+  zoomOptionText: { color: 'rgba(255,255,255,0.62)' },
+  zoomOptionTextSelected: { color: '#FFFFFF' },
   cameraControls: {
     width: '100%',
     flexDirection: 'row',

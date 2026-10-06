@@ -41,6 +41,41 @@ export function getPrimaryCameraTrack(stream) {
   return stream?.getVideoTracks?.()?.[0] || null;
 }
 
+export function normalizeCameraZoomValue(value, capabilities = null) {
+  const supported = Boolean(capabilities?.supported);
+  const min = supported && Number.isFinite(Number(capabilities?.min)) ? Number(capabilities.min) : 1;
+  const max = supported && Number.isFinite(Number(capabilities?.max)) ? Number(capabilities.max) : 1;
+  const safeMax = Math.max(min, max);
+  const zoom = Number(value);
+  if (!Number.isFinite(zoom)) return min;
+  return Math.min(safeMax, Math.max(min, zoom));
+}
+
+export function buildCameraZoomPresets(capabilities, currentZoom = 1) {
+  if (!capabilities?.supported) {
+    return [{ label: '1x', value: 1, active: true }];
+  }
+
+  const min = Number(capabilities.min);
+  const max = Number(capabilities.max);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max < min) {
+    return [{ label: '1x', value: 1, active: true }];
+  }
+
+  const normalizedCurrent = normalizeCameraZoomValue(currentZoom, capabilities);
+  return [
+    { label: '0.5x', value: 0.5 },
+    { label: '1x', value: 1 },
+    { label: '2x', value: 2 },
+  ]
+    .filter((preset) => preset.value >= min - 0.01 && preset.value <= max + 0.01)
+    .map((preset) => ({
+      ...preset,
+      value: normalizeCameraZoomValue(preset.value, capabilities),
+      active: Math.abs(preset.value - normalizedCurrent) < 0.05,
+    }));
+}
+
 export function getCameraTorchState(stream) {
   const track = getPrimaryCameraTrack(stream);
   const capabilities = track?.getCapabilities?.() || {};

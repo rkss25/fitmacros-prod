@@ -9,8 +9,10 @@ import CameraComposerView from '../../components/ui/CameraComposerView';
 import {
   CAMERA_FACING_MODES,
   applyCameraTapFocus,
+  buildCameraZoomPresets,
   getCameraSwitchAvailability,
   getOppositeCameraFacingMode,
+  normalizeCameraZoomValue,
   runCameraCaptureFlash,
 } from '../../components/ui/cameraHardwareControls';
 import ScannerResultSummary from './ScannerResultSummary';
@@ -90,7 +92,7 @@ export default function MealScannerComposer({
   const hasCapturedPhoto = Boolean(capturedFile && capturedPreviewUrl);
   const hasReadyResult = Boolean(pendingResult);
   const zoomPresets = useMemo(
-    () => buildZoomPresets(zoomCapabilities, zoomValue),
+    () => buildCameraZoomPresets(zoomCapabilities, zoomValue),
     [zoomCapabilities, zoomValue]
   );
 
@@ -202,7 +204,7 @@ export default function MealScannerComposer({
 
   async function applyZoom(nextZoom) {
     activateZoomControls();
-    const normalizedZoom = normalizeZoomValue(nextZoom, zoomCapabilities);
+    const normalizedZoom = normalizeCameraZoomValue(nextZoom, zoomCapabilities);
     setZoomValue(normalizedZoom);
 
     const stream = cameraSessionRef.current?.stream || null;
@@ -542,30 +544,6 @@ export default function MealScannerComposer({
         onFallbackAction={showCameraRecovery ? handleCameraRefresh : undefined}
       />
   );
-}
-
-function buildZoomPresets(capabilities, currentZoom = 1) {
-  const presets = [{ label: '1x', value: 1 }];
-
-  if (capabilities?.supported && Number(capabilities.min) <= 0.75) {
-    presets.unshift({ label: '0.5x', value: Math.max(capabilities.min, 0.5) });
-  }
-
-  presets.push({ label: '2x', value: 2 });
-
-  return presets.map((preset) => ({
-    ...preset,
-    value: normalizeZoomValue(preset.value, capabilities),
-    active: Math.abs(normalizeZoomValue(preset.value, capabilities) - normalizeZoomValue(currentZoom, capabilities)) < 0.05,
-  }));
-}
-
-function normalizeZoomValue(value, capabilities = FALLBACK_ZOOM_CAPABILITIES) {
-  const zoom = Number(value);
-  const min = capabilities?.supported ? Number(capabilities.min || 1) : 1;
-  const max = capabilities?.supported ? Number(capabilities.max || 4) : 4;
-  if (!Number.isFinite(zoom)) return min;
-  return Math.min(max, Math.max(min, zoom));
 }
 
 function getTouchDistance(touches) {
