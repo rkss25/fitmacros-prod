@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import {
   AudioModule,
   RecordingPresets,
@@ -48,7 +48,7 @@ function VoiceMeter({
 }) {
   const level = normalizeMetering(metering);
   return (
-    <View accessibilityLabel={`Recording ${formatDuration(durationMillis)}`} style={styles.meterBlock}>
+    <View accessibilityLabel={`Listening ${formatDuration(durationMillis)}`} style={styles.meterBlock}>
       <View pointerEvents="none" style={styles.meterBars}>
         {Array.from({ length: VOICE_METER_BAR_COUNT }, (_, index) => {
           const envelope = 0.35 + Math.abs(Math.sin((index + 1) * 1.7)) * 0.65;
@@ -57,7 +57,7 @@ function VoiceMeter({
         })}
       </View>
       <PreviewText variant="caption" tone="muted" style={styles.timer}>
-        {formatDuration(durationMillis)}
+        Listening · {formatDuration(durationMillis)}
       </PreviewText>
     </View>
   );
@@ -71,16 +71,24 @@ export function VoiceCaptureComposer({
   onComplete: (draft: PreviewAssistedFoodDraft) => void;
 }) {
   const theme = usePreviewTheme();
+  const { height: viewportHeight } = useWindowDimensions();
   const recorder = useAudioRecorder(VOICE_RECORDING_OPTIONS);
   const recorderState = useAudioRecorderState(recorder, 100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
+  const [textFocused, setTextFocused] = useState(false);
+  const [editorExpanded, setEditorExpanded] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const startingRef = useRef(false);
   const closedRef = useRef(false);
   const Mic = previewIcons.voice;
   const Close = previewIcons.close;
   const Send = previewIcons.send;
+  const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
+
+  const voiceModalMinHeight = Math.min(560, Math.max(440, Math.round(viewportHeight * 0.68)));
+  const hasText = Boolean(text.trim());
+  const showExpandedEditor = textFocused || hasText || editorExpanded;
 
   const deactivateRecordingMode = useCallback(async () => {
     try {
@@ -193,6 +201,7 @@ export function VoiceCaptureComposer({
       if (closedRef.current) return;
 
       setText(transcript);
+      setTextFocused(false);
       if (submitAfterTranscription) {
         await submitText(transcript);
       } else {
@@ -208,14 +217,47 @@ export function VoiceCaptureComposer({
   };
 
   const busy = phase === 'starting' || phase === 'transcribing' || phase === 'processing';
-  const canSend = Boolean(text.trim()) && !busy;
+  const canSend = hasText && !busy;
   const statusText = phase === 'starting'
     ? 'Starting microphone…'
     : phase === 'transcribing'
       ? 'Transcribing…'
       : phase === 'processing'
-        ? 'Processing…'
+        ? 'Processing, please wait…'
         : '';
+
+  const micAction = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Start voice recording"
+      onPress={() => void startRecording()}
+      style={({ pressed }) => [
+        styles.composerAction,
+        { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+        pressed && styles.actionPressed,
+      ]}
+    >
+      <Mic size={21} color={theme.colors.neutralIcon} strokeWidth={2.1} />
+    </Pressable>
+  );
+
+  const sendAction = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Send voice or text entry"
+      accessibilityState={{ disabled: !canSend }}
+      disabled={!canSend}
+      onPress={() => void submitText(text)}
+      style={({ pressed }) => [
+        styles.sendAction,
+        { backgroundColor: theme.accent.base },
+        !canSend && styles.actionDisabled,
+        pressed && canSend && styles.actionPressed,
+      ]}
+    >
+      <Send size={21} color="#FFFFFF" strokeWidth={2.4} />
+    </Pressable>
+  );
 
   return (
     <ModalComposerShell
@@ -224,110 +266,132 @@ export function VoiceCaptureComposer({
       showHandle
       closeLabel="Close voice log"
       maxWidth={520}
-      compact
+      minHeight={voiceModalMinHeight}
+      contentFill
       headerDivider={false}
       footerDivider={false}
-      contentGap={previewSpacing.sm}
+      contentGap={0}
       preserveTopOnResize
       onClose={close}
     >
-      <View style={styles.content}>
+      <View style={styles.voiceCanvas}>
         {phase === 'recording' ? (
-          <View style={[styles.recordingPill, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Cancel recording"
-              onPress={() => void cancelRecording()}
-              style={({ pressed }) => [
-                styles.recordingAction,
-                { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-                pressed && styles.actionPressed,
-              ]}
-            >
-              <Close size={20} color={theme.colors.neutralIcon} strokeWidth={2.2} />
-            </Pressable>
+          <View style={[
+            styles.assistantComposer,
+            styles.recordingComposer,
+            { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border },
+          ]}>
+            <View style={styles.recordingRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cancel recording"
+                onPress={() => void cancelRecording()}
+                style={({ pressed }) => [
+                  styles.recordingAction,
+                  { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+                  pressed && styles.actionPressed,
+                ]}
+              >
+                <Close size={20} color={theme.colors.neutralIcon} strokeWidth={2.2} />
+              </Pressable>
 
-            <VoiceMeter
-              metering={recorderState.metering}
-              durationMillis={recorderState.durationMillis}
-              color={theme.accent.foreground}
-            />
+              <VoiceMeter
+                metering={recorderState.metering}
+                durationMillis={recorderState.durationMillis}
+                color={theme.colors.neutralIcon}
+              />
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Stop recording"
-              onPress={() => void finishRecording(false)}
-              style={({ pressed }) => [
-                styles.recordingAction,
-                { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-                pressed && styles.actionPressed,
-              ]}
-            >
-              <View style={[styles.stopGlyph, { backgroundColor: theme.colors.text }]} />
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Stop recording"
+                onPress={() => void finishRecording(false)}
+                style={({ pressed }) => [
+                  styles.recordingAction,
+                  { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+                  pressed && styles.actionPressed,
+                ]}
+              >
+                <View style={[styles.stopGlyph, { backgroundColor: theme.colors.text }]} />
+              </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Send recording"
-              onPress={() => void finishRecording(true)}
-              style={({ pressed }) => [
-                styles.sendAction,
-                { backgroundColor: theme.accent.base },
-                pressed && styles.actionPressed,
-              ]}
-            >
-              <Send size={21} color="#FFFFFF" strokeWidth={2.4} />
-            </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Send recording"
+                onPress={() => void finishRecording(true)}
+                style={({ pressed }) => [
+                  styles.sendAction,
+                  { backgroundColor: theme.accent.base },
+                  pressed && styles.actionPressed,
+                ]}
+              >
+                <Send size={21} color="#FFFFFF" strokeWidth={2.4} />
+              </Pressable>
+            </View>
           </View>
         ) : busy ? (
-          <View style={[styles.busyPill, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
+          <View style={[
+            styles.assistantComposer,
+            styles.processingComposer,
+            { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border },
+          ]}>
             <ActivityIndicator size="small" color={theme.colors.neutralIcon} />
             <PreviewText variant="label">{statusText}</PreviewText>
           </View>
         ) : (
-          <View style={[styles.composerPill, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
+          <View style={[
+            styles.assistantComposer,
+            showExpandedEditor ? styles.expandedComposer : styles.collapsedComposer,
+            editorExpanded && styles.largeComposer,
+            { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border },
+          ]}>
             <TextInput
               value={text}
               onChangeText={(value) => {
                 setText(value);
                 if (errorMessage) setErrorMessage('');
               }}
+              onFocus={() => setTextFocused(true)}
+              onBlur={() => setTextFocused(false)}
               accessibilityLabel="Voice or text food entry"
-              placeholder="Type or speak what you ate or drank"
+              placeholder="Type here"
               placeholderTextColor={theme.colors.textSoft}
               multiline
               maxLength={1200}
-              style={[styles.textInput, { color: theme.colors.text }]}
+              textAlignVertical={showExpandedEditor ? 'top' : 'center'}
+              style={[
+                styles.textInput,
+                showExpandedEditor ? styles.expandedTextInput : styles.collapsedTextInput,
+                editorExpanded && styles.largeTextInput,
+                { color: theme.colors.text },
+              ]}
             />
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Start voice recording"
-              onPress={() => void startRecording()}
-              style={({ pressed }) => [
-                styles.composerAction,
-                { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-                pressed && styles.actionPressed,
-              ]}
-            >
-              <Mic size={21} color={theme.colors.neutralIcon} strokeWidth={2.1} />
-            </Pressable>
+            {showExpandedEditor ? (
+              <View style={styles.expandedActionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={editorExpanded ? 'Reduce writing area' : 'Expand writing area'}
+                  onPress={() => setEditorExpanded((value) => !value)}
+                  style={({ pressed }) => [
+                    styles.composerAction,
+                    { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
+                    pressed && styles.actionPressed,
+                  ]}
+                >
+                  <ExpandEditor size={20} color={theme.colors.neutralIcon} strokeWidth={2} />
+                </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Send voice or text entry"
-              accessibilityState={{ disabled: !canSend }}
-              disabled={!canSend}
-              onPress={() => void submitText(text)}
-              style={({ pressed }) => [
-                styles.sendAction,
-                { backgroundColor: theme.accent.base },
-                !canSend && styles.actionDisabled,
-                pressed && canSend && styles.actionPressed,
-              ]}
-            >
-              <Send size={21} color="#FFFFFF" strokeWidth={2.4} />
-            </Pressable>
+                <View style={styles.trailingActions}>
+                  {micAction}
+                  {sendAction}
+                </View>
+              </View>
+            ) : (
+              <>
+                {micAction}
+                {sendAction}
+              </>
+            )}
           </View>
         )}
 
@@ -342,14 +406,19 @@ export function VoiceCaptureComposer({
 }
 
 const styles = StyleSheet.create({
-  content: {
+  voiceCanvas: {
+    flex: 1,
+    minHeight: 360,
+    justifyContent: 'flex-end',
     gap: previewSpacing.sm,
-    paddingVertical: previewSpacing.xs,
   },
-  composerPill: {
+  assistantComposer: {
+    width: '100%',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  collapsedComposer: {
     minHeight: 58,
     borderRadius: previewRadii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: previewSpacing.xxs,
@@ -357,19 +426,52 @@ const styles = StyleSheet.create({
     paddingRight: 5,
     paddingVertical: 5,
   },
+  expandedComposer: {
+    minHeight: 154,
+    borderRadius: previewRadii.lg,
+    padding: previewSpacing.sm,
+    gap: previewSpacing.xs,
+  },
+  largeComposer: {
+    minHeight: 284,
+  },
   textInput: {
-    flex: 1,
     minWidth: 0,
-    minHeight: previewControlSizes.minimumTouch,
-    maxHeight: 120,
-    paddingTop: 11,
-    paddingBottom: 10,
     paddingHorizontal: 0,
     fontSize: 16,
     lineHeight: 21,
-    textAlignVertical: 'center',
     outlineStyle: 'none',
   } as any,
+  collapsedTextInput: {
+    flex: 1,
+    minHeight: previewControlSizes.minimumTouch,
+    maxHeight: 64,
+    paddingTop: 11,
+    paddingBottom: 10,
+    textAlignVertical: 'center',
+  },
+  expandedTextInput: {
+    minHeight: 84,
+    maxHeight: 112,
+    paddingVertical: previewSpacing.xs,
+  },
+  largeTextInput: {
+    flex: 1,
+    minHeight: 190,
+    maxHeight: 220,
+  },
+  expandedActionRow: {
+    minHeight: previewControlSizes.minimumTouch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: previewSpacing.xs,
+  },
+  trailingActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: previewSpacing.xxs,
+  },
   composerAction: {
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
@@ -387,15 +489,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  recordingPill: {
-    minHeight: 64,
+  recordingComposer: {
+    minHeight: 72,
     borderRadius: previewRadii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    padding: 6,
+  },
+  recordingRow: {
+    minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
     gap: previewSpacing.xs,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
   },
   recordingAction: {
     width: previewControlSizes.minimumTouch,
@@ -408,7 +511,7 @@ const styles = StyleSheet.create({
   },
   meterBlock: {
     flex: 1,
-    minWidth: 84,
+    minWidth: 76,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
@@ -436,10 +539,9 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 3,
   },
-  busyPill: {
-    minHeight: 58,
-    borderRadius: previewRadii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+  processingComposer: {
+    minHeight: 96,
+    borderRadius: previewRadii.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

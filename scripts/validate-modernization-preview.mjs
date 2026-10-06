@@ -286,13 +286,14 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', 'readBrowserZoomCapability', 'normalizedZoom:', 'processingMessageIndex', 'processingMessages =', 'processingStatus:', 'processingStatusCopy', 'processingDetail', 'barcodeProcessingVisual', '<PreviewText variant="section" style={styles.cameraTitle}', 'cameraTitle:', 'Align barcode inside the frame', 'barcodeInstruction:', ">Upload Photo<", ">Flip<", 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
-  for (const token of ['cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
-    if (!overlays.includes(token)) fail(`Shared camera balanced-chrome geometry is missing: ${token}`);
+  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+    if (!overlays.includes(token)) fail(`Shared Photo-baseline camera geometry is missing: ${token}`);
   }
+  if (overlays.includes('style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}\n          onLayout={(event) => setCameraFooterHeight')) fail('Barcode must not own a second footer geometry measurement; it must consume the Photo baseline.');
   for (const forbidden of ['height: 150,', 'height: 235,']) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore asymmetric fixed shade geometry: ${forbidden}`);
   }
-  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
+  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
   }
 }
@@ -525,11 +526,11 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type or speak what you ate or drank"', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
-    if (!voice.includes(token)) fail(`Voice Log assistant-composer/real-recorder contract is missing: ${token}`);
+  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+    if (!voice.includes(token)) fail(`Voice Log large adaptive assistant-composer contract is missing: ${token}`);
   }
-  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard']) {
-    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, close-button, or simulated recorder UX: ${forbidden}`);
+  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', '<ModalComposerShell\n      title=""\n      showCloseButton={false}\n      showHandle\n      closeLabel="Close voice log"\n      maxWidth={520}\n      compact']) {
+    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, compact-shell, close-button, or simulated recorder UX: ${forbidden}`);
   }
 }
 

@@ -1,3 +1,14 @@
+## 2026-10-06 — Align Barcode to Photo baseline and expand Voice assistant composer
+
+- Kept Photo as the camera geometry owner and stopped Barcode from deriving a competing vertical baseline from its shorter barcode-entry footer. Barcode now consumes the normal Photo footer baseline while retaining its shorter/wider guide and barcode-specific input/torch behavior.
+- Extended the canonical modal shell with optional minimum-height and fill-content support so large assistant canvases can reuse the same modal owner without creating a Voice-only shell.
+- Enlarged Voice Log into a substantial handle-only assistant canvas while keeping the idle control itself compact: one pill with Type here, Mic and Send.
+- Focusing or typing expands that same composer to roughly four text rows with actions in its bottom row. A shared maximize/minimize action can expand the writing area further; no second text box or review modal is created.
+- Recording transforms the same composer control into Cancel X, real live metering/status, Stop and Send. Stop returns the transcript into the same expanded editable composer; Send during recording transcribes and submits directly.
+- Starting, transcribing and processing remain inside the same continuous composer surface. Real Expo Audio recording/metering and the Preview-local deterministic transcript/food-understanding seams remain unchanged in scope.
+- Updated the active Modernization architecture and source validator to lock Photo-baseline camera ownership and the large adaptive Voice assistant-composer behavior.
+- No Manual Meal redesign, production scanner-result behavior, Firebase, Brain/domain logic, billing, entitlements, authentication semantics, or production food persistence changed.
+
 ## 2026-10-06 — Balance camera framing and make Voice Log an assistant composer
 
 - Reworked the shared Photo/Barcode camera geometry so the active header and mode-specific footer are measured at runtime, one shade depth is resolved from the larger chrome requirement, and the same depth is applied above and below the live framing area. The dark focus treatment remains, while the Photo and Barcode guides now share a true visual center instead of being pulled by unequal footer height.

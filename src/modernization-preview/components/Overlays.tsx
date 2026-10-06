@@ -92,6 +92,8 @@ type CenteredModalShellProps = ComposerShellProps & {
   contentGap?: number;
   preserveTopOnResize?: boolean;
   contentScrollEnabled?: boolean;
+  minHeight?: number;
+  contentFill?: boolean;
 };
 
 function CenteredModalShell({
@@ -113,6 +115,8 @@ function CenteredModalShell({
   contentGap,
   preserveTopOnResize = false,
   contentScrollEnabled = true,
+  minHeight,
+  contentFill = false,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -192,6 +196,7 @@ function CenteredModalShell({
             {
               maxWidth,
               maxHeight: normalMaxHeight,
+              minHeight: minHeight !== undefined ? Math.min(minHeight, normalMaxHeight) : undefined,
               transform: [{ translateY: dragY }],
             },
           ]}
@@ -205,6 +210,7 @@ function CenteredModalShell({
               variant="floating"
               style={[
                 styles.composerPanel,
+                minHeight !== undefined && { minHeight: Math.min(minHeight, normalMaxHeight) },
                 variant === 'details' && styles.detailsPanel,
                 variant === 'confirmation' && styles.confirmationPanel,
               ]}
@@ -255,9 +261,10 @@ function CenteredModalShell({
                 directionalLockEnabled
                 scrollEnabled={contentScrollEnabled}
                 keyboardShouldPersistTaps="handled"
-                style={styles.composerScroll}
+                style={[styles.composerScroll, contentFill && styles.composerScrollFill]}
                 contentContainerStyle={[
                   styles.composerContent,
+                  contentFill && styles.composerContentFill,
                   compact && styles.compactComposerContent,
                   variant === 'details' && styles.detailsContent,
                   variant === 'confirmation' && styles.confirmationContent,
@@ -323,6 +330,7 @@ const CAMERA_LENS_OPTION_WIDTH = 58;
 const CAMERA_ZOOM_OPTION_WIDTH = 48;
 const CAMERA_ZOOM_INDICATOR_WIDTH = 42;
 const CAMERA_ZOOM_INDICATOR_LEFT = 5;
+const PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT = 140;
 
 type CameraLensOption = {
   id: string;
@@ -640,12 +648,15 @@ export function CameraCaptureShell({
   const cameraTopOffset = Math.max(insets.top + 8, 20);
   const cameraBottomOffset = Math.max(insets.bottom + 12, 20);
   const cameraChromeGap = previewSpacing.md;
+  const cameraLayoutFooterHeight = mode === 'photo'
+    ? cameraFooterHeight
+    : PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT;
   const cameraMaxShadeDepth = Math.max(96, Math.floor((cameraViewportHeight - 280) / 2));
   const cameraShadeDepth = Math.min(
     cameraMaxShadeDepth,
     Math.max(
       cameraTopOffset + cameraHeaderHeight + cameraChromeGap,
-      cameraBottomOffset + cameraFooterHeight + cameraChromeGap,
+      cameraBottomOffset + cameraLayoutFooterHeight + cameraChromeGap,
     ),
   );
 
@@ -926,10 +937,7 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.cameraFooterStatus}>{statusMessage}</PreviewText> : null}
         </View>
       ) : (
-        <View
-          style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}
-          onLayout={(event) => setCameraFooterHeight(event.nativeEvent.layout.height)}
-        >
+        <View style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}>
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
@@ -1003,7 +1011,9 @@ const styles = StyleSheet.create({
   compactComposerTitle: { fontSize: 20, lineHeight: 24 },
   edgeDismiss: { position: 'absolute', top: 12, right: 12 },
   composerScroll: { flexShrink: 1, minHeight: 0 },
+  composerScrollFill: { flexGrow: 1 },
   composerContent: { padding: previewSpacing.md, gap: previewSpacing.sm },
+  composerContentFill: { flexGrow: 1 },
   compactComposerContent: { paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.sm, gap: previewSpacing.xs },
   handleComposerContent: { paddingTop: previewSpacing.xl },
   metadataComposerContent: { paddingTop: previewSpacing.xxl },
