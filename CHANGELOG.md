@@ -1,4 +1,16 @@
-## 2026-10-06 — M3 cross-platform capability boundaries
+## 2026-10-06 — M3 semantic / view-model boundaries
+
+- Added a deterministic `src/modernization-preview/view-models/**` layer so Preview semantic fixtures/selectors sit between temporary Preview state and shared presentation.
+- Moved Insights Overall Progress score/status/dimensions/note, trend datasets/KPIs and Guide copy out of `PreviewInsightsScreen.tsx` into `insightsViewModel.ts`.
+- Moved Simulator projected status/weight, KPI values, projection paths, scenario summary, advanced-influence labels and Guide copy out of the renderer into `projectionViewModel.ts`; no production projection engine or Brain logic was imported.
+- Moved Quick Log Top Picks meal-period/ranking logic into `foodViewModel.ts` and made its reference meal period deterministic for Preview review rather than dependent on the viewer's current clock.
+- Moved History daily aggregation, synthetic fallback records, total/average summary values, Adjustment aggregation and date derivation into `historyViewModel.ts`.
+- Added focused semantic view-model tests and expanded the Modernization Preview test command to include them.
+- Hardened Preview source validation so the three renderers cannot reclaim these semantics and Preview view models cannot import production Insights/Projection/Brain/store/Firebase ownership.
+- Corrected the immediately preceding cross-platform capability changelog/deletion headings from M3 to M2; that prior implementation remains unchanged.
+- No production Brain/domain calculations, Firebase, billing, auth, persistence, platform capability behavior, Today composition, shared component visuals, dependencies or lockfiles changed.
+
+## 2026-10-06 — M2 cross-platform capability boundaries
 
 - Moved Modernization camera provider mechanics behind `src/platform/camera/**`: Preview UI no longer imports Expo Camera, browser MediaStream/scanner helpers, DOM video creation, zoom/torch helpers, or frame-capture utilities directly.
 - Added platform camera preview contracts/implementations that preserve the existing web Photo MediaStream path, current web Barcode provider, native Expo Camera path, native lens discovery, flash/torch behavior, zoom capability handoff, and capture/backdrop behavior.

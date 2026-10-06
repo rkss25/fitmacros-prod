@@ -24,6 +24,12 @@ const required = [
   'src/modernization-preview/state/previewReducer.ts',
   'src/modernization-preview/state/onboardingModel.ts',
   'src/modernization-preview/state/PreviewStateProvider.tsx',
+  'src/modernization-preview/view-models/semanticFixtures.ts',
+  'src/modernization-preview/view-models/insightsViewModel.ts',
+  'src/modernization-preview/view-models/projectionViewModel.ts',
+  'src/modernization-preview/view-models/foodViewModel.ts',
+  'src/modernization-preview/view-models/historyViewModel.ts',
+  'src/modernization-preview/view-models/previewViewModels.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
   'src/modernization-preview/components/AppPatterns.tsx',
@@ -74,6 +80,8 @@ const forbiddenImports = [
   '@/data/firebase', '@/lib/firebase', 'firebase/', '@react-native-firebase',
   '@/core/engine', '../core/engine', '../../core/engine',
   '@/runtime/auth', '@/lib/billing', '@/platform/auth', 'react-native-purchases',
+  '@/features/insights', '../features/insights', '../../features/insights',
+  '@/features/projection', '../features/projection', '../../features/projection',
   'recharts',
 ];
 for (const absolute of previewFiles) {
@@ -459,11 +467,11 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildTopPicks', 'getTimeOfDayCategory', "!log.id.startsWith('preview-log-')", 'quickLogLibrary', 'AuthenticatedScrollJumpAction', 'floatingOverlay={quickLogLibrary ? <AuthenticatedScrollJumpAction enabled /> : undefined}', 'count={sectionItems.length}', 'pageSize={quickLogLibrary ? 10', "revealMode={quickLogLibrary ? 'paged' : 'all'}"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildPreviewFoodDiscoveryViewModel', 'foodDiscovery.topPicks', 'quickLogLibrary', 'AuthenticatedScrollJumpAction', 'floatingOverlay={quickLogLibrary ? <AuthenticatedScrollJumpAction enabled /> : undefined}', 'count={sectionItems.length}', 'pageSize={quickLogLibrary ? 10', "revealMode={quickLogLibrary ? 'paged' : 'all'}"]) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
-  for (const forbidden of ['libraryExpanded', 'librarySectionRef', 'SectionReturnToTopAction', 'AuthenticatedScrollToTopAction', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'viewControl={canToggleLibrary', 'QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
-    if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore the retired filter/dock/category-popover structure: ${forbidden}`);
+  for (const forbidden of ['function buildTopPicks(', 'function getTimeOfDayCategory(', "new Date().getHours()", "!log.id.startsWith('preview-log-')", 'libraryExpanded', 'librarySectionRef', 'SectionReturnToTopAction', 'AuthenticatedScrollToTopAction', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'viewControl={canToggleLibrary', 'QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
+    if (foodScreen.includes(forbidden)) fail(`Quick Log must not restore screen-owned semantic/filter/dock/category-popover logic: ${forbidden}`);
   }
   if (foodScreen.includes('pressEffect="pop"')) fail('Manage entry-row action must rely on IconButton shared feedback without the retired per-call pressEffect override.');
 }
@@ -1299,6 +1307,73 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   for (const forbidden of ['theme.shadows.raised', 'backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border']) if (sharedOverlays.includes(forbidden)) fail(`Overlay shells must not reconstruct floating-surface styling: ${forbidden}`);
 }
 
+const semanticViewModelFiles = [
+  'src/modernization-preview/view-models/semanticFixtures.ts',
+  'src/modernization-preview/view-models/insightsViewModel.ts',
+  'src/modernization-preview/view-models/projectionViewModel.ts',
+  'src/modernization-preview/view-models/foodViewModel.ts',
+  'src/modernization-preview/view-models/historyViewModel.ts',
+];
+for (const file of semanticViewModelFiles) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  for (const forbidden of ['core/engine', 'features/insights', 'features/projection', '/stores/', 'data/firebase', 'lib/firebase']) {
+    if (source.includes(forbidden)) fail(`${file} must stay deterministic/Preview-local and cannot import production semantic/runtime ownership: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/view-models/insightsViewModel.ts')) {
+  const insightsViewModel = read('src/modernization-preview/view-models/insightsViewModel.ts');
+  for (const token of ['buildPreviewInsightsViewModel', 'overallProgress', 'buildTrendKpis', 'Avg. difference', 'This period', 'Avg. rate']) {
+    if (!insightsViewModel.includes(token)) fail(`Preview Insights view-model contract is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/view-models/projectionViewModel.ts')) {
+  const projectionViewModel = read('src/modernization-preview/view-models/projectionViewModel.ts');
+  for (const token of ['buildPreviewProjectionViewModel', 'projectedWeight', 'scenarioSummary', 'influences', 'recoveryLabel', 'projectionSeries']) {
+    if (!projectionViewModel.includes(token)) fail(`Preview Projection view-model contract is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/view-models/foodViewModel.ts')) {
+  const foodViewModel = read('src/modernization-preview/view-models/foodViewModel.ts');
+  for (const token of ['buildPreviewFoodDiscoveryViewModel', 'getPreviewMealCategoryForHour', 'buildPreviewTopPicks', "!log.id.startsWith('preview-log-')", 'timeMatch ? 1200', 'item.favorite ? 900']) {
+    if (!foodViewModel.includes(token)) fail(`Preview Food discovery view-model contract is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/view-models/historyViewModel.ts')) {
+  const historyViewModel = read('src/modernization-preview/view-models/historyViewModel.ts');
+  for (const token of ['buildPreviewHistoryViewModel', 'buildDailyBreakdown', 'sumFoodLogs', 'fallbackFoods', '1842 + index * 43', 'shiftPreviewHistoryDate']) {
+    if (!historyViewModel.includes(token)) fail(`Preview History view-model contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/screens/PreviewInsightsScreen.tsx')) {
+  const insightsScreen = read('src/modernization-preview/screens/PreviewInsightsScreen.tsx');
+  for (const token of ['buildPreviewInsightsViewModel', 'buildPreviewProjectionViewModel', 'insightsViewModel.overallProgress', 'projectionViewModel.outlook', 'projectionViewModel.influences']) {
+    if (!insightsScreen.includes(token)) fail(`Insights renderer must consume Preview semantic view models: ${token}`);
+  }
+  for (const forbidden of ['const TREND_VALUES', 'score={84}', 'status="On track"', 'projectedWeight="75.6 kg"', 'status="Likely to reach goal"', 'function formatBias(', 'function recoveryLabel(', 'function titleCase(']) {
+    if (insightsScreen.includes(forbidden)) fail(`Insights renderer must not own product/fixture semantics: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/screens/PreviewHistoryScreen.tsx')) {
+  const historyScreen = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
+  for (const token of ['buildPreviewHistoryViewModel', 'shiftPreviewHistoryDate', 'historyViewModel.dailyData', 'historyViewModel.summaryMetrics', 'historyViewModel.adjustmentTotals']) {
+    if (!historyScreen.includes(token)) fail(`History renderer must consume the Preview History view model: ${token}`);
+  }
+  for (const forbidden of ['function buildDailyBreakdown(', '42680', '1842 + index', 'function shiftDate(', 'function formatLongDate(', 'function formatShortDate(']) {
+    if (historyScreen.includes(forbidden)) fail(`History renderer must not own aggregation/fallback semantics: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/view-models/previewViewModels.test.ts')) {
+  const viewModelTests = read('src/modernization-preview/view-models/previewViewModels.test.ts');
+  for (const token of ['keeps Insights semantics deterministic', 'keeps Simulator presentation semantics', 'makes Top Picks deterministic', 'owns History aggregation']) {
+    if (!viewModelTests.includes(token)) fail(`Preview semantic view-model regression coverage is missing: ${token}`);
+  }
+}
+
 const sharedConsumers = [
   ['src/modernization-preview/screens/PreviewFoodScreen.tsx', ['FoodWorkspace', 'QuickLogMethodGrid', 'FoodShelfCarousel', 'FoodLogActionButton']],
   ['src/modernization-preview/screens/PreviewInsightsScreen.tsx', ['InsightsOverallProgressHero', 'InsightsTrendExplorer', 'SimulatorOutlookHero', 'ScenarioSummaryCard', 'SimulatorInfluenceGrid']],
@@ -1447,6 +1522,7 @@ for (const file of ['src/modernization-preview/components/FoodWorkspace.tsx', 's
 if (exists('package.json')) {
   const packageJson = read('package.json');
   if (!packageJson.includes('"expo-audio": "~57.0.5"')) fail('Voice Log requires the SDK-57 expo-audio dependency.');
+  if (!packageJson.includes('vitest run src/modernization-preview/state src/modernization-preview/view-models')) fail('Modernization Preview tests must include semantic view-model coverage.');
 }
 if (exists('app.config.ts')) {
   const appConfig = read('app.config.ts');

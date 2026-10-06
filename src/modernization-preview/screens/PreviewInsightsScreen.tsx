@@ -1,29 +1,30 @@
 import { useMemo, useState } from 'react';
+
+import { InsightsOverallProgressHero, InsightsTrendExplorer } from '../components/Analytics';
+import { SectionCard } from '../components/Cards';
+import { CountPill, RangeSelector, SegmentedControl } from '../components/Controls';
+import { GuideSection } from '../components/Expandable';
+import { AuthenticatedScreenShell } from '../components/Shells';
+import { ScenarioSummaryCard, SimulatorInfluenceGrid, SimulatorOutlookHero } from '../components/Simulator';
+import { ProjectionPathChart, type PreviewChartSeries } from '../charts/TrendChartShell';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewInsightsMode, PreviewRangeSelection } from '../state/types';
-import { AuthenticatedScreenShell } from '../components/Shells';
-import { SegmentedControl, RangeSelector, CountPill } from '../components/Controls';
-import { SectionCard } from '../components/Cards';
-import { GuideSection } from '../components/Expandable';
-import { ProjectionPathChart, type PreviewChartSeries } from '../charts/TrendChartShell';
-import { InsightsOverallProgressHero, InsightsTrendExplorer } from '../components/Analytics';
-import { ScenarioSummaryCard, SimulatorInfluenceGrid, SimulatorOutlookHero } from '../components/Simulator';
-
+import {
+  buildPreviewInsightsViewModel,
+  type PreviewInsightMetric,
+} from '../view-models/insightsViewModel';
+import {
+  buildPreviewProjectionViewModel,
+  type PreviewProjectionKpiTone,
+  type PreviewProjectionTone,
+} from '../view-models/projectionViewModel';
 
 type InsightRange = PreviewRangeSelection;
-type Metric = 'Calories' | 'Protein' | 'Carbs' | 'Fat' | 'Weight';
+type Metric = PreviewInsightMetric;
 
 const INSIGHT_RANGES = ['1W', '1M', '3M', '6M', '1Y'].map((value) => ({ value: value as InsightRange, label: value }));
 const TREND_METRICS = ['Calories', 'Protein', 'Carbs', 'Fat', 'Weight'].map((value) => ({ value: value as Metric, label: value }));
-
-const TREND_VALUES: Record<Metric, { actual: number[]; target: number[]; unit: string }> = {
-  Calories: { actual: [2380, 2210, 2240, 2050, 1860, 1810, 1842], target: [2000, 2000, 2000, 2000, 2000, 2000, 2000], unit: 'kcal' },
-  Protein: { actual: [128, 145, 137, 152, 148, 141, 142], target: [150, 150, 150, 150, 150, 150, 150], unit: 'g' },
-  Carbs: { actual: [226, 211, 219, 204, 198, 210, 206], target: [220, 220, 220, 220, 220, 220, 220], unit: 'g' },
-  Fat: { actual: [67, 72, 66, 69, 62, 64, 65], target: [70, 70, 70, 70, 70, 70, 70], unit: 'g' },
-  Weight: { actual: [79.4, 79.1, 78.9, 78.6, 78.4, 78.3, 78.2], target: [72, 72, 72, 72, 72, 72, 72], unit: 'kg' },
-};
 
 export default function PreviewInsightsScreen() {
   const theme = usePreviewTheme();
@@ -31,41 +32,43 @@ export default function PreviewInsightsScreen() {
   const [metric, setMetric] = useState<Metric>('Calories');
   const mode = state.insightsMode;
 
+  const insightsViewModel = useMemo(
+    () => buildPreviewInsightsViewModel({ profile: state.profile, metric }),
+    [metric, state.profile],
+  );
+  const projectionViewModel = useMemo(
+    () => buildPreviewProjectionViewModel(state.simulator),
+    [state.simulator],
+  );
+
   const trendSeries = useMemo<PreviewChartSeries[]>(() => {
-    const color = metric === 'Calories' ? theme.metrics.calories : metric === 'Protein' ? theme.metrics.protein : metric === 'Carbs' ? theme.metrics.carbs : metric === 'Fat' ? theme.metrics.fats : theme.accent.foreground;
-    const values = TREND_VALUES[metric];
-    return [
-      { key: 'actual', label: `Actual ${metric.toLowerCase()}`, color, showPoints: true, values: values.actual },
-      { key: 'target', label: `Target ${metric.toLowerCase()}`, color: theme.colors.textMuted, values: values.target },
-    ];
-  }, [metric, theme]);
+    const metricColor = metric === 'Calories'
+      ? theme.metrics.calories
+      : metric === 'Protein'
+        ? theme.metrics.protein
+        : metric === 'Carbs'
+          ? theme.metrics.carbs
+          : metric === 'Fat'
+            ? theme.metrics.fats
+            : theme.accent.foreground;
 
-  const trendKpis = useMemo(() => {
-    const values = TREND_VALUES[metric];
-    if (metric === 'Weight') return [
-      { label: 'Current', value: `${values.actual.at(-1)?.toFixed(1)} kg` },
-      { label: 'This period', value: '−1.2 kg' },
-      { label: 'Avg. rate', value: '−0.3 kg/wk' },
-    ];
-    const average = values.actual.reduce((sum, value) => sum + value, 0) / values.actual.length;
-    const target = values.target[0];
-    const difference = average - target;
-    const format = (value: number) => metric === 'Calories' ? `${Math.round(value).toLocaleString()} kcal` : `${Math.round(value)} g`;
-    return [
-      { label: 'Daily avg.', value: format(average) },
-      { label: 'Target', value: format(target) },
-      { label: 'Avg. difference', value: `${difference >= 0 ? '+' : '−'}${format(Math.abs(difference))}` },
-    ];
-  }, [metric]);
+    return insightsViewModel.trend.series.map((series) => ({
+      key: series.key,
+      label: series.label,
+      color: series.role === 'target' ? theme.colors.textMuted : metricColor,
+      showPoints: series.showPoints,
+      values: [...series.values],
+    }));
+  }, [insightsViewModel.trend.series, metric, theme]);
 
-  const scenarioSummary = [
-    { label: 'Calories', value: `${state.simulator.calories} kcal` },
-    { label: 'Protein', value: `${state.simulator.proteinG} g` },
-    { label: 'Carbs', value: `${state.simulator.carbsG} g` },
-    { label: 'Fat', value: `${state.simulator.fatG} g` },
-    { label: 'Activity', value: titleCase(state.simulator.activityLevel) },
-    { label: 'Horizon', value: `${state.simulator.horizonWeeks} weeks` },
-  ];
+  const projectionSeries = useMemo<PreviewChartSeries[]>(() => (
+    projectionViewModel.projection.series.map((series) => ({
+      key: series.key,
+      label: series.label,
+      color: resolveProjectionToneColor(series.tone, theme),
+      values: [...series.values],
+    }))
+  ), [projectionViewModel.projection.series, theme]);
 
   return (
     <AuthenticatedScreenShell activeRoute="insights">
@@ -75,79 +78,101 @@ export default function PreviewInsightsScreen() {
         onChange={(value) => dispatch({ type: 'SET_INSIGHTS_MODE', mode: value })}
         options={[{ value: 'insights', label: 'Insights' }, { value: 'simulator', label: 'Simulator' }]}
       />
+
       {mode === 'insights' ? (
         <>
-          <RangeSelector<InsightRange> accessibilityLabel="Insights range" value={state.insightsRange} onChange={(range) => dispatch({ type: 'SET_INSIGHTS_RANGE', range })} options={INSIGHT_RANGES} customSelected={state.insightsRange === 'custom'} customRange={state.insightsCustomRange} maximumDate="2026-09-27" onCustomRangeChange={(customRange) => dispatch({ type: 'SET_INSIGHTS_RANGE', range: 'custom', customRange })} />
+          <RangeSelector<InsightRange>
+            accessibilityLabel="Insights range"
+            value={state.insightsRange}
+            onChange={(range) => dispatch({ type: 'SET_INSIGHTS_RANGE', range })}
+            options={INSIGHT_RANGES}
+            customSelected={state.insightsRange === 'custom'}
+            customRange={state.insightsCustomRange}
+            maximumDate="2026-09-27"
+            onCustomRangeChange={(customRange) => dispatch({ type: 'SET_INSIGHTS_RANGE', range: 'custom', customRange })}
+          />
           <InsightsOverallProgressHero
-            score={84}
-            status="On track"
-            currentWeight={`${state.profile.currentWeightKg.toFixed(1)} kg`}
-            targetWeight={`${state.profile.targetWeightKg.toFixed(1)} kg`}
-            dimensions={[
-              { label: 'Completeness', score: 90, detail: '28 / 30 days logged' },
-              { label: 'Consistency', score: 87, detail: 'Based on logged days' },
-              { label: 'Adherence', score: 82, detail: 'On-target days' },
-            ]}
-            note="You're making good progress with your nutrition and activity."
+            score={insightsViewModel.overallProgress.score}
+            status={insightsViewModel.overallProgress.status}
+            currentWeight={insightsViewModel.overallProgress.currentWeight}
+            targetWeight={insightsViewModel.overallProgress.targetWeight}
+            dimensions={insightsViewModel.overallProgress.dimensions}
+            note={insightsViewModel.overallProgress.note}
           />
           <InsightsTrendExplorer<Metric>
             metric={metric}
             metrics={TREND_METRICS}
             onMetricChange={setMetric}
             series={trendSeries}
-            labels={['Aug 26', 'Sep 2', 'Sep 9', 'Sep 16', 'Sep 23', 'Sep 27', 'Sep 30']}
-            summary="Actual vs Target"
-            kpis={trendKpis}
+            labels={insightsViewModel.trend.labels}
+            summary={insightsViewModel.trend.summary}
+            kpis={insightsViewModel.trend.kpis}
           />
-          <GuideSection primaryTitle="You're making good progress!" primaryDetail="Your recent data shows steady progress toward your nutrition and weight goals." items={['Your logging coverage is strong enough to reveal useful patterns.', 'Your calorie intake has stayed close to target on most logged days.', 'Keep aiming for steady adherence rather than perfect days.']} />
+          <GuideSection
+            primaryTitle={insightsViewModel.guide.primaryTitle}
+            primaryDetail={insightsViewModel.guide.primaryDetail}
+            items={insightsViewModel.guide.items}
+          />
         </>
       ) : (
         <>
           <SimulatorOutlookHero
-            currentWeight={`${state.simulator.currentWeightKg.toFixed(1)} kg`}
-            projectedWeight="75.6 kg"
-            status="Likely to reach goal"
-            kpis={[
-              { label: 'Avg. weekly change', value: '−0.22 kg', icon: 'activity', color: theme.accent.foreground },
-              { label: 'Estimated time to goal', value: `${state.simulator.horizonWeeks} weeks`, icon: 'calendar', color: theme.status.info },
-              { label: 'Avg. daily calories', value: `${state.simulator.calories.toLocaleString()} kcal`, icon: 'calories', color: theme.metrics.calories },
-            ]}
+            currentWeight={projectionViewModel.outlook.currentWeight}
+            projectedWeight={projectionViewModel.outlook.projectedWeight}
+            status={projectionViewModel.outlook.status}
+            kpis={projectionViewModel.outlook.kpis.map((item) => ({
+              label: item.label,
+              value: item.value,
+              icon: item.icon,
+              color: resolveProjectionKpiToneColor(item.tone, theme),
+            }))}
             onExport={() => dispatch({ type: 'SET_TOAST', message: 'Report ready' })}
           />
-          <SectionCard title="Projected Weight" trailing={<CountPill tone="neutral">{state.simulator.horizonWeeks} weeks</CountPill>}>
+          <SectionCard
+            title="Projected Weight"
+            trailing={<CountPill tone="neutral">{state.simulator.horizonWeeks} weeks</CountPill>}
+          >
             <ProjectionPathChart
               title="Weight projection"
-              labels={['0', '2', '4', '6', '8', '10', '12']}
-              summary="Weeks"
+              labels={projectionViewModel.projection.labels}
+              summary={projectionViewModel.projection.summary}
               embedded
-              series={[
-                { key: 'baseline', label: 'Baseline', color: theme.colors.textMuted, values: [78.2, 78.0, 77.8, 77.5, 77.2, 76.9, 76.7] },
-                { key: 'sustainable', label: 'Sustainable', color: theme.metrics.carbs, values: [78.2, 77.7, 77.2, 76.7, 76.3, 76.0, 75.8] },
-                { key: 'adaptive', label: 'Adaptive', color: theme.status.info, values: [78.2, 77.5, 76.8, 76.2, 75.8, 75.7, 75.6] },
-                { key: 'target', label: 'Target', color: theme.accent.foreground, values: [75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0] },
-              ]}
+              series={projectionSeries}
             />
           </SectionCard>
-          <ScenarioSummaryCard items={scenarioSummary} onEdit={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'edit-scenario' } })} />
+          <ScenarioSummaryCard
+            items={projectionViewModel.scenarioSummary}
+            onEdit={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'edit-scenario' } })}
+          />
           <SectionCard title="Advanced Influences" subtitle="Scenario assumptions">
-            <SimulatorInfluenceGrid
-              items={[
-                { label: 'Execution', value: `${Math.round(state.simulator.execution * 100)}%`, icon: 'activity' },
-                { label: 'Calorie bias', value: formatBias(state.simulator.calorieBias), icon: 'calories' },
-                { label: 'Activity bias', value: formatBias(state.simulator.activityBias), icon: 'activity' },
-                { label: 'Protein bias', value: formatBias(state.simulator.proteinBias), icon: 'protein' },
-                { label: 'Recovery', value: recoveryLabel(state.simulator.recoveryQuality), icon: 'status' },
-              ]}
-            />
+            <SimulatorInfluenceGrid items={projectionViewModel.influences} />
           </SectionCard>
-          <GuideSection primaryTitle="You're likely to reach your goal" primaryDetail="This scenario remains reachable if the assumptions are followed consistently." items={['Maintain consistency and adjust based on observed progress.', 'Use the projected paths as guidance rather than guaranteed outcomes.', 'This simulation does not change your saved targets.']} />
+          <GuideSection
+            primaryTitle={projectionViewModel.guide.primaryTitle}
+            primaryDetail={projectionViewModel.guide.primaryDetail}
+            items={projectionViewModel.guide.items}
+          />
         </>
       )}
     </AuthenticatedScreenShell>
   );
 }
 
-function formatBias(value: number) { return value === 0 ? '0%' : `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`; }
-function recoveryLabel(value: number) { return value >= 0.85 ? 'Normal' : value >= 0.65 ? 'Moderate' : 'Low'; }
-function titleCase(value: string) { return value.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function resolveProjectionToneColor(
+  tone: PreviewProjectionTone,
+  theme: ReturnType<typeof usePreviewTheme>,
+) {
+  if (tone === 'muted') return theme.colors.textMuted;
+  if (tone === 'carbs') return theme.metrics.carbs;
+  if (tone === 'info') return theme.status.info;
+  return theme.accent.foreground;
+}
 
+function resolveProjectionKpiToneColor(
+  tone: PreviewProjectionKpiTone,
+  theme: ReturnType<typeof usePreviewTheme>,
+) {
+  if (tone === 'info') return theme.status.info;
+  if (tone === 'calories') return theme.metrics.calories;
+  return theme.accent.foreground;
+}

@@ -1,4 +1,10 @@
-## 2026-10-06 — M3 Preview provider-leak cleanup
+## 2026-10-06 — M3 screen-owned semantic logic relocation
+
+Removed screen-local ownership of Insights/Simulator semantic fixture outputs, Quick Log Top Picks ranking/time-period logic, and History aggregation/fallback generation from the three Modernization renderer files.
+
+The behavior was not deleted. Deterministic Preview-only replacements now live under `src/modernization-preview/view-models/**`, and screens consume those outputs through the existing shared presentation components. No production Brain/projection engine, Firebase, store, billing, auth, persistence or product capability was removed or replaced.
+
+## 2026-10-06 — M2 Preview provider-leak cleanup
 
 Removed the Preview-owned `src/modernization-preview/foundation/useVisualKeyboardViewport.ts` owner after migrating its web `visualViewport` behavior and native fallback into `src/platform/keyboard/**`.
 

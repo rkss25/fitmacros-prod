@@ -10,7 +10,7 @@ The Modernization Preview is an isolated, mock-data environment for reviewing th
 
 ## Architecture boundary
 
-Reusable Preview UI structure belongs under `src/modernization-preview/components/**` and shared foundation behavior belongs under `src/modernization-preview/foundation/**`. Screen files own route composition, local view state, filtering and binding of Preview state to shared components. Repeated geometry or interaction structure must not be recreated screen by screen. `PreviewOverlayHost` is routing-only: Search, food/meal, history/weight and destructive-confirmation content live in focused overlay modules while consuming the same shared modal foundation.
+Reusable Preview UI structure belongs under `src/modernization-preview/components/**`, shared foundation behavior belongs under `src/modernization-preview/foundation/**`, and deterministic presentation semantics/selectors belong under `src/modernization-preview/view-models/**`. Screen files own route composition, local display state, interaction dispatch, theme decoration and binding of view-model outputs to shared components. They must not author Brain-like scores, guidance, projection outcomes, ranking rules or history aggregation/fallback logic. `PreviewOverlayHost` is routing-only: Search, food/meal, history/weight and destructive-confirmation content live in focused overlay modules while consuming the same shared modal foundation.
 
 The primary shared ownership stack is:
 
@@ -40,6 +40,26 @@ Today is composed from:
 4. the shared Food Log `RecordSection -> RecordList -> FoodEntryRow` stack.
 
 Food Log uses shared keyed mutation/reveal behavior, shared semantic nutrition metrics and the shared destructive record action. Food name/image sub-actions open the shared Food Details composer.
+
+## Semantic / view-model ownership
+
+Preview remains intentionally isolated from production stores, Firebase, auth, billing and Brain runtime. That isolation does not make screens alternate product engines.
+
+The current Preview semantic flow is:
+
+`deterministic Preview fixture/state -> Preview view model/selector -> shared presentation component`
+
+Current owners:
+
+- `view-models/insightsViewModel.ts` — Overall Progress fixture outputs, trend values/KPIs and Guide semantics;
+- `view-models/projectionViewModel.ts` — Simulator outlook/status, projection paths, scenario summary, advanced influence labels and Guide semantics;
+- `view-models/foodViewModel.ts` — deterministic reference meal period and Top Picks ranking;
+- `view-models/historyViewModel.ts` — daily aggregation, deterministic fallback days, summary totals/averages, Adjustment aggregation and date derivation;
+- `view-models/semanticFixtures.ts` — explicit deterministic mock semantic outputs used by those builders.
+
+These Preview owners imitate the shape and layering of canonical production view-model/domain output without importing production `src/features/insights/**`, `src/features/projection/**`, `src/core/engine/**` or authenticated stores. They are review fixtures/selectors, not a second source of truth for Brain scoring or production simulation logic.
+
+Screens may map semantic tone roles to current theme colors/icons, choose a visible metric/range/mode and dispatch user intent. They must not recompute or reinterpret the semantic outputs.
 
 ## Food workspace
 

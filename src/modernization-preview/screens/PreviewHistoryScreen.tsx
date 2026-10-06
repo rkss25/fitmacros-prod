@@ -1,18 +1,23 @@
 import { useMemo, useState } from 'react';
 
+import { HistorySummaryHero, NutritionSummaryHero } from '../components/Analytics';
+import { CircularActionButton, PageAction } from '../components/Button';
+import { DateNavigator, RangeSelector, SegmentedControl } from '../components/Controls';
+import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
+import { RecordList, RecordRemoveAction, RecordSection } from '../components/Records';
+import { AuthenticatedScreenShell } from '../components/Shells';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { PreviewHistoryMode, PreviewRangeSelection } from '../state/types';
-import { AuthenticatedScreenShell } from '../components/Shells';
-import { SegmentedControl, RangeSelector, DateNavigator } from '../components/Controls';
-import { HistorySummaryHero, NutritionSummaryHero } from '../components/Analytics';
-import { DailyBreakdownRow, FoodEntryRow } from '../components/DomainRows';
-import { PageAction, CircularActionButton } from '../components/Button';
-import { RecordList, RecordRemoveAction, RecordSection } from '../components/Records';
+import {
+  buildPreviewHistoryViewModel,
+  shiftPreviewHistoryDate,
+  type PreviewHistorySummaryMode,
+} from '../view-models/historyViewModel';
 
 type HistoryRange = PreviewRangeSelection;
-type SummaryMode = 'total' | 'average';
+type SummaryMode = PreviewHistorySummaryMode;
 
 export default function PreviewHistoryScreen() {
   const theme = usePreviewTheme();
@@ -20,16 +25,32 @@ export default function PreviewHistoryScreen() {
   const [summaryMode, setSummaryMode] = useState<SummaryMode>('total');
   const Forward = previewIcons.forward;
 
-  const dailyData = useMemo(() => buildDailyBreakdown(state.foodLogs), [state.foodLogs]);
-  const adjustmentLogs = state.foodLogs
-    .filter((item) => item.timestamp.startsWith(state.adjustmentDate))
-    .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
-  const adjustmentTotals = adjustmentLogs.reduce((sum, item) => ({
-    calories: sum.calories + item.calories,
-    protein: sum.protein + item.proteinG,
-    carbs: sum.carbs + item.carbsG,
-    fats: sum.fats + item.fatG,
-  }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
+  const historyViewModel = useMemo(
+    () => buildPreviewHistoryViewModel({
+      foodLogs: state.foodLogs,
+      adjustmentDate: state.adjustmentDate,
+      summaryMode,
+    }),
+    [state.adjustmentDate, state.foodLogs, summaryMode],
+  );
+
+  const summaryMetrics = historyViewModel.summaryMetrics.map((metric) => ({
+    ...metric,
+    color: metric.label === 'Calories'
+      ? theme.metrics.calories
+      : metric.label === 'Protein'
+        ? theme.metrics.protein
+        : metric.label === 'Carbs'
+          ? theme.metrics.carbs
+          : theme.metrics.fats,
+    icon: metric.label === 'Calories'
+      ? <previewIcons.calories size={18} color={theme.metrics.calories} />
+      : metric.label === 'Protein'
+        ? <previewIcons.protein size={18} color={theme.metrics.protein} />
+        : metric.label === 'Carbs'
+          ? <previewIcons.carbs size={18} color={theme.metrics.carbs} />
+          : <previewIcons.fats size={18} color={theme.metrics.fats} />,
+  }));
 
   return (
     <AuthenticatedScreenShell activeRoute="history">
@@ -49,69 +70,85 @@ export default function PreviewHistoryScreen() {
             options={['1W', '1M', '3M', '6M', '1Y'].map((value) => ({ value: value as HistoryRange, label: value }))}
             customSelected={state.historyRange === 'custom'}
             customRange={state.historyCustomRange}
-            maximumDate="2026-09-27"
+            maximumDate={historyViewModel.historyMaximumDate}
             onCustomRangeChange={(customRange) => dispatch({ type: 'SET_HISTORY_RANGE', range: 'custom', customRange })}
           />
           <HistorySummaryHero
             rangeLabel={state.historyRange}
             mode={summaryMode}
             onModeChange={setSummaryMode}
-            metrics={[
-              { label: 'Calories', value: 42680 * (summaryMode === 'average' ? 1 / 30 : 1), target: 60000 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'kcal', color: theme.metrics.calories, icon: <previewIcons.calories size={18} color={theme.metrics.calories} /> },
-              { label: 'Protein', value: 3720 * (summaryMode === 'average' ? 1 / 30 : 1), target: 4500 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.protein, icon: <previewIcons.protein size={18} color={theme.metrics.protein} /> },
-              { label: 'Carbs', value: 4050 * (summaryMode === 'average' ? 1 / 30 : 1), target: 7500 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.carbs, icon: <previewIcons.carbs size={18} color={theme.metrics.carbs} /> },
-              { label: 'Fat', value: 1440 * (summaryMode === 'average' ? 1 / 30 : 1), target: 2100 * (summaryMode === 'average' ? 1 / 30 : 1), unit: 'g', color: theme.metrics.fats, icon: <previewIcons.fats size={18} color={theme.metrics.fats} /> },
-            ]}
+            metrics={summaryMetrics}
           />
           <RecordSection
             title="Daily Breakdown"
             icon={<previewIcons.calendar size={18} color={theme.accent.foreground} />}
-            count={dailyData.length}
+            count={historyViewModel.dailyData.length}
             collapsible
           >
-            <RecordList items={dailyData} keyExtractor={(day) => day.dateKey} emptyText="No days logged." renderItem={(day) => (
-              <DailyBreakdownRow
-                date={day.label}
-                foods={day.foods}
-                calories={day.calories}
-                proteinG={day.protein}
-                carbsG={day.carbs}
-                fatG={day.fats}
-                trailing={(
-                  <CircularActionButton
-                    label={`View ${day.label}`}
-                    tone="neutral"
-                    size={30}
-                    onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'history-day', date: day.dateKey } })}
-                    icon={<Forward size={16} color={theme.colors.neutralIcon} />}
-                  />
-                )}
-              />
-            )} />
+            <RecordList
+              items={historyViewModel.dailyData}
+              keyExtractor={(day) => day.dateKey}
+              emptyText="No days logged."
+              renderItem={(day) => (
+                <DailyBreakdownRow
+                  date={day.label}
+                  foods={day.foods}
+                  calories={day.calories}
+                  proteinG={day.protein}
+                  carbsG={day.carbs}
+                  fatG={day.fats}
+                  trailing={(
+                    <CircularActionButton
+                      label={`View ${day.label}`}
+                      tone="neutral"
+                      size={30}
+                      onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'history-day', date: day.dateKey } })}
+                      icon={<Forward size={16} color={theme.colors.neutralIcon} />}
+                    />
+                  )}
+                />
+              )}
+            />
           </RecordSection>
         </>
       ) : (
         <>
           <DateNavigator
-            label={formatLongDate(state.adjustmentDate)}
-            onPrevious={() => dispatch({ type: 'SET_ADJUSTMENT_DATE', date: shiftDate(state.adjustmentDate, -1) })}
-            onNext={() => dispatch({ type: 'SET_ADJUSTMENT_DATE', date: shiftDate(state.adjustmentDate, 1) > '2026-09-26' ? '2026-09-26' : shiftDate(state.adjustmentDate, 1) })}
-            canGoNext={state.adjustmentDate !== '2026-09-26'}
+            label={historyViewModel.adjustmentDateLabel}
+            onPrevious={() => dispatch({
+              type: 'SET_ADJUSTMENT_DATE',
+              date: shiftPreviewHistoryDate(state.adjustmentDate, -1),
+            })}
+            onNext={() => {
+              const nextDate = shiftPreviewHistoryDate(state.adjustmentDate, 1);
+              dispatch({
+                type: 'SET_ADJUSTMENT_DATE',
+                date: nextDate > historyViewModel.adjustmentMaximumDate
+                  ? historyViewModel.adjustmentMaximumDate
+                  : nextDate,
+              });
+            }}
+            canGoNext={state.adjustmentDate !== historyViewModel.adjustmentMaximumDate}
             selectedDate={state.adjustmentDate}
-            maximumDate="2026-09-26"
+            maximumDate={historyViewModel.adjustmentMaximumDate}
             onDateChange={(date) => dispatch({ type: 'SET_ADJUSTMENT_DATE', date })}
           />
           <NutritionSummaryHero
-            calories={adjustmentTotals.calories}
-            protein={adjustmentTotals.protein}
-            carbs={adjustmentTotals.carbs}
-            fats={adjustmentTotals.fats}
+            calories={historyViewModel.adjustmentTotals.calories}
+            protein={historyViewModel.adjustmentTotals.protein}
+            carbs={historyViewModel.adjustmentTotals.carbs}
+            fats={historyViewModel.adjustmentTotals.fats}
             burned={0}
             targets={state.profile.nutritionTargets}
           />
-          <RecordSection title="Food Log" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={adjustmentLogs.length} collapsible>
+          <RecordSection
+            title="Food Log"
+            icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />}
+            count={historyViewModel.adjustmentLogs.length}
+            collapsible
+          >
             <RecordList
-              items={adjustmentLogs}
+              items={historyViewModel.adjustmentLogs}
               keyExtractor={(log) => log.id}
               resetKey={state.adjustmentDate}
               emptyText="No food entries on this date."
@@ -130,46 +167,16 @@ export default function PreviewHistoryScreen() {
               )}
             />
           </RecordSection>
-          <PageAction onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'adjustment-add-food', date: state.adjustmentDate } })}>Add food</PageAction>
+          <PageAction
+            onPress={() => dispatch({
+              type: 'SET_OVERLAY',
+              overlay: { type: 'adjustment-add-food', date: state.adjustmentDate },
+            })}
+          >
+            Add food
+          </PageAction>
         </>
       )}
     </AuthenticatedScreenShell>
   );
-}
-
-function buildDailyBreakdown(logs: Array<{ timestamp: string; calories: number; proteinG: number; carbsG: number; fatG: number }>) {
-  const baseDates = Array.from({ length: 20 }, (_, index) => { const date = new Date('2026-09-27T12:00:00Z'); date.setUTCDate(date.getUTCDate() - index); return date.toISOString().slice(0, 10); });
-  return baseDates.map((dateKey, index) => {
-    const actual = logs.filter((item) => item.timestamp.startsWith(dateKey));
-    const fallbackFoods = Math.max(5, 8 - (index % 4));
-    const actualTotals = actual.reduce((sum, item) => ({
-      calories: sum.calories + item.calories,
-      protein: sum.protein + item.proteinG,
-      carbs: sum.carbs + item.carbsG,
-      fats: sum.fats + item.fatG,
-    }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
-    return {
-      dateKey,
-      label: formatShortDate(dateKey),
-      foods: actual.length || fallbackFoods,
-      calories: actual.length ? actualTotals.calories : 1842 + index * 43,
-      protein: actual.length ? actualTotals.protein : 117 + index * 2,
-      carbs: actual.length ? actualTotals.carbs : 210 - index * 3,
-      fats: actual.length ? actualTotals.fats : 45 + (index % 3) * 3,
-    };
-  });
-}
-
-function shiftDate(dateKey: string, days: number) {
-  const date = new Date(`${dateKey}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-function formatLongDate(dateKey: string) {
-  return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-
-function formatShortDate(dateKey: string) {
-  return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
