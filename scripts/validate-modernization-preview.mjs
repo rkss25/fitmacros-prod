@@ -30,6 +30,10 @@ const required = [
   'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/PreviewOverlayHost.tsx',
+  'src/modernization-preview/components/PreviewSearchOverlay.tsx',
+  'src/modernization-preview/components/PreviewFoodOverlays.tsx',
+  'src/modernization-preview/components/PreviewHistoryOverlays.tsx',
+  'src/modernization-preview/components/PreviewConfirmationOverlay.tsx',
   'src/modernization-preview/components/AssistedEntryVisuals.tsx',
   'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Status.tsx',
@@ -511,16 +515,49 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) if (!host.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
-  for (const token of ['ModalComposerShell', 'variant="details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel']) if (!host.includes(token)) fail(`Food details modal contract is missing: ${token}`);
-  for (const forbidden of ["'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'FoodDetailMetric', 'Food information']) if (host.includes(forbidden)) fail(`Retired food modal presentation must stay removed: ${forbidden}`);
-  for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
-  if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
-  for (const token of ['VoiceCaptureComposer', "source: 'voice', draft", 'barcode={barcode}', 'barcode={food.barcode || template?.barcode}']) {
-    if (!host.includes(token)) fail(`Assisted-entry handoff/presentation contract is missing: ${token}`);
+  for (const token of [
+    "overlay.type === 'search'", '<PreviewSearchOverlay',
+    "overlay.type === 'food-details'", '<PreviewFoodDetailsOverlay',
+    "overlay.type === 'history-day'", '<PreviewHistoryDayOverlay',
+    "overlay.type === 'adjustment-add-food'", '<PreviewAdjustmentAddFoodOverlay',
+    "overlay.type === 'weight-checkin'", '<PreviewWeightCheckInOverlay',
+    "overlay.type === 'manual-food'", '<PreviewManualFoodOverlay',
+    "overlay.type === 'manage-menu'", '<PreviewManageFoodMenuOverlay',
+    "overlay.type === 'confirm'", '<PreviewConfirmationOverlay',
+    'VoiceCaptureComposer', "source: 'voice', draft",
+  ]) if (!host.includes(token)) fail(`Thin PreviewOverlayHost routing contract is missing: ${token}`);
+  for (const forbidden of ['StyleSheet.create', 'function PreviewSearchOverlay(', 'function PreviewFoodDetailsOverlay(', 'function PreviewHistoryDayOverlay(', 'function PreviewConfirmationOverlay(']) {
+    if (host.includes(forbidden)) fail(`PreviewOverlayHost must remain routing-only: ${forbidden}`);
   }
   for (const forbidden of ['function VoiceCapture()', 'voicePromptCard', 'waveform:', 'Estimated from the described sandwich ingredients', "tone: 'info'"]) {
     if (host.includes(forbidden)) fail(`Retired simulated Voice/toast implementation must stay removed: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/PreviewConfirmationOverlay.tsx')) {
+  const confirmation = read('src/modernization-preview/components/PreviewConfirmationOverlay.tsx');
+  for (const token of ['ConfirmationDialogShell', '>Cancel<', '>Delete<', 'delete-food-log', 'delete-weight-checkin', 'variant="destructive-filled"']) {
+    if (!confirmation.includes(token)) fail(`Shared destructive confirmation contract is missing: ${token}`);
+  }
+  for (const forbidden of ["'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'FoodDetailMetric', 'Food information']) {
+    if (confirmation.includes(forbidden)) fail(`Retired food modal presentation must stay removed: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/PreviewFoodOverlays.tsx')) {
+  const foodOverlays = read('src/modernization-preview/components/PreviewFoodOverlays.tsx');
+  for (const token of ['ModalComposerShell', 'variant="details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'barcode={barcode}', 'barcode={food.barcode || template?.barcode}']) {
+    if (!foodOverlays.includes(token)) fail(`Food overlay presentation contract is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/PreviewHistoryOverlays.tsx')) {
+  const historyOverlays = read('src/modernization-preview/components/PreviewHistoryOverlays.tsx');
+  for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) {
+    if (!historyOverlays.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
+  }
+  if (historyOverlays.includes('only affects the Modernization Preview') || historyOverlays.includes('Preview check-in')) {
+    fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
   }
 }
 
@@ -657,7 +694,7 @@ if (exists('src/modernization-preview/components/index.ts')) {
     'InsetSurface', 'NavigationRow', 'PreferenceControlRow', 'ToggleSettingRow', 'MetricGrid', 'MetricCell', 'MetricBoxRow', 'MetricBox', 'FieldGrid', 'ServiceStatus', 'LegalBullet', 'StatusSummary',
     'AuthenticatedScreenShell', 'AuthenticatedTopNav', 'FloatingBottomNav', 'DeepPageShell', 'PublicSiteChrome', 'AuthLoginShell',
     'RecordRowShell', 'RecordRemoveAction', 'FoodEntryRow', 'WeightEntryRow', 'DailyBreakdownRow',
-    'ComposerLayout', 'ModalComposerShell', 'AnchoredPopover', 'CameraCaptureShell',
+    'ModalComposerShell', 'AnchoredPopover', 'CameraCaptureShell',
     'QuickLogMethodGrid', 'FoodWorkspace', 'FoodShelfCarousel', 'FoodShelfCard', 'FoodLogActionButton', 'FoodLogComposer', 'AutoLogComposer',
     'AsyncActionState', 'ToastHost', 'AppStateView',
     'MetricRing', 'MetricBar', 'HistorySummaryHero', 'WeightSummaryHero', 'HeroCarousel', 'TrendChartShell', 'InsightsOverallProgressHero', 'InsightsTrendExplorer',
@@ -848,10 +885,10 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('hardwareBackPress')) fail('DeepPageShell must support native back behavior.');
 }
-if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
-  const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const token of ["overlay.type === 'search'", 'PREVIEW_SEARCH_INDEX', 'SearchField', "key === 'ArrowDown'", "key === 'ArrowUp'", "key === 'Enter'"]) {
-    if (!host.includes(token)) fail(`More-owned product search must preserve the shared keyboard result contract: ${token}`);
+if (exists('src/modernization-preview/components/PreviewSearchOverlay.tsx')) {
+  const searchOverlay = read('src/modernization-preview/components/PreviewSearchOverlay.tsx');
+  for (const token of ['PREVIEW_SEARCH_INDEX', 'SearchField', "key === 'ArrowDown'", "key === 'ArrowUp'", "key === 'Enter'"]) {
+    if (!searchOverlay.includes(token)) fail(`More-owned product search must preserve the shared keyboard result contract: ${token}`);
   }
 }
 
@@ -897,10 +934,17 @@ if (exists('src/modernization-preview/screens/PreviewDeepPageScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   const host = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-  for (const forbiddenLocal of ['function AutoLogComposer(', 'function EditScenarioComposer(']) {
-    if (host.includes(forbiddenLocal)) fail(`PreviewOverlayHost still owns premature screen-local implementation: ${forbiddenLocal}`);
+  for (const forbiddenLocal of ['function AutoLogComposer(', 'function EditScenarioComposer(', 'function PreviewSearchOverlay(', 'function PreviewFoodDetailsOverlay(', 'function PreviewHistoryDayOverlay(', 'function PreviewConfirmationOverlay(']) {
+    if (host.includes(forbiddenLocal)) fail(`PreviewOverlayHost still owns feature overlay implementation: ${forbiddenLocal}`);
   }
-  for (const shared of ["from './FoodWorkspace'", "from './Simulator'"]) if (!host.includes(shared)) fail(`PreviewOverlayHost is not consuming canonical shared composer module: ${shared}`);
+  for (const shared of [
+    "from './FoodWorkspace'",
+    "from './Simulator'",
+    "from './PreviewSearchOverlay'",
+    "from './PreviewFoodOverlays'",
+    "from './PreviewHistoryOverlays'",
+    "from './PreviewConfirmationOverlay'",
+  ]) if (!host.includes(shared)) fail(`PreviewOverlayHost is not consuming canonical overlay/composer module: ${shared}`);
   for (const token of ["from './FoodLogComposer'", "overlay.type === 'log-food'", '<FoodLogComposer', "type: 'LOG_FOOD'", "type: 'LOG_FOOD_ON_DATE'"]) {
     if (!host.includes(token)) fail(`Shared food-log confirmation routing is missing: ${token}`);
   }
@@ -1218,12 +1262,12 @@ for (const file of ['screens/PreviewHistoryScreen.tsx']) {
 const todayScreen = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
 if (todayScreen.includes("from '../components/AppPatterns'") || todayScreen.includes("from '../components/Onboarding'")) fail('Today must remain untouched by non-Today shared-pattern extraction.');
 if (todayScreen.includes('<PageAction')) fail('Today must not restore the removed standalone Weight action.');
-const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
-if (overlayHost.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');
-for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
+const foodOverlaySource = read('src/modernization-preview/components/PreviewFoodOverlays.tsx');
+if (foodOverlaySource.includes('<RecordRowShell')) fail('Food overlay rows must consume the canonical FoodEntryRow.');
+for (const file of ['screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewFoodOverlays.tsx', 'components/PreviewHistoryOverlays.tsx']) {
   if (!read(`src/modernization-preview/${file}`).includes('<RecordList')) fail(`${file} must share list reveal/pagination.`);
 }
-for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewOverlayHost.tsx']) {
+for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScreen.tsx', 'screens/PreviewFoodScreen.tsx', 'components/PreviewFoodOverlays.tsx', 'components/PreviewHistoryOverlays.tsx']) {
   if (!read(`src/modernization-preview/${file}`).includes('<RecordSection')) fail(`${file} must consume the canonical record-section header/divider contract.`);
 }
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
@@ -1250,7 +1294,7 @@ for (const file of ['src/modernization-preview/screens/PreviewFoodScreen.tsx', '
 const cardsSource = read('src/modernization-preview/components/Cards.tsx');
 for (const forbidden of ['export function SectionTextAction', 'sectionTextAction:', 'sectionTextActionLabel:']) if (cardsSource.includes(forbidden)) fail(`Retired section-header text-action path must stay removed: ${forbidden}`);
 const componentIndexSource = read('src/modernization-preview/components/index.ts');
-for (const forbidden of ['SectionTextAction', 'ModalWindowShell']) if (componentIndexSource.includes(forbidden)) fail(`Retired Preview component export must stay removed: ${forbidden}`);
+for (const forbidden of ['SectionTextAction', 'ModalWindowShell', 'ComposerLayout']) if (componentIndexSource.includes(forbidden)) fail(`Retired Preview component export must stay removed: ${forbidden}`);
 const homeSource = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
 if (homeSource.includes('presentation="divider"')) fail('Today FoodEntryRow must not restore the retired no-op presentation prop.');
 
@@ -1266,7 +1310,12 @@ const controlsSource = read('src/modernization-preview/components/Controls.tsx')
 if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsSource.includes('flexGrow: 0, flexShrink: 0')) fail('Quick filters must reserve a fixed, non-growing viewport.');
 const overlaySource = read('src/modernization-preview/components/Overlays.tsx');
 if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('<ModalComposerShell') || !overlaySource.includes('variant="confirmation"')) fail('Confirmations must consume the shared compact ModalComposerShell variant.');
-if (overlaySource.includes('ModalWindowShell')) fail('Retired ModalWindowShell alias must stay removed from the canonical overlay owner.');
+for (const forbidden of ['ModalWindowShell', 'export function ComposerLayout']) {
+  if (overlaySource.includes(forbidden)) fail(`Retired modal alias must stay removed from the canonical overlay owner: ${forbidden}`);
+}
+for (const file of ['src/modernization-preview/components/FoodWorkspace.tsx', 'src/modernization-preview/components/Simulator.tsx', 'src/modernization-preview/components/PreviewOverlayHost.tsx']) {
+  if (read(file).includes('ComposerLayout')) fail(`${file} must consume ModalComposerShell directly rather than the retired ComposerLayout alias.`);
+}
 
 if (exists('package.json')) {
   const packageJson = read('package.json');

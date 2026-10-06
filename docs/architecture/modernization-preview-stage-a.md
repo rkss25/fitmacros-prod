@@ -10,7 +10,7 @@ The Modernization Preview is an isolated, mock-data environment for reviewing th
 
 ## Architecture boundary
 
-Reusable Preview UI structure belongs under `src/modernization-preview/components/**` and shared foundation behavior belongs under `src/modernization-preview/foundation/**`. Screen files own route composition, local view state, filtering and binding of Preview state to shared components. Repeated geometry or interaction structure must not be recreated screen by screen.
+Reusable Preview UI structure belongs under `src/modernization-preview/components/**` and shared foundation behavior belongs under `src/modernization-preview/foundation/**`. Screen files own route composition, local view state, filtering and binding of Preview state to shared components. Repeated geometry or interaction structure must not be recreated screen by screen. `PreviewOverlayHost` is routing-only: Search, food/meal, history/weight and destructive-confirmation content live in focused overlay modules while consuming the same shared modal foundation.
 
 The primary shared ownership stack is:
 
@@ -18,7 +18,7 @@ The primary shared ownership stack is:
 - `HeroCard`, `SectionCard`, `ExpandableSection` and `PreviewSurface` for authenticated surfaces.
 - `RecordSection`, `RecordList` and `RecordRowShell` for record/list structure.
 - `FoodEntryRow`, `WeightEntryRow` and `DailyBreakdownRow` for domain-aware record presentation.
-- `ModalComposerShell` for centered Preview modal geometry. `ComposerLayout` and `ConfirmationDialogShell` compose that same shell rather than defining competing modal systems.
+- `ModalComposerShell` as the sole centered Preview modal geometry owner. `ConfirmationDialogShell` is a semantic specialization of that shell; the former `ComposerLayout` pass-through alias is retired.
 - `AnchoredPopover` for lightweight anchored menus.
 - `ScrollJumpButton`, `resolveScrollJumpDirection` and `AuthenticatedScrollJumpAction` for scroll-jump presentation and direction logic.
 - `FoodModalSummary`, `FoodNutritionBoxes` and `FoodDetailsPanel` for food modal presentation.
@@ -62,7 +62,7 @@ It owns `Show More / Show Less`, reveal timing, mutation presentation where enab
 
 ## Modal ownership
 
-`ModalComposerShell` is the canonical centered modal owner. Search, History day details, the shared calendar picker, Food Details and other modal compositions consume it directly or through semantic wrappers.
+`ModalComposerShell` is the canonical centered modal owner. Search, History day details, the shared calendar picker, Food Details, Weight Check-In, Manual Food and other modal compositions consume it directly or through semantic wrappers. `PreviewOverlayHost` only selects the appropriate focused overlay/composer and does not own their UI implementation.
 
 Food Log, Food Details and delete-food-log confirmation share food presentation primitives. Food Details uses `FoodDetailsPanel` for bounded details expansion/internal scrolling rather than defining a separate modal-scroll system.
 

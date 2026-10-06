@@ -8,7 +8,7 @@ import type { MealCategory, PreviewAutoLogOccurrence, PreviewFoodMode, PreviewFo
 import { ActionTileButton, Button, IconButton } from './Button';
 import { QuickFilterRow, SearchField, SegmentedControl, SelectionChips, SelectionPill } from './Controls';
 import { FormControl } from './FormControl';
-import { ComposerLayout } from './Overlays';
+import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodEntryRow } from './DomainRows';
 import { FieldGrid, InsetSurface } from './AppPatterns';
@@ -181,7 +181,7 @@ export function AutoLogComposer({
   const canSave = occurrences.length > 0 && days.length > 0 && Boolean(startDate.trim());
 
   return (
-    <ComposerLayout
+    <ModalComposerShell
       title="Configure Auto-Log"
       onClose={onClose}
       footer={<Button fullWidth disabled={!canSave} onPress={() => onSave({ occurrences, startDate: startDate.trim(), endDate: endDate.trim(), days })}>Save Auto-Log</Button>}
@@ -228,7 +228,7 @@ export function AutoLogComposer({
         ))}
         <Button variant="tertiary" size="small" icon={<Increase size={16} color={theme.accent.foreground} strokeWidth={2.3} />} onPress={addOccurrence}>Add another time</Button>
       </View>
-    </ComposerLayout>
+    </ModalComposerShell>
   );
 }
 

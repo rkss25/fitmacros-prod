@@ -1,3 +1,12 @@
+## 2026-10-06 — M1 shared modal and overlay ownership
+
+- Made `ModalComposerShell` the sole public centered-modal foundation by migrating Auto-Log, Simulator and Preview overlay callers off the pass-through `ComposerLayout` alias, removing that alias from `Overlays.tsx` and removing its barrel export.
+- Reduced `PreviewOverlayHost` to routing/state handoff only. Search, food/meal, history/weight and destructive-confirmation implementations now live in focused feature overlay modules while preserving the same overlay types, dispatch behavior, visual primitives and interaction copy.
+- Kept `ConfirmationDialogShell` as a semantic specialization that composes `ModalComposerShell`; no second modal geometry system was introduced.
+- Moved the shared logged-food per-serving compatibility formatter into `FoodModalContent.tsx` so Food Details and delete-food-log confirmation consume one formatting owner after the overlay split.
+- Updated the Modernization source validator and architecture documentation to guard the routing-only host, focused overlay modules and retired `ComposerLayout` path.
+- No Today composition, camera/voice implementation, Brain/domain logic, Firebase, billing, authentication, production persistence, product semantics or approved visual behavior changed.
+
 ## 2026-10-06 — Establish M0 Modernization engineering constitution
 
 - Added the canonical fitmacros engineering constitution covering React Native-first architecture, desktop web/mobile web-PWA/iOS/Android-by-default design, semantic duplicate audits, search-before-create ownership, shared skeletons, UI/domain layering, platform capability boundaries, touched-scope quality and evidence classes.

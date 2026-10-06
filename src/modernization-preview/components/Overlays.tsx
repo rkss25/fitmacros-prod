@@ -321,10 +321,6 @@ export function ModalComposerShell(props: ModalComposerShellProps) {
   );
 }
 
-export function ComposerLayout(props: ComposerShellProps) {
-  return <ModalComposerShell {...props} />;
-}
-
 export function AnchoredPopover({ children, onDismiss, align = 'right', top = 116 }: { children: ReactNode; onDismiss: () => void; align?: 'left' | 'right'; top?: number }) {
   const theme = usePreviewTheme();
   useOverlayDismiss(onDismiss);

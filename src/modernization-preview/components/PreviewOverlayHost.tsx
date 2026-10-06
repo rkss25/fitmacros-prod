@@ -1,51 +1,56 @@
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
-import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { PREVIEW_SEARCH_INDEX } from '../navigation/routes';
 import { usePreviewState } from '../state/PreviewStateProvider';
-import type { MealCategory, PreviewAssistedFoodDraft, PreviewFoodDetailsContext, PreviewRoute } from '../state/types';
-import { AnchoredPopover, CameraCaptureShell, ComposerLayout, ConfirmationDialogShell, ModalComposerShell } from './Overlays';
-import { PreviewText } from './PreviewText';
-import { Button, IconButton, CircularActionButton } from './Button';
-import { FormControl } from './FormControl';
-import { FoodThumbnail, WeightThumbnail, RecordList, RecordSection } from './Records';
-import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
-import { SearchField, SelectionChips, SwitchControl } from './Controls';
-import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
+import { AutoLogComposer } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
-import { VoiceCaptureComposer } from './VoiceCaptureComposer';
-import { buildFoodFullDetails, FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, formatFoodLoggedTimestamp, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
+import { CameraCaptureShell } from './Overlays';
+import { PreviewConfirmationOverlay } from './PreviewConfirmationOverlay';
+import {
+  PreviewAdjustmentAddFoodOverlay,
+  PreviewFoodDetailsOverlay,
+  PreviewManageFoodMenuOverlay,
+  PreviewManualFoodOverlay,
+} from './PreviewFoodOverlays';
+import { PreviewHistoryDayOverlay, PreviewWeightCheckInOverlay } from './PreviewHistoryOverlays';
+import { PreviewSearchOverlay } from './PreviewSearchOverlay';
 import { EditScenarioComposer } from './Simulator';
-import { MetricRing } from './Analytics';
-
+import { VoiceCaptureComposer } from './VoiceCaptureComposer';
 
 export function PreviewOverlayHost() {
   const { state, dispatch } = usePreviewState();
   const overlay = state.overlay;
   if (!overlay) return null;
 
-  if (overlay.type === 'search') return <PreviewSearchSheet />;
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
+
+  if (overlay.type === 'search') return <PreviewSearchOverlay />;
+
   if (overlay.type === 'camera') {
-    return <CameraCaptureShell mode={overlay.mode} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onComplete={(draft) => { dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode, draft } }); }} />;
+    return (
+      <CameraCaptureShell
+        mode={overlay.mode}
+        onClose={close}
+        onComplete={(draft) => {
+          dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: overlay.mode, draft } });
+        }}
+      />
+    );
   }
+
   if (overlay.type === 'log-food') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
     if (!template) return null;
     return (
       <FoodLogComposer
         template={template}
-        onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
+        onClose={close}
         onSubmit={({ category, servings }) => {
           if (overlay.date) {
             dispatch({ type: 'LOG_FOOD_ON_DATE', templateId: template.id, category, servings, date: overlay.date });
             return;
           }
+
           const actionKey = overlay.actionKey || `quick-log:${template.id}`;
           dispatch({ type: 'SET_QUICK_LOG_ACTION', templateId: template.id, actionKey, status: 'loading' });
-          dispatch({ type: 'SET_OVERLAY', overlay: null });
+          close();
           setTimeout(() => {
             dispatch({ type: 'LOG_FOOD', templateId: template.id, category, servings, actionKey });
             setTimeout(() => dispatch({ type: 'CLEAR_QUICK_LOG_ACTION' }), 700);
@@ -54,537 +59,96 @@ export function PreviewOverlayHost() {
       />
     );
   }
-  if (overlay.type === 'food-details') return <FoodDetailsSheet logId={overlay.logId} templateId={overlay.templateId} context={overlay.context} />;
-  if (overlay.type === 'history-day') return <HistoryDayDetailsSheet date={overlay.date} />;
-  if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
-  if (overlay.type === 'weight-checkin') return <WeightCheckInComposer />;
-  if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} draft={overlay.draft} />;
+
+  if (overlay.type === 'food-details') {
+    return (
+      <PreviewFoodDetailsOverlay
+        logId={overlay.logId}
+        templateId={overlay.templateId}
+        context={overlay.context}
+      />
+    );
+  }
+
+  if (overlay.type === 'history-day') return <PreviewHistoryDayOverlay date={overlay.date} />;
+  if (overlay.type === 'adjustment-add-food') return <PreviewAdjustmentAddFoodOverlay date={overlay.date} />;
+  if (overlay.type === 'weight-checkin') return <PreviewWeightCheckInOverlay />;
+
+  if (overlay.type === 'manual-food') {
+    return (
+      <PreviewManualFoodOverlay
+        source={overlay.source}
+        templateId={overlay.templateId}
+        draft={overlay.draft}
+      />
+    );
+  }
+
   if (overlay.type === 'voice') {
     return (
       <VoiceCaptureComposer
-        onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
+        onClose={close}
         onComplete={(draft) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'voice', draft } })}
       />
     );
   }
+
   if (overlay.type === 'auto-log') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
     if (!template) return null;
-    return <AutoLogComposer template={template} nextOccurrenceId={`preview-occ-${state.nextId}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onSave={({ occurrences, startDate, endDate, days }) => dispatch({ type: 'SAVE_AUTO_LOG', templateId: template.id, enabled: true, occurrences, startDate, endDate, days })} />;
-  }
-  if (overlay.type === 'manage-menu') return <ManageMenu templateId={overlay.templateId} />;
-  if (overlay.type === 'edit-scenario') return <EditScenarioComposer scenario={state.simulator} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onReset={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Scenario reset' }); }} onApply={(next) => { (Object.keys(next) as Array<keyof typeof next>).forEach((key) => dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] })); dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' }); }} />;
-  if (overlay.type === 'confirm') return <ConfirmationOverlay subject={overlay.subject} action={overlay.action} templateId={overlay.templateId} logId={overlay.logId} checkInId={overlay.checkInId} />;
-  return null;
-}
-
-function PreviewSearchSheet() {
-  const theme = usePreviewTheme();
-  const { dispatch } = usePreviewState();
-  const [query, setQuery] = useState('');
-  const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
-  const Forward = previewIcons.forward;
-  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  const searchResults = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
-    return PREVIEW_SEARCH_INDEX
-      .filter((item) => item.group !== 'preview')
-      .filter((item) => [item.label, item.description, ...item.keywords].join(' ').toLowerCase().includes(normalized))
-      .slice(0, 6);
-  }, [query]);
-  const activate = (route?: PreviewRoute) => {
-    const selected = route || searchResults[activeSearchIndex >= 0 ? activeSearchIndex : 0]?.route;
-    if (!selected) return;
-    dispatch({ type: 'NAVIGATE', route: selected });
-  };
-
-  return (
-    <ModalComposerShell title="Search" closeLabel="Close search" maxWidth={560} onClose={close}>
-      <SearchField
-        value={query}
-        onChangeText={(value) => { setQuery(value); setActiveSearchIndex(-1); }}
-        placeholder="Search fitmacros"
-        autoFocus
-        onEscape={close}
-        onKeyPress={(key) => {
-          if (key === 'ArrowDown') setActiveSearchIndex((current) => searchResults.length ? Math.min(current + 1, searchResults.length - 1) : -1);
-          else if (key === 'ArrowUp') setActiveSearchIndex((current) => current <= 0 ? -1 : current - 1);
-          else if (key === 'Enter') activate();
-        }}
-        onSubmit={() => activate()}
-      />
-      {query.trim() ? (
-        <View style={styles.searchResults}>
-          {searchResults.length ? searchResults.map((item, index) => {
-            const Icon = previewIcons[item.icon];
-            const active = index === activeSearchIndex;
-            return (
-              <Pressable
-                key={item.route}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${item.label}`}
-                onPress={() => activate(item.route)}
-                style={({ pressed }) => [styles.searchResult, { backgroundColor: active || pressed ? theme.colors.surfaceSoft : 'transparent' }]}
-              >
-                <Icon size={16} color={theme.accent.foreground} />
-                <View style={styles.searchResultCopy}>
-                  <PreviewText variant="label" numberOfLines={1} style={styles.searchResultTitle}>{item.label}</PreviewText>
-                  <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.searchResultDetail}>{item.description}</PreviewText>
-                </View>
-                <Forward size={14} color={theme.colors.neutralIcon} />
-              </Pressable>
-            );
-          }) : <PreviewText variant="caption" tone="muted" style={styles.searchEmpty}>No matching pages or features.</PreviewText>}
-        </View>
-      ) : <PreviewText variant="caption" tone="muted">Search pages, settings, and Preview features.</PreviewText>}
-    </ModalComposerShell>
-  );
-}
-
-
-function FoodDetailsSheet({
-  logId,
-  templateId,
-  context,
-}: {
-  logId?: string;
-  templateId?: string;
-  context: PreviewFoodDetailsContext;
-}) {
-  const { state, dispatch } = usePreviewState();
-  const log = logId ? state.foodLogs.find((item) => item.id === logId) : undefined;
-  const template = state.foodTemplates.find((item) => item.id === (templateId || log?.templateId));
-  const food = log || template;
-  if (!food) return null;
-
-  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  const name = food.name;
-  const description = food.description || template?.description || 'Food';
-  const perServing = resolvePerServingLabel(log?.serving, template?.serving, log?.servings || 1);
-  const servingSummary = log
-    ? formatLoggedFoodServing(perServing, log.servings || 1)
-    : formatFoodPerServing(perServing);
-  const details = food.details?.trim() || template?.details?.trim() || buildFoodFullDetails({
-    name,
-    description,
-    servingSummary,
-    nutrition: food,
-  });
-  const contextText = !log && context === 'auto-log' && template?.autoLogOccurrences.length
-    ? `Auto-Log · ${template.autoLogOccurrences.map((item) => `${item.category} ${item.time}`).join(' · ')}`
-    : !log && context === 'manage'
-      ? (template?.enabled ? 'Template · Enabled' : 'Template · Disabled')
-      : undefined;
-
-  return (
-    <ModalComposerShell
-      variant="details"
-      title=""
-      showCloseButton={false}
-      showHandle
-      closeLabel="Close food details"
-      maxWidth={520}
-      compact
-      headerDivider={false}
-      footerDivider={false}
-      contentGap={previewSpacing.sm}
-      preserveTopOnResize
-      contentScrollEnabled={false}
-      onClose={close}
-    >
-      <FoodModalSummary
-        foodId={log?.templateId || template?.id}
-        name={name}
-        description={description}
-        photoAttached={Boolean(food.photoAttached || template?.photoAttached)}
-        imageUri={food.photoUri || template?.photoUri}
-        photoKind={food.photoKind || template?.photoKind}
-        barcode={food.barcode || template?.barcode}
-        servingText={servingSummary}
-        timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}
-        contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
-      />
-
-      <FoodNutritionBoxes nutrition={food} />
-      <FoodDetailsPanel details={details} />
-    </ModalComposerShell>
-  );
-}
-
-function HistoryDayDetailsSheet({ date }: { date: string }) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const logs = state.foodLogs.filter((item) => item.timestamp.startsWith(date)).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
-  const displayLogs = logs.length ? logs : state.foodLogs.slice(0, 4).map((item, index) => ({ ...item, id: `${date}-sample-${index}`, timestamp: `${date}T${String(12 + index).padStart(2, '0')}:15:00.000Z` }));
-  const totals = displayLogs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
-  return (
-    <ModalComposerShell
-      title={formatDate(date)}
-      maxWidth={640}
-      onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
-      footer={<Button fullWidth onPress={() => { dispatch({ type: 'SET_ADJUSTMENT_DATE', date }); dispatch({ type: 'SET_HISTORY_MODE', mode: 'adjustment' }); }}>Adjustment</Button>}
-    >
-      <InlineNutritionMetrics calories={totals.calories} proteinG={totals.protein} carbsG={totals.carbs} fatG={totals.fats} style={styles.modalNutritionSummary} />
-      <RecordSection title="Foods logged" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={displayLogs.length}>
-        <RecordList items={displayLogs} keyExtractor={(log) => log.id} emptyText="No foods logged." renderItem={(log) => <FoodEntryRow food={log} logged={log} />} />
-      </RecordSection>
-    </ModalComposerShell>
-  );
-}
-
-function AdjustmentAddFoodSheet({ date }: { date: string }) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const [query, setQuery] = useState('');
-  const visible = state.foodTemplates.filter((item) => item.source === 'template').filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
-  const logs = state.foodLogs.filter((item) => item.timestamp.startsWith(date));
-  const totals = logs.reduce((sum, item) => ({ calories: sum.calories + item.calories, protein: sum.protein + item.proteinG, carbs: sum.carbs + item.carbsG, fats: sum.fats + item.fatG }), { calories: 0, protein: 0, carbs: 0, fats: 0 });
-  const Increase = previewIcons.increase;
-  return (
-    <ComposerLayout title={`Add food · ${formatDate(date)}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <InlineNutritionMetrics calories={totals.calories} proteinG={totals.protein} carbsG={totals.carbs} fatG={totals.fats} style={styles.modalNutritionSummary} />
-      <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
-      <RecordSection title="Available Foods" icon={<previewIcons.mealLog size={18} color={theme.accent.foreground} />} count={visible.length}>
-      <RecordList items={visible} keyExtractor={(food) => food.id} resetKey={query} emptyText="No foods match this search." renderItem={(food) => (
-        <FoodEntryRow
-          food={food}
-          trailing={(
-            <CircularActionButton
-              label={`Add ${food.name}`}
-              tone="accent"
-              size={30}
-              onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'log-food', templateId: food.id, date } })}
-              icon={<Increase size={17} color="#FFFFFF" strokeWidth={2.3} />}
-            />
-          )}
-        />
-      )} />
-      </RecordSection>
-    </ComposerLayout>
-  );
-}
-
-function WeightCheckInComposer() {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const [weight, setWeight] = useState(String(state.profile.currentWeightKg));
-  const [photoAttached, setPhotoAttached] = useState(false);
-  const Photo = previewIcons.photo;
-  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  const submit = () => {
-    const value = Number(weight);
-    if (!Number.isFinite(value) || value <= 0) return;
-    dispatch({ type: 'ADD_WEIGHT_CHECKIN', weightKg: value, photoAttached });
-    close();
-  };
-  return (
-    <ComposerLayout
-      title="Weight Check-In"
-      onClose={close}
-      footer={(
-        <View style={styles.modalActionRow}>
-          <Button variant="secondary" style={styles.modalActionButton} onPress={close}>Cancel</Button>
-          <Button style={styles.modalActionButton} onPress={submit}>Check-in</Button>
-        </View>
-      )}
-    >
-      <PreviewText variant="caption" tone="muted">Record a timestamped weight check-in. A photo is optional.</PreviewText>
-      <View style={styles.weightCheckInTop}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={photoAttached ? 'Change weight check-in photo' : 'Add weight check-in photo'}
-          onPress={() => setPhotoAttached((value) => !value)}
-          style={styles.weightPhotoAction}
-        >
-          <WeightThumbnail size={72} hasPhoto={photoAttached} />
-          <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><Photo size={14} color={theme.accent.foreground} /></View>
-        </Pressable>
-        <View style={styles.weightCheckInCopy}>
-          <FormControl label="Weight (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
-          <PreviewText variant="caption" tone="muted">{photoAttached ? 'Photo attached to this check-in.' : 'Tap the visual to add an optional photo.'}</PreviewText>
-        </View>
-      </View>
-    </ComposerLayout>
-  );
-}
-function resolvePerServingLabel(logServing: string | undefined, templateServing: string | undefined, servings: number) {
-  if (templateServing) return templateServing;
-  if (!logServing) return '1 serving';
-  if (servings !== 1 && logServing.includes('·')) {
-    const base = logServing.split('·').pop()?.trim().replace(/ each$/, '');
-    if (base) return base;
-  }
-  return logServing;
-}
-
-function formatDate(date: string) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-function formatTime(timestamp: string) {
-  return new Date(timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
-}
-function formatDateTime(timestamp: string) {
-  return `${new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} · ${formatTime(timestamp)}`;
-}
-
-function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 'photo' | 'barcode' | 'voice'; templateId?: string; draft?: PreviewAssistedFoodDraft }) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const existing = templateId ? state.foodTemplates.find((item) => item.id === templateId) : undefined;
-  const preset = useMemo(() => {
-    if (existing) return existing;
-    if (draft) return draft;
-    return { name: '', description: '', details: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0, photoAttached: false };
-  }, [draft, existing, source]);
-  const [name, setName] = useState(preset.name);
-  const [description, setDescription] = useState(preset.description);
-  const [serving, setServing] = useState(preset.serving);
-  const [photoAttached, setPhotoAttached] = useState(Boolean(existing?.photoAttached || preset.photoAttached || source === 'photo' || source === 'barcode'));
-  const [photoUri] = useState(existing?.photoUri || draft?.photoUri);
-  const [photoKind] = useState(existing?.photoKind || draft?.photoKind);
-  const [barcode] = useState(existing?.barcode || draft?.barcode);
-  const [calories, setCalories] = useState(String(preset.calories));
-  const [protein, setProtein] = useState(String(preset.proteinG));
-  const [carbs, setCarbs] = useState(String(preset.carbsG));
-  const [fat, setFat] = useState(String(preset.fatG));
-  const [details, setDetails] = useState(preset.details || '');
-  const [saveAsTemplate, setSaveAsTemplate] = useState(true);
-  const [chooseCategory, setChooseCategory] = useState(false);
-  const sourceLabel = existing ? 'Edit Food' : 'Add Food';
-  const saveNew = (category: MealCategory) => dispatch({
-    type: 'SAVE_MANUAL_FOOD',
-    name,
-    description,
-    details,
-    photoAttached,
-    photoUri,
-    photoKind,
-    barcode,
-    serving,
-    calories: Number(calories) || 0,
-    proteinG: Number(protein) || 0,
-    carbsG: Number(carbs) || 0,
-    fatG: Number(fat) || 0,
-    category,
-    saveAsTemplate,
-  });
-
-  return (
-    <ComposerLayout
-      title={sourceLabel}
-      onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
-      footer={existing ? (
-        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, photoUri, photoKind, barcode, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
-      ) : chooseCategory ? (
-        <View style={styles.categoryFooter}>
-          <PreviewText variant="label">Log this food as</PreviewText>
-          <MealCategoryPicker compact onSelect={saveNew} />
-          <Button fullWidth variant="tertiary" size="small" onPress={() => setChooseCategory(false)}>Back</Button>
-        </View>
-      ) : (
-        <Button fullWidth onPress={() => setChooseCategory(true)}>Log / Save Food</Button>
-      )}
-    >
-      <View style={styles.manualTop}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Change food photo"
-          onPress={() => setPhotoAttached((value) => !value)}
-          style={styles.manualPhoto}
-        >
-          <FoodThumbnail label={name || (source === 'barcode' ? 'Barcode Product' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} imageUri={photoUri} photoKind={photoKind} barcode={barcode} />
-          <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><previewIcons.photo size={14} color={theme.accent.foreground} /></View>
-        </Pressable>
-        <View style={styles.manualTopCopy}>
-          <FormControl label="Food Name" value={name} onChangeText={setName} placeholder="Food name" />
-          <FormControl value={description} onChangeText={setDescription} placeholder="Short description" />
-        </View>
-      </View>
-
-      <View style={[styles.nutritionEditor, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-        <PreviewText variant="caption" tone="muted">Nutrition ({serving})</PreviewText>
-        <View style={styles.nutritionEditorRow}>
-          <NutritionEditCell label="Calories" suffix="kcal" value={calories} onChange={setCalories} color={theme.metrics.calories} />
-          <NutritionEditCell label="Protein" suffix="g" value={protein} onChange={setProtein} color={theme.metrics.protein} />
-          <NutritionEditCell label="Carbs" suffix="g" value={carbs} onChange={setCarbs} color={theme.metrics.carbs} />
-          <NutritionEditCell label="Fat" suffix="g" value={fat} onChange={setFat} color={theme.metrics.fats} />
-        </View>
-      </View>
-
-      <FormControl label="Default serving weight / portion" value={serving} onChangeText={setServing} placeholder="e.g. 150 g" />
-      <FormControl
-        label="Full Details (Optional)"
-        value={details}
-        onChangeText={setDetails}
-        multiline
-        numberOfLines={4}
-        placeholder="e.g. brand, cooking method, ingredients, portion size, or any other details…"
-      />
-
-      {!existing ? (
-        <View style={[styles.switchRow, { borderColor: theme.colors.border }]}>
-          <View style={styles.switchCopy}><PreviewText variant="label">Save as Template</PreviewText><PreviewText variant="caption" tone="muted">Save this food for quick logging later.</PreviewText></View>
-          <SwitchControl label="Save as Template" value={saveAsTemplate} onValueChange={setSaveAsTemplate} />
-        </View>
-      ) : null}
-      {source !== 'manual' && !existing ? <PreviewText variant="caption" tone="muted">Review the identified food details before logging or saving the food.</PreviewText> : null}
-    </ComposerLayout>
-  );
-}
-
-function NutritionEditCell({ label, suffix, value, onChange, color }: { label: string; suffix: string; value: string; onChange: (value: string) => void; color: string }) {
-  return (
-    <View style={styles.nutritionEditCell}>
-      <FormControl accessibilityLabel={label} value={value} onChangeText={onChange} keyboardType="decimal-pad" style={styles.nutritionInput} />
-      <PreviewText variant="caption" style={{ color }}>{label}</PreviewText>
-      <PreviewText variant="caption" tone="muted">{suffix}</PreviewText>
-    </View>
-  );
-}
-
-function ManageMenu({ templateId }: { templateId: string }) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const template = state.foodTemplates.find((item) => item.id === templateId);
-  if (!template) return null;
-  const manageable = state.foodTemplates.filter((item) => item.source !== 'system');
-  const rowIndex = Math.max(0, manageable.findIndex((item) => item.id === templateId));
-  const anchorTop = Math.min(420, 165 + rowIndex * 46);
-  return (
-    <AnchoredPopover top={anchorTop} onDismiss={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <MenuAction icon={previewIcons.edit} label="Edit" color={theme.accent.foreground} onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'manual', templateId } })} />
-      <MenuAction icon={previewIcons.status} label={template.enabled ? 'Disable' : 'Enable'} color={theme.accent.foreground} onPress={() => dispatch({ type: 'TOGGLE_TEMPLATE', templateId })} />
-      <MenuAction icon={previewIcons.delete} label="Delete" color={theme.status.error} onPress={() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'confirm', subject: template.name, action: 'delete-template', templateId } })} />
-    </AnchoredPopover>
-  );
-}
-
-function MenuAction({ icon: Icon, label, color, onPress }: { icon: typeof previewIcons.edit; label: string; color: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="menuitem" onPress={onPress} style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.66 }]}><Icon size={18} color={color} /><PreviewText variant="label" style={{ color }}>{label}</PreviewText></Pressable>;
-}
-
-function ConfirmationOverlay({
-  subject,
-  action,
-  templateId,
-  logId,
-  checkInId,
-}: {
-  subject: string;
-  action: 'delete-template' | 'delete-account' | 'delete-food-log' | 'delete-weight-checkin';
-  templateId?: string;
-  logId?: string;
-  checkInId?: string;
-}) {
-  const theme = usePreviewTheme();
-  const { state, dispatch } = usePreviewState();
-  const foodLog = action === 'delete-food-log' && logId ? state.foodLogs.find((item) => item.id === logId) : undefined;
-  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
-  const confirm = () => {
-    if (action === 'delete-template' && templateId) dispatch({ type: 'DELETE_TEMPLATE', templateId });
-    else if (action === 'delete-food-log' && logId) dispatch({ type: 'DELETE_FOOD_LOG', logId });
-    else if (action === 'delete-weight-checkin' && checkInId) dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId });
-    else {
-      close();
-      dispatch({ type: 'SET_TOAST', message: 'Account deleted' });
-    }
-  };
-
-  if (foodLog) {
-    const template = state.foodTemplates.find((item) => item.id === foodLog.templateId);
-    const description = foodLog.description || template?.description || 'Logged food';
-    const servings = foodLog.servings || 1;
-    const perServing = resolvePerServingLabel(foodLog.serving, template?.serving, servings);
-
     return (
-      <ModalComposerShell
-        title=""
-        showCloseButton={false}
-        showHandle
-        closeLabel="Close delete confirmation"
-        maxWidth={520}
-        compact
-        headerDivider={false}
-        footerDivider={false}
-        contentGap={previewSpacing.sm}
+      <AutoLogComposer
+        template={template}
+        nextOccurrenceId={`preview-occ-${state.nextId}`}
         onClose={close}
-        footer={(
-          <View style={styles.modalActionRow}>
-            <Button variant="secondary" style={styles.modalActionButton} onPress={close}>Cancel</Button>
-            <Button variant="destructive-filled" style={styles.modalActionButton} onPress={confirm}>Delete</Button>
-          </View>
-        )}
-      >
-        <FoodModalSummary
-          foodId={foodLog.templateId}
-          name={foodLog.name}
-          description={description}
-          photoAttached={Boolean(foodLog.photoAttached || template?.photoAttached)}
-          imageUri={foodLog.photoUri || template?.photoUri}
-          photoKind={foodLog.photoKind || template?.photoKind}
-          barcode={foodLog.barcode || template?.barcode}
-          servingText={formatLoggedFoodServing(perServing, servings)}
-          timestampText={formatFoodLoggedTimestamp(foodLog.timestamp)}
-        />
-        <FoodNutritionBoxes nutrition={foodLog} />
-      </ModalComposerShell>
+        onSave={({ occurrences, startDate, endDate, days }) => dispatch({
+          type: 'SAVE_AUTO_LOG',
+          templateId: template.id,
+          enabled: true,
+          occurrences,
+          startDate,
+          endDate,
+          days,
+        })}
+      />
     );
   }
 
-  const title = action === 'delete-account'
-    ? 'Delete account?'
-    : action === 'delete-template'
-      ? 'Delete template?'
-      : 'Delete record?';
+  if (overlay.type === 'manage-menu') {
+    return <PreviewManageFoodMenuOverlay templateId={overlay.templateId} />;
+  }
 
-  return (
-    <ConfirmationDialogShell
-      title={title}
-      onClose={close}
-      actions={(
-        <>
-          <Button variant="secondary" style={styles.confirmationAction} onPress={close}>Cancel</Button>
-          <Button variant="destructive-filled" style={styles.confirmationAction} onPress={confirm}>Delete</Button>
-        </>
-      )}
-    >
-      <PreviewText variant="detail" tone="muted" style={styles.confirmationDescription}>This action cannot be undone.</PreviewText>
-      <View style={[styles.confirmationCopy, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.divider }]}>
-        <PreviewText variant="label">{subject}</PreviewText>
-      </View>
-    </ConfirmationDialogShell>
-  );
+  if (overlay.type === 'edit-scenario') {
+    return (
+      <EditScenarioComposer
+        scenario={state.simulator}
+        onClose={close}
+        onReset={() => {
+          close();
+          dispatch({ type: 'SET_TOAST', message: 'Scenario reset' });
+        }}
+        onApply={(next) => {
+          (Object.keys(next) as Array<keyof typeof next>).forEach((key) => {
+            dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] });
+          });
+          close();
+          dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' });
+        }}
+      />
+    );
+  }
+
+  if (overlay.type === 'confirm') {
+    return (
+      <PreviewConfirmationOverlay
+        subject={overlay.subject}
+        action={overlay.action}
+        templateId={overlay.templateId}
+        logId={overlay.logId}
+        checkInId={overlay.checkInId}
+      />
+    );
+  }
+
+  return null;
 }
-
-const styles = StyleSheet.create({
-  searchResults: { gap: 4 },
-  searchResult: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
-  searchResultCopy: { flex: 1, minWidth: 0 },
-  searchResultTitle: { fontSize: 12.5, lineHeight: 16, fontWeight: '600' },
-  searchResultDetail: { fontSize: 10.5, lineHeight: 14 },
-  searchEmpty: { paddingHorizontal: 12, paddingVertical: 14, textAlign: 'center' },
-  menuRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs },
-  categoryDot: { width: 8, height: 8, borderRadius: 4 },
-  manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },
-  weightCheckInTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'center' },
-  weightPhotoAction: { position: 'relative', flexShrink: 0 },
-  weightCheckInCopy: { flex: 1, minWidth: 0, gap: 4 },
-  manualTopCopy: { flex: 1, gap: previewSpacing.xs },
-  manualPhoto: { position: 'relative' },
-  photoBadge: { position: 'absolute', right: -3, bottom: -3, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(120,128,123,0.22)' },
-  nutritionEditor: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 5 },
-  nutritionEditorRow: { flexDirection: 'row', gap: 4 },
-  nutritionEditCell: { flex: 1, minWidth: 62, alignItems: 'center', gap: 0 },
-  nutritionInput: { minHeight: 34, width: '100%', paddingHorizontal: 2, textAlign: 'center', fontWeight: '700' },
-  switchRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm, borderWidth: 1, borderRadius: 10, paddingHorizontal: previewSpacing.xs },
-  switchCopy: { flex: 1 },
-  categoryFooter: { gap: previewSpacing.xs },
-  center: { textAlign: 'center' },
-  modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
-  modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
-  modalActionButton: { flex: 1 },
-  confirmationAction: { flex: 1 },
-  confirmationDescription: { textAlign: 'center', alignSelf: 'center', maxWidth: 340, lineHeight: 19 },
-  confirmationCopy: { gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: previewSpacing.sm },
-});

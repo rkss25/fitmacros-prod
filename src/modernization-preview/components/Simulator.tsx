@@ -9,7 +9,7 @@ import { Button } from './Button';
 import { HeroCard, SectionCard } from './Cards';
 import { ExpandableSection } from './Expandable';
 import { FormControl } from './FormControl';
-import { ComposerLayout } from './Overlays';
+import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { RecordRowShell } from './Records';
 import { SelectionChips } from './Controls';
@@ -189,7 +189,7 @@ export function EditScenarioComposer({
   });
 
   return (
-    <ComposerLayout
+    <ModalComposerShell
       title="Edit Scenario"
       onClose={onClose}
       footer={<><Button fullWidth onPress={apply}>Update Simulation</Button><Button fullWidth variant="tertiary" onPress={onReset}>Reset to Current</Button></>}
@@ -227,7 +227,7 @@ export function EditScenarioComposer({
         </FieldGrid>
       </ExpandableSection>
       <InsetSurface style={styles.simulationNotice}><previewIcons.info size={16} color={theme.status.info} /><PreviewText variant="caption" tone="muted" style={{ flex: 1 }}>Changes apply only to this simulation and do not modify saved profile or targets.</PreviewText></InsetSurface>
-    </ComposerLayout>
+    </ModalComposerShell>
   );
 }
 

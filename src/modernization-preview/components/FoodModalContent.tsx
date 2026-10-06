@@ -511,6 +511,20 @@ export function formatFoodPerServing(serving: string) {
   return `${formatServingAmount(parsed.amount, parsed.unit)}/serving`;
 }
 
+export function resolveFoodPerServingLabel(
+  loggedServing: string | undefined,
+  templateServing: string | undefined,
+  servings: number,
+) {
+  if (templateServing) return templateServing;
+  if (!loggedServing) return '1 serving';
+  if (servings !== 1 && loggedServing.includes('·')) {
+    const base = loggedServing.split('·').pop()?.trim().replace(/ each$/, '');
+    if (base) return base;
+  }
+  return loggedServing;
+}
+
 export function formatLoggedFoodServing(perServing: string, servings = 1) {
   const safeServings = Number.isFinite(servings) && servings > 0 ? servings : 1;
   const parsed = parseServingMeasure(perServing) || { amount: 1, unit: 'pc' as const };

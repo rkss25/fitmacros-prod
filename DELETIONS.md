@@ -1,3 +1,11 @@
+## 2026-10-06 — M1 modal alias and overlay-host ownership cleanup
+
+Removed the verified redundant `ComposerLayout` pass-through component/export after repository-wide Preview caller inspection found four remaining ownership points: the alias itself plus callers in `FoodWorkspace`, `Simulator`, and `PreviewOverlayHost`. All callers now consume `ModalComposerShell` directly.
+
+Relocated, without removing behavior, the concrete Search, food/meal, history/weight and destructive-confirmation implementations that previously lived inside `PreviewOverlayHost.tsx` into focused overlay modules. `PreviewOverlayHost` remains as the single overlay router/state handoff.
+
+No modal geometry, product capability, Preview state contract, Today UI, camera/voice behavior, Brain/domain logic, Firebase, billing, auth, or production persistence was removed.
+
 # fitmacros deletion ledger
 
 ## 2026-10-05 — Modernization Preview stale-contract cleanup
