@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { useVisualKeyboardViewport } from '../foundation/useVisualKeyboardViewport';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -404,6 +405,7 @@ export function CameraCaptureShell({
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
   const { height: cameraViewportHeight, width: cameraViewportWidth } = useWindowDimensions();
+  const keyboardViewport = useVisualKeyboardViewport(cameraViewportHeight);
   const [cameraLayoutViewport, setCameraLayoutViewport] = useState(() => ({
     height: cameraViewportHeight,
     width: cameraViewportWidth,
@@ -433,6 +435,7 @@ export function CameraCaptureShell({
   const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
+  const [barcodeInputFocused, setBarcodeInputFocused] = useState(false);
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -694,7 +697,13 @@ export function CameraCaptureShell({
       cameraBottomOffset + cameraLayoutFooterHeight + cameraChromeGap,
     ),
   );
-  const barcodeFooterBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
+  const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
+  const barcodeFooterBottom = barcodeInputFocused && keyboardViewport.keyboardVisible
+    ? keyboardViewport.keyboardInset + previewSpacing.sm
+    : barcodeFooterCenteredBottom;
+  const barcodeViewportCompensation = mode === 'barcode'
+    ? keyboardViewport.viewportOffsetTop
+    : 0;
 
   if (processing) {
     return (
@@ -732,7 +741,10 @@ export function CameraCaptureShell({
     <View
       style={[
         styles.cameraRoot,
-        mode === 'barcode' && { bottom: -barcodeViewportExtension },
+        mode === 'barcode' && {
+          bottom: -barcodeViewportExtension,
+          transform: [{ translateY: barcodeViewportCompensation }],
+        },
       ]}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
@@ -985,6 +997,8 @@ export function CameraCaptureShell({
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
             <TextInput
               value={barcodeValue}
+              onFocus={() => setBarcodeInputFocused(true)}
+              onBlur={() => setBarcodeInputFocused(false)}
               onChangeText={(value) => {
                 const normalized = value.replace(/[^0-9]/g, '').slice(0, 32);
                 setBarcodeValue(normalized);

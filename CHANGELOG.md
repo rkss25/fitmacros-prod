@@ -1,3 +1,14 @@
+## 2026-10-06 — Correct iOS keyboard visibility for Barcode and Voice
+
+- Added one shared Modernization visual-keyboard viewport helper using the browser Visual Viewport API on web/PWA, with a window-dimension fallback elsewhere. It owns stable viewport height, visual viewport top offset and keyboard inset instead of letting Barcode and Voice invent separate keyboard math.
+- Barcode now tracks focus explicitly. Its manual-entry pill remains centered when idle, then moves above the software keyboard immediately when the keyboard opens; it no longer waits for the first typed digit before becoming visible.
+- Barcode keeps its stable Photo-derived guide geometry while compensating iOS visual-viewport panning, so bringing the manual field into view does not drag the scan guide.
+- Voice now disables the modal body's own ScrollView while typing, compensates visual-viewport top panning, and translates only the bottom composer above keyboard overlap. This prevents the focused input from being auto-scrolled to the top of the large modal.
+- Voice content-size growth now ignores empty focus events and clamps measured growth to a plausible text/line-driven height, preventing the textarea from feeding its already-laid-out height back into itself and inflating the focused composer.
+- Preserved the 56-point idle wrapper, 44-point icon buttons, 42-point initial two-line text row, content-driven growth, large Mic, Listening status, live gauge, recording controls and transcript-to-input behavior.
+- Updated the active Modernization architecture and source validator for the shared visual-keyboard owner and these iOS/PWA focus corrections.
+- No Photo behavior, Manual Meal redesign, Brain/domain, Firebase, billing, auth, production persistence or unrelated functionality changed.
+
 ## 2026-10-06 — Keep Voice modal stable and make typing truly compact
 
 - Corrected Voice keyboard ownership again: the canonical modal shell now supports an optional stable viewport-height reference and fixed top position, allowing Voice to keep its pre-keyboard modal geometry instead of shrinking/recentering the whole window when iOS/PWA reduces the viewport.

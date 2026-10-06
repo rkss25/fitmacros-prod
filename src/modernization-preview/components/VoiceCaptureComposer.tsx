@@ -11,6 +11,7 @@ import {
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
+import { useVisualKeyboardViewport } from '../foundation/useVisualKeyboardViewport';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import { ModalComposerShell } from './Overlays';
@@ -74,6 +75,7 @@ export function VoiceCaptureComposer({
 }) {
   const theme = usePreviewTheme();
   const { height: viewportHeight } = useWindowDimensions();
+  const keyboardViewport = useVisualKeyboardViewport(viewportHeight);
   const recorder = useAudioRecorder(VOICE_RECORDING_OPTIONS);
   const recorderState = useAudioRecorderState(recorder, 100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
@@ -82,7 +84,6 @@ export function VoiceCaptureComposer({
   const [editorExpanded, setEditorExpanded] = useState(false);
   const [textContentHeight, setTextContentHeight] = useState(VOICE_EDITOR_MIN_HEIGHT);
   const [errorMessage, setErrorMessage] = useState('');
-  const stableViewportHeightRef = useRef(viewportHeight);
   const startingRef = useRef(false);
   const closedRef = useRef(false);
   const Mic = previewIcons.voice;
@@ -90,18 +91,17 @@ export function VoiceCaptureComposer({
   const Send = previewIcons.send;
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
-  if (viewportHeight > stableViewportHeightRef.current) {
-    stableViewportHeightRef.current = viewportHeight;
-  }
-  const stableViewportHeight = stableViewportHeightRef.current;
+  const stableViewportHeight = keyboardViewport.stableViewportHeight;
   const voiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
   const voiceModalTop = Math.max(previewSpacing.lg, (stableViewportHeight - voiceModalMinHeight) / 2);
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
-  const keyboardComposerLift = textFocused
-    ? Math.max(0, voiceModalTop + voiceModalMinHeight - viewportHeight + previewSpacing.md)
+  const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight));
+  const keyboardComposerLift = textFocused && keyboardViewport.keyboardVisible
+    ? Math.max(0, keyboardViewport.keyboardInset - spaceBelowModal + previewSpacing.md)
     : 0;
+  const voiceModalViewportTop = voiceModalTop + (textFocused ? keyboardViewport.viewportOffsetTop : 0);
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(
@@ -287,11 +287,17 @@ export function VoiceCaptureComposer({
         editable={!busy}
         onChangeText={(value) => {
           setText(value);
+          if (!value.trim()) setTextContentHeight(VOICE_EDITOR_MIN_HEIGHT);
           if (errorMessage) setErrorMessage('');
         }}
         onContentSizeChange={(event) => {
+          if (!text.trim()) return;
           const nextHeight = Math.ceil(event.nativeEvent.contentSize.height);
-          if (nextHeight > 0) setTextContentHeight(nextHeight);
+          if (nextHeight <= 0) return;
+          const explicitLineCount = text.split('\n').length;
+          const plausibleLineCount = Math.max(2, explicitLineCount, Math.ceil(text.length / 36));
+          const plausibleHeight = plausibleLineCount * 21;
+          setTextContentHeight(Math.min(nextHeight, plausibleHeight));
         }}
         onFocus={() => setTextFocused(true)}
         onBlur={() => setTextFocused(false)}
@@ -349,13 +355,14 @@ export function VoiceCaptureComposer({
       minHeight={voiceModalMinHeight}
       contentFill
       viewportHeightOverride={stableViewportHeight}
-      fixedTop={voiceModalTop}
+      fixedTop={voiceModalViewportTop}
       headerDivider={false}
       footerDivider={false}
       contentGap={0}
+      contentScrollEnabled={false}
       onClose={close}
     >
-      <View style={[styles.voiceCanvas, { paddingBottom: keyboardComposerLift }]}>
+      <View style={styles.voiceCanvas}>
         {showReadyMicStage ? (
           <View style={styles.voiceStage}>
             <Pressable
@@ -402,6 +409,7 @@ export function VoiceCaptureComposer({
           </View>
         ) : null}
 
+        <View style={textFocused && keyboardComposerLift > 0 ? { transform: [{ translateY: -keyboardComposerLift }] } : undefined}>
         {phase === 'recording' ? (
           <View style={[
             styles.assistantComposer,
@@ -452,6 +460,7 @@ export function VoiceCaptureComposer({
         ) : (
           renderReadyComposer()
         )}
+        </View>
 
         {errorMessage ? (
           <PreviewText variant="caption" tone="danger" style={styles.error}>
