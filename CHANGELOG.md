@@ -1,3 +1,14 @@
+## 2026-10-06 — Keep Voice modal stable and make typing truly compact
+
+- Corrected Voice keyboard ownership again: the canonical modal shell now supports an optional stable viewport-height reference and fixed top position, allowing Voice to keep its pre-keyboard modal geometry instead of shrinking/recentering the whole window when iOS/PWA reduces the viewport.
+- Voice computes only the bottom composer lift required to keep the input above the keyboard. The surrounding modal stays anchored; keyboard avoidance is now local to the composer rather than the entire modal.
+- Increased the idle Voice pill from exact button height to 56 points around the existing 44-point icon controls, adding the intended breathing room without turning the control into a large field.
+- Reduced focus expansion to a genuine two-row composer. The text row starts at 42 points (two 21-point lines) and the action row remains below it; focus by itself no longer creates the previous oversized text box.
+- Content-size measurement remains the sole automatic growth trigger beyond the initial two-row state. The normal editor grows only as text wraps, capped at 126 points before internal scrolling / explicit larger writing mode takes over.
+- Preserved the one persistent TextInput, large central Mic, Listening status, live voice gauge, recording controls and transcript-to-input behavior.
+- Updated the active Modernization architecture and source validator to guard stable modal geometry, local keyboard lift, 56-point idle wrapper and 42-point initial focused text row.
+- No Barcode, Photo, Manual Meal, Brain/domain, Firebase, billing, auth, production persistence or other unrelated behavior changed.
+
 ## 2026-10-06 — Center Barcode entry and stabilize Voice typing
 
 - Centered the Barcode manual-entry pill vertically inside the lower dark camera region instead of anchoring it near the bottom safe area.

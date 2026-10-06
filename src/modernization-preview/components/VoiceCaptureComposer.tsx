@@ -24,11 +24,11 @@ const VOICE_RECORDING_OPTIONS = {
 };
 
 const VOICE_METER_BAR_COUNT = 22;
-const VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch;
-const VOICE_EDITOR_MIN_HEIGHT = 84;
-const VOICE_EDITOR_MAX_HEIGHT = 180;
-const VOICE_EDITOR_LARGE_MIN_HEIGHT = 200;
-const VOICE_EDITOR_LARGE_MAX_HEIGHT = 280;
+const VOICE_COLLAPSED_HEIGHT = 56;
+const VOICE_EDITOR_MIN_HEIGHT = 42;
+const VOICE_EDITOR_MAX_HEIGHT = 126;
+const VOICE_EDITOR_LARGE_MIN_HEIGHT = 180;
+const VOICE_EDITOR_LARGE_MAX_HEIGHT = 260;
 
 function formatDuration(durationMillis: number) {
   const totalSeconds = Math.max(0, Math.floor(durationMillis / 1000));
@@ -82,6 +82,7 @@ export function VoiceCaptureComposer({
   const [editorExpanded, setEditorExpanded] = useState(false);
   const [textContentHeight, setTextContentHeight] = useState(VOICE_EDITOR_MIN_HEIGHT);
   const [errorMessage, setErrorMessage] = useState('');
+  const stableViewportHeightRef = useRef(viewportHeight);
   const startingRef = useRef(false);
   const closedRef = useRef(false);
   const Mic = previewIcons.voice;
@@ -89,11 +90,18 @@ export function VoiceCaptureComposer({
   const Send = previewIcons.send;
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
-  const voiceModalMinHeight = Math.min(560, Math.max(300, Math.round(viewportHeight * 0.68)));
-  const voiceCanvasMinHeight = Math.max(220, Math.min(360, voiceModalMinHeight - 80));
+  if (viewportHeight > stableViewportHeightRef.current) {
+    stableViewportHeightRef.current = viewportHeight;
+  }
+  const stableViewportHeight = stableViewportHeightRef.current;
+  const voiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
+  const voiceModalTop = Math.max(previewSpacing.lg, (stableViewportHeight - voiceModalMinHeight) / 2);
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
+  const keyboardComposerLift = textFocused
+    ? Math.max(0, voiceModalTop + voiceModalMinHeight - viewportHeight + previewSpacing.md)
+    : 0;
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(
@@ -340,12 +348,14 @@ export function VoiceCaptureComposer({
       maxWidth={520}
       minHeight={voiceModalMinHeight}
       contentFill
+      viewportHeightOverride={stableViewportHeight}
+      fixedTop={voiceModalTop}
       headerDivider={false}
       footerDivider={false}
       contentGap={0}
       onClose={close}
     >
-      <View style={[styles.voiceCanvas, { minHeight: voiceCanvasMinHeight }]}>
+      <View style={[styles.voiceCanvas, { paddingBottom: keyboardComposerLift }]}>
         {showReadyMicStage ? (
           <View style={styles.voiceStage}>
             <Pressable
@@ -490,11 +500,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: previewSpacing.xxs,
     paddingLeft: previewSpacing.md,
+    paddingRight: 6,
+    paddingVertical: 6,
   },
   expandedComposer: {
     borderRadius: 20,
-    padding: previewSpacing.sm,
-    gap: previewSpacing.xs,
+    paddingHorizontal: previewSpacing.sm,
+    paddingTop: previewSpacing.xs,
+    paddingBottom: 6,
+    gap: 6,
   },
   textInput: {
     minWidth: 0,
@@ -505,13 +519,14 @@ const styles = StyleSheet.create({
   } as any,
   collapsedTextInput: {
     flex: 1,
-    height: VOICE_COLLAPSED_HEIGHT,
+    height: previewControlSizes.minimumTouch,
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
   expandedTextInput: {
     minHeight: VOICE_EDITOR_MIN_HEIGHT,
-    paddingVertical: previewSpacing.xs,
+    paddingTop: 4,
+    paddingBottom: 2,
   },
   expandedActionRow: {
     minHeight: previewControlSizes.minimumTouch,

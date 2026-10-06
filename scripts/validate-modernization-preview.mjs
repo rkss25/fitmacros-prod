@@ -293,7 +293,7 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   for (const forbidden of ['height: 150,', 'height: 235,']) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore asymmetric fixed shade geometry: ${forbidden}`);
   }
-  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
+  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'viewportHeightOverride?: number', 'fixedTop?: number', 'effectiveViewportHeight', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
   }
 }
@@ -526,11 +526,11 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'voiceCanvas', 'voiceCanvasMinHeight', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
-    if (!voice.includes(token)) fail(`Voice Log responsive assistant-composer contract is missing: ${token}`);
+  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalTop}', 'keyboardComposerLift', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+    if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
-  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize']) {
-    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, top-pinned keyboard geometry, close-button, or simulated recorder UX: ${forbidden}`);
+  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch']) {
+    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, viewport-recentering, oversized-focus, exact-button-height, close-button, or simulated recorder UX: ${forbidden}`);
   }
 }
 

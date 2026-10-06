@@ -94,6 +94,8 @@ type CenteredModalShellProps = ComposerShellProps & {
   contentScrollEnabled?: boolean;
   minHeight?: number;
   contentFill?: boolean;
+  viewportHeightOverride?: number;
+  fixedTop?: number;
 };
 
 function CenteredModalShell({
@@ -117,15 +119,21 @@ function CenteredModalShell({
   contentScrollEnabled = true,
   minHeight,
   contentFill = false,
+  viewportHeightOverride,
+  fixedTop,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const { height: viewportHeight } = useWindowDimensions();
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
+  const effectiveViewportHeight = viewportHeightOverride ?? viewportHeight;
   const normalMaxHeight = Math.max(
     previewModalGeometry.minimumHeight,
-    Math.min(viewportHeight - previewSpacing.lg * 2, Math.round(viewportHeight * previewModalGeometry.normalMaxHeightRatio)),
+    Math.min(
+      effectiveViewportHeight - previewSpacing.lg * 2,
+      Math.round(effectiveViewportHeight * previewModalGeometry.normalMaxHeightRatio),
+    ),
   );
   const scrim = theme.colors.scrim;
   const resolvedHeaderDivider = headerDivider ?? variant !== 'confirmation';
@@ -177,20 +185,23 @@ function CenteredModalShell({
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
       <View style={[
         styles.composerOverlay,
-        preserveTopOnResize && anchoredTop !== null && styles.composerOverlayTopAnchored,
+        (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && styles.composerOverlayTopAnchored,
         { pointerEvents: 'box-none' },
       ]}>
         {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
         <Animated.View
           onLayout={(event) => {
-            if (!preserveTopOnResize || anchoredTop !== null) return;
+            if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;
             const initialHeight = event.nativeEvent.layout.height;
             if (initialHeight <= 0) return;
             setAnchoredTop(Math.max(previewSpacing.lg, (viewportHeight - initialHeight) / 2));
           }}
           style={[
             styles.composerMotion,
-            preserveTopOnResize && anchoredTop !== null && {
+            fixedTop !== undefined && {
+              marginTop: Math.max(0, fixedTop - previewSpacing.lg),
+            },
+            fixedTop === undefined && preserveTopOnResize && anchoredTop !== null && {
               marginTop: Math.max(0, anchoredTop - previewSpacing.lg),
             },
             {
