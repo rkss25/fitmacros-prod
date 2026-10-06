@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type CameraType } from 'expo-camera';
@@ -11,7 +11,18 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import type { PreviewAssistedFoodDraft } from '../state/types';
-import { buildCameraZoomPresets } from '../../components/ui/cameraHardwareControls';
+import {
+  CAMERA_FACING_MODES,
+  buildCameraZoomPresets,
+  getCameraTorchState,
+  runCameraCaptureFlash,
+} from '../../components/ui/cameraHardwareControls';
+import {
+  applyScannerCameraZoom,
+  getScannerCameraZoomCapabilities,
+  startScannerCameraStream,
+} from '../../features/assisted-entry/scannerCameraAccess';
+import { captureFoodScanImageFileFromVideo } from '../../lib/images/imageUtility';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -319,7 +330,7 @@ type CameraLensOption = {
 type CameraZoomOption = {
   id: string;
   label: string;
-  normalizedZoom: number;
+  zoomValue: number;
 };
 
 type BrowserZoomCapability = {
@@ -329,58 +340,14 @@ type BrowserZoomCapability = {
   current: number;
 };
 
-type BrowserCameraStream = {
-  getVideoTracks?: () => Array<{
-    getCapabilities?: () => { zoom?: { min?: number; max?: number } };
-    getSettings?: () => { zoom?: number };
-  }>;
-  getTracks?: () => Array<{ stop?: () => void }>;
-};
-
 function buildBrowserZoomOptions(capability: BrowserZoomCapability | null): CameraZoomOption[] {
   if (!capability?.supported || capability.max <= capability.min) return [];
 
   return buildCameraZoomPresets(capability, capability.current).map((preset: { label: string; value: number }) => ({
     id: `zoom-${preset.value}`,
     label: preset.label.replace('x', '×'),
-    normalizedZoom: (preset.value - capability.min) / (capability.max - capability.min),
+    zoomValue: preset.value,
   }));
-}
-
-async function readBrowserZoomCapability(facing: CameraType): Promise<BrowserZoomCapability | null> {
-  if (Platform.OS !== 'web') return null;
-  const browserNavigator = (globalThis as typeof globalThis & {
-    navigator?: {
-      mediaDevices?: {
-        getUserMedia?: (constraints: unknown) => Promise<BrowserCameraStream>;
-      };
-    };
-  }).navigator;
-  if (!browserNavigator?.mediaDevices?.getUserMedia) return null;
-
-  let stream: BrowserCameraStream | null = null;
-  try {
-    stream = await browserNavigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: facing === 'back' ? 'environment' : 'user' } },
-    });
-    const track = stream.getVideoTracks?.()[0];
-    const zoom = track?.getCapabilities?.().zoom;
-    if (!zoom || !Number.isFinite(zoom.min) || !Number.isFinite(zoom.max)) return null;
-    const min = Number(zoom.min);
-    const max = Number(zoom.max);
-    const current = Number(track?.getSettings?.().zoom);
-    return {
-      supported: true,
-      min,
-      max,
-      current: Number.isFinite(current) ? Math.min(max, Math.max(min, current)) : Math.min(max, Math.max(min, 1)),
-    };
-  } catch {
-    return null;
-  } finally {
-    stream?.getTracks?.().forEach((track) => track.stop?.());
-  }
 }
 
 function normalizeLensLabel(deviceType: string) {
@@ -416,6 +383,8 @@ export function CameraCaptureShell({
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<CameraView>(null);
+  const webVideoRef = useRef<any>(null);
+  const webPhotoSessionRef = useRef<any>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>('back');
   const [flashEnabled, setFlashEnabled] = useState(false);
@@ -426,7 +395,6 @@ export function CameraCaptureShell({
   const [processing, setProcessing] = useState(false);
   const [processingPhotoUri, setProcessingPhotoUri] = useState('');
   const [processingBarcode, setProcessingBarcode] = useState('');
-  const [processingMessageIndex, setProcessingMessageIndex] = useState(0);
   const [barcodeValue, setBarcodeValue] = useState('');
   const [scanLocked, setScanLocked] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -435,34 +403,24 @@ export function CameraCaptureShell({
   const [browserZoomCapability, setBrowserZoomCapability] = useState<BrowserZoomCapability | null>(null);
   const [cameraZoom, setCameraZoom] = useState(0);
   const [selectedZoomId, setSelectedZoomId] = useState('');
+  const [photoFlashSupported, setPhotoFlashSupported] = useState(Platform.OS !== 'web');
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
-  const FlashIcon = (mode === 'photo' ? flashEnabled : torchEnabled) ? previewIcons.cameraFlashOn : previewIcons.cameraFlashOff;
+  const FlashIcon = mode === 'photo'
+    ? (flashEnabled ? previewIcons.cameraFlashOn : previewIcons.cameraFlashOff)
+    : (torchEnabled ? previewIcons.cameraTorchOn : previewIcons.cameraTorchOff);
   const Gallery = previewIcons.cameraGallery;
   const Flip = previewIcons.cameraFlip;
   const Barcode = previewIcons.barcode;
   const Forward = previewIcons.forward;
-  const title = mode === 'photo' ? 'Photo' : 'Barcode';
-  const processingMessages = mode === 'photo'
-    ? ['Scanning your meal…', 'Identifying foods and portions…', 'Estimating nutrition…']
-    : ['Looking up this product…', 'Reading serving and nutrition details…', 'Almost ready…'];
+  const processingMessage = 'Processing, please wait…';
+  const useBrowserPhotoCamera = mode === 'photo' && Platform.OS === 'web';
 
   const lensIndicatorStyle = useAnimatedStyle(() => ({
     transform: [{
       translateX: lensIndicatorIndex.value * (Platform.OS === 'web' ? CAMERA_ZOOM_OPTION_WIDTH : CAMERA_LENS_OPTION_WIDTH),
     }],
   }));
-
-  useEffect(() => {
-    if (!processing) {
-      setProcessingMessageIndex(0);
-      return undefined;
-    }
-    const timer = setInterval(() => {
-      setProcessingMessageIndex((current) => Math.min(current + 1, processingMessages.length - 1));
-    }, 850);
-    return () => clearInterval(timer);
-  }, [processing, processingMessages.length]);
 
   const refreshLensOptions = useCallback(async () => {
     if (mode !== 'photo' || Platform.OS !== 'ios' || !cameraRef.current) {
@@ -497,45 +455,65 @@ export function CameraCaptureShell({
     }
   }, [lensIndicatorIndex, mode]);
 
-  const refreshBrowserZoomCapability = useCallback(async () => {
-    if (mode !== 'photo' || Platform.OS !== 'web') {
-      setBrowserZoomCapability(null);
-      setCameraZoom(0);
-      setSelectedZoomId('');
-      return;
+  useEffect(() => {
+    if (!useBrowserPhotoCamera || !permission?.granted || processing) {
+      webPhotoSessionRef.current?.stop?.();
+      webPhotoSessionRef.current = null;
+      if (useBrowserPhotoCamera) {
+        setCameraReady(false);
+        setPhotoFlashSupported(false);
+      }
+      return undefined;
     }
 
-    const capability = await readBrowserZoomCapability(facing);
-    const options = buildBrowserZoomOptions(capability);
-    if (!capability || options.length < 2) {
-      setBrowserZoomCapability(capability);
-      setCameraZoom(0);
-      setSelectedZoomId('');
-      lensIndicatorIndex.value = 0;
-      return;
-    }
+    let active = true;
+    setCameraReady(false);
+    setCameraError('');
+    setBrowserZoomCapability(null);
+    setSelectedZoomId('');
+    setPhotoFlashSupported(false);
 
-    const current = (capability.current - capability.min) / (capability.max - capability.min);
-    const nearestIndex = options.reduce((bestIndex, option, index) => {
-      const best = options[bestIndex];
-      return Math.abs(option.normalizedZoom - current) < Math.abs(best.normalizedZoom - current) ? index : bestIndex;
-    }, 0);
+    const startWebPhotoCamera = async () => {
+      try {
+        const session = await startScannerCameraStream({
+          videoElement: webVideoRef.current,
+          facingMode: facing === 'back' ? CAMERA_FACING_MODES.environment : CAMERA_FACING_MODES.user,
+        });
+        if (!active) {
+          session.stop?.();
+          return;
+        }
 
-    setBrowserZoomCapability(capability);
-    setCameraZoom(Math.max(0, Math.min(1, current)));
-    setSelectedZoomId(options[nearestIndex].id);
-    lensIndicatorIndex.value = nearestIndex;
-  }, [facing, lensIndicatorIndex, mode]);
+        webPhotoSessionRef.current = session;
+        const capability = getScannerCameraZoomCapabilities(session.stream);
+        const options = buildBrowserZoomOptions(capability);
+        const nearestIndex = Math.max(0, options.findIndex((option) => Math.abs(option.zoomValue - capability.current) < 0.05));
+        setBrowserZoomCapability(capability);
+        setSelectedZoomId(options[nearestIndex]?.id || options[0]?.id || '');
+        lensIndicatorIndex.value = nearestIndex;
+        setPhotoFlashSupported(Boolean(getCameraTorchState(session.stream).supported));
+        setCameraReady(true);
+      } catch (error) {
+        if (!active) return;
+        setCameraReady(false);
+        setPhotoFlashSupported(false);
+        setCameraError(String((error as Error | null)?.message || 'Camera unavailable'));
+      }
+    };
+
+    void startWebPhotoCamera();
+
+    return () => {
+      active = false;
+      webPhotoSessionRef.current?.stop?.();
+      webPhotoSessionRef.current = null;
+    };
+  }, [facing, lensIndicatorIndex, permission?.granted, processing, useBrowserPhotoCamera]);
 
   useEffect(() => {
-    if (!cameraReady || mode !== 'photo') return;
-    if (Platform.OS === 'web') {
-      void refreshBrowserZoomCapability();
-      return;
-    }
+    if (!cameraReady || mode !== 'photo' || Platform.OS !== 'ios') return;
     void refreshLensOptions();
-  }, [cameraReady, facing, mode, refreshBrowserZoomCapability, refreshLensOptions]);
-
+  }, [cameraReady, facing, mode, refreshLensOptions]);
   const finishPhotoProcessing = useCallback(async (photoUri: string) => {
     setProcessingPhotoUri(photoUri);
     setProcessingBarcode('');
@@ -553,19 +531,33 @@ export function CameraCaptureShell({
     }
   }, [onComplete]);
 
+  const captureBarcodeBackdrop = useCallback(async () => {
+    if (!cameraReady || !cameraRef.current) return '';
+    try {
+      const photo = await cameraRef.current.takePictureAsync({ quality: 0.72 });
+      return photo?.uri || '';
+    } catch {
+      return '';
+    }
+  }, [cameraReady]);
+
   const finishBarcodeProcessing = useCallback(async (rawBarcode: string) => {
     const barcode = rawBarcode.replace(/[^0-9]/g, '').slice(0, 32);
     if (barcode.length < 6 || processing || busy) {
       if (barcode.length > 0 && barcode.length < 6) setStatusMessage('Enter a valid barcode.');
       return;
     }
+
     setBarcodeValue(barcode);
     setScanLocked(true);
-    setProcessingBarcode(barcode);
-    setProcessingPhotoUri('');
-    setProcessing(true);
     setBusy(true);
     setStatusMessage('');
+
+    const backdropUri = await captureBarcodeBackdrop();
+    setProcessingBarcode(barcode);
+    setProcessingPhotoUri(backdropUri);
+    setProcessing(true);
+
     try {
       const draft = await processPreviewAssistedEntry({ mode: 'barcode', barcode });
       onComplete(draft);
@@ -576,13 +568,28 @@ export function CameraCaptureShell({
     } finally {
       setBusy(false);
     }
-  }, [busy, onComplete, processing]);
+  }, [busy, captureBarcodeBackdrop, onComplete, processing]);
 
   const handlePhotoCapture = async () => {
-    if (!cameraReady || busy || processing || !cameraRef.current) return;
+    if (!cameraReady || busy || processing) return;
     setBusy(true);
     setStatusMessage('');
     try {
+      if (useBrowserPhotoCamera) {
+        const session = webPhotoSessionRef.current;
+        const videoElement = webVideoRef.current;
+        if (!session?.stream || !videoElement) throw new Error('Camera is not ready.');
+        const file = await runCameraCaptureFlash(
+          session.stream,
+          flashEnabled && photoFlashSupported,
+          () => captureFoodScanImageFileFromVideo(videoElement),
+        );
+        const photoUri = URL.createObjectURL(file);
+        await finishPhotoProcessing(photoUri);
+        return;
+      }
+
+      if (!cameraRef.current) throw new Error('Camera is not ready.');
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.9 });
       if (!photo?.uri) throw new Error('Camera did not return a photo.');
       await finishPhotoProcessing(photo.uri);
@@ -623,7 +630,8 @@ export function CameraCaptureShell({
   const cameraAvailable = Boolean(permission?.granted && !cameraError && !processing);
   const browserZoomOptions = buildBrowserZoomOptions(browserZoomCapability);
   const showNativeLensControl = mode === 'photo' && Platform.OS === 'ios' && lensOptions.length > 1;
-  const showWebZoomControl = mode === 'photo' && Platform.OS === 'web' && browserZoomOptions.length > 1;
+  const showWebZoomControl = useBrowserPhotoCamera && browserZoomOptions.length > 1;
+  const photoFlashDisabled = mode === 'photo' && (facing === 'front' || (Platform.OS === 'web' && !photoFlashSupported));
 
   if (processing) {
     return (
@@ -635,29 +643,23 @@ export function CameraCaptureShell({
             paddingBottom: Math.max(insets.bottom + 12, 20),
           },
         ]}
-        accessibilityLabel={processingMessages[processingMessageIndex]}
+        accessibilityLabel={processingMessage}
       >
         {processingPhotoUri ? (
           <Image source={{ uri: processingPhotoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        ) : (
-          <View style={[StyleSheet.absoluteFill, styles.barcodeProcessingBackground]}>
-            <View style={styles.barcodeProcessingVisual}>
-              <Barcode size={74} color="#DDE2DF" />
-              <PreviewText variant="label" style={styles.barcodeProcessingNumber}>{processingBarcode}</PreviewText>
-            </View>
-          </View>
-        )}
+        ) : <View style={[StyleSheet.absoluteFill, styles.barcodeProcessingBackground]} />}
         <View style={styles.processingDim} />
-        <View style={[styles.processingStatusWrap, { top: Math.max(insets.top + 12, 20) }]}>
-          <View style={styles.processingStatus}>
-            <ActivityIndicator size="small" color="#FFFFFF" />
-            <View style={styles.processingStatusCopy}>
-              <PreviewText variant="label" style={styles.processingTitle}>{processingMessages[processingMessageIndex]}</PreviewText>
-              <PreviewText variant="caption" style={styles.processingDetail}>
-                {mode === 'photo' ? 'We’ll fill the meal details for you.' : 'We’ll fill the product details for you.'}
-              </PreviewText>
-            </View>
+
+        {mode === 'barcode' ? (
+          <View style={styles.barcodeProcessingOverlay}>
+            <Barcode size={68} color="rgba(255,255,255,0.72)" />
+            <PreviewText variant="label" style={styles.barcodeProcessingNumber}>{processingBarcode}</PreviewText>
           </View>
+        ) : null}
+
+        <View style={[styles.processingStatusWrap, { top: Math.max(insets.top + 14, 22) }]}>
+          <ActivityIndicator size="small" color="#FFFFFF" />
+          <PreviewText variant="label" style={styles.processingTitle}>{processingMessage}</PreviewText>
         </View>
       </View>
     );
@@ -672,29 +674,47 @@ export function CameraCaptureShell({
           paddingBottom: Math.max(insets.bottom + 12, 20),
         },
       ]}
-      accessibilityLabel={`${title} camera view`}
+      accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
       {cameraAvailable ? (
-        <CameraView
-          ref={cameraRef}
-          style={StyleSheet.absoluteFill}
-          facing={facing}
-          selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}
-          flash={mode === 'photo' && flashEnabled ? 'on' : 'off'}
-          enableTorch={mode === 'barcode' && torchEnabled}
-          zoom={mode === 'photo' ? cameraZoom : 0}
-          onCameraReady={() => {
-            setCameraReady(true);
-          }}
-          onMountError={(event) => {
-            setCameraReady(false);
-            setCameraError(event.message || 'Camera unavailable');
-          }}
-          barcodeScannerSettings={mode === 'barcode' ? {
-            barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code39', 'code93', 'code128', 'itf14', 'codabar'],
-          } : undefined}
-          onBarcodeScanned={mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined}
-        />
+        useBrowserPhotoCamera ? (
+          createElement('video', {
+            ref: webVideoRef,
+            autoPlay: true,
+            muted: true,
+            playsInline: true,
+            'aria-label': 'Photo camera preview',
+            style: {
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              backgroundColor: '#111412',
+            },
+          })
+        ) : (
+          <CameraView
+            ref={cameraRef}
+            style={StyleSheet.absoluteFill}
+            facing={facing}
+            selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}
+            flash={mode === 'photo' && flashEnabled ? 'on' : 'off'}
+            enableTorch={mode === 'barcode' && torchEnabled}
+            zoom={mode === 'photo' ? cameraZoom : 0}
+            onCameraReady={() => {
+              setCameraReady(true);
+            }}
+            onMountError={(event) => {
+              setCameraReady(false);
+              setCameraError(event.message || 'Camera unavailable');
+            }}
+            barcodeScannerSettings={mode === 'barcode' ? {
+              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code39', 'code93', 'code128', 'itf14', 'codabar'],
+            } : undefined}
+            onBarcodeScanned={mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined}
+          />
+        )
       ) : <View style={[StyleSheet.absoluteFill, styles.cameraFallbackBackground]} />}
 
       <View pointerEvents="none" style={styles.cameraTopShade} />
@@ -710,17 +730,21 @@ export function CameraCaptureShell({
           <Close size={24} color="#FFFFFF" />
         </Pressable>
 
-        <PreviewText variant="section" style={styles.cameraTitle}>{title}</PreviewText>
-
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={mode === 'photo'
-            ? `Turn flash ${flashEnabled ? 'off' : 'on'}`
-            : `Turn torch ${torchEnabled ? 'off' : 'on'}`}
+            ? `Turn photo flash ${flashEnabled ? 'off' : 'on'}`
+            : `Turn flashlight ${torchEnabled ? 'off' : 'on'}`}
+          accessibilityState={{ disabled: photoFlashDisabled }}
+          disabled={photoFlashDisabled}
           onPress={mode === 'photo'
             ? () => setFlashEnabled((value) => !value)
             : () => setTorchEnabled((value) => !value)}
-          style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
+          style={({ pressed }) => [
+            styles.cameraIconButton,
+            photoFlashDisabled && styles.cameraControlDisabled,
+            pressed && styles.cameraControlPressed,
+          ]}
         >
           <FlashIcon size={22} color="#FFFFFF" />
         </Pressable>
@@ -779,7 +803,7 @@ export function CameraCaptureShell({
             >
               <Reanimated.View
                 pointerEvents="none"
-                style={[styles.zoomIndicator, { width: CAMERA_ZOOM_OPTION_WIDTH }, lensIndicatorStyle]}
+                style={[styles.zoomIndicator, { width: CAMERA_LENS_OPTION_WIDTH }, lensIndicatorStyle]}
               />
               {lensOptions.map((option, index) => {
                 const selected = selectedLens === option.id;
@@ -808,7 +832,7 @@ export function CameraCaptureShell({
             >
               <Reanimated.View
                 pointerEvents="none"
-                style={[styles.zoomIndicator, { width: CAMERA_LENS_OPTION_WIDTH }, lensIndicatorStyle]}
+                style={[styles.zoomIndicator, { width: CAMERA_ZOOM_OPTION_WIDTH }, lensIndicatorStyle]}
               />
               {browserZoomOptions.map((option, index) => {
                 const selected = selectedZoomId === option.id;
@@ -819,9 +843,13 @@ export function CameraCaptureShell({
                     accessibilityLabel={`Zoom ${option.label}`}
                     accessibilityState={{ selected }}
                     onPress={() => {
-                      setSelectedZoomId(option.id);
-                      setCameraZoom(option.normalizedZoom);
-                      lensIndicatorIndex.value = withTiming(index, { duration: 180 });
+                      const stream = webPhotoSessionRef.current?.stream;
+                      if (!stream) return;
+                      void applyScannerCameraZoom(stream, option.zoomValue).then((applied) => {
+                        if (!applied) return;
+                        setSelectedZoomId(option.id);
+                        lensIndicatorIndex.value = withTiming(index, { duration: 180 });
+                      });
                     }}
                     style={({ pressed }) => [styles.zoomOption, { width: CAMERA_ZOOM_OPTION_WIDTH }, pressed && styles.cameraControlPressed]}
                   >
@@ -866,6 +894,8 @@ export function CameraCaptureShell({
                 setBrowserZoomCapability(null);
                 setCameraZoom(0);
                 setSelectedZoomId('');
+                setFlashEnabled(false);
+                setPhotoFlashSupported(Platform.OS !== 'web');
                 lensIndicatorIndex.value = 0;
               }}
               style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}
@@ -1014,11 +1044,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.24)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  cameraTitle: {
-    color: '#FFFFFF',
-    textAlign: 'center',
-    flex: 1,
   },
   cameraControlPressed: { opacity: 0.72 },
   cameraControlDisabled: { opacity: 0.45 },
@@ -1189,42 +1214,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#171A18',
   },
-  barcodeProcessingVisual: {
-    minWidth: 230,
-    minHeight: 160,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.18)',
+  barcodeProcessingOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '38%',
+    zIndex: 2,
     alignItems: 'center',
-    justifyContent: 'center',
     gap: previewSpacing.sm,
-    padding: previewSpacing.lg,
   },
-  barcodeProcessingNumber: { color: '#FFFFFF', textAlign: 'center' },
-  processingDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,9,8,0.50)' },
+  barcodeProcessingNumber: { color: 'rgba(255,255,255,0.76)', textAlign: 'center' },
+  processingDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(7,9,8,0.58)' },
   processingStatusWrap: {
     position: 'absolute',
     left: previewSpacing.md,
     right: previewSpacing.md,
-    zIndex: 2,
-    alignItems: 'center',
-  },
-  processingStatus: {
-    maxWidth: 420,
-    minHeight: previewControlSizes.minimumTouch,
-    paddingHorizontal: previewSpacing.sm,
-    paddingVertical: previewSpacing.xs,
-    borderRadius: previewRadii.pill,
-    backgroundColor: 'rgba(17,20,19,0.76)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.22)',
+    zIndex: 3,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: previewSpacing.xs,
   },
-  processingStatusCopy: { flexShrink: 1, gap: 1 },
-  processingTitle: { color: '#FFFFFF' },
-  processingDetail: { color: 'rgba(255,255,255,0.72)' },
+  processingTitle: { color: '#FFFFFF', textAlign: 'center' },
 
 });

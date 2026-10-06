@@ -1,3 +1,13 @@
+## 2026-10-06 — Make camera controls functional and unify processing presentation
+
+- Switched Modernization PWA Photo from Expo Camera's normalized web zoom abstraction to the existing production browser MediaStream owner. Zoom presets now apply directly to the live track through `applyScannerCameraZoom`, so supported values such as 0.5x affect the actual active camera stream.
+- Routed PWA Photo capture through the production `runCameraCaptureFlash` path so a supported rear-camera torch is used only around capture and then turned back off. Native Photo retains Expo Camera's capture-flash behavior.
+- Extended the shared zoom preset owner to prefer runtime-reported quick zoom factors when a camera platform can supply them; the browser fallback remains the production capability-filtered 0.5x/1x/2x set because MediaStream does not expose native optical switch labels.
+- Changed Barcode torch icons to Lucide Flashlight/FlashlightOff while preserving the real continuous `enableTorch` behavior.
+- Barcode now best-effort captures the current camera frame at detection/manual submit, darkens that frame as the processing background, and draws only the common Barcode icon plus barcode number directly over it with no card wrapper.
+- Photo and Barcode now share one generic unwrapped `Processing, please wait…` status with the existing Preview label typography and a small spinner. Visible `Photo`/`Barcode` camera titles were removed.
+- Preserved unlimited Modernization assisted-entry testing, the compact zoom selector, Photo/Barcode guide geometry, photo-library runtime behavior, and the existing result-to-Meal-Composer handoff. No Firebase, Brain/domain, billing, entitlement or production scanner-result behavior changed.
+
 ## 2026-10-06 — Consolidate camera zoom presets and compact scanner controls
 
 - Moved the canonical camera zoom-preset calculation into the shared camera-hardware owner and migrated the production Meal Scanner plus Modernization Preview to consume the same `0.5x / 1x / 2x` capability-aware contract.

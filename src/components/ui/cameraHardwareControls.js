@@ -62,17 +62,22 @@ export function buildCameraZoomPresets(capabilities, currentZoom = 1) {
     return [{ label: '1x', value: 1, active: true }];
   }
 
+  const reportedFactors = Array.isArray(capabilities.quickZoomFactors)
+    ? capabilities.quickZoomFactors
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value))
+    : [];
+  const candidateFactors = reportedFactors.length ? reportedFactors : [0.5, 1, 2];
   const normalizedCurrent = normalizeCameraZoomValue(currentZoom, capabilities);
-  return [
-    { label: '0.5x', value: 0.5 },
-    { label: '1x', value: 1 },
-    { label: '2x', value: 2 },
-  ]
-    .filter((preset) => preset.value >= min - 0.01 && preset.value <= max + 0.01)
-    .map((preset) => ({
-      ...preset,
-      value: normalizeCameraZoomValue(preset.value, capabilities),
-      active: Math.abs(preset.value - normalizedCurrent) < 0.05,
+
+  return candidateFactors
+    .filter((value, index, values) => values.findIndex((candidate) => Math.abs(candidate - value) < 0.01) === index)
+    .filter((value) => value >= min - 0.01 && value <= max + 0.01)
+    .sort((a, b) => a - b)
+    .map((value) => ({
+      label: `${Math.round(value * 10) / 10}x`,
+      value: normalizeCameraZoomValue(value, capabilities),
+      active: Math.abs(value - normalizedCurrent) < 0.05,
     }));
 }
 

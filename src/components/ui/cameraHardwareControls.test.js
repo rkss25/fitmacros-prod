@@ -17,6 +17,18 @@ describe('cameraHardwareControls zoom presets', () => {
     expect(labels).not.toContain('10x');
   });
 
+  it('prefers runtime-reported quick zoom factors when the camera platform provides them', () => {
+    const labels = buildCameraZoomPresets({
+      supported: true,
+      min: 0.5,
+      max: 8,
+      current: 1,
+      quickZoomFactors: [0.5, 1, 3, 5],
+    }, 1).map((preset) => preset.label);
+
+    expect(labels).toEqual(['0.5x', '1x', '3x', '5x']);
+  });
+
   it('removes presets that fall outside the active camera range', () => {
     expect(buildCameraZoomPresets({ supported: true, min: 1, max: 1.5, current: 1 }, 1)).toEqual([
       { label: '1x', value: 1, active: true },
