@@ -1,29 +1,26 @@
-import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { CameraView, useCameraPermissions, type BarcodeScanningResult, type CameraType } from 'expo-camera';
-import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
-import { useVisualKeyboardViewport } from '../foundation/useVisualKeyboardViewport';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import {
-  CAMERA_FACING_MODES,
-  buildCameraZoomPresets,
-  getCameraTorchState,
-  runCameraCaptureFlash,
-} from '../../components/ui/cameraHardwareControls';
-import {
-  applyScannerCameraZoom,
-  getScannerCameraZoomCapabilities,
-  startScannerCameraStream,
-} from '../../features/assisted-entry/scannerCameraAccess';
-import { captureFoodScanImageFileFromVideo } from '../../lib/images/imageUtility';
+  CameraCapturePreview,
+  useCameraCapturePermission,
+} from '../../platform/camera/CameraCapturePreview';
+import type {
+  CameraCapturePreviewHandle,
+  CameraFacing,
+  CameraLensOption,
+  CameraZoomOption,
+} from '../../platform/camera/cameraCapture.contract';
+import { useKeyboardViewport } from '../../platform/keyboard/useKeyboardViewport';
+import mediaPickerService from '../../platform/media/mediaPickerService';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -340,43 +337,6 @@ const CAMERA_ZOOM_INDICATOR_WIDTH = 42;
 const CAMERA_ZOOM_INDICATOR_LEFT = 5;
 const PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT = 140;
 
-type CameraLensOption = {
-  id: string;
-  label: string;
-};
-
-type CameraZoomOption = {
-  id: string;
-  label: string;
-  zoomValue: number;
-};
-
-type BrowserZoomCapability = {
-  supported: boolean;
-  min: number;
-  max: number;
-  current: number;
-};
-
-function buildBrowserZoomOptions(capability: BrowserZoomCapability | null): CameraZoomOption[] {
-  if (!capability?.supported || capability.max <= capability.min) return [];
-
-  return buildCameraZoomPresets(capability, capability.current).map((preset: { label: string; value: number }) => ({
-    id: `zoom-${preset.value}`,
-    label: preset.label.replace('x', '×'),
-    zoomValue: preset.value,
-  }));
-}
-
-function normalizeLensLabel(deviceType: string) {
-  const value = deviceType.toLowerCase();
-  if (value.includes('ultra')) return 'Ultra Wide';
-  if (value.includes('tele')) return 'Tele';
-  if (value.includes('true depth') || value.includes('truedepth')) return 'Front';
-  if (value.includes('wide')) return 'Wide';
-  return 'Camera';
-}
-
 function CameraGuideFrame({ compact = false, label }: { compact?: boolean; label: string }) {
   const compactCorner = compact ? styles.barcodeGuideCorner : undefined;
   return (
@@ -401,16 +361,14 @@ export function CameraCaptureShell({
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
   const { height: cameraViewportHeight, width: cameraViewportWidth } = useWindowDimensions();
-  const keyboardViewport = useVisualKeyboardViewport(cameraViewportHeight);
+  const keyboardViewport = useKeyboardViewport(cameraViewportHeight);
   const [cameraLayoutViewport, setCameraLayoutViewport] = useState(() => ({
     height: cameraViewportHeight,
     width: cameraViewportWidth,
   }));
-  const cameraRef = useRef<CameraView>(null);
-  const webVideoRef = useRef<any>(null);
-  const webPhotoSessionRef = useRef<any>(null);
-  const [permission, requestPermission] = useCameraPermissions();
-  const [facing, setFacing] = useState<CameraType>('back');
+  const cameraRef = useRef<CameraCapturePreviewHandle>(null);
+  const { permission, requestPermission } = useCameraCapturePermission();
+  const [facing, setFacing] = useState<CameraFacing>('back');
   const [flashEnabled, setFlashEnabled] = useState(false);
   const [torchEnabled, setTorchEnabled] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -424,10 +382,9 @@ export function CameraCaptureShell({
   const [statusMessage, setStatusMessage] = useState('');
   const [lensOptions, setLensOptions] = useState<CameraLensOption[]>([]);
   const [selectedLens, setSelectedLens] = useState<string | undefined>(undefined);
-  const [browserZoomCapability, setBrowserZoomCapability] = useState<BrowserZoomCapability | null>(null);
-  const [cameraZoom, setCameraZoom] = useState(0);
+  const [zoomOptions, setZoomOptions] = useState<CameraZoomOption[]>([]);
   const [selectedZoomId, setSelectedZoomId] = useState('');
-  const [photoFlashSupported, setPhotoFlashSupported] = useState(Platform.OS !== 'web');
+  const [photoFlashSupported, setPhotoFlashSupported] = useState(false);
   const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
@@ -442,11 +399,11 @@ export function CameraCaptureShell({
   const Barcode = previewIcons.barcode;
   const Forward = previewIcons.forward;
   const processingMessage = 'Processing, please wait…';
-  const useBrowserPhotoCamera = mode === 'photo' && Platform.OS === 'web';
+  const indicatorSlotWidth = zoomOptions.length ? CAMERA_ZOOM_OPTION_WIDTH : CAMERA_LENS_OPTION_WIDTH;
 
   const lensIndicatorStyle = useAnimatedStyle(() => ({
     transform: [{
-      translateX: lensIndicatorIndex.value * (Platform.OS === 'web' ? CAMERA_ZOOM_OPTION_WIDTH : CAMERA_LENS_OPTION_WIDTH),
+      translateX: lensIndicatorIndex.value * indicatorSlotWidth,
     }],
   }));
 
@@ -463,98 +420,6 @@ export function CameraCaptureShell({
     });
   }, [cameraViewportHeight, cameraViewportWidth]);
 
-  const refreshLensOptions = useCallback(async () => {
-    if (mode !== 'photo' || Platform.OS !== 'ios' || !cameraRef.current) {
-      setLensOptions([]);
-      setSelectedLens(undefined);
-      lensIndicatorIndex.value = 0;
-      return;
-    }
-    try {
-      const lenses = await cameraRef.current.getAvailableLensesAsync();
-      const normalized = lenses
-        .map((deviceType) => ({ id: deviceType, label: normalizeLensLabel(deviceType) }))
-        .filter((item, index, array) => item.id && array.findIndex((candidate) => candidate.id === item.id) === index)
-        .sort((a, b) => {
-          const rank = (label: string) => label === 'Ultra Wide' ? 0 : label === 'Wide' ? 1 : label === 'Tele' ? 2 : 3;
-          return rank(a.label) - rank(b.label);
-        })
-        .slice(0, 4);
-      setLensOptions(normalized);
-      if (!normalized.length) {
-        setSelectedLens(undefined);
-        lensIndicatorIndex.value = 0;
-        return;
-      }
-      const defaultIndex = Math.max(0, normalized.findIndex((item) => item.label === 'Wide'));
-      setSelectedLens(normalized[defaultIndex].id);
-      lensIndicatorIndex.value = defaultIndex;
-    } catch {
-      setLensOptions([]);
-      setSelectedLens(undefined);
-      lensIndicatorIndex.value = 0;
-    }
-  }, [lensIndicatorIndex, mode]);
-
-  useEffect(() => {
-    if (!useBrowserPhotoCamera || !permission?.granted || processing) {
-      webPhotoSessionRef.current?.stop?.();
-      webPhotoSessionRef.current = null;
-      if (useBrowserPhotoCamera) {
-        setCameraReady(false);
-        setPhotoFlashSupported(false);
-      }
-      return undefined;
-    }
-
-    let active = true;
-    setCameraReady(false);
-    setCameraError('');
-    setBrowserZoomCapability(null);
-    setSelectedZoomId('');
-    setPhotoFlashSupported(false);
-
-    const startWebPhotoCamera = async () => {
-      try {
-        const session = await startScannerCameraStream({
-          videoElement: webVideoRef.current,
-          facingMode: facing === 'back' ? CAMERA_FACING_MODES.environment : CAMERA_FACING_MODES.user,
-        });
-        if (!active) {
-          session.stop?.();
-          return;
-        }
-
-        webPhotoSessionRef.current = session;
-        const capability = getScannerCameraZoomCapabilities(session.stream);
-        const options = buildBrowserZoomOptions(capability);
-        const nearestIndex = Math.max(0, options.findIndex((option) => Math.abs(option.zoomValue - capability.current) < 0.05));
-        setBrowserZoomCapability(capability);
-        setSelectedZoomId(options[nearestIndex]?.id || options[0]?.id || '');
-        lensIndicatorIndex.value = nearestIndex;
-        setPhotoFlashSupported(Boolean(getCameraTorchState(session.stream).supported));
-        setCameraReady(true);
-      } catch (error) {
-        if (!active) return;
-        setCameraReady(false);
-        setPhotoFlashSupported(false);
-        setCameraError(String((error as Error | null)?.message || 'Camera unavailable'));
-      }
-    };
-
-    void startWebPhotoCamera();
-
-    return () => {
-      active = false;
-      webPhotoSessionRef.current?.stop?.();
-      webPhotoSessionRef.current = null;
-    };
-  }, [facing, lensIndicatorIndex, permission?.granted, processing, useBrowserPhotoCamera]);
-
-  useEffect(() => {
-    if (!cameraReady || mode !== 'photo' || Platform.OS !== 'ios') return;
-    void refreshLensOptions();
-  }, [cameraReady, facing, mode, refreshLensOptions]);
   const finishPhotoProcessing = useCallback(async (photoUri: string) => {
     setProcessingPhotoUri(photoUri);
     setProcessingBarcode('');
@@ -574,12 +439,7 @@ export function CameraCaptureShell({
 
   const captureBarcodeBackdrop = useCallback(async () => {
     if (!cameraReady || !cameraRef.current) return '';
-    try {
-      const photo = await cameraRef.current.takePictureAsync({ quality: 0.72 });
-      return photo?.uri || '';
-    } catch {
-      return '';
-    }
+    return cameraRef.current.captureBackdrop(0.72);
   }, [cameraReady]);
 
   const finishBarcodeProcessing = useCallback(async (rawBarcode: string) => {
@@ -612,28 +472,12 @@ export function CameraCaptureShell({
   }, [busy, captureBarcodeBackdrop, onComplete, processing]);
 
   const handlePhotoCapture = async () => {
-    if (!cameraReady || busy || processing) return;
+    if (!cameraReady || busy || processing || !cameraRef.current) return;
     setBusy(true);
     setStatusMessage('');
     try {
-      if (useBrowserPhotoCamera) {
-        const session = webPhotoSessionRef.current;
-        const videoElement = webVideoRef.current;
-        if (!session?.stream || !videoElement) throw new Error('Camera is not ready.');
-        const file = await runCameraCaptureFlash(
-          session.stream,
-          flashEnabled && photoFlashSupported,
-          () => captureFoodScanImageFileFromVideo(videoElement),
-        );
-        const photoUri = URL.createObjectURL(file);
-        await finishPhotoProcessing(photoUri);
-        return;
-      }
-
-      if (!cameraRef.current) throw new Error('Camera is not ready.');
-      const photo = await cameraRef.current.takePictureAsync({ quality: 0.9 });
-      if (!photo?.uri) throw new Error('Camera did not return a photo.');
-      await finishPhotoProcessing(photo.uri);
+      const photoUri = await cameraRef.current.capturePhoto(0.9);
+      await finishPhotoProcessing(photoUri);
     } catch {
       setStatusMessage('Could not capture the photo. Please try again.');
       setBusy(false);
@@ -645,13 +489,9 @@ export function CameraCaptureShell({
     setBusy(true);
     setStatusMessage('');
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: false,
-        allowsMultipleSelection: false,
-        quality: 1,
-      });
-      const asset = !result.canceled ? result.assets?.[0] : undefined;
+      const picker = mediaPickerService.implementation;
+      if (!picker) throw new Error('Photo library is unavailable.');
+      const asset = await picker.pickImageFromLibrary();
       if (asset?.uri) await finishPhotoProcessing(asset.uri);
       else setBusy(false);
     } catch {
@@ -660,19 +500,18 @@ export function CameraCaptureShell({
     }
   };
 
-  const handleBarcodeScanned = (result: BarcodeScanningResult) => {
-    const value = result.data.replace(/[^0-9]/g, '').slice(0, 32);
-    if (!value || scanLocked || busy || processing) return;
-    setBarcodeValue(value);
+  const handleBarcodeScanned = (value: string) => {
+    const normalized = value.replace(/[^0-9]/g, '').slice(0, 32);
+    if (!normalized || scanLocked || busy || processing) return;
+    setBarcodeValue(normalized);
     setScanLocked(true);
-    void finishBarcodeProcessing(value);
+    void finishBarcodeProcessing(normalized);
   };
 
   const cameraAvailable = Boolean(permission?.granted && !cameraError && !processing);
-  const browserZoomOptions = buildBrowserZoomOptions(browserZoomCapability);
-  const showNativeLensControl = mode === 'photo' && Platform.OS === 'ios' && lensOptions.length > 1;
-  const showWebZoomControl = useBrowserPhotoCamera && browserZoomOptions.length > 1;
-  const photoFlashDisabled = mode === 'photo' && (facing === 'front' || (Platform.OS === 'web' && !photoFlashSupported));
+  const showNativeLensControl = mode === 'photo' && lensOptions.length > 1;
+  const showWebZoomControl = mode === 'photo' && zoomOptions.length > 1;
+  const photoFlashDisabled = mode === 'photo' && (facing === 'front' || !photoFlashSupported);
   const cameraTopOffset = Math.max(insets.top + 8, 20);
   const cameraBottomOffset = Math.max(insets.bottom + 12, 20);
   const cameraChromeGap = previewSpacing.md;
@@ -745,44 +584,48 @@ export function CameraCaptureShell({
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
       {cameraAvailable ? (
-        useBrowserPhotoCamera ? (
-          createElement('video', {
-            ref: webVideoRef,
-            autoPlay: true,
-            muted: true,
-            playsInline: true,
-            'aria-label': 'Photo camera preview',
-            style: {
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              backgroundColor: '#111412',
-            },
-          })
-        ) : (
-          <CameraView
-            ref={cameraRef}
-            style={StyleSheet.absoluteFill}
-            facing={facing}
-            selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}
-            flash={mode === 'photo' && flashEnabled ? 'on' : 'off'}
-            enableTorch={mode === 'barcode' && torchEnabled}
-            zoom={mode === 'photo' ? cameraZoom : 0}
-            onCameraReady={() => {
-              setCameraReady(true);
-            }}
-            onMountError={(event) => {
-              setCameraReady(false);
-              setCameraError(event.message || 'Camera unavailable');
-            }}
-            barcodeScannerSettings={mode === 'barcode' ? {
-              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code39', 'code93', 'code128', 'itf14', 'codabar'],
-            } : undefined}
-            onBarcodeScanned={mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined}
-          />
-        )
+        <CameraCapturePreview
+          ref={cameraRef}
+          style={StyleSheet.absoluteFill}
+          mode={mode}
+          facing={facing}
+          selectedLens={selectedLens}
+          flashEnabled={flashEnabled}
+          torchEnabled={torchEnabled}
+          scanEnabled={!scanLocked}
+          onBarcodeScanned={handleBarcodeScanned}
+          onReady={() => {
+            setCameraReady(true);
+            setCameraError('');
+          }}
+          onError={(message) => {
+            setCameraReady(false);
+            setPhotoFlashSupported(false);
+            setCameraError(message || 'Camera unavailable');
+          }}
+          onCapabilities={(capabilities) => {
+            const nextLensOptions = [...capabilities.lensOptions];
+            const nextZoomOptions = [...capabilities.zoomOptions];
+            setLensOptions(nextLensOptions);
+            setZoomOptions(nextZoomOptions);
+            setPhotoFlashSupported(capabilities.photoFlashSupported);
+
+            if (nextLensOptions.length) {
+              const lensId = capabilities.defaultLensId || nextLensOptions[0]?.id;
+              const lensIndex = Math.max(0, nextLensOptions.findIndex((item) => item.id === lensId));
+              setSelectedLens(lensId);
+              setSelectedZoomId('');
+              lensIndicatorIndex.value = lensIndex;
+              return;
+            }
+
+            const zoomId = capabilities.defaultZoomId || nextZoomOptions[0]?.id || '';
+            const zoomIndex = Math.max(0, nextZoomOptions.findIndex((item) => item.id === zoomId));
+            setSelectedLens(undefined);
+            setSelectedZoomId(zoomId);
+            lensIndicatorIndex.value = zoomIndex;
+          }}
+        />
       ) : <View style={[StyleSheet.absoluteFill, styles.cameraFallbackBackground]} />}
 
       <View pointerEvents="none" style={[styles.cameraTopShade, { height: cameraShadeDepth }]} />
@@ -888,7 +731,6 @@ export function CameraCaptureShell({
                     accessibilityState={{ selected }}
                     onPress={() => {
                       setSelectedLens(option.id);
-                      setCameraZoom(0);
                       lensIndicatorIndex.value = withTiming(index, { duration: 180 });
                     }}
                     style={({ pressed }) => [styles.zoomOption, { width: CAMERA_LENS_OPTION_WIDTH }, pressed && styles.cameraControlPressed]}
@@ -900,7 +742,7 @@ export function CameraCaptureShell({
             </View>
           ) : showWebZoomControl ? (
             <View
-              style={[styles.zoomControl, { width: browserZoomOptions.length * CAMERA_ZOOM_OPTION_WIDTH + 4 }]}
+              style={[styles.zoomControl, { width: zoomOptions.length * CAMERA_ZOOM_OPTION_WIDTH + 4 }]}
               accessibilityLabel="Camera zoom"
             >
               <Reanimated.View
@@ -911,7 +753,7 @@ export function CameraCaptureShell({
                   lensIndicatorStyle,
                 ]}
               />
-              {browserZoomOptions.map((option, index) => {
+              {zoomOptions.map((option, index) => {
                 const selected = selectedZoomId === option.id;
                 return (
                   <Pressable
@@ -920,9 +762,7 @@ export function CameraCaptureShell({
                     accessibilityLabel={`Zoom ${option.label}`}
                     accessibilityState={{ selected }}
                     onPress={() => {
-                      const stream = webPhotoSessionRef.current?.stream;
-                      if (!stream) return;
-                      void applyScannerCameraZoom(stream, option.zoomValue).then((applied) => {
+                      void cameraRef.current?.applyZoom(option.zoomValue).then((applied) => {
                         if (!applied) return;
                         setSelectedZoomId(option.id);
                         lensIndicatorIndex.value = withTiming(index, { duration: 180 });
@@ -968,11 +808,11 @@ export function CameraCaptureShell({
                 setFacing((current) => current === 'back' ? 'front' : 'back');
                 setSelectedLens(undefined);
                 setLensOptions([]);
-                setBrowserZoomCapability(null);
-                setCameraZoom(0);
+                setZoomOptions([]);
                 setSelectedZoomId('');
                 setFlashEnabled(false);
-                setPhotoFlashSupported(Platform.OS !== 'web');
+                setPhotoFlashSupported(false);
+                setCameraReady(false);
                 lensIndicatorIndex.value = 0;
               }}
               style={({ pressed }) => [styles.cameraIconButton, pressed && styles.cameraControlPressed]}

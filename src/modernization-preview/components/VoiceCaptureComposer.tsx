@@ -1,28 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
-import {
-  AudioModule,
-  RecordingPresets,
-  setAudioModeAsync,
-  useAudioRecorder,
-  useAudioRecorderState,
-} from 'expo-audio';
-
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
-import { useVisualKeyboardViewport } from '../foundation/useVisualKeyboardViewport';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewAssistedFoodDraft } from '../state/types';
+import { useVoiceCapture } from '../../platform/audio/useVoiceCapture';
+import { useKeyboardViewport } from '../../platform/keyboard/useKeyboardViewport';
 import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 
 type VoicePhase = 'ready' | 'starting' | 'recording' | 'transcribing' | 'processing';
-
-const VOICE_RECORDING_OPTIONS = {
-  ...RecordingPresets.HIGH_QUALITY,
-  isMeteringEnabled: true,
-};
 
 const VOICE_METER_BAR_COUNT = 22;
 const VOICE_COLLAPSED_HEIGHT = 56;
@@ -75,9 +63,8 @@ export function VoiceCaptureComposer({
 }) {
   const theme = usePreviewTheme();
   const { height: viewportHeight } = useWindowDimensions();
-  const keyboardViewport = useVisualKeyboardViewport(viewportHeight);
-  const recorder = useAudioRecorder(VOICE_RECORDING_OPTIONS);
-  const recorderState = useAudioRecorderState(recorder, 100);
+  const keyboardViewport = useKeyboardViewport(viewportHeight);
+  const { state: recorderState, start: startVoiceCapture, stop: stopVoiceCapture, cancel: cancelVoiceCapture, cleanup: cleanupVoiceCapture } = useVoiceCapture(100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
   const [textFocused, setTextFocused] = useState(false);
@@ -112,21 +99,10 @@ export function VoiceCaptureComposer({
   const busy = phase === 'starting' || phase === 'transcribing' || phase === 'processing';
   const canSend = hasText && !busy;
 
-  const deactivateRecordingMode = useCallback(async () => {
-    try {
-      await setAudioModeAsync({ allowsRecording: false });
-    } catch {
-      // Best-effort cleanup; the recorder lifecycle remains owned by expo-audio.
-    }
-  }, []);
-
   useEffect(() => () => {
     closedRef.current = true;
-    if (recorder.isRecording) {
-      void recorder.stop().catch(() => undefined);
-    }
-    void deactivateRecordingMode();
-  }, [deactivateRecordingMode, recorder]);
+    void cleanupVoiceCapture();
+  }, [cleanupVoiceCapture]);
 
   const startRecording = useCallback(async () => {
     if (startingRef.current || phase === 'recording' || phase === 'transcribing' || phase === 'processing') return;
@@ -136,24 +112,18 @@ export function VoiceCaptureComposer({
     setPhase('starting');
 
     try {
-      const permission = await AudioModule.requestRecordingPermissionsAsync();
-      if (!permission.granted) {
+      const result = await startVoiceCapture();
+      if (!result.started) {
         if (!closedRef.current) {
-          setErrorMessage('Microphone access is required to record. You can still type your entry.');
+          setErrorMessage(result.reason === 'permission-denied'
+            ? 'Microphone access is required to record. You can still type your entry.'
+            : 'Microphone unavailable. You can still type your entry.');
           setPhase('ready');
         }
         return;
       }
-
-      await setAudioModeAsync({
-        allowsRecording: true,
-        playsInSilentMode: true,
-      });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
       if (!closedRef.current) setPhase('recording');
     } catch {
-      await deactivateRecordingMode();
       if (!closedRef.current) {
         setErrorMessage('Microphone unavailable. You can still type your entry.');
         setPhase('ready');
@@ -161,25 +131,17 @@ export function VoiceCaptureComposer({
     } finally {
       startingRef.current = false;
     }
-  }, [deactivateRecordingMode, phase, recorder]);
+  }, [phase, startVoiceCapture]);
 
   const close = () => {
     closedRef.current = true;
-    if (recorder.isRecording) {
-      void recorder.stop().catch(() => undefined);
-    }
-    void deactivateRecordingMode();
+    void cleanupVoiceCapture();
     onClose();
   };
 
   const cancelRecording = async () => {
     setErrorMessage('');
-    try {
-      if (recorder.isRecording) await recorder.stop();
-    } catch {
-      // Cancelling is intentionally best-effort; the take is discarded either way.
-    }
-    await deactivateRecordingMode();
+    await cancelVoiceCapture();
     if (!closedRef.current) setPhase('ready');
   };
 
@@ -207,20 +169,16 @@ export function VoiceCaptureComposer({
   const finishRecording = async (submitAfterTranscription: boolean) => {
     if (phase !== 'recording') return;
 
-    const durationMs = recorderState.durationMillis;
     setErrorMessage('');
     setPhase('transcribing');
 
     try {
-      await recorder.stop();
-      await deactivateRecordingMode();
-
-      const audioUri = recorder.uri || recorderState.url || '';
-      if (!audioUri) throw new Error('Recording unavailable');
+      const recording = await stopVoiceCapture();
+      if (!recording.audioUri) throw new Error('Recording unavailable');
 
       const transcript = await transcribePreviewVoiceRecording({
-        audioUri,
-        durationMs,
+        audioUri: recording.audioUri,
+        durationMs: recording.durationMillis,
       });
       if (closedRef.current) return;
 
@@ -232,7 +190,7 @@ export function VoiceCaptureComposer({
         setPhase('ready');
       }
     } catch {
-      await deactivateRecordingMode();
+      await cleanupVoiceCapture();
       if (!closedRef.current) {
         setErrorMessage('Couldn’t transcribe that recording. You can try again or type your entry.');
         setPhase('ready');

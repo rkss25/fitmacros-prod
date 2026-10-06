@@ -85,6 +85,34 @@ for (const absolute of previewFiles) {
   }
 }
 
+const forbiddenPreviewPlatformProviderTokens = [
+  "from 'expo-camera'",
+  "from 'expo-image-picker'",
+  "from 'expo-audio'",
+  'useCameraPermissions',
+  'startScannerCameraStream',
+  'getScannerCameraZoomCapabilities',
+  'applyScannerCameraZoom',
+  'runCameraCaptureFlash',
+  'getCameraTorchState',
+  'captureFoodScanImageFileFromVideo',
+  "createElement('video'",
+  'window.visualViewport',
+  'AudioModule.requestRecordingPermissionsAsync',
+  'useAudioRecorder',
+  'useAudioRecorderState',
+  'setAudioModeAsync',
+  'prepareToRecordAsync',
+];
+
+for (const absolute of previewFiles) {
+  const relative = path.relative(root, absolute);
+  const previewSource = fs.readFileSync(absolute, 'utf8');
+  for (const token of forbiddenPreviewPlatformProviderTokens) {
+    if (previewSource.includes(token)) fail(`${relative} leaks platform/provider mechanics into Preview presentation: ${token}`);
+  }
+}
+
 for (const absolute of previewFiles) {
   const relative = path.relative(root, absolute);
   const source = fs.readFileSync(absolute, 'utf8');
@@ -278,19 +306,65 @@ if (exists('src/components/ui/cameraHardwareControls.js') && exists('src/feature
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
-  if (!overlays.includes("import { ActivityIndicator, Animated, BackHandler, Modal,") || !overlays.includes('<Modal transparent visible')) fail('Shared Preview modal shells must portal through React Native Modal so nested calendar/composer content cannot corrupt trigger geometry.');
-  if (!overlays.includes('export function ModalComposerShell') || !overlays.includes('return <ModalComposerShell {...props} />')) fail('Shared form composers must use the centered cross-platform modal composer shell.');
-  if (!overlays.includes('showCloseButton={props.showCloseButton ?? true}') || !overlays.includes('closeLabel={closeLabel}')) fail('Shared centered modal composer with an explicit configurable close control is missing.');
-  if (overlays.includes('ModalWindowShell')) fail('Retired ModalWindowShell compatibility alias must stay removed.');
-  if (!overlays.includes("justifyContent: 'center'") || !overlays.includes('maxWidth: 560')) fail('Modal composer must retain centered popup geometry suitable for mobile and desktop.');
-  if (!overlays.includes('previewModalGeometry.normalMaxHeightRatio') || !overlays.includes('maxHeight: normalMaxHeight')) fail('Normal Preview modals must use the shared bounded-height window geometry with a scrollable body.');
-  for (const token of ["from 'expo-camera'", "from 'expo-image-picker'", 'createElement', 'startScannerCameraStream', 'getScannerCameraZoomCapabilities', 'applyScannerCameraZoom', 'runCameraCaptureFlash', 'getCameraTorchState', 'captureFoodScanImageFileFromVideo', "buildCameraZoomPresets } from '../../components/ui/cameraHardwareControls'", 'useCameraPermissions', '<CameraView', "createElement('video'", 'takePictureAsync({ quality: 0.9 })', 'takePictureAsync({ quality: 0.72 })', 'launchImageLibraryAsync({', 'allowsMultipleSelection: false', 'getAvailableLensesAsync', "showWebZoomControl = useBrowserPhotoCamera && browserZoomOptions.length > 1", 'webPhotoSessionRef.current?.stream', 'applyScannerCameraZoom(stream, option.zoomValue)', 'photoFlashSupported', 'cameraTorchOn', 'cameraTorchOff', "processingMessage = 'Processing, please wait…'", 'barcodeProcessingOverlay', 'CameraGuideFrame', '<CameraGuideFrame compact label="Barcode scan guide" />', 'CAMERA_ZOOM_INDICATOR_WIDTH = 42', 'CAMERA_ZOOM_INDICATOR_LEFT = 5', 'lensIndicatorStyle', 'withTiming(index, { duration: 180 })', 'cameraFlashOn', 'cameraFlashOff', 'processPreviewAssistedEntry', "mode === 'barcode' && !scanLocked ? handleBarcodeScanned : undefined", 'placeholder="Enter barcode number"', "keyboardType=\"number-pad\"", 'accessibilityLabel="Send barcode"', "backgroundColor: 'rgba(17,20,19,0.72)'"]) {
-    if (!overlays.includes(token)) fail(`Shared camera/processing interface contract is missing: ${token}`);
+  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'previewModalGeometry.normalMaxHeightRatio', 'maxHeight: normalMaxHeight']) {
+    if (!overlays.includes(token)) fail(`Shared Preview modal composer contract is missing: ${token}`);
+  }
+  for (const token of [
+    "from '../../platform/camera/CameraCapturePreview'",
+    "from '../../platform/camera/cameraCapture.contract'",
+    "from '../../platform/media/mediaPickerService'",
+    "from '../../platform/keyboard/useKeyboardViewport'",
+    'useCameraCapturePermission()',
+    '<CameraCapturePreview',
+    'cameraRef.current.capturePhoto(0.9)',
+    'cameraRef.current.captureBackdrop(0.72)',
+    'cameraRef.current?.applyZoom(option.zoomValue)',
+    'picker.pickImageFromLibrary()',
+    'photoFlashSupported',
+    'cameraTorchOn',
+    'cameraTorchOff',
+    "processingMessage = 'Processing, please wait…'",
+    'barcodeProcessingOverlay',
+    'CameraGuideFrame',
+    '<CameraGuideFrame compact label="Barcode scan guide" />',
+    'CAMERA_ZOOM_INDICATOR_WIDTH = 42',
+    'CAMERA_ZOOM_INDICATOR_LEFT = 5',
+    'lensIndicatorStyle',
+    'withTiming(index, { duration: 180 })',
+    'cameraFlashOn',
+    'cameraFlashOff',
+    'processPreviewAssistedEntry',
+    'scanEnabled={!scanLocked}',
+    'placeholder="Enter barcode number"',
+    'keyboardType="number-pad"',
+    'accessibilityLabel="Send barcode"',
+    "backgroundColor: 'rgba(17,20,19,0.72)'",
+  ]) {
+    if (!overlays.includes(token)) fail(`Shared camera presentation/capability contract is missing: ${token}`);
+  }
+  for (const forbidden of [
+    "from 'expo-camera'",
+    "from 'expo-image-picker'",
+    'createElement',
+    'startScannerCameraStream',
+    'getScannerCameraZoomCapabilities',
+    'applyScannerCameraZoom',
+    'runCameraCaptureFlash',
+    'getCameraTorchState',
+    'captureFoodScanImageFileFromVideo',
+    'useCameraPermissions',
+    '<CameraView',
+    'launchImageLibraryAsync',
+    'getAvailableLensesAsync',
+    'webPhotoSessionRef',
+    'useBrowserPhotoCamera',
+  ]) {
+    if (overlays.includes(forbidden)) fail(`Camera provider mechanics must stay behind src/platform capabilities: ${forbidden}`);
   }
   for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', 'readBrowserZoomCapability', 'normalizedZoom:', 'processingMessageIndex', 'processingMessages =', 'processingStatus:', 'processingStatusCopy', 'processingDetail', 'barcodeProcessingVisual', '<PreviewText variant="section" style={styles.cameraTitle}', 'cameraTitle:', 'Align barcode inside the frame', 'barcodeInstruction:', ">Upload Photo<", ">Flip<", 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
-  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'useVisualKeyboardViewport(cameraViewportHeight)', 'barcodeInputFocused', 'keyboardViewport.keyboardVisible', 'keyboardViewport.keyboardInset + previewSpacing.sm', 'barcodeViewportCompensation', 'keyboardViewport.viewportOffsetTop', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'cameraLayoutViewport', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'barcodeFooterBottom', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'useKeyboardViewport(cameraViewportHeight)', 'barcodeInputFocused', 'keyboardViewport.keyboardVisible', 'keyboardViewport.keyboardInset + previewSpacing.sm', 'barcodeViewportCompensation', 'keyboardViewport.viewportOffsetTop', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'cameraLayoutViewport', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'barcodeFooterBottom', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
     if (!overlays.includes(token)) fail(`Shared Photo-baseline/stable-keyboard camera geometry is missing: ${token}`);
   }
   if (overlays.includes('style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}')) fail('Barcode manual entry must stay vertically centered in the lower shaded region instead of returning to the safe-area floor.');
@@ -299,6 +373,29 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   }
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'viewportHeightOverride?: number', 'fixedTop?: number', 'effectiveViewportHeight', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
+  }
+}
+
+for (const file of [
+  'src/platform/camera/cameraCapture.contract.ts',
+  'src/platform/camera/CameraCapturePreview.web.tsx',
+  'src/platform/camera/CameraCapturePreview.native.tsx',
+  'src/platform/media/mediaPickerService.contract.ts',
+  'src/platform/media/mediaPickerService.web.ts',
+  'src/platform/media/mediaPickerService.native.ts',
+]) {
+  if (!exists(file)) fail(`Missing camera/media platform capability file: ${file}`);
+}
+if (exists('src/platform/camera/CameraCapturePreview.web.tsx')) {
+  const cameraWeb = read('src/platform/camera/CameraCapturePreview.web.tsx');
+  for (const token of ["from 'expo-camera'", "createElement('video'", 'cameraService.implementation?.startScannerCameraStream', 'runCameraCaptureFlash', 'captureFoodScanImageFileFromVideo', 'cameraService.implementation?.applyScannerCameraZoom']) {
+    if (!cameraWeb.includes(token)) fail(`Web camera capability must preserve the approved provider behavior: ${token}`);
+  }
+}
+if (exists('src/platform/camera/CameraCapturePreview.native.tsx')) {
+  const cameraNative = read('src/platform/camera/CameraCapturePreview.native.tsx');
+  for (const token of ["from 'expo-camera'", 'useCameraPermissions', '<CameraView', 'getAvailableLensesAsync', 'takePictureAsync']) {
+    if (!cameraNative.includes(token)) fail(`Native camera capability must preserve Expo Camera behavior: ${token}`);
   }
 }
 
@@ -562,19 +659,49 @@ if (exists('src/modernization-preview/components/PreviewHistoryOverlays.tsx')) {
 }
 
 if (exists('src/modernization-preview/foundation/useVisualKeyboardViewport.ts')) {
-  const keyboardViewport = read('src/modernization-preview/foundation/useVisualKeyboardViewport.ts');
+  fail('Preview foundation must not own browser/native keyboard viewport mechanics after platform-capability migration.');
+}
+for (const file of [
+  'src/platform/keyboard/keyboardViewport.contract.ts',
+  'src/platform/keyboard/useKeyboardViewport.web.ts',
+  'src/platform/keyboard/useKeyboardViewport.native.ts',
+]) {
+  if (!exists(file)) fail(`Missing keyboard viewport platform capability: ${file}`);
+}
+if (exists('src/platform/keyboard/useKeyboardViewport.web.ts')) {
+  const keyboardViewportWeb = read('src/platform/keyboard/useKeyboardViewport.web.ts');
   for (const token of ['window.visualViewport', "visualViewport.addEventListener('resize'", "visualViewport.addEventListener('scroll'", 'viewportOffsetTop', 'keyboardInset', 'keyboardVisible: keyboardInset > 120', 'stableViewportHeight']) {
-    if (!keyboardViewport.includes(token)) fail(`Shared visual-keyboard viewport contract is missing: ${token}`);
+    if (!keyboardViewportWeb.includes(token)) fail(`Web keyboard viewport capability is missing: ${token}`);
+  }
+}
+if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
+  const keyboardViewportNative = read('src/platform/keyboard/useKeyboardViewport.native.ts');
+  for (const forbidden of ['window.', 'document.', 'navigator.']) {
+    if (keyboardViewportNative.includes(forbidden)) fail(`Native keyboard viewport capability must remain browser-free: ${forbidden}`);
   }
 }
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'useVisualKeyboardViewport(viewportHeight)', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'keyboardViewport.keyboardInset', 'keyboardViewport.viewportOffsetTop', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../../platform/audio/useVoiceCapture'", "from '../../platform/keyboard/useKeyboardViewport'", 'useVoiceCapture(100)', 'useKeyboardViewport(viewportHeight)', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'keyboardViewport.keyboardInset', 'keyboardViewport.viewportOffsetTop', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
-  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch']) {
-    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, viewport-recentering, oversized-focus, exact-button-height, close-button, or simulated recorder UX: ${forbidden}`);
+  for (const forbidden of ["from 'expo-audio'", 'AudioModule', 'RecordingPresets', 'setAudioModeAsync', 'useAudioRecorder', 'useAudioRecorderState', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()', 'requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch']) {
+    if (voice.includes(forbidden)) fail(`Voice Log must keep provider mechanics behind the platform capability and preserve approved UX: ${forbidden}`);
+  }
+}
+for (const file of [
+  'src/platform/audio/voiceCapture.contract.ts',
+  'src/platform/audio/voiceCaptureProvider.ts',
+  'src/platform/audio/useVoiceCapture.web.ts',
+  'src/platform/audio/useVoiceCapture.native.ts',
+]) {
+  if (!exists(file)) fail(`Missing voice capture platform capability: ${file}`);
+}
+if (exists('src/platform/audio/voiceCaptureProvider.ts')) {
+  const voiceProvider = read('src/platform/audio/voiceCaptureProvider.ts');
+  for (const token of ["from 'expo-audio'", 'AudioModule.requestRecordingPermissionsAsync', 'useAudioRecorder', 'useAudioRecorderState', 'setAudioModeAsync', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()']) {
+    if (!voiceProvider.includes(token)) fail(`Voice capture provider boundary is missing: ${token}`);
   }
 }
 

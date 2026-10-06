@@ -1,3 +1,14 @@
+## 2026-10-06 — M3 cross-platform capability boundaries
+
+- Moved Modernization camera provider mechanics behind `src/platform/camera/**`: Preview UI no longer imports Expo Camera, browser MediaStream/scanner helpers, DOM video creation, zoom/torch helpers, or frame-capture utilities directly.
+- Added platform camera preview contracts/implementations that preserve the existing web Photo MediaStream path, current web Barcode provider, native Expo Camera path, native lens discovery, flash/torch behavior, zoom capability handoff, and capture/backdrop behavior.
+- Added `mediaPickerService.web/native.ts` so Preview UI no longer imports Expo Image Picker directly.
+- Moved Voice recorder permission, Expo Audio mode, recorder lifecycle, metering, and cleanup into the platform audio capability while preserving the existing Voice composer states, transcript handoff, and visual behavior.
+- Replaced the Preview-owned `useVisualKeyboardViewport` implementation with platform web/native keyboard viewport capabilities; web retains `visualViewport` resize/scroll compensation and native retains the dimension-shrink fallback.
+- Hardened Modernization and platform-adapter validators so provider/browser mechanics are forbidden from Preview presentation and required behind platform capability owners.
+- No Brain/domain calculations, Preview assisted-processing semantics, Firebase, billing, authentication, persistence, Today composition, modal design, camera/voice visual design, dependencies, or lockfiles changed.
+- Browser/PWA and native real-device validation remains a separate evidence gate for this provider-sensitive phase.
+
 ## 2026-10-06 — M1 shared modal and overlay ownership
 
 - Made `ModalComposerShell` the sole public centered-modal foundation by migrating Auto-Log, Simulator and Preview overlay callers off the pass-through `ComposerLayout` alias, removing that alias from `Overlays.tsx` and removing its barrel export.

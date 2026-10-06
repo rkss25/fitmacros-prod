@@ -16,6 +16,7 @@ const adapterPairs = [
   ['analytics', 'src/platform/analytics/analyticsService'],
   ['ads', 'src/platform/ads/adsService'],
   ['camera', 'src/platform/camera/cameraService'],
+  ['media-picker', 'src/platform/media/mediaPickerService'],
   ['consent', 'src/platform/consent/consentService'],
   ['haptics', 'src/platform/haptics/hapticsService'],
   ['notifications', 'src/platform/notifications/notificationsService'],
@@ -41,6 +42,10 @@ const sharedContractFiles = [
   'src/platform/analytics/analyticsService.contract.ts',
   'src/platform/ads/adsService.contract.ts',
   'src/platform/camera/cameraService.contract.ts',
+  'src/platform/camera/cameraCapture.contract.ts',
+  'src/platform/media/mediaPickerService.contract.ts',
+  'src/platform/keyboard/keyboardViewport.contract.ts',
+  'src/platform/audio/voiceCapture.contract.ts',
   'src/platform/consent/consentService.contract.ts',
   'src/platform/haptics/hapticsService.contract.ts',
   'src/platform/notifications/notificationsService.contract.ts',
@@ -56,6 +61,20 @@ for (const contract of sharedContractFiles) {
   assert(exists(contract), `Missing shared service contract: ${contract}`);
 }
 
+const platformCapabilityFiles = [
+  'src/platform/camera/CameraCapturePreview.web.tsx',
+  'src/platform/camera/CameraCapturePreview.native.tsx',
+  'src/platform/keyboard/useKeyboardViewport.web.ts',
+  'src/platform/keyboard/useKeyboardViewport.native.ts',
+  'src/platform/audio/voiceCaptureProvider.ts',
+  'src/platform/audio/useVoiceCapture.web.ts',
+  'src/platform/audio/useVoiceCapture.native.ts',
+];
+
+for (const file of platformCapabilityFiles) {
+  assert(exists(file), `Missing cross-platform capability implementation: ${file}`);
+}
+
 const forbiddenSharedRuntimeTokens = [
   "from 'firebase/",
   'from "firebase/',
@@ -63,6 +82,8 @@ const forbiddenSharedRuntimeTokens = [
   '@revenuecat/purchases-capacitor',
   '@zxing/browser',
   'expo-camera',
+  'expo-audio',
+  'expo-image-picker',
   'expo-haptics',
   'expo-notifications',
   'react-native-firebase',
@@ -199,6 +220,32 @@ assert(botProtectionNative.includes("provider: 'turnstile-web-only'"), 'Native b
 const cameraNative = read('src/platform/camera/cameraService.native.ts');
 assert(cameraNative.includes("provider: 'expo-camera'"), 'Native camera adapter must preserve Expo Camera ownership.');
 
+const cameraCaptureWeb = read('src/platform/camera/CameraCapturePreview.web.tsx');
+for (const token of ["from 'expo-camera'", "createElement('video'", 'startScannerCameraStream', 'runCameraCaptureFlash', 'captureFoodScanImageFileFromVideo', 'applyScannerCameraZoom']) {
+  assert(cameraCaptureWeb.includes(token), `Web camera capability must preserve current provider behavior: ${token}`);
+}
+const cameraCaptureNative = read('src/platform/camera/CameraCapturePreview.native.tsx');
+for (const token of ["from 'expo-camera'", 'useCameraPermissions', '<CameraView', 'getAvailableLensesAsync', 'takePictureAsync']) {
+  assert(cameraCaptureNative.includes(token), `Native camera capability must preserve current Expo Camera behavior: ${token}`);
+}
+const mediaPickerWeb = read('src/platform/media/mediaPickerService.web.ts');
+const mediaPickerNative = read('src/platform/media/mediaPickerService.native.ts');
+for (const source of [mediaPickerWeb, mediaPickerNative]) {
+  assert(source.includes("from 'expo-image-picker'"), 'Media picker capability must own Expo Image Picker behind the platform service.');
+  assert(source.includes('launchImageLibraryAsync'), 'Media picker capability must preserve image-library selection.');
+}
+const keyboardViewportWeb = read('src/platform/keyboard/useKeyboardViewport.web.ts');
+for (const token of ['window.visualViewport', "visualViewport.addEventListener('resize'", "visualViewport.addEventListener('scroll'", 'viewportOffsetTop', 'keyboardInset']) {
+  assert(keyboardViewportWeb.includes(token), `Web keyboard viewport capability is missing: ${token}`);
+}
+const keyboardViewportNative = read('src/platform/keyboard/useKeyboardViewport.native.ts');
+for (const forbidden of ['window.', 'document.', 'navigator.']) {
+  assert(!keyboardViewportNative.includes(forbidden), `Native keyboard viewport capability must stay browser-free: ${forbidden}`);
+}
+const voiceCaptureProvider = read('src/platform/audio/voiceCaptureProvider.ts');
+for (const token of ["from 'expo-audio'", 'AudioModule.requestRecordingPermissionsAsync', 'useAudioRecorder', 'useAudioRecorderState', 'setAudioModeAsync']) {
+  assert(voiceCaptureProvider.includes(token), `Voice capture provider boundary is missing: ${token}`);
+}
 const storageNative = read('src/platform/storage/storageService.native.ts');
 assert(storageNative.includes("provider: 'async-storage'"), 'Native storage adapter must preserve AsyncStorage ownership.');
 
@@ -216,6 +263,8 @@ for (const activeDependency of [
   'expo-camera',
   'expo-haptics',
   'expo-notifications',
+  'expo-audio',
+  'expo-image-picker',
   'react-native-purchases',
   'react-native-google-mobile-ads',
 ]) {
@@ -228,5 +277,5 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('Expo platform service adapter validation passed against the current Phase 2 runtime.');
-console.log('Verified: shared contracts remain provider-neutral, web/native providers stay isolated, active native adapters report current providers, and secondary Firebase fallbacks remain explicit.');
+console.log('Expo platform service adapter validation passed against the current cross-platform runtime.');
+console.log('Verified: shared contracts remain provider-neutral, web/native providers stay isolated, camera/media/voice/keyboard capabilities own provider mechanics, and secondary Firebase fallbacks remain explicit.');

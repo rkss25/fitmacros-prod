@@ -1,3 +1,11 @@
+## 2026-10-06 — M3 Preview provider-leak cleanup
+
+Removed the Preview-owned `src/modernization-preview/foundation/useVisualKeyboardViewport.ts` owner after migrating its web `visualViewport` behavior and native fallback into `src/platform/keyboard/**`.
+
+Removed direct Camera/ImagePicker/Audio provider and browser camera mechanics from `Overlays.tsx` and `VoiceCaptureComposer.tsx`. Their user-facing behavior remains; ownership moved to platform capabilities rather than being deleted.
+
+No product capability, assisted-entry flow, Preview route, Today behavior, Brain/domain logic, Firebase contract, billing/auth behavior, or saved data was removed.
+
 ## 2026-10-06 — M1 modal alias and overlay-host ownership cleanup
 
 Removed the verified redundant `ComposerLayout` pass-through component/export after repository-wide Preview caller inspection found four remaining ownership points: the alias itself plus callers in `FoodWorkspace`, `Simulator`, and `PreviewOverlayHost`. All callers now consume `ModalComposerShell` directly.
