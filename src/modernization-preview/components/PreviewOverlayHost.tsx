@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
@@ -16,6 +16,7 @@ import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { SearchField, SelectionChips, SwitchControl } from './Controls';
 import { AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
+import { VoiceCaptureComposer } from './VoiceCaptureComposer';
 import { buildFoodFullDetails, FoodDetailsPanel, FoodModalSummary, FoodNutritionBoxes, formatFoodLoggedTimestamp, formatFoodPerServing, formatLoggedFoodServing } from './FoodModalContent';
 import { EditScenarioComposer } from './Simulator';
 import { MetricRing } from './Analytics';
@@ -58,14 +59,21 @@ export function PreviewOverlayHost() {
   if (overlay.type === 'adjustment-add-food') return <AdjustmentAddFoodSheet date={overlay.date} />;
   if (overlay.type === 'weight-checkin') return <WeightCheckInComposer />;
   if (overlay.type === 'manual-food') return <ManualFoodComposer source={overlay.source} templateId={overlay.templateId} draft={overlay.draft} />;
-  if (overlay.type === 'voice') return <VoiceCapture />;
+  if (overlay.type === 'voice') {
+    return (
+      <VoiceCaptureComposer
+        onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
+        onComplete={(draft) => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'voice', draft } })}
+      />
+    );
+  }
   if (overlay.type === 'auto-log') {
     const template = state.foodTemplates.find((item) => item.id === overlay.templateId);
     if (!template) return null;
     return <AutoLogComposer template={template} nextOccurrenceId={`preview-occ-${state.nextId}`} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onSave={({ occurrences, startDate, endDate, days }) => dispatch({ type: 'SAVE_AUTO_LOG', templateId: template.id, enabled: true, occurrences, startDate, endDate, days })} />;
   }
   if (overlay.type === 'manage-menu') return <ManageMenu templateId={overlay.templateId} />;
-  if (overlay.type === 'edit-scenario') return <EditScenarioComposer scenario={state.simulator} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onReset={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Scenario reset to current values.', tone: 'info' }); }} onApply={(next) => { (Object.keys(next) as Array<keyof typeof next>).forEach((key) => dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] })); dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' }); }} />;
+  if (overlay.type === 'edit-scenario') return <EditScenarioComposer scenario={state.simulator} onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })} onReset={() => { dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Scenario reset' }); }} onApply={(next) => { (Object.keys(next) as Array<keyof typeof next>).forEach((key) => dispatch({ type: 'UPDATE_SIMULATOR', key, value: next[key] })); dispatch({ type: 'SET_OVERLAY', overlay: null }); dispatch({ type: 'SET_TOAST', message: 'Simulation updated.' }); }} />;
   if (overlay.type === 'confirm') return <ConfirmationOverlay subject={overlay.subject} action={overlay.action} templateId={overlay.templateId} logId={overlay.logId} checkInId={overlay.checkInId} />;
   return null;
 }
@@ -192,6 +200,7 @@ function FoodDetailsSheet({
         photoAttached={Boolean(food.photoAttached || template?.photoAttached)}
         imageUri={food.photoUri || template?.photoUri}
         photoKind={food.photoKind || template?.photoKind}
+        barcode={food.barcode || template?.barcode}
         servingText={servingSummary}
         timestampText={log ? formatFoodLoggedTimestamp(log.timestamp) : undefined}
         contextText={contextText ? <PreviewText variant="caption" tone="muted" numberOfLines={1}>{contextText}</PreviewText> : undefined}
@@ -326,7 +335,6 @@ function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 
   const preset = useMemo(() => {
     if (existing) return existing;
     if (draft) return draft;
-    if (source === 'voice') return { name: 'Turkey Sandwich', description: 'Turkey, lettuce and tomato on whole-grain bread', details: 'Estimated from the described sandwich ingredients and a one-sandwich serving. Condiments, cheese, bread size and extra fillings can change the result.', serving: '1 sandwich', calories: 430, proteinG: 30, carbsG: 46, fatG: 12, photoAttached: false };
     return { name: '', description: '', details: '', serving: '1 serving', calories: 0, proteinG: 0, carbsG: 0, fatG: 0, photoAttached: false };
   }, [draft, existing, source]);
   const [name, setName] = useState(preset.name);
@@ -335,6 +343,7 @@ function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 
   const [photoAttached, setPhotoAttached] = useState(Boolean(existing?.photoAttached || preset.photoAttached || source === 'photo' || source === 'barcode'));
   const [photoUri] = useState(existing?.photoUri || draft?.photoUri);
   const [photoKind] = useState(existing?.photoKind || draft?.photoKind);
+  const [barcode] = useState(existing?.barcode || draft?.barcode);
   const [calories, setCalories] = useState(String(preset.calories));
   const [protein, setProtein] = useState(String(preset.proteinG));
   const [carbs, setCarbs] = useState(String(preset.carbsG));
@@ -351,6 +360,7 @@ function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 
     photoAttached,
     photoUri,
     photoKind,
+    barcode,
     serving,
     calories: Number(calories) || 0,
     proteinG: Number(protein) || 0,
@@ -365,7 +375,7 @@ function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 
       title={sourceLabel}
       onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
       footer={existing ? (
-        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, photoUri, photoKind, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
+        <Button fullWidth onPress={() => dispatch({ type: 'UPDATE_TEMPLATE', templateId: existing.id, patch: { name, description, details, photoAttached, photoUri, photoKind, barcode, serving, calories: Number(calories) || 0, proteinG: Number(protein) || 0, carbsG: Number(carbs) || 0, fatG: Number(fat) || 0 } })}>Update Food</Button>
       ) : chooseCategory ? (
         <View style={styles.categoryFooter}>
           <PreviewText variant="label">Log this food as</PreviewText>
@@ -383,7 +393,7 @@ function ManualFoodComposer({ source, templateId, draft }: { source: 'manual' | 
           onPress={() => setPhotoAttached((value) => !value)}
           style={styles.manualPhoto}
         >
-          <FoodThumbnail label={name || (source === 'barcode' ? 'Barcode Product' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} imageUri={photoUri} photoKind={photoKind} />
+          <FoodThumbnail label={name || (source === 'barcode' ? 'Barcode Product' : 'Food')} size={88} placeholder={!photoAttached} photoAttached={photoAttached} imageUri={photoUri} photoKind={photoKind} barcode={barcode} />
           <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}><previewIcons.photo size={14} color={theme.accent.foreground} /></View>
         </Pressable>
         <View style={styles.manualTopCopy}>
@@ -433,48 +443,6 @@ function NutritionEditCell({ label, suffix, value, onChange, color }: { label: s
   );
 }
 
-function VoiceCapture() {
-  const theme = usePreviewTheme();
-  const { dispatch } = usePreviewState();
-  const [phase, setPhase] = useState<'recording' | 'processing'>('recording');
-  const Mic = previewIcons.voice;
-  const stopAndProcess = () => {
-    if (phase !== 'recording') return;
-    setPhase('processing');
-    setTimeout(() => dispatch({ type: 'SET_OVERLAY', overlay: { type: 'manual-food', source: 'voice' } }), 700);
-  };
-  return (
-    <ComposerLayout title="Log Food with Voice" onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}>
-      <View style={styles.voiceContent}>
-        <PreviewText variant="detail" tone="muted" style={styles.center}>Tell us what you ate or drank. We'll identify it and estimate the nutrition details for your review.</PreviewText>
-        <View style={[styles.voiceCircleOuter, { backgroundColor: theme.colors.surfaceNeutral }]}>
-          <View style={[styles.voiceCircleMid, { backgroundColor: theme.colors.surfaceNeutral }]}>
-            <View style={[styles.voiceCircle, { backgroundColor: theme.accent.base }]}><Mic size={38} color="#FFFFFF" /></View>
-          </View>
-        </View>
-        <PreviewText variant="section">{phase === 'recording' ? 'Listening…' : 'Processing…'}</PreviewText>
-        {phase === 'recording' ? (
-          <View style={styles.waveform} accessibilityLabel="Recording waveform">
-            {[16, 28, 20, 36, 24, 42, 30, 18, 34, 26, 40, 22, 31, 17, 27, 37, 23, 32].map((height, index) => <View key={index} style={[styles.waveBar, { height, backgroundColor: theme.accent.base }]} />)}
-          </View>
-        ) : <ActivityIndicator size="small" color={theme.accent.foreground} />}
-        <View style={[styles.voicePromptCard, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-          <PreviewText variant="caption" tone="muted">Try saying:</PreviewText>
-          <PreviewText variant="caption">“I had a grilled chicken breast with rice and broccoli.”</PreviewText>
-          <PreviewText variant="caption">“I drank a protein shake after my workout.”</PreviewText>
-          <PreviewText variant="caption">“I ate two eggs and a slice of toast.”</PreviewText>
-        </View>
-        {phase === 'recording' ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Stop voice recording" onPress={stopAndProcess} style={styles.stopRecordingButton}>
-            <View style={styles.stopRecordingSquare} />
-          </Pressable>
-        ) : null}
-        <PreviewText variant="caption" tone="muted">{phase === 'recording' ? 'Tap to stop' : 'Preparing your food details…'}</PreviewText>
-      </View>
-    </ComposerLayout>
-  );
-}
-
 function ManageMenu({ templateId }: { templateId: string }) {
   const theme = usePreviewTheme();
   const { state, dispatch } = usePreviewState();
@@ -519,7 +487,7 @@ function ConfirmationOverlay({
     else if (action === 'delete-weight-checkin' && checkInId) dispatch({ type: 'DELETE_WEIGHT_CHECKIN', checkInId });
     else {
       close();
-      dispatch({ type: 'SET_TOAST', message: 'Account deletion confirmed.', tone: 'info' });
+      dispatch({ type: 'SET_TOAST', message: 'Account deleted' });
     }
   };
 
@@ -553,6 +521,9 @@ function ConfirmationOverlay({
           name={foodLog.name}
           description={description}
           photoAttached={Boolean(foodLog.photoAttached || template?.photoAttached)}
+          imageUri={foodLog.photoUri || template?.photoUri}
+          photoKind={foodLog.photoKind || template?.photoKind}
+          barcode={foodLog.barcode || template?.barcode}
           servingText={formatLoggedFoodServing(perServing, servings)}
           timestampText={formatFoodLoggedTimestamp(foodLog.timestamp)}
         />
@@ -609,15 +580,6 @@ const styles = StyleSheet.create({
   switchRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm, borderWidth: 1, borderRadius: 10, paddingHorizontal: previewSpacing.xs },
   switchCopy: { flex: 1 },
   categoryFooter: { gap: previewSpacing.xs },
-  voiceContent: { alignItems: 'center', gap: previewSpacing.sm, paddingVertical: previewSpacing.lg },
-  voiceCircleOuter: { width: 148, height: 148, borderRadius: 74, alignItems: 'center', justifyContent: 'center' },
-  voiceCircleMid: { width: 122, height: 122, borderRadius: 61, alignItems: 'center', justifyContent: 'center' },
-  voiceCircle: { width: 86, height: 86, borderRadius: 43, alignItems: 'center', justifyContent: 'center' },
-  waveform: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
-  waveBar: { width: 3, borderRadius: 2 },
-  voicePromptCard: { width: '100%', borderWidth: 1, borderRadius: 10, padding: previewSpacing.sm, gap: 5 },
-  stopRecordingButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFF2F2', borderWidth: 1, borderColor: '#F0CACA', alignItems: 'center', justifyContent: 'center' },
-  stopRecordingSquare: { width: 15, height: 15, borderRadius: 3, backgroundColor: '#D94B4B' },
   center: { textAlign: 'center' },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },

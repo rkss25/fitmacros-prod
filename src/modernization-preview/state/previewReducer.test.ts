@@ -51,6 +51,23 @@ describe('Modernization Preview reducer', () => {
     });
   });
 
+  it('keeps Quick Log failure feedback scoped to the initiating button', () => {
+    const initial = createInitialPreviewState();
+    const next = previewReducer(initial, {
+      type: 'LOG_FOOD',
+      templateId: 'missing-food',
+      category: 'Lunch',
+      actionKey: 'meal-library:missing-food',
+    });
+
+    expect(next.quickLogAction).toEqual({
+      templateId: 'missing-food',
+      actionKey: 'meal-library:missing-food',
+      status: 'error',
+    });
+    expect(next.toast).toMatchObject({ message: 'Couldn’t log food', tone: 'error' });
+  });
+
   it('scales serving-aware Quick Log nutrition without mutating the saved template', () => {
     const initial = createInitialPreviewState();
     const template = initial.foodTemplates.find((item) => item.id === 'food-chicken');
@@ -74,6 +91,29 @@ describe('Modernization Preview reducer', () => {
     expect(next.foodTemplates).toEqual(initial.foodTemplates);
     expect(next.foodLogs[0]).toMatchObject({ name: 'Lunch bowl', serving: '250 g', photoAttached: true, details: 'Estimated for the weighed cooked portion.' });
     expect(initial.foodLogs).toHaveLength(next.foodLogs.length - 1);
+  });
+
+  it('preserves the dynamic barcode visual identity through logging and saved templates', () => {
+    const initial = createInitialPreviewState();
+    const next = previewReducer(initial, {
+      type: 'SAVE_MANUAL_FOOD',
+      name: 'Barcode product',
+      description: 'Scanned product',
+      details: 'Barcode lookup result',
+      photoAttached: true,
+      photoKind: 'barcode',
+      barcode: '545514866',
+      serving: '1 pc',
+      calories: 160,
+      proteinG: 20,
+      carbsG: 12,
+      fatG: 3,
+      category: 'Snack',
+      saveAsTemplate: true,
+    });
+
+    expect(next.foodLogs[0]).toMatchObject({ photoKind: 'barcode', barcode: '545514866' });
+    expect(next.foodTemplates[0]).toMatchObject({ photoKind: 'barcode', barcode: '545514866' });
   });
 
   it('keeps a record until confirmation and preserves it when confirmation closes', () => {

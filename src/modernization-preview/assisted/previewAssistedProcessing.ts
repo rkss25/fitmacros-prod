@@ -2,7 +2,8 @@ import type { PreviewAssistedFoodDraft } from '../state/types';
 
 type PreviewAssistedInput =
   | { mode: 'photo'; photoUri: string }
-  | { mode: 'barcode'; barcode: string };
+  | { mode: 'barcode'; barcode: string }
+  | { mode: 'voice'; audioUri: string; durationMs?: number };
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -14,7 +15,7 @@ function wait(ms: number) {
  * or sending captured user media outside the isolated Modernization Preview.
  */
 export async function processPreviewAssistedEntry(input: PreviewAssistedInput): Promise<PreviewAssistedFoodDraft> {
-  await wait(input.mode === 'photo' ? 2350 : 1650);
+  await wait(input.mode === 'photo' ? 2350 : input.mode === 'barcode' ? 1650 : 1450);
 
   if (input.mode === 'photo') {
     return {
@@ -32,17 +33,31 @@ export async function processPreviewAssistedEntry(input: PreviewAssistedInput): 
     };
   }
 
+  if (input.mode === 'barcode') {
+    return {
+      name: 'Protein Yogurt',
+      description: 'High-protein vanilla yogurt',
+      details: `Barcode ${input.barcode}. Nutrition is shown for one container serving. Confirm the serving size against the package if it contains multiple servings.`,
+      serving: '1 cup',
+      calories: 160,
+      proteinG: 20,
+      carbsG: 12,
+      fatG: 3,
+      photoAttached: true,
+      photoKind: 'barcode',
+      barcode: input.barcode,
+    };
+  }
+
   return {
-    name: 'Protein Yogurt',
-    description: 'High-protein vanilla yogurt',
-    details: `Barcode ${input.barcode}. Nutrition is shown for one container serving. Confirm the serving size against the package if it contains multiple servings.`,
-    serving: '1 cup',
-    calories: 160,
-    proteinG: 20,
-    carbsG: 12,
-    fatG: 3,
-    photoAttached: true,
-    photoKind: 'barcode',
-    barcode: input.barcode,
+    name: 'Turkey Sandwich',
+    description: 'Turkey, lettuce and tomato on whole-grain bread',
+    details: 'Preview voice result. Review the identified food, serving and nutrition before logging.',
+    serving: '1 sandwich',
+    calories: 430,
+    proteinG: 30,
+    carbsG: 46,
+    fatG: 12,
+    photoAttached: false,
   };
 }

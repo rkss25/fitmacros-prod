@@ -23,8 +23,8 @@ The Preview uses deterministic local fixtures and Preview state. It does not mig
 | Food — Quick Log | `PreviewFoodScreen` + `FoodWorkspace`, Quick Log methods, Top Picks and Library | Center + → Quick Log |
 | Quick Log food logging | Shared `FoodLogComposer` | Quick Log → select a food log action |
 | Quick Log — Photo | Live camera/library → in-place processing state → prefilled Meal Composer with captured photo | Quick Log → Photo |
-| Quick Log — Barcode | Auto scan or manual barcode → in-place processing state → prefilled Meal Composer with generic barcode visual | Quick Log → Barcode |
-| Quick Log — Voice | Shared Voice capture overlay | Quick Log → Voice |
+| Quick Log — Barcode | Auto scan or manual barcode → in-place processing state → prefilled Meal Composer with dynamic gradient barcode visual containing the actual code | Quick Log → Barcode |
+| Quick Log — Voice | Shared modal Voice recorder using real microphone capture → Preview-local processing → prefilled Meal Composer | Quick Log → Voice |
 | Quick Log — Manual | Shared manual-food composer | Quick Log → Manual, or complete an assisted-entry simulation |
 | Food — Auto-Log | Same Food workspace and shared food-row system with Auto-Log controls | Premium fixture → Food → Auto-Log |
 | Auto-Log configuration | Shared `AutoLogComposer` | Open/configure an Auto-Log record |
@@ -58,7 +58,7 @@ Current reusable ownership includes:
 - centered modal composers, confirmation composition, anchored popovers and camera capture;
 - Quick Log, Auto-Log and Food workspace components;
 - food modal summary/nutrition/details presentation;
-- feedback, loading/empty/error/toast state;
+- fixed shared feedback, loading/empty/error/toast state with semantic filled status icons and no manual toast dismiss control;
 - analytics, chart, Insights and Simulator components;
 - Profile, More and Premium components;
 - provider-auth and onboarding composition.
@@ -67,7 +67,7 @@ Screens remain composition/data-binding layers. Repeated UI structure belongs in
 
 ## Current Preview state capabilities
 
-Preview-local state currently supports food logging, current/historical food removal, historical add-food flow, weight check-ins, Quick Log loading/success feedback, simulated Photo/Barcode/Voice handoff, manual food create/edit, template enable/disable/delete, multiple Auto-Log occurrences, theme/accent selection, Profile editing, Simulator edits/reset/export feedback, notification/cookie settings and deterministic Free/Premium review fixtures.
+Preview-local state currently supports food logging, current/historical food removal, historical add-food flow, weight check-ins, Quick Log loading/success/error action feedback, real local Photo/Barcode camera capture, real local Voice recording, deterministic assisted-result processing, manual food create/edit, dynamic barcode visual identity, template enable/disable/delete, multiple Auto-Log occurrences, theme/accent selection, Profile editing, Simulator edits/reset/export feedback, notification/cookie settings and deterministic Free/Premium review fixtures.
 
 These are Preview capabilities only and do not imply production persistence or platform integration.
 

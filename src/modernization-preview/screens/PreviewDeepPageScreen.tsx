@@ -223,9 +223,9 @@ function PremiumPreview() {
 
       <SectionCard>
         <PremiumPlanSelector value={plan} onChange={setPlan} />
-        <Button fullWidth onPress={() => { dispatch({ type: 'SET_SCENARIO', scenario: 'premium-trial' }); dispatch({ type: 'SET_TOAST', message: `${plan === 'annual' ? 'Annual' : 'Monthly'} Premium trial activated for this session.` }); }}>Start 14-Day Free Trial</Button>
+        <Button fullWidth onPress={() => { dispatch({ type: 'SET_SCENARIO', scenario: 'premium-trial' }); dispatch({ type: 'SET_TOAST', message: 'Trial started' }); }}>Start 14-Day Free Trial</Button>
         <PreviewText variant="caption" tone="muted" style={{ textAlign: 'center' }}>No charge today. Cancel anytime.</PreviewText>
-        <Button variant="tertiary" size="small" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Purchase restoration completed for this session.', tone: 'info' })}>Restore Purchase</Button>
+        <Button variant="tertiary" size="small" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Purchases restored' })}>Restore Purchase</Button>
       </SectionCard>
     </>
   );
@@ -233,7 +233,7 @@ function PremiumPreview() {
 
 function SubscriptionPreview() {
   const { state, dispatch } = usePreviewState();
-  return <SectionCard title="Plan status" subtitle="Manage your fitmacros plan and billing"><PreviewText variant="title">{state.premium ? 'Premium' : 'Free'}</PreviewText><PreviewText tone="muted">{state.premium ? 'Your Premium access is active.' : 'Upgrade anytime to unlock Premium features.'}</PreviewText>{!state.premium ? <Button onPress={() => dispatch({ type: 'NAVIGATE', route: 'premium' })}>Go Premium</Button> : <Button variant="secondary" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Billing management opened for this session.', tone: 'info' })}>Manage subscription</Button>}<Button variant="tertiary" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Purchase restoration completed for this session.', tone: 'info' })}>Restore Purchase</Button></SectionCard>;
+  return <SectionCard title="Plan status" subtitle="Manage your fitmacros plan and billing"><PreviewText variant="title">{state.premium ? 'Premium' : 'Free'}</PreviewText><PreviewText tone="muted">{state.premium ? 'Your Premium access is active.' : 'Upgrade anytime to unlock Premium features.'}</PreviewText>{!state.premium ? <Button onPress={() => dispatch({ type: 'NAVIGATE', route: 'premium' })}>Go Premium</Button> : <Button variant="secondary" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Billing opened' })}>Manage subscription</Button>}<Button variant="tertiary" onPress={() => dispatch({ type: 'SET_TOAST', message: 'Purchases restored' })}>Restore Purchase</Button></SectionCard>;
 }
 
 function PreviewControls() {
@@ -302,7 +302,7 @@ function NotificationsPage() {
       <SectionCard title="Account alerts" subtitle="Important fitmacros account updates">
         <ToggleSettingRow label="Account alerts" detail="Transactional alerts such as account or subscription changes." value={prefs.accountAlerts} onChange={(value) => update({ accountAlerts: value })} />
       </SectionCard>
-      <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Notification preferences saved.' })}>Save notification preferences</Button>
+      <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Preferences saved' })}>Save notification preferences</Button>
     </>
   );
 }
@@ -319,7 +319,7 @@ function CookiePreferencesPage() {
         <ToggleSettingRow label="Personalization" detail="Remember optional product preferences where applicable." value={prefs.personalization} onChange={(value) => update({ personalization: value })} />
         <ToggleSettingRow label="Marketing" detail="Allow eligible sponsored or advertising-related cookies." value={prefs.marketing} onChange={(value) => update({ marketing: value })} />
       </SectionCard>
-      <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Cookie preferences saved.' })}>Save preferences</Button>
+      <Button fullWidth onPress={() => dispatch({ type: 'SET_TOAST', message: 'Preferences saved' })}>Save preferences</Button>
     </>
   );
 }
@@ -395,7 +395,7 @@ function ContactPage() {
       <SelectionChips values={[{ value: 'account', label: 'Account' }, { value: 'billing', label: 'Billing' }, { value: 'product', label: 'Product' }, { value: 'other', label: 'Other' }]} selected={topic} onChange={setTopic} />
       <FormControl label="Email" value="alex@example.com" editable={false} />
       <FormControl label="Message" value={message} onChangeText={setMessage} multiline numberOfLines={6} placeholder="How can we help?" />
-      <Button fullWidth disabled={!message.trim()} onPress={() => { setMessage(''); dispatch({ type: 'SET_TOAST', message: 'Support message sent.' }); }}>Send message</Button>
+      <Button fullWidth disabled={!message.trim()} onPress={() => { setMessage(''); dispatch({ type: 'SET_TOAST', message: 'Message sent' }); }}>Send message</Button>
     </SectionCard>
   );
 }
@@ -409,7 +409,7 @@ function FeedbackPage() {
       <PreviewText variant="label">How is your experience?</PreviewText>
       <SelectionChips values={['1','2','3','4','5'].map((value) => ({ value: value as '1'|'2'|'3'|'4'|'5', label: `${value}★` }))} selected={rating} onChange={setRating} />
       <FormControl label="Feedback" value={message} onChangeText={setMessage} multiline numberOfLines={6} placeholder="Share feedback or an idea…" />
-      <Button fullWidth disabled={!message.trim()} onPress={() => { setMessage(''); dispatch({ type: 'SET_TOAST', message: 'Thanks for your feedback.' }); }}>Send feedback</Button>
+      <Button fullWidth disabled={!message.trim()} onPress={() => { setMessage(''); dispatch({ type: 'SET_TOAST', message: 'Feedback sent' }); }}>Send feedback</Button>
     </SectionCard>
   );
 }

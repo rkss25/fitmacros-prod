@@ -28,7 +28,7 @@ The primary shared ownership stack is:
 
 `AuthenticatedScreenShell` owns the physical page `ScrollView`. It tracks physical content height and a logical content height that excludes structural bottom clearance. The logical height is what shared scroll-jump direction uses, so safe-area/navigation padding is not mistaken for meaningful content.
 
-Physical bottom padding remains intact for layout safety. Programmatic focus and human scroll remain distinct so automatic list/reveal focus does not become a second Bottom Nav interaction model.
+Physical bottom padding remains intact for layout safety. Every primary authenticated screen now receives the same shared extra content clearance above Bottom Nav; Quick Log no longer gets unique trailing space merely because it owns the optional scroll-jump control. The floating control still contributes to focus collision calculations, but not a second layer of page padding. Programmatic focus and human scroll remain distinct so automatic list/reveal focus does not become a second Bottom Nav interaction model.
 
 ## Today
 
@@ -76,7 +76,19 @@ Camera zoom preset construction is owned by the shared production camera-hardwar
 
 Barcode opens directly into automatic barcode scanning with no visible mode title. Its framing guide uses the same four-corner camera language as Photo, but in a shorter/wider barcode proportion; no instructional copy is rendered because the guide itself communicates the target area. Barcode torch remains a continuous flashlight and therefore uses Flashlight/FlashlightOff semantics rather than Photo's Zap/ZapOff capture-flash semantics. A detected or manually submitted code best-effort captures the current camera frame before processing; that frame is darkened as the full processing background with the shared Barcode icon and barcode number drawn directly over it, without a card/wrapper. If no frame can be captured, the same overlay falls back to the neutral dark camera background.
 
-The processing presentation deliberately mirrors the future production handoff but uses `previewAssistedProcessing.ts` with deterministic local results. Photo and Barcode share the same generic `Processing, please wait…` notification, using existing Preview label typography plus a small spinner with no notification wrapper. It does not import production scanner API, Firebase or auth ownership and does not transmit Preview-captured media. The returned draft is passed straight into the existing Meal Composer. Photo carries the selected/captured image into the composer's Photo section; Barcode continues to carry the shared generic barcode visual into the composer while its captured live frame is only the transient processing background.
+The processing presentation deliberately mirrors the future production handoff but uses `previewAssistedProcessing.ts` with deterministic local results. Photo and Barcode share the same generic `Processing, please wait…` notification, using existing Preview label typography plus a small spinner with no notification wrapper. It does not import production scanner API, Firebase or auth ownership and does not transmit Preview-captured media. The returned draft is passed straight into the existing Meal Composer. Photo carries the selected/captured image into the composer's Photo section. Barcode carries a shared dynamic barcode result visual: a neutral dark gradient, shared Barcode icon and the actual scanned/manual barcode number. The live camera frame remains transient processing background only.
+
+## Voice logging
+
+Voice Log consumes the canonical `ModalComposerShell` through `VoiceCaptureComposer`; it is not a separate overlay dialect. The recorder uses Expo Audio on iOS, Android and web, requests microphone permission, records real local audio, shows the actual recording duration and stops the real recorder before processing. The former decorative waveform, example-sentence card, accent microphone rings and timer-driven fake transition are retired.
+
+Modernization Preview does not yet have a production speech-transcription/food-understanding contract. Recorded audio therefore stays within the isolated Preview flow and `previewAssistedProcessing.ts` returns a deterministic local draft for UI review. The UI must not claim that this local result is speech transcription. When a production voice-processing contract is added later, the recorder-to-draft seam is already shared and can be connected without creating another Meal Composer.
+
+## Shared action feedback
+
+Quick Log's compact row/shelf action keeps one visual fill throughout `+ → spinner → check/X`. Loading, success and failure all retain the authenticated accent fill; terminal semantic color belongs to the shared toast rather than the initiating button.
+
+`ToastHost` is the single action-notification owner. Toast geometry is fixed at one height and width cap, copy is short/generic, and there is no manual dismiss X. Success uses a filled positive status circle with a white Check, failure uses a filled negative circle with a white X, and warning uses the shared warning/yellow status fill with a white warning icon. Toasts auto-dismiss as before.
 
 ## Preview testing limits
 

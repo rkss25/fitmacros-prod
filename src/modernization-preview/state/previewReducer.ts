@@ -45,17 +45,17 @@ export type PreviewAction =
   | { type: 'DELETE_TEMPLATE'; templateId: string }
   | { type: 'TOGGLE_AUTO_LOG'; templateId: string }
   | { type: 'SAVE_AUTO_LOG'; templateId: string; enabled: boolean; occurrences?: PreviewAutoLogOccurrence[]; startDate?: string; endDate?: string; days?: string[] }
-  | { type: 'SAVE_MANUAL_FOOD'; templateId?: string; name: string; description: string; details?: string; photoAttached?: boolean; photoUri?: string; photoKind?: PreviewState['foodTemplates'][number]['photoKind']; serving: string; calories: number; proteinG: number; carbsG: number; fatG: number; category: MealCategory; saveAsTemplate: boolean }
-  | { type: 'UPDATE_TEMPLATE'; templateId: string; patch: Partial<Pick<PreviewState['foodTemplates'][number], 'name' | 'description' | 'details' | 'photoAttached' | 'photoUri' | 'photoKind' | 'serving' | 'calories' | 'proteinG' | 'carbsG' | 'fatG'>> }
+  | { type: 'SAVE_MANUAL_FOOD'; templateId?: string; name: string; description: string; details?: string; photoAttached?: boolean; photoUri?: string; photoKind?: PreviewState['foodTemplates'][number]['photoKind']; barcode?: string; serving: string; calories: number; proteinG: number; carbsG: number; fatG: number; category: MealCategory; saveAsTemplate: boolean }
+  | { type: 'UPDATE_TEMPLATE'; templateId: string; patch: Partial<Pick<PreviewState['foodTemplates'][number], 'name' | 'description' | 'details' | 'photoAttached' | 'photoUri' | 'photoKind' | 'barcode' | 'serving' | 'calories' | 'proteinG' | 'carbsG' | 'fatG'>> }
   | { type: 'UPDATE_PROFILE'; key: Exclude<keyof PreviewState['profile'], 'nutritionTargets'>; value: string | number }
   | { type: 'UPDATE_NUTRITION_TARGETS'; targets: PreviewState['profile']['nutritionTargets'] }
   | { type: 'UPDATE_SIMULATOR'; key: keyof PreviewState['simulator']; value: string | number }
   | { type: 'SET_SCENARIO'; scenario: PreviewScenarioKey }
-  | { type: 'SET_QUICK_LOG_ACTION'; templateId: string; actionKey: string; status: 'loading' | 'success' }
+  | { type: 'SET_QUICK_LOG_ACTION'; templateId: string; actionKey: string; status: 'loading' | 'success' | 'error' }
   | { type: 'CLEAR_QUICK_LOG_ACTION' }
   | { type: 'UPDATE_NOTIFICATION_PREFERENCES'; patch: Partial<PreviewState['preferences']['notifications']> }
   | { type: 'UPDATE_COOKIE_PREFERENCES'; patch: Partial<PreviewState['preferences']['cookies']> }
-  | { type: 'SET_TOAST'; message: string; tone?: 'success' | 'info' | 'error' }
+  | { type: 'SET_TOAST'; message: string; tone?: 'success' | 'warning' | 'error' }
   | { type: 'CLEAR_TOAST' }
   | { type: 'SIGN_OUT_PREVIEW' }
   | { type: 'RESET_PREVIEW' };
@@ -108,7 +108,7 @@ function loggedServingLabel(baseServing: string, servings: number) {
   return `${amount} servings · ${baseServing} each`;
 }
 
-function withToast(state: PreviewState, message: string, tone: 'success' | 'info' | 'error' = 'success') {
+function withToast(state: PreviewState, message: string, tone: 'success' | 'warning' | 'error' = 'success') {
   return {
     ...state,
     toast: { id: state.nextId, message, tone },
@@ -277,7 +277,12 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
       return { ...state, overlay: action.overlay };
     case 'LOG_FOOD': {
       const template = state.foodTemplates.find((item) => item.id === action.templateId);
-      if (!template) return state;
+      if (!template) {
+        const failedState = action.actionKey
+          ? { ...state, overlay: null, quickLogAction: { templateId: action.templateId, actionKey: action.actionKey, status: 'error' as const } }
+          : { ...state, overlay: null };
+        return withToast(failedState, 'Couldn’t log food', 'error');
+      }
       const servings = normalizeServings(action.servings);
       const nextId = state.nextId + 1;
       const nextState: PreviewState = {
@@ -295,6 +300,9 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             serving: loggedServingLabel(template.serving, servings),
             servings,
             photoAttached: template.photoAttached,
+            photoUri: template.photoUri,
+            photoKind: template.photoKind,
+            barcode: template.barcode,
             category: action.category,
             timestamp: previewTimestamp(state.nextId),
             calories: scaleNutrition(template.calories, servings),
@@ -308,7 +316,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           ? { ...item, loggedCount: item.loggedCount + 1 }
           : item),
       };
-      return withToast(nextState, `${template.name} logged as ${action.category}.`);
+      return withToast(nextState, 'Food logged');
     }
     case 'LOG_FOOD_ON_DATE': {
       const template = state.foodTemplates.find((item) => item.id === action.templateId);
@@ -329,6 +337,9 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             serving: loggedServingLabel(template.serving, servings),
             servings,
             photoAttached: template.photoAttached,
+            photoUri: template.photoUri,
+            photoKind: template.photoKind,
+            barcode: template.barcode,
             category: action.category,
             timestamp,
             calories: scaleNutrition(template.calories, servings),
@@ -340,13 +351,12 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         ],
         foodTemplates: state.foodTemplates.map((item) => item.id === template.id ? { ...item, loggedCount: item.loggedCount + 1 } : item),
       };
-      return withToast(nextState, `${template.name} added to ${action.date}.`);
+      return withToast(nextState, 'Food added');
     }
     case 'DELETE_FOOD_LOG':
       return withToast(
         { ...state, overlay: null, foodLogs: state.foodLogs.filter((item) => item.id !== action.logId) },
-        'Food entry removed from Preview state.',
-        'info',
+        'Food removed',
       );
     case 'ADD_WEIGHT_CHECKIN': {
       if (!Number.isFinite(action.weightKg) || action.weightKg <= 0) return state;
@@ -358,14 +368,14 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         ],
         profile: { ...state.profile, currentWeightKg: action.weightKg },
         nextId: state.nextId + 1,
-      }, 'Weight check-in added to Preview state.');
+      }, 'Weight added');
     }
     case 'DELETE_WEIGHT_CHECKIN':
       return withToast({
         ...state,
         overlay: null,
         weightCheckIns: state.weightCheckIns.filter((item) => item.id !== action.checkInId),
-      }, 'Weight check-in removed from Preview state.', 'info');
+      }, 'Weight removed');
     case 'TOGGLE_TEMPLATE':
       return {
         ...state,
@@ -379,7 +389,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         ...state,
         foodTemplates: state.foodTemplates.filter((item) => item.id !== action.templateId),
         overlay: null,
-      }, 'Template deleted from Preview state.', 'info');
+      }, 'Template deleted');
     case 'TOGGLE_AUTO_LOG':
       return {
         ...state,
@@ -401,7 +411,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
             }
           : item),
         overlay: null,
-      }, 'Auto-Log configuration saved in Preview state.');
+      }, 'Auto-Log saved');
     case 'SAVE_MANUAL_FOOD': {
       const templateId = action.templateId || `preview-template-${state.nextId}`;
       const existing = state.foodTemplates.find((item) => item.id === templateId);
@@ -413,6 +423,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         photoAttached: action.photoAttached,
         photoUri: action.photoUri,
         photoKind: action.photoKind,
+        barcode: action.barcode,
         serving: action.serving || '1 serving',
         calories: Math.max(0, action.calories),
         proteinG: Math.max(0, action.proteinG),
@@ -445,6 +456,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           photoAttached: template.photoAttached,
           photoUri: template.photoUri,
           photoKind: template.photoKind,
+          barcode: template.barcode,
           serving: template.serving,
           category: action.category,
           timestamp: previewTimestamp(state.nextId),
@@ -453,14 +465,14 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
           carbsG: template.carbsG,
           fatG: template.fatG,
         }, ...state.foodLogs],
-      }, `${template.name} logged${action.saveAsTemplate ? ' and saved as a Preview template' : ''}.`);
+      }, action.saveAsTemplate ? 'Food logged and saved' : 'Food logged');
     }
     case 'UPDATE_TEMPLATE':
       return withToast({
         ...state,
         foodTemplates: state.foodTemplates.map((item) => item.id === action.templateId ? { ...item, ...action.patch } : item),
         overlay: null,
-      }, 'Template updated in Preview state.');
+      }, 'Food updated');
     case 'UPDATE_PROFILE':
       return {
         ...state,
@@ -499,7 +511,7 @@ export function previewReducer(state: PreviewState, action: PreviewAction): Prev
         },
       };
     case 'SET_TOAST':
-      return withToast(state, action.message, action.tone || 'info');
+      return withToast(state, action.message, action.tone || 'success');
     case 'CLEAR_TOAST':
       return { ...state, toast: null };
     case 'SIGN_OUT_PREVIEW':

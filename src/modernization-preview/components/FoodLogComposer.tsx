@@ -79,6 +79,9 @@ export function FoodLogComposer({
         name={template.name}
         description={template.description || template.serving}
         photoAttached={template.photoAttached}
+        imageUri={template.photoUri}
+        photoKind={template.photoKind}
+        barcode={template.barcode}
         servingText={servingSummary}
       />
 

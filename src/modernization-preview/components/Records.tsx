@@ -10,6 +10,7 @@ import { SectionCard } from './Cards';
 import { EXPANDABLE_COLLAPSE_DURATION, ExpandableSection, MeasuredReveal } from './Expandable';
 import { useAuthenticatedScrollFocus } from './Shells';
 import { PreviewText } from './PreviewText';
+import { BarcodeResultVisual } from './AssistedEntryVisuals';
 
 export function RecordSection({
   title,
@@ -602,6 +603,7 @@ export function FoodThumbnail({
   photoAttached = false,
   imageUri,
   photoKind,
+  barcode,
 }: {
   foodId?: string;
   label: string;
@@ -610,9 +612,8 @@ export function FoodThumbnail({
   photoAttached?: boolean;
   imageUri?: string;
   photoKind?: 'captured' | 'barcode';
+  barcode?: string;
 }) {
-  const theme = usePreviewTheme();
-  const Barcode = previewIcons.barcode;
   const source = imageUri
     ? { uri: imageUri }
     : placeholder || photoKind === 'barcode'
@@ -624,7 +625,7 @@ export function FoodThumbnail({
       {source
         ? <Image source={source} style={styles.thumbImage} resizeMode="cover" />
         : photoKind === 'barcode'
-          ? <Barcode size={Math.round(size * 0.48)} color={theme.colors.neutralIcon} />
+          ? <BarcodeResultVisual barcode={barcode || '—'} size={size} />
           : <EntryImagePlaceholder size={size} />}
     </RecordVisualSlot>
   );

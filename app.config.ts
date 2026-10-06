@@ -175,6 +175,14 @@ const config: ExpoConfig = {
       },
     ],
     [
+      'expo-audio',
+      {
+        microphonePermission: 'Allow fitmacros to use your microphone for voice food logging.',
+        enableBackgroundPlayback: false,
+        enableBackgroundRecording: false,
+      },
+    ],
+    [
       'expo-camera',
       {
         cameraPermission: 'Allow fitmacros to use your camera for barcode and meal scanning.',

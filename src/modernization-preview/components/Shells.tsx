@@ -349,12 +349,11 @@ export function AuthenticatedScreenShell({
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
-  const floatingOverlayClearance = floatingOverlay
-    ? previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap
-    : 0;
+  const sharedBottomContentClearance = previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap;
+  const floatingOverlayClearance = floatingOverlay ? sharedBottomContentClearance : 0;
   const structuralBottomClearance = bottomNavClearance
-    + (bottomDock ? 54 : 0)
-    + floatingOverlayClearance;
+    + sharedBottomContentClearance
+    + (bottomDock ? 54 : 0);
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);

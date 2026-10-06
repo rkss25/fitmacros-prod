@@ -273,6 +273,7 @@ export function FoodModalSummary({
   photoAttached = false,
   imageUri,
   photoKind,
+  barcode,
   photoSize = 82,
   servingText,
   timestampText,
@@ -284,6 +285,7 @@ export function FoodModalSummary({
   photoAttached?: boolean;
   imageUri?: string;
   photoKind?: 'captured' | 'barcode';
+  barcode?: string;
   photoSize?: number;
   servingText?: string;
   timestampText?: string;
@@ -296,7 +298,7 @@ export function FoodModalSummary({
 
   return (
     <View style={styles.summary}>
-      <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} imageUri={imageUri} photoKind={photoKind} />
+      <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} imageUri={imageUri} photoKind={photoKind} barcode={barcode} />
       <View style={styles.summaryCopy}>
         <BillboardText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
           {name}

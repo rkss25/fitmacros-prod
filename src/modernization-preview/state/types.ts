@@ -48,6 +48,7 @@ export type PreviewFoodTemplate = {
   photoAttached?: boolean;
   photoUri?: string;
   photoKind?: PreviewFoodPhotoKind;
+  barcode?: string;
   serving: string;
   calories: number;
   proteinG: number;
@@ -74,6 +75,7 @@ export type PreviewFoodLog = {
   photoAttached?: boolean;
   photoUri?: string;
   photoKind?: PreviewFoodPhotoKind;
+  barcode?: string;
   serving?: string;
   servings?: number;
   category: MealCategory;
@@ -178,7 +180,7 @@ export type PreviewOverlay =
 export type PreviewQuickLogActionState = null | {
   templateId: string;
   actionKey: string;
-  status: 'loading' | 'success';
+  status: 'loading' | 'success' | 'error';
 };
 
 export type PreviewPreferences = {
@@ -198,7 +200,7 @@ export type PreviewPreferences = {
 export type PreviewToast = null | {
   id: number;
   message: string;
-  tone: 'success' | 'info' | 'error';
+  tone: 'success' | 'warning' | 'error';
 };
 
 export type PreviewState = {

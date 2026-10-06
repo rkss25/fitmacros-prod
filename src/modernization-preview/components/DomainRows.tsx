@@ -62,7 +62,7 @@ export function FoodEntryRow({
 
   return (
     <RecordRowShell
-      leading={<FoodThumbnail foodId={artworkFoodId} label={food.name} size={46} photoAttached={food.photoAttached} imageUri={food.photoUri} photoKind={food.photoKind} />}
+      leading={<FoodThumbnail foodId={artworkFoodId} label={food.name} size={46} photoAttached={food.photoAttached} imageUri={food.photoUri} photoKind={food.photoKind} barcode={food.barcode} />}
       title={food.name}
       detail={detail}
       onPress={onPress}

@@ -1,3 +1,14 @@
+## 2026-10-06 — Complete Voice Log and shared assisted-entry feedback foundation
+
+- Added Expo Audio 57.0.5 and a shared `VoiceCaptureComposer` that uses the canonical modal composer, requests real microphone permission, records actual local audio on supported iOS/Android/web runtimes, reports real recording duration, stops the recorder before processing and cleans up the audio session on close/unmount.
+- Removed the previous fake Voice waveform, example prompts, accent microphone rings, timer-driven transition and hard-coded host-side Voice result. Voice processing remains deliberately deterministic and Preview-local until a production transcription/food-understanding contract exists.
+- Added one shared Skia `BarcodeResultVisual`: a polished neutral dark gradient with the shared Barcode icon and the actual scanned/manual barcode number. Barcode identity now persists through Preview templates/logs and all shared food-thumbnail/modal consumers.
+- Kept Quick Log `+ → spinner → check/X` feedback while holding the same accent-filled circular action throughout loading/success/error; terminal semantic color is now owned exclusively by Toast.
+- Standardized Toast as one fixed-size auto-dismiss notification with short generic copy and no dismiss X. Success, error and warning use filled positive/negative/warning status circles with white Check/X/warning icons.
+- Moved Quick Log's additional bottom breathing room into `AuthenticatedScreenShell` so every primary authenticated destination receives the same structural clearance above Bottom Nav without double-padding the optional scroll-jump control.
+- Updated the Modernization validator, architecture/coverage docs and production-readiness hardening notes to lock the shared Voice, Barcode, feedback and clearance contracts.
+- No production transcription service, Firebase assisted-entry backend, Brain/domain logic, billing, entitlements, authentication semantics or production food persistence behavior changed.
+
 ## 2026-10-06 — Correct compact zoom geometry and simplify barcode guide
 
 - Kept the current compact zoom control size and 48px option spacing, but reduced the moving selection indicator to 42px and centered it within each slot so the highlight no longer visually collides with neighboring options or the outer pill.

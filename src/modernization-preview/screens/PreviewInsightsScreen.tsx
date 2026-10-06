@@ -112,7 +112,7 @@ export default function PreviewInsightsScreen() {
               { label: 'Estimated time to goal', value: `${state.simulator.horizonWeeks} weeks`, icon: 'calendar', color: theme.status.info },
               { label: 'Avg. daily calories', value: `${state.simulator.calories.toLocaleString()} kcal`, icon: 'calories', color: theme.metrics.calories },
             ]}
-            onExport={() => dispatch({ type: 'SET_TOAST', message: 'PDF report ready.', tone: 'success' })}
+            onExport={() => dispatch({ type: 'SET_TOAST', message: 'Report ready' })}
           />
           <SectionCard title="Projected Weight" trailing={<CountPill tone="neutral">{state.simulator.horizonWeeks} weeks</CountPill>}>
             <ProjectionPathChart

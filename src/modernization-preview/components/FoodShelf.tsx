@@ -24,6 +24,7 @@ export function FoodLogActionButton({
 }) {
   const Increase = previewIcons.increase;
   const Check = previewIcons.check;
+  const ErrorIcon = previewIcons.close;
   const status = actionState?.templateId === food.id && actionState.actionKey === actionKey ? actionState.status : null;
 
   if (status === 'loading') {
@@ -43,9 +44,21 @@ export function FoodLogActionButton({
       <CircularActionButton
         label={`${food.name} logged`}
         disabled
-        tone="positive"
+        tone="accent"
         size={size}
         icon={<Check size={Math.max(16, Math.round(size * 0.56))} color="#FFFFFF" />}
+      />
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <CircularActionButton
+        label={`${food.name} could not be logged`}
+        disabled
+        tone="accent"
+        size={size}
+        icon={<ErrorIcon size={Math.max(16, Math.round(size * 0.56))} color="#FFFFFF" strokeWidth={2.4} />}
       />
     );
   }

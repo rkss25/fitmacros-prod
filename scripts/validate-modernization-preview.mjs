@@ -30,6 +30,8 @@ const required = [
   'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/PreviewOverlayHost.tsx',
+  'src/modernization-preview/components/AssistedEntryVisuals.tsx',
+  'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Status.tsx',
   'src/modernization-preview/components/FoodWorkspace.tsx',
   'src/modernization-preview/components/FoodShelf.tsx',
@@ -292,6 +294,9 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
 if (exists('src/modernization-preview/state/types.ts')) {
   const previewTypes = read('src/modernization-preview/state/types.ts');
   if (previewTypes.includes("type: 'date-picker'") || previewTypes.includes("type: 'date-range'")) fail('Preview date/calendar selection must stay local to the shared date-picker launcher rather than entering global Preview overlay state.');
+  for (const token of ["status: 'loading' | 'success' | 'error'", "tone: 'success' | 'warning' | 'error'", 'barcode?: string;']) {
+    if (!previewTypes.includes(token)) fail(`Preview shared feedback/barcode type contract is missing: ${token}`);
+  }
 }
 if (exists('src/modernization-preview/state/types.ts') && exists('src/modernization-preview/state/previewReducer.ts')) {
   const previewTypes = read('src/modernization-preview/state/types.ts');
@@ -310,7 +315,7 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
   for (const token of ['mood="positive"', 'animateCount', 'animateMutations']) if (!homeScreen.includes(token)) fail(`Today smooth-fast motion opt-in is missing: ${token}`);
 
   const home = read('src/modernization-preview/screens/PreviewHomeScreen.tsx');
-  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'presentation="divider"', 'size={30}', '<FoodLogIcon size={19}', 'onOpenDetails', "context: 'logged'"]) {
+  for (const token of ['HeroCarousel', 'NutritionSummaryHero', 'WeightSummaryHero', 'RecordList', 'RecordRemoveAction', 'Food Log', "const TODAY = '2026-09-27'", '<PreviewText variant="hero">Today</PreviewText>', 'borderless', 'color={theme.accent.foreground}', 'divided', 'size={30}', '<FoodLogIcon size={19}', 'onOpenDetails', "context: 'logged'"]) {
     if (!home.includes(token)) fail(`Today mockup-first contract is missing: ${token}`);
   }
   if (home.includes('showSupporting={false}')) fail('Today Guide must reveal its supporting guidance when expanded.');
@@ -403,7 +408,7 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['export type AuthenticatedScrollSnapshot', 'logicalContentHeight: number', 'export function useAuthenticatedScrollController', 'scrollToTop: () => void', 'scrollToBottom: () => void', 'const scrollToTop = useCallback', 'const scrollToBottom = useCallback', "scrollRef.current?.scrollTo({ y: 0, animated: true })", 'scrollRef.current?.scrollToEnd({ animated: true })', 'structuralBottomClearance', 'logicalContentHeight: Math.max(0, nextPhysical.contentHeight - structuralBottomClearance)', 'publishScrollSnapshot', 'onContentSizeChange={(_width, height) => publishScrollSnapshot({ contentHeight: height })}', 'onLayout={(event) => publishScrollSnapshot({ viewportHeight: event.nativeEvent.layout.height })}', 'floatingOverlayClearance', 'previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap', 'paddingBottom: structuralBottomClearance', '- EXPANDABLE_FOCUS_BOTTOM_GAP\n            - floatingOverlayClearance', 'previewScrollJumpGeometry.navGap', 'getScrollSnapshot', 'subscribeScroll', 'scrollSubscribersRef', 'floatingOverlay?: ReactNode', 'floatingOverlayWrap', "alignItems: 'center'"]) {
+  for (const token of ['export type AuthenticatedScrollSnapshot', 'logicalContentHeight: number', 'export function useAuthenticatedScrollController', 'scrollToTop: () => void', 'scrollToBottom: () => void', 'const scrollToTop = useCallback', 'const scrollToBottom = useCallback', "scrollRef.current?.scrollTo({ y: 0, animated: true })", 'scrollRef.current?.scrollToEnd({ animated: true })', 'structuralBottomClearance', 'logicalContentHeight: Math.max(0, nextPhysical.contentHeight - structuralBottomClearance)', 'publishScrollSnapshot', 'onContentSizeChange={(_width, height) => publishScrollSnapshot({ contentHeight: height })}', 'onLayout={(event) => publishScrollSnapshot({ viewportHeight: event.nativeEvent.layout.height })}', 'sharedBottomContentClearance', 'floatingOverlayClearance', 'previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap', '+ sharedBottomContentClearance', 'paddingBottom: structuralBottomClearance', '- EXPANDABLE_FOCUS_BOTTOM_GAP\n            - floatingOverlayClearance', 'previewScrollJumpGeometry.navGap', 'getScrollSnapshot', 'subscribeScroll', 'scrollSubscribersRef', 'floatingOverlay?: ReactNode', 'floatingOverlayWrap', "alignItems: 'center'"]) {
     if (!shells.includes(token)) fail(`Authenticated scroll-controller/floating-action contract is missing: ${token}`);
   }
 }
@@ -425,7 +430,8 @@ if (!exists('src/modernization-preview/components/ScrollNavigation.tsx')) {
 
 if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
-  for (const token of ['imageUri?: string', "photoKind?: 'captured' | 'barcode'", "photoKind === 'barcode'", '<Barcode size={Math.round(size * 0.48)}']) if (!records.includes(token)) fail(`Assisted food-photo thumbnail contract is missing: ${token}`);
+  for (const token of ['imageUri?: string', "photoKind?: 'captured' | 'barcode'", 'barcode?: string', "photoKind === 'barcode'", 'BarcodeResultVisual', "barcode={barcode || '—'}"]) if (!records.includes(token)) fail(`Assisted food-photo thumbnail contract is missing: ${token}`);
+  if (records.includes('<Barcode size={Math.round(size * 0.48)}')) fail('Barcode food photos must use the shared dynamic gradient visual, not an icon-only placeholder.');
   for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'borderless = true', 'quietSurface = true', 'MeasuredReveal', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'addedKeys', 'removedKeys', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'const renderLoadControl', 'const renderStaticRows', 'duration={motion.recordReveal}', 'motion.recordReveal', 'overflowPages', 'page.start < cappedVisibleCount', 'previewAuthenticatedSectionGeometry.entryRowVerticalInset', "icon = 'decrease'", 'strokeWidth={2.3}']) {
     if (!records.includes(token)) fail(`Canonical RecordList shared reveal/focus/icon/spacing contract is missing: ${token}`);
   }
@@ -503,12 +509,35 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
   for (const forbidden of ["'Delete food entry?'", 'FoodEntryRow food={foodLog} logged={foodLog} compact', 'FoodDetailMetric', 'Food information']) if (host.includes(forbidden)) fail(`Retired food modal presentation must stay removed: ${forbidden}`);
   for (const token of ['title="Weight Check-In"', '>Cancel<', '>Check-in<', 'modalActionButton']) if (!host.includes(token)) fail(`Shared Weight Check-In modal contract is missing: ${token}`);
   if (host.includes('only affects the Modernization Preview') || host.includes('Preview check-in')) fail('User-facing Home overlays must read like production UI rather than exposing Preview-only copy.');
+  for (const token of ['VoiceCaptureComposer', "source: 'voice', draft", 'barcode={barcode}', 'barcode={food.barcode || template?.barcode}']) {
+    if (!host.includes(token)) fail(`Assisted-entry handoff/presentation contract is missing: ${token}`);
+  }
+  for (const forbidden of ['function VoiceCapture()', 'voicePromptCard', 'waveform:', 'Estimated from the described sandwich ingredients', "tone: 'info'"]) {
+    if (host.includes(forbidden)) fail(`Retired simulated Voice/toast implementation must stay removed: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
+  const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
+  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'title="Voice Log"', "mode: 'voice'", 'Processing, please wait…', '>Stop & Process<']) {
+    if (!voice.includes(token)) fail(`Voice Log real recorder/shared-modal contract is missing: ${token}`);
+  }
+  for (const forbidden of ['setTimeout(() =>', 'Recording waveform', 'Try saying:', 'voicePromptCard']) {
+    if (voice.includes(forbidden)) fail(`Voice Log must not restore simulated recording UX: ${forbidden}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/AssistedEntryVisuals.tsx')) {
+  const visuals = read('src/modernization-preview/components/AssistedEntryVisuals.tsx');
+  for (const token of ['BarcodeResultVisual', 'LinearGradient', 'RoundedRect', 'barcode: string', '{value}', "colors={['#111614', '#24302B', '#50645A']}"]) {
+    if (!visuals.includes(token)) fail(`Dynamic barcode-result visual contract is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/Feedback.tsx')) {
   const feedback = read('src/modernization-preview/components/Feedback.tsx');
-  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'DismissButton label="Dismiss notification"', 'accessibilityLiveRegion="polite"', 'PreviewSurface', 'variant="floating"', 'variant="primary"']) if (!feedback.includes(token)) fail(`Shared top action-toast/state-surface contract is missing: ${token}`);
-  for (const forbidden of ['bottom: 104', 'borderColor: color', 'toastDot']) if (feedback.includes(forbidden)) fail(`Legacy bottom action-toast treatment must stay retired: ${forbidden}`);
+  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'accessibilityLiveRegion="polite"', 'PreviewSurface', 'variant="floating"', 'variant="primary"', "state.toast.tone === 'warning'", 'previewIcons.warning', 'backgroundColor: color', 'color="#FFFFFF"', 'height: 54', 'maxWidth: 420', 'numberOfLines={1}']) if (!feedback.includes(token)) fail(`Shared fixed action-toast contract is missing: ${token}`);
+  for (const forbidden of ['DismissButton', 'bottom: 104', 'borderColor: color', 'toastDot', "state.toast.tone === 'info'", 'minHeight: 58']) if (feedback.includes(forbidden)) fail(`Retired variable/dismissible toast treatment must stay removed: ${forbidden}`);
   for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }
 
@@ -693,6 +722,19 @@ for (const vercelConfigPath of ['vercel.json', 'vercel.expo-preview.json']) {
   }
   if (mainCsp.includes("script-src 'self' 'unsafe-eval'")) {
     fail(`${vercelConfigPath} main application CSP must not broaden the Preview fix to general 'unsafe-eval'.`);
+  }
+}
+
+for (const file of [
+  'src/modernization-preview/screens/PreviewDeepPageScreen.tsx',
+  'src/modernization-preview/screens/PreviewInsightsScreen.tsx',
+  'src/modernization-preview/components/PreviewOverlayHost.tsx',
+  'src/modernization-preview/state/previewReducer.ts',
+]) {
+  if (!exists(file)) continue;
+  const source = read(file);
+  for (const forbidden of ["tone: 'info'", 'for this session.', 'Preview state.', 'preferences saved.', 'report ready.']) {
+    if (source.includes(forbidden)) fail(`Action-toast copy must stay short/generic and use only semantic success/warning/error tones: ${file} -> ${forbidden}`);
   }
 }
 
@@ -905,6 +947,10 @@ if (exists('src/modernization-preview/components/FoodShelf.tsx')) {
   for (const token of ['export function FoodShelfCarousel', 'export function FoodShelfCard', 'export function FoodLogActionButton', 'horizontal', '<PreviewSurface variant="primary" style={styles.section}>', '<SectionHeader title={title} icon={<TopPicksIcon size={19}', 'const TopPicksIcon = previewIcons.topPicks', 'const Increase = previewIcons.increase', 'styles.sectionBody', 'previewAuthenticatedSectionGeometry.headerToContentGap', 'FoodThumbnail', 'size={120}', 'snapToInterval={128}', 'styles.addAction', "position: 'absolute'", 'right: 6', 'bottom: 6', 'actionState.actionKey === actionKey', 'top-picks:']) {
     if (!foodShelf.includes(token)) fail(`Single-wrapper Top Picks photo-action contract is missing: ${token}`);
   }
+  for (const token of ["status === 'loading'", "status === 'success'", "status === 'error'", 'tone="accent"', 'previewIcons.close']) {
+    if (!foodShelf.includes(token)) fail(`Quick Log action-state presentation is missing: ${token}`);
+  }
+  if (foodShelf.includes('tone="positive"') || foodShelf.includes('tone="danger"')) fail('Quick Log terminal feedback must keep the same accent button fill; toast owns success/error color.');
   for (const forbidden of ['See All', 'See all', 'InlineNutritionMetrics', 'favoriteBadge', '{food.name}</PreviewText>', '{food.serving}</PreviewText>', 'food.calories', 'cardFooter', 'InsetSurface', 'styles.title']) {
     if (foodShelf.includes(forbidden)) fail(`Top Picks must stay single-wrapper and photo-only apart from the overlaid add action: ${forbidden}`);
   }
@@ -1015,7 +1061,7 @@ if (exists('src/modernization-preview/components/FoodLogComposer.tsx') && exists
 
 if (exists('src/modernization-preview/foundation/icons.tsx')) {
   const icons = read('src/modernization-preview/foundation/icons.tsx');
-  for (const token of ['AlignLeft', 'ArrowDown', 'ArrowUp', 'Clock3', 'Maximize2', 'Minimize2', 'scrollUp: ArrowUp', 'scrollDown: ArrowDown', 'foodDescription: AlignLeft', 'foodServing: Scale', 'foodTimestamp: Clock3', 'detailMaximize: Maximize2', 'detailMinimize: Minimize2']) {
+  for (const token of ['AlignLeft', 'ArrowDown', 'ArrowUp', 'Clock3', 'Maximize2', 'Minimize2', 'TriangleAlert', 'warning: TriangleAlert', 'scrollUp: ArrowUp', 'scrollDown: ArrowDown', 'foodDescription: AlignLeft', 'foodServing: Scale', 'foodTimestamp: Clock3', 'detailMaximize: Maximize2', 'detailMinimize: Minimize2']) {
     if (!icons.includes(token)) fail(`Shared food-detail semantic icon contract is missing: ${token}`);
   }
 }
@@ -1168,7 +1214,8 @@ for (const file of ['screens/PreviewHomeScreen.tsx', 'screens/PreviewHistoryScre
 }
 if (exists('src/modernization-preview/components/DomainRows.tsx')) {
   const domainRows = read('src/modernization-preview/components/DomainRows.tsx');
-  for (const token of ["compact = true", "presentation: _presentation = 'divider'", '<RecordRowShell', '<InlineNutritionMetrics']) if (!domainRows.includes(token)) fail(`Canonical domain-row structure is missing: ${token}`);
+  for (const token of ["compact = true", '<RecordRowShell', '<InlineNutritionMetrics']) if (!domainRows.includes(token)) fail(`Canonical domain-row structure is missing: ${token}`);
+  if (domainRows.includes('presentation: _presentation') || domainRows.includes('presentation?:')) fail('FoodEntryRow must not restore the retired no-op presentation prop.');
   for (const forbidden of ["presentation = 'card'", "presentation === 'card'", 'card={', '\n      card\n']) if (domainRows.includes(forbidden)) fail(`Domain rows must not restore a competing card presentation: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {
@@ -1194,7 +1241,7 @@ const homeSource = read('src/modernization-preview/screens/PreviewHomeScreen.tsx
 if (homeSource.includes('presentation="divider"')) fail('Today FoodEntryRow must not restore the retired no-op presentation prop.');
 
 const previewAssistedProcessor = read('src/modernization-preview/assisted/previewAssistedProcessing.ts');
-for (const token of ['processPreviewAssistedEntry', "mode: 'photo'", "mode: 'barcode'", "photoKind: 'captured'", "photoKind: 'barcode'"]) if (!previewAssistedProcessor.includes(token)) fail(`Preview assisted-processing simulator is incomplete: ${token}`);
+for (const token of ['processPreviewAssistedEntry', "mode: 'photo'", "mode: 'barcode'", "mode: 'voice'", 'audioUri: string', "photoKind: 'captured'", "photoKind: 'barcode'", 'Preview voice result']) if (!previewAssistedProcessor.includes(token)) fail(`Preview assisted-processing simulator is incomplete: ${token}`);
 for (const forbidden of ['scannerApi', 'estimateFoodPhoto', 'lookupBarcodeProduct', 'firebase', 'auth.currentUser']) if (previewAssistedProcessor.includes(forbidden)) fail(`Preview assisted processor must stay isolated from production scanner/auth ownership: ${forbidden}`);
 const previewRuntimeContext = read('src/modernization-preview/PreviewRuntimeContext.tsx');
 for (const token of ['PreviewRuntimeProvider', 'usePreviewRuntime', 'exitPreview']) if (!previewRuntimeContext.includes(token)) fail(`Preview runtime exit context is missing: ${token}`);
@@ -1206,6 +1253,23 @@ if (!controlsSource.includes('style={styles.quickFilterViewport}') || !controlsS
 const overlaySource = read('src/modernization-preview/components/Overlays.tsx');
 if (overlaySource.includes('styles.dialogPanel') || !overlaySource.includes('<ModalComposerShell') || !overlaySource.includes('variant="confirmation"')) fail('Confirmations must consume the shared compact ModalComposerShell variant.');
 if (overlaySource.includes('ModalWindowShell')) fail('Retired ModalWindowShell alias must stay removed from the canonical overlay owner.');
+
+if (exists('package.json')) {
+  const packageJson = read('package.json');
+  if (!packageJson.includes('"expo-audio": "~57.0.5"')) fail('Voice Log requires the SDK-57 expo-audio dependency.');
+}
+if (exists('app.config.ts')) {
+  const appConfig = read('app.config.ts');
+  for (const token of ["'expo-audio'", 'voice food logging', 'enableBackgroundRecording: false']) {
+    if (!appConfig.includes(token)) fail(`Voice Log native microphone config is missing: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/components/index.ts')) {
+  const componentIndex = read('src/modernization-preview/components/index.ts');
+  for (const token of ["export { BarcodeResultVisual } from './AssistedEntryVisuals';", "export { VoiceCaptureComposer } from './VoiceCaptureComposer';"]) {
+    if (!componentIndex.includes(token)) fail(`Shared assisted-entry export is missing: ${token}`);
+  }
+}
 
 if (failures.length) {
   console.error(`Modernization Preview source validation failed (${failures.length}):`);
