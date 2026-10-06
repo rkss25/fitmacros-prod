@@ -286,6 +286,12 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', 'readBrowserZoomCapability', 'normalizedZoom:', 'processingMessageIndex', 'processingMessages =', 'processingStatus:', 'processingStatusCopy', 'processingDetail', 'barcodeProcessingVisual', '<PreviewText variant="section" style={styles.cameraTitle}', 'cameraTitle:', 'Align barcode inside the frame', 'barcodeInstruction:', ">Upload Photo<", ">Flip<", 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
+  for (const token of ['cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+    if (!overlays.includes(token)) fail(`Shared camera balanced-chrome geometry is missing: ${token}`);
+  }
+  for (const forbidden of ['height: 150,', 'height: 235,']) {
+    if (overlays.includes(forbidden)) fail(`Camera interface must not restore asymmetric fixed shade geometry: ${forbidden}`);
+  }
   for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
   }
@@ -519,11 +525,11 @@ if (exists('src/modernization-preview/components/PreviewOverlayHost.tsx')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'title="Voice Log"', "mode: 'voice'", 'Processing, please wait…', '>Stop & Process<']) {
-    if (!voice.includes(token)) fail(`Voice Log real recorder/shared-modal contract is missing: ${token}`);
+  for (const token of ["from 'expo-audio'", 'useAudioRecorder', 'useAudioRecorderState', 'AudioModule.requestRecordingPermissionsAsync', 'prepareToRecordAsync', 'recorder.record()', 'await recorder.stop()', 'setAudioModeAsync', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type or speak what you ate or drank"', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+    if (!voice.includes(token)) fail(`Voice Log assistant-composer/real-recorder contract is missing: ${token}`);
   }
-  for (const forbidden of ['setTimeout(() =>', 'Recording waveform', 'Try saying:', 'voicePromptCard']) {
-    if (voice.includes(forbidden)) fail(`Voice Log must not restore simulated recording UX: ${forbidden}`);
+  for (const forbidden of ['requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard']) {
+    if (voice.includes(forbidden)) fail(`Voice Log must not restore auto-start, close-button, or simulated recorder UX: ${forbidden}`);
   }
 }
 
@@ -1241,7 +1247,7 @@ const homeSource = read('src/modernization-preview/screens/PreviewHomeScreen.tsx
 if (homeSource.includes('presentation="divider"')) fail('Today FoodEntryRow must not restore the retired no-op presentation prop.');
 
 const previewAssistedProcessor = read('src/modernization-preview/assisted/previewAssistedProcessing.ts');
-for (const token of ['processPreviewAssistedEntry', "mode: 'photo'", "mode: 'barcode'", "mode: 'voice'", 'audioUri: string', "photoKind: 'captured'", "photoKind: 'barcode'", 'Preview voice result']) if (!previewAssistedProcessor.includes(token)) fail(`Preview assisted-processing simulator is incomplete: ${token}`);
+for (const token of ['processPreviewAssistedEntry', 'transcribePreviewVoiceRecording', "mode: 'photo'", "mode: 'barcode'", "mode: 'voice'", 'transcript: string', 'audioUri?: string', "photoKind: 'captured'", "photoKind: 'barcode'", 'Preview assistant result for:']) if (!previewAssistedProcessor.includes(token)) fail(`Preview assisted-processing simulator is incomplete: ${token}`);
 for (const forbidden of ['scannerApi', 'estimateFoodPhoto', 'lookupBarcodeProduct', 'firebase', 'auth.currentUser']) if (previewAssistedProcessor.includes(forbidden)) fail(`Preview assisted processor must stay isolated from production scanner/auth ownership: ${forbidden}`);
 const previewRuntimeContext = read('src/modernization-preview/PreviewRuntimeContext.tsx');
 for (const token of ['PreviewRuntimeProvider', 'usePreviewRuntime', 'exitPreview']) if (!previewRuntimeContext.includes(token)) fail(`Preview runtime exit context is missing: ${token}`);

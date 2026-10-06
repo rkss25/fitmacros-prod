@@ -3,19 +3,34 @@ import type { PreviewAssistedFoodDraft } from '../state/types';
 type PreviewAssistedInput =
   | { mode: 'photo'; photoUri: string }
   | { mode: 'barcode'; barcode: string }
-  | { mode: 'voice'; audioUri: string; durationMs?: number };
+  | { mode: 'voice'; transcript: string; audioUri?: string; durationMs?: number };
+
+type PreviewVoiceRecordingInput = {
+  audioUri: string;
+  durationMs?: number;
+};
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
+ * Preview-only local transcript seam.
+ * A real production speech-to-text provider is intentionally not connected here.
+ */
+export async function transcribePreviewVoiceRecording(input: PreviewVoiceRecordingInput): Promise<string> {
+  if (!input.audioUri) throw new Error('Recording unavailable');
+  await wait(650);
+  return 'Turkey sandwich with lettuce and tomato on whole-grain bread';
+}
+
+/**
  * Preview-only assisted-entry simulator.
- * It mirrors the production scanner handoff shape without importing Firebase/auth
+ * It mirrors the production scanner/assistant handoff shape without importing Firebase/auth
  * or sending captured user media outside the isolated Modernization Preview.
  */
 export async function processPreviewAssistedEntry(input: PreviewAssistedInput): Promise<PreviewAssistedFoodDraft> {
-  await wait(input.mode === 'photo' ? 2350 : input.mode === 'barcode' ? 1650 : 1450);
+  await wait(input.mode === 'photo' ? 2350 : input.mode === 'barcode' ? 1650 : 900);
 
   if (input.mode === 'photo') {
     return {
@@ -49,10 +64,13 @@ export async function processPreviewAssistedEntry(input: PreviewAssistedInput): 
     };
   }
 
+  const assistantText = input.transcript.trim();
+  if (!assistantText) throw new Error('Assistant text is required');
+
   return {
     name: 'Turkey Sandwich',
     description: 'Turkey, lettuce and tomato on whole-grain bread',
-    details: 'Preview voice result. Review the identified food, serving and nutrition before logging.',
+    details: `Preview assistant result for: “${assistantText}”. Review the identified food, serving and nutrition before logging.`,
     serving: '1 sandwich',
     calories: 430,
     proteinG: 30,

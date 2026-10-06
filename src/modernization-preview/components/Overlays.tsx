@@ -384,6 +384,7 @@ export function CameraCaptureShell({
 }) {
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
+  const { height: cameraViewportHeight } = useWindowDimensions();
   const cameraRef = useRef<CameraView>(null);
   const webVideoRef = useRef<any>(null);
   const webPhotoSessionRef = useRef<any>(null);
@@ -406,6 +407,8 @@ export function CameraCaptureShell({
   const [cameraZoom, setCameraZoom] = useState(0);
   const [selectedZoomId, setSelectedZoomId] = useState('');
   const [photoFlashSupported, setPhotoFlashSupported] = useState(Platform.OS !== 'web');
+  const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
+  const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -634,6 +637,17 @@ export function CameraCaptureShell({
   const showNativeLensControl = mode === 'photo' && Platform.OS === 'ios' && lensOptions.length > 1;
   const showWebZoomControl = useBrowserPhotoCamera && browserZoomOptions.length > 1;
   const photoFlashDisabled = mode === 'photo' && (facing === 'front' || (Platform.OS === 'web' && !photoFlashSupported));
+  const cameraTopOffset = Math.max(insets.top + 8, 20);
+  const cameraBottomOffset = Math.max(insets.bottom + 12, 20);
+  const cameraChromeGap = previewSpacing.md;
+  const cameraMaxShadeDepth = Math.max(96, Math.floor((cameraViewportHeight - 280) / 2));
+  const cameraShadeDepth = Math.min(
+    cameraMaxShadeDepth,
+    Math.max(
+      cameraTopOffset + cameraHeaderHeight + cameraChromeGap,
+      cameraBottomOffset + cameraFooterHeight + cameraChromeGap,
+    ),
+  );
 
   if (processing) {
     return (
@@ -669,13 +683,7 @@ export function CameraCaptureShell({
 
   return (
     <View
-      style={[
-        styles.cameraRoot,
-        {
-          paddingTop: Math.max(insets.top + 8, 20),
-          paddingBottom: Math.max(insets.bottom + 12, 20),
-        },
-      ]}
+      style={styles.cameraRoot}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
       {cameraAvailable ? (
@@ -719,10 +727,13 @@ export function CameraCaptureShell({
         )
       ) : <View style={[StyleSheet.absoluteFill, styles.cameraFallbackBackground]} />}
 
-      <View pointerEvents="none" style={styles.cameraTopShade} />
-      <View pointerEvents="none" style={styles.cameraBottomShade} />
+      <View pointerEvents="none" style={[styles.cameraTopShade, { height: cameraShadeDepth }]} />
+      <View pointerEvents="none" style={[styles.cameraBottomShade, { height: cameraShadeDepth }]} />
 
-      <View style={styles.cameraHeader}>
+      <View
+        style={[styles.cameraHeader, { top: cameraTopOffset }]}
+        onLayout={(event) => setCameraHeaderHeight(event.nativeEvent.layout.height)}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close camera"
@@ -752,7 +763,7 @@ export function CameraCaptureShell({
         </Pressable>
       </View>
 
-      <View style={styles.cameraStage}>
+      <View style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}>
         {!permission ? (
           <View style={styles.cameraStatusPanel}>
             <ActivityIndicator color="#FFFFFF" />
@@ -796,7 +807,10 @@ export function CameraCaptureShell({
       </View>
 
       {mode === 'photo' ? (
-        <View style={styles.photoCameraFooter}>
+        <View
+          style={[styles.photoCameraFooter, { bottom: cameraBottomOffset }]}
+          onLayout={(event) => setCameraFooterHeight(event.nativeEvent.layout.height)}
+        >
           {showNativeLensControl ? (
             <View
               style={[styles.zoomControl, { width: lensOptions.length * CAMERA_LENS_OPTION_WIDTH + 6 }]}
@@ -912,7 +926,10 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.cameraFooterStatus}>{statusMessage}</PreviewText> : null}
         </View>
       ) : (
-        <View style={styles.barcodeFooter}>
+        <View
+          style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}
+          onLayout={(event) => setCameraFooterHeight(event.nativeEvent.layout.height)}
+        >
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
@@ -1006,7 +1023,6 @@ const styles = StyleSheet.create({
   cameraRoot: {
     ...StyleSheet.absoluteFill,
     zIndex: 5200,
-    paddingHorizontal: previewSpacing.md,
     backgroundColor: '#0B0D0C',
     overflow: 'hidden',
   },
@@ -1022,7 +1038,6 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 150,
     backgroundColor: 'rgba(0,0,0,0.24)',
   },
   cameraBottomShade: {
@@ -1030,10 +1045,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 235,
     backgroundColor: 'rgba(0,0,0,0.34)',
   },
   cameraHeader: {
+    position: 'absolute',
+    left: previewSpacing.md,
+    right: previewSpacing.md,
     zIndex: 2,
     minHeight: previewControlSizes.minimumTouch,
     flexDirection: 'row',
@@ -1053,9 +1070,10 @@ const styles = StyleSheet.create({
   cameraControlPressed: { opacity: 0.72 },
   cameraControlDisabled: { opacity: 0.45 },
   cameraStage: {
+    position: 'absolute',
+    left: previewSpacing.md,
+    right: previewSpacing.md,
     zIndex: 1,
-    flex: 1,
-    minHeight: 280,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: previewSpacing.md,
@@ -1111,6 +1129,9 @@ const styles = StyleSheet.create({
   },
   barcodeGuideCorner: { width: 24, height: 24 },
   photoCameraFooter: {
+    position: 'absolute',
+    left: previewSpacing.md,
+    right: previewSpacing.md,
     zIndex: 2,
     alignItems: 'center',
     gap: previewSpacing.sm,
@@ -1170,8 +1191,10 @@ const styles = StyleSheet.create({
   capturePressed: { transform: [{ scale: 0.96 }] },
   cameraFooterStatus: { color: 'rgba(255,255,255,0.82)', textAlign: 'center' },
   barcodeFooter: {
+    position: 'absolute',
+    left: previewSpacing.md,
+    right: previewSpacing.md,
     zIndex: 2,
-    width: '100%',
     gap: previewSpacing.xs,
   },
   barcodeStatus: {

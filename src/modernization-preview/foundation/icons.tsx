@@ -109,6 +109,7 @@ export const previewIcons = Object.freeze({
   expand: ChevronDown,
   collapse: ChevronUp,
   forward: ChevronRight,
+  send: ArrowUp,
   edit: PencilLine,
   delete: Trash2,
   increase: Plus,

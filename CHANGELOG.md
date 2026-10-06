@@ -1,3 +1,13 @@
+## 2026-10-06 — Balance camera framing and make Voice Log an assistant composer
+
+- Reworked the shared Photo/Barcode camera geometry so the active header and mode-specific footer are measured at runtime, one shade depth is resolved from the larger chrome requirement, and the same depth is applied above and below the live framing area. The dark focus treatment remains, while the Photo and Barcode guides now share a true visual center instead of being pulled by unequal footer height.
+- Changed Voice Log from an auto-start recorder into the canonical handle-only assistant composer: no modal X, an initial rounded editable text field with Mic and Send actions, and no recording until the user explicitly taps Mic.
+- Added the in-composer recording state Cancel X -> live metering gauge -> Stop -> Send. The gauge consumes Expo Audio recorder metering, Cancel discards the take without closing Voice Log, Stop produces editable transcript text, and Send during recording transcribes then submits immediately.
+- Typing and voice now converge on the same editable text and assistant-send path before the existing Manual Meal Composer handoff.
+- Kept real microphone permission/recording and real duration. Modernization still has no production speech-to-text/food-understanding provider, so transcription and food interpretation remain deterministic Preview-local seams rather than production claims.
+- Updated the active Modernization architecture document and source validator to guard the balanced camera geometry, handle-only Voice modal, explicit-start recorder, text alternative, live metering and transcript review flow.
+- No production scanner result behavior, Firebase, Brain/domain logic, billing, entitlements, authentication semantics, or production food persistence changed.
+
 ## 2026-10-06 — Lock warning toast to canonical yellow
 
 - Corrected the shared Warning toast status fill to use the existing fitmacros yellow semantic (`previewMetricColors.fats`) rather than the darker generic warning color, while preserving the white warning icon and fixed toast geometry.
