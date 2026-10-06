@@ -321,6 +321,8 @@ export function AnchoredPopover({ children, onDismiss, align = 'right', top = 11
 
 const CAMERA_LENS_OPTION_WIDTH = 58;
 const CAMERA_ZOOM_OPTION_WIDTH = 48;
+const CAMERA_ZOOM_INDICATOR_WIDTH = 42;
+const CAMERA_ZOOM_INDICATOR_LEFT = 5;
 
 type CameraLensOption = {
   id: string;
@@ -789,7 +791,6 @@ export function CameraCaptureShell({
         ) : (
           <View style={styles.barcodeGuideWrap}>
             <CameraGuideFrame compact label="Barcode scan guide" />
-            <PreviewText variant="caption" style={styles.barcodeInstruction}>Align barcode inside the frame</PreviewText>
           </View>
         )}
       </View>
@@ -832,7 +833,11 @@ export function CameraCaptureShell({
             >
               <Reanimated.View
                 pointerEvents="none"
-                style={[styles.zoomIndicator, { width: CAMERA_ZOOM_OPTION_WIDTH }, lensIndicatorStyle]}
+                style={[
+                  styles.zoomIndicator,
+                  { width: CAMERA_ZOOM_INDICATOR_WIDTH, left: CAMERA_ZOOM_INDICATOR_LEFT },
+                  lensIndicatorStyle,
+                ]}
               />
               {browserZoomOptions.map((option, index) => {
                 const selected = selectedZoomId === option.id;
@@ -1097,7 +1102,6 @@ const styles = StyleSheet.create({
   barcodeGuideWrap: {
     width: '100%',
     alignItems: 'center',
-    gap: previewSpacing.sm,
   },
   barcodeGuide: {
     width: '86%',
@@ -1106,7 +1110,6 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   barcodeGuideCorner: { width: 24, height: 24 },
-  barcodeInstruction: { color: 'rgba(255,255,255,0.82)', textAlign: 'center' },
   photoCameraFooter: {
     zIndex: 2,
     alignItems: 'center',

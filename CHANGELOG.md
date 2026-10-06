@@ -1,3 +1,9 @@
+## 2026-10-06 — Correct compact zoom geometry and simplify barcode guide
+
+- Kept the current compact zoom control size and 48px option spacing, but reduced the moving selection indicator to 42px and centered it within each slot so the highlight no longer visually collides with neighboring options or the outer pill.
+- Removed the redundant `Align barcode inside the frame` instruction and its dead style; the shorter/wider four-corner barcode guide now stands on its own.
+- No camera capability, capture, flash/torch, scanner processing, Meal Composer, Preview state, Firebase, Brain/domain, billing or authentication behavior changed.
+
 ## 2026-10-06 — Make camera controls functional and unify processing presentation
 
 - Switched Modernization PWA Photo from Expo Camera's normalized web zoom abstraction to the existing production browser MediaStream owner. Zoom presets now apply directly to the live track through `applyScannerCameraZoom`, so supported values such as 0.5x affect the actual active camera stream.
