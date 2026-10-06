@@ -536,7 +536,7 @@ if (exists('src/modernization-preview/components/AssistedEntryVisuals.tsx')) {
 
 if (exists('src/modernization-preview/components/Feedback.tsx')) {
   const feedback = read('src/modernization-preview/components/Feedback.tsx');
-  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'accessibilityLiveRegion="polite"', 'PreviewSurface', 'variant="floating"', 'variant="primary"', "state.toast.tone === 'warning'", 'previewIcons.warning', 'backgroundColor: color', 'color="#FFFFFF"', 'height: 54', 'maxWidth: 420', 'numberOfLines={1}']) if (!feedback.includes(token)) fail(`Shared fixed action-toast contract is missing: ${token}`);
+  for (const token of ['useSafeAreaInsets', 'previewLayout.topNavHeight + 8', 'toastHost', 'toastStatus', 'accessibilityLiveRegion="polite"', 'PreviewSurface', 'variant="floating"', 'variant="primary"', "state.toast.tone === 'warning'", 'previewMetricColors.fats', 'previewIcons.warning', 'backgroundColor: color', 'color="#FFFFFF"', 'height: 54', 'maxWidth: 420', 'numberOfLines={1}']) if (!feedback.includes(token)) fail(`Shared fixed action-toast contract is missing: ${token}`);
   for (const forbidden of ['DismissButton', 'bottom: 104', 'borderColor: color', 'toastDot', "state.toast.tone === 'info'", 'minHeight: 58']) if (feedback.includes(forbidden)) fail(`Retired variable/dismissible toast treatment must stay removed: ${forbidden}`);
   for (const forbiddenCopy of ['Preview data loads', 'fixture intentionally', 'Preview error state']) if (feedback.includes(forbiddenCopy)) fail(`Shared feedback copy must read like production UI, not a test environment: ${forbiddenCopy}`);
 }

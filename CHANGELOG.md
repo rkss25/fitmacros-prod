@@ -1,3 +1,8 @@
+## 2026-10-06 — Lock warning toast to canonical yellow
+
+- Corrected the shared Warning toast status fill to use the existing fitmacros yellow semantic (`previewMetricColors.fats`) rather than the darker generic warning color, while preserving the white warning icon and fixed toast geometry.
+- No toast sizing/copy behavior, assisted-entry flow, camera/voice behavior, navigation clearance, domain logic, Firebase, billing or authentication behavior changed.
+
 ## 2026-10-06 — Complete Voice Log and shared assisted-entry feedback foundation
 
 - Added Expo Audio 57.0.5 and a shared `VoiceCaptureComposer` that uses the canonical modal composer, requests real microphone permission, records actual local audio on supported iOS/Android/web runtimes, reports real recording duration, stops the recorder before processing and cleans up the audio session on close/unmount.

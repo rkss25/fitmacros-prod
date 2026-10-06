@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { previewLayout, previewSpacing } from '../foundation/tokens';
+import { previewLayout, previewMetricColors, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
@@ -36,7 +36,7 @@ export function ToastHost() {
   const color = state.toast.tone === 'error'
     ? theme.status.error
     : state.toast.tone === 'warning'
-      ? theme.status.warning
+      ? previewMetricColors.fats
       : theme.status.success;
   const StatusIcon = state.toast.tone === 'error'
     ? previewIcons.close
