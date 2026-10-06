@@ -1,3 +1,13 @@
+## 2026-10-06 — Establish M0 Modernization engineering constitution
+
+- Added the canonical fitmacros engineering constitution covering React Native-first architecture, desktop web/mobile web-PWA/iOS/Android-by-default design, semantic duplicate audits, search-before-create ownership, shared skeletons, UI/domain layering, platform capability boundaries, touched-scope quality and evidence classes.
+- Replaced the retired three-workflow model with exactly two normal workflows: Workflow A (ChatGPT Direct GitHub) and Workflow B (Codex Local GitHub-Connected Repo).
+- Added the local GitHub-connected delivery skill and identified the existing atomic direct-main skill as Workflow A.
+- Reclassified repository ZIP packaging and StackBlitz helpers as exceptional/legacy utilities rather than normal coding workflows. No legacy helper scripts were deleted in M0; dependency/deadness review remains later cleanup work.
+- Removed active governance language that described cross-platform Modernization/native architecture as deferred or frozen. Production UI migration, native release, store work and external deployment remain separately authorized.
+- Added `development:governance:validate` and included it in normal/release validation.
+- No application runtime source, Modernization visuals, Brain/domain logic, Firebase, billing, authentication, camera/voice behavior, persistence, or production UI behavior changed.
+
 ## 2026-10-06 — Correct iOS keyboard visibility for Barcode and Voice
 
 - Added one shared Modernization visual-keyboard viewport helper using the browser Visual Viewport API on web/PWA, with a window-dimension fallback elsewhere. It owns stable viewport height, visual viewport top offset and keyboard inset instead of letting Barcode and Voice invent separate keyboard math.

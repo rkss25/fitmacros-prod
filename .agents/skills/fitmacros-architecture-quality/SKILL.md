@@ -1,14 +1,16 @@
 ---
 name: fitmacros-architecture-quality
-description: Assess or improve fitmacros architecture, test quality, and validation without changing product semantics unnecessarily.
+description: Assess or improve fitmacros architecture, ownership, test quality, and validation without changing product semantics unnecessarily.
 ---
 
 # fitmacros architecture and quality
 
-Map responsibility before proposing a change: identify the authoritative state, data, configuration, platform, and UI owner; trace dependency direction; and distinguish a shared contract from a platform-specific implementation.
+Read `docs/dev-rule/engineering-constitution.md` first.
 
-Prefer one clear owner per concern. Keep domain logic out of rendering, provider SDKs behind boundaries, and privileged behavior in Functions. Preserve existing contracts unless an explicit product change authorizes a redesign.
+Map responsibility before proposing a change: authoritative state, semantic/domain owner, persistence, platform capability, shared foundation, feature presentation, and screen composition.
 
-Use risk-based QA. Keep behavior, contract, security, persistence, retry/write-safety, state-transition, navigation, PWA, and public-flow coverage. Consolidate duplicate tests and retire implementation-detail or obsolete-product tests only when equivalent meaningful protection exists. Diagnose test-harness failures separately from application failures.
+Audit duplication semantically, not by filename. Prefer one canonical owner per reusable responsibility and a shared skeleton with configurable presentation.
 
-Run focused checks while iterating, then typecheck, relevant test suites, builds, and repository validators. Record what was actually run and distinguish source evidence from device, provider, deployment, or store evidence.
+Keep domain logic out of rendering, provider SDK/DOM/native mechanics behind platform capabilities, and privileged behavior in Functions. Preview fixtures may supply deterministic outputs, but rendering code must not become an alternate Brain, projection, entitlement, auth, or persistence owner.
+
+Use risk-based QA across desktop web, mobile web/PWA, iOS, and Android. Distinguish source evidence from browser, device, provider, deployment, or store evidence.

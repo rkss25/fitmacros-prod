@@ -1,15 +1,16 @@
 # fitmacros documentation
 
-Active documentation describes the current code baseline, not retired migration governance.
+Active documentation describes current code and engineering authority, not retired migration governance.
 
-- `../AGENTS.md` — engineering authority, protected owners, and delivery rules.
+- `../AGENTS.md` — top-level engineering authority and protected ownership.
+- `dev-rule/engineering-constitution.md` — canonical React Native-first architecture, ownership, layering, evidence, and workflow policy.
 - `dev-rule/development-session-rules.md` — implementation and validation practice.
-- `dev-rule/development-workflows.md` — local/online workflow mechanics.
+- `dev-rule/development-workflows.md` — the two normal Git development workflows.
 - `architecture/repository-structure.md` — durable code ownership.
 - `architecture/modernization-preview-stage-a.md` and `architecture/modernization-preview-mockup-coverage.md` — Modernization Preview scope and traceability.
 - `release/` — evidence-based release, readiness, and prelaunch guidance.
-- `.agents/skills/` — four generic engineering skills covering application work, architecture/QA, repository delivery, and useful multi-agent coordination.
+- `.agents/skills/` — focused implementation, architecture/QA, orchestration, direct-GitHub, local-GitHub, and exceptional repository-delivery guidance.
 - `ads/` and `updates/` — current operational references; verify them against code before acting.
-- `archive/` — historical context only; it is not active engineering authority.
+- `archive/` — historical context only.
 
-`CHANGELOG.md` and `DELETIONS.md` preserve historical evidence. They are not instructions to recreate retired behavior or migration process.
+`CHANGELOG.md` and `DELETIONS.md` preserve historical evidence; they are not instructions to recreate retired behavior.

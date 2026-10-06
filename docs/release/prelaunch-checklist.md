@@ -1,40 +1,27 @@
 # fitmacros pre-launch checklist
 
-Use this checklist together with the current code and `npm run release:validate`. It is not a substitute for platform-console or physical-device verification.
+Use this checklist with current code and `npm run release:validate`. It is not a substitute for platform-console or physical-device verification.
 
 ## Repository
 
-- Run `npm run release:plan -- --git` or provide the changed-file list to classify required deployments before handoff.
+- Run `npm run release:plan -- --git` or classify the changed-file list.
 - Run `npm run repo:hygiene:validate`.
-- Confirm `CHANGELOG.md` contains recent active changes only.
-- Confirm historical notes remain under `docs/archive/`.
-- Confirm no generated `dist`, `node_modules`, native build outputs, or OS/editor artifacts are included in the handoff ZIP.
+- Run `npm run development:governance:validate`.
+- Confirm no generated `dist`, `node_modules`, native build outputs, or OS/editor artifacts are included in handoff artifacts.
 
 ## Web release
 
 - Run `npm run production:readiness:validate`.
 - Run `npm run release:validate`.
-- Confirm production observability configuration.
-- Confirm AdSense remains disabled until account/site approval and all production slot IDs are configured.
-- Confirm Vercel production environment points to the intended Firebase project.
-
-## Firebase release
-
-- Deploy Functions and Firestore rules together when server-owned repository paths changed.
-- Verify deployed rules match the repo version.
-- Verify RevenueCat/Paddle webhook secrets and endpoints.
-- Verify account deletion and scheduled cleanup functions.
+- Confirm observability, ad gating, and intended Firebase/Vercel production configuration.
 
 ## Native release
 
-- Native development is currently deferred. Do not use the frozen Expo / React Native baseline as native release evidence.
-- When native work resumes, begin with a fresh code audit, then run current Expo diagnostics and clean CNG generation before native compile/release diagnosis. Generated root `ios/` and `android/` are temporary outputs, not repository source.
-- Verify the EAS project and remote signing credentials for the intended build profile; never commit signing secrets.
-- Verify Apple associated domains and Android Digital Asset Links using real signing identifiers.
-- Complete physical-device checks for auth, email links, keyboard, navigation, safe areas, camera/scanner, purchase, restore, background/resume, and offline behavior.
+- Modernization source is React Native first, but production native migration/release is separately authorized.
+- Do not treat source validation or web rendering as native release evidence.
+- For an authorized native build/release, run current Expo diagnostics and clean CNG generation.
+- Verify signing, associated domains/Digital Asset Links, and physical-device auth, keyboard, navigation, safe areas, camera/scanner, purchases, restore, background/resume, and offline behavior.
 
 ## Store submission
 
-- Verify production RevenueCat products and entitlement mapping.
-- Verify App Store and Play Store privacy disclosures, screenshots, metadata, signing, and review accounts.
-- Do not claim release readiness from repository validation alone.
+Verify production products/entitlements, privacy disclosures, screenshots, metadata, signing, and review accounts. Do not claim release readiness from repository validation alone.

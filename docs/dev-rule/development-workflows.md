@@ -1,17 +1,29 @@
 # fitmacros development workflows
 
-Use the workflow that matches where the authoritative repository is being edited.
+There are exactly **two normal development workflows**. Read `engineering-constitution.md` first.
 
-## Workflow 1 — Online Repo
+## Workflow A — ChatGPT Direct GitHub
 
-Use when an online repository workspace is authoritative. Work only in that workspace, preserve its current changes, validate the requested scope, and provide the complete updated artifact when delivery requires one.
+Use `.agents/skills/github-direct-main-delivery/SKILL.md`.
 
-## Workflow 2 — Local Mac
+Pin live `main`, build one detached candidate, validate it, compare scope, re-read `main` for concurrency, non-force fast-forward once, and verify the published SHA.
 
-Use when a local checkout is authoritative and native/local tooling is required. Do not infer remote synchronization, deployment, or device evidence from local source checks.
+Do not mutate `main` file-by-file or force/rewrite concurrent history.
 
-## Workflow 3 — Direct Local Agent
+## Workflow B — Codex Local GitHub-Connected Repo
 
-Use when an agent edits the real local checkout directly. Preserve the working tree, make coherent local commits when authorized, and report exact local validation. A ZIP handoff is not implied.
+Use `.agents/skills/github-connected-local-delivery/SKILL.md`.
 
-This task uses Workflow 3. Workflow selection controls mechanics only; it does not weaken architecture, security, platform, validation, or source-of-truth rules.
+Inspect branch/working tree/local HEAD/live `origin/main`, preserve valid local work, implement and validate in the real checkout, inspect the full diff, create one coherent commit, fetch/recheck remote concurrency, use a normal non-force push, and verify the published SHA.
+
+Do not use destructive reset/clean, force-push, or automatic history rewriting to make local state match the remote.
+
+## Execution environments are not workflows
+
+Xcode, Android Studio, physical devices, browser/PWA testing, Firebase Cloud Shell, Vercel, EAS, App Store Connect, Play Console, RevenueCat, and provider consoles may be used inside Workflow A or B. They do not create additional development workflows.
+
+## Exceptional and legacy utilities
+
+Repository ZIP packaging, recovery archives, StackBlitz helpers, and similar utilities are not normal coding workflows. Current helpers may remain until their later dependency/deadness review; their presence does not authorize destructive synchronization or make those artifacts source of truth.
+
+Use `.agents/skills/fitmacros-repository-delivery/SKILL.md` only for exceptional packaging, recovery, cleanup, or handoff.

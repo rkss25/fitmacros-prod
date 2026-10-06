@@ -3,9 +3,9 @@ name: github-direct-main-delivery
 description: Safely deliver an approved repository change directly to GitHub main without a branch or PR. Use when the user authorizes implementation directly on main. Build and validate one complete candidate commit off the current main SHA, recheck main for concurrency, then non-force fast-forward main exactly once.
 ---
 
-# GitHub direct-to-main delivery
+# Workflow A — ChatGPT Direct GitHub
 
-Use this workflow when the user wants repository changes committed directly to `main` and has not requested a branch, PR, or review-only handoff.
+Read `docs/dev-rule/engineering-constitution.md` first. This is one of exactly two normal fitmacros development workflows. Use it when approved implementation is performed directly through GitHub and the user has not requested a branch, PR, or review-only handoff.
 
 The safety property is simple: **never edit `main` incrementally**. Assemble and validate the entire delivery as detached Git objects first, then move `main` once.
 

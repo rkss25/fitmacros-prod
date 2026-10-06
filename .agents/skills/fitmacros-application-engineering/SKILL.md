@@ -5,10 +5,14 @@ description: Build, change, or review fitmacros application behavior, UI, routin
 
 # fitmacros application engineering
 
-Inspect the active owner and its callers before editing. Make the smallest complete behavior-preserving change in the shared owner; do not solve an ownership problem by duplicating business logic in a screen or platform variant.
+Read `docs/dev-rule/engineering-constitution.md` first.
 
-Keep Brain calculations in `src/core/engine`, product rules in `src/domain`, persistence and privileged access behind data/Firebase/Functions boundaries, and web/native differences behind platform adapters or platform file resolution. Treat routes, saved data, authentication, billing, entitlement, consent, and ads policy as contracts.
+Search before creating. Identify the semantic responsibility and consumers, extend or compose the canonical owner when shared, and create a new owner only when genuinely different.
 
-For UI work, use shared primitives and tokens before adding local variants. Preserve accessible names, keyboard behavior, responsive layout, and web/PWA/native distinctions. UI should compose state and domain behavior rather than own it.
+Modernization is React Native first. Shared UI targets desktop web, mobile web/PWA, iOS, and Android by default. Platform-specific provider/browser/native mechanics belong behind platform capabilities rather than parallel feature implementations.
 
-Validate the changed contract at the appropriate level: domain/state tests for rules, integration tests for persistence/navigation, and focused UI tests for meaningful user behavior. Do not rely on snapshots, class names, or geometry strings where an observable contract is available.
+Keep Brain calculations in `src/core/engine`, product rules in `src/domain`, persistence and privileged access behind data/Firebase/Functions boundaries, and provider/platform differences behind `src/platform`.
+
+For UI work, use shared primitives/tokens and shared skeletons before local variants. Prefer slots, variants, and data for presentation differences. UI composes state and semantic outputs rather than owning product logic.
+
+Validate observable contracts at the appropriate level and use real browser/device evidence for platform-sensitive work.

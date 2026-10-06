@@ -43,7 +43,7 @@
     "repo:zip-local": "bash ./scripts/package-local-repo-zip.sh",
     "stackblitz:sync-status": "node ./scripts/stackblitz-sync-status.mjs",
     "stackblitz:hard-sync": "node ./scripts/stackblitz-hard-sync.mjs",
-    "release:validate": "npm run repo:hygiene:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:source:validate && npm run expo:typecheck",
+    "release:validate": "npm run repo:hygiene:validate && npm run development:governance:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:source:validate && npm run expo:typecheck",
     "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
     "observability:validate": "node ./scripts/validate-observability-release.mjs",
     "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs",
@@ -68,14 +68,15 @@
     "expo:assets:validate": "node ./scripts/validate-expo-public-assets.mjs",
     "web:build": "node ./scripts/build-expo-web.mjs",
     "web:preview": "node ./scripts/serve-static-web.mjs",
-    "validate": "npm run repo:hygiene:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:validate",
+    "validate": "npm run repo:hygiene:validate && npm run development:governance:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:validate",
     "release:validate:extended": "npm run release:validate && npm run deployment:validate && npm run release:workflow:validate && npm run production:readiness:validate && npm run content:validate && npm run content:deployment:validate && npm run lint && npm run test && npm run web:build",
     "content:deployment:validate": "node ./scripts/validate-public-content.mjs",
     "expo:forward:validate": "node ./scripts/validate-expo-only-forward.mjs",
     "skia:web:setup": "node ./scripts/setup-skia-web.mjs",
     "modernization:preview:source:validate": "node ./scripts/validate-modernization-preview.mjs",
     "modernization:preview:test": "vitest run src/modernization-preview/state --pool=forks --poolOptions.forks.singleFork=true",
-    "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:test && npm run expo:typecheck"
+    "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:test && npm run expo:typecheck",
+    "development:governance:validate": "node ./scripts/validate-development-governance.mjs"
   },
   "dependencies": {
     "@expo/ui": "~57.0.17",

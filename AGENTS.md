@@ -2,39 +2,46 @@
 
 ## Authority and current direction
 
-The current checked-out repository is the code source of truth. When working directly through GitHub, pin the latest `main` SHA at the start of the delivery and treat that exact commit as the source of truth. Approved published changes become the ongoing source of truth. Never replace newer work with an older commit, ZIP, local copy, candidate, or remembered implementation.
+The current repository state is the code source of truth. For direct GitHub work, pin latest `main` before reading or editing. For local GitHub-connected work, inspect the real working tree and live remote first. Approved published changes become the ongoing source of truth. Never replace newer work with an older commit, ZIP, local copy, candidate, or remembered implementation.
 
-Modernization Preview is the current development priority. The Expo / React Native implementation remains in the repository as a frozen code baseline; it is not an instruction to continue the historical migration or native development. Native work is deferred and must begin with a fresh audit of the then-current code.
+Modernization Preview is the current development priority and intended future presentation architecture. Modernization is React Native first and must be designed for desktop web, mobile web/PWA, iOS, and Android by default. This does not authorize production UI migration, native release, store submission, Firebase deployment, or provider-console changes.
 
-Historical React Native migration ledgers, phases, evidence gates, Maestro flows, helper scripts, and migration-specific skills are retired. They are not active authority. Do not recreate them.
+Historical React Native migration ledgers, phases, evidence gates, Maestro flows, helper scripts, and migration-specific skills are retired.
+
+## Canonical engineering policy
+
+Read `docs/dev-rule/engineering-constitution.md` before implementation. It is canonical for shared ownership, semantic duplicate control, layering, cross-platform architecture, platform boundaries, evidence, and workflow selection.
 
 ## Repository agent skills
 
-Repository skills live under `.agents/skills/**/SKILL.md`.
+- Every implementation also follows `.agents/skills/fitmacros-incremental-delivery/SKILL.md`.
+- **Workflow A — ChatGPT Direct GitHub:** `.agents/skills/github-direct-main-delivery/SKILL.md`.
+- **Workflow B — Codex Local GitHub-Connected Repo:** `.agents/skills/github-connected-local-delivery/SKILL.md`.
+- `.agents/skills/fitmacros-repository-delivery/SKILL.md` is only for exceptional packaging, recovery, cleanup, or handoff.
 
-- For every fitmacros implementation, read and follow `.agents/skills/fitmacros-incremental-delivery/SKILL.md`.
-- When implementation is approved and the user has not requested a branch, pull request, or review-only handoff, also read and follow `.agents/skills/github-direct-main-delivery/SKILL.md`.
-- The direct-main skill uses an atomic candidate workflow: pin current `main`, build complete-file blobs and one detached candidate commit, validate that exact candidate, re-check `main` for concurrent changes, then fast-forward `main` once.
-- Do not mutate `main` file-by-file or create extra commits only to trigger builds.
-- These skills do not override protected ownership, validation-evidence requirements, or explicit user instructions.
+There are exactly two normal development workflows.
 
 ## Protected ownership
 
-- `src/core/engine/**` owns Brain calculations. Do not duplicate or alter formulas for architectural work.
-- `src/domain/**`, `src/data/**`, `src/platform/**`, and Firebase Functions own their respective product, persistence, platform, and privileged-server contracts.
-- Expo Router owns routing. `app.config.ts`, Expo config/plugins, and platform-specific modules own durable native configuration; generated `ios/` and `android/` output stays untracked.
-- Preserve Firebase data/security contracts, billing and entitlement rules, consent/privacy and ad eligibility, authentication semantics, and saved-user-data behavior unless the user explicitly authorizes a product change.
+- `src/core/engine/**` owns Brain calculations.
+- `src/domain/**` owns product rules and normalization.
+- `src/data/**`, Firebase repositories/rules, and Functions own persistence, security, and privileged-server contracts.
+- `src/platform/**` owns cross-platform capability contracts and provider adaptation.
+- Expo Router owns routing. Generated `ios/` and `android/` output stays untracked.
+- Preserve billing/entitlement, consent/privacy/ad eligibility, authentication, and saved-user-data behavior unless explicitly authorized.
 
 ## Engineering practice
 
-Inspect callers and ownership before editing. Make the smallest complete, behavior-preserving change in the correct shared owner. Consider web, PWA, iOS, and Android boundaries. Prefer behavior, contract, persistence, state-transition, and security tests over implementation-detail assertions.
+Search before creating. Identify the semantic responsibility and canonical owner, extend or compose that owner when shared, and create a new owner only when genuinely different. Audit semantic duplication rather than filenames.
 
-Prove deadness before deletion with imports, dynamic/config consumers, scripts, runtime ownership, tests, and external contracts. Do not remove dependencies, platform files, assets, tests, or documentation solely because they appear unused.
+Prefer shared foundation and shared skeletons before screen-specific work. UI consumes product/view-model semantics and must not invent product rules. Provider SDK, DOM/MediaStream, device-permission, and native-module mechanics belong behind platform capabilities when they are not presentation responsibilities.
 
-Keep generated/dependency/build output untracked. Do not reset, rebase, force-push, pull, merge, switch branches, or discard local work unless the user explicitly asks. Direct GitHub deliveries must use one coherent detached candidate commit and a single non-force fast-forward of `main` after validation and a final concurrency check. Do not publish repository changes without implementation authorization.
+Make the smallest complete change. Prove deadness before deletion. Touched UI scope must remain accessible and should not introduce new console/runtime warning noise.
+
+Do not force-push, destructively reset, rewrite history, or discard valid local/concurrent work. Do not publish without implementation authorization.
 
 ## Validation and delivery
 
-Use focused validation while changing code, then run the relevant typecheck, tests, build, architecture, repository-hygiene, and release validators. Claims about Firebase, deployment, native runtime, or store readiness require actual evidence; source checks alone do not establish them.
+Run relevant typecheck, tests, build, governance, architecture, repository-hygiene, and release validators. Runtime/deployment/device/provider/store claims require actual evidence; source checks alone do not establish them.
 
-Update `CHANGELOG.md`, `DELETIONS.md`, and active documentation truthfully when their scope changes. Historical changelog/deletion entries remain historical evidence and need not be rewritten.
+Update `CHANGELOG.md`, `DELETIONS.md`, and active documentation truthfully when their scope changes.

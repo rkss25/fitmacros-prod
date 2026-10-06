@@ -6,7 +6,7 @@ Classify a changed file set first:
 npm run release:plan -- --git
 ```
 
-Run the validation appropriate to the change:
+Run validation appropriate to the change:
 
 ```bash
 npm run validate
@@ -15,8 +15,8 @@ npm run web:build
 npm run web:preview
 ```
 
-`release:plan` may identify Vercel, Firebase, native-binary, dependency-install, or EAS Update candidates. Classification is not authorization: never deploy, publish an OTA update, create a store build, or modify Firebase without explicit approval and real target-environment evidence.
+Classification is not authorization: never deploy, publish OTA updates, create store builds, or modify Firebase without explicit approval and real target-environment evidence.
 
-When Firebase configuration, Functions, Firestore rules, or indexes change, use the repository-owned deployment scripts only after review and authorization. When a production web release is authorized, build Expo static web output to `dist` and verify the target Vercel environment. Native development is deferred; future native release work begins with a fresh audit.
+Modernization architecture is React Native first, but production native migration/release remains separately authorized. Native build, device, EAS, store, and cutover claims require current target-environment evidence.
 
-Handoff records exact changed files, local checks, deployment needs, and unresolved risks. It does not claim external success without evidence.
+Handoff records exact changed files, source checks, deployment needs, and unresolved risks. It does not claim external success without evidence.

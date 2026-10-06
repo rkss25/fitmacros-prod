@@ -5,8 +5,10 @@ description: Coordinate fitmacros engineering work across agents when parallel i
 
 # fitmacros engineering orchestration
 
-Use parallel work only when it reduces elapsed time without creating shared-owner conflicts. Define each workstream's files, contract, validation, and stop boundary before assigning it. Keep shared configuration, routes, domain/state owners, design primitives, and final integration with one lead.
+Read `docs/dev-rule/engineering-constitution.md` first. Parallel work must preserve the same ownership and workflow rules as single-agent work.
 
-Use read-only parallel audits for independent evidence gathering. Use isolated write work only for non-overlapping owners. Pair high-risk changes with an independent reviewer after the implementation reaches a stable snapshot.
+Use parallel work only when it reduces elapsed time without creating shared-owner conflicts. Define each workstream's files, semantic responsibility, platform boundary, validation, and stop boundary before assigning it.
 
-Workers preserve source-of-truth rules, make the smallest scoped change, run focused checks, and report assumptions and evidence. The lead reconciles results, resolves conflicts, runs cumulative validation, and owns documentation, commit scope, and final delivery.
+Keep shared configuration, routes, domain/state owners, platform capabilities, design primitives, and final integration with one lead. Use isolated write work only for non-overlapping owners. Do not let separate workers implement the same reusable skeleton or platform capability under different names.
+
+Workers search before creating, make the smallest scoped change, run focused checks, and report evidence. The lead resolves ownership conflicts, runs cumulative validation, and owns final delivery.

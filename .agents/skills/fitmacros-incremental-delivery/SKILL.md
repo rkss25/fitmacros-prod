@@ -1,134 +1,59 @@
 ---
 name: fitmacros-incremental-delivery
-description: Implement approved fitmacros repository changes safely and incrementally. Use for fitmacros code, UI, architecture, cleanup, and corrective work. Verify the actual current source, prefer shared owners, protect domain/Firebase/billing/Brain contracts, and use the direct-to-main candidate transaction when implementation is approved.
+description: Implement approved fitmacros repository changes safely and incrementally. Verify current source, follow the engineering constitution, prefer canonical shared owners, protect product contracts, and use one of the two normal Git workflows.
 ---
 
 # fitmacros incremental delivery
 
-This skill defines the fitmacros-specific implementation discipline. It complements `../github-direct-main-delivery/SKILL.md`.
+Read `docs/dev-rule/engineering-constitution.md` first.
 
 ## Source of truth
 
-- When working through GitHub directly, the latest GitHub `main` SHA at the start of the delivery is the initial source of truth.
-- Approved published changes become the new ongoing source of truth.
-- Never replace newer approved work with an older ZIP, commit, implementation, or remembered version.
-- Verify the actual code before concluding that functionality is present, missing, rolled back, or unsafe.
+- Verify actual current code before concluding functionality is present, missing, rolled back, duplicated, or unsafe.
+- Workflow A pins latest GitHub `main`.
+- Workflow B inspects the real local working tree and live `origin/main`.
+- Approved published changes become the new source of truth.
+- Never replace newer work with an older ZIP, commit, candidate, or remembered version.
 
-## Authorization and delivery mode
+## Authorization and workflow selection
 
-For this repository, when the user explicitly approves implementation with language such as `approved`, `go ahead`, or `proceed`, and does not request review-only, a branch, or a PR:
+If the user asks to discuss, plan, audit, or review first, do not publish implementation until approved.
 
-1. treat implementation as authorized
-2. read and follow `../github-direct-main-delivery/SKILL.md`
-3. deliver one consolidated non-force fast-forward commit directly to `main`
+Once approved, use exactly one normal workflow:
 
-Do not create branches or PRs by default.
+- **Workflow A — ChatGPT Direct GitHub:** `../github-direct-main-delivery/SKILL.md`
+- **Workflow B — Codex Local GitHub-Connected Repo:** `../github-connected-local-delivery/SKILL.md`
 
-If the user asks to discuss, plan, audit, or review first, do not publish code until they approve implementation.
+Do not create a third normal workflow for StackBlitz, ZIP packaging, Xcode, Android Studio, Firebase Cloud Shell, provider consoles, or other tools.
 
-## Scope discipline
+## Scope and ownership
 
-- Make the smallest complete change that solves the approved root cause.
-- Do not mix unrelated cleanup, redesign, refactoring, or product changes into a small corrective.
-- Do not opportunistically alter business logic.
-- If a feature exists but is incomplete, complete it rather than deleting it unless removal is explicitly approved.
-- Preserve all previously approved behavior unless the user explicitly changes it.
+Make the smallest complete change. Do not mix unrelated cleanup, redesign, refactoring, or product changes.
 
-## Architecture ownership
+Before creating anything: search for the responsibility and consumers, identify the canonical owner, extend or compose it when the responsibility is the same, and create a new owner only when genuinely different.
 
-Prefer shared ownership in this order:
+Audit semantic duplication, not filenames. Prefer one shared skeleton with configurable slots, variants, and data over parallel implementations.
 
-1. shared primitives/tokens/styles
-2. shared components/layout/navigation
-3. domain/store/platform owner
-4. screen-specific code only when no appropriate shared owner exists
-
-For UI work, do not solve reusable visual behavior with screen-specific hacks.
-
-Keep business/domain logic out of presentation components.
+UI consumes product/domain semantics; it must not invent Brain scoring, guidance, projection, entitlement, billing, auth, persistence, or other business behavior.
 
 ## Protected areas
 
-Do not change these unless the approved request requires it:
+Do not change unless approved scope requires it: `src/core/engine/**`, `src/domain/**`, `src/data/**`, `src/platform/**`, Firebase contracts, billing/entitlement, consent/privacy/ad eligibility, authentication, and saved-user-data behavior.
 
-- `src/core/engine/**` Brain calculations
-- `src/domain/**`
-- `src/data/**`
-- `src/platform/**`
-- Firebase Functions, rules, indexes, and persistence contracts
-- billing and entitlement behavior
-- consent/privacy/ad eligibility
-- authentication semantics
-- saved-user-data behavior
+Modernization Preview remains isolated from production writes/side effects until production migration is explicitly approved.
 
-Modernization Preview work must remain isolated from production authenticated behavior until migration is explicitly approved.
+## React Native-first platform boundaries
 
-Native work remains deferred unless explicitly reopened.
+Modernization is React Native first. Shared implementation must consider desktop web, mobile web/PWA, iOS, and Android.
 
-## Platform boundaries
+Provider SDKs, browser DOM/MediaStream APIs, device permissions, and native-module lifecycle belong behind platform capability boundaries when they are not presentation responsibilities.
 
-Any real implementation must consider:
+Generated `ios/` and `android/` roots remain untracked build output.
 
-- web
-- installed/mobile PWA
-- iOS
-- Android
+## Validation and hygiene
 
-Do not knowingly deliver a shared implementation that works only on one platform unless the user limits the scope.
+Validate required new state, forbidden old state, changed-file scope, dependency/lockfile/generated-output churn, and relevant guards/docs.
 
-When the issue is explicitly global web/PWA infrastructure, fix the shared web/PWA owner rather than masking it inside Modernization Preview.
+Source checks prove source state only. Browser/PWA, iOS/Android, Firebase, device, deployment, provider, and store claims require their own evidence.
 
-## Validation strategy
-
-Before publication:
-
-- inspect real callers and ownership
-- validate required new source state
-- validate forbidden old source state is absent
-- compare the exact candidate commit to the pinned base
-- verify the changed-file list matches approved scope
-- verify no unintended dependency/lockfile/generated-output churn
-- update active source guards when an architectural decision must not regress
-- update `CHANGELOG.md` and active docs when their authority changes
-
-Use existing focused validators/tests when practical and available.
-
-Do not create extra commits just to trigger builds.
-
-If only source-level validation is available, say so. Runtime, PWA, native, Firebase, device, deployment, and store claims require their own evidence.
-
-## Repository hygiene
-
-- Do not track `node_modules`, `dist`, build output, caches, logs, or generated native directories.
-- Do not remove assets/tests/dependencies merely because they look unused; prove deadness first.
-- Do not force-push, reset, rebase, merge, switch branches, or discard work as part of the direct-main workflow.
-- Do not modify lockfiles unless dependency state genuinely changes.
-- Keep one approved delivery to one coherent commit whenever practical.
-
-## Modernization Preview rules
-
-While Modernization Preview is the active priority:
-
-- use dummy/mock data only inside Preview
-- do not write real user data from Preview
-- do not change Firebase/billing/Brain behavior to satisfy Preview visuals
-- prefer shared Preview foundations/components over per-screen styling
-- preserve the always-available exit path back to Admin
-- treat approved screenshots/mockups and explicit later corrections as visual source of truth
-- later explicit user decisions supersede earlier design descriptions
-
-## Response format after implementation
-
-Report in this order:
-
-### SECTION 1 — Current verified status
-State the actual resulting source state and what was verified.
-
-### SECTION 2 — Minimal safe implementation plan
-Summarize the root cause and the architectural owner used.
-
-### SECTION 3 — Delivery
-Provide the exact `main` commit SHA and commit message. State whether runtime/deployment verification is pending.
-
-### SECTION 4 — Change explanation
-Explain changed files/owners, why they changed, how they integrate, and confirm unrelated protected areas were not modified.
+Touched UI scope must not introduce avoidable accessibility or console/runtime warning regressions. Prove deadness before deletion. Do not force-push, destructively reset, rewrite history, or discard valid local/concurrent work.

@@ -1,19 +1,33 @@
 # fitmacros
 
-fitmacros is a nutrition, food logging, guidance, and planning application. The current checked-out repository is the source of truth.
+fitmacros is a nutrition, food logging, guidance, and planning application. The current repository state is the source of truth.
 
 ## Current baseline
 
-Modernization Preview is the active development priority. The Expo / React Native implementation remains available as a frozen code baseline while product direction is evaluated. Native development is intentionally deferred. Historical React Native migration phases, evidence gates, validators, Maestro flows, and helper scripts have been retired; future native work begins with a fresh code audit.
+Modernization Preview is the active development priority and intended future presentation architecture.
 
-Brain/domain calculations, Firebase data and security contracts, Functions, billing/entitlements, consent/privacy, and ad eligibility remain protected product owners. Production authenticated behavior is not replaced until Modernization Preview is explicitly approved.
+Modernization is React Native first across desktop web, mobile web/PWA, iOS, and Android. Production authenticated UI migration, native release, store submission, and cutover remain separately authorized.
+
+Historical React Native migration phases, evidence gates, validators, Maestro flows, and migration helper scripts remain retired.
+
+Brain/domain calculations, Firebase data/security, Functions, billing/entitlements, consent/privacy, authentication, and ad eligibility remain protected product owners. Modernization Preview remains isolated from production writes/side effects until migration is explicitly approved.
+
+## Engineering rules
+
+The canonical policy is `docs/dev-rule/engineering-constitution.md`.
+
+There are exactly two normal development workflows:
+
+- Workflow A — ChatGPT Direct GitHub
+- Workflow B — Codex Local GitHub-Connected Repo
+
+StackBlitz/ZIP/recovery utilities are not normal development workflows.
 
 ## Local development
 
-This checkout supports normal local development. Install exactly from the lockfile and use the relevant checks:
-
 ```bash
 npm ci
+npm run development:governance:validate
 npm run modernization:preview:source:validate
 npm run modernization:preview:test
 npm run expo:typecheck
@@ -21,8 +35,6 @@ npm run web:build
 npm test
 ```
 
-Useful broader checks include `npm run repo:hygiene:validate`, `npm run expo:forward:validate`, `npm run release:workflow:validate`, and `npm run production:readiness:validate`. Passing source validation does not establish deployment, Firebase, native-runtime, store, or device readiness.
+Passing source validation does not establish deployment, Firebase, browser/PWA runtime, iOS/Android runtime, store, or physical-device readiness.
 
-Generated/dependency/build artifacts remain untracked. Do not push or deploy as part of local development unless explicitly authorized.
-
-See [active documentation](docs/README.md) and [engineering instructions](AGENTS.md).
+Generated/dependency/build artifacts and generated native roots remain untracked. External release operations require explicit authorization.

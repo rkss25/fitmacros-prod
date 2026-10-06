@@ -1,14 +1,16 @@
 ---
 name: fitmacros-repository-delivery
-description: Safely clean, validate, package, or hand off fitmacros repository changes with evidence-backed scope and source-of-truth integrity.
+description: Handle exceptional packaging, cleanup, recovery, or repository handoff for fitmacros with evidence-backed source-of-truth integrity. This is not a normal development workflow.
 ---
 
 # fitmacros repository delivery
 
-Treat the current checkout as authoritative. Preserve local work and inspect imports, scripts, configuration, tests, assets, runtime registration, and external contracts before deleting or changing repository material.
+Read `docs/dev-rule/engineering-constitution.md` first.
 
-Deletion requires proof of deadness, not age, naming, or an absent direct import. Platform files, public assets, Firebase contracts, build configuration, generated-source rules, and dependencies may have indirect or external consumers. Keep generated artifacts, caches, dependency directories, and build output untracked.
+This skill is for exceptional packaging, recovery, cleanup, or handoff. It is not Workflow A or Workflow B.
 
-Keep package commands resolvable and documentation truthful. Update `CHANGELOG.md`, `DELETIONS.md`, and active guidance when their scope changes; retain historical records as history rather than operational authority.
+A ZIP, StackBlitz copy, exported folder, or recovery archive never supersedes a newer approved Git commit. Existing StackBlitz and ZIP helpers may remain until later dependency/deadness review, but they are not normal implementation mechanics and must not overwrite valid local work.
 
-Before delivery, inspect the complete diff, run scope-appropriate validation, classify external deployment needs, and report changed files, checks, unresolved risks, and any evidence still required. Do not claim a deployment, provider action, native runtime result, or release outcome that was not observed.
+Deletion requires proof of deadness. Keep generated artifacts, caches, dependencies, build output, and generated native roots untracked.
+
+Before exceptional handoff, inspect the complete diff, run scope-appropriate validation, classify external operations, and report unresolved evidence.
