@@ -62,6 +62,7 @@ export function RecordRowShell({
   leadingActionLabel,
   titleActionLabel,
   compact = true,
+  selected = false,
 }: {
   leading?: ReactNode;
   title: string;
@@ -75,6 +76,7 @@ export function RecordRowShell({
   leadingActionLabel?: string;
   titleActionLabel?: string;
   compact?: boolean;
+  selected?: boolean;
 }) {
   const theme = usePreviewTheme();
   const leadingNode = leading ? (
@@ -122,12 +124,16 @@ export function RecordRowShell({
     <View style={[
       styles.row,
       compact && styles.compactRow,
-      { borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.surfaceEntry },
+      {
+        borderBottomColor: theme.colors.divider,
+        backgroundColor: selected ? theme.colors.surfaceSoft : theme.colors.surfaceEntry,
+      },
     ]}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel || title}
+          accessibilityState={selected ? { selected: true } : undefined}
           onPress={onPress}
           style={({ pressed }) => [styles.rowBody, pressed && { opacity: 0.9, transform: [{ scale: 1.006 }] }]}
         >{body}</Pressable>

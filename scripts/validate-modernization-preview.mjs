@@ -548,7 +548,7 @@ if (exists('src/modernization-preview/components/Records.tsx')) {
   const records = read('src/modernization-preview/components/Records.tsx');
   for (const token of ['imageUri?: string', "photoKind?: 'captured' | 'barcode'", 'barcode?: string', "photoKind === 'barcode'", 'BarcodeResultVisual', "barcode={barcode || '—'}"]) if (!records.includes(token)) fail(`Assisted food-photo thumbnail contract is missing: ${token}`);
   if (records.includes('<Barcode size={Math.round(size * 0.48)}')) fail('Barcode food photos must use the shared dynamic gradient visual, not an icon-only placeholder.');
-  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'borderless = true', 'quietSurface = true', 'MeasuredReveal', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'addedKeys', 'removedKeys', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'const renderLoadControl', 'const renderStaticRows', 'duration={motion.recordReveal}', 'motion.recordReveal', 'overflowPages', 'page.start < cappedVisibleCount', 'previewAuthenticatedSectionGeometry.entryRowVerticalInset', "icon = 'decrease'", 'strokeWidth={2.3}']) {
+  for (const token of ['pageSize = 5', 'RecordSection', 'RecordRowShell', 'WeightThumbnail', 'Show More', 'Show Less', 'EntryImagePlaceholder', 'imagePlaceholder', 'borderless = true', 'quietSurface = true', 'MeasuredReveal', 'useAuthenticatedScrollFocus', 'animateMutations = false', 'visualItems', 'rowVisibility', 'mutationPrimaryKeys', 'previousItemsRef', 'addedKeys', 'removedKeys', 'focusSection(listRef.current)', 'focusSection(loadControlsRef.current, { anchorY })', "pendingFocusRef = useRef<'expand' | 'collapse' | null>(null)", 'const renderLoadControl', 'const renderStaticRows', 'duration={motion.recordReveal}', 'motion.recordReveal', 'overflowPages', 'page.start < cappedVisibleCount', 'previewAuthenticatedSectionGeometry.entryRowVerticalInset', "icon = 'decrease'", 'strokeWidth={2.3}', 'selected = false', 'selected?: boolean', 'backgroundColor: selected ? theme.colors.surfaceSoft : theme.colors.surfaceEntry', 'accessibilityState={selected ? { selected: true } : undefined}']) {
     if (!records.includes(token)) fail(`Canonical RecordList shared reveal/focus/icon/spacing contract is missing: ${token}`);
   }
   for (const token of ["recordRows: { gap: 0 }", "overflowRows: { paddingTop: 0 }", "row: { minHeight: 68", "borderBottomWidth: StyleSheet.hairlineWidth", "compactRow: { minHeight: 64, paddingVertical: previewAuthenticatedSectionGeometry.entryRowVerticalInset }", "listStack: { gap: 0, marginTop: -previewAuthenticatedSectionGeometry.entryRowVerticalInset }", "loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0", "loadMore: { minHeight: 36, borderRadius: previewRadii.pill"]) {
@@ -651,8 +651,11 @@ if (exists('src/modernization-preview/components/PreviewConfirmationOverlay.tsx'
 
 if (exists('src/modernization-preview/components/PreviewFoodOverlays.tsx')) {
   const foodOverlays = read('src/modernization-preview/components/PreviewFoodOverlays.tsx');
-  for (const token of ['ModalComposerShell', 'variant="details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'barcode={barcode}', 'barcode={food.barcode || template?.barcode}']) {
-    if (!foodOverlays.includes(token)) fail(`Food overlay presentation contract is missing: ${token}`);
+  for (const token of ['ModalComposerShell', 'variant="details"', 'closeLabel="Close food details"', 'maxWidth={520}', 'FoodModalSummary', 'FoodNutritionBoxes', 'FoodDetailsPanel', 'barcode={barcode}', 'barcode={food.barcode || template?.barcode}', 'ToggleSettingRow', 'label="Save as Template"', 'onChange={setSaveAsTemplate}']) {
+    if (!foodOverlays.includes(token)) fail(`Food overlay presentation/shared-setting contract is missing: ${token}`);
+  }
+  for (const forbidden of ['SwitchControl label="Save as Template"', 'styles.switchRow', 'styles.switchCopy']) {
+    if (foodOverlays.includes(forbidden)) fail(`Manual Food must consume ToggleSettingRow instead of rebuilding shared setting-row geometry: ${forbidden}`);
   }
 }
 
@@ -1022,8 +1025,11 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 }
 if (exists('src/modernization-preview/components/PreviewSearchOverlay.tsx')) {
   const searchOverlay = read('src/modernization-preview/components/PreviewSearchOverlay.tsx');
-  for (const token of ['PREVIEW_SEARCH_INDEX', 'SearchField', "key === 'ArrowDown'", "key === 'ArrowUp'", "key === 'Enter'"]) {
-    if (!searchOverlay.includes(token)) fail(`More-owned product search must preserve the shared keyboard result contract: ${token}`);
+  for (const token of ['PREVIEW_SEARCH_INDEX', 'SearchField', 'NavigationRow', 'selected={index === activeSearchIndex}', 'accessibilityLabel={`Open ${item.label}`}', "key === 'ArrowDown'", "key === 'ArrowUp'", "key === 'Enter'"]) {
+    if (!searchOverlay.includes(token)) fail(`More-owned product search must preserve the shared keyboard/navigation-row contract: ${token}`);
+  }
+  for (const forbidden of ['<Pressable', 'searchResult: {', 'searchResultCopy: {', 'searchResultTitle: {', 'searchResultDetail: {', 'previewIcons[item.icon]']) {
+    if (searchOverlay.includes(forbidden)) fail(`Search results must consume NavigationRow instead of rebuilding navigation-row geometry: ${forbidden}`);
   }
 }
 
@@ -1127,7 +1133,7 @@ if (exists('src/modernization-preview/components/AppPatterns.tsx')) {
   for (const token of ['export function InsetSurface', 'export function NavigationRow', 'export function PreferenceControlRow', 'export function ToggleSettingRow', 'export function MetricGrid', 'export function MetricCell', 'export function MetricBoxRow', 'export function MetricBox', 'export function FieldGrid', 'export function ServiceStatus', 'export function LegalBullet', 'export function StatusSummary']) {
     if (!patterns.includes(token)) fail(`Shared app pattern is missing: ${token}`);
   }
-  for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', "tone?: 'neutral' | 'accent' | 'semantic'", 'theme.colors.surfaceNeutral', 'metricBoxIcon', 'metricBoxValueRow', 'borderRadius: previewRadii.xl', 'RecordVisualSlot', 'SwitchControl']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
+  for (const token of ['previewAuthenticatedSurfaceGeometry.insetRadius', "tone?: 'neutral' | 'accent' | 'semantic'", 'theme.colors.surfaceNeutral', 'metricBoxIcon', 'metricBoxValueRow', 'borderRadius: previewRadii.xl', 'RecordVisualSlot', 'SwitchControl', 'selected = false', 'selected?: boolean', 'accessibilityLabel?: string', 'selected={selected}', 'accessibilityLabel={accessibilityLabel || label}']) if (!patterns.includes(token)) fail(`Shared app-pattern foundation is incomplete: ${token}`);
   for (const forbidden of ['MetricPillRow', 'MetricPill', 'metricPill', "'bright'", 'theme.accent.surface']) if (patterns.includes(forbidden)) fail(`Retired food metric-pill or subtle Accent-surface geometry must not return: ${forbidden}`);
 }
 if (exists('src/modernization-preview/components/FoodWorkspace.tsx')) {

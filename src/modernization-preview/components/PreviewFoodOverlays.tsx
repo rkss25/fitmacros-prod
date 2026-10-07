@@ -6,8 +6,9 @@ import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory, PreviewAssistedFoodDraft, PreviewFoodDetailsContext } from '../state/types';
+import { ToggleSettingRow } from './AppPatterns';
 import { Button, CircularActionButton } from './Button';
-import { SearchField, SwitchControl } from './Controls';
+import { SearchField } from './Controls';
 import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import {
   buildFoodFullDetails,
@@ -301,13 +302,12 @@ export function PreviewManualFoodOverlay({
       />
 
       {!existing ? (
-        <View style={[styles.switchRow, { borderColor: theme.colors.border }]}>
-          <View style={styles.switchCopy}>
-            <PreviewText variant="label">Save as Template</PreviewText>
-            <PreviewText variant="caption" tone="muted">Save this food for quick logging later.</PreviewText>
-          </View>
-          <SwitchControl label="Save as Template" value={saveAsTemplate} onValueChange={setSaveAsTemplate} />
-        </View>
+        <ToggleSettingRow
+          label="Save as Template"
+          detail="Save this food for quick logging later."
+          value={saveAsTemplate}
+          onChange={setSaveAsTemplate}
+        />
       ) : null}
       {source !== 'manual' && !existing ? (
         <PreviewText variant="caption" tone="muted">Review the identified food details before logging or saving the food.</PreviewText>
@@ -426,16 +426,6 @@ const styles = StyleSheet.create({
   nutritionEditorRow: { flexDirection: 'row', gap: 4 },
   nutritionEditCell: { flex: 1, minWidth: 62, alignItems: 'center', gap: 0 },
   nutritionInput: { minHeight: 34, width: '100%', paddingHorizontal: 2, textAlign: 'center', fontWeight: '700' },
-  switchRow: {
-    minHeight: 54,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: previewSpacing.sm,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: previewSpacing.xs,
-  },
-  switchCopy: { flex: 1 },
   categoryFooter: { gap: previewSpacing.xs },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
 });

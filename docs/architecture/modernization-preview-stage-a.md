@@ -1,6 +1,6 @@
 # Modernization Preview — current architecture
 
-Updated: 2026-10-06
+Updated: 2026-10-07
 
 ## Authority
 
@@ -68,6 +68,19 @@ The Food destination has three current modes: Quick Log, Auto-Log and Manage.
 Quick Log uses the shared method grid, Top Picks shelf and Library record list. The Library starts with ten records and uses the current paged `Show More / Show Less` RecordList contract. Search results render through the same record system. The Library page may expose the shared authenticated scroll-jump action when the non-search Library is active.
 
 Auto-Log and Manage use the same `FoodEntryRow -> RecordRowShell` foundation with mode-specific trailing/supporting content. Their current filtering, enabled-state semantics and fixture behavior are product behavior and are not redefined by this architecture document.
+
+## Caller consolidation
+
+Modernization callers must consume the most specific existing semantic owner before dropping to a low-level primitive.
+
+Current caller-convergence rules:
+
+- navigation destinations in More, Support and Search consume `NavigationRow`; Search passes its keyboard-active result through the shared row selected state instead of owning a second icon/title/detail/forward-row implementation;
+- boolean setting rows consume `ToggleSettingRow` when they are a label/detail/switch composition, including Manual Food's `Save as Template` control;
+- food/history records continue through `FoodEntryRow`, `WeightEntryRow`, `DailyBreakdownRow`, `RecordSection` and `RecordList` as appropriate;
+- modal callers continue through `ModalComposerShell` or its semantic specialization rather than recreating modal geometry.
+
+Direct `RecordRowShell` use is still valid when the row itself is the canonical generic skeleton—for example read-only profile facts, service-status rows, Simulator read-only facts and Preview fixture rows. M4 does not create artificial semantic wrappers merely to eliminate a low-level import.
 
 ## Record/list ownership
 

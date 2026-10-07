@@ -1,3 +1,14 @@
+## 2026-10-07 — M4 Modernization caller consolidation
+
+- Audited current Modernization callers against the shared owners finalized through M1-M3 instead of mechanically replacing every low-level row.
+- Migrated Search result destinations from a bespoke Pressable/icon/title/detail/forward row to the canonical `NavigationRow`.
+- Extended the shared `RecordRowShell -> NavigationRow` path with an optional selected state so keyboard-active Search results keep visible and accessible selection without restoring Search-specific row geometry.
+- Migrated Manual Food's custom `Save as Template` label/detail/switch composition to the existing `ToggleSettingRow`.
+- Removed now-unused Search result row styles and Manual Food switch-row styles/imports.
+- Hardened the Modernization source validator so Search and Manual Food cannot silently rebuild those shared patterns.
+- Kept direct `RecordRowShell` callers that are genuinely generic detail/status/fixture rows; no artificial wrapper layer was added.
+- No Brain/domain semantics, Preview view-model outputs, Firebase, billing, auth, persistence, platform capabilities, Today composition, modal behavior, dependencies or lockfiles changed.
+
 ## 2026-10-06 — M3 semantic / view-model boundaries
 
 - Added a deterministic `src/modernization-preview/view-models/**` layer so Preview semantic fixtures/selectors sit between temporary Preview state and shared presentation.

@@ -34,6 +34,8 @@ export function NavigationRow({
   onPress,
   showForward = true,
   destructive = false,
+  selected = false,
+  accessibilityLabel,
 }: {
   label: string;
   detail?: string;
@@ -41,6 +43,8 @@ export function NavigationRow({
   onPress: () => void;
   showForward?: boolean;
   destructive?: boolean;
+  selected?: boolean;
+  accessibilityLabel?: string;
 }) {
   const theme = usePreviewTheme();
   const Icon = previewIcons[icon];
@@ -56,6 +60,8 @@ export function NavigationRow({
       title={label}
       detail={detail}
       onPress={onPress}
+      selected={selected}
+      accessibilityLabel={accessibilityLabel || label}
       trailing={showForward ? <Forward size={15} color={theme.colors.neutralIcon} /> : undefined}
       compact
     />

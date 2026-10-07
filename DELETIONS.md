@@ -1,3 +1,11 @@
+## 2026-10-07 — M4 duplicate caller-structure cleanup
+
+Removed the Search overlay's local navigation-result Pressable/icon/title/detail/forward-row implementation and its dedicated row styles after migrating Search to the canonical `NavigationRow`.
+
+Removed Manual Food's local `Save as Template` switch-row wrapper/copy styles and direct `SwitchControl` composition after migrating that caller to `ToggleSettingRow`.
+
+No navigation destination, keyboard-search behavior, Manual Food capability, setting value, product semantics, saved data, Brain/domain logic, Firebase, billing, auth or platform behavior was removed.
+
 ## 2026-10-06 — M3 screen-owned semantic logic relocation
 
 Removed screen-local ownership of Insights/Simulator semantic fixture outputs, Quick Log Top Picks ranking/time-period logic, and History aggregation/fallback generation from the three Modernization renderer files.
