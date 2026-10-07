@@ -1,3 +1,14 @@
+## 2026-10-07 — M5 dead code / legacy workflow cleanup
+
+- Proved the repository-local StackBlitz sync and local-repo ZIP helpers are not dependencies of active validation, release, deployment, Modernization, or product-runtime workflows.
+- Removed the destructive `stackblitz-hard-sync.mjs` helper, which used hard resets and untracked-file deletion that directly conflict with current Git-safety policy.
+- Removed the read-only `stackblitz-sync-status.mjs` helper because StackBlitz is no longer a normal development workflow and Workflow B already owns safe local/remote Git inspection.
+- Removed the standing `package-local-repo-zip.sh` helper and its npm entry; exceptional packaging remains possible when explicitly requested through repository-delivery guidance without making ZIP artifacts source of truth.
+- Removed `repo:zip-local`, `stackblitz:sync-status`, and `stackblitz:hard-sync` from package scripts.
+- Updated active governance/docs to record the helpers as retired and hardened `development:governance:validate` so the deleted files/package entries and stale pre-M5 “may remain” language cannot silently return.
+- Preserved archived historical documents, Firebase/domain migration references, product runtime recovery modules, and the exceptional `fitmacros-repository-delivery` skill because those are distinct responsibilities and are not dead-code candidates.
+- No application runtime, Modernization UI, Brain/domain logic, Firebase, billing, auth, persistence, platform capability, dependencies, or lockfile behavior changed.
+
 ## 2026-10-07 — M4 Modernization caller consolidation
 
 - Audited current Modernization callers against the shared owners finalized through M1-M3 instead of mechanically replacing every low-level row.

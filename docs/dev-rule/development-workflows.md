@@ -24,6 +24,6 @@ Xcode, Android Studio, physical devices, browser/PWA testing, Firebase Cloud She
 
 ## Exceptional and legacy utilities
 
-Repository ZIP packaging, recovery archives, StackBlitz helpers, and similar utilities are not normal coding workflows. Current helpers may remain until their later dependency/deadness review; their presence does not authorize destructive synchronization or make those artifacts source of truth.
+Repository ZIP packaging, recovery archives, StackBlitz, and similar utilities are not normal coding workflows. The former repository-local StackBlitz sync and ZIP-packaging scripts were retired after dependency/deadness review; they must not be restored as synchronization mechanics or source-of-truth authority.
 
-Use `.agents/skills/fitmacros-repository-delivery/SKILL.md` only for exceptional packaging, recovery, cleanup, or handoff.
+Use `.agents/skills/fitmacros-repository-delivery/SKILL.md` only for explicitly requested exceptional packaging, recovery, cleanup, or handoff, and keep those operations non-destructive.

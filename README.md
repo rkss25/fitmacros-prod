@@ -21,7 +21,7 @@ There are exactly two normal development workflows:
 - Workflow A — ChatGPT Direct GitHub
 - Workflow B — Codex Local GitHub-Connected Repo
 
-StackBlitz/ZIP/recovery utilities are not normal development workflows.
+StackBlitz, ZIP packaging, and recovery utilities are not normal development workflows. Repository-local StackBlitz sync and ZIP-packaging helper scripts are retired; exceptional handoff/recovery is explicit and non-destructive.
 
 ## Local development
 

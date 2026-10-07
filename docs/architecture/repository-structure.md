@@ -23,6 +23,6 @@ Modernization is React Native first across desktop web, mobile web/PWA, iOS, and
 
 Search before creating a new owner. Shared responsibilities use shared skeletons; UI consumes semantic outputs; provider/browser/native mechanics belong behind platform capabilities.
 
-`scripts/` contains build, validation, release-planning, and exceptional helpers. A script existing in the tree does not make it a normal development workflow.
+`scripts/` contains current build, validation, release-planning, deployment-support, and runtime/tooling helpers. Retired StackBlitz synchronization and repository-local ZIP-packaging helpers are intentionally absent; exceptional packaging/recovery does not require a standing repository script.
 
 Generated output, caches, installed dependencies, and local native projects stay untracked.

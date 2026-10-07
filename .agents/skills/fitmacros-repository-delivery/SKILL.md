@@ -9,7 +9,7 @@ Read `docs/dev-rule/engineering-constitution.md` first.
 
 This skill is for exceptional packaging, recovery, cleanup, or handoff. It is not Workflow A or Workflow B.
 
-A ZIP, StackBlitz copy, exported folder, or recovery archive never supersedes a newer approved Git commit. Existing StackBlitz and ZIP helpers may remain until later dependency/deadness review, but they are not normal implementation mechanics and must not overwrite valid local work.
+A ZIP, exported folder, recovery archive, or StackBlitz workspace never supersedes a newer approved Git commit. Repository-local StackBlitz synchronization and ZIP-packaging helper scripts are retired; exceptional handoff/recovery work must be explicit, non-destructive, and built from the verified current source of truth.
 
 Deletion requires proof of deadness. Keep generated artifacts, caches, dependencies, build output, and generated native roots untracked.
 

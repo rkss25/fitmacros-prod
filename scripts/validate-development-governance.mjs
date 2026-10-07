@@ -42,6 +42,18 @@ if(!failures.length){
   assert(pkg.scripts?.['development:governance:validate']==='node ./scripts/validate-development-governance.mjs','Missing development:governance:validate.');
   assert(String(pkg.scripts?.validate||'').includes('development:governance:validate'),'validate must include governance validation.');
   assert(String(pkg.scripts?.['release:validate']||'').includes('development:governance:validate'),'release:validate must include governance validation.');
+  for(const retiredScript of ['repo:zip-local','stackblitz:sync-status','stackblitz:hard-sync']){
+    assert(!Object.prototype.hasOwnProperty.call(pkg.scripts||{},retiredScript),`Retired legacy delivery script must stay removed from package.json: ${retiredScript}`);
+  }
+  for(const retiredFile of ['scripts/package-local-repo-zip.sh','scripts/stackblitz-sync-status.mjs','scripts/stackblitz-hard-sync.mjs']){
+    assert(!exists(retiredFile),`Retired legacy delivery helper must stay removed: ${retiredFile}`);
+  }
+
+  const deliverySkill=read('.agents/skills/fitmacros-repository-delivery/SKILL.md');
+  assert(deliverySkill.includes('Repository-local StackBlitz synchronization and ZIP-packaging helper scripts are retired'),'Exceptional repository-delivery guidance must record retired local helper ownership.');
+  for(const stale of ['may remain until later dependency/deadness review','Current helpers may remain until their later dependency/deadness review']){
+    assert(!constitution.includes(stale) && !workflows.includes(stale) && !deliverySkill.includes(stale),`Stale pre-M5 helper language remains: ${stale}`);
+  }
 }
 
 if(failures.length){

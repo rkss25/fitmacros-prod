@@ -1,3 +1,16 @@
+## 2026-10-07 — M5 retired local delivery helpers
+
+Deleted after dependency/deadness review:
+
+- `scripts/stackblitz-hard-sync.mjs` — destructive StackBlitz synchronization helper; incompatible with the current no-destructive-reset/no-discard workflow.
+- `scripts/stackblitz-sync-status.mjs` — StackBlitz-specific status helper; superseded by the canonical Workflow B local/remote inspection process.
+- `scripts/package-local-repo-zip.sh` — standing local repository ZIP helper; no active workflow or validator depended on it.
+- package scripts `stackblitz:hard-sync`, `stackblitz:sync-status`, and `repo:zip-local`.
+
+Deadness proof was based on the current M4 repository: the package entries were the executable exposure points, active governance/release/hygiene/Modernization validators did not invoke the helpers, and current engineering authority defines exactly two normal Git workflows. The exceptional repository-delivery skill remains for explicitly requested non-destructive packaging/recovery/handoff.
+
+Not deleted: archived historical documentation, `docs/updates/firebase/fitmacros-app-domain-migration.md`, or `src/lib/runtime/*recovery*` modules. Those are historical/product-runtime responsibilities rather than obsolete development-workflow helpers.
+
 ## 2026-10-07 — M4 duplicate caller-structure cleanup
 
 Removed the Search overlay's local navigation-result Pressable/icon/title/detail/forward-row implementation and its dedicated row styles after migrating Search to the canonical `NavigationRow`.

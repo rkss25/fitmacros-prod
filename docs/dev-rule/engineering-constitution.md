@@ -77,7 +77,7 @@ Use `.agents/skills/github-connected-local-delivery/SKILL.md`:
 
 inspect local status and live GitHub -> preserve valid local work -> implement and validate -> create one coherent commit -> re-check remote -> push safely without destructive history rewriting.
 
-Xcode, Android Studio, Firebase Cloud Shell, provider consoles, device labs, ZIP packaging, recovery copies, and StackBlitz helpers are not additional normal development workflows.
+Xcode, Android Studio, Firebase Cloud Shell, provider consoles, device labs, StackBlitz, exceptional ZIP packaging, and recovery copies are not additional normal development workflows. Repository-local StackBlitz sync and ZIP-packaging helper scripts are retired.
 
 ## Git safety
 
