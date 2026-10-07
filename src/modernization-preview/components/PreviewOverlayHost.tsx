@@ -1,7 +1,7 @@
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { AutoLogComposer } from './FoodWorkspace';
 import { FoodLogComposer } from './FoodLogComposer';
-import { CameraCaptureShell } from './Overlays';
+import { CameraCaptureShell } from './CameraCaptureShell';
 import { PreviewConfirmationOverlay } from './PreviewConfirmationOverlay';
 import {
   PreviewAdjustmentAddFoodOverlay,

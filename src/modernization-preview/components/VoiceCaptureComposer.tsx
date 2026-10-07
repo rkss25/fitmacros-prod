@@ -6,6 +6,9 @@ import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
+import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
+import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import { useVoiceCapture } from '../platform/audio/useVoiceCapture';
 import { ModalComposerShell } from './Overlays';
@@ -64,6 +67,8 @@ export function VoiceCaptureComposer({
 }) {
   const theme = usePreviewTheme();
   const previewViewport = usePreviewViewport();
+  const appActive = usePreviewAppActivity();
+  const { beginOperation, invalidateOperations, isOperationCurrent } = usePreviewOperationGuard();
   const { state: recorderState, start: startVoiceCapture, stop: stopVoiceCapture, cancel: cancelVoiceCapture, cleanup: cleanupVoiceCapture } = useVoiceCapture(100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
@@ -73,6 +78,7 @@ export function VoiceCaptureComposer({
   const [errorMessage, setErrorMessage] = useState('');
   const startingRef = useRef(false);
   const closedRef = useRef(false);
+  const inactiveHandledRef = useRef(false);
   const Mic = previewIcons.voice;
   const Close = previewIcons.close;
   const Send = previewIcons.send;
@@ -86,11 +92,7 @@ export function VoiceCaptureComposer({
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
-  const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight));
-  const keyboardComposerLift = textFocused && previewViewport.keyboard.visible
-    ? Math.max(0, previewViewport.keyboard.inset - spaceBelowModal + previewSpacing.md)
-    : 0;
-  const voiceModalViewportTop = voiceModalTop + (textFocused ? previewViewport.visual.top : 0);
+  const voiceModalViewportTop = voiceModalTop;
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(
@@ -103,11 +105,34 @@ export function VoiceCaptureComposer({
 
   useEffect(() => () => {
     closedRef.current = true;
+    invalidateOperations();
     void cleanupVoiceCapture();
-  }, [cleanupVoiceCapture]);
+  }, [cleanupVoiceCapture, invalidateOperations]);
+
+  useEffect(() => {
+    if (appActive) {
+      inactiveHandledRef.current = false;
+      return;
+    }
+    if (inactiveHandledRef.current) return;
+    inactiveHandledRef.current = true;
+
+    const interrupted = phase !== 'ready' || recorderState.isRecording;
+    invalidateOperations();
+    startingRef.current = false;
+    void cleanupVoiceCapture();
+    setTextFocused(false);
+    if (!closedRef.current) {
+      if (interrupted) {
+        setErrorMessage('Voice capture paused while fitmacros was in the background. Try again when you return.');
+      }
+      setPhase('ready');
+    }
+  }, [appActive, cleanupVoiceCapture, invalidateOperations, phase, recorderState.isRecording]);
 
   const startRecording = useCallback(async () => {
     if (startingRef.current || phase === 'recording' || phase === 'transcribing' || phase === 'processing') return;
+    const operationId = beginOperation();
     startingRef.current = true;
     setErrorMessage('');
     setTextFocused(false);
@@ -115,33 +140,38 @@ export function VoiceCaptureComposer({
 
     try {
       const result = await startVoiceCapture();
-      if (!result.started) {
-        if (!closedRef.current) {
-          setErrorMessage(result.reason === 'permission-denied'
-            ? 'Microphone access is required to record. You can still type your entry.'
-            : 'Microphone unavailable. You can still type your entry.');
-          setPhase('ready');
-        }
+      if (!isOperationCurrent(operationId)) {
+        if (result.started) void cleanupVoiceCapture();
         return;
       }
-      if (!closedRef.current) setPhase('recording');
-    } catch {
-      if (!closedRef.current) {
-        setErrorMessage('Microphone unavailable. You can still type your entry.');
+      if (!result.started) {
+        setErrorMessage(result.reason === 'permission-denied'
+          ? 'Microphone access is required to record. You can still type your entry.'
+          : 'Microphone unavailable. You can still type your entry.');
         setPhase('ready');
+        return;
       }
+      setPhase('recording');
+    } catch {
+      if (!isOperationCurrent(operationId)) return;
+      setErrorMessage('Microphone unavailable. You can still type your entry.');
+      setPhase('ready');
     } finally {
-      startingRef.current = false;
+      if (isOperationCurrent(operationId)) startingRef.current = false;
     }
-  }, [phase, startVoiceCapture]);
+  }, [beginOperation, cleanupVoiceCapture, isOperationCurrent, phase, startVoiceCapture]);
 
   const close = () => {
     closedRef.current = true;
+    invalidateOperations();
+    startingRef.current = false;
     void cleanupVoiceCapture();
     onClose();
   };
 
   const cancelRecording = async () => {
+    invalidateOperations();
+    startingRef.current = false;
     setErrorMessage('');
     await cancelVoiceCapture();
     if (!closedRef.current) setPhase('ready');
@@ -150,6 +180,7 @@ export function VoiceCaptureComposer({
   const submitText = useCallback(async (value: string) => {
     const transcript = value.trim();
     if (!transcript || closedRef.current) return;
+    const operationId = beginOperation();
 
     setErrorMessage('');
     setTextFocused(false);
@@ -159,30 +190,36 @@ export function VoiceCaptureComposer({
         mode: 'voice',
         transcript,
       });
-      if (!closedRef.current) onComplete(draft);
+      if (!isOperationCurrent(operationId)) return;
+      invalidateOperations();
+      onComplete(draft);
     } catch {
-      if (!closedRef.current) {
-        setErrorMessage('Couldn’t process this entry. Review the text and try again.');
-        setPhase('ready');
-      }
+      if (!isOperationCurrent(operationId)) return;
+      setErrorMessage('Couldn’t process this entry. Review the text and try again.');
+      setPhase('ready');
     }
-  }, [onComplete]);
+  }, [beginOperation, invalidateOperations, isOperationCurrent, onComplete]);
 
   const finishRecording = async (submitAfterTranscription: boolean) => {
     if (phase !== 'recording') return;
+    const operationId = beginOperation();
 
     setErrorMessage('');
     setPhase('transcribing');
 
     try {
       const recording = await stopVoiceCapture();
+      if (!isOperationCurrent(operationId)) {
+        await cleanupVoiceCapture();
+        return;
+      }
       if (!recording.audioUri) throw new Error('Recording unavailable');
 
       const transcript = await transcribePreviewVoiceRecording({
         audioUri: recording.audioUri,
         durationMs: recording.durationMillis,
       });
-      if (closedRef.current) return;
+      if (!isOperationCurrent(operationId)) return;
 
       setText(transcript);
       setTextFocused(false);
@@ -193,10 +230,9 @@ export function VoiceCaptureComposer({
       }
     } catch {
       await cleanupVoiceCapture();
-      if (!closedRef.current) {
-        setErrorMessage('Couldn’t transcribe that recording. You can try again or type your entry.');
-        setPhase('ready');
-      }
+      if (!isOperationCurrent(operationId)) return;
+      setErrorMessage('Couldn’t transcribe that recording. You can try again or type your entry.');
+      setPhase('ready');
     }
   };
 
@@ -369,7 +405,7 @@ export function VoiceCaptureComposer({
           </View>
         ) : null}
 
-        <View style={textFocused && keyboardComposerLift > 0 ? { transform: [{ translateY: -keyboardComposerLift }] } : undefined}>
+        <PreviewFocusVisibilityLift active={textFocused}>
         {phase === 'recording' ? (
           <View style={[
             styles.assistantComposer,
@@ -420,7 +456,7 @@ export function VoiceCaptureComposer({
         ) : (
           renderReadyComposer()
         )}
-        </View>
+        </PreviewFocusVisibilityLift>
 
         {errorMessage ? (
           <PreviewText variant="caption" tone="danger" style={styles.error}>

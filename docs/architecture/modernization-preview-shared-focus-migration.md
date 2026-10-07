@@ -1,5 +1,7 @@
 # Modernization Preview — MP-IH4 shared form/modal/page focus migration
 
+> Historical phase record. MP-IH5 later migrated the specialized Voice composer away from its custom keyboard translation and hardened Camera/Barcode/Voice lifecycle ownership in `modernization-preview-specialized-capture-hardening.md`.
+
 Updated: 2026-10-07
 
 Source baseline entering phase: 46c94aa6753cac57280a2c995904a37c70c541f7

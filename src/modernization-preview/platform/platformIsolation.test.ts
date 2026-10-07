@@ -6,6 +6,7 @@ const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relat
 
 describe('Modernization-local platform ownership', () => {
   it('keeps Camera, Media, and Voice callers on Preview-local capability modules while viewport ownership sits in interaction/viewport', () => {
+    const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
 
@@ -14,14 +15,16 @@ describe('Modernization-local platform ownership', () => {
       "from '../platform/camera/cameraCapture.contract'",
       "from '../platform/media/mediaPickerService'",
       "from '../interaction/viewport/PreviewViewportProvider'",
-    ]) expect(overlays).toContain(token);
+    ]) expect(cameraShell).toContain(token);
 
     for (const token of [
       "from '../platform/audio/useVoiceCapture'",
       "from '../interaction/viewport/PreviewViewportProvider'",
     ]) expect(voice).toContain(token);
 
-    expect(overlays).not.toContain('../../platform/');
+    expect(cameraShell).not.toContain('../../platform/');
+    expect(overlays).not.toContain('CameraCapturePreview');
+    expect(overlays).not.toContain('mediaPickerService');
     expect(voice).not.toContain('../../platform/');
   });
 
@@ -50,7 +53,10 @@ describe('Modernization-local platform ownership', () => {
       'runCameraCaptureFlash',
       'captureFoodScanImageFileFromVideo',
       'applyCameraZoom',
+      'readCameraFileAsDataUrl',
     ]) expect(combined).toContain(required);
+
+    expect(combined).not.toContain('URL.createObjectURL');
   });
 
   it('owns Media and Voice provider mechanics directly inside Modernization', () => {
@@ -59,6 +65,8 @@ describe('Modernization-local platform ownership', () => {
 
     expect(media).toContain("from 'expo-image-picker'");
     expect(media).toContain('launchImageLibraryAsync');
+    expect(media).toContain('URL.revokeObjectURL(uri)');
+    expect(media).toContain('stabilizePickedImageUri');
     expect(voiceProvider).toContain("from 'expo-audio'");
     expect(voiceProvider).toContain('AudioModule.requestRecordingPermissionsAsync');
     expect(voiceProvider).toContain('deactivateRecordingMode');

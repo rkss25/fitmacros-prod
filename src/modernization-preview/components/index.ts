@@ -14,7 +14,8 @@ export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepP
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
 export { ScrollJumpButton, AuthenticatedScrollJumpAction, hasScrollableOverflow, resolveScrollJumpDirection } from './ScrollNavigation';
 export { InlineNutritionMetrics, FoodEntryRow, WeightEntryRow, DailyBreakdownRow } from './DomainRows';
-export { ModalComposerShell, AnchoredPopover, CameraCaptureShell } from './Overlays';
+export { ModalComposerShell, AnchoredPopover } from './Overlays';
+export { CameraCaptureShell } from './CameraCaptureShell';
 export { BarcodeResultVisual } from './AssistedEntryVisuals';
 export { VoiceCaptureComposer } from './VoiceCaptureComposer';
 export { FoodWorkspace, QuickLogMethodGrid, AutoLogComposer, MealCategoryPicker } from './FoodWorkspace';

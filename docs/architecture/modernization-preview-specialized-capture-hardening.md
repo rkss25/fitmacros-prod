@@ -1,0 +1,159 @@
+# Modernization Preview — MP-IH5 Camera, Barcode and Voice hardening
+
+Updated: 2026-10-07
+
+Source baseline entering phase: ec31bb675af453cecf00e7bd2f70ecf407ad989f
+
+## Result
+
+MP-IH5 hardens the specialized assisted-entry surfaces that remain outside ordinary form scrolling:
+
+- Photo Camera
+- Barcode Camera/manual entry
+- Voice capture/transcription/text composer
+
+The phase preserves approved presentation and Preview-only assisted-entry behavior. It does not introduce production scanner, speech-to-text, Firebase, auth, billing, Brain or domain dependencies.
+
+## Camera / Barcode presentation ownership
+
+Camera and Barcode presentation no longer lives inside `components/Overlays.tsx`.
+
+The dedicated owner is:
+
+`src/modernization-preview/components/CameraCaptureShell.tsx`
+
+`Overlays.tsx` remains the shared modal/composer owner.
+
+`PreviewOverlayHost` routes Camera overlays directly to `CameraCaptureShell`.
+
+This removes camera-specific provider imports, lifecycle state and roughly the camera-only style surface from the general modal owner without changing the approved camera presentation.
+
+## Async operation guard
+
+Camera/Barcode and Voice now use the Preview-local operation guard:
+
+`interaction/lifecycle/usePreviewOperationGuard.ts`
+
+Every new specialized async operation receives a generation ID.
+
+Closing, unmounting or background interruption invalidates the current generation.
+
+After awaited work, state updates and `onComplete` callbacks are allowed only when that generation is still current.
+
+This protects:
+
+- photo capture -> assisted processing
+- photo-library selection -> assisted processing
+- barcode backdrop -> lookup simulation
+- barcode lookup completion
+- microphone permission/start
+- recording stop -> transcription
+- Voice text assisted processing
+
+The Preview simulator promises themselves are not force-cancelled; stale completion is ignored safely.
+
+## Foreground/background policy
+
+Cross-platform app activity is owned under:
+
+- `interaction/lifecycle/usePreviewAppActivity.web.ts`
+- `interaction/lifecycle/usePreviewAppActivity.native.ts`
+
+Web uses document visibility/page lifecycle signals.
+
+Native uses React Native `AppState`.
+
+### Camera
+
+When Camera/Barcode leaves the foreground:
+
+- the active operation is invalidated
+- camera readiness is reset
+- processing/busy state is released
+- scan lock is released
+- flash/torch state is reset
+- the camera preview is not rendered while inactive
+
+On return, the platform Camera component mounts again under the existing permission state.
+
+If processing was interrupted, the existing surface reports that capture was paused and the user can retry.
+
+### Voice
+
+When Voice leaves the foreground:
+
+- the active operation is invalidated
+- start/record/transcribe/process work cannot complete into the UI
+- recorder cleanup is requested
+- focused typing state is released
+- phase returns to ready
+- an interruption message is shown when active work was interrupted
+
+The existing text is preserved.
+
+## Web media URI ownership
+
+Preview-generated web Camera photos no longer use `URL.createObjectURL`.
+
+Captured Files are converted to data URLs inside the Preview Camera support layer before leaving the capability.
+
+For browser photo-library results, a returned temporary `blob:` URI is copied to a stable data URL when possible and then explicitly released with `URL.revokeObjectURL`.
+
+If stabilization fails, the original picker URI is left untouched rather than revoking a URI that is still required.
+
+## Native Camera stale capability guard
+
+Native iOS lens discovery is asynchronous.
+
+The native Camera component now tracks mount state and a capability generation. A lens-discovery result is ignored if the component has unmounted or a newer capability request superseded it.
+
+## Voice focus ownership
+
+Voice no longer calculates:
+
+- a custom keyboard inset translation
+- a custom VisualViewport top compensation
+
+The Voice composer uses the shared `PreviewFocusVisibilityLift` while its text input is focused.
+
+The modal retains its approved fixed geometry and non-scroll specialized layout.
+
+## Shared modal dismissal
+
+The existing Escape/native-Back dismissal behavior was moved to:
+
+`interaction/modal/usePreviewOverlayDismiss.ts`
+
+Both the generic modal owner and specialized Camera owner consume this one dismiss hook.
+
+This is only ownership extraction. Full modal focus trap, initial-focus and focus-restoration work remains MP-IH6.
+
+## Deliberately unchanged
+
+MP-IH5 does not change:
+
+- Camera or Barcode visual design
+- Voice visual design
+- camera permissions product policy
+- Expo Camera / Expo Image Picker / Expo Audio provider choice
+- Preview assisted-entry mock results
+- production runtime or production platform implementations
+- business/domain state
+
+## Acceptance
+
+MP-IH5 source acceptance requires:
+
+- Camera/Barcode presentation outside Overlays.tsx
+- stale Camera/Barcode async completion blocked
+- stale Voice async completion blocked
+- background/interruption policy explicit for Camera and Voice
+- no generated web Camera object URLs
+- temporary picker blob URL release after successful stabilization
+- stale native Camera lens discovery blocked
+- Voice custom keyboard translation removed
+- Voice uses shared focus visibility lift
+- Escape/native Back dismissal remains shared
+- no production implementation coupling introduced
+
+Runtime/browser/device evidence remains Pending.

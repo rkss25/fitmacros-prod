@@ -78,6 +78,20 @@ The authenticated shell preserves its existing section-jump and Bottom Nav scrol
 
 Specialized Voice composer geometry remains explicitly deferred to MP-IH5 rather than being mixed into this shared-shell migration.
 
+### MP-IH5 specialized assisted-entry hardening
+
+Camera/Barcode presentation now belongs to `components/CameraCaptureShell.tsx` rather than the general modal owner.
+
+Camera/Barcode and Voice use generation-based operation guards so stale async completion cannot update state or navigate after close, unmount or background interruption.
+
+Web Camera capture no longer creates unmanaged object URLs. Picker blob URIs are stabilized and explicitly revoked after successful copy.
+
+Foreground/background policy is explicit on web and native. Camera is suspended while inactive and resumes from existing permission state; Voice invalidates active work, requests recorder cleanup and returns to its ready state.
+
+Voice no longer owns custom keyboard inset/VisualViewport translation. Its text composer uses the shared focus-visibility lift established by MP-IH3.
+
+Runtime/device evidence remains Pending.
+
 ## Required runtime evidence
 
 M6 source hardening is not the final runtime/device gate. The following evidence remains Pending:

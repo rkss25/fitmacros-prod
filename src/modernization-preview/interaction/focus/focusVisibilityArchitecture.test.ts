@@ -36,12 +36,12 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
   });
 
   it('removes the Barcode-specific keyboard offset and uses the shared non-scroll focus lift', () => {
-    const overlays = read('src/modernization-preview/components/Overlays.tsx');
+    const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
 
-    expect(overlays).toContain('PreviewFocusVisibilityLift');
-    expect(overlays).toContain('active={barcodeInputFocused}');
-    expect(overlays).toContain('bottom: barcodeFooterCenteredBottom');
-    expect(overlays).not.toContain('barcodeFooterBottom');
-    expect(overlays).not.toContain('previewViewport.keyboard.inset + previewSpacing.sm');
+    expect(cameraShell).toContain('PreviewFocusVisibilityLift');
+    expect(cameraShell).toContain('active={barcodeInputFocused}');
+    expect(cameraShell).toContain('bottom: barcodeFooterCenteredBottom');
+    expect(cameraShell).not.toContain('barcodeFooterBottom');
+    expect(cameraShell).not.toContain('previewViewport.keyboard.inset + previewSpacing.sm');
   });
 });

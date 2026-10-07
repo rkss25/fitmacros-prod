@@ -464,3 +464,20 @@ export async function captureFoodScanImageFileFromVideo(videoElement: HTMLVideoE
 
   throw new Error('capture_blank_frame');
 }
+
+
+export function readCameraFileAsDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Unable to prepare this photo.'));
+    reader.onload = () => {
+      const value = typeof reader.result === 'string' ? reader.result : '';
+      if (!value) {
+        reject(new Error('Unable to prepare this photo.'));
+        return;
+      }
+      resolve(value);
+    };
+    reader.readAsDataURL(file);
+  });
+}

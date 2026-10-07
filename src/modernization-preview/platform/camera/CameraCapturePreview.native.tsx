@@ -65,6 +65,8 @@ export const CameraCapturePreview = forwardRef<CameraCapturePreviewHandle, Camer
   onBarcodeScanned,
 }, forwardedRef) {
   const cameraRef = useRef<CameraView>(null);
+  const mountedRef = useRef(true);
+  const capabilityGenerationRef = useRef(0);
   const [ready, setReady] = useState(false);
   const callbacksRef = useRef({
     onReady,
@@ -82,7 +84,17 @@ export const CameraCapturePreview = forwardRef<CameraCapturePreviewHandle, Camer
     };
   }, [onBarcodeScanned, onCapabilities, onError, onReady]);
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      capabilityGenerationRef.current += 1;
+    };
+  }, []);
+
   const emitCapabilities = useCallback(async () => {
+    const generation = capabilityGenerationRef.current + 1;
+    capabilityGenerationRef.current = generation;
     let lensOptions: CameraLensOption[] = [];
     if (ready && mode === 'photo' && Platform.OS === 'ios' && cameraRef.current) {
       try {
@@ -91,6 +103,8 @@ export const CameraCapturePreview = forwardRef<CameraCapturePreviewHandle, Camer
         lensOptions = [];
       }
     }
+
+    if (!mountedRef.current || capabilityGenerationRef.current !== generation) return;
 
     const defaultLensIndex = Math.max(0, lensOptions.findIndex((item) => item.label === 'Wide'));
     const capabilities: CameraCaptureCapabilities = {

@@ -14,6 +14,7 @@ const requiredFiles = [
   'src/modernization-preview/PreviewRoot.tsx',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/Overlays.tsx',
+  'src/modernization-preview/components/CameraCaptureShell.tsx',
   'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Controls.tsx',
@@ -49,6 +50,11 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
+  'src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts',
+  'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts',
+  'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts',
+  'src/modernization-preview/interaction/lifecycle/specializedCaptureLifecycle.test.ts',
+  'src/modernization-preview/interaction/modal/usePreviewOverlayDismiss.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
@@ -57,6 +63,7 @@ const requiredFiles = [
   'docs/architecture/modernization-preview-platform-localization.md',
   'docs/architecture/modernization-preview-viewport-model.md',
   'docs/architecture/modernization-preview-focus-visibility.md',
+  'docs/architecture/modernization-preview-specialized-capture-hardening.md',
   'docs/architecture/modernization-preview-shared-focus-migration.md',
 ];
 
@@ -68,6 +75,7 @@ if (!failures.length) {
   const rootSource = read('src/modernization-preview/PreviewRoot.tsx');
   const shells = read('src/modernization-preview/components/Shells.tsx');
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
   const formControl = read('src/modernization-preview/components/FormControl.tsx');
   const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
@@ -99,6 +107,10 @@ if (!failures.length) {
   const focusModelTest = read('src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts');
   const focusScrollTypes = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts');
   const sharedFocusOwnerMigrationTest = read('src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts');
+  const operationGuard = read('src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts');
+  const appActivityWeb = read('src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts');
+  const appActivityNative = read('src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts');
+  const specializedCaptureTest = read('src/modernization-preview/interaction/lifecycle/specializedCaptureLifecycle.test.ts');
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
   const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
@@ -106,6 +118,7 @@ if (!failures.length) {
   const viewportModelDoc = read('docs/architecture/modernization-preview-viewport-model.md');
   const focusVisibilityDoc = read('docs/architecture/modernization-preview-focus-visibility.md');
   const sharedFocusMigrationDoc = read('docs/architecture/modernization-preview-shared-focus-migration.md');
+  const specializedCaptureDoc = read('docs/architecture/modernization-preview-specialized-capture-hardening.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -220,7 +233,10 @@ if (!failures.length) {
     "from '../platform/camera/cameraCapture.contract'",
     "from '../interaction/viewport/PreviewViewportProvider'",
     "from '../platform/media/mediaPickerService'",
-  ]) assert(overlays.includes(token), `Preview Camera/Media caller is not localized: ${token}`);
+  ]) assert(cameraShell.includes(token), `Preview Camera/Media caller is not localized: ${token}`);
+  for (const forbidden of ['CameraCapturePreview', 'mediaPickerService', 'CameraCaptureShell']) {
+    assert(!overlays.includes(forbidden), `Shared modal owner must not regain specialized Camera/Barcode ownership: ${forbidden}`);
+  }
 
   for (const token of [
     "from '../platform/audio/useVoiceCapture'",
@@ -257,7 +273,13 @@ if (!failures.length) {
   for (const token of [
     "from 'expo-image-picker'",
     'launchImageLibraryAsync',
+    'stabilizePickedImageUri',
+    'URL.revokeObjectURL(uri)',
   ]) assert(mediaPicker.includes(token), `Preview media picker capability missing: ${token}`);
+  assert(!cameraWeb.includes('URL.createObjectURL') && !cameraWebSupport.includes('URL.createObjectURL'),
+    'Preview-generated web Camera photos must not use unmanaged object URLs.');
+  assert(cameraWeb.includes('readCameraFileAsDataUrl(file)') && cameraWebSupport.includes('reader.readAsDataURL(file)'),
+    'Preview web Camera capture must hand off stable data URLs.');
 
   for (const token of [
     "from 'expo-audio'",
@@ -442,6 +464,57 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(sharedFocusMigrationDoc.includes(token), `MP-IH4 shared-focus migration documentation missing: ${token}`);
 
+  for (const token of [
+    'usePreviewOperationGuard',
+    'beginOperation',
+    'invalidateOperations',
+    'isOperationCurrent',
+    'usePreviewAppActivity',
+    'Capture paused while fitmacros was in the background',
+    'Boolean(appActive && permission?.granted',
+  ]) assert(cameraShell.includes(token), `MP-IH5 Camera/Barcode lifecycle hardening missing: ${token}`);
+
+  for (const token of [
+    'PreviewFocusVisibilityLift active={textFocused}',
+    'usePreviewOperationGuard',
+    'beginOperation',
+    'invalidateOperations',
+    'isOperationCurrent',
+    'usePreviewAppActivity',
+    'Voice capture paused while fitmacros was in the background',
+  ]) assert(voice.includes(token), `MP-IH5 Voice lifecycle/focus hardening missing: ${token}`);
+  for (const forbidden of ['keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top']) {
+    assert(!voice.includes(forbidden), `Voice must not restore custom keyboard translation after MP-IH5: ${forbidden}`);
+  }
+
+  for (const token of ['generationRef.current += 1', 'mountedRef.current && generationRef.current === operationId']) {
+    assert(operationGuard.includes(token), `MP-IH5 operation guard missing: ${token}`);
+  }
+  assert(appActivityWeb.includes("document.addEventListener('visibilitychange'"),
+    'MP-IH5 web app-activity owner must observe document visibility.');
+  assert(appActivityNative.includes("AppState.addEventListener('change'"),
+    'MP-IH5 native app-activity owner must observe AppState.');
+
+  for (const token of [
+    'moves Camera and Barcode presentation out of the shared modal owner',
+    'guards Camera and Barcode async completion',
+    'stabilizes web capture URIs',
+    'removes Voice custom keyboard translation',
+    'guards Voice start, transcription and assisted processing',
+  ]) assert(specializedCaptureTest.includes(token), `MP-IH5 specialized regression coverage missing: ${token}`);
+
+  for (const token of [
+    'MP-IH5',
+    'Camera and Barcode presentation no longer lives inside',
+    'usePreviewOperationGuard.ts',
+    'Foreground/background policy',
+    'URL.createObjectURL',
+    'URL.revokeObjectURL',
+    'PreviewFocusVisibilityLift',
+    'MP-IH6',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(specializedCaptureDoc.includes(token), `MP-IH5 specialized hardening documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -502,5 +575,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH4 migrates shared Preview form/modal/page shells onto the canonical focus-aware scroll owner.');
+console.log('MP-IH5 hardens specialized Preview Camera/Barcode/Voice lifecycle and media ownership.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

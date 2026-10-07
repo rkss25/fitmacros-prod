@@ -7,6 +7,7 @@ import {
   captureFoodScanImageFileFromVideo,
   getCameraTorchState,
   getCameraZoomCapabilities,
+  readCameraFileAsDataUrl,
   runCameraCaptureFlash,
   startCameraStream,
 } from './cameraWebSupport';
@@ -124,7 +125,7 @@ export const CameraCapturePreview = forwardRef<CameraCapturePreviewHandle, Camer
           flashEnabled && getCameraTorchState(session.stream).supported,
           () => captureFoodScanImageFileFromVideo(videoElement),
         );
-        return URL.createObjectURL(file);
+        return readCameraFileAsDataUrl(file);
       }
 
       if (!cameraRef.current) throw new Error('Camera is not ready.');
