@@ -24,15 +24,10 @@ const requiredFiles = [
   'src/modernization-preview/foundation/modalGeometry.test.ts',
   'src/modernization-preview/foundation/crossPlatformLayout.ts',
   'src/modernization-preview/foundation/crossPlatformLayout.test.ts',
-  'src/platform/camera/CameraCapturePreview.web.tsx',
-  'src/platform/camera/CameraCapturePreview.native.tsx',
-  'src/platform/keyboard/useKeyboardViewport.web.ts',
-  'src/platform/keyboard/useKeyboardViewport.native.ts',
-  'src/platform/audio/voiceCaptureProvider.ts',
-  'src/platform/audio/useVoiceCapture.web.ts',
-  'src/platform/audio/useVoiceCapture.native.ts',
-  'src/platform/media/mediaPickerService.web.ts',
-  'src/platform/media/mediaPickerService.native.ts',
+  'src/modernization-preview/testing/interactionHardeningScenarios.ts',
+  'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
+  'scripts/validate-modernization-preview-boundary.mjs',
+  'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
   'docs/architecture/modernization-cross-platform-hardening.md',
 ];
 
@@ -54,16 +49,10 @@ if (!failures.length) {
   const modalGeometryTest = read('src/modernization-preview/foundation/modalGeometry.test.ts');
   const crossPlatformLayout = read('src/modernization-preview/foundation/crossPlatformLayout.ts');
   const crossPlatformLayoutTest = read('src/modernization-preview/foundation/crossPlatformLayout.test.ts');
-  const cameraWeb = read('src/platform/camera/CameraCapturePreview.web.tsx');
-  const cameraNative = read('src/platform/camera/CameraCapturePreview.native.tsx');
-  const keyboardWeb = read('src/platform/keyboard/useKeyboardViewport.web.ts');
-  const keyboardNative = read('src/platform/keyboard/useKeyboardViewport.native.ts');
-  const voiceProvider = read('src/platform/audio/voiceCaptureProvider.ts');
-  const voiceWeb = read('src/platform/audio/useVoiceCapture.web.ts');
-  const voiceNative = read('src/platform/audio/useVoiceCapture.native.ts');
-  const mediaWeb = read('src/platform/media/mediaPickerService.web.ts');
-  const mediaNative = read('src/platform/media/mediaPickerService.native.ts');
+  const hardeningScenarios = read('src/modernization-preview/testing/interactionHardeningScenarios.ts');
+  const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
+  const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -143,8 +132,6 @@ if (!failures.length) {
     'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)',
     'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0',
     'const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight))',
-    "from '../../platform/audio/useVoiceCapture'",
-    "from '../../platform/keyboard/useKeyboardViewport'",
     'keyboardViewport.keyboardInset',
     'keyboardViewport.viewportOffsetTop',
     'accessibilityLabel="Start voice recording"',
@@ -172,70 +159,44 @@ if (!failures.length) {
     'normalizedInset + 2',
   ]) assert(crossPlatformLayout.includes(token), `Bottom-nav cross-platform layout owner missing: ${token}`);
 
-  // Desktop web + mobile web/PWA.
+  // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
-    "from 'expo-camera'",
-    "createElement('video'",
-    'cameraService.implementation?.startScannerCameraStream',
-    'runCameraCaptureFlash',
-    'captureFoodScanImageFileFromVideo',
-    'callbacksRef',
-    '}, [facing, mode]);',
-  ]) assert(cameraWeb.includes(token), `Web/PWA camera contract missing: ${token}`);
+    "id: 'barcode-focus-before-typing'",
+    "id: 'portrait-to-landscape-baseline-reset'",
+    "id: 'landscape-to-portrait-baseline-reset'",
+    "id: 'window-or-split-screen-resize-without-keyboard'",
+    "id: 'visual-viewport-keyboard-open-close'",
+    "id: 'keyboard-open-during-orientation-change'",
+    "currentStatus: 'known-failure'",
+    'visible immediately before the first character is typed',
+    'No keyboard inset is inferred solely from the orientation change',
+  ]) assert(hardeningScenarios.includes(token), `MP-IH0 interaction evidence scenario missing: ${token}`);
 
+  // The Preview boundary now owns platform isolation. Production src/platform/** is temporary debt, not target architecture.
   for (const token of [
-    'window.visualViewport',
-    "visualViewport.addEventListener('resize'",
-    "visualViewport.addEventListener('scroll'",
-    'viewportOffsetTop',
-    'keyboardInset',
-  ]) assert(keyboardWeb.includes(token), `Web/PWA keyboard viewport contract missing: ${token}`);
-
-  for (const token of [
-    "from 'expo-image-picker'",
-    'launchImageLibraryAsync',
-  ]) assert(mediaWeb.includes(token), `Web/PWA media picker contract missing: ${token}`);
-
-  // iOS + Android shared native ownership.
-  for (const token of [
-    "from 'expo-camera'",
-    'useCameraPermissions',
-    '<CameraView',
-    'takePictureAsync',
-    "Platform.OS === 'ios'",
-    'getAvailableLensesAsync',
-    "selectedLens={Platform.OS === 'ios' ? selectedLens : undefined}",
-  ]) assert(cameraNative.includes(token), `Native camera contract missing: ${token}`);
-
-  for (const forbidden of ['window.', 'document.', 'navigator.', "createElement('video'"]) {
-    assert(!cameraNative.includes(forbidden), `Native camera implementation must stay browser-free: ${forbidden}`);
-    assert(!keyboardNative.includes(forbidden), `Native keyboard implementation must stay browser-free: ${forbidden}`);
-  }
+    'ts.createSourceFile',
+    'DISALLOWED_REPOSITORY_ROOTS',
+    "'src/components'",
+    "'src/features'",
+    "'src/platform'",
+    "'src/runtime'",
+    "'src/stores'",
+    "'src/domain'",
+    "'src/core'",
+    'TEMPORARY_DEBT',
+    'SHARED_STATIC_ASSET_MANIFEST',
+    "specifier === 'expo-router'",
+  ]) assert(boundaryValidator.includes(token), `Modernization isolation boundary contract missing: ${token}`);
 
   for (const token of [
-    'stableViewportHeight',
-    'keyboardInset',
-    'keyboardVisible: keyboardInset > 120',
-  ]) assert(keyboardNative.includes(token), `Native keyboard viewport contract missing: ${token}`);
-
-  for (const token of [
-    "from 'expo-image-picker'",
-    'launchImageLibraryAsync',
-  ]) assert(mediaNative.includes(token), `Native media picker contract missing: ${token}`);
-
-  for (const token of [
-    "from 'expo-audio'",
-    'AudioModule.requestRecordingPermissionsAsync',
-    'useAudioRecorder',
-    'useAudioRecorderState',
-    'setAudioModeAsync',
-    'deactivateRecordingMode',
-  ]) assert(voiceProvider.includes(token), `Voice provider lifecycle contract missing: ${token}`);
-
-  assert(voiceWeb.includes("useVoiceCaptureProvider as useVoiceCapture"),
-    'Web Voice adapter must resolve through the shared provider capability.');
-  assert(voiceNative.includes("useVoiceCaptureProvider as useVoiceCapture"),
-    'Native Voice adapter must resolve through the shared provider capability.');
+    'MP-IH0',
+    '8 temporary exact debt edges',
+    '26 shared static assets',
+    'App-host dependencies',
+    'Production code is not modified by MP-IH0',
+    'src/modernization-preview/platform/**',
+    'src/modernization-preview/interaction/**',
+  ]) assert(isolationDoc.includes(token), `MP-IH0 isolation/evidence documentation missing: ${token}`);
 
   // Matrix documentation must distinguish source hardening from runtime/device evidence.
   for (const token of [
@@ -258,4 +219,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
+console.log('MP-IH0 treats production platform capability edges as temporary Preview isolation debt, not the target architecture.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

@@ -34,6 +34,8 @@ const required = [
   'src/modernization-preview/view-models/foodViewModel.ts',
   'src/modernization-preview/view-models/historyViewModel.ts',
   'src/modernization-preview/view-models/previewViewModels.test.ts',
+  'src/modernization-preview/testing/interactionHardeningScenarios.ts',
+  'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
   'src/modernization-preview/components/AppPatterns.tsx',
@@ -64,6 +66,8 @@ const required = [
   'src/app/(modernization-preview)/modernization.tsx',
   'src/app/(modernization-preview)/modernization.web.tsx',
   'scripts/setup-skia-web.mjs',
+  'scripts/validate-modernization-preview-boundary.mjs',
+  'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -79,6 +83,13 @@ function walk(directory) {
 
 const previewRoot = path.join(root, 'src/modernization-preview');
 const previewFiles = exists('src/modernization-preview') ? walk(previewRoot) : [];
+if (exists('scripts/validate-modernization-preview-boundary.mjs')) {
+  const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
+  for (const token of ['ts.createSourceFile', 'DISALLOWED_REPOSITORY_ROOTS', 'TEMPORARY_DEBT', 'SHARED_STATIC_ASSET_MANIFEST']) {
+    if (!boundaryValidator.includes(token)) fail(`Modernization Preview boundary validator is missing required ownership: ${token}`);
+  }
+}
+
 const forbiddenImports = [
   '@/stores/', '../stores/', '../../stores/',
   '@/data/firebase', '@/lib/firebase', 'firebase/', '@react-native-firebase',

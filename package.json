@@ -70,8 +70,9 @@
     "content:deployment:validate": "node ./scripts/validate-public-content.mjs",
     "expo:forward:validate": "node ./scripts/validate-expo-only-forward.mjs",
     "skia:web:setup": "node ./scripts/setup-skia-web.mjs",
-    "modernization:preview:source:validate": "node ./scripts/validate-modernization-preview.mjs",
-    "modernization:preview:test": "vitest run src/modernization-preview/state src/modernization-preview/view-models src/modernization-preview/foundation --pool=forks --poolOptions.forks.singleFork=true",
+    "modernization:preview:boundary:validate": "node ./scripts/validate-modernization-preview-boundary.mjs",
+    "modernization:preview:source:validate": "npm run modernization:preview:boundary:validate && node ./scripts/validate-modernization-preview.mjs",
+    "modernization:preview:test": "vitest run src/modernization-preview/state src/modernization-preview/view-models src/modernization-preview/foundation src/modernization-preview/testing --pool=forks --poolOptions.forks.singleFork=true",
     "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:cross-platform:validate && npm run modernization:preview:test && npm run expo:typecheck",
     "development:governance:validate": "node ./scripts/validate-development-governance.mjs",
     "modernization:preview:cross-platform:validate": "node ./scripts/validate-modernization-cross-platform.mjs"
