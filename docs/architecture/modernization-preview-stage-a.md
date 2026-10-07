@@ -24,6 +24,10 @@ The primary shared ownership stack is:
 - `FoodModalSummary`, `FoodNutritionBoxes` and `FoodDetailsPanel` for food modal presentation.
 - `BillboardText` inside `FoodModalContent.tsx` as the single overflow owner for food name/description marquee behavior.
 
+## Final architecture audit
+
+M7 final architecture findings and remaining evidence gates are recorded in `modernization-final-architecture-audit.md`. The audit closes the source-architecture remediation sequence without relabeling M6 runtime/device evidence as passed.
+
 ## Cross-platform hardening
 
 M6 adds explicit source/test ownership for desktop web, mobile web/installed PWA, iOS and Android. The detailed matrix and open runtime evidence gates live in `modernization-cross-platform-hardening.md`.

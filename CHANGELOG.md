@@ -1,3 +1,15 @@
+## 2026-10-07 — M7 final Modernization architecture audit
+
+- Completed the final source-architecture audit against live `main` after M0-M6.
+- Verified all eight Preview screens remain StyleSheet-free and do not directly own provider SDKs/browser device mechanics or production Firebase/Brain/billing/auth responsibilities.
+- Verified the approved Today baseline remains byte-for-byte unchanged from the M1 checkpoint.
+- Verified shared UI ownership, overlay routing, semantic Preview view models, cross-platform capabilities, retired-helper cleanup and generated-native-root hygiene remain intact.
+- Rated source-architecture readiness at 9.2/10: no new application-code corrective is required to close M7.
+- Kept M6 browser/PWA/iOS/Android runtime/device evidence explicitly Pending; source hardening is not runtime certification.
+- Recorded future migration risk: Preview semantic fixtures/view models must map to real production outputs rather than become a second production authority.
+- Recorded one separate non-blocking UI parity follow-up: Quick Log Library still uses the shared `Show More / Show Less` contract rather than the previously approved `View All / View Less` behavior.
+- No application code, domain logic, Firebase, billing, auth, persistence, platform capability, dependency or lockfile behavior changed in M7.
+
 ## 2026-10-07 — M6 cross-platform hardening matrix
 
 - Added an explicit Modernization hardening matrix for desktop web, mobile web/installed PWA, iOS and Android, separating source hardening from still-pending runtime/device evidence.

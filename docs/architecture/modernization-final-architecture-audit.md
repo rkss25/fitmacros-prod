@@ -1,0 +1,209 @@
+# Modernization Preview — M7 final architecture audit
+
+Updated: 2026-10-07
+
+Audited source of truth: `5d90f4c2e72b48cfb39aa5d793f84a547b8b9186`
+
+## Executive verdict
+
+The Modernization Preview source architecture is ready to exit the M0-M7 remediation sequence.
+
+**Source-architecture readiness: 9.2 / 10.**
+
+The remaining risk is not duplicate ownership or layer confusion. The main open gate is real-environment evidence: desktop browser, mobile browser/installed PWA, iOS and Android runtime/device validation from M6 is still Pending.
+
+This audit does **not** certify production migration, native release, Firebase deployment, store submission, provider-console readiness, or real-device runtime behavior.
+
+## M0-M6 remediation status
+
+| Phase | Verified result |
+| --- | --- |
+| M0 — Engineering constitution | Complete. Current source-of-truth, shared-owner-first, React Native-first, Preview isolation and two-workflow rules are established and guarded. |
+| M1 — Shared foundation ownership | Complete. `ModalComposerShell` is the centered modal owner; `PreviewOverlayHost` is routing-only; focused overlay modules consume shared foundations. |
+| M2 — Cross-platform capability boundaries | Complete at source level. Camera/media/audio/keyboard provider mechanics live behind `src/platform/**` capability owners. |
+| M3 — Semantic / view-model boundaries | Complete. Insights/Simulator semantics, Food Top Picks ranking and History aggregation/fallback semantics are outside renderers in deterministic Preview view models. |
+| M4 — Caller consolidation | Complete for verified duplicates. Search consumes `NavigationRow`; Manual Food consumes `ToggleSettingRow`; generic detail/status rows legitimately continue to consume `RecordRowShell`. |
+| M5 — Dead code / legacy workflow cleanup | Complete. Repository-local StackBlitz sync and ZIP helper scripts are gone; exceptional delivery guidance remains non-destructive. |
+| M6 — Cross-platform hardening matrix | Source hardening complete. Shared modal geometry and Bottom Nav safe-area ownership are guarded; runtime/device evidence remains Pending. |
+
+## Verified source findings
+
+### 1. Screen ownership is clean
+
+All eight Preview screen files are currently free of local `StyleSheet.create()` ownership.
+
+They also do not directly import Camera, Audio, Image Picker, Firebase, billing, production Brain/runtime owners or browser provider mechanics.
+
+The screen layer is therefore primarily route/page composition, local display state, interaction dispatch and binding to shared components/view models.
+
+`PreviewDeepPageScreen.tsx` still imports `RecordRowShell` directly. This is intentional and valid: its remaining direct uses are generic detail/status/fixture rows where `RecordRowShell` itself is the canonical semantic skeleton. M4 correctly avoided creating artificial wrapper components solely to hide that import.
+
+### 2. Today remains the calibration baseline
+
+`src/modernization-preview/screens/PreviewHomeScreen.tsx` has the same Git blob SHA at M7 as it had at the published M1 checkpoint:
+
+`2d0474c9d5cb2ac9014378e3edd4aae608ee702f`
+
+The architecture remediation therefore did not silently rewrite the approved Today baseline while consolidating other screens.
+
+### 3. Shared UI ownership is substantially converged
+
+Current Preview source contains:
+
+- 8 screen files
+- 37 shared component files
+- 11 foundation files
+- 6 Preview view-model/test files
+
+Key semantic owners remain singular:
+
+- `SelectionTrack` / `SelectionPill` for selection movement/pills
+- `PreviewSurface` for reusable surfaces
+- `RecordSection -> RecordList -> RecordRowShell` for record/list structure
+- `FoodEntryRow`, `WeightEntryRow`, `DailyBreakdownRow` for domain-aware row presentation
+- `NavigationRow` for destination rows
+- `ToggleSettingRow` for label/detail/switch settings
+- `ModalComposerShell` for centered modal geometry
+- `ConfirmationDialogShell` for confirmation specialization
+- `AnchoredPopover` for lightweight anchored menus
+- `FormControl` for form-control geometry
+- `AuthenticatedScreenShell` for authenticated page chrome/scroll/floating-nav clearance
+
+No retired `ComposerLayout`, `BottomSheetShell`, `NativeDatePickerLauncher` or Preview-owned `useVisualKeyboardViewport` implementation is present.
+
+### 4. Overlay ownership is correctly split
+
+`PreviewOverlayHost` contains routing/state handoff rather than concrete Search/Food/History/confirmation UI.
+
+Focused modules own their feature presentation while consuming shared modal/record/form primitives.
+
+The canonical raw React Native `Modal` lives in the shared overlay foundation. Feature overlays do not create independent modal geometry systems.
+
+### 5. Semantic/view-model boundaries are clean
+
+The Preview view-model layer contains:
+
+- `semanticFixtures.ts`
+- `insightsViewModel.ts`
+- `projectionViewModel.ts`
+- `foodViewModel.ts`
+- `historyViewModel.ts`
+- focused regression tests
+
+None of these files import production Brain engine, production Insights/Projection feature runtime, authenticated stores, Firebase, billing or entitlement ownership.
+
+The renderers no longer contain the audited pre-M3 semantic owners such as:
+
+- hard-coded Overall Progress score/status construction
+- trend dataset/KPI derivation
+- Simulator reachability/projection-path semantics
+- Top Picks ranking/time-of-day scoring
+- History daily aggregation/synthetic fallback generation
+
+This is the correct Preview boundary: deterministic mock semantic output shaped for presentation, without pretending to be production Brain authority.
+
+### 6. Platform capability boundaries are clean
+
+Provider/platform mechanics verified under `src/platform/**` include:
+
+- Camera web/native implementations
+- media-picker web/native implementations
+- Audio/Voice provider lifecycle
+- keyboard viewport web/native implementations
+
+Preview Camera and Voice presentation consume those boundaries and do not import `expo-camera`, `expo-audio` or `expo-image-picker` directly.
+
+Browser visual-viewport mechanics remain in the web keyboard capability. Native keyboard/camera implementations remain browser-free.
+
+The small browser API usage that remains inside shared overlay/shell presentation is presentation-specific behavior such as Escape-key modal dismissal or installed-PWA display-mode detection, not provider/device ownership leakage.
+
+### 7. Repository hygiene from M5 remains intact
+
+The following retired local-delivery helpers are absent:
+
+- `scripts/package-local-repo-zip.sh`
+- `scripts/stackblitz-hard-sync.mjs`
+- `scripts/stackblitz-sync-status.mjs`
+
+Generated `ios/` and `android/` roots are not tracked.
+
+No retired modal/keyboard/date-picker compatibility owners were found in the current tree.
+
+### 8. Cross-platform source hardening is explicit
+
+M6 added dedicated source/test ownership for:
+
+- shared modal viewport clamping
+- short/landscape Voice geometry
+- Bottom Nav safe-area offset
+- desktop/mobile/PWA/native platform matrix rules
+
+The normal Preview validation path now includes the dedicated cross-platform source validator and foundation regression tests.
+
+This is strong source evidence, but it must remain distinct from actual environment evidence.
+
+## Open items and residual risk
+
+### A. Real cross-platform runtime evidence — HIGH priority, not a source-architecture defect
+
+The M6 matrix still requires real execution on:
+
+- Desktop web
+- Mobile web / installed PWA
+- iOS
+- Android
+
+Important flows include Camera Photo, Barcode, image library, Voice permission/record/transcribe lifecycle, keyboard opening/closing, orientation/landscape behavior, modal dismissal, safe-area clearance, native Back behavior and touched-scope accessibility/console noise.
+
+Until this is run, the Preview should be described as **source-hardened**, not cross-platform runtime-certified.
+
+### B. Preview mock-to-production contract migration — MEDIUM future migration risk
+
+Preview view models intentionally remain isolated deterministic mocks. When production migration begins, they must be replaced or adapted to canonical production view-model/domain outputs.
+
+Do not promote Preview fixture values, mock scores, mock guidance or mock projection outcomes into production authority.
+
+### C. Large shared modules — LOW maintainability risk
+
+`Overlays.tsx` remains a broad shared module containing centered modal/popover foundations plus Camera presentation. Its responsibilities are not currently duplicated, so this is not a correctness blocker.
+
+If future churn makes the file difficult to review, it may be reorganized into smaller shared-owner files without creating new semantic owners. No split is required solely for file-size aesthetics.
+
+### D. Historical documentation — LOW governance risk
+
+Historical/archive documentation remains intentionally preserved. Active engineering constitution/current architecture docs must continue to be treated as authoritative over old phase narratives.
+
+### E. Separate UI parity backlog — non-blocking for architecture
+
+Current Quick Log Library paging still uses the shared `Show More / Show Less` RecordList contract.
+
+The previously approved product/UI direction calls for `View All / View Less` in the Quick Log Library with all rows shown by View All. That remains a separate presentation/interaction follow-up and is not evidence of duplicate ownership.
+
+## Architecture invariants to preserve after M7
+
+1. Search before creating a component/owner.
+2. One semantic owner per reusable responsibility.
+3. Screens compose; shared components own reusable structure/geometry.
+4. UI consumes semantic outputs; it does not invent Brain/domain rules.
+5. Platform/provider mechanics stay behind capability boundaries.
+6. Preview remains isolated from production writes/auth/billing/Firebase/Brain runtime.
+7. Today stays the calibration baseline unless explicitly redesigned.
+8. Runtime evidence is never inferred from source validation.
+9. Production migration should reuse the approved shared skeletons rather than fork new screen-specific equivalents.
+10. GitHub `main` remains source of truth under the two approved development workflows.
+
+## M7 conclusion
+
+No new application-code corrective is required to close the architecture remediation sequence.
+
+The M0-M7 work has changed the primary architectural risk from **duplicate/ambiguous ownership** to the much healthier next-stage risk of **runtime validation and controlled production integration**.
+
+The recommended next step is therefore **not another broad refactor**.
+
+Proceed with:
+
+1. the outstanding M6 real-environment validation campaign;
+2. review/fix only failures demonstrated by that evidence;
+3. then plan the production modernization migration screen-by-screen and shared-owner-first, preserving the architecture established here.
+
+M7 is complete when this audit is published without relabeling the still-pending runtime/device gates as passed.
