@@ -62,6 +62,22 @@ Barcode manual entry no longer owns a feature-specific keyboard inset rule. Its 
 
 These changes remain source hardening only. Browser/device runtime evidence below remains Pending.
 
+### MP-IH4 shared form/modal/page focus ownership
+
+Ordinary input-bearing Preview shells now consume the shared focus-aware scroll owner:
+
+- AuthLoginShell
+- AuthenticatedScreenShell
+- DeepPageShell
+- ModalComposerShell
+- OnboardingFrame
+
+FormControl requests the shared reveal contract on focus. Existing consumers therefore inherit focus visibility without adding screen-local keyboard handling.
+
+The authenticated shell preserves its existing section-jump and Bottom Nav scroll behavior through the same cross-platform ScrollView-compatible ref contract.
+
+Specialized Voice composer geometry remains explicitly deferred to MP-IH5 rather than being mixed into this shared-shell migration.
+
 ## Required runtime evidence
 
 M6 source hardening is not the final runtime/device gate. The following evidence remains Pending:

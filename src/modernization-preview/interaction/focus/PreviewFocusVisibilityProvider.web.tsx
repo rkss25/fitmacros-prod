@@ -34,6 +34,16 @@ function isEditableElement(element: Element | null): element is HTMLElement {
   return element instanceof HTMLElement && element.isContentEditable;
 }
 
+function findNearestScrollOwner(
+  activeElement: HTMLElement,
+  owners: Iterable<HTMLElement>,
+) {
+  const candidates = [...owners].filter((candidate) => candidate.contains(activeElement));
+  return candidates.find((candidate) => (
+    !candidates.some((other) => other !== candidate && candidate.contains(other))
+  )) ?? candidates[0] ?? null;
+}
+
 export function PreviewFocusVisibilityProvider({ children }: { children: ReactNode }) {
   const viewport = usePreviewViewport();
   const ownersRef = useRef(new Map<string, HTMLElement>());
@@ -65,7 +75,7 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
     const activeElement = document.activeElement;
     if (!isEditableElement(activeElement)) return;
 
-    const owner = [...ownersRef.current.values()].find((candidate) => candidate.contains(activeElement));
+    const owner = findNearestScrollOwner(activeElement, ownersRef.current.values());
     if (!owner) return;
 
     const lastUserScrollAt = recentUserScrollRef.current.get(owner) || 0;
@@ -96,18 +106,21 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
     });
   }, [viewport.safeVisibleRect]);
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return undefined;
-    const reveal = () => window.requestAnimationFrame(revealActiveElement);
-    document.addEventListener('focusin', reveal);
-    return () => document.removeEventListener('focusin', reveal);
+  const requestFocusedControlReveal = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.requestAnimationFrame(revealActiveElement);
   }, [revealActiveElement]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    window.requestAnimationFrame(revealActiveElement);
+    if (typeof document === 'undefined') return undefined;
+    document.addEventListener('focusin', requestFocusedControlReveal);
+    return () => document.removeEventListener('focusin', requestFocusedControlReveal);
+  }, [requestFocusedControlReveal]);
+
+  useEffect(() => {
+    requestFocusedControlReveal();
   }, [
-    revealActiveElement,
+    requestFocusedControlReveal,
     viewport.keyboard.visible,
     viewport.safeVisibleRect.bottom,
     viewport.safeVisibleRect.height,
@@ -120,7 +133,10 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
     }
   }, []);
 
-  const value = useMemo(() => ({ registerScrollOwner }), [registerScrollOwner]);
+  const value = useMemo(
+    () => ({ registerScrollOwner, requestFocusedControlReveal }),
+    [registerScrollOwner, requestFocusedControlReveal],
+  );
 
   return (
     <PreviewFocusVisibilityContext.Provider value={value}>

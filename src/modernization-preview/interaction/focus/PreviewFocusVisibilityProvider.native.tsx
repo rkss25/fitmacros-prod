@@ -1,14 +1,15 @@
-import { type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import { PreviewFocusVisibilityContext } from './PreviewFocusVisibilityContext';
 
-const nativeRegistration = {
-  registerScrollOwner: () => () => undefined,
-} as const;
-
 export function PreviewFocusVisibilityProvider({ children }: { children: ReactNode }) {
+  const value = useMemo(() => ({
+    registerScrollOwner: () => () => undefined,
+    requestFocusedControlReveal: () => undefined,
+  }), []);
+
   return (
-    <PreviewFocusVisibilityContext.Provider value={nativeRegistration}>
+    <PreviewFocusVisibilityContext.Provider value={value}>
       {children}
     </PreviewFocusVisibilityContext.Provider>
   );

@@ -3,6 +3,7 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewFocusVisibilityRegistration } from '../interaction/focus/PreviewFocusVisibilityContext';
 import { PreviewText } from './PreviewText';
 
 type NativeTextInputProps = ComponentProps<typeof TextInput>;
@@ -13,6 +14,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   error?: string;
 }>(({ label, helper, error, style, onFocus, onBlur, ...props }, ref) => {
   const theme = usePreviewTheme();
+  const { requestFocusedControlReveal } = usePreviewFocusVisibilityRegistration();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.stack}>
@@ -23,6 +25,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
+          requestFocusedControlReveal();
         }}
         onBlur={(event) => {
           setFocused(false);

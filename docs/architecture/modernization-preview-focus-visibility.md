@@ -1,5 +1,7 @@
 # Modernization Preview — MP-IH3 focused-control visibility contract
 
+> Historical phase record. MP-IH4 later migrated the ordinary shared form/modal/page shells onto this focus contract; current shared-owner status is documented in `modernization-preview-shared-focus-migration.md`.
+
 Updated: 2026-10-07
 
 Source baseline entering phase: 84270f97d85295e6b60aaaebca98669607b800c4

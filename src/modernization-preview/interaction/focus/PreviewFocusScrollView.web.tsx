@@ -9,20 +9,21 @@ import {
 import { ScrollView } from 'react-native';
 
 import { usePreviewFocusVisibilityRegistration } from './PreviewFocusVisibilityContext';
+import type { PreviewFocusScrollViewRef } from './PreviewFocusScrollView.types';
 
 type PreviewFocusScrollViewProps = ComponentProps<typeof ScrollView> & {
   focusOwnerId: string;
 };
 
 function assignForwardedRef(
-  forwardedRef: ForwardedRef<ScrollView>,
-  value: ScrollView | null,
+  forwardedRef: ForwardedRef<PreviewFocusScrollViewRef>,
+  value: PreviewFocusScrollViewRef | null,
 ) {
   if (typeof forwardedRef === 'function') forwardedRef(value);
   else if (forwardedRef) forwardedRef.current = value;
 }
 
-export const PreviewFocusScrollView = forwardRef<ScrollView, PreviewFocusScrollViewProps>(
+export const PreviewFocusScrollView = forwardRef<PreviewFocusScrollViewRef, PreviewFocusScrollViewProps>(
   function PreviewFocusScrollView({ focusOwnerId, ...props }, forwardedRef) {
     const { registerScrollOwner } = usePreviewFocusVisibilityRegistration();
     const unregisterRef = useRef<(() => void) | null>(null);
@@ -36,7 +37,7 @@ export const PreviewFocusScrollView = forwardRef<ScrollView, PreviewFocusScrollV
         unregisterRef.current = registerScrollOwner(focusOwnerId, candidate);
       }
 
-      assignForwardedRef(forwardedRef, instance);
+      assignForwardedRef(forwardedRef, instance as PreviewFocusScrollViewRef | null);
     }, [focusOwnerId, forwardedRef, registerScrollOwner]);
 
     useEffect(() => () => unregisterRef.current?.(), []);

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { BackHandler, Image, Platform, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -8,6 +8,8 @@ import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
+import type { PreviewFocusScrollViewRef } from '../interaction/focus/PreviewFocusScrollView.types';
 import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
 import type { PreviewPrimaryRoute } from '../state/types';
@@ -128,7 +130,8 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
   const standaloneWeb = useStandaloneDisplayMode();
   const { width } = usePreviewViewport().layout;
   const content = (
-    <ScrollView
+    <PreviewFocusScrollView
+      focusOwnerId="auth-login"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
@@ -141,7 +144,7 @@ export function AuthLoginShell({ children }: { children: ReactNode }) {
       ]}
     >
       <View style={styles.loginInner}>{children}</View>
-    </ScrollView>
+    </PreviewFocusScrollView>
   );
   return Platform.OS === 'web' && !standaloneWeb ? <PublicSiteChrome>{content}</PublicSiteChrome> : content;
 }
@@ -354,7 +357,7 @@ export function AuthenticatedScreenShell({
     + (bottomDock ? 54 : 0);
   const [navShrunken, setNavShrunken] = useState(false);
   const lastScrollY = useRef(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<PreviewFocusScrollViewRef>(null);
   const scrollSnapshotRef = useRef<AuthenticatedScrollSnapshot>({
     y: 0,
     viewportHeight: 0,
@@ -511,8 +514,9 @@ export function AuthenticatedScreenShell({
     <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
       <AuthenticatedTopNav />
       <AuthenticatedScrollFocusContext.Provider value={scrollController}>
-        <ScrollView
+        <PreviewFocusScrollView
           ref={scrollRef}
+          focusOwnerId={`authenticated:${activeRoute}`}
           nativeID="fitmacros-preview-scroll-container"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -539,7 +543,7 @@ export function AuthenticatedScreenShell({
           ]}
         >
           {children}
-        </ScrollView>
+        </PreviewFocusScrollView>
 
         {bottomDock ? (
           <View
@@ -614,7 +618,8 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
           <View style={styles.deepSpacer} />
         </View>
       </View>
-      <ScrollView
+      <PreviewFocusScrollView
+        focusOwnerId={`deep-page:${title}`}
         nativeID="fitmacros-preview-deep-scroll-container"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -628,7 +633,7 @@ export function DeepPageShell({ title, children }: { title: string; children: Re
         ]}
       >
         {children}
-      </ScrollView>
+      </PreviewFocusScrollView>
     </View>
   );
 }

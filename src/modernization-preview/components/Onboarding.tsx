@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
 import { previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
 import { Button, IconButton } from './Button';
 import { FormControl } from './FormControl';
 import { PreviewText } from './PreviewText';
@@ -44,9 +45,14 @@ export function OnboardingFrame({
           <PreviewText variant="caption" tone="muted" style={styles.stepCount}>{currentStep}/{totalSteps}</PreviewText>
         </View>
 
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <PreviewFocusScrollView
+          focusOwnerId={`onboarding:${currentStep}`}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}
+        >
           {children}
-        </ScrollView>
+        </PreviewFocusScrollView>
 
         {showAction ? (
           <View style={styles.actionRail}>

@@ -44,9 +44,11 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/focusVisibilityArchitecture.test.ts',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
+  'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
@@ -55,6 +57,7 @@ const requiredFiles = [
   'docs/architecture/modernization-preview-platform-localization.md',
   'docs/architecture/modernization-preview-viewport-model.md',
   'docs/architecture/modernization-preview-focus-visibility.md',
+  'docs/architecture/modernization-preview-shared-focus-migration.md',
 ];
 
 for (const file of requiredFiles) {
@@ -65,6 +68,8 @@ if (!failures.length) {
   const rootSource = read('src/modernization-preview/PreviewRoot.tsx');
   const shells = read('src/modernization-preview/components/Shells.tsx');
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  const formControl = read('src/modernization-preview/components/FormControl.tsx');
+  const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
   const onboarding = read('src/modernization-preview/components/Onboarding.tsx');
   const controls = read('src/modernization-preview/components/Controls.tsx');
@@ -92,12 +97,15 @@ if (!failures.length) {
   const focusLift = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx');
   const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
   const focusModelTest = read('src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts');
+  const focusScrollTypes = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts');
+  const sharedFocusOwnerMigrationTest = read('src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts');
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
   const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
   const platformLocalizationDoc = read('docs/architecture/modernization-preview-platform-localization.md');
   const viewportModelDoc = read('docs/architecture/modernization-preview-viewport-model.md');
   const focusVisibilityDoc = read('docs/architecture/modernization-preview-focus-visibility.md');
+  const sharedFocusMigrationDoc = read('docs/architecture/modernization-preview-shared-focus-migration.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -382,6 +390,58 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(focusVisibilityDoc.includes(token), `MP-IH3 focus-visibility documentation missing: ${token}`);
 
+  for (const token of [
+    'requestFocusedControlReveal',
+    'usePreviewFocusVisibilityRegistration',
+  ]) assert(formControl.includes(token), `MP-IH4 FormControl focus integration missing: ${token}`);
+
+  for (const token of [
+    'PreviewFocusScrollView',
+    'PreviewFocusScrollViewRef',
+    'focusOwnerId="auth-login"',
+    'focusOwnerId={`authenticated:${activeRoute}`}',
+    'focusOwnerId={`deep-page:${title}`}',
+  ]) assert(shells.includes(token), `MP-IH4 shared shell focus owner missing: ${token}`);
+  assert(!shells.includes('<ScrollView'), 'MP-IH4 shared shells must not restore ordinary ScrollView ownership.');
+
+  for (const token of [
+    'PreviewFocusScrollView',
+    'const modalFocusOwnerId = useId()',
+    'focusOwnerId={`modal:${modalFocusOwnerId}`}',
+  ]) assert(overlays.includes(token), `MP-IH4 ModalComposerShell focus owner missing: ${token}`);
+  assert(!overlays.includes('<ScrollView'), 'MP-IH4 ModalComposerShell must not restore ordinary ScrollView ownership.');
+
+  for (const token of [
+    'PreviewFocusScrollView',
+    'focusOwnerId={`onboarding:${currentStep}`}',
+  ]) assert(onboardingUi.includes(token), `MP-IH4 Onboarding focus owner missing: ${token}`);
+  assert(!onboardingUi.includes('<ScrollView'), 'MP-IH4 OnboardingFrame must not restore ordinary ScrollView ownership.');
+
+  for (const token of [
+    "import type { ScrollView } from 'react-native'",
+    'PreviewFocusScrollViewRef = ScrollView',
+  ]) assert(focusScrollTypes.includes(token), `MP-IH4 shared focus scroll ref contract missing: ${token}`);
+
+  for (const token of [
+    'routes FormControl focus through the shared reveal contract',
+    'shared Login, authenticated and deep-page shells canonical focus scroll owners',
+    'ModalComposerShell the focus-aware owner',
+    'OnboardingFrame own one focus-aware scroll surface',
+    'single cross-platform scroll ref contract',
+  ]) assert(sharedFocusOwnerMigrationTest.includes(token), `MP-IH4 shared-owner regression coverage missing: ${token}`);
+
+  for (const token of [
+    'MP-IH4',
+    'FormControl',
+    'AuthLoginShell',
+    'AuthenticatedScreenShell',
+    'DeepPageShell',
+    'ModalComposerShell',
+    'OnboardingFrame',
+    'MP-IH5',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(sharedFocusMigrationDoc.includes(token), `MP-IH4 shared-focus migration documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -442,5 +502,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH3 centralizes Preview focused-control reveal semantics under src/modernization-preview/interaction/focus/**.');
+console.log('MP-IH4 migrates shared Preview form/modal/page shells onto the canonical focus-aware scroll owner.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

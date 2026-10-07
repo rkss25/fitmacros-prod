@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
+import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import {
@@ -124,6 +125,7 @@ function CenteredModalShell({
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
+  const modalFocusOwnerId = useId();
   const { height: viewportHeight } = usePreviewViewport().layout;
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
@@ -263,7 +265,8 @@ function CenteredModalShell({
                 </View>
               ) : null}
 
-              <ScrollView
+              <PreviewFocusScrollView
+                focusOwnerId={`modal:${modalFocusOwnerId}`}
                 nestedScrollEnabled
                 directionalLockEnabled
                 scrollEnabled={contentScrollEnabled}
@@ -283,7 +286,7 @@ function CenteredModalShell({
                 showsVerticalScrollIndicator={false}
               >
                 {children}
-              </ScrollView>
+              </PreviewFocusScrollView>
 
               {footer ? (
                 <View style={[

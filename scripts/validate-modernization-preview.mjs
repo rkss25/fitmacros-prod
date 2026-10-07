@@ -58,9 +58,11 @@ const required = [
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityContext.ts',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
+  'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
   'src/modernization-preview/platform/platformIsolation.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
@@ -97,6 +99,7 @@ const required = [
   'docs/architecture/modernization-preview-platform-localization.md',
   'docs/architecture/modernization-preview-viewport-model.md',
   'docs/architecture/modernization-preview-focus-visibility.md',
+  'docs/architecture/modernization-preview-shared-focus-migration.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -294,6 +297,9 @@ if (exists('src/modernization-preview/components/FormControl.tsx')) {
   const formControl = read('src/modernization-preview/components/FormControl.tsx');
   if (!formControl.includes("focused ? theme.accent.base : theme.colors.border")) fail('Shared form controls must use a constant-width accent focus border.');
   if (!formControl.includes('fontSize: 16')) fail('Web form controls must keep a 16px input font to avoid iOS Safari focus zoom.');
+  for (const token of ['usePreviewFocusVisibilityRegistration', 'requestFocusedControlReveal', 'requestFocusedControlReveal();']) {
+    if (!formControl.includes(token)) fail(`MP-IH4 FormControl focus-reveal ownership is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
@@ -532,7 +538,8 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
 }
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
-  for (const token of ['AuthenticatedScrollFocusOptions', 'anchorY?: number', 'ensureVisible?: boolean', 'topGap?: number', 'safeViewportTop', 'options.ensureVisible', 'AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_BOTTOM_GAP = 24', 'Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP)', 'const scrollRef = useRef<ScrollView>(null)', 'programmaticScrollRef', 'programmaticScrollEndTimerRef', 'beginHumanScroll', 'scheduleProgrammaticScrollEnd', 'programmaticScrollRef.current = true', 'if (programmaticScrollRef.current)', 'lastScrollY.current = y', 'onScrollBeginDrag={beginHumanScroll}', 'onTouchStart={beginHumanScroll}', 'onMomentumScrollEnd', 'target.measureInWindow', 'targetHeight', 'hasAnchor', 'targetY - (options.anchorY as number)', 'safeViewportBottom', 'previewLayout.bottomNavHeight', 'navBottomOffset', 'targetBottom - safeViewportBottom', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={{ focusSection }}>']) if (!shells.includes(token)) fail(`Authenticated bottom-safe expand-focus scroll contract is missing: ${token}`);
+  for (const token of ['AuthenticatedScrollFocusOptions', 'anchorY?: number', 'ensureVisible?: boolean', 'topGap?: number', 'safeViewportTop', 'options.ensureVisible', 'AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_BOTTOM_GAP = 24', 'Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP)', 'const scrollRef = useRef<PreviewFocusScrollViewRef>(null)', 'programmaticScrollRef', 'programmaticScrollEndTimerRef', 'beginHumanScroll', 'scheduleProgrammaticScrollEnd', 'programmaticScrollRef.current = true', 'if (programmaticScrollRef.current)', 'lastScrollY.current = y', 'onScrollBeginDrag={beginHumanScroll}', 'onTouchStart={beginHumanScroll}', 'onMomentumScrollEnd', 'target.measureInWindow', 'targetHeight', 'hasAnchor', 'targetY - (options.anchorY as number)', 'safeViewportBottom', 'previewLayout.bottomNavHeight', 'navBottomOffset', 'targetBottom - safeViewportBottom', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={scrollController}>', 'focusOwnerId="auth-login"', 'focusOwnerId={`authenticated:${activeRoute}`}', 'focusOwnerId={`deep-page:${title}`}']) if (!shells.includes(token)) fail(`Authenticated/shared-shell focus-aware scroll contract is missing: ${token}`);
+  if (shells.includes('<ScrollView') || shells.includes('useRef<ScrollView>')) fail('Shared Login/authenticated/deep shells must not restore ordinary ScrollView ownership after MP-IH4.');
   for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'tapPopEnabled', 'tapPopEnabled={!shrunken}', 'if (tapPopEnabled)', 'triggerPreviewTapPop(scale, motion.reducedMotion)', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
     if (!shells.includes(token)) fail(`Authenticated shell interaction contract is missing: ${token}`);
   }
@@ -1393,12 +1400,13 @@ if (exists('src/modernization-preview/components/Auth.tsx')) {
 if (exists('src/modernization-preview/components/Onboarding.tsx')) {
   const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
   for (const token of ['OnboardingFrame', 'OnboardingQuestionHeader', 'OnboardingBody', 'OnboardingTextInput', 'OnboardingMetricInput', 'OnboardingChoiceGrid', 'OnboardingProcessingState', 'OnboardingRecommendedPlan', 'OnboardingWelcomeState']) if (!onboardingUi.includes(`export function ${token}`)) fail(`Shared onboarding pattern is missing: ${token}`);
-  for (const token of ['SelectionCard', 'SelectionIndicator']) if (!onboardingUi.includes(token)) fail(`Onboarding selection must consume shared selection-card ownership: ${token}`);
+  for (const token of ['SelectionCard', 'SelectionIndicator', 'PreviewFocusScrollView', 'focusOwnerId={`onboarding:${currentStep}`}']) if (!onboardingUi.includes(token)) fail(`Onboarding shared focus/selection ownership is missing: ${token}`);
+  if (onboardingUi.includes('<ScrollView')) fail('OnboardingFrame must not restore ordinary ScrollView ownership after MP-IH4.');
 }
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const sharedOverlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['PreviewSurface', 'variant="floating"', 'composerMotion']) if (!sharedOverlays.includes(token)) fail(`Shared overlay-surface ownership is missing: ${token}`);
-  for (const forbidden of ['theme.shadows.raised', 'backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border']) if (sharedOverlays.includes(forbidden)) fail(`Overlay shells must not reconstruct floating-surface styling: ${forbidden}`);
+  for (const token of ['PreviewSurface', 'variant="floating"', 'composerMotion', 'PreviewFocusScrollView', 'const modalFocusOwnerId = useId()', 'focusOwnerId={`modal:${modalFocusOwnerId}`}']) if (!sharedOverlays.includes(token)) fail(`Shared overlay/focus ownership is missing: ${token}`);
+  for (const forbidden of ['theme.shadows.raised', 'backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border', '<ScrollView']) if (sharedOverlays.includes(forbidden)) fail(`Overlay shells must not reconstruct retired styling/scroll ownership: ${forbidden}`);
 }
 
 const semanticViewModelFiles = [
