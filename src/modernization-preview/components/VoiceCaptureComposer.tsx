@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
+import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewAssistedFoodDraft } from '../state/types';
@@ -79,7 +80,9 @@ export function VoiceCaptureComposer({
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const stableViewportHeight = keyboardViewport.stableViewportHeight;
-  const voiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
+  const requestedVoiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
+  const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
+  const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
   const voiceModalTop = Math.max(previewSpacing.lg, (stableViewportHeight - voiceModalMinHeight) / 2);
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;

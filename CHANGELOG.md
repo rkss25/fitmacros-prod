@@ -1,3 +1,16 @@
+## 2026-10-07 — M6 cross-platform hardening matrix
+
+- Added an explicit Modernization hardening matrix for desktop web, mobile web/installed PWA, iOS and Android, separating source hardening from still-pending runtime/device evidence.
+- Added `foundation/modalGeometry.ts` as the shared viewport-clamp owner for centered modals and wired both `ModalComposerShell` and Voice Log to the same resolved height.
+- Fixed a short/landscape viewport mismatch where Voice keyboard-spacing math could use the requested 440–560px modal height even when the shared modal rendered at a smaller clamped height.
+- Added `foundation/crossPlatformLayout.ts` as the shared Bottom Nav safe-area offset owner and migrated both physical nav placement and authenticated content clearance to it.
+- Fixed installed-PWA safe-area handling so web contexts that report a bottom inset can clear the home indicator/system navigation while zero-inset desktop web retains the approved 18px gap.
+- Added representative foundation tests for desktop, portrait mobile, landscape mobile, extreme-short modal viewports, zero/small safe-area insets and home-indicator insets.
+- Added `modernization:preview:cross-platform:validate`, wired it into normal Preview validation and release source validation, and expanded Preview tests to include the foundation regression suite.
+- Hardened the existing Modernization source validator to require the new shared geometry owners instead of the retired inline modal calculations.
+- No Brain/domain semantics, Firebase, billing, auth, persistence, camera/voice provider ownership, product behavior, dependencies or lockfiles changed.
+- Runtime evidence for browsers/PWA/iOS/Android remains Pending and must not be relabeled as passed until actually exercised.
+
 ## 2026-10-07 — M5 dead code / legacy workflow cleanup
 
 - Proved the repository-local StackBlitz sync and local-repo ZIP helpers are not dependencies of active validation, release, deployment, Modernization, or product-runtime workflows.

@@ -1,0 +1,95 @@
+# Modernization Preview — cross-platform hardening matrix
+
+Updated: 2026-10-07
+
+## Purpose
+
+M6 verifies that the approved Modernization Preview architecture has explicit source ownership and regression guards for all four supported presentation targets:
+
+- Desktop web
+- Mobile web / installed PWA
+- iOS
+- Android
+
+This matrix is a **source-hardening and test contract**. Source validation does not establish runtime/device acceptance. Browser, installed-PWA, simulator, and physical-device evidence remains separate and must not be relabeled as passed until it is actually run.
+
+## Matrix
+
+| Area | Desktop web | Mobile web / installed PWA | iOS | Android | Source hardening | Runtime evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Responsive authenticated shell | max-width workspace + compact/wide gutters | same shared shell + compact gutter | same shared shell | same shared shell | Guarded | Pending |
+| Top/bottom safe areas | zero-inset desktop behavior preserved | Bottom Nav now honors reported PWA bottom inset | SafeArea insets drive top/bottom chrome | SafeArea insets drive top/bottom chrome | Guarded + regression test | Pending |
+| Bottom Nav interaction/accessibility | tab role + selected state | same | same | same | Guarded | Pending |
+| Modal geometry | shared viewport ratio/clamp | short/landscape clamp | same shared resolver | same shared resolver | Guarded + regression test | Pending |
+| Modal dismissal | Escape | Escape / handle | native Back + handle | native Back + handle | Guarded | Pending |
+| Camera Photo | web MediaStream path | web MediaStream path | Expo Camera + iOS lenses | Expo Camera | Guarded | Pending |
+| Barcode | Expo Camera web scanner callback | same + keyboard-safe manual entry | Expo Camera barcode callbacks | Expo Camera barcode callbacks | Guarded | Pending |
+| Photo library | Expo Image Picker web system chooser | browser/PWA system chooser | Expo Image Picker native library | Expo Image Picker native library | Guarded | Pending |
+| Voice capture | Expo Audio capability | same + visual viewport keyboard adaptation | Expo Audio native capability | Expo Audio native capability | Guarded | Pending |
+| Keyboard / viewport | visualViewport where present | visualViewport resize/scroll + offset compensation | native dimension-shrink fallback | native dimension-shrink fallback | Guarded | Pending |
+| Deep-page back | browser navigation UI | browser navigation UI | hardware BackHandler | hardware BackHandler | Guarded | Pending |
+| Accessibility basics | modal semantics, labels, tabs, switches, live region | same | same React Native semantics | same React Native semantics | Guarded | Pending |
+
+## M6 hardening changes
+
+### Shared modal viewport geometry
+
+`src/modernization-preview/foundation/modalGeometry.ts` is now the single pure resolver for modal max/min height inside the current viewport.
+
+Before M6, `ModalComposerShell` clamped its rendered height, but Voice Log calculated keyboard spacing from its larger requested minimum height. On short/landscape mobile viewports those two geometry models could disagree and over-lift the Voice composer.
+
+Both `ModalComposerShell` and `VoiceCaptureComposer` now consume the same resolver. Regression cases cover representative 900px desktop, 844px portrait mobile, 390px landscape mobile, and 180px extreme-short viewports.
+
+### Bottom Nav safe-area ownership
+
+`src/modernization-preview/foundation/crossPlatformLayout.ts` now owns Bottom Nav bottom offset.
+
+Desktop web with a zero safe-area inset keeps the approved 18px gap. Installed PWA/native contexts that report a larger bottom inset use that inset plus the existing 2px breathing room. The same resolved offset drives both physical Bottom Nav placement and authenticated content clearance.
+
+## Required runtime evidence
+
+M6 source hardening is not the final runtime/device gate. The following evidence remains Pending:
+
+### Desktop web
+
+- Login public chrome vs authenticated Preview navigation
+- responsive wide/narrow transitions
+- modal Escape dismissal
+- Search keyboard navigation
+- camera permission/capture/upload behavior where supported
+- Voice permission/record/transcribe lifecycle
+- no new console warnings in touched flows
+
+### Mobile web / installed PWA
+
+- iOS Safari and installed-PWA safe-area behavior
+- Android Chrome / installed-PWA bottom navigation clearance
+- Photo and Barcode camera permissions
+- Barcode keyboard opening/closing without guide drift
+- Voice typing/keyboard lift in portrait and landscape
+- orientation change and viewport restoration
+- modal drag/close behavior
+
+### iOS
+
+- safe areas on notched/home-indicator devices
+- hardware/software navigation behavior
+- Photo camera capture, flash, front/back switch and available lenses
+- Barcode scan and manual-entry keyboard
+- image library
+- Voice microphone permission, recording, cancel/stop/send, background/resume cleanup
+- portrait and landscape modal geometry
+
+### Android
+
+- safe areas/system navigation clearance
+- hardware Back behavior for deep pages and overlays
+- Photo camera capture/torch/front-back behavior
+- Barcode scan and manual-entry keyboard
+- image library
+- Voice microphone permission and lifecycle
+- portrait and landscape modal geometry
+
+## Acceptance rule
+
+The source column may be marked Guarded when the code/tests/validators are present. Runtime evidence stays Pending until the corresponding environment is actually exercised. M7 must preserve this distinction in the final architecture audit.

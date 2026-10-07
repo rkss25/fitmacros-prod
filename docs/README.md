@@ -7,7 +7,7 @@ Active documentation describes current code and engineering authority, not retir
 - `dev-rule/development-session-rules.md` — implementation and validation practice.
 - `dev-rule/development-workflows.md` — the two normal Git development workflows.
 - `architecture/repository-structure.md` — durable code ownership.
-- `architecture/modernization-preview-stage-a.md` and `architecture/modernization-preview-mockup-coverage.md` — Modernization Preview scope and traceability.
+- `architecture/modernization-preview-stage-a.md`, `architecture/modernization-preview-mockup-coverage.md`, and `architecture/modernization-cross-platform-hardening.md` — Modernization Preview architecture, traceability, and M6 cross-platform source/runtime evidence matrix.
 - `release/` — evidence-based release, readiness, and prelaunch guidance.
 - `.agents/skills/` — focused implementation, architecture/QA, orchestration, direct-GitHub, local-GitHub, and exceptional repository-delivery guidance.
 - `ads/` and `updates/` — current operational references; verify them against code before acting.

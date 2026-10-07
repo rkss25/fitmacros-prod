@@ -3,6 +3,7 @@ import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { resolvePreviewBottomNavOffset } from '../foundation/crossPlatformLayout';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -267,9 +268,7 @@ export function FloatingBottomNav({
   const insets = useSafeAreaInsets();
   const { dispatch } = usePreviewState();
   const { scale: navScale } = useBottomNavMotionValues();
-  const bottomOffset = Platform.OS === 'web'
-    ? previewLayout.bottomNavBottomGap
-    : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
+  const bottomOffset = resolvePreviewBottomNavOffset(insets.bottom);
 
   useEffect(() => {
     const target = shrunken ? previewLayout.bottomNavShrinkScale : 1;
@@ -343,9 +342,7 @@ export function AuthenticatedScreenShell({
   const { width } = useWindowDimensions();
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
-  const navBottomOffset = Platform.OS === 'web'
-    ? previewLayout.bottomNavBottomGap
-    : Math.max(previewLayout.bottomNavBottomGap, insets.bottom + 2);
+  const navBottomOffset = resolvePreviewBottomNavOffset(insets.bottom);
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);

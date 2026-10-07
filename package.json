@@ -40,7 +40,7 @@
     "ads:validate": "node ./scripts/validate-adsense-runtime.mjs",
     "button:validate": "node ./scripts/validate-button-contract.mjs",
     "domain:validate": "node ./scripts/validate-fitmacros-app-domain.mjs",
-    "release:validate": "npm run repo:hygiene:validate && npm run development:governance:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:source:validate && npm run expo:typecheck",
+    "release:validate": "npm run repo:hygiene:validate && npm run development:governance:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:source:validate && npm run modernization:preview:cross-platform:validate && npm run expo:typecheck",
     "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
     "observability:validate": "node ./scripts/validate-observability-release.mjs",
     "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs",
@@ -71,9 +71,10 @@
     "expo:forward:validate": "node ./scripts/validate-expo-only-forward.mjs",
     "skia:web:setup": "node ./scripts/setup-skia-web.mjs",
     "modernization:preview:source:validate": "node ./scripts/validate-modernization-preview.mjs",
-    "modernization:preview:test": "vitest run src/modernization-preview/state src/modernization-preview/view-models --pool=forks --poolOptions.forks.singleFork=true",
-    "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:test && npm run expo:typecheck",
-    "development:governance:validate": "node ./scripts/validate-development-governance.mjs"
+    "modernization:preview:test": "vitest run src/modernization-preview/state src/modernization-preview/view-models src/modernization-preview/foundation --pool=forks --poolOptions.forks.singleFork=true",
+    "modernization:preview:validate": "npm run modernization:preview:source:validate && npm run modernization:preview:cross-platform:validate && npm run modernization:preview:test && npm run expo:typecheck",
+    "development:governance:validate": "node ./scripts/validate-development-governance.mjs",
+    "modernization:preview:cross-platform:validate": "node ./scripts/validate-modernization-cross-platform.mjs"
   },
   "dependencies": {
     "@expo/ui": "~57.0.17",

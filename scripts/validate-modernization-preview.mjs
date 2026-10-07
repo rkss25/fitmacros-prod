@@ -18,6 +18,10 @@ const required = [
   'src/modernization-preview/foundation/theme.ts',
   'src/modernization-preview/foundation/icons.tsx',
   'src/modernization-preview/foundation/material.ts',
+  'src/modernization-preview/foundation/modalGeometry.ts',
+  'src/modernization-preview/foundation/modalGeometry.test.ts',
+  'src/modernization-preview/foundation/crossPlatformLayout.ts',
+  'src/modernization-preview/foundation/crossPlatformLayout.test.ts',
   'src/modernization-preview/assets/foodArtwork.ts',
   'src/modernization-preview/state/types.ts',
   'src/modernization-preview/state/fixtures.ts',
@@ -314,7 +318,7 @@ if (exists('src/components/ui/cameraHardwareControls.js') && exists('src/feature
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
-  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'previewModalGeometry.normalMaxHeightRatio', 'maxHeight: normalMaxHeight']) {
+  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight)', 'const resolvedMinHeight = modalViewportGeometry.minHeight', 'maxHeight: normalMaxHeight', 'minHeight: resolvedMinHeight']) {
     if (!overlays.includes(token)) fail(`Shared Preview modal composer contract is missing: ${token}`);
   }
   for (const token of [
@@ -694,7 +698,7 @@ if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from '../../platform/audio/useVoiceCapture'", "from '../../platform/keyboard/useKeyboardViewport'", 'useVoiceCapture(100)', 'useKeyboardViewport(viewportHeight)', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'keyboardViewport.keyboardInset', 'keyboardViewport.viewportOffsetTop', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../../platform/audio/useVoiceCapture'", "from '../../platform/keyboard/useKeyboardViewport'", 'useVoiceCapture(100)', 'useKeyboardViewport(viewportHeight)', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'keyboardViewport.keyboardInset', 'keyboardViewport.viewportOffsetTop', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
   for (const forbidden of ["from 'expo-audio'", 'AudioModule', 'RecordingPresets', 'setAudioModeAsync', 'useAudioRecorder', 'useAudioRecorderState', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()', 'requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch']) {
@@ -1022,6 +1026,10 @@ if (exists('src/modernization-preview/state/onboardingModel.ts')) {
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('hardwareBackPress')) fail('DeepPageShell must support native back behavior.');
+  for (const token of ['resolvePreviewBottomNavOffset', 'resolvePreviewBottomNavOffset(insets.bottom)']) {
+    if (!shells.includes(token)) fail(`Authenticated shell safe-area hardening is missing: ${token}`);
+  }
+  if ((shells.match(/resolvePreviewBottomNavOffset\(insets\.bottom\)/g) || []).length < 2) fail('Bottom Nav safe-area resolution must drive both nav placement and content clearance.');
 }
 if (exists('src/modernization-preview/components/PreviewSearchOverlay.tsx')) {
   const searchOverlay = read('src/modernization-preview/components/PreviewSearchOverlay.tsx');
@@ -1528,7 +1536,8 @@ for (const file of ['src/modernization-preview/components/FoodWorkspace.tsx', 's
 if (exists('package.json')) {
   const packageJson = read('package.json');
   if (!packageJson.includes('"expo-audio": "~57.0.5"')) fail('Voice Log requires the SDK-57 expo-audio dependency.');
-  if (!packageJson.includes('vitest run src/modernization-preview/state src/modernization-preview/view-models')) fail('Modernization Preview tests must include semantic view-model coverage.');
+  if (!packageJson.includes('vitest run src/modernization-preview/state src/modernization-preview/view-models src/modernization-preview/foundation')) fail('Modernization Preview tests must include state, semantic view-model, and cross-platform foundation coverage.');
+  if (!packageJson.includes('modernization:preview:cross-platform:validate')) fail('Modernization Preview must expose the M6 cross-platform hardening validator.');
 }
 if (exists('app.config.ts')) {
   const appConfig = read('app.config.ts');

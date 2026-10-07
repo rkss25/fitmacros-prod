@@ -3,7 +3,8 @@ import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, P
 import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { previewControlSizes, previewModalGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
+import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -126,13 +127,9 @@ function CenteredModalShell({
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
   const effectiveViewportHeight = viewportHeightOverride ?? viewportHeight;
-  const normalMaxHeight = Math.max(
-    previewModalGeometry.minimumHeight,
-    Math.min(
-      effectiveViewportHeight - previewSpacing.lg * 2,
-      Math.round(effectiveViewportHeight * previewModalGeometry.normalMaxHeightRatio),
-    ),
-  );
+  const modalViewportGeometry = resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight);
+  const normalMaxHeight = modalViewportGeometry.maxHeight;
+  const resolvedMinHeight = modalViewportGeometry.minHeight;
   const scrim = theme.colors.scrim;
   const resolvedHeaderDivider = headerDivider ?? variant !== 'confirmation';
   const resolvedFooterDivider = footerDivider ?? variant !== 'confirmation';
@@ -205,7 +202,7 @@ function CenteredModalShell({
             {
               maxWidth,
               maxHeight: normalMaxHeight,
-              minHeight: minHeight !== undefined ? Math.min(minHeight, normalMaxHeight) : undefined,
+              minHeight: resolvedMinHeight,
               transform: [{ translateY: dragY }],
             },
           ]}
@@ -219,7 +216,7 @@ function CenteredModalShell({
               variant="floating"
               style={[
                 styles.composerPanel,
-                minHeight !== undefined && { minHeight: Math.min(minHeight, normalMaxHeight) },
+                resolvedMinHeight !== undefined && { minHeight: resolvedMinHeight },
                 variant === 'details' && styles.detailsPanel,
                 variant === 'confirmation' && styles.confirmationPanel,
               ]}

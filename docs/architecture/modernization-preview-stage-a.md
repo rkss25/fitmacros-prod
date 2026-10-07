@@ -24,6 +24,17 @@ The primary shared ownership stack is:
 - `FoodModalSummary`, `FoodNutritionBoxes` and `FoodDetailsPanel` for food modal presentation.
 - `BillboardText` inside `FoodModalContent.tsx` as the single overflow owner for food name/description marquee behavior.
 
+## Cross-platform hardening
+
+M6 adds explicit source/test ownership for desktop web, mobile web/installed PWA, iOS and Android. The detailed matrix and open runtime evidence gates live in `modernization-cross-platform-hardening.md`.
+
+Two shared geometry owners are now important:
+
+- `foundation/modalGeometry.ts` clamps modal height to the actual available viewport and is consumed by both `ModalComposerShell` and Voice keyboard-spacing calculations, preventing short/landscape viewports from using two different modal-height models.
+- `foundation/crossPlatformLayout.ts` resolves Bottom Nav bottom offset from the reported safe-area inset. Desktop web with zero inset keeps the approved fixed gap; installed PWA/native contexts can use a larger home-indicator/system-navigation inset.
+
+Source guards are not runtime proof. M6 runtime/device evidence remains separately tracked as Pending until the corresponding browsers/devices are actually exercised.
+
 ## Authenticated scrolling
 
 `AuthenticatedScreenShell` owns the physical page `ScrollView`. It tracks physical content height and a logical content height that excludes structural bottom clearance. The logical height is what shared scroll-jump direction uses, so safe-area/navigation padding is not mistaken for meaningful content.
