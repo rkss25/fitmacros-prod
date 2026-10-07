@@ -63,11 +63,19 @@ const required = [
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
+  'src/modernization-preview/interaction/controls/rovingTabs.ts',
+  'src/modernization-preview/interaction/controls/rovingTabs.test.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts',
   'src/modernization-preview/interaction/lifecycle/specializedCaptureLifecycle.test.ts',
   'src/modernization-preview/interaction/modal/usePreviewOverlayDismiss.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.contract.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.web.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.web.test.ts',
+  'src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts',
+  'src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.native.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibilityArchitecture.test.ts',
   'src/modernization-preview/platform/platformIsolation.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
@@ -107,6 +115,7 @@ const required = [
   'docs/architecture/modernization-preview-focus-visibility.md',
   'docs/architecture/modernization-preview-shared-focus-migration.md',
   'docs/architecture/modernization-preview-specialized-capture-hardening.md',
+  'docs/architecture/modernization-preview-modal-accessibility-hardening.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -307,6 +316,9 @@ if (exists('src/modernization-preview/components/FormControl.tsx')) {
   for (const token of ['usePreviewFocusVisibilityRegistration', 'requestFocusedControlReveal', 'requestFocusedControlReveal();']) {
     if (!formControl.includes(token)) fail(`MP-IH4 FormControl focus-reveal ownership is missing: ${token}`);
   }
+  for (const token of ["'aria-invalid'", "'aria-describedby'", "'aria-errormessage'", 'nativeID={errorId}', 'accessibilityRole="alert"', 'accessibilityLiveRegion="polite"', 'nativeAccessibilityHint']) {
+    if (!formControl.includes(token)) fail(`MP-IH6 FormControl error accessibility contract is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/foundation/tokens.ts')) {
@@ -320,8 +332,33 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
   const controls = read('src/modernization-preview/components/Controls.tsx');
   for (const token of ['unifiedDateControl', 'SingleDateLauncher', 'DateRangeLauncher']) if (!controls.includes(token)) fail(`Shared date/range control contract is missing: ${token}`);
   if (!controls.includes('height: 44')) fail('Shared date navigator and quick-range control must use the same fixed 44px outer height.');
+  for (const token of ['usePreviewRovingTabList', 'resolvePreviewRovingTabIndex', 'resolvePreviewRovingTabTarget', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'tabIndex', 'onKeyDown']) {
+    if (!controls.includes(token)) fail(`MP-IH6 shared tab keyboard contract is missing: ${token}`);
+  }
   if (controls.includes("dateCenterPill, { backgroundColor: theme.accent.base }")) fail('Nutrients date label must remain neutral inside the shared date-navigation pill.');
   if (controls.includes("customSelected ? theme.accent.base : theme.accent.surface")) fail('Calendar actions must not keep the old greenish accent-surface background when inactive.');
+}
+
+if (exists('src/modernization-preview/components/PreviewSearchOverlay.tsx')) {
+  const searchOverlay = read('src/modernization-preview/components/PreviewSearchOverlay.tsx');
+  for (const token of ["const searchInputId = 'fitmacros-preview-search-input'", 'initialFocusTargetId={searchInputId}', 'nativeID={searchInputId}']) {
+    if (!searchOverlay.includes(token)) fail(`MP-IH6 Search initial-focus ownership is missing: ${token}`);
+  }
+  if (searchOverlay.includes('autoFocus')) fail('Preview Search must not restore local autoFocus after MP-IH6.');
+}
+
+if (exists('src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts')) {
+  const modalScope = read('src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts');
+  for (const token of ["scope.setAttribute('role', 'dialog')", "scope.setAttribute('aria-modal', 'true')", 'collectPreviewModalFocusableElements', 'resolvePreviewModalTabTarget', 'isolatePreviewModalBackground', "document.addEventListener('focusin'", "document.addEventListener('keydown'", "event.key !== 'Tab'", 'trigger?.isConnected', 'MODAL_SCOPE_SELECTOR']) {
+    if (!modalScope.includes(token)) fail(`MP-IH6 web modal accessibility scope is missing: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/components/Feedback.tsx')) {
+  const feedback = read('src/modernization-preview/components/Feedback.tsx');
+  for (const token of ["accessibilityRole={state === 'error' ? 'alert' : undefined}", "accessibilityLiveRegion={state === 'error' ? 'polite' : 'none'}"]) {
+    if (!feedback.includes(token)) fail(`MP-IH6 shared application error announcement is missing: ${token}`);
+  }
 }
 
 if (exists('src/modernization-preview/components/Expandable.tsx')) {
@@ -408,7 +445,7 @@ if (exists('src/components/ui/cameraHardwareControls.js') && exists('src/feature
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
-  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight)', 'const resolvedMinHeight = modalViewportGeometry.minHeight', 'maxHeight: normalMaxHeight', 'minHeight: resolvedMinHeight', 'usePreviewOverlayDismiss']) {
+  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight)', 'const resolvedMinHeight = modalViewportGeometry.minHeight', 'maxHeight: normalMaxHeight', 'minHeight: resolvedMinHeight', 'usePreviewOverlayDismiss', 'usePreviewModalAccessibilityScope', 'PreviewModalInitialFocusPolicy', 'initialFocusTargetId?: string', 'accessibilityLabel?: string', 'nativeID={modalScopeId}', 'accessibilityViewIsModal']) {
     if (!overlays.includes(token)) fail(`Shared Preview modal composer contract is missing: ${token}`);
   }
   for (const forbidden of ['CameraCaptureShell', 'CameraCapturePreview', 'mediaPickerService', 'processPreviewAssistedEntry', 'PreviewFocusVisibilityLift', 'cameraRoot:', 'barcodeEntry:']) {

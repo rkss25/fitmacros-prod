@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
+import { resolvePreviewRovingTabIndex, resolvePreviewRovingTabTarget, type PreviewRovingTabKey } from '../interaction/controls/rovingTabs';
 import { PreviewText } from './PreviewText';
 import { FormControl } from './FormControl';
 import { IconButton } from './Button';
@@ -14,6 +15,62 @@ import { MaterialFill } from './MaterialFill';
 import { IconStage } from './IconStage';
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
+
+type PreviewTabFocusHandle = { focus?: () => void } | null;
+
+function readKeyboardKey(event: unknown) {
+  const candidate = event as { key?: string; nativeEvent?: { key?: string } };
+  return candidate.nativeEvent?.key || candidate.key || '';
+}
+
+function usePreviewRovingTabList({
+  selectedIndex,
+  disabled,
+  onActivate,
+}: {
+  selectedIndex: number;
+  disabled: ReadonlyArray<boolean>;
+  onActivate: (index: number) => void;
+}) {
+  const itemRefs = useRef<PreviewTabFocusHandle[]>([]);
+  const rovingIndex = resolvePreviewRovingTabIndex(selectedIndex, disabled);
+
+  const moveTo = (index: number) => {
+    if (index < 0 || disabled[index]) return;
+    onActivate(index);
+    if (Platform.OS === 'web' && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => itemRefs.current[index]?.focus?.());
+    }
+  };
+
+  const getTabProps = (index: number) => {
+    if (Platform.OS !== 'web') return {};
+
+    return {
+      ref: (node: unknown) => {
+        itemRefs.current[index] = node as PreviewTabFocusHandle;
+      },
+      tabIndex: index === rovingIndex ? 0 : -1,
+      onKeyDown: (event: unknown) => {
+        const key = readKeyboardKey(event);
+        if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+
+        const keyboardEvent = event as { preventDefault?: () => void; stopPropagation?: () => void };
+        keyboardEvent.preventDefault?.();
+        keyboardEvent.stopPropagation?.();
+
+        const targetIndex = resolvePreviewRovingTabTarget({
+          currentIndex: index,
+          key: key as PreviewRovingTabKey,
+          disabled,
+        });
+        moveTo(targetIndex);
+      },
+    };
+  };
+
+  return getTabProps;
+}
 
 function AccentSelectionFill() {
   const theme = usePreviewTheme();
@@ -106,13 +163,22 @@ export function SegmentedControl<T extends string>({
 }) {
   const theme = usePreviewTheme();
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const getTabProps = usePreviewRovingTabList({
+    selectedIndex,
+    disabled: options.map((option) => Boolean(option.disabled)),
+    onActivate: (index) => {
+      const option = options[index];
+      if (option && !option.disabled) onChange(option.value);
+    },
+  });
 
   return (
     <SelectionTrack selectedIndex={selectedIndex} slotCount={options.length} accessibilityLabel={accessibilityLabel} compact={compact} borderless={borderless}>
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.value === value;
         return (
           <Pressable
+            {...getTabProps(index) as any}
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled: option.disabled }}
@@ -149,12 +215,14 @@ export function SelectionPill({
   onPress,
   disabled = false,
   accessibilityRole = 'radio',
+  webTabProps,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   disabled?: boolean;
   accessibilityRole?: 'tab' | 'radio' | 'checkbox' | 'button';
+  webTabProps?: Record<string, unknown>;
 }) {
   const theme = usePreviewTheme();
   const state = accessibilityRole === 'checkbox'
@@ -164,6 +232,7 @@ export function SelectionPill({
       : { selected, disabled };
   return (
     <Pressable
+      {...webTabProps as any}
       accessibilityRole={accessibilityRole}
       accessibilityState={state}
       disabled={disabled}
@@ -246,6 +315,16 @@ export function QuickFilterRow<T extends string>({
   onChange,
   accessibilityLabel,
 }: Omit<Parameters<typeof SegmentedControl<T>>[0], 'compact'>) {
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const getTabProps = usePreviewRovingTabList({
+    selectedIndex,
+    disabled: options.map((option) => Boolean(option.disabled)),
+    onActivate: (index) => {
+      const option = options[index];
+      if (option && !option.disabled) onChange(option.value);
+    },
+  });
+
   return (
     <ScrollView
       horizontal
@@ -262,6 +341,7 @@ export function QuickFilterRow<T extends string>({
           selected={option.value === value}
           disabled={option.disabled}
           accessibilityRole="tab"
+          webTabProps={getTabProps(options.findIndex((candidate) => candidate.value === option.value))}
           onPress={() => onChange(option.value)}
         />
       ))}
@@ -297,13 +377,31 @@ export function RangeSelector<T extends string>({
   const selectedOptionIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedIndex = hasCalendar && (customSelected || calendarActive) ? options.length : selectedOptionIndex;
   const totalSlots = options.length + (hasCalendar ? 1 : 0);
+  const calendarOpenRef = useRef<() => void>(() => undefined);
+  const getRangeTabProps = usePreviewRovingTabList({
+    selectedIndex,
+    disabled: [...options.map((option) => Boolean(option.disabled)), ...(hasCalendar ? [false] : [])],
+    onActivate: (index) => {
+      if (index < options.length) {
+        const option = options[index];
+        if (!option || option.disabled) return;
+        setCalendarActive(false);
+        onChange(option.value);
+        return;
+      }
+      calendarOpenRef.current();
+    },
+  });
 
   if (!hasCalendar && density === 'compact') {
     return <SegmentedControl value={value} options={options} onChange={onChange} accessibilityLabel={accessibilityLabel} compact />;
   }
 
-  const calendarTrigger = (open: () => void) => (
+  const calendarTrigger = (open: () => void) => {
+    calendarOpenRef.current = open;
+    return (
     <Pressable
+      {...getRangeTabProps(options.length) as any}
       accessibilityRole="tab"
       accessibilityLabel="Choose custom date range"
       accessibilityState={{ selected: customSelected || calendarActive }}
@@ -313,7 +411,8 @@ export function RangeSelector<T extends string>({
       {customSelected || calendarActive ? <MaterialFill color={theme.accent.base} /> : null}
       <View style={styles.controlIconLayer}><IconStage size={20}><Calendar size={18} color={customSelected || calendarActive ? '#FFFFFF' : theme.colors.neutralIcon} /></IconStage></View>
     </Pressable>
-  );
+    );
+  };
 
   return (
     <SelectionTrack
@@ -322,10 +421,11 @@ export function RangeSelector<T extends string>({
       accessibilityLabel={accessibilityLabel}
       variant="range"
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.value === value && !customSelected && !calendarActive;
         return (
           <Pressable
+            {...getRangeTabProps(index) as any}
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled: option.disabled }}
@@ -448,6 +548,7 @@ export function SearchField({
   onKeyPress,
   onSubmit,
   autoFocus = false,
+  nativeID,
   compact = false,
   quiet = false,
 }: {
@@ -458,6 +559,7 @@ export function SearchField({
   onKeyPress?: (key: string) => void;
   onSubmit?: () => void;
   autoFocus?: boolean;
+  nativeID?: string;
   compact?: boolean;
   quiet?: boolean;
 }) {
@@ -475,6 +577,7 @@ export function SearchField({
         onChangeText={onChangeText}
         placeholder={placeholder}
         accessibilityLabel={placeholder}
+        nativeID={nativeID}
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

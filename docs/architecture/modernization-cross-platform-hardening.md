@@ -92,6 +92,20 @@ Voice no longer owns custom keyboard inset/VisualViewport translation. Its text 
 
 Runtime/device evidence remains Pending.
 
+### MP-IH6 modal and accessibility hardening
+
+Shared web modal focus behavior now belongs to `interaction/modal/**`: initial focus, Tab/Shift+Tab containment, script-focus containment, background inert/aria-hidden isolation and trigger focus restoration are all owned by the modal scope rather than individual overlays.
+
+Search no longer owns local `autoFocus`; it targets its input through the shared modal initial-focus API.
+
+FormControl now owns web error relationships (`aria-invalid`, `aria-describedby`, `aria-errormessage`) and cross-platform live error announcement. Shared application error states are also announced.
+
+SegmentedControl, QuickFilterRow and RangeSelector consume the shared roving-tab keyboard model for Arrow keys plus Home/End, skipping disabled options.
+
+Reduced-motion ownership remains unchanged.
+
+Runtime/browser/device evidence remains Pending.
+
 ## Required runtime evidence
 
 M6 source hardening is not the final runtime/device gate. The following evidence remains Pending:
@@ -100,8 +114,10 @@ M6 source hardening is not the final runtime/device gate. The following evidence
 
 - Login public chrome vs authenticated Preview navigation
 - responsive wide/narrow transitions
-- modal Escape dismissal
-- Search keyboard navigation
+- modal Escape dismissal, Tab/Shift+Tab containment, initial focus and trigger restoration
+- Search targeted initial focus and keyboard navigation
+- FormControl error announcement/relationships with a screen reader
+- Segmented/tab Arrow/Home/End keyboard navigation
 - camera permission/capture/upload behavior where supported
 - Voice permission/record/transcribe lifecycle
 - no new console warnings in touched flows
@@ -115,6 +131,7 @@ M6 source hardening is not the final runtime/device gate. The following evidence
 - Voice typing/keyboard lift in portrait and landscape
 - orientation change and viewport restoration
 - modal drag/close behavior
+- modal focus containment/background isolation with the software keyboard open
 
 ### iOS
 
@@ -125,6 +142,7 @@ M6 source hardening is not the final runtime/device gate. The following evidence
 - image library
 - Voice microphone permission, recording, cancel/stop/send, background/resume cleanup
 - portrait and landscape modal geometry
+- VoiceOver modal focus scope, error announcement and segmented-control navigation
 
 ### Android
 
@@ -135,6 +153,7 @@ M6 source hardening is not the final runtime/device gate. The following evidence
 - image library
 - Voice microphone permission and lifecycle
 - portrait and landscape modal geometry
+- TalkBack modal focus scope, error announcement and segmented-control navigation
 
 ## Acceptance rule
 

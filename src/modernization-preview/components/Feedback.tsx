@@ -14,7 +14,12 @@ export function AppStateView({ state, title, message, onRetry }: { state: 'loadi
   const theme = usePreviewTheme();
   const Info = previewIcons.info;
   return (
-    <PreviewSurface variant="primary" style={styles.stateView}>
+    <PreviewSurface
+      variant="primary"
+      accessibilityRole={state === 'error' ? 'alert' : undefined}
+      accessibilityLiveRegion={state === 'error' ? 'polite' : 'none'}
+      style={styles.stateView}
+    >
       {state === 'loading' ? <ActivityIndicator color={theme.accent.foreground} /> : <Info size={24} color={state === 'error' ? theme.status.error : theme.accent.foreground} />}
       <PreviewText variant="section">{title || (state === 'loading' ? 'Loading' : state === 'empty' ? 'Nothing here yet' : 'Something went wrong')}</PreviewText>
       <PreviewText variant="detail" tone="muted" style={styles.center}>{message || (state === 'loading' ? 'Loading your data…' : state === 'empty' ? 'There are no records to show yet.' : 'Something went wrong. Please try again.')}</PreviewText>

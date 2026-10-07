@@ -9,6 +9,8 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
+import { usePreviewModalAccessibilityScope } from '../interaction/modal/usePreviewModalAccessibilityScope';
+import type { PreviewModalInitialFocusPolicy } from '../interaction/modal/modalAccessibility.contract';
 import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
@@ -23,6 +25,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
       variant="confirmation"
       title=""
       closeLabel="Close confirmation"
+      accessibilityLabel={title}
       onClose={onClose}
       maxWidth={440}
       footer={<View style={styles.dialogActions}>{actions}</View>}
@@ -64,6 +67,9 @@ type CenteredModalShellProps = ComposerShellProps & {
   contentFill?: boolean;
   viewportHeightOverride?: number;
   fixedTop?: number;
+  initialFocus?: PreviewModalInitialFocusPolicy;
+  initialFocusTargetId?: string;
+  accessibilityLabel?: string;
 };
 
 function CenteredModalShell({
@@ -89,10 +95,21 @@ function CenteredModalShell({
   contentFill = false,
   viewportHeightOverride,
   fixedTop,
+  initialFocus = 'first',
+  initialFocusTargetId,
+  accessibilityLabel,
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const modalFocusOwnerId = useId();
+  const modalScopeId = useMemo(
+    () => `fitmacros-preview-modal-${modalFocusOwnerId.replace(/[^a-zA-Z0-9_-]/g, '') || 'scope'}`,
+    [modalFocusOwnerId],
+  );
+  const resolvedAccessibilityLabel = accessibilityLabel
+    || title
+    || closeLabel.replace(/^Close\s+/i, '')
+    || 'Dialog';
   const { height: viewportHeight } = usePreviewViewport().layout;
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
@@ -145,15 +162,31 @@ function CenteredModalShell({
   }), [dismissFromHandle, dragY, resetDrag, showHandle]);
 
   usePreviewOverlayDismiss(onClose);
+  usePreviewModalAccessibilityScope({
+    scopeId: modalScopeId,
+    initialFocus,
+    initialFocusTargetId,
+    accessibilityLabel: resolvedAccessibilityLabel,
+  });
 
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
-      <View style={[
+      <View
+        nativeID={modalScopeId}
+        style={[
         styles.composerOverlay,
         (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && styles.composerOverlayTopAnchored,
         { pointerEvents: 'box-none' },
-      ]}>
-        {dim ? <Pressable accessibilityLabel="Dismiss modal" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} /> : null}
+      ]}
+      >
+        {dim ? (
+          <Pressable
+            {...(Platform.OS === 'web' ? ({ tabIndex: -1 } as any) : {})}
+            accessible={false}
+            onPress={onClose}
+            style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]}
+          />
+        ) : null}
         <Animated.View
           onLayout={(event) => {
             if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;

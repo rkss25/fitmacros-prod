@@ -29,8 +29,17 @@ export function PreviewSearchOverlay() {
     dispatch({ type: 'NAVIGATE', route: selected });
   };
 
+  const searchInputId = 'fitmacros-preview-search-input';
+
   return (
-    <ModalComposerShell title="Search" closeLabel="Close search" maxWidth={560} onClose={close}>
+    <ModalComposerShell
+      title="Search"
+      closeLabel="Close search"
+      maxWidth={560}
+      initialFocus="first"
+      initialFocusTargetId={searchInputId}
+      onClose={close}
+    >
       <SearchField
         value={query}
         onChangeText={(value) => {
@@ -38,8 +47,7 @@ export function PreviewSearchOverlay() {
           setActiveSearchIndex(-1);
         }}
         placeholder="Search fitmacros"
-        autoFocus
-        onEscape={close}
+        nativeID={searchInputId}
         onKeyPress={(key) => {
           if (key === 'ArrowDown') setActiveSearchIndex((current) => searchResults.length ? Math.min(current + 1, searchResults.length - 1) : -1);
           else if (key === 'ArrowUp') setActiveSearchIndex((current) => current <= 0 ? -1 : current - 1);

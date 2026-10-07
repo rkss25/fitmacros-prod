@@ -18,6 +18,8 @@ const requiredFiles = [
   'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Controls.tsx',
+  'src/modernization-preview/components/FormControl.tsx',
+  'src/modernization-preview/components/PreviewSearchOverlay.tsx',
   'src/modernization-preview/components/Records.tsx',
   'src/modernization-preview/components/Feedback.tsx',
   'src/modernization-preview/foundation/tokens.ts',
@@ -50,11 +52,19 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
+  'src/modernization-preview/interaction/controls/rovingTabs.ts',
+  'src/modernization-preview/interaction/controls/rovingTabs.test.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts',
   'src/modernization-preview/interaction/lifecycle/specializedCaptureLifecycle.test.ts',
   'src/modernization-preview/interaction/modal/usePreviewOverlayDismiss.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.contract.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.web.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibility.web.test.ts',
+  'src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts',
+  'src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.native.ts',
+  'src/modernization-preview/interaction/modal/modalAccessibilityArchitecture.test.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
@@ -65,6 +75,7 @@ const requiredFiles = [
   'docs/architecture/modernization-preview-focus-visibility.md',
   'docs/architecture/modernization-preview-specialized-capture-hardening.md',
   'docs/architecture/modernization-preview-shared-focus-migration.md',
+  'docs/architecture/modernization-preview-modal-accessibility-hardening.md',
 ];
 
 for (const file of requiredFiles) {
@@ -81,6 +92,7 @@ if (!failures.length) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
   const onboarding = read('src/modernization-preview/components/Onboarding.tsx');
   const controls = read('src/modernization-preview/components/Controls.tsx');
+  const searchOverlay = read('src/modernization-preview/components/PreviewSearchOverlay.tsx');
   const records = read('src/modernization-preview/components/Records.tsx');
   const feedback = read('src/modernization-preview/components/Feedback.tsx');
   const tokens = read('src/modernization-preview/foundation/tokens.ts');
@@ -107,6 +119,12 @@ if (!failures.length) {
   const focusModelTest = read('src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts');
   const focusScrollTypes = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts');
   const sharedFocusOwnerMigrationTest = read('src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts');
+  const rovingTabs = read('src/modernization-preview/interaction/controls/rovingTabs.ts');
+  const rovingTabsTest = read('src/modernization-preview/interaction/controls/rovingTabs.test.ts');
+  const modalA11yWeb = read('src/modernization-preview/interaction/modal/modalAccessibility.web.ts');
+  const modalA11yWebTest = read('src/modernization-preview/interaction/modal/modalAccessibility.web.test.ts');
+  const modalScopeWeb = read('src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts');
+  const modalA11yArchitectureTest = read('src/modernization-preview/interaction/modal/modalAccessibilityArchitecture.test.ts');
   const operationGuard = read('src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts');
   const appActivityWeb = read('src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts');
   const appActivityNative = read('src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts');
@@ -119,6 +137,7 @@ if (!failures.length) {
   const focusVisibilityDoc = read('docs/architecture/modernization-preview-focus-visibility.md');
   const sharedFocusMigrationDoc = read('docs/architecture/modernization-preview-shared-focus-migration.md');
   const specializedCaptureDoc = read('docs/architecture/modernization-preview-specialized-capture-hardening.md');
+  const modalAccessibilityDoc = read('docs/architecture/modernization-preview-modal-accessibility-hardening.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -515,6 +534,109 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(specializedCaptureDoc.includes(token), `MP-IH5 specialized hardening documentation missing: ${token}`);
 
+  for (const token of [
+    'usePreviewModalAccessibilityScope',
+    'PreviewModalInitialFocusPolicy',
+    'initialFocusTargetId?: string',
+    'accessibilityLabel?: string',
+    'nativeID={modalScopeId}',
+    'accessibilityViewIsModal',
+    'motion.reducedMotion',
+  ]) assert(overlays.includes(token), `MP-IH6 shared modal accessibility ownership missing: ${token}`);
+
+  for (const token of [
+    "scope.setAttribute('role', 'dialog')",
+    "scope.setAttribute('aria-modal', 'true')",
+    'collectPreviewModalFocusableElements',
+    'resolvePreviewModalTabTarget',
+    'isolatePreviewModalBackground',
+    "document.addEventListener('focusin'",
+    "document.addEventListener('keydown'",
+    "event.key !== 'Tab'",
+    'trigger?.isConnected',
+    'MODAL_SCOPE_SELECTOR',
+  ]) assert(modalScopeWeb.includes(token), `MP-IH6 web modal focus scope missing: ${token}`);
+
+  for (const token of [
+    'collectPreviewModalFocusableElements',
+    'resolvePreviewModalTabTarget',
+    'isolatePreviewModalBackground',
+    'sibling.inert = true',
+  ]) assert(modalA11yWeb.includes(token), `MP-IH6 web modal accessibility model missing: ${token}`);
+
+  for (const token of [
+    'wraps Tab from the last focusable control to the first',
+    'wraps Shift+Tab from the first focusable control to the last',
+    'isolates sibling background branches',
+  ]) assert(modalA11yWebTest.includes(token), `MP-IH6 modal behavior regression coverage missing: ${token}`);
+
+  for (const token of [
+    "const searchInputId = 'fitmacros-preview-search-input'",
+    'initialFocusTargetId={searchInputId}',
+    'nativeID={searchInputId}',
+  ]) assert(searchOverlay.includes(token), `MP-IH6 Search initial-focus migration missing: ${token}`);
+  assert(!searchOverlay.includes('autoFocus'), 'Preview Search must not restore local autoFocus after MP-IH6.');
+
+  for (const token of [
+    "'aria-invalid'",
+    "'aria-describedby'",
+    "'aria-errormessage'",
+    'nativeID={errorId}',
+    'accessibilityRole="alert"',
+    'accessibilityLiveRegion="polite"',
+    'nativeAccessibilityHint',
+  ]) assert(formControl.includes(token), `MP-IH6 FormControl error semantics missing: ${token}`);
+
+  for (const token of [
+    'usePreviewRovingTabList',
+    'resolvePreviewRovingTabIndex',
+    'resolvePreviewRovingTabTarget',
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowDown',
+    'ArrowUp',
+    'Home',
+    'End',
+    'tabIndex',
+    'onKeyDown',
+  ]) assert(controls.includes(token), `MP-IH6 shared tab keyboard behavior missing: ${token}`);
+
+  for (const token of [
+    'resolvePreviewRovingTabIndex',
+    'resolvePreviewRovingTabTarget',
+    "key === 'Home'",
+    "key === 'End'",
+  ]) assert(rovingTabs.includes(token), `MP-IH6 roving-tab model missing: ${token}`);
+
+  for (const token of [
+    'wraps ArrowRight while skipping disabled tabs',
+    'wraps ArrowLeft while skipping disabled tabs',
+    'maps Home and End to the first and last enabled tabs',
+  ]) assert(rovingTabsTest.includes(token), `MP-IH6 roving-tab regression coverage missing: ${token}`);
+
+  for (const token of [
+    "accessibilityRole={state === 'error' ? 'alert' : undefined}",
+    "accessibilityLiveRegion={state === 'error' ? 'polite' : 'none'}",
+  ]) assert(feedback.includes(token), `MP-IH6 application error announcement missing: ${token}`);
+
+  for (const token of [
+    'makes ModalComposerShell consume the shared modal accessibility scope',
+    'routes Search initial focus through ModalComposerShell instead of local autoFocus',
+    'connects FormControl errors to inputs',
+    'owns roving tab keyboard semantics in the shared control layer',
+  ]) assert(modalA11yArchitectureTest.includes(token), `MP-IH6 architecture regression coverage missing: ${token}`);
+
+  for (const token of [
+    'MP-IH6',
+    'Web focus scope and trap',
+    'Trigger focus restoration',
+    'Background isolation',
+    'FormControl error semantics',
+    'Shared tab and segmented-control keyboard behavior',
+    'Reduced motion',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(modalAccessibilityDoc.includes(token), `MP-IH6 modal/accessibility documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -575,5 +697,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH5 hardens specialized Preview Camera/Barcode/Voice lifecycle and media ownership.');
+console.log('MP-IH6 hardens shared Preview modal focus, form errors, and keyboard accessibility ownership.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');
