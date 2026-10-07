@@ -15,7 +15,9 @@ const requiredScenarioIds = [
   'keyboard-open-during-orientation-change',
 ] as const;
 
-describe('MP-IH0 interaction hardening evidence baseline', () => {
+const viewportScenarioIds = requiredScenarioIds.filter((id) => id !== 'barcode-focus-before-typing');
+
+describe('Modernization interaction hardening evidence', () => {
   it('keeps every approved focus/viewport regression scenario explicit and uniquely named', () => {
     const ids = interactionHardeningScenarios.map((scenario) => scenario.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -23,31 +25,29 @@ describe('MP-IH0 interaction hardening evidence baseline', () => {
     expect(ids).toHaveLength(requiredScenarioIds.length);
   });
 
-  it('records acceptance outcomes instead of treating known failures as desired behavior', () => {
+  it('keeps Barcode focus visibility open for MP-IH3 while marking the MP-IH2 viewport scenarios source-hardened', () => {
     const barcode = interactionHardeningScenarios.find((scenario) => scenario.id === 'barcode-focus-before-typing');
     expect(barcode?.currentStatus).toBe('known-failure');
     expect(barcode?.expected.join(' ')).toContain('visible immediately before the first character is typed');
-    const rotation = interactionHardeningScenarios.find((scenario) => scenario.id === 'portrait-to-landscape-baseline-reset');
-    expect(rotation?.expected.join(' ')).toContain('No keyboard inset is inferred solely from the orientation change');
-    const resize = interactionHardeningScenarios.find((scenario) => scenario.id === 'window-or-split-screen-resize-without-keyboard');
-    expect(resize?.expected.join(' ')).toContain('Keyboard visibility remains false');
-  });
 
-  it('pins the currently verified Barcode focus-gating defect until the shared focus contract replaces it', () => {
-    const overlays = read('src/modernization-preview/components/Overlays.tsx');
-    expect(overlays).toContain('barcodeInputFocused && keyboardViewport.keyboardVisible');
-    expect(overlays).toContain('keyboardViewport.keyboardInset + previewSpacing.sm');
-  });
-
-  it('pins the currently verified maximum-ever keyboard baseline defect until Preview owns a corrected viewport model', () => {
-    for (const file of [
-      'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
-      'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
-    ]) {
-      const source = read(file);
-      expect(source).toContain('if (currentViewportHeight > stableHeightRef.current)');
-      expect(source).toContain('stableHeightRef.current = currentViewportHeight');
-      expect(source).toContain('keyboardVisible: keyboardInset > 120');
+    for (const id of viewportScenarioIds) {
+      expect(interactionHardeningScenarios.find((scenario) => scenario.id === id)?.currentStatus).toBe('source-hardened');
     }
+  });
+
+  it('pins the remaining Barcode focus-gating defect until the shared focus contract replaces it', () => {
+    const overlays = read('src/modernization-preview/components/Overlays.tsx');
+    expect(overlays).toContain('barcodeInputFocused && previewViewport.keyboard.visible');
+    expect(overlays).toContain('previewViewport.keyboard.inset + previewSpacing.sm');
+  });
+
+  it('routes Camera/Barcode and Voice through the shared Preview viewport owner', () => {
+    const overlays = read('src/modernization-preview/components/Overlays.tsx');
+    const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
+
+    expect(overlays).toContain("from '../interaction/viewport/PreviewViewportProvider'");
+    expect(voice).toContain("from '../interaction/viewport/PreviewViewportProvider'");
+    expect(overlays).not.toContain('useKeyboardViewport');
+    expect(voice).not.toContain('useKeyboardViewport');
   });
 });

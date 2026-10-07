@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { usePreviewMotion } from '../foundation/motion';
 import { TrendChartShell, type PreviewChartSeries } from '../charts/TrendChartShell';
 import { HeroCard, SectionCard } from './Cards';
@@ -142,7 +143,7 @@ export function NutritionSummaryHero({
   burned?: number;
 }) {
   const theme = usePreviewTheme();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const isWide = width >= 720;
   const calorieRingSize = isWide ? 146 : width < 360 ? 104 : width < 400 ? 116 : 128;
   const Eaten = previewIcons.eaten;
@@ -311,7 +312,7 @@ export function WeightSummaryHero({
   lastCheckInLabel: string;
 }) {
   const theme = usePreviewTheme();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const isWide = width >= 720;
   const totalDistance = Math.abs(targetWeightKg - startingWeightKg);
   const direction = targetWeightKg >= startingWeightKg ? 1 : -1;

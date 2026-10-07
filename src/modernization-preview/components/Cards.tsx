@@ -1,8 +1,9 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions, type ViewProps, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewHeroGeometry, previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { CountPill } from './Controls';
 import { IconStage } from './IconStage';
 import { PreviewText } from './PreviewText';
@@ -24,7 +25,7 @@ export function HeroCard({
   ...props
 }: PropsWithChildren<ViewProps & { geometry?: 'standard' | 'home' }>) {
   const theme = usePreviewTheme();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const contract = geometry === 'home' ? previewHomeHeroGeometry : previewHeroGeometry;
   const height = width >= contract.breakpoint ? contract.wideHeight : contract.compactHeight;
   const homeSurfaceStyle = Platform.OS === 'web'

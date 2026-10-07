@@ -31,14 +31,20 @@ const requiredFiles = [
   'src/modernization-preview/platform/media/mediaPickerService.ts',
   'src/modernization-preview/platform/audio/voiceCaptureProvider.ts',
   'src/modernization-preview/platform/audio/useVoiceCapture.ts',
-  'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
-  'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
+  'src/modernization-preview/platform/keyboard/viewportSignals.contract.ts',
+  'src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts',
+  'src/modernization-preview/platform/keyboard/usePreviewViewportSignals.native.ts',
+  'src/modernization-preview/interaction/viewport/viewportTypes.ts',
+  'src/modernization-preview/interaction/viewport/viewportModel.ts',
+  'src/modernization-preview/interaction/viewport/viewportModel.test.ts',
+  'src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
   'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
   'docs/architecture/modernization-cross-platform-hardening.md',
   'docs/architecture/modernization-preview-platform-localization.md',
+  'docs/architecture/modernization-preview-viewport-model.md',
 ];
 
 for (const file of requiredFiles) {
@@ -66,22 +72,27 @@ if (!failures.length) {
   const mediaPicker = read('src/modernization-preview/platform/media/mediaPickerService.ts');
   const voiceProvider = read('src/modernization-preview/platform/audio/voiceCaptureProvider.ts');
   const voiceAdapter = read('src/modernization-preview/platform/audio/useVoiceCapture.ts');
-  const keyboardWeb = read('src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts');
-  const keyboardNative = read('src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts');
+  const viewportSignalsWeb = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts');
+  const viewportSignalsNative = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.native.ts');
+  const viewportProvider = read('src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx');
+  const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
+  const viewportModelTest = read('src/modernization-preview/interaction/viewport/viewportModel.test.ts');
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
   const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
   const platformLocalizationDoc = read('docs/architecture/modernization-preview-platform-localization.md');
+  const viewportModelDoc = read('docs/architecture/modernization-preview-viewport-model.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
     "minHeight: '100%'",
     "overflow: 'hidden'",
-  ]) assert(rootSource.includes(token), `Preview root responsive contract missing: ${token}`);
+    'PreviewViewportProvider',
+  ]) assert(rootSource.includes(token), `Preview root responsive/runtime contract missing: ${token}`);
 
   for (const token of [
     'useSafeAreaInsets',
-    'useWindowDimensions',
+    'usePreviewViewport',
     'previewLayout.authenticatedMaxWidth',
     'authenticatedHorizontalInset(width)',
     'resolvePreviewBottomNavOffset(insets.bottom)',
@@ -151,8 +162,8 @@ if (!failures.length) {
     'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)',
     'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0',
     'const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight))',
-    'keyboardViewport.keyboardInset',
-    'keyboardViewport.viewportOffsetTop',
+    'previewViewport.keyboard.inset',
+    'previewViewport.visual.top',
     'accessibilityLabel="Start voice recording"',
     'accessibilityLabel="Cancel recording"',
     'accessibilityLabel="Stop recording"',
@@ -182,13 +193,13 @@ if (!failures.length) {
   for (const token of [
     "from '../platform/camera/CameraCapturePreview'",
     "from '../platform/camera/cameraCapture.contract'",
-    "from '../platform/keyboard/useKeyboardViewport'",
+    "from '../interaction/viewport/PreviewViewportProvider'",
     "from '../platform/media/mediaPickerService'",
   ]) assert(overlays.includes(token), `Preview Camera/Media caller is not localized: ${token}`);
 
   for (const token of [
     "from '../platform/audio/useVoiceCapture'",
-    "from '../platform/keyboard/useKeyboardViewport'",
+    "from '../interaction/viewport/PreviewViewportProvider'",
   ]) assert(voice.includes(token), `Preview Voice caller is not localized: ${token}`);
 
   for (const token of [
@@ -215,7 +226,7 @@ if (!failures.length) {
 
   for (const forbidden of ['window.', 'document.', 'navigator.', "createElement('video'"]) {
     assert(!cameraNative.includes(forbidden), `Preview native Camera must stay browser-free: ${forbidden}`);
-    assert(!keyboardNative.includes(forbidden), `Preview native keyboard adapter must stay browser-free: ${forbidden}`);
+    assert(!viewportSignalsNative.includes(forbidden), `Preview native viewport signal adapter must stay browser-free: ${forbidden}`);
   }
 
   for (const token of [
@@ -238,12 +249,44 @@ if (!failures.length) {
     'window.visualViewport',
     "visualViewport.addEventListener('resize'",
     "visualViewport.addEventListener('scroll'",
-    'stableViewportHeight',
-    'keyboardInset',
-  ]) assert(keyboardWeb.includes(token), `Preview web keyboard adapter missing current capability: ${token}`);
-  for (const token of ['stableViewportHeight', 'keyboardInset', 'keyboardVisible: keyboardInset > 120']) {
-    assert(keyboardNative.includes(token), `Preview native keyboard adapter missing current capability: ${token}`);
-  }
+    "document?.addEventListener?.('focusin'",
+    'focusedTextInput',
+  ]) assert(viewportSignalsWeb.includes(token), `Preview web viewport signal adapter missing current capability: ${token}`);
+  for (const token of [
+    "Keyboard.addListener('keyboardWillShow'",
+    "Keyboard.addListener('keyboardDidShow'",
+    "Keyboard.addListener('keyboardWillHide'",
+    "Keyboard.addListener('keyboardDidHide'",
+    'nativeKeyboardHeight',
+  ]) assert(viewportSignalsNative.includes(token), `Preview native viewport signal adapter missing current capability: ${token}`);
+
+  for (const token of [
+    'useWindowDimensions',
+    'useSafeAreaInsets',
+    'usePreviewViewportSignals',
+    'updatePreviewViewportModel',
+  ]) assert(viewportProvider.includes(token), `Shared Preview viewport provider missing ownership: ${token}`);
+
+  for (const token of [
+    'PREVIEW_KEYBOARD_MIN_INSET',
+    'computeWebKeyboardInset',
+    'computeNativeKeyboardInset',
+    'orientationChanged',
+    'genuineLayoutChange',
+    'restoredToExistingBaseline',
+    'safeVisibleRect',
+  ]) assert(viewportModel.includes(token), `Shared Preview viewport model missing semantics: ${token}`);
+
+  for (const token of [
+    'portrait-to-landscape rotation',
+    'landscape-to-portrait rotation',
+    'split-screen or window resize without keyboard',
+    'focused web control opens the software keyboard',
+    'VisualViewport offset and safe-area insets',
+    'web keyboard closes',
+    'rotation happens while the keyboard is open',
+    'native keyboard events directly',
+  ]) assert(viewportModelTest.includes(token), `MP-IH2 viewport regression coverage missing: ${token}`);
 
   for (const token of [
     'MP-IH1',
@@ -255,6 +298,18 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(platformLocalizationDoc.includes(token), `MP-IH1 platform-localization documentation missing: ${token}`);
 
+  for (const token of [
+    'MP-IH2',
+    'one Preview viewport owner',
+    'focused editable context',
+    'actual native keyboard events',
+    'orientation change',
+    'split-screen',
+    'safe visible rect',
+    'MP-IH3',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(viewportModelDoc.includes(token), `MP-IH2 viewport-model documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -264,6 +319,7 @@ if (!failures.length) {
     "id: 'visual-viewport-keyboard-open-close'",
     "id: 'keyboard-open-during-orientation-change'",
     "currentStatus: 'known-failure'",
+    "currentStatus: 'source-hardened'",
     'visible immediately before the first character is typed',
     'No keyboard inset is inferred solely from the orientation change',
   ]) assert(hardeningScenarios.includes(token), `MP-IH0 interaction evidence scenario missing: ${token}`);
@@ -315,5 +371,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH1 localizes Preview Camera, Media, Voice, and keyboard capability ownership under src/modernization-preview/platform/**.');
+console.log('MP-IH2 centralizes Preview layout/keyboard/VisualViewport semantics under src/modernization-preview/interaction/viewport/**.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

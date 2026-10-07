@@ -4,21 +4,21 @@ import { describe, expect, it } from 'vitest';
 
 const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), 'utf8');
 
-describe('MP-IH1 Modernization-local platform ownership', () => {
-  it('migrates Camera, Media, Voice, and keyboard callers onto Preview-local capability modules', () => {
+describe('Modernization-local platform ownership', () => {
+  it('keeps Camera, Media, and Voice callers on Preview-local capability modules while viewport ownership sits in interaction/viewport', () => {
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
 
     for (const token of [
       "from '../platform/camera/CameraCapturePreview'",
       "from '../platform/camera/cameraCapture.contract'",
-      "from '../platform/keyboard/useKeyboardViewport'",
       "from '../platform/media/mediaPickerService'",
+      "from '../interaction/viewport/PreviewViewportProvider'",
     ]) expect(overlays).toContain(token);
 
     for (const token of [
       "from '../platform/audio/useVoiceCapture'",
-      "from '../platform/keyboard/useKeyboardViewport'",
+      "from '../interaction/viewport/PreviewViewportProvider'",
     ]) expect(voice).toContain(token);
 
     expect(overlays).not.toContain('../../platform/');
@@ -62,6 +62,18 @@ describe('MP-IH1 Modernization-local platform ownership', () => {
     expect(voiceProvider).toContain("from 'expo-audio'");
     expect(voiceProvider).toContain('AudioModule.requestRecordingPermissionsAsync');
     expect(voiceProvider).toContain('deactivateRecordingMode');
+  });
+
+  it('keeps raw viewport signals platform-local and viewport semantics interaction-owned', () => {
+    const webSignals = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts');
+    const nativeSignals = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.native.ts');
+    const provider = read('src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx');
+
+    expect(webSignals).toContain('window.visualViewport');
+    expect(webSignals).toContain("document?.addEventListener?.('focusin'");
+    expect(nativeSignals).toContain("Keyboard.addListener('keyboardDidShow'");
+    expect(nativeSignals).toContain("Keyboard.addListener('keyboardDidHide'");
+    expect(provider).toContain("from '../../platform/keyboard/usePreviewViewportSignals'");
   });
 
   it('removes all src/platform temporary debt while preserving the two legal-content debt edges for a later content-localization step', () => {

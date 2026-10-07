@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { previewIcons, type PreviewSemanticIconName } from '../foundation/icons';
 import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import type { PreviewSimulatorState } from '../state/types';
 import { Button } from './Button';
 import { HeroCard, SectionCard } from './Cards';
@@ -46,7 +47,7 @@ export function SimulatorOutlookHero({
   disclaimer?: string;
 }) {
   const theme = usePreviewTheme();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const compact = width < 720;
   const Export = previewIcons.exportPdf;
   const Status = previewIcons.status;

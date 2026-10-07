@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Reanimated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { previewControlSizes, previewRadii, previewSpacing } from '../foundation
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import {
@@ -20,7 +21,6 @@ import type {
   CameraLensOption,
   CameraZoomOption,
 } from '../platform/camera/cameraCapture.contract';
-import { useKeyboardViewport } from '../platform/keyboard/useKeyboardViewport';
 import mediaPickerService from '../platform/media/mediaPickerService';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
@@ -123,7 +123,7 @@ function CenteredModalShell({
 }: CenteredModalShellProps) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
-  const { height: viewportHeight } = useWindowDimensions();
+  const { height: viewportHeight } = usePreviewViewport().layout;
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
   const effectiveViewportHeight = viewportHeightOverride ?? viewportHeight;
@@ -357,12 +357,8 @@ export function CameraCaptureShell({
 }) {
   useOverlayDismiss(onClose);
   const insets = useSafeAreaInsets();
-  const { height: cameraViewportHeight, width: cameraViewportWidth } = useWindowDimensions();
-  const keyboardViewport = useKeyboardViewport(cameraViewportHeight);
-  const [cameraLayoutViewport, setCameraLayoutViewport] = useState(() => ({
-    height: cameraViewportHeight,
-    width: cameraViewportWidth,
-  }));
+  const previewViewport = usePreviewViewport();
+  const { height: cameraViewportHeight, width: cameraViewportWidth } = previewViewport.layout;
   const cameraRef = useRef<CameraCapturePreviewHandle>(null);
   const { permission, requestPermission } = useCameraCapturePermission();
   const [facing, setFacing] = useState<CameraFacing>('back');
@@ -403,19 +399,6 @@ export function CameraCaptureShell({
       translateX: lensIndicatorIndex.value * indicatorSlotWidth,
     }],
   }));
-
-  useEffect(() => {
-    setCameraLayoutViewport((current) => {
-      const orientationChanged = Math.abs(cameraViewportWidth - current.width) > 80;
-      if (orientationChanged) {
-        return { height: cameraViewportHeight, width: cameraViewportWidth };
-      }
-      if (cameraViewportHeight > current.height) {
-        return { ...current, height: cameraViewportHeight };
-      }
-      return current;
-    });
-  }, [cameraViewportHeight, cameraViewportWidth]);
 
   const finishPhotoProcessing = useCallback(async (photoUri: string) => {
     setProcessingPhotoUri(photoUri);
@@ -511,7 +494,7 @@ export function CameraCaptureShell({
   const cameraBottomOffset = Math.max(insets.bottom + 12, 20);
   const cameraChromeGap = previewSpacing.md;
   const stableCameraViewportHeight = mode === 'barcode'
-    ? cameraLayoutViewport.height
+    ? previewViewport.baseline.height
     : cameraViewportHeight;
   const barcodeViewportExtension = mode === 'barcode'
     ? Math.max(0, stableCameraViewportHeight - cameraViewportHeight)
@@ -528,11 +511,11 @@ export function CameraCaptureShell({
     ),
   );
   const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
-  const barcodeFooterBottom = barcodeInputFocused && keyboardViewport.keyboardVisible
-    ? keyboardViewport.keyboardInset + previewSpacing.sm
+  const barcodeFooterBottom = barcodeInputFocused && previewViewport.keyboard.visible
+    ? previewViewport.keyboard.inset + previewSpacing.sm
     : barcodeFooterCenteredBottom;
   const barcodeViewportCompensation = mode === 'barcode'
-    ? keyboardViewport.viewportOffsetTop
+    ? previewViewport.visual.top
     : 0;
 
   if (processing) {

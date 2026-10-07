@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -7,6 +7,7 @@ import { resolvePreviewBottomNavOffset } from '../foundation/crossPlatformLayout
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { triggerPreviewTapPop, usePreviewMotion } from '../foundation/motion';
 import { PREVIEW_PRIMARY_ROUTES } from '../navigation/routes';
 import type { PreviewPrimaryRoute } from '../state/types';
@@ -106,7 +107,7 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
       <View style={[styles.publicTopNav, { paddingTop: insets.top, borderBottomColor: theme.colors.divider, backgroundColor: theme.colors.canvas }]}>
@@ -125,7 +126,7 @@ export function PublicSiteChrome({ children }: { children: ReactNode }) {
 export function AuthLoginShell({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const standaloneWeb = useStandaloneDisplayMode();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const content = (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -149,7 +150,7 @@ export function AuthenticatedTopNav() {
   const theme = usePreviewTheme();
   const { dispatch } = usePreviewState();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const Bell = previewIcons.topNotifications;
   const horizontalInset = authenticatedHorizontalInset(width);
   const workspaceMaxWidth = previewLayout.authenticatedMaxWidth;
@@ -339,7 +340,7 @@ export function AuthenticatedScreenShell({
 }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = usePreviewViewport().layout;
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
   const navBottomOffset = resolvePreviewBottomNavOffset(insets.bottom);

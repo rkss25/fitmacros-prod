@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
+import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import { useVoiceCapture } from '../platform/audio/useVoiceCapture';
-import { useKeyboardViewport } from '../platform/keyboard/useKeyboardViewport';
 import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 
@@ -63,8 +63,7 @@ export function VoiceCaptureComposer({
   onComplete: (draft: PreviewAssistedFoodDraft) => void;
 }) {
   const theme = usePreviewTheme();
-  const { height: viewportHeight } = useWindowDimensions();
-  const keyboardViewport = useKeyboardViewport(viewportHeight);
+  const previewViewport = usePreviewViewport();
   const { state: recorderState, start: startVoiceCapture, stop: stopVoiceCapture, cancel: cancelVoiceCapture, cleanup: cleanupVoiceCapture } = useVoiceCapture(100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
@@ -79,7 +78,7 @@ export function VoiceCaptureComposer({
   const Send = previewIcons.send;
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
-  const stableViewportHeight = keyboardViewport.stableViewportHeight;
+  const stableViewportHeight = previewViewport.baseline.height;
   const requestedVoiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
   const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
   const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
@@ -88,10 +87,10 @@ export function VoiceCaptureComposer({
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
   const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight));
-  const keyboardComposerLift = textFocused && keyboardViewport.keyboardVisible
-    ? Math.max(0, keyboardViewport.keyboardInset - spaceBelowModal + previewSpacing.md)
+  const keyboardComposerLift = textFocused && previewViewport.keyboard.visible
+    ? Math.max(0, previewViewport.keyboard.inset - spaceBelowModal + previewSpacing.md)
     : 0;
-  const voiceModalViewportTop = voiceModalTop + (textFocused ? keyboardViewport.viewportOffsetTop : 0);
+  const voiceModalViewportTop = voiceModalTop + (textFocused ? previewViewport.visual.top : 0);
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(

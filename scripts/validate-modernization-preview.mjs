@@ -44,9 +44,13 @@ const required = [
   'src/modernization-preview/platform/audio/voiceCapture.contract.ts',
   'src/modernization-preview/platform/audio/voiceCaptureProvider.ts',
   'src/modernization-preview/platform/audio/useVoiceCapture.ts',
-  'src/modernization-preview/platform/keyboard/keyboardViewport.contract.ts',
-  'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
-  'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
+  'src/modernization-preview/platform/keyboard/viewportSignals.contract.ts',
+  'src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts',
+  'src/modernization-preview/platform/keyboard/usePreviewViewportSignals.native.ts',
+  'src/modernization-preview/interaction/viewport/viewportTypes.ts',
+  'src/modernization-preview/interaction/viewport/viewportModel.ts',
+  'src/modernization-preview/interaction/viewport/viewportModel.test.ts',
+  'src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx',
   'src/modernization-preview/platform/platformIsolation.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
@@ -81,6 +85,7 @@ const required = [
   'scripts/validate-modernization-preview-boundary.mjs',
   'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
   'docs/architecture/modernization-preview-platform-localization.md',
+  'docs/architecture/modernization-preview-viewport-model.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -96,10 +101,26 @@ function walk(directory) {
 
 const previewRoot = path.join(root, 'src/modernization-preview');
 const previewFiles = exists('src/modernization-preview') ? walk(previewRoot) : [];
+
+const previewViewportProviderPath = 'src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx';
+for (const absolute of previewFiles) {
+  const relative = path.relative(root, absolute).split(path.sep).join('/');
+  const source = fs.readFileSync(absolute, 'utf8');
+  if (source.includes('useWindowDimensions') && relative !== previewViewportProviderPath) {
+    fail(`${relative} must consume the shared Preview viewport context instead of owning a direct useWindowDimensions subscription.`);
+  }
+}
 if (exists('scripts/validate-modernization-preview-boundary.mjs')) {
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   for (const token of ['ts.createSourceFile', 'DISALLOWED_REPOSITORY_ROOTS', 'TEMPORARY_DEBT', 'SHARED_STATIC_ASSET_MANIFEST']) {
     if (!boundaryValidator.includes(token)) fail(`Modernization Preview boundary validator is missing required ownership: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/interaction/viewport/viewportModel.ts')) {
+  const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
+  for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect']) {
+    if (!viewportModel.includes(token)) fail(`MP-IH2 viewport model is missing required ownership: ${token}`);
   }
 }
 
@@ -348,16 +369,16 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
     if (!overlays.includes(token)) fail(`Shared Preview modal composer contract is missing: ${token}`);
   }
   for (const token of [
-    "from '../../platform/camera/CameraCapturePreview'",
-    "from '../../platform/camera/cameraCapture.contract'",
-    "from '../../platform/media/mediaPickerService'",
-    "from '../../platform/keyboard/useKeyboardViewport'",
+    "from '../platform/camera/CameraCapturePreview'",
+    "from '../platform/camera/cameraCapture.contract'",
+    "from '../platform/media/mediaPickerService'",
+    "from '../interaction/viewport/PreviewViewportProvider'",
     'useCameraCapturePermission()',
     '<CameraCapturePreview',
     'cameraRef.current.capturePhoto(0.9)',
     'cameraRef.current.captureBackdrop(0.72)',
     'cameraRef.current?.applyZoom(option.zoomValue)',
-    'picker.pickImageFromLibrary()',
+    'mediaPickerService.pickImageFromLibrary()',
     'photoFlashSupported',
     'cameraTorchOn',
     'cameraTorchOff',
@@ -397,13 +418,13 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
     'webPhotoSessionRef',
     'useBrowserPhotoCamera',
   ]) {
-    if (overlays.includes(forbidden)) fail(`Camera provider mechanics must stay behind src/platform capabilities: ${forbidden}`);
+    if (overlays.includes(forbidden)) fail(`Camera provider mechanics must stay behind Preview-local platform capabilities: ${forbidden}`);
   }
   for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', 'readBrowserZoomCapability', 'normalizedZoom:', 'processingMessageIndex', 'processingMessages =', 'processingStatus:', 'processingStatusCopy', 'processingDetail', 'barcodeProcessingVisual', '<PreviewText variant="section" style={styles.cameraTitle}', 'cameraTitle:', 'Align barcode inside the frame', 'barcodeInstruction:', ">Upload Photo<", ">Flip<", 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
-  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'useKeyboardViewport(cameraViewportHeight)', 'barcodeInputFocused', 'keyboardViewport.keyboardVisible', 'keyboardViewport.keyboardInset + previewSpacing.sm', 'barcodeViewportCompensation', 'keyboardViewport.viewportOffsetTop', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'cameraLayoutViewport', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'barcodeFooterBottom', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
-    if (!overlays.includes(token)) fail(`Shared Photo-baseline/stable-keyboard camera geometry is missing: ${token}`);
+  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'const previewViewport = usePreviewViewport()', 'previewViewport.baseline.height', 'barcodeInputFocused', 'previewViewport.keyboard.visible', 'previewViewport.keyboard.inset + previewSpacing.sm', 'barcodeViewportCompensation', 'previewViewport.visual.top', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'barcodeFooterBottom', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+    if (!overlays.includes(token)) fail(`Shared Photo-baseline/viewport camera geometry is missing: ${token}`);
   }
   if (overlays.includes('style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}')) fail('Barcode manual entry must stay vertically centered in the lower shaded region instead of returning to the safe-area floor.');
   for (const forbidden of ['height: 150,', 'height: 235,']) {
@@ -724,7 +745,7 @@ if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from '../../platform/audio/useVoiceCapture'", "from '../../platform/keyboard/useKeyboardViewport'", 'useVoiceCapture(100)', 'useKeyboardViewport(viewportHeight)', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'keyboardViewport.keyboardInset', 'keyboardViewport.viewportOffsetTop', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'viewportHeightOverride={stableViewportHeight}', 'fixedTop={voiceModalViewportTop}', 'contentScrollEnabled={false}', 'keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top', 'transform: [{ translateY: -keyboardComposerLift }]', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
   for (const forbidden of ["from 'expo-audio'", 'AudioModule', 'RecordingPresets', 'setAudioModeAsync', 'useAudioRecorder', 'useAudioRecorderState', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()', 'requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch']) {
@@ -911,7 +932,7 @@ if (exists('src/styles/tokens.css') && exists('src/styles/globals.css') && exist
 }
 if (exists('src/modernization-preview/PreviewRoot.tsx')) {
   const previewRootSource = read('src/modernization-preview/PreviewRoot.tsx');
-  for (const token of ["height: '100%'", "minHeight: '100%'", 'PreviewBottomNavMotionProvider']) if (!previewRootSource.includes(token)) fail(`Preview root must fill the global viewport and preserve cross-route Bottom Nav motion: ${token}`);
+  for (const token of ["height: '100%'", "minHeight: '100%'", 'PreviewBottomNavMotionProvider', 'PreviewViewportProvider']) if (!previewRootSource.includes(token)) fail(`Preview root must fill the global viewport and preserve shared runtime ownership: ${token}`);
   if (previewRootSource.includes('useWindowDimensions')) fail('Preview root must not compete with the global web/PWA viewport owner.');
   for (const token of ['PreviewRuntimeProvider', 'onExit={onClose}']) if (!previewRootSource.includes(token)) fail(`Preview runtime boundary is missing: ${token}`);
   if (previewRootSource.includes('ClosePreviewControl') || previewRootSource.includes('Close Preview')) fail('Preview root must not restore the global floating Close Preview control.');
@@ -1464,8 +1485,8 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes('export function PublicSiteChrome')) fail('PublicSiteChrome canonical shell is missing.');
   if (!shells.includes("display-mode: standalone")) fail('AuthLoginShell does not distinguish regular browser web from installed-PWA standalone mode.');
-  const widthHookCount = (shells.match(/const \{ width(?:, height)? \} = useWindowDimensions\(\);/g) || []).length;
-  if (widthHookCount < 3) fail('PublicSiteChrome, AuthLoginShell and AuthenticatedTopNav must each own the responsive width value they read at runtime.');
+  const viewportWidthConsumerCount = (shells.match(/const \{ width \} = usePreviewViewport\(\)\.layout;/g) || []).length;
+  if (viewportWidthConsumerCount < 4) fail('Shared shells must consume responsive width from the canonical Preview viewport owner.');
 }
 
 // Cross-screen shared-shell / shared-action convergence contracts.

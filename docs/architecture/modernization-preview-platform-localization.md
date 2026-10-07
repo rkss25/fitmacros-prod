@@ -1,5 +1,7 @@
 # Modernization Preview — MP-IH1 platform capability localization
 
+> Historical phase record. MP-IH2 later replaced the localized maximum-height keyboard heuristic with the shared Preview viewport model documented in `modernization-preview-viewport-model.md`.
+
 Updated: 2026-10-07
 
 Source baseline entering phase: 85caa03749cbd403c5e2d0186487e62278346887

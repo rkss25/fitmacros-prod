@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
+import { PreviewViewportProvider } from './interaction/viewport/PreviewViewportProvider';
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
 import type { PreviewEntryPoint } from './state/types';
 import PreviewNavigator from './PreviewNavigator';
@@ -26,7 +27,9 @@ function PreviewThemeRuntime() {
   const accent = state.phase === 'login' ? 'forest' : state.accent;
   return (
     <PreviewThemeProvider mode={mode} accent={accent}>
-      <PreviewSurface />
+      <PreviewViewportProvider>
+        <PreviewSurface />
+      </PreviewViewportProvider>
     </PreviewThemeProvider>
   );
 }
