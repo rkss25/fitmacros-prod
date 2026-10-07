@@ -153,18 +153,41 @@ function createCameraError(code: string, message: string, cause?: unknown) {
 function cameraErrorMessage(error: unknown, scannerDevice: 'mobile' | 'desktop', permissionState: string) {
   const errorName = error instanceof Error ? error.name : '';
 
-  if (errorName === 'front-camera-rejected') return 'Rear camera unavailable.';
+  if (errorName === 'front-camera-rejected') {
+    return 'Rear camera unavailable. Enter barcode below.';
+  }
+
   if (['NotAllowedError', 'SecurityError', 'PermissionDeniedError'].includes(errorName)) {
-    if (permissionState === 'denied') return 'Camera access is blocked. Allow camera access and try again.';
-    return 'Camera did not start.';
+    if (permissionState === 'denied') {
+      return 'Camera access is blocked. Allow camera access or enter barcode below.';
+    }
+    if (permissionState === 'granted') {
+      return 'Camera is allowed but did not start. Enter barcode below.';
+    }
+    return 'Camera did not start. Enter barcode below.';
   }
+
   if (['NotFoundError', 'DevicesNotFoundError'].includes(errorName)) {
-    return scannerDevice === 'mobile' ? 'Rear camera unavailable.' : 'No camera found.';
+    return scannerDevice === 'mobile'
+      ? 'Rear camera unavailable. Enter barcode below.'
+      : 'No camera found. Enter barcode below.';
   }
-  if (['NotReadableError', 'TrackStartError'].includes(errorName)) return 'Camera is in use by another app.';
-  if (['OverconstrainedError', 'ConstraintNotSatisfiedError'].includes(errorName)) return 'Camera could not start.';
-  if (errorName === 'NotSupportedError') return 'Camera access is not supported.';
-  return 'Camera unavailable.';
+
+  if (['NotReadableError', 'TrackStartError'].includes(errorName)) {
+    return 'Camera is in use by another app. Enter barcode below.';
+  }
+
+  if (['OverconstrainedError', 'ConstraintNotSatisfiedError'].includes(errorName)) {
+    return scannerDevice === 'mobile'
+      ? 'Rear camera unavailable. Enter barcode below.'
+      : 'Camera could not start. Enter barcode below.';
+  }
+
+  if (errorName === 'NotSupportedError') {
+    return 'Camera access is not supported. Enter barcode below.';
+  }
+
+  return 'Camera unavailable. Enter barcode below.';
 }
 
 function waitForCameraRetry(retryIndex: number) {
