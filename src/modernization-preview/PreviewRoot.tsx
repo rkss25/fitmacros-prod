@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
 import { PreviewViewportProvider } from './interaction/viewport/PreviewViewportProvider';
+import { PreviewFocusVisibilityProvider } from './interaction/focus/PreviewFocusVisibilityProvider';
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
 import type { PreviewEntryPoint } from './state/types';
 import PreviewNavigator from './PreviewNavigator';
@@ -28,7 +29,9 @@ function PreviewThemeRuntime() {
   return (
     <PreviewThemeProvider mode={mode} accent={accent}>
       <PreviewViewportProvider>
-        <PreviewSurface />
+        <PreviewFocusVisibilityProvider>
+          <PreviewSurface />
+        </PreviewFocusVisibilityProvider>
       </PreviewViewportProvider>
     </PreviewThemeProvider>
   );

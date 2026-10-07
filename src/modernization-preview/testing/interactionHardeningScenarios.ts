@@ -11,7 +11,7 @@ export const interactionHardeningScenarios: readonly InteractionHardeningScenari
   {
     id: 'barcode-focus-before-typing',
     area: 'focus',
-    currentStatus: 'known-failure',
+    currentStatus: 'source-hardened',
     setup: ['Open Modernization Preview Barcode camera.', 'Leave the manual barcode entry empty.'],
     trigger: 'Tap the manual barcode input and do not type.',
     expected: ['The input receives focus.', 'The keyboard may open.', 'The focused barcode control is visible immediately before the first character is typed.'],

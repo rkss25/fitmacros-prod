@@ -51,6 +51,16 @@ const required = [
   'src/modernization-preview/interaction/viewport/viewportModel.ts',
   'src/modernization-preview/interaction/viewport/viewportModel.test.ts',
   'src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx',
+  'src/modernization-preview/interaction/focus/focusVisibility.contract.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityModel.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityArchitecture.test.ts',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityContext.ts',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
   'src/modernization-preview/platform/platformIsolation.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
@@ -86,6 +96,7 @@ const required = [
   'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
   'docs/architecture/modernization-preview-platform-localization.md',
   'docs/architecture/modernization-preview-viewport-model.md',
+  'docs/architecture/modernization-preview-focus-visibility.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -121,6 +132,25 @@ if (exists('src/modernization-preview/interaction/viewport/viewportModel.ts')) {
   const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
   for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect']) {
     if (!viewportModel.includes(token)) fail(`MP-IH2 viewport model is missing required ownership: ${token}`);
+  }
+}
+
+if (exists('src/modernization-preview/interaction/focus/focusVisibilityModel.ts')) {
+  const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
+  for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusLift']) {
+    if (!focusModel.includes(token)) fail(`MP-IH3 focus visibility model is missing required ownership: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx')) {
+  const focusProviderWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
+  for (const token of ['document.activeElement', 'ownersRef', 'viewport.safeVisibleRect', 'owner.scrollBy', 'PREVIEW_ACTIVE_SCROLL_SETTLE_MS']) {
+    if (!focusProviderWeb.includes(token)) fail(`MP-IH3 web focus provider is missing required ownership: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx')) {
+  const focusScrollNative = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx');
+  for (const token of ["from 'react-native-keyboard-controller'", 'KeyboardAwareScrollView', 'PREVIEW_FOCUS_REVEAL_GAP']) {
+    if (!focusScrollNative.includes(token)) fail(`MP-IH3 native focus scroll owner is missing required ownership: ${token}`);
   }
 }
 
@@ -423,8 +453,11 @@ if (exists('src/modernization-preview/components/Overlays.tsx')) {
   for (const forbidden of ['previewFoodCameraImage', '<ImageBackground', 'cameraTips:', 'packageCard:', 'zoomLabel', 'readBrowserZoomCapability', 'normalizedZoom:', 'processingMessageIndex', 'processingMessages =', 'processingStatus:', 'processingStatusCopy', 'processingDetail', 'barcodeProcessingVisual', '<PreviewText variant="section" style={styles.cameraTitle}', 'cameraTitle:', 'Align barcode inside the frame', 'barcodeInstruction:', ">Upload Photo<", ">Flip<", 'processingContent:', 'ActivityIndicator size="large"', 'variant="section" style={styles.processingTitle}', "backgroundColor: theme.accent.base", "backgroundColor: 'rgba(250,251,250,0.96)'"]) {
     if (overlays.includes(forbidden)) fail(`Camera interface must not restore the simulated/text-labeled/accent-driven camera treatment: ${forbidden}`);
   }
-  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'const previewViewport = usePreviewViewport()', 'previewViewport.baseline.height', 'barcodeInputFocused', 'previewViewport.keyboard.visible', 'previewViewport.keyboard.inset + previewSpacing.sm', 'barcodeViewportCompensation', 'previewViewport.visual.top', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'barcodeFooterBottom', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
-    if (!overlays.includes(token)) fail(`Shared Photo-baseline/viewport camera geometry is missing: ${token}`);
+  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'const previewViewport = usePreviewViewport()', 'previewViewport.baseline.height', 'barcodeInputFocused', 'PreviewFocusVisibilityLift', 'active={barcodeInputFocused}', 'bottom: barcodeFooterCenteredBottom', 'barcodeViewportCompensation', 'previewViewport.visual.top', 'onFocus={() => setBarcodeInputFocused(true)}', 'onBlur={() => setBarcodeInputFocused(false)}', 'stableCameraViewportHeight', 'barcodeViewportExtension', 'bottom: -barcodeViewportExtension', 'barcodeFooterHeight', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+    if (!overlays.includes(token)) fail(`Shared Photo-baseline/focus-visible camera geometry is missing: ${token}`);
+  }
+  for (const forbidden of ['barcodeFooterBottom', 'previewViewport.keyboard.inset + previewSpacing.sm']) {
+    if (overlays.includes(forbidden)) fail(`Barcode must not restore feature-specific keyboard visibility geometry: ${forbidden}`);
   }
   if (overlays.includes('style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}')) fail('Barcode manual entry must stay vertically centered in the lower shaded region instead of returning to the safe-area floor.');
   for (const forbidden of ['height: 150,', 'height: 235,']) {
@@ -932,7 +965,7 @@ if (exists('src/styles/tokens.css') && exists('src/styles/globals.css') && exist
 }
 if (exists('src/modernization-preview/PreviewRoot.tsx')) {
   const previewRootSource = read('src/modernization-preview/PreviewRoot.tsx');
-  for (const token of ["height: '100%'", "minHeight: '100%'", 'PreviewBottomNavMotionProvider', 'PreviewViewportProvider']) if (!previewRootSource.includes(token)) fail(`Preview root must fill the global viewport and preserve shared runtime ownership: ${token}`);
+  for (const token of ["height: '100%'", "minHeight: '100%'", 'PreviewBottomNavMotionProvider', 'PreviewViewportProvider', 'PreviewFocusVisibilityProvider']) if (!previewRootSource.includes(token)) fail(`Preview root must fill the global viewport and preserve shared runtime ownership: ${token}`);
   if (previewRootSource.includes('useWindowDimensions')) fail('Preview root must not compete with the global web/PWA viewport owner.');
   for (const token of ['PreviewRuntimeProvider', 'onExit={onClose}']) if (!previewRootSource.includes(token)) fail(`Preview runtime boundary is missing: ${token}`);
   if (previewRootSource.includes('ClosePreviewControl') || previewRootSource.includes('Close Preview')) fail('Preview root must not restore the global floating Close Preview control.');

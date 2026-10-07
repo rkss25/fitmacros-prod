@@ -38,6 +38,15 @@ const requiredFiles = [
   'src/modernization-preview/interaction/viewport/viewportModel.ts',
   'src/modernization-preview/interaction/viewport/viewportModel.test.ts',
   'src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx',
+  'src/modernization-preview/interaction/focus/focusVisibility.contract.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityModel.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts',
+  'src/modernization-preview/interaction/focus/focusVisibilityArchitecture.test.ts',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
+  'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
@@ -45,6 +54,7 @@ const requiredFiles = [
   'docs/architecture/modernization-cross-platform-hardening.md',
   'docs/architecture/modernization-preview-platform-localization.md',
   'docs/architecture/modernization-preview-viewport-model.md',
+  'docs/architecture/modernization-preview-focus-visibility.md',
 ];
 
 for (const file of requiredFiles) {
@@ -77,17 +87,24 @@ if (!failures.length) {
   const viewportProvider = read('src/modernization-preview/interaction/viewport/PreviewViewportProvider.tsx');
   const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
   const viewportModelTest = read('src/modernization-preview/interaction/viewport/viewportModel.test.ts');
+  const focusProviderWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
+  const focusScrollNative = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx');
+  const focusLift = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx');
+  const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
+  const focusModelTest = read('src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts');
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
   const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
   const platformLocalizationDoc = read('docs/architecture/modernization-preview-platform-localization.md');
   const viewportModelDoc = read('docs/architecture/modernization-preview-viewport-model.md');
+  const focusVisibilityDoc = read('docs/architecture/modernization-preview-focus-visibility.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
     "minHeight: '100%'",
     "overflow: 'hidden'",
     'PreviewViewportProvider',
+    'PreviewFocusVisibilityProvider',
   ]) assert(rootSource.includes(token), `Preview root responsive/runtime contract missing: ${token}`);
 
   for (const token of [
@@ -310,6 +327,61 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(viewportModelDoc.includes(token), `MP-IH2 viewport-model documentation missing: ${token}`);
 
+  for (const token of [
+    'document.activeElement',
+    'ownersRef',
+    'viewport.safeVisibleRect',
+    'intersectPreviewFocusRects',
+    'resolvePreviewFocusRevealDelta',
+    'owner.scrollBy',
+    'PREVIEW_ACTIVE_SCROLL_SETTLE_MS',
+  ]) assert(focusProviderWeb.includes(token), `MP-IH3 web focus provider missing ownership: ${token}`);
+
+  for (const token of [
+    "from 'react-native-keyboard-controller'",
+    'KeyboardAwareScrollView',
+    'bottomOffset={bottomOffset ?? PREVIEW_FOCUS_REVEAL_GAP}',
+  ]) assert(focusScrollNative.includes(token), `MP-IH3 native focus scroll owner missing ownership: ${token}`);
+
+  for (const token of [
+    'resolvePreviewFocusLift',
+    'viewport.safeVisibleRect',
+    'measureInWindow',
+  ]) assert(focusLift.includes(token), `MP-IH3 non-scroll focus lift missing ownership: ${token}`);
+
+  for (const token of [
+    'intersectPreviewFocusRects',
+    'resolvePreviewFocusRevealDelta',
+    'resolvePreviewFocusLift',
+  ]) assert(focusModel.includes(token), `MP-IH3 focus model missing semantics: ${token}`);
+
+  for (const token of [
+    'already inside the safe visible rect',
+    'smallest downward scroll',
+    'smallest upward scroll',
+    'intersects a registered scroll owner',
+    'reusable upward lift',
+  ]) assert(focusModelTest.includes(token), `MP-IH3 focus regression coverage missing: ${token}`);
+
+  for (const token of [
+    'PreviewFocusVisibilityLift',
+    'active={barcodeInputFocused}',
+    'bottom: barcodeFooterCenteredBottom',
+  ]) assert(overlays.includes(token), `Barcode shared focus-visibility migration missing: ${token}`);
+  for (const forbidden of ['barcodeFooterBottom', 'previewViewport.keyboard.inset + previewSpacing.sm']) {
+    assert(!overlays.includes(forbidden), `Barcode must not restore feature-specific keyboard offset behavior: ${forbidden}`);
+  }
+
+  for (const token of [
+    'MP-IH3',
+    'actual `document.activeElement`',
+    'registered Preview scroll owners',
+    'KeyboardAwareScrollView',
+    'PreviewFocusVisibilityLift',
+    'MP-IH4',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(focusVisibilityDoc.includes(token), `MP-IH3 focus-visibility documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -318,7 +390,6 @@ if (!failures.length) {
     "id: 'window-or-split-screen-resize-without-keyboard'",
     "id: 'visual-viewport-keyboard-open-close'",
     "id: 'keyboard-open-during-orientation-change'",
-    "currentStatus: 'known-failure'",
     "currentStatus: 'source-hardened'",
     'visible immediately before the first character is typed',
     'No keyboard inset is inferred solely from the orientation change',
@@ -371,5 +442,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH2 centralizes Preview layout/keyboard/VisualViewport semantics under src/modernization-preview/interaction/viewport/**.');
+console.log('MP-IH3 centralizes Preview focused-control reveal semantics under src/modernization-preview/interaction/focus/**.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

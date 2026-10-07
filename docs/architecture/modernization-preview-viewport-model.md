@@ -1,5 +1,7 @@
 # Modernization Preview — MP-IH2 shared viewport model
 
+> Historical phase record. MP-IH3 later added the shared focus/reveal contract documented in `modernization-preview-focus-visibility.md`; the Barcode focus-before-typing scenario is no longer left on the feature-specific keyboard offset mechanism.
+
 Updated: 2026-10-07
 
 Source baseline entering phase: 5d9bfc25ba841c305285c0957ca3bdb0faeae63e

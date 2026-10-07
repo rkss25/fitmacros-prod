@@ -23,10 +23,10 @@ This matrix is a **source-hardening and test contract**. Source validation does 
 | Modal geometry | shared viewport ratio/clamp | short/landscape clamp | same shared resolver | same shared resolver | Guarded + regression test | Pending |
 | Modal dismissal | Escape | Escape / handle | native Back + handle | native Back + handle | Guarded | Pending |
 | Camera Photo | web MediaStream path | web MediaStream path | Expo Camera + iOS lenses | Expo Camera | Guarded | Pending |
-| Barcode | Expo Camera web scanner callback | same + keyboard-safe manual entry | Expo Camera barcode callbacks | Expo Camera barcode callbacks | Guarded | Pending |
+| Barcode | Expo Camera web scanner callback + shared focus reveal | same + shared safe-visible-rect focus reveal | Expo Camera barcode callbacks + shared focus lift | Expo Camera barcode callbacks + shared focus lift | Guarded | Pending |
 | Photo library | Expo Image Picker web system chooser | browser/PWA system chooser | Expo Image Picker native library | Expo Image Picker native library | Guarded | Pending |
-| Voice capture | Expo Audio capability | same + visual viewport keyboard adaptation | Expo Audio native capability | Expo Audio native capability | Guarded | Pending |
-| Keyboard / viewport | visualViewport where present | visualViewport resize/scroll + offset compensation | native dimension-shrink fallback | native dimension-shrink fallback | Guarded | Pending |
+| Voice capture | Expo Audio capability + shared viewport model | same + shared visual viewport geometry | Expo Audio native capability + shared viewport model | Expo Audio native capability + shared viewport model | Guarded | Pending |
+| Keyboard / viewport | shared Preview viewport model + VisualViewport | same + orientation/split-screen baseline reset | native keyboard events + shared viewport model | native keyboard events + shared viewport model | Guarded | Pending |
 | Deep-page back | browser navigation UI | browser navigation UI | hardware BackHandler | hardware BackHandler | Guarded | Pending |
 | Accessibility basics | modal semantics, labels, tabs, switches, live region | same | same React Native semantics | same React Native semantics | Guarded | Pending |
 
@@ -45,6 +45,22 @@ Both `ModalComposerShell` and `VoiceCaptureComposer` now consume the same resolv
 `src/modernization-preview/foundation/crossPlatformLayout.ts` now owns Bottom Nav bottom offset.
 
 Desktop web with a zero safe-area inset keeps the approved 18px gap. Installed PWA/native contexts that report a larger bottom inset use that inset plus the existing 2px breathing room. The same resolved offset drives both physical Bottom Nav placement and authenticated content clearance.
+
+## Post-M6 interaction hardening
+
+### MP-IH2 shared viewport model
+
+Modernization Preview now has one viewport owner under `src/modernization-preview/interaction/viewport/**`. Web keyboard inference requires focused editable context plus VisualViewport occlusion; native keyboard state comes from native keyboard show/hide events. Orientation and split-screen/window changes reset the layout baseline rather than inheriting a maximum-ever height.
+
+### MP-IH3 focused-control visibility
+
+Focused-control reveal now belongs to `src/modernization-preview/interaction/focus/**`.
+
+Web uses the actual focused element, registered scroll owners, the shared safe visible rect, and minimum scroll deltas with active-scroll protection. Native shared scroll ownership is represented by the Preview wrapper around `KeyboardAwareScrollView`. Non-scroll surfaces use the shared focus-lift primitive.
+
+Barcode manual entry no longer owns a feature-specific keyboard inset rule. Its focus-before-typing scenario is source-hardened through the shared focus lift.
+
+These changes remain source hardening only. Browser/device runtime evidence below remains Pending.
 
 ## Required runtime evidence
 

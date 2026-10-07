@@ -1,0 +1,132 @@
+# Modernization Preview — MP-IH3 focused-control visibility contract
+
+Updated: 2026-10-07
+
+Source baseline entering phase: 84270f97d85295e6b60aaaebca98669607b800c4
+
+## Result
+
+MP-IH3 establishes one Preview-owned focus visibility contract under:
+
+- `src/modernization-preview/interaction/focus/**`
+
+The contract is layered on top of the MP-IH2 viewport model and does not create a second keyboard or viewport owner.
+
+## Web behavior
+
+The web provider uses the actual `document.activeElement` and registered Preview scroll owners.
+
+When a focused editable control is outside the intersection of:
+
+- its registered scroll owner's visible rect
+- the shared MP-IH2 safe visible rect
+
+the provider computes the smallest required scroll delta and calls `scrollBy` with immediate behavior.
+
+The provider also tracks recent user scrolling and waits for the short settle window before issuing a reveal so focus correction does not fight active user scrolling.
+
+Programmatic reveal scrolling is tracked separately from user scrolling.
+
+## Registered scroll owners
+
+`PreviewFocusScrollView.web.tsx` registers the actual web scrollable node with the shared focus provider.
+
+`PreviewFocusScrollView.native.tsx` owns the native keyboard-aware scroll primitive using `KeyboardAwareScrollView` from the already installed `react-native-keyboard-controller` package.
+
+The native wrapper uses the same shared reveal gap as the web focus model.
+
+MP-IH3 creates this shared scroll-owner primitive but does not yet replace every existing screen/modal ScrollView. Broad shell/FormControl migration belongs to MP-IH4.
+
+## Non-scrollable focus surfaces
+
+Some focused controls live in non-scrollable surfaces, such as the Barcode camera footer.
+
+`PreviewFocusVisibilityLift` is the shared fallback for those cases. It measures the focused surface relative to the MP-IH2 safe visible rect and applies only the minimum upward translation required for visibility.
+
+The lift model will not push the surface so far upward that its top edge is clipped by the safe visible rect.
+
+## Barcode acceptance path
+
+The Barcode manual-entry footer no longer computes its own keyboard-specific bottom offset.
+
+Removed mechanism:
+
+- feature-local `barcodeFooterBottom`
+- `previewViewport.keyboard.inset + previewSpacing.sm`
+
+The footer remains structurally centered in the lower camera shade and uses `PreviewFocusVisibilityLift` only while the Barcode input is focused.
+
+This means focus visibility no longer waits on a Barcode-specific layout rule. The same generic non-scroll reveal primitive can be reused elsewhere.
+
+## Interaction evidence
+
+The original `barcode-focus-before-typing` scenario is now marked `source-hardened`.
+
+All six MP-IH0 interaction scenarios are therefore source-hardened at the source-contract level.
+
+This is not a claim that browser/device runtime evidence has passed.
+
+## Validation coverage
+
+MP-IH3 adds pure regression coverage for:
+
+- already-visible target -> no scroll
+- below-safe-rect target -> minimum downward scroll
+- above-safe-rect target -> minimum upward scroll
+- scroll-owner/safe-rect intersection
+- non-scroll focused-surface lift
+- no unnecessary lift
+
+Architecture tests verify:
+
+- one root focus provider inside the Preview viewport provider
+- actual focused web element ownership
+- registered web scroll owners
+- safe-visible-rect consumption
+- active-user-scroll settling
+- native `KeyboardAwareScrollView` ownership
+- Barcode removal of feature-specific keyboard offset logic
+
+## Deliberately deferred to MP-IH4
+
+MP-IH3 does not migrate every input-bearing shared surface.
+
+MP-IH4 will integrate the shared focus/viewport contract into the reusable owners that govern ordinary forms and modal/page scrolling, including:
+
+- FormControl
+- ModalComposerShell
+- AuthLoginShell
+- AuthenticatedScreenShell
+- DeepPageShell
+- Onboarding and their consumers
+
+That phase should replace remaining incidental form scrolling with the shared scroll-owner primitive rather than adding local keyboard workarounds.
+
+## Unchanged
+
+MP-IH3 does not change:
+
+- production auth/Firebase/billing/Brain/state
+- production platform implementations
+- Camera provider behavior
+- Voice recording provider behavior
+- business/domain logic
+- Modernization visual design
+
+The two legal-content debt edges and 26 shared static assets remain unchanged.
+
+## Acceptance
+
+MP-IH3 source acceptance requires:
+
+- one Preview focus visibility provider
+- actual focused element ownership on web
+- registered scroll owners with minimal scroll
+- active-scroll protection
+- native keyboard-aware shared scroll owner
+- reusable non-scroll focus lift
+- Barcode-specific keyboard offset removed
+- Barcode focus-before-typing marked source-hardened
+- no production implementation coupling introduced
+
+Runtime/browser/device evidence remains Pending.
