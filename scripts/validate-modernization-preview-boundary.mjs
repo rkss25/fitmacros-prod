@@ -26,12 +26,6 @@ const DISALLOWED_THIRD_PARTY_PREFIXES = Object.freeze([
 ]);
 
 const TEMPORARY_DEBT = Object.freeze(new Map([
-  ['src/modernization-preview/components/Overlays.tsx -> src/platform/camera/CameraCapturePreview', 'MP-IH1 camera capability localization'],
-  ['src/modernization-preview/components/Overlays.tsx -> src/platform/camera/cameraCapture.contract', 'MP-IH1 camera capability localization'],
-  ['src/modernization-preview/components/Overlays.tsx -> src/platform/keyboard/useKeyboardViewport', 'MP-IH1/MP-IH2 keyboard and viewport localization'],
-  ['src/modernization-preview/components/Overlays.tsx -> src/platform/media/mediaPickerService', 'MP-IH1 media-picker localization'],
-  ['src/modernization-preview/components/VoiceCaptureComposer.tsx -> src/platform/audio/useVoiceCapture', 'MP-IH1 voice capability localization'],
-  ['src/modernization-preview/components/VoiceCaptureComposer.tsx -> src/platform/keyboard/useKeyboardViewport', 'MP-IH1/MP-IH2 keyboard and viewport localization'],
   ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx -> src/features/public/modern/terms.json', 'Preview-local legal content snapshot pending'],
   ['src/modernization-preview/screens/PreviewDeepPageScreen.tsx -> src/features/public/modern/privacy.json', 'Preview-local legal content snapshot pending'],
 ]));
@@ -150,7 +144,7 @@ function runSelfTests() {
   assertSelfTest(classifyDependency('src/modernization-preview/components/Test.tsx', 'expo-router').kind === 'violation', 'expo-router narrow entry');
   assertSelfTest(classifyDependency(PREVIEW_ROUTE_ENTRY, 'expo-router').kind === 'third-party', 'PreviewRouteEntry Expo Router host');
   assertSelfTest(classifyDependency('src/modernization-preview/components/Test.tsx', '../../components/ui/Button').kind === 'violation', 'new production implementation dependency');
-  assertSelfTest(classifyDependency('src/modernization-preview/components/Overlays.tsx', '../../platform/keyboard/useKeyboardViewport').kind === 'temporary-debt', 'exact temporary debt');
+  assertSelfTest(classifyDependency('src/modernization-preview/screens/PreviewDeepPageScreen.tsx', '../../features/public/modern/terms.json').kind === 'temporary-debt', 'exact temporary content debt');
   assertSelfTest(classifyDependency('src/modernization-preview/components/Shells.tsx', '../../../public/brand/fitmacros-mark-email.png').kind === 'shared-static-asset', 'approved static asset');
   assertSelfTest(classifyDependency('src/modernization-preview/components/Shells.tsx', '../../../public/brand/unapproved.png').kind === 'violation', 'unclassified public asset');
 }

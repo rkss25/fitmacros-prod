@@ -36,6 +36,18 @@ const required = [
   'src/modernization-preview/view-models/previewViewModels.test.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
+  'src/modernization-preview/platform/camera/CameraCapturePreview.web.tsx',
+  'src/modernization-preview/platform/camera/CameraCapturePreview.native.tsx',
+  'src/modernization-preview/platform/camera/cameraCapture.contract.ts',
+  'src/modernization-preview/platform/camera/cameraWebSupport.ts',
+  'src/modernization-preview/platform/media/mediaPickerService.ts',
+  'src/modernization-preview/platform/audio/voiceCapture.contract.ts',
+  'src/modernization-preview/platform/audio/voiceCaptureProvider.ts',
+  'src/modernization-preview/platform/audio/useVoiceCapture.ts',
+  'src/modernization-preview/platform/keyboard/keyboardViewport.contract.ts',
+  'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
+  'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
+  'src/modernization-preview/platform/platformIsolation.test.ts',
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/PreviewSurface.tsx',
   'src/modernization-preview/components/AppPatterns.tsx',
@@ -68,6 +80,7 @@ const required = [
   'scripts/setup-skia-web.mjs',
   'scripts/validate-modernization-preview-boundary.mjs',
   'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
+  'docs/architecture/modernization-preview-platform-localization.md',
 ];
 for (const file of required) if (!exists(file)) fail(`Missing Stage A Preview file: ${file}`);
 
@@ -130,9 +143,11 @@ const forbiddenPreviewPlatformProviderTokens = [
 
 for (const absolute of previewFiles) {
   const relative = path.relative(root, absolute);
+  const normalizedRelative = relative.split(path.sep).join('/');
+  if (normalizedRelative.startsWith('src/modernization-preview/platform/')) continue;
   const previewSource = fs.readFileSync(absolute, 'utf8');
   for (const token of forbiddenPreviewPlatformProviderTokens) {
-    if (previewSource.includes(token)) fail(`${relative} leaks platform/provider mechanics into Preview presentation: ${token}`);
+    if (previewSource.includes(token)) fail(`${relative} leaks platform/provider mechanics outside the Preview-local platform layer: ${token}`);
   }
 }
 

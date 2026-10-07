@@ -24,11 +24,21 @@ const requiredFiles = [
   'src/modernization-preview/foundation/modalGeometry.test.ts',
   'src/modernization-preview/foundation/crossPlatformLayout.ts',
   'src/modernization-preview/foundation/crossPlatformLayout.test.ts',
+  'src/modernization-preview/platform/camera/CameraCapturePreview.web.tsx',
+  'src/modernization-preview/platform/camera/CameraCapturePreview.native.tsx',
+  'src/modernization-preview/platform/camera/cameraCapture.contract.ts',
+  'src/modernization-preview/platform/camera/cameraWebSupport.ts',
+  'src/modernization-preview/platform/media/mediaPickerService.ts',
+  'src/modernization-preview/platform/audio/voiceCaptureProvider.ts',
+  'src/modernization-preview/platform/audio/useVoiceCapture.ts',
+  'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
+  'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.ts',
   'src/modernization-preview/testing/interactionHardeningScenarios.test.ts',
   'scripts/validate-modernization-preview-boundary.mjs',
   'docs/architecture/modernization-preview-isolation-and-interaction-baseline.md',
   'docs/architecture/modernization-cross-platform-hardening.md',
+  'docs/architecture/modernization-preview-platform-localization.md',
 ];
 
 for (const file of requiredFiles) {
@@ -50,9 +60,18 @@ if (!failures.length) {
   const crossPlatformLayout = read('src/modernization-preview/foundation/crossPlatformLayout.ts');
   const crossPlatformLayoutTest = read('src/modernization-preview/foundation/crossPlatformLayout.test.ts');
   const hardeningScenarios = read('src/modernization-preview/testing/interactionHardeningScenarios.ts');
+  const cameraWeb = read('src/modernization-preview/platform/camera/CameraCapturePreview.web.tsx');
+  const cameraNative = read('src/modernization-preview/platform/camera/CameraCapturePreview.native.tsx');
+  const cameraWebSupport = read('src/modernization-preview/platform/camera/cameraWebSupport.ts');
+  const mediaPicker = read('src/modernization-preview/platform/media/mediaPickerService.ts');
+  const voiceProvider = read('src/modernization-preview/platform/audio/voiceCaptureProvider.ts');
+  const voiceAdapter = read('src/modernization-preview/platform/audio/useVoiceCapture.ts');
+  const keyboardWeb = read('src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts');
+  const keyboardNative = read('src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts');
   const boundaryValidator = read('scripts/validate-modernization-preview-boundary.mjs');
   const matrixDoc = read('docs/architecture/modernization-cross-platform-hardening.md');
   const isolationDoc = read('docs/architecture/modernization-preview-isolation-and-interaction-baseline.md');
+  const platformLocalizationDoc = read('docs/architecture/modernization-preview-platform-localization.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -159,6 +178,83 @@ if (!failures.length) {
     'normalizedInset + 2',
   ]) assert(crossPlatformLayout.includes(token), `Bottom-nav cross-platform layout owner missing: ${token}`);
 
+  // MP-IH1: platform provider mechanics are owned inside Modernization, not production src/platform/**.
+  for (const token of [
+    "from '../platform/camera/CameraCapturePreview'",
+    "from '../platform/camera/cameraCapture.contract'",
+    "from '../platform/keyboard/useKeyboardViewport'",
+    "from '../platform/media/mediaPickerService'",
+  ]) assert(overlays.includes(token), `Preview Camera/Media caller is not localized: ${token}`);
+
+  for (const token of [
+    "from '../platform/audio/useVoiceCapture'",
+    "from '../platform/keyboard/useKeyboardViewport'",
+  ]) assert(voice.includes(token), `Preview Voice caller is not localized: ${token}`);
+
+  for (const token of [
+    "from 'expo-camera'",
+    "createElement('video'",
+    'startCameraStream',
+    'runCameraCaptureFlash',
+    'captureFoodScanImageFileFromVideo',
+    'callbacksRef',
+  ]) assert(cameraWeb.includes(token) || cameraWebSupport.includes(token), `Preview web Camera capability missing: ${token}`);
+
+  for (const forbidden of ['@/components/', '@/features/', '@/lib/', '@/platform/', 'scannerCameraAccess', 'cameraService']) {
+    assert(!cameraWeb.includes(forbidden) && !cameraWebSupport.includes(forbidden), `Preview web Camera must stay production-implementation-free: ${forbidden}`);
+  }
+
+  for (const token of [
+    "from 'expo-camera'",
+    'useCameraPermissions',
+    '<CameraView',
+    'takePictureAsync',
+    "Platform.OS === 'ios'",
+    'getAvailableLensesAsync',
+  ]) assert(cameraNative.includes(token), `Preview native Camera capability missing: ${token}`);
+
+  for (const forbidden of ['window.', 'document.', 'navigator.', "createElement('video'"]) {
+    assert(!cameraNative.includes(forbidden), `Preview native Camera must stay browser-free: ${forbidden}`);
+    assert(!keyboardNative.includes(forbidden), `Preview native keyboard adapter must stay browser-free: ${forbidden}`);
+  }
+
+  for (const token of [
+    "from 'expo-image-picker'",
+    'launchImageLibraryAsync',
+  ]) assert(mediaPicker.includes(token), `Preview media picker capability missing: ${token}`);
+
+  for (const token of [
+    "from 'expo-audio'",
+    'AudioModule.requestRecordingPermissionsAsync',
+    'useAudioRecorder',
+    'useAudioRecorderState',
+    'setAudioModeAsync',
+    'deactivateRecordingMode',
+  ]) assert(voiceProvider.includes(token), `Preview Voice provider capability missing: ${token}`);
+  assert(voiceAdapter.includes('useVoiceCaptureProvider as useVoiceCapture'),
+    'Preview Voice adapter must resolve through the Preview-local provider.');
+
+  for (const token of [
+    'window.visualViewport',
+    "visualViewport.addEventListener('resize'",
+    "visualViewport.addEventListener('scroll'",
+    'stableViewportHeight',
+    'keyboardInset',
+  ]) assert(keyboardWeb.includes(token), `Preview web keyboard adapter missing current capability: ${token}`);
+  for (const token of ['stableViewportHeight', 'keyboardInset', 'keyboardVisible: keyboardInset > 120']) {
+    assert(keyboardNative.includes(token), `Preview native keyboard adapter missing current capability: ${token}`);
+  }
+
+  for (const token of [
+    'MP-IH1',
+    'src/modernization-preview/platform/camera/**',
+    'src/modernization-preview/platform/media/**',
+    'src/modernization-preview/platform/audio/**',
+    'src/modernization-preview/platform/keyboard/**',
+    'Two temporary repository debt edges remain',
+    'Runtime/browser/device evidence remains Pending',
+  ]) assert(platformLocalizationDoc.includes(token), `MP-IH1 platform-localization documentation missing: ${token}`);
+
   // MP-IH0: interaction failure/evidence matrix is explicit before behavior changes.
   for (const token of [
     "id: 'barcode-focus-before-typing'",
@@ -219,5 +315,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH0 treats production platform capability edges as temporary Preview isolation debt, not the target architecture.');
+console.log('MP-IH1 localizes Preview Camera, Media, Voice, and keyboard capability ownership under src/modernization-preview/platform/**.');
 console.log('Runtime/browser/device evidence remains a separate acceptance gate.');

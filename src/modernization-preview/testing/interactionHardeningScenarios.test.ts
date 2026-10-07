@@ -41,8 +41,8 @@ describe('MP-IH0 interaction hardening evidence baseline', () => {
 
   it('pins the currently verified maximum-ever keyboard baseline defect until Preview owns a corrected viewport model', () => {
     for (const file of [
-      'src/platform/keyboard/useKeyboardViewport.web.ts',
-      'src/platform/keyboard/useKeyboardViewport.native.ts',
+      'src/modernization-preview/platform/keyboard/useKeyboardViewport.web.ts',
+      'src/modernization-preview/platform/keyboard/useKeyboardViewport.native.ts',
     ]) {
       const source = read(file);
       expect(source).toContain('if (currentViewportHeight > stableHeightRef.current)');

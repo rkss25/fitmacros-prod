@@ -6,8 +6,8 @@ import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewAssistedFoodDraft } from '../state/types';
-import { useVoiceCapture } from '../../platform/audio/useVoiceCapture';
-import { useKeyboardViewport } from '../../platform/keyboard/useKeyboardViewport';
+import { useVoiceCapture } from '../platform/audio/useVoiceCapture';
+import { useKeyboardViewport } from '../platform/keyboard/useKeyboardViewport';
 import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 

@@ -1,5 +1,7 @@
 # Modernization Preview — MP-IH0 isolation and interaction evidence baseline
 
+> Historical phase record. MP-IH1 later localized Camera, Media, Voice, and keyboard capability ownership under `src/modernization-preview/platform/**`; the current boundary state is documented in `modernization-preview-platform-localization.md`.
+
 Updated: 2026-10-07
 
 Baseline source of truth: 86ff56ec75296c59e164dbc742f8153168e52254

@@ -13,15 +13,15 @@ import type { PreviewAssistedFoodDraft } from '../state/types';
 import {
   CameraCapturePreview,
   useCameraCapturePermission,
-} from '../../platform/camera/CameraCapturePreview';
+} from '../platform/camera/CameraCapturePreview';
 import type {
   CameraCapturePreviewHandle,
   CameraFacing,
   CameraLensOption,
   CameraZoomOption,
-} from '../../platform/camera/cameraCapture.contract';
-import { useKeyboardViewport } from '../../platform/keyboard/useKeyboardViewport';
-import mediaPickerService from '../../platform/media/mediaPickerService';
+} from '../platform/camera/cameraCapture.contract';
+import { useKeyboardViewport } from '../platform/keyboard/useKeyboardViewport';
+import mediaPickerService from '../platform/media/mediaPickerService';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -486,9 +486,7 @@ export function CameraCaptureShell({
     setBusy(true);
     setStatusMessage('');
     try {
-      const picker = mediaPickerService.implementation;
-      if (!picker) throw new Error('Photo library is unavailable.');
-      const asset = await picker.pickImageFromLibrary();
+      const asset = await mediaPickerService.pickImageFromLibrary();
       if (asset?.uri) await finishPhotoProcessing(asset.uri);
       else setBusy(false);
     } catch {
