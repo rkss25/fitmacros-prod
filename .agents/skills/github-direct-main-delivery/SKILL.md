@@ -1,11 +1,17 @@
 ---
 name: github-direct-main-delivery
-description: Safely deliver an approved repository change directly to GitHub main without a branch or PR. Use when the user authorizes implementation directly on main. Build and validate one complete candidate commit off the current main SHA, recheck main for concurrency, then non-force fast-forward main exactly once.
+description: Workflow A for fitmacros. Safely deliver an approved repository change directly to GitHub main without a branch or PR. Build and validate one complete candidate commit off current main, recheck concurrency, then non-force fast-forward main exactly once.
 ---
 
 # Workflow A — ChatGPT Direct GitHub
 
-Read `docs/dev-rule/engineering-constitution.md` first. This is one of exactly two normal fitmacros development workflows. Use it when approved implementation is performed directly through GitHub and the user has not requested a branch, PR, or review-only handoff.
+Read, in order:
+
+1. `docs/dev-rule/engineering-constitution.md`
+2. `../fitmacros-development-alignment/SKILL.md`
+3. `../fitmacros-incremental-delivery/SKILL.md`
+
+This is one of exactly two normal fitmacros development workflows. Use it when approved implementation is performed directly through GitHub and the user has not requested a branch, PR, or review-only handoff.
 
 The safety property is simple: **never edit `main` incrementally**. Assemble and validate the entire delivery as detached Git objects first, then move `main` once.
 
@@ -13,6 +19,7 @@ The safety property is simple: **never edit `main` incrementally**. Assemble and
 
 - Read the current `main` SHA before reading or editing files. That exact SHA is the delivery base.
 - Read every affected file from that exact base SHA. Do not mix files from different refs.
+- Complete the development-alignment ownership declaration before implementation.
 - Do not create a branch or PR unless the user explicitly asks for one.
 - Do not force-push, rebase, merge, reset, or rewrite published history.
 - Do not update `main` file-by-file.
@@ -39,10 +46,12 @@ Treat this SHA as immutable for the entire candidate construction.
 Before editing:
 
 - restate the approved issues
-- identify the correct architectural owners
+- identify the canonical owner
+- identify relevant consumers and duplicate/parallel paths
+- identify the correct architectural layer
 - identify files expected to change
 - identify protected/unrelated areas that must not change
-- inspect callers/consumers when ownership is unclear
+- identify consumer migration required by the shared-owner change
 
 If the request is a small fix, keep it a small fix.
 
@@ -52,7 +61,7 @@ Fetch the full current content of every file that will be changed.
 
 If implementation discovers another dependency or owner, fetch that file from the same base SHA before modifying it.
 
-Never use an older ZIP, stale local copy, previous candidate, or remembered implementation as the source file.
+Never use an older ZIP, stale local copy, previous candidate, handoff, or remembered implementation as the source file.
 
 ### 4. Build complete updated files off-branch
 
@@ -60,8 +69,9 @@ For each affected file:
 
 1. start from the complete base-SHA version
 2. apply the smallest approved change
-3. produce the complete updated file
-4. create a Git blob for the complete file
+3. preserve the realignment invariants
+4. produce the complete updated file
+5. create a Git blob for the complete file
 
 For new files, create complete blobs.
 
@@ -77,8 +87,10 @@ Prefer both positive and negative assertions:
 
 - required new behavior/tokens/owners are present
 - retired behavior/tokens/owners are absent
-- shared ownership is preserved
+- canonical shared ownership is preserved
+- relevant equivalent consumers migrated where required
 - no duplicate implementation was introduced
+- Preview isolation remains intact
 - no approved behavior was rolled back
 - no unexpected dependency or lockfile churn exists
 - no generated/build output is being tracked
@@ -128,9 +140,10 @@ If it still equals the pinned base SHA, continue.
 If it changed:
 
 - do not force-update
-- do not merge the stale candidate
-- do not rebase the stale candidate
+- do not merge/rebase the stale candidate
 - treat the old candidate as abandoned
+- inspect the new delta
+- preserve newer valid work
 - read the new `main`
 - rebuild the delivery from the new source of truth
 - re-run candidate verification
@@ -140,18 +153,6 @@ If it changed:
 Update the `main` ref to the verified candidate SHA using a non-force update.
 
 This is the only publication mutation.
-
-Conceptually:
-
-```text
-main/base
-   |
-   +---- candidate commit   (build + verify while detached)
-
-after final concurrency check:
-
-main/base -> candidate commit
-```
 
 ### 11. Verify published state
 
@@ -185,8 +186,9 @@ If a runtime/build check fails after publication, make the next corrective as a 
 After publication, report:
 
 1. verified starting source-of-truth SHA
-2. what changed and why
-3. exact published `main` SHA and commit message
-4. source-level validation performed
-5. runtime/deployment validation still pending, if any
-6. confirmation that unrelated areas were not modified
+2. canonical owner/root cause
+3. what changed and why
+4. exact published `main` SHA and commit message
+5. source-level validation performed
+6. runtime/deployment validation still pending, if any
+7. confirmation that unrelated areas were not modified
