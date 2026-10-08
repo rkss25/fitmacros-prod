@@ -16,25 +16,48 @@ function previewPresentationFiles(directory: string): string[] {
 }
 
 describe('Modernization Preview shared focused-input consumer coverage', () => {
-  it('keeps all direct text inputs behind the canonical Preview focus-entry contract', () => {
-    const owners = {
-      'components/FormControl.tsx': 'onFocus={handleFocus}',
-      'components/CameraCaptureShell.tsx': 'onFocus={handleBarcodeFocus}',
-      'components/VoiceCaptureComposer.tsx': 'onFocus={handleTextFocus}',
-    } as const;
-    const directInputs = previewPresentationFiles(previewRoot)
-      .flatMap((file) => {
-        const source = read(file);
-        const count = (source.match(/<TextInput\b/g) ?? []).length;
-        return Array.from({ length: count }, () => file);
-      }).sort();
+  it('requires all Preview text entry to use a single React Native input primitive', () => {
+    const files = previewPresentationFiles(previewRoot);
+    const nativeInputOwners = files.flatMap((file) => (
+      Array.from({ length: (read(file).match(/<TextInput\b/g) ?? []).length }, () => file)
+    )).sort();
+    const primitiveConsumers = files.flatMap((file) => (
+      Array.from({ length: (read(file).match(/<PreviewTextInput\b/g) ?? []).length }, () => file)
+    )).sort();
 
-    expect(directInputs).toEqual(Object.keys(owners).sort());
-    for (const [file, handler] of Object.entries(owners)) {
-      const source = read(file);
-      expect(source).toContain('usePreviewInputFocus');
-      expect(source).toContain(handler);
-      expect(source).toContain('onBlur={');
+    expect(nativeInputOwners).toEqual(['components/PreviewTextInput.tsx']);
+    expect(primitiveConsumers).toEqual([
+      'components/CameraCaptureShell.tsx',
+      'components/FormControl.tsx',
+      'components/VoiceCaptureComposer.tsx',
+    ]);
+  });
+
+  it('centralizes focus/reveal, native refs, callback forwarding and web input ergonomics', () => {
+    const primitive = read('components/PreviewTextInput.tsx');
+    for (const token of [
+      'forwardRef<TextInput, PreviewTextInputProps>',
+      'usePreviewInputFocus',
+      'onFocusChange?.(true)',
+      'onFocusChange?.(false)',
+      'onFocus?.(event)',
+      'onBlur?.(event)',
+      'ref={ref}',
+      'placeholderTextColor={placeholderTextColor ?? theme.colors.textSoft}',
+      "Platform.OS === 'web' && styles.webInput",
+      'fontSize: 16',
+    ]) expect(primitive).toContain(token);
+
+    const form = read('components/FormControl.tsx');
+    const camera = read('components/CameraCaptureShell.tsx');
+    const voice = read('components/VoiceCaptureComposer.tsx');
+    for (const [source, changeHandler] of [
+      [form, 'onFocusChange={setFocused}'],
+      [camera, 'onFocusChange={setBarcodeInputFocused}'],
+      [voice, 'onFocusChange={setTextFocused}'],
+    ]) {
+      expect(source).toContain(changeHandler);
+      expect(source).not.toContain('usePreviewInputFocus');
     }
   });
 

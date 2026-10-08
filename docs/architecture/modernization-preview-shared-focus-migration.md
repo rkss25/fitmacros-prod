@@ -6,6 +6,19 @@ Updated: 2026-10-07
 
 Source baseline entering phase: 46c94aa6753cac57280a2c995904a37c70c541f7
 
+## Current shared text-input primitive (2026-10-08)
+
+The subsequent Modernization Preview input-ownership migration completes the shared-focus architecture without changing the historical MP-IH4 phase record below.
+
+- `components/PreviewTextInput.tsx` is the only component that renders the React Native `TextInput`. It owns the `usePreviewInputFocus` integration, standard placeholder fallback, forwarded native input ref, focus/blur forwarding, and 16px web text sizing to avoid iOS Safari zoom.
+- `components/FormControl.tsx` composes `PreviewTextInput` with labels, helper/error messages, accessibility semantics, and focused border presentation. `SearchField` and all ordinary Preview forms continue to consume `FormControl`.
+- `components/CameraCaptureShell.tsx` uses `PreviewTextInput` for Barcode manual entry. It retains `PreviewFocusVisibilityLift`, its own camera placement, keyboard choice, digit normalization, and lifecycle resets.
+- `components/VoiceCaptureComposer.tsx` uses `PreviewTextInput` for editable text, while retaining `PreviewFocusVisibilityLift`, multiline sizing, composer-state transitions, and recording lifecycle.
+- `interaction/focus/usePreviewInputFocus.ts` remains the single shared focus-entry interaction owner; the input primitive is its sole UI consumer.
+- `interaction/focus/previewInputConsumerCoverage.test.ts` discovers all Preview TSX inputs and rejects any new raw `TextInput` outside the primitive or unapproved parallel input compositions.
+
+This migration remains entirely inside Modernization Preview (except for Preview-specific validators). It does not alter production UI, authentication, Brain, Firebase, billing, or native providers. Runtime/browser/device evidence remains Pending.
+
 ## Result
 
 MP-IH4 moves the ordinary input-bearing Preview shells onto the viewport/focus ownership established by MP-IH2 and MP-IH3.

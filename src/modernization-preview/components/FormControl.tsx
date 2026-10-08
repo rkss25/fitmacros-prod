@@ -1,9 +1,9 @@
-import { forwardRef, useId, type ComponentProps } from 'react';
+import { forwardRef, useId, useState, type ComponentProps } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
+import { PreviewTextInput } from './PreviewTextInput';
 import { PreviewText } from './PreviewText';
 
 type NativeTextInputProps = ComponentProps<typeof TextInput>;
@@ -19,7 +19,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   const helperId = `${inputId}-helper`;
   const errorId = `${inputId}-error`;
   const describedBy = error ? errorId : helper ? helperId : undefined;
-  const { focused, onFocus: handleFocus, onBlur: handleBlur } = usePreviewInputFocus({ onFocus, onBlur });
+  const [focused, setFocused] = useState(false);
   const webAccessibilityProps = Platform.OS === 'web'
     ? ({
         'aria-invalid': error ? true : undefined,
@@ -33,19 +33,19 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   return (
     <View style={styles.stack}>
       {label ? <PreviewText variant="label">{label}</PreviewText> : null}
-      <TextInput
+      <PreviewTextInput
         ref={ref}
         {...props}
         {...webAccessibilityProps as any}
         nativeID={inputId}
         accessibilityHint={nativeAccessibilityHint}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onFocusChange={setFocused}
         placeholderTextColor={theme.colors.textSoft}
         accessibilityLabel={props.accessibilityLabel || label}
         style={[
           styles.input,
-          Platform.OS === 'web' && styles.webInput,
           {
             color: theme.colors.text,
             backgroundColor: theme.colors.surface,
@@ -81,8 +81,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: previewSpacing.sm,
     fontSize: previewTypography.size.body,
   },
-  webInput: {
-    fontSize: 16,
-    outlineStyle: 'none',
-  } as any,
 });

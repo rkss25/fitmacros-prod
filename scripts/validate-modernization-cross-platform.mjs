@@ -18,6 +18,7 @@ const requiredFiles = [
   'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Onboarding.tsx',
   'src/modernization-preview/components/Controls.tsx',
+  'src/modernization-preview/components/PreviewTextInput.tsx',
   'src/modernization-preview/components/FormControl.tsx',
   'src/modernization-preview/components/PreviewSearchOverlay.tsx',
   'src/modernization-preview/components/Records.tsx',
@@ -441,16 +442,20 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(focusVisibilityDoc.includes(token), `MP-IH3 focus-visibility documentation missing: ${token}`);
 
-  for (const token of ['usePreviewInputFocus', 'onFocus={handleFocus}', 'onBlur={handleBlur}']) {
-    assert(formControl.includes(token), `Shared FormControl focus integration missing: ${token}`);
+  const primitive = read('src/modernization-preview/components/PreviewTextInput.tsx');
+  for (const token of ['forwardRef<TextInput, PreviewTextInputProps>', 'usePreviewInputFocus', 'onFocus={handleFocus}', 'onBlur={handleBlur}', 'onFocusChange?.(true)', 'onFocusChange?.(false)', 'fontSize: 16']) {
+    assert(primitive.includes(token), `PreviewTextInput canonical ownership missing: ${token}`);
+  }
+  for (const token of ['PreviewTextInput', 'onFocus={onFocus}', 'onBlur={onBlur}', 'onFocusChange={setFocused}']) {
+    assert(formControl.includes(token), `Shared FormControl input integration missing: ${token}`);
   }
   const sharedInputFocus = read('src/modernization-preview/interaction/focus/usePreviewInputFocus.ts');
   for (const token of ['usePreviewFocusVisibilityRegistration', 'requestFocusedControlReveal();', 'onFocus?.(event)', 'onBlur?.(event)']) {
     assert(sharedInputFocus.includes(token), `Shared Preview focus-entry ownership missing: ${token}`);
   }
-  for (const [source, handler] of [[cameraShell, 'handleBarcodeFocus'], [voice, 'handleTextFocus']]) {
-    assert(source.includes('usePreviewInputFocus') && source.includes(`onFocus={${handler}}`),
-      `Specialized Preview editor must consume shared input-focus ownership: ${handler}`);
+  for (const [source, handler] of [[cameraShell, 'setBarcodeInputFocused'], [voice, 'setTextFocused']]) {
+    assert(source.includes('<PreviewTextInput') && source.includes(`onFocusChange={${handler}}`),
+      `Specialized Preview editor must consume PreviewTextInput: ${handler}`);
   }
 
   for (const token of [

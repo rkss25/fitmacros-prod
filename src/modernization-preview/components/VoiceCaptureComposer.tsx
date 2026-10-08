@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
@@ -7,13 +7,13 @@ import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
-import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import { useVoiceCapture } from '../platform/audio/useVoiceCapture';
 import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
+import { PreviewTextInput } from './PreviewTextInput';
 
 type VoicePhase = 'ready' | 'starting' | 'recording' | 'transcribing' | 'processing';
 
@@ -73,7 +73,7 @@ export function VoiceCaptureComposer({
   const { state: recorderState, start: startVoiceCapture, stop: stopVoiceCapture, cancel: cancelVoiceCapture, cleanup: cleanupVoiceCapture } = useVoiceCapture(100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
-  const { focused: textFocused, setFocused: setTextFocused, onFocus: handleTextFocus, onBlur: handleTextBlur } = usePreviewInputFocus();
+  const [textFocused, setTextFocused] = useState(false);
   const [editorExpanded, setEditorExpanded] = useState(false);
   const [textContentHeight, setTextContentHeight] = useState(VOICE_EDITOR_MIN_HEIGHT);
   const [errorMessage, setErrorMessage] = useState('');
@@ -279,7 +279,7 @@ export function VoiceCaptureComposer({
       showExpandedEditor ? styles.expandedComposer : styles.collapsedComposer,
       { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border },
     ]}>
-      <TextInput
+      <PreviewTextInput
         value={text}
         editable={!busy}
         onChangeText={(value) => {
@@ -296,8 +296,7 @@ export function VoiceCaptureComposer({
           const plausibleHeight = plausibleLineCount * 21;
           setTextContentHeight(Math.min(nextHeight, plausibleHeight));
         }}
-        onFocus={handleTextFocus}
-        onBlur={handleTextBlur}
+        onFocusChange={setTextFocused}
         accessibilityLabel="Voice or text food entry"
         placeholder="Type here"
         placeholderTextColor={theme.colors.textSoft}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,7 +7,6 @@ import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessi
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
 import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
-import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
@@ -25,6 +24,7 @@ import type {
 import mediaPickerService from '../platform/media/mediaPickerService';
 import type { PreviewAssistedFoodDraft } from '../state/types';
 import { PreviewText } from './PreviewText';
+import { PreviewTextInput } from './PreviewTextInput';
 
 const CAMERA_LENS_OPTION_WIDTH = 58;
 const CAMERA_ZOOM_OPTION_WIDTH = 48;
@@ -85,7 +85,7 @@ export function CameraCaptureShell({
   const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
-  const { focused: barcodeInputFocused, setFocused: setBarcodeInputFocused, onFocus: handleBarcodeFocus, onBlur: handleBarcodeBlur } = usePreviewInputFocus();
+  const [barcodeInputFocused, setBarcodeInputFocused] = useState(false);
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -542,10 +542,9 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
-            <TextInput
+            <PreviewTextInput
               value={barcodeValue}
-              onFocus={handleBarcodeFocus}
-              onBlur={handleBarcodeBlur}
+              onFocusChange={setBarcodeInputFocused}
               onChangeText={(value) => {
                 const normalized = value.replace(/[^0-9]/g, '').slice(0, 32);
                 setBarcodeValue(normalized);

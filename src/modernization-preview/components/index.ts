@@ -9,6 +9,7 @@ export { CountPill, Divider, SegmentedControl, SelectionTrack, SelectionPill, Se
 export { SingleDateLauncher, DateRangeLauncher, type DateRangeValue } from './DatePickerLauncher';
 export { Badge, AsyncActionState } from './Status';
 export { FieldGrid, InsetSurface, LegalBullet, MetricBox, MetricBoxRow, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';
+export { PreviewTextInput, type PreviewTextInputProps } from './PreviewTextInput';
 export { FormControl } from './FormControl';
 export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell, useAuthenticatedScrollController } from './Shells';
 export { RecordSection, RecordList, RecordRowShell, RecordRemoveAction } from './Records';
