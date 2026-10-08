@@ -18,6 +18,7 @@ import { PreviewText } from './PreviewText';
 import { IconButton, ThemeToggle } from './Button';
 import { MaterialFill } from './MaterialFill';
 import { IconStage } from './IconStage';
+import { AuthenticatedScrollJumpAction } from './ScrollNavigation';
 
 const fitmacrosMark = require('../../../public/brand/fitmacros-mark-email.png');
 const BOTTOM_NAV_SIDE_PADDING = 6;
@@ -38,7 +39,7 @@ export type AuthenticatedScrollSnapshot = {
   logicalContentHeight: number;
 };
 
-type AuthenticatedScrollController = {
+export type AuthenticatedScrollController = {
   focusSection: (target: View | null, options?: AuthenticatedScrollFocusOptions) => void;
   scrollToTop: () => void;
   scrollToBottom: () => void;
@@ -347,12 +348,13 @@ export function AuthenticatedScreenShell({
   const { width } = usePreviewViewport().layout;
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
+  const scrollJumpEnabled = activeRoute === 'home' || activeRoute === 'history' || activeRoute === 'food' || activeRoute === 'insights';
   const navBottomOffset = resolvePreviewBottomNavOffset(insets.bottom);
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
   const sharedBottomContentClearance = previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap;
-  const floatingOverlayClearance = floatingOverlay ? sharedBottomContentClearance : 0;
+  const floatingOverlayClearance = floatingOverlay || scrollJumpEnabled ? sharedBottomContentClearance : 0;
   const structuralBottomClearance = bottomNavClearance
     + sharedBottomContentClearance
     + (bottomDock ? 54 : 0);
@@ -560,7 +562,7 @@ export function AuthenticatedScreenShell({
           </View>
         ) : null}
 
-        {floatingOverlay ? (
+        {floatingOverlay || scrollJumpEnabled ? (
           <View
             pointerEvents="box-none"
             style={[
@@ -573,6 +575,7 @@ export function AuthenticatedScreenShell({
             ]}
           >
             {floatingOverlay}
+            {scrollJumpEnabled ? <AuthenticatedScrollJumpAction enabled scrollController={scrollController} /> : null}
           </View>
         ) : null}
       </AuthenticatedScrollFocusContext.Provider>
@@ -664,7 +667,7 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
-  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'center', alignSelf: 'center' },
+  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'center', alignSelf: 'center', gap: previewSpacing.xs },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },

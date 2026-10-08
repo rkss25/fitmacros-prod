@@ -5,7 +5,7 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewScrollJumpGeometry } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { useAuthenticatedScrollController } from './Shells';
+import type { AuthenticatedScrollController } from './Shells';
 
 export type ScrollJumpDirection = 'up' | 'down' | null;
 
@@ -115,8 +115,13 @@ export function ScrollJumpButton({
   );
 }
 
-export function AuthenticatedScrollJumpAction({ enabled }: { enabled: boolean }) {
-  const scrollController = useAuthenticatedScrollController();
+export function AuthenticatedScrollJumpAction({
+  enabled,
+  scrollController,
+}: {
+  enabled: boolean;
+  scrollController: AuthenticatedScrollController;
+}) {
   const directionRef = useRef<ScrollJumpDirection>(null);
   const [direction, setDirection] = useState<ScrollJumpDirection>(null);
 

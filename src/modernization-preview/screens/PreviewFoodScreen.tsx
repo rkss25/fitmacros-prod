@@ -8,7 +8,6 @@ import { FoodLogActionButton, FoodShelfCarousel } from '../components/FoodShelf'
 import { FoodWorkspace, QuickLogMethodGrid } from '../components/FoodWorkspace';
 import { PreviewText } from '../components/PreviewText';
 import { RecordList, RecordSection } from '../components/Records';
-import { AuthenticatedScrollJumpAction } from '../components/ScrollNavigation';
 import { AuthenticatedScreenShell } from '../components/Shells';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -91,10 +90,7 @@ export default function PreviewFoodScreen() {
       : 'No foods match these filters.';
 
   return (
-    <AuthenticatedScreenShell
-      activeRoute="food"
-      floatingOverlay={quickLogLibrary ? <AuthenticatedScrollJumpAction enabled /> : undefined}
-    >
+    <AuthenticatedScreenShell activeRoute="food">
       <FoodWorkspace<MealFilter, EnabledFilter>
         mode={state.foodMode}
         onModeChange={(mode: PreviewFoodMode) => {
