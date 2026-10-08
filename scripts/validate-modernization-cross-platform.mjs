@@ -460,14 +460,17 @@ if (exists('src/components/ui/cameraHardwareControls.js') && exists('src/feature
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   if (overlays.includes('export function BottomSheetShell')) fail('Modernization Preview must not retain the retired bottom-sheet implementation after popup-modal normalization.');
-  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight)', 'const resolvedMinHeight = modalViewportGeometry.minHeight', 'maxHeight: normalMaxHeight', 'minHeight: resolvedMinHeight', 'usePreviewOverlayDismiss', 'usePreviewModalAccessibilityScope', 'PreviewModalInitialFocusPolicy', 'initialFocusTargetId?: string', 'accessibilityLabel?: string', 'nativeID={modalScopeId}', 'accessibilityViewIsModal']) {
+  for (const token of ['<Modal transparent visible', 'export function ModalComposerShell', '<CenteredModalShell', 'showCloseButton={props.showCloseButton ?? true}', 'closeLabel={closeLabel}', "justifyContent: 'center'", 'maxWidth: 560', 'resolvePreviewModalViewportGeometry(naturalViewportHeight, minHeight)', 'const resolvedMinHeight = modalViewportGeometry.minHeight', 'maxHeight: normalMaxHeight', 'minHeight: resolvedMinHeight', 'usePreviewOverlayDismiss', 'usePreviewModalAccessibilityScope', 'PreviewModalInitialFocusPolicy', 'initialFocusTargetId?: string', 'accessibilityLabel?: string', 'nativeID={modalScopeId}', 'accessibilityViewIsModal']) {
     if (!overlays.includes(token)) fail(`Shared Preview modal composer contract is missing: ${token}`);
   }
   for (const forbidden of ['CameraCaptureShell', 'CameraCapturePreview', 'mediaPickerService', 'processPreviewAssistedEntry', 'PreviewFocusVisibilityLift', 'cameraRoot:', 'barcodeEntry:']) {
     if (overlays.includes(forbidden)) fail(`Shared modal owner must not regain specialized Camera/Barcode ownership: ${forbidden}`);
   }
-  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'viewportHeightOverride?: number', 'fixedTop?: number', 'effectiveViewportHeight', 'keyboardFrame.height', 'top: keyboardTop', 'bottom: keyboardBottomInset', 'modalRootHeight', 'style={StyleSheet.absoluteFillObject}', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
+  for (const token of ['compact?: boolean', 'edgeDismiss?: boolean', 'headerDivider?: boolean', 'footerDivider?: boolean', 'minHeight?: number', 'contentFill?: boolean', 'viewportHeightOverride?: number', 'fixedTop?: number', 'naturalViewportHeight', 'Math.max(viewportHeight, previewViewport.baseline.height)', 'height: naturalViewportHeight', 'composerContentFill', "edgeDismiss: { position: 'absolute', top: 12, right: 12 }", 'resolvedHeaderDivider', 'resolvedFooterDivider']) {
     if (!overlays.includes(token)) fail(`Shared compact/dividerless modal geometry is missing: ${token}`);
+  }
+  for (const forbidden of ['effectiveViewportHeight', 'keyboardFrame.height', 'top: keyboardTop', 'bottom: keyboardBottomInset', 'modalRootHeight', 'keyboardAvailableHeight']) {
+    if (overlays.includes(forbidden)) fail(`Shared modal must preserve natural layout and leave focus reveal to the shared focus owner: ${forbidden}`);
   }
 }
 

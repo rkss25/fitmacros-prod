@@ -26,6 +26,17 @@ describe('Preview focus visibility model', () => {
     }, visible, 12)).toEqual({ x: 0, y: 0 });
   });
 
+  it('uses the focused control position rather than container or keyboard size when no reveal is needed', () => {
+    expect(resolvePreviewFocusRevealDelta({
+      left: 32,
+      top: 360,
+      right: 358,
+      bottom: 408,
+      width: 326,
+      height: 48,
+    }, visible, 12)).toEqual({ x: 0, y: 0 });
+  });
+
   it('returns the smallest downward scroll needed to reveal a control below the safe rect', () => {
     expect(resolvePreviewFocusRevealDelta({
       left: 24,

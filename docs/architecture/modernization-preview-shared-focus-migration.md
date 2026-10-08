@@ -145,3 +145,24 @@ Runtime/browser/device evidence remains Pending.
 ## Edge-to-edge capture modal follow-up (2026-10-08)
 
 The shared `FullScreenCaptureModal` is the canonical full-screen capture presentation for both Photo and Barcode. It has no visible card, border, or pointed outer edges. Its rendered root height owns overlay placement. The Barcode field uses that root's keyboard-safe bottom boundary while the camera surface retains its unoccluded baseline height; no screen-specific translation or root extension is used. Photo controls and camera providers remain in the existing shared `CameraCaptureShell`. Device/browser verification is still pending.
+
+
+## Focused-control-only modal correction (2026-10-08)
+
+The shared focus system now treats the **active text input's measured position** as the visibility authority.
+
+`ModalComposerShell` no longer shrinks and re-centers the entire modal inside the keyboard-visible frame. That previous containment policy could over-correct small floating modals because it treated all space below the modal as if it were occupied by the keyboard.
+
+Current behavior:
+
+- the modal keeps its natural baseline layout canvas while the keyboard is visible
+- `PreviewFocusScrollView` / the root focus provider owns focused-control reveal
+- web compares the actual active element rect with the shared safe visible rect and scrolls only the minimum required delta
+- native continues to use the shared `KeyboardAwareScrollView`
+- a focused field already inside the safe visible rect causes no correction
+- layout geometry is not permanently resized, padded, or rewritten to solve focus
+- full-screen Photo/Barcode capture keeps its specialized keyboard-safe coordinate owner because that surface is intentionally edge-to-edge
+
+This is a shared-owner correction, not a Voice-, meal-, Simulator-, or modal-specific keyboard workaround. Full-screen pages and modal forms continue to consume the same focus-aware scroll contract.
+
+Runtime/browser/device verification remains separate evidence.

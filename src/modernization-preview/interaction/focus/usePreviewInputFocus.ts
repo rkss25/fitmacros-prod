@@ -8,7 +8,7 @@ type BlurEvent = Parameters<NonNullable<TextInputProps['onBlur']>>[0];
 
 /**
  * Single Preview focus-entry contract for ordinary fields and custom editors.
- * Scroll owners or PreviewFocusVisibilityLift still own the reveal geometry.
+ * Shared focus-aware scroll owners / the root focus provider own reveal geometry.
  * setFocused permits lifecycle owners to clear presentation state on interruption.
  */
 export function usePreviewInputFocus({

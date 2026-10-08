@@ -414,6 +414,7 @@ if (!failures.length) {
 
   for (const token of [
     'already inside the safe visible rect',
+    'focused control position rather than container or keyboard size',
     'smallest downward scroll',
     'smallest upward scroll',
     'intersects a registered scroll owner',
@@ -426,15 +427,22 @@ if (!failures.length) {
     'modalHeight - keyboardBottomInset - barcodeFooterHeight',
   ]) assert(cameraShell.includes(token), `Barcode keyboard-safe field anchoring missing: ${token}`);
   for (const token of [
+    'const naturalViewportHeight = viewportHeightOverride',
+    'Math.max(viewportHeight, previewViewport.baseline.height)',
+    'height: naturalViewportHeight',
+    'scrollEnabled={contentScrollEnabled}',
+    'PreviewFocusScrollView',
+  ]) assert(overlays.includes(token), `Shared modal natural-layout focus containment missing: ${token}`);
+  for (const forbidden of [
     'keyboardFrame.height',
     'top: keyboardTop',
     'bottom: keyboardBottomInset',
     'modalRootHeight',
-    'style={StyleSheet.absoluteFillObject}',
-    'scrollEnabled={contentScrollEnabled}',
-  ]) assert(overlays.includes(token), `Shared modal keyboard-safe containment missing: ${token}`);
-  for (const forbidden of ['barcodeFooterBottom', 'previewViewport.keyboard.inset + previewSpacing.sm']) {
-    assert(!overlays.includes(forbidden), `Barcode must not restore feature-specific keyboard offset behavior: ${forbidden}`);
+    'keyboardAvailableHeight',
+    'barcodeFooterBottom',
+    'previewViewport.keyboard.inset + previewSpacing.sm',
+  ]) {
+    assert(!overlays.includes(forbidden), `Shared modal/focus ownership must not restore whole-container keyboard framing: ${forbidden}`);
   }
 
   for (const token of [

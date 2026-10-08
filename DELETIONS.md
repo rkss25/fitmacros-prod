@@ -1,3 +1,9 @@
+## 2026-10-08 — Retired whole-modal keyboard framing
+
+Removed the shared centered-modal policy that re-bounded the entire modal to the keyboard-visible frame (`keyboardTop`, `keyboardBottomInset`, keyboard-frame height, and modal-root height compensation). That policy competed with the canonical focused-control reveal contract and over-lifted small floating modals.
+
+No modal, form, field, or product feature was deleted. Centered modals now preserve natural baseline geometry while the shared focus owner reveals the actual focused control. The specialized edge-to-edge Photo/Barcode capture geometry remains intentionally separate.
+
 ## 2026-10-08 — Retired Preview focus translation
 
 - Deleted `src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx` after migrating its only two active consumers (Barcode and Voice) to the shared keyboard-safe viewport / modal container ownership.

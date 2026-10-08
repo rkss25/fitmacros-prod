@@ -1,3 +1,11 @@
+## 2026-10-08 — Focused-control-only viewport correction
+
+- Corrected the shared modal keyboard behavior so software-keyboard appearance no longer shrinks and re-centers the entire modal inside the keyboard-visible frame.
+- Preserved each modal's natural baseline layout canvas and left visibility correction to the canonical shared focus owner, which measures the actual active text field against the safe visible viewport and applies only the minimum required reveal.
+- Added regression guards proving already-visible inputs remain untouched and preventing the retired whole-modal keyboard framing from returning.
+- Preserved the edge-to-edge Photo/Barcode capture coordinate model, shared PreviewTextInput, Voice lifecycle, modal accessibility, Brain/domain/Firebase/billing/auth behavior, and all production implementation.
+- Source/architecture validation updated; live mobile browser/PWA and native-device verification remain separate evidence.
+
 ## 2026-10-08 — Edge-to-edge Preview capture modal
 
 - Introduced one shared full-screen, borderless camera modal for Photo and Barcode, with the actual modal root as its layout coordinate system.

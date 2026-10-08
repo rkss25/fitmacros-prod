@@ -8,7 +8,6 @@ import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
-import { resolvePreviewKeyboardVisibleFrame } from '../interaction/viewport/viewportModel';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
 import { usePreviewModalAccessibilityScope } from '../interaction/modal/usePreviewModalAccessibilityScope';
 import type { PreviewModalInitialFocusPolicy } from '../interaction/modal/modalAccessibility.contract';
@@ -114,21 +113,14 @@ function CenteredModalShell({
   const previewViewport = usePreviewViewport();
   const { height: viewportHeight } = previewViewport.layout;
   const keyboardVisible = previewViewport.keyboard.visible;
-  const keyboardFrame = resolvePreviewKeyboardVisibleFrame(previewViewport);
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
-  const [modalRootHeight, setModalRootHeight] = useState<number | null>(null);
-  // RN Modal roots can already be keyboard-resized (notably Android).
-  // Measure that root independently so no platform gets a second keyboard inset.
-  const rootHeight = modalRootHeight ?? previewViewport.baseline.height;
-  const keyboardTop = Math.min(rootHeight, keyboardFrame.top);
-  const keyboardBottom = Math.max(keyboardTop, Math.min(rootHeight, keyboardFrame.bottom));
-  const keyboardBottomInset = Math.max(0, rootHeight - keyboardBottom);
-  const keyboardAvailableHeight = Math.min(keyboardFrame.height, Math.max(0, keyboardBottom - keyboardTop));
-  const effectiveViewportHeight = keyboardVisible
-    ? keyboardAvailableHeight
-    : viewportHeightOverride ?? viewportHeight;
-  const modalViewportGeometry = resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight);
+  // Keyboard visibility must not redefine the modal's natural layout canvas.
+  // Focused-control visibility is owned by PreviewFocusScrollView / the shared
+  // focus provider, which measures the active field against safeVisibleRect.
+  const naturalViewportHeight = viewportHeightOverride
+    ?? Math.max(viewportHeight, previewViewport.baseline.height);
+  const modalViewportGeometry = resolvePreviewModalViewportGeometry(naturalViewportHeight, minHeight);
   const normalMaxHeight = modalViewportGeometry.maxHeight;
   const resolvedMinHeight = modalViewportGeometry.minHeight;
   const scrim = theme.colors.scrim;
@@ -186,24 +178,16 @@ function CenteredModalShell({
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
       <View
-        style={StyleSheet.absoluteFillObject}
-        onLayout={(event) => {
-          const height = Math.max(0, Math.round(event.nativeEvent.layout.height));
-          if (height > 0) setModalRootHeight((current) => current === height ? current : height);
-        }}
-      >
-      <View
         nativeID={modalScopeId}
         style={[
-        styles.composerOverlay,
-        keyboardVisible && {
-          top: keyboardTop,
-          bottom: keyboardBottomInset,
-          paddingVertical: previewSpacing.xs,
-        },
-        (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && !keyboardVisible && styles.composerOverlayTopAnchored,
-        { pointerEvents: 'box-none' },
-      ]}
+          styles.composerOverlay,
+          keyboardVisible && {
+            bottom: undefined,
+            height: naturalViewportHeight,
+          },
+          (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && styles.composerOverlayTopAnchored,
+          { pointerEvents: 'box-none' },
+        ]}
       >
         {dim ? (
           <Pressable
@@ -218,14 +202,14 @@ function CenteredModalShell({
             if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;
             const initialHeight = event.nativeEvent.layout.height;
             if (initialHeight <= 0) return;
-            setAnchoredTop(Math.max(previewSpacing.lg, (viewportHeight - initialHeight) / 2));
+            setAnchoredTop(Math.max(previewSpacing.lg, (naturalViewportHeight - initialHeight) / 2));
           }}
           style={[
             styles.composerMotion,
-            fixedTop !== undefined && !keyboardVisible && {
+            fixedTop !== undefined && {
               marginTop: Math.max(0, fixedTop - previewSpacing.lg),
             },
-            fixedTop === undefined && preserveTopOnResize && anchoredTop !== null && !keyboardVisible && {
+            fixedTop === undefined && preserveTopOnResize && anchoredTop !== null && {
               marginTop: Math.max(0, anchoredTop - previewSpacing.lg),
             },
             {
@@ -327,7 +311,6 @@ function CenteredModalShell({
             </PreviewSurface>
           </Reanimated.View>
         </Animated.View>
-      </View>
       </View>
     </Modal>
   );

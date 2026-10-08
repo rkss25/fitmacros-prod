@@ -47,22 +47,27 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(webSignals).not.toContain("addEventListener('input'");
   });
 
-  it('uses one keyboard-safe geometry owner for camera positioning and bounded modals', () => {
+  it('keeps full-screen capture keyboard geometry specialized while centered modals preserve natural layout', () => {
     const model = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
     const camera = read('src/modernization-preview/components/CameraCaptureShell.tsx');
-    expect(overlays).toContain('resolvePreviewKeyboardVisibleFrame');
     const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+
     expect(captureModal).toContain('resolvePreviewKeyboardVisibleFrame');
     expect(captureModal).toContain('presentationStyle="fullScreen"');
     expect(model).toContain('export function resolvePreviewKeyboardVisibleFrame');
     expect(model).toContain('openingKeyboard');
     expect(model).toContain('closingKeyboard');
-    expect(overlays).toContain('top: keyboardTop');
-    expect(overlays).toContain('modalRootHeight');
-    expect(overlays).toContain('style={StyleSheet.absoluteFillObject}');
-    expect(overlays).toContain('bottom: keyboardBottomInset');
-    expect(overlays).toContain('keyboardFrame.height');
+
+    expect(overlays).toContain('const naturalViewportHeight = viewportHeightOverride');
+    expect(overlays).toContain('Math.max(viewportHeight, previewViewport.baseline.height)');
+    expect(overlays).toContain('height: naturalViewportHeight');
+    expect(overlays).toContain('PreviewFocusScrollView');
+    expect(overlays).not.toContain('top: keyboardTop');
+    expect(overlays).not.toContain('bottom: keyboardBottomInset');
+    expect(overlays).not.toContain('keyboardFrame.height');
+    expect(overlays).not.toContain('modalRootHeight');
+
     expect(camera).toContain('modalHeight - keyboardBottomInset - barcodeFooterHeight');
     expect(camera).toContain('FullScreenCaptureModal');
     expect(camera).not.toContain('barcodeViewportExtension');
