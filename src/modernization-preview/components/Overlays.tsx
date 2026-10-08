@@ -8,6 +8,7 @@ import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { resolvePreviewKeyboardVisibleFrame } from '../interaction/viewport/viewportModel';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
 import { usePreviewModalAccessibilityScope } from '../interaction/modal/usePreviewModalAccessibilityScope';
 import type { PreviewModalInitialFocusPolicy } from '../interaction/modal/modalAccessibility.contract';
@@ -110,10 +111,23 @@ function CenteredModalShell({
     || title
     || closeLabel.replace(/^Close\s+/i, '')
     || 'Dialog';
-  const { height: viewportHeight } = usePreviewViewport().layout;
+  const previewViewport = usePreviewViewport();
+  const { height: viewportHeight } = previewViewport.layout;
+  const keyboardVisible = previewViewport.keyboard.visible;
+  const keyboardFrame = resolvePreviewKeyboardVisibleFrame(previewViewport);
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
-  const effectiveViewportHeight = viewportHeightOverride ?? viewportHeight;
+  const [modalRootHeight, setModalRootHeight] = useState<number | null>(null);
+  // RN Modal roots can already be keyboard-resized (notably Android).
+  // Measure that root independently so no platform gets a second keyboard inset.
+  const rootHeight = modalRootHeight ?? previewViewport.baseline.height;
+  const keyboardTop = Math.min(rootHeight, keyboardFrame.top);
+  const keyboardBottom = Math.max(keyboardTop, Math.min(rootHeight, keyboardFrame.bottom));
+  const keyboardBottomInset = Math.max(0, rootHeight - keyboardBottom);
+  const keyboardAvailableHeight = Math.min(keyboardFrame.height, Math.max(0, keyboardBottom - keyboardTop));
+  const effectiveViewportHeight = keyboardVisible
+    ? keyboardAvailableHeight
+    : viewportHeightOverride ?? viewportHeight;
   const modalViewportGeometry = resolvePreviewModalViewportGeometry(effectiveViewportHeight, minHeight);
   const normalMaxHeight = modalViewportGeometry.maxHeight;
   const resolvedMinHeight = modalViewportGeometry.minHeight;
@@ -172,10 +186,22 @@ function CenteredModalShell({
   return (
     <Modal transparent visible animationType="none" presentationStyle="overFullScreen" onRequestClose={onClose}>
       <View
+        style={StyleSheet.absoluteFillObject}
+        onLayout={(event) => {
+          const height = Math.max(0, Math.round(event.nativeEvent.layout.height));
+          if (height > 0) setModalRootHeight((current) => current === height ? current : height);
+        }}
+      >
+      <View
         nativeID={modalScopeId}
         style={[
         styles.composerOverlay,
-        (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && styles.composerOverlayTopAnchored,
+        keyboardVisible && {
+          top: keyboardTop,
+          bottom: keyboardBottomInset,
+          paddingVertical: previewSpacing.xs,
+        },
+        (fixedTop !== undefined || (preserveTopOnResize && anchoredTop !== null)) && !keyboardVisible && styles.composerOverlayTopAnchored,
         { pointerEvents: 'box-none' },
       ]}
       >
@@ -196,10 +222,10 @@ function CenteredModalShell({
           }}
           style={[
             styles.composerMotion,
-            fixedTop !== undefined && {
+            fixedTop !== undefined && !keyboardVisible && {
               marginTop: Math.max(0, fixedTop - previewSpacing.lg),
             },
-            fixedTop === undefined && preserveTopOnResize && anchoredTop !== null && {
+            fixedTop === undefined && preserveTopOnResize && anchoredTop !== null && !keyboardVisible && {
               marginTop: Math.max(0, anchoredTop - previewSpacing.lg),
             },
             {
@@ -301,6 +327,7 @@ function CenteredModalShell({
             </PreviewSurface>
           </Reanimated.View>
         </Animated.View>
+      </View>
       </View>
     </Modal>
   );

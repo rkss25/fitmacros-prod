@@ -1,6 +1,6 @@
 # Modernization Preview — MP-IH5 Camera, Barcode and Voice hardening
 
-> Historical phase record. MP-IH6 later completed the shared modal focus trap, trigger restoration, initial-focus policy, background isolation and shared accessibility semantics documented in `modernization-preview-modal-accessibility-hardening.md`.
+> Historical phase record; the previous focus-lift references below were superseded by the 2026-10-08 shared keyboard-safe containment correction. MP-IH6 later completed the shared modal focus trap, trigger restoration, initial-focus policy, background isolation and shared accessibility semantics documented in `modernization-preview-modal-accessibility-hardening.md`.
 
 Updated: 2026-10-07
 

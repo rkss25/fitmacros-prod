@@ -6,7 +6,6 @@ import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry
 import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
-import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import type { PreviewAssistedFoodDraft } from '../state/types';
@@ -89,11 +88,9 @@ export function VoiceCaptureComposer({
   const requestedVoiceModalMinHeight = Math.min(560, Math.max(440, Math.round(stableViewportHeight * 0.68)));
   const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
   const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
-  const voiceModalTop = Math.max(previewSpacing.lg, (stableViewportHeight - voiceModalMinHeight) / 2);
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
-  const voiceModalViewportTop = voiceModalTop;
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(
@@ -350,12 +347,10 @@ export function VoiceCaptureComposer({
       maxWidth={520}
       minHeight={voiceModalMinHeight}
       contentFill
-      viewportHeightOverride={stableViewportHeight}
-      fixedTop={voiceModalViewportTop}
       headerDivider={false}
       footerDivider={false}
       contentGap={0}
-      contentScrollEnabled={false}
+      contentScrollEnabled
       onClose={close}
     >
       <View style={styles.voiceCanvas}>
@@ -405,7 +400,6 @@ export function VoiceCaptureComposer({
           </View>
         ) : null}
 
-        <PreviewFocusVisibilityLift active={textFocused}>
         {phase === 'recording' ? (
           <View style={[
             styles.assistantComposer,
@@ -456,7 +450,6 @@ export function VoiceCaptureComposer({
         ) : (
           renderReadyComposer()
         )}
-        </PreviewFocusVisibilityLift>
 
         {errorMessage ? (
           <PreviewText variant="caption" tone="danger" style={styles.error}>

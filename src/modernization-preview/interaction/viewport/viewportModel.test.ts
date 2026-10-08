@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PreviewViewportSignals } from '../../platform/keyboard/viewportSignals.contract';
 import {
   createPreviewViewportModel,
+  resolvePreviewKeyboardVisibleFrame,
   PREVIEW_KEYBOARD_MIN_INSET,
   updatePreviewViewportModel,
 } from './viewportModel';
@@ -238,4 +239,92 @@ describe('Preview viewport model', () => {
     expect(belowThreshold.snapshot.keyboard.visible).toBe(false);
     expect(belowThreshold.snapshot.keyboard.inset).toBe(0);
   });
+  it('preserves the baseline before VisualViewport finishes reporting an opening iOS keyboard', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const intermediate = updatePreviewViewportModel(initial, webSignals({
+      layoutHeight: 500,
+      visualHeight: 844,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(intermediate.snapshot.baseline.height).toBe(844);
+    expect(intermediate.snapshot.layout.epoch).toBe(0);
+
+    const opened = updatePreviewViewportModel(intermediate, webSignals({
+      layoutHeight: 500,
+      visualHeight: 500,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(opened.snapshot.keyboard).toEqual({ visible: true, inset: 344 });
+    expect(opened.snapshot.baseline.height).toBe(844);
+    expect(resolvePreviewKeyboardVisibleFrame(opened.snapshot)).toEqual({
+      top: 0, bottom: 500, height: 500, bottomInset: 344,
+    });
+  });
+
+  it('holds the baseline through keyboard dismissal before layout height is restored', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const opened = updatePreviewViewportModel(initial, webSignals({
+      layoutHeight: 500,
+      visualHeight: 500,
+      focusedTextInput: true,
+    }), zeroInsets);
+    const intermediate = updatePreviewViewportModel(opened, webSignals({
+      layoutHeight: 500,
+      visualHeight: 844,
+      focusedTextInput: false,
+    }), zeroInsets);
+    expect(intermediate.snapshot.baseline.height).toBe(844);
+    const closed = updatePreviewViewportModel(intermediate, webSignals(), zeroInsets);
+    expect(closed.snapshot.baseline.height).toBe(844);
+    expect(closed.snapshot.keyboard.visible).toBe(false);
+  });
+
+  it('clamps modal and anchored-field geometry to the safe visible window without translation', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const opened = updatePreviewViewportModel(initial, webSignals({
+      visualHeight: 400,
+      viewportOffsetTop: 100,
+      focusedTextInput: true,
+    }), { top: 20, right: 0, bottom: 12, left: 0 });
+    expect(resolvePreviewKeyboardVisibleFrame(opened.snapshot)).toEqual({
+      top: 120, bottom: 488, height: 368, bottomInset: 356,
+    });
+    const nativeOpen = updatePreviewViewportModel(
+      createPreviewViewportModel(nativeSignals(), zeroInsets),
+      nativeSignals({ nativeKeyboardVisible: true, nativeKeyboardHeight: 300 }),
+      { top: 20, right: 0, bottom: 12, left: 0 },
+    );
+    expect(resolvePreviewKeyboardVisibleFrame(nativeOpen.snapshot)).toEqual({
+      top: 20, bottom: 532, height: 512, bottomInset: 312,
+    });
+  });
+
+  it('resets the keyboard baseline on real orientation change while an input is focused', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const opened = updatePreviewViewportModel(initial, webSignals({
+      layoutHeight: 500, visualHeight: 500, focusedTextInput: true,
+    }), zeroInsets);
+    const landscape = updatePreviewViewportModel(opened, webSignals({
+      layoutWidth: 844, layoutHeight: 390, visualWidth: 844,
+      visualHeight: 270, focusedTextInput: true,
+    }), zeroInsets);
+    expect(landscape.snapshot.baseline.height).toBe(390);
+    expect(landscape.snapshot.layout.epoch).toBe(1);
+  });
+
+  it('does not double-subtract a native keyboard when the reported layout has already resized', () => {
+    const fullScreen = createPreviewViewportModel(nativeSignals(), zeroInsets);
+    const resized = updatePreviewViewportModel(fullScreen, nativeSignals({
+      layoutHeight: 544,
+      nativeKeyboardVisible: true,
+      nativeKeyboardHeight: 300,
+      focusedTextInput: true,
+    }), { top: 20, left: 0, right: 0, bottom: 12 });
+    expect(resized.snapshot.baseline.height).toBe(844);
+    expect(resized.snapshot.visual.height).toBe(544);
+    expect(resolvePreviewKeyboardVisibleFrame(resized.snapshot)).toEqual({
+      top: 20, bottom: 532, height: 512, bottomInset: 312,
+    });
+  });
+
 });

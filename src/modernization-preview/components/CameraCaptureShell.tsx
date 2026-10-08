@@ -6,11 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
-import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { resolvePreviewKeyboardVisibleFrame } from '../interaction/viewport/viewportModel';
 import {
   CameraCapturePreview,
   useCameraCapturePermission,
@@ -246,9 +246,11 @@ export function CameraCaptureShell({
     ),
   );
   const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
-  const barcodeViewportCompensation = mode === 'barcode'
-    ? previewViewport.visual.top
-    : 0;
+  const barcodeVisibleFrame = resolvePreviewKeyboardVisibleFrame(previewViewport);
+  const barcodeFocusedFooterBottom = Math.max(
+    barcodeFooterCenteredBottom,
+    barcodeVisibleFrame.bottomInset + previewSpacing.sm,
+  );
 
   if (processing) {
     return (
@@ -286,10 +288,7 @@ export function CameraCaptureShell({
     <View
       style={[
         styles.cameraRoot,
-        mode === 'barcode' && {
-          bottom: -barcodeViewportExtension,
-          transform: [{ translateY: barcodeViewportCompensation }],
-        },
+        mode === 'barcode' && { bottom: -barcodeViewportExtension },
       ]}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
@@ -534,9 +533,8 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.cameraFooterStatus}>{statusMessage}</PreviewText> : null}
         </View>
       ) : (
-        <PreviewFocusVisibilityLift
-          active={barcodeInputFocused}
-          style={[styles.barcodeFooter, { bottom: barcodeFooterCenteredBottom }]}
+        <View
+          style={[styles.barcodeFooter, { bottom: barcodeInputFocused ? barcodeFocusedFooterBottom : barcodeFooterCenteredBottom }]}
           onLayout={(event) => setBarcodeFooterHeight(event.nativeEvent.layout.height)}
         >
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
@@ -575,7 +573,7 @@ export function CameraCaptureShell({
               <Forward size={18} color={barcodeValue.trim().length >= 6 ? '#FFFFFF' : 'rgba(255,255,255,0.38)'} />
             </Pressable>
           </View>
-        </PreviewFocusVisibilityLift>
+        </View>
       )}
     </View>
   );

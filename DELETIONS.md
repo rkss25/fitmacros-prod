@@ -1,3 +1,9 @@
+## 2026-10-08 — Retired Preview focus translation
+
+- Deleted `src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx` after migrating its only two active consumers (Barcode and Voice) to the shared keyboard-safe viewport / modal container ownership.
+- Removed the unused `resolvePreviewFocusLift` function and its obsolete lift-presence tests.
+- Preserved the scroll-owner focus-reveal model, `PreviewTextInput`, camera/voice providers and all production implementation. No functionality was intentionally deleted; keyboard visibility now belongs to container bounds rather than child transforms.
+
 ## 2026-10-07 — M5 retired local delivery helpers
 
 Deleted after dependency/deadness review:

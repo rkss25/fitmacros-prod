@@ -49,22 +49,3 @@ export function resolvePreviewFocusRevealDelta(
   return { x, y };
 }
 
-export function resolvePreviewFocusLift(
-  targetBeforeLift: PreviewFocusRect,
-  safeVisibleRect: PreviewFocusRect,
-  gap: number,
-): number {
-  const safeGap = Math.max(0, Number(gap) || 0);
-  const requiredLift = Math.max(
-    0,
-    targetBeforeLift.bottom + safeGap - safeVisibleRect.bottom,
-  );
-  if (!requiredLift) return 0;
-
-  const maxLiftBeforeTopClips = Math.max(
-    0,
-    targetBeforeLift.top - safeGap - safeVisibleRect.top,
-  );
-
-  return Math.min(requiredLift, maxLiftBeforeTopClips);
-}

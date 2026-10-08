@@ -1,3 +1,11 @@
+## 2026-10-08 — Modernization Preview keyboard-safe containment correction
+
+- Replaced focused-child translation with a shared bounded keyboard-visible viewport frame, preserving the viewport baseline when web keyboard geometry events arrive out of order.
+- Anchored Barcode manual entry above the keyboard without translating the camera root; Voice now relies on bounded shared modal geometry and focus-aware scrolling instead of fixed-top/height overrides.
+- Preserved the canonical `PreviewTextInput`, modal composer, focus-aware scroll owners, camera/voice lifecycle and all production code.
+- Retired the now-unused focus-lift component/function and replaced its implementation-presence assertions with viewport-transition and keyboard-safe-containment regression coverage.
+- Focused source/architecture validation only; live mobile browser/PWA, native-device and build/test evidence remain Pending.
+
 ## 2026-10-07 — M7 final Modernization architecture audit
 
 - Completed the final source-architecture audit against live `main` after M0-M6.

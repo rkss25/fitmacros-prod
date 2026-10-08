@@ -47,27 +47,34 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(webSignals).not.toContain("addEventListener('input'");
   });
 
-  it('remeasures the shared non-scroll lift on focus and during keyboard settling', () => {
-    const lift = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx');
-    for (const token of [
-      'FOCUS_LIFT_SETTLE_DELAYS_MS',
-      'scheduleMeasurement();',
-      'requestAnimationFrame',
-      'frames.forEach(cancelAnimationFrame)',
-      'timers.forEach(clearTimeout)',
-      'if (!focusedRef.current) return;',
-    ]) expect(lift).toContain(token);
-    expect(lift).toContain('resolvePreviewFocusLift');
-    expect(lift).not.toContain('keyboardComposerLift');
+  it('uses one keyboard-safe geometry owner for camera positioning and bounded modals', () => {
+    const model = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
+    const overlays = read('src/modernization-preview/components/Overlays.tsx');
+    const camera = read('src/modernization-preview/components/CameraCaptureShell.tsx');
+    for (const source of [overlays, camera]) expect(source).toContain('resolvePreviewKeyboardVisibleFrame');
+    expect(model).toContain('export function resolvePreviewKeyboardVisibleFrame');
+    expect(model).toContain('openingKeyboard');
+    expect(model).toContain('closingKeyboard');
+    expect(overlays).toContain('top: keyboardTop');
+    expect(overlays).toContain('modalRootHeight');
+    expect(overlays).toContain('style={StyleSheet.absoluteFillObject}');
+    expect(overlays).toContain('bottom: keyboardBottomInset');
+    expect(overlays).toContain('keyboardFrame.height');
+    expect(camera).toContain('barcodeFocusedFooterBottom');
+    expect(camera).toContain('barcodeVisibleFrame.bottomInset');
+    expect(camera).toContain('bottom: -barcodeViewportExtension');
+    expect(camera).not.toContain('barcodeViewportCompensation');
+    expect(camera).not.toContain('translateY: barcodeViewportCompensation');
+    expect(camera).not.toContain('PreviewFocusVisibilityLift');
   });
 
-  it('removes the Barcode-specific keyboard offset and uses the shared non-scroll focus lift', () => {
-    const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
-
-    expect(cameraShell).toContain('PreviewFocusVisibilityLift');
-    expect(cameraShell).toContain('active={barcodeInputFocused}');
-    expect(cameraShell).toContain('bottom: barcodeFooterCenteredBottom');
-    expect(cameraShell).not.toContain('barcodeFooterBottom');
-    expect(cameraShell).not.toContain('previewViewport.keyboard.inset + previewSpacing.sm');
+  it('keeps input visibility within containers rather than moving individual fields', () => {
+    const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
+    const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
+    expect(voice).toContain('contentScrollEnabled');
+    expect(voice).not.toContain('fixedTop={voiceModalViewportTop}');
+    expect(voice).not.toContain('viewportHeightOverride={stableViewportHeight}');
+    expect(voice).not.toContain('PreviewFocusVisibilityLift');
+    expect(focusModel).not.toContain('resolvePreviewFocusLift');
   });
 });

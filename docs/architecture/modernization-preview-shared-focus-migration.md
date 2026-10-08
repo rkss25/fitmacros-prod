@@ -2,9 +2,22 @@
 
 > Historical phase record. MP-IH5 later migrated the specialized Voice composer away from its custom keyboard translation and hardened Camera/Barcode/Voice lifecycle ownership in `modernization-preview-specialized-capture-hardening.md`.
 
-Updated: 2026-10-07
+Updated: 2026-10-08
 
 Source baseline entering phase: 46c94aa6753cac57280a2c995904a37c70c541f7
+
+## Keyboard-safe containment correction (2026-10-08)
+
+The iPhone browser screenshots provided during Issue 2 review demonstrated that focus-driven child translation could move Barcode into the status bar and displace the Voice composer. Source implementation was corrected at the canonical owners:
+
+- `interaction/viewport/viewportModel.ts` preserves the full-height baseline through delayed VisualViewport keyboard opening/closing signals and provides `resolvePreviewKeyboardVisibleFrame` with bounded top/bottom edges.
+- `components/Overlays.tsx` measures its actual modal root height, then clamps the shared modal overlay to the visible frame while keyboard input is active. This avoids applying the keyboard inset twice on platforms that already resize the modal root. Scrollable modal content, not individual controls, remains responsible for revealing its focused input.
+- Barcode retains the stable camera-root baseline extension, **removes** camera-root translation, and anchors its footer above the keyboard using the same shared visible-frame boundaries.
+- Voice relinquishes the fixed-top/height override and uses the existing shared focus-aware modal scroll owner; its mic, text, submit, and processing behavior is unchanged.
+- `PreviewFocusVisibilityLift.tsx` and its unused `resolvePreviewFocusLift` calculation were deleted after their final two consumers migrated. No alternative per-screen lift owner was introduced.
+- Tests and source validators now require safe-area bounds and keyboard-transition behavior rather than asserting the retired translation mechanism.
+
+This is Preview-only corrective source work. Browser/PWA and iOS/Android runtime/device evidence remain Pending and should be executed with the keyboard focused before typing, while typing, on blur, and across repeated cycles.
 
 ## Current shared text-input primitive (2026-10-08)
 
@@ -12,8 +25,8 @@ The subsequent Modernization Preview input-ownership migration completes the sha
 
 - `components/PreviewTextInput.tsx` is the only component that renders the React Native `TextInput`. It owns the `usePreviewInputFocus` integration, standard placeholder fallback, forwarded native input ref, focus/blur forwarding, and 16px web text sizing to avoid iOS Safari zoom.
 - `components/FormControl.tsx` composes `PreviewTextInput` with labels, helper/error messages, accessibility semantics, and focused border presentation. `SearchField` and all ordinary Preview forms continue to consume `FormControl`.
-- `components/CameraCaptureShell.tsx` uses `PreviewTextInput` for Barcode manual entry. It retains `PreviewFocusVisibilityLift`, its own camera placement, keyboard choice, digit normalization, and lifecycle resets.
-- `components/VoiceCaptureComposer.tsx` uses `PreviewTextInput` for editable text, while retaining `PreviewFocusVisibilityLift`, multiline sizing, composer-state transitions, and recording lifecycle.
+- `components/CameraCaptureShell.tsx` uses `PreviewTextInput` for Barcode manual entry. Its camera remains at the baseline height while the entry footer is anchored to the safe visible frame; camera provider, number keyboard, digit normalization, and lifecycle resets remain intact.
+- `components/VoiceCaptureComposer.tsx` uses `PreviewTextInput` for editable text inside `ModalComposerShell`, retaining multiline sizing, composer-state transitions, and recording lifecycle; the modal owns keyboard-safe containment and scrolling.
 - `interaction/focus/usePreviewInputFocus.ts` remains the single shared focus-entry interaction owner; the input primitive is its sole UI consumer.
 - `interaction/focus/previewInputConsumerCoverage.test.ts` discovers all Preview TSX inputs and rejects any new raw `TextInput` outside the primitive or unapproved parallel input compositions.
 

@@ -58,13 +58,18 @@ describe('MP-IH5 specialized Camera/Barcode/Voice hardening', () => {
     ]) expect(cameraNative).toContain(token);
   });
 
-  it('removes Voice custom keyboard translation and uses the shared focus-lift contract', () => {
+  it('removes Voice custom keyboard translation and delegates visibility to its modal scroll owner', () => {
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
+    const overlays = read('src/modernization-preview/components/Overlays.tsx');
 
-    expect(voice).toContain('PreviewFocusVisibilityLift active={textFocused}');
+    expect(voice).toContain('contentScrollEnabled');
+    expect(voice).toContain('onFocusChange={setTextFocused}');
+    expect(voice).not.toContain('PreviewFocusVisibilityLift');
     expect(voice).not.toContain('keyboardComposerLift');
-    expect(voice).not.toContain('previewViewport.keyboard.inset');
-    expect(voice).not.toContain('previewViewport.visual.top');
+    expect(voice).not.toContain('fixedTop=');
+    expect(voice).not.toContain('viewportHeightOverride=');
+    expect(overlays).toContain('keyboardFrame.height');
+    expect(overlays).toContain('scrollEnabled={contentScrollEnabled}');
   });
 
   it('guards Voice start, transcription and assisted processing against stale completion and background interruption', () => {

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   intersectPreviewFocusRects,
-  resolvePreviewFocusLift,
   resolvePreviewFocusRevealDelta,
 } from './focusVisibilityModel';
 
@@ -67,25 +66,4 @@ describe('Preview focus visibility model', () => {
     });
   });
 
-  it('computes a reusable upward lift for non-scrollable focused surfaces', () => {
-    expect(resolvePreviewFocusLift({
-      left: 20,
-      top: 470,
-      right: 370,
-      bottom: 530,
-      width: 350,
-      height: 60,
-    }, visible, 12)).toBe(42);
-  });
-
-  it('returns zero lift when a non-scrollable target already fits', () => {
-    expect(resolvePreviewFocusLift({
-      left: 20,
-      top: 420,
-      right: 370,
-      bottom: 470,
-      width: 350,
-      height: 50,
-    }, visible, 12)).toBe(0);
-  });
 });
