@@ -10,7 +10,6 @@ import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppAct
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
-import { resolvePreviewKeyboardVisibleFrame } from '../interaction/viewport/viewportModel';
 import {
   CameraCapturePreview,
   useCameraCapturePermission,
@@ -23,6 +22,7 @@ import type {
 } from '../platform/camera/cameraCapture.contract';
 import mediaPickerService from '../platform/media/mediaPickerService';
 import type { PreviewAssistedFoodDraft } from '../state/types';
+import { FullScreenCaptureModal } from './FullScreenCaptureModal';
 import { PreviewText } from './PreviewText';
 import { PreviewTextInput } from './PreviewTextInput';
 
@@ -62,7 +62,7 @@ export function CameraCaptureShell({
   usePreviewOverlayDismiss(close);
   const insets = useSafeAreaInsets();
   const previewViewport = usePreviewViewport();
-  const { height: cameraViewportHeight, width: cameraViewportWidth } = previewViewport.layout;
+  const { height: cameraViewportHeight } = previewViewport.layout;
   const cameraRef = useRef<CameraCapturePreviewHandle>(null);
   const { permission, requestPermission } = useCameraCapturePermission();
   const [facing, setFacing] = useState<CameraFacing>('back');
@@ -231,9 +231,6 @@ export function CameraCaptureShell({
   const stableCameraViewportHeight = mode === 'barcode'
     ? previewViewport.baseline.height
     : cameraViewportHeight;
-  const barcodeViewportExtension = mode === 'barcode'
-    ? Math.max(0, stableCameraViewportHeight - cameraViewportHeight)
-    : 0;
   const cameraLayoutFooterHeight = mode === 'photo'
     ? cameraFooterHeight
     : PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT;
@@ -246,14 +243,10 @@ export function CameraCaptureShell({
     ),
   );
   const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
-  const barcodeVisibleFrame = resolvePreviewKeyboardVisibleFrame(previewViewport);
-  const barcodeFocusedFooterBottom = Math.max(
-    barcodeFooterCenteredBottom,
-    barcodeVisibleFrame.bottomInset + previewSpacing.sm,
-  );
 
-  if (processing) {
-    return (
+  return (
+    <FullScreenCaptureModal onClose={close}>
+      {({ height: modalHeight, keyboardBottomInset }) => processing ? (
       <View
         style={[
           styles.cameraProcessingRoot,
@@ -281,14 +274,11 @@ export function CameraCaptureShell({
           <PreviewText variant="label" style={styles.processingTitle}>{processingMessage}</PreviewText>
         </View>
       </View>
-    );
-  }
-
-  return (
+    ) : (
     <View
       style={[
         styles.cameraRoot,
-        mode === 'barcode' && { bottom: -barcodeViewportExtension },
+        mode === 'barcode' && { bottom: undefined, height: Math.max(modalHeight, stableCameraViewportHeight) },
       ]}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
@@ -534,7 +524,7 @@ export function CameraCaptureShell({
         </View>
       ) : (
         <View
-          style={[styles.barcodeFooter, { bottom: barcodeInputFocused ? barcodeFocusedFooterBottom : barcodeFooterCenteredBottom }]}
+          style={[styles.barcodeFooter, barcodeInputFocused ? { top: Math.max(cameraTopOffset + cameraHeaderHeight + previewSpacing.sm, modalHeight - keyboardBottomInset - barcodeFooterHeight - previewSpacing.sm) } : { bottom: barcodeFooterCenteredBottom }]}
           onLayout={(event) => setBarcodeFooterHeight(event.nativeEvent.layout.height)}
         >
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
@@ -576,6 +566,8 @@ export function CameraCaptureShell({
         </View>
       )}
     </View>
+      )}
+    </FullScreenCaptureModal>
   );
 }
 

@@ -141,3 +141,7 @@ MP-IH4 source acceptance requires:
 - no unrelated production implementation changes
 
 Runtime/browser/device evidence remains Pending.
+
+## Edge-to-edge capture modal follow-up (2026-10-08)
+
+The shared `FullScreenCaptureModal` is the canonical full-screen capture presentation for both Photo and Barcode. It has no visible card, border, or pointed outer edges. Its rendered root height owns overlay placement. The Barcode field uses that root's keyboard-safe bottom boundary while the camera surface retains its unoccluded baseline height; no screen-specific translation or root extension is used. Photo controls and camera providers remain in the existing shared `CameraCaptureShell`. Device/browser verification is still pending.

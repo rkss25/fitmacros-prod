@@ -51,7 +51,10 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     const model = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
     const camera = read('src/modernization-preview/components/CameraCaptureShell.tsx');
-    for (const source of [overlays, camera]) expect(source).toContain('resolvePreviewKeyboardVisibleFrame');
+    expect(overlays).toContain('resolvePreviewKeyboardVisibleFrame');
+    const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+    expect(captureModal).toContain('resolvePreviewKeyboardVisibleFrame');
+    expect(captureModal).toContain('presentationStyle="fullScreen"');
     expect(model).toContain('export function resolvePreviewKeyboardVisibleFrame');
     expect(model).toContain('openingKeyboard');
     expect(model).toContain('closingKeyboard');
@@ -60,9 +63,9 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(overlays).toContain('style={StyleSheet.absoluteFillObject}');
     expect(overlays).toContain('bottom: keyboardBottomInset');
     expect(overlays).toContain('keyboardFrame.height');
-    expect(camera).toContain('barcodeFocusedFooterBottom');
-    expect(camera).toContain('barcodeVisibleFrame.bottomInset');
-    expect(camera).toContain('bottom: -barcodeViewportExtension');
+    expect(camera).toContain('modalHeight - keyboardBottomInset - barcodeFooterHeight');
+    expect(camera).toContain('FullScreenCaptureModal');
+    expect(camera).not.toContain('barcodeViewportExtension');
     expect(camera).not.toContain('barcodeViewportCompensation');
     expect(camera).not.toContain('translateY: barcodeViewportCompensation');
     expect(camera).not.toContain('PreviewFocusVisibilityLift');

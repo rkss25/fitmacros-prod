@@ -1,3 +1,10 @@
+## 2026-10-08 — Edge-to-edge Preview capture modal
+
+- Introduced one shared full-screen, borderless camera modal for Photo and Barcode, with the actual modal root as its layout coordinate system.
+- Kept the camera image on a stable baseline while Barcode's focused entry bar follows the visible keyboard boundary inside the measured modal root; removed the prior camera viewport extension and its competing bottom offset.
+- Preserved Preview-only scanning, camera/photo, permissions, manual barcode processing and shared text-input behavior. No production application changes.
+- Static source checks updated. iPhone keyboard/browser, native runtime, and build validation remain pending.
+
 ## 2026-10-08 — Modernization Preview keyboard-safe containment correction
 
 - Replaced focused-child translation with a shared bounded keyboard-visible viewport frame, preserving the viewport baseline when web keyboard geometry events arrive out of order.
