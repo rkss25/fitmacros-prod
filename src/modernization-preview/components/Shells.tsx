@@ -229,6 +229,7 @@ function BottomNavDestination({
 
   return (
     <Pressable
+      {...(Platform.OS === 'web' ? ({ 'aria-selected': active } as any) : {})}
       accessibilityRole="tab"
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}

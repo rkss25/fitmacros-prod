@@ -65,6 +65,7 @@ const required = [
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.test.ts',
+  'src/modernization-preview/interaction/controls/webTabSemanticsArchitecture.test.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts',
@@ -306,6 +307,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
   if (!shells.includes("width: '100%'")) fail('Authenticated Preview shell must keep a stable full-width mobile content contract.');
+  if (!shells.includes("Platform.OS === 'web' ? ({ 'aria-selected': active } as any) : {}")) fail('MP-IH7 Bottom Nav must emit explicit web aria-selected because React Native Web 0.21 does not map accessibilityState selected state.');
   if (!shells.includes("height: '100%'") || !shells.includes('paddingHorizontal: previewSpacing.xs')) fail('Floating Bottom Nav must remain full-width, simple and compactable without custom geometry.');
 }
 
@@ -334,6 +336,9 @@ if (exists('src/modernization-preview/components/Controls.tsx')) {
   if (!controls.includes('height: 44')) fail('Shared date navigator and quick-range control must use the same fixed 44px outer height.');
   for (const token of ['usePreviewRovingTabList', 'resolvePreviewRovingTabIndex', 'resolvePreviewRovingTabTarget', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'tabIndex', 'onKeyDown']) {
     if (!controls.includes(token)) fail(`MP-IH6 shared tab keyboard contract is missing: ${token}`);
+  }
+  for (const token of ['function webTabSelectedProps(selected: boolean)', "{ 'aria-selected': selected }", '{...webTabSelectedProps(selected)}', "{...(accessibilityRole === 'tab' ? webTabSelectedProps(selected) : {})}", '{...webTabSelectedProps(customSelected || calendarActive)}']) {
+    if (!controls.includes(token)) fail(`MP-IH7 explicit web tab selected-state contract is missing: ${token}`);
   }
   if (controls.includes("dateCenterPill, { backgroundColor: theme.accent.base }")) fail('Nutrients date label must remain neutral inside the shared date-navigation pill.');
   if (controls.includes("customSelected ? theme.accent.base : theme.accent.surface")) fail('Calendar actions must not keep the old greenish accent-surface background when inactive.');

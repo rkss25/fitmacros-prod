@@ -23,6 +23,10 @@ function readKeyboardKey(event: unknown) {
   return candidate.nativeEvent?.key || candidate.key || '';
 }
 
+function webTabSelectedProps(selected: boolean) {
+  return Platform.OS === 'web' ? ({ 'aria-selected': selected } as any) : {};
+}
+
 function usePreviewRovingTabList({
   selectedIndex,
   disabled,
@@ -179,6 +183,7 @@ export function SegmentedControl<T extends string>({
         return (
           <Pressable
             {...getTabProps(index) as any}
+            {...webTabSelectedProps(selected)}
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled: option.disabled }}
@@ -233,6 +238,7 @@ export function SelectionPill({
   return (
     <Pressable
       {...webTabProps as any}
+      {...(accessibilityRole === 'tab' ? webTabSelectedProps(selected) : {})}
       accessibilityRole={accessibilityRole}
       accessibilityState={state}
       disabled={disabled}
@@ -402,6 +408,7 @@ export function RangeSelector<T extends string>({
     return (
     <Pressable
       {...getRangeTabProps(options.length) as any}
+      {...webTabSelectedProps(customSelected || calendarActive)}
       accessibilityRole="tab"
       accessibilityLabel="Choose custom date range"
       accessibilityState={{ selected: customSelected || calendarActive }}
@@ -426,6 +433,7 @@ export function RangeSelector<T extends string>({
         return (
           <Pressable
             {...getRangeTabProps(index) as any}
+            {...webTabSelectedProps(selected)}
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected, disabled: option.disabled }}

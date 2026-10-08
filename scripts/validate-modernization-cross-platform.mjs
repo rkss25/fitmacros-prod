@@ -54,6 +54,7 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.test.ts',
+  'src/modernization-preview/interaction/controls/webTabSemanticsArchitecture.test.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewOperationGuard.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.web.ts',
   'src/modernization-preview/interaction/lifecycle/usePreviewAppActivity.native.ts',
@@ -121,6 +122,7 @@ if (!failures.length) {
   const sharedFocusOwnerMigrationTest = read('src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts');
   const rovingTabs = read('src/modernization-preview/interaction/controls/rovingTabs.ts');
   const rovingTabsTest = read('src/modernization-preview/interaction/controls/rovingTabs.test.ts');
+  const webTabSemanticsTest = read('src/modernization-preview/interaction/controls/webTabSemanticsArchitecture.test.ts');
   const modalA11yWeb = read('src/modernization-preview/interaction/modal/modalAccessibility.web.ts');
   const modalA11yWebTest = read('src/modernization-preview/interaction/modal/modalAccessibility.web.test.ts');
   const modalScopeWeb = read('src/modernization-preview/interaction/modal/usePreviewModalAccessibilityScope.web.ts');
@@ -613,6 +615,20 @@ if (!failures.length) {
     'wraps ArrowLeft while skipping disabled tabs',
     'maps Home and End to the first and last enabled tabs',
   ]) assert(rovingTabsTest.includes(token), `MP-IH6 roving-tab regression coverage missing: ${token}`);
+
+  assert(shells.includes("Platform.OS === 'web' ? ({ 'aria-selected': active } as any) : {}"),
+    'MP-IH7 Bottom Nav must emit explicit web aria-selected.');
+  for (const token of [
+    'function webTabSelectedProps(selected: boolean)',
+    "{ 'aria-selected': selected }",
+    '{...webTabSelectedProps(selected)}',
+    "{...(accessibilityRole === 'tab' ? webTabSelectedProps(selected) : {})}",
+    '{...webTabSelectedProps(customSelected || calendarActive)}',
+  ]) assert(controls.includes(token), `MP-IH7 shared web tab selected-state contract missing: ${token}`);
+  for (const token of [
+    'emits explicit web aria-selected for the authenticated Bottom Nav',
+    'emits explicit web aria-selected from every shared tab/segmented path',
+  ]) assert(webTabSemanticsTest.includes(token), `MP-IH7 web tab semantics regression coverage missing: ${token}`);
 
   for (const token of [
     "accessibilityRole={state === 'error' ? 'alert' : undefined}",
