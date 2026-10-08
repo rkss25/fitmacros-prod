@@ -1,9 +1,9 @@
-import { forwardRef, useId, useState, type ComponentProps } from 'react';
+import { forwardRef, useId, type ComponentProps } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { usePreviewFocusVisibilityRegistration } from '../interaction/focus/PreviewFocusVisibilityContext';
+import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
 import { PreviewText } from './PreviewText';
 
 type NativeTextInputProps = ComponentProps<typeof TextInput>;
@@ -19,8 +19,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   const helperId = `${inputId}-helper`;
   const errorId = `${inputId}-error`;
   const describedBy = error ? errorId : helper ? helperId : undefined;
-  const { requestFocusedControlReveal } = usePreviewFocusVisibilityRegistration();
-  const [focused, setFocused] = useState(false);
+  const { focused, onFocus: handleFocus, onBlur: handleBlur } = usePreviewInputFocus({ onFocus, onBlur });
   const webAccessibilityProps = Platform.OS === 'web'
     ? ({
         'aria-invalid': error ? true : undefined,
@@ -40,15 +39,8 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
         {...webAccessibilityProps as any}
         nativeID={inputId}
         accessibilityHint={nativeAccessibilityHint}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-          requestFocusedControlReveal();
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         placeholderTextColor={theme.colors.textSoft}
         accessibilityLabel={props.accessibilityLabel || label}
         style={[

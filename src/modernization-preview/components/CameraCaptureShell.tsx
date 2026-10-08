@@ -7,6 +7,7 @@ import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessi
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
 import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
+import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
@@ -84,7 +85,7 @@ export function CameraCaptureShell({
   const [cameraHeaderHeight, setCameraHeaderHeight] = useState(previewControlSizes.minimumTouch);
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
-  const [barcodeInputFocused, setBarcodeInputFocused] = useState(false);
+  const { focused: barcodeInputFocused, setFocused: setBarcodeInputFocused, onFocus: handleBarcodeFocus, onBlur: handleBarcodeBlur } = usePreviewInputFocus();
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -543,8 +544,8 @@ export function CameraCaptureShell({
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
             <TextInput
               value={barcodeValue}
-              onFocus={() => setBarcodeInputFocused(true)}
-              onBlur={() => setBarcodeInputFocused(false)}
+              onFocus={handleBarcodeFocus}
+              onBlur={handleBarcodeBlur}
               onChangeText={(value) => {
                 const normalized = value.replace(/[^0-9]/g, '').slice(0, 32);
                 setBarcodeValue(normalized);

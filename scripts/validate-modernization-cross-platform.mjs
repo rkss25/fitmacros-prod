@@ -51,6 +51,8 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx',
+  'src/modernization-preview/interaction/focus/usePreviewInputFocus.ts',
+  'src/modernization-preview/interaction/focus/previewInputConsumerCoverage.test.ts',
   'src/modernization-preview/interaction/focus/sharedFocusOwnerMigration.test.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.ts',
   'src/modernization-preview/interaction/controls/rovingTabs.test.ts',
@@ -439,10 +441,17 @@ if (!failures.length) {
     'Runtime/browser/device evidence remains Pending',
   ]) assert(focusVisibilityDoc.includes(token), `MP-IH3 focus-visibility documentation missing: ${token}`);
 
-  for (const token of [
-    'requestFocusedControlReveal',
-    'usePreviewFocusVisibilityRegistration',
-  ]) assert(formControl.includes(token), `MP-IH4 FormControl focus integration missing: ${token}`);
+  for (const token of ['usePreviewInputFocus', 'onFocus={handleFocus}', 'onBlur={handleBlur}']) {
+    assert(formControl.includes(token), `Shared FormControl focus integration missing: ${token}`);
+  }
+  const sharedInputFocus = read('src/modernization-preview/interaction/focus/usePreviewInputFocus.ts');
+  for (const token of ['usePreviewFocusVisibilityRegistration', 'requestFocusedControlReveal();', 'onFocus?.(event)', 'onBlur?.(event)']) {
+    assert(sharedInputFocus.includes(token), `Shared Preview focus-entry ownership missing: ${token}`);
+  }
+  for (const [source, handler] of [[cameraShell, 'handleBarcodeFocus'], [voice, 'handleTextFocus']]) {
+    assert(source.includes('usePreviewInputFocus') && source.includes(`onFocus={${handler}}`),
+      `Specialized Preview editor must consume shared input-focus ownership: ${handler}`);
+  }
 
   for (const token of [
     'PreviewFocusScrollView',

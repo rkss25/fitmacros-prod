@@ -7,9 +7,12 @@ const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relat
 describe('MP-IH4 shared form/modal/page focus-owner migration', () => {
   it('routes FormControl focus through the shared reveal contract', () => {
     const source = read('src/modernization-preview/components/FormControl.tsx');
-    expect(source).toContain('usePreviewFocusVisibilityRegistration');
-    expect(source).toContain('requestFocusedControlReveal');
-    expect(source).toContain('requestFocusedControlReveal();');
+    expect(source).toContain('usePreviewInputFocus');
+    expect(source).toContain('onFocus={handleFocus}');
+    expect(source).toContain('onBlur={handleBlur}');
+    const hook = read('src/modernization-preview/interaction/focus/usePreviewInputFocus.ts');
+    expect(hook).toContain('usePreviewFocusVisibilityRegistration');
+    expect(hook).toContain('requestFocusedControlReveal();');
   });
 
   it('makes shared Login, authenticated and deep-page shells canonical focus scroll owners', () => {

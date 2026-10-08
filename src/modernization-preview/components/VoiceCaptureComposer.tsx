@@ -7,6 +7,7 @@ import { previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { PreviewFocusVisibilityLift } from '../interaction/focus/PreviewFocusVisibilityLift';
+import { usePreviewInputFocus } from '../interaction/focus/usePreviewInputFocus';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import type { PreviewAssistedFoodDraft } from '../state/types';
@@ -72,7 +73,7 @@ export function VoiceCaptureComposer({
   const { state: recorderState, start: startVoiceCapture, stop: stopVoiceCapture, cancel: cancelVoiceCapture, cleanup: cleanupVoiceCapture } = useVoiceCapture(100);
   const [phase, setPhase] = useState<VoicePhase>('ready');
   const [text, setText] = useState('');
-  const [textFocused, setTextFocused] = useState(false);
+  const { focused: textFocused, setFocused: setTextFocused, onFocus: handleTextFocus, onBlur: handleTextBlur } = usePreviewInputFocus();
   const [editorExpanded, setEditorExpanded] = useState(false);
   const [textContentHeight, setTextContentHeight] = useState(VOICE_EDITOR_MIN_HEIGHT);
   const [errorMessage, setErrorMessage] = useState('');
@@ -295,8 +296,8 @@ export function VoiceCaptureComposer({
           const plausibleHeight = plausibleLineCount * 21;
           setTextContentHeight(Math.min(nextHeight, plausibleHeight));
         }}
-        onFocus={() => setTextFocused(true)}
-        onBlur={() => setTextFocused(false)}
+        onFocus={handleTextFocus}
+        onBlur={handleTextBlur}
         accessibilityLabel="Voice or text food entry"
         placeholder="Type here"
         placeholderTextColor={theme.colors.textSoft}
