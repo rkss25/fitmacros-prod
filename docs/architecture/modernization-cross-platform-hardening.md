@@ -1,6 +1,6 @@
 # Modernization Preview — cross-platform hardening matrix
 
-Updated: 2026-10-07
+Updated: 2026-10-08
 
 ## Purpose
 
@@ -106,9 +106,27 @@ Reduced-motion ownership remains unchanged.
 
 Runtime/browser/device evidence remains Pending.
 
+## MP-IH7 runtime evidence checkpoint
+
+Current source checkpoint `e38249cbb3755c63602205d9ad6ecb2379a15841` is deployed and READY.
+
+Executed browser evidence on the immediately preceding checkpoint `70446a59a324049254c9973174827daae9c6cd92`:
+
+- `https://fitmacros.app/` HTTP 200 — Passed
+- `https://fitmacros.app/modernization` HTTP 200 — Passed
+- desktop Chrome-for-Testing 141.0.7390.78 Preview Login render — Passed
+- desktop Chrome login-surface console warnings/errors — zero observed
+- desktop Chrome login-surface page errors — zero observed
+
+The current IH7 source also explicitly emits web `aria-selected` for Bottom Nav and shared tab/segmented paths, with source regression coverage. A fresh authenticated browser pass against that exact delta remains Pending.
+
+Full evidence and limitations are recorded in `modernization-preview-runtime-validation.md`.
+
+Authenticated desktop interactions, installed-PWA checks, iOS and Android remain Pending.
+
 ## Required runtime evidence
 
-M6 source hardening is not the final runtime/device gate. The following evidence remains Pending:
+M6 source hardening is not the final runtime/device gate. The following evidence remains Pending unless explicitly marked Passed above:
 
 ### Desktop web
 

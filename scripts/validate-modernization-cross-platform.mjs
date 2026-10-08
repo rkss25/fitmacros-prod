@@ -77,6 +77,7 @@ const requiredFiles = [
   'docs/architecture/modernization-preview-specialized-capture-hardening.md',
   'docs/architecture/modernization-preview-shared-focus-migration.md',
   'docs/architecture/modernization-preview-modal-accessibility-hardening.md',
+  'docs/architecture/modernization-preview-runtime-validation.md',
 ];
 
 for (const file of requiredFiles) {
@@ -140,6 +141,7 @@ if (!failures.length) {
   const sharedFocusMigrationDoc = read('docs/architecture/modernization-preview-shared-focus-migration.md');
   const specializedCaptureDoc = read('docs/architecture/modernization-preview-specialized-capture-hardening.md');
   const modalAccessibilityDoc = read('docs/architecture/modernization-preview-modal-accessibility-hardening.md');
+  const runtimeValidationDoc = read('docs/architecture/modernization-preview-runtime-validation.md');
 
   // Shared responsive and accessibility foundations.
   for (const token of [
@@ -220,14 +222,18 @@ if (!failures.length) {
   for (const token of [
     'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)',
     'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0',
-    'const spaceBelowModal = Math.max(0, stableViewportHeight - (voiceModalTop + voiceModalMinHeight))',
-    'previewViewport.keyboard.inset',
-    'previewViewport.visual.top',
+    'const voiceModalViewportTop = voiceModalTop',
+    'PreviewFocusVisibilityLift active={textFocused}',
+    'usePreviewOperationGuard',
+    'usePreviewAppActivity',
     'accessibilityLabel="Start voice recording"',
     'accessibilityLabel="Cancel recording"',
     'accessibilityLabel="Stop recording"',
     'accessibilityLabel="Send recording"',
   ]) assert(voice.includes(token), `Voice cross-platform contract missing: ${token}`);
+  for (const forbidden of ['keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top', 'const spaceBelowModal =']) {
+    assert(!voice.includes(forbidden), `Voice must not restore the retired pre-IH5 keyboard-offset model: ${forbidden}`);
+  }
 
   // Representative viewport regression cases.
   for (const token of [
@@ -692,6 +698,22 @@ if (!failures.length) {
     'src/modernization-preview/interaction/**',
   ]) assert(isolationDoc.includes(token), `MP-IH0 isolation/evidence documentation missing: ${token}`);
 
+  for (const token of [
+    'MP-IH7',
+    'e38249cbb3755c63602205d9ad6ecb2379a15841',
+    '70446a59a324049254c9973174827daae9c6cd92',
+    'dpl_8JGUbFsfcjmfPYUpPXYVShEPBJ8a',
+    'dpl_4vfVrYanvZPs1jDrgSUP9qt7udtR',
+    'HTTP 200',
+    '141.0.7390.78',
+    'zero console warnings/errors',
+    'Authenticated Preview interaction matrix',
+    'Pending',
+    'installed PWA',
+    'iOS native',
+    'Android native',
+  ]) assert(runtimeValidationDoc.includes(token), `MP-IH7 runtime evidence documentation missing: ${token}`);
+
   // Matrix documentation must distinguish source hardening from runtime/device evidence.
   for (const token of [
     'Desktop web',
@@ -713,5 +735,5 @@ if (failures.length) {
 
 console.log('Modernization cross-platform source hardening matrix passed.');
 console.log('Covered source targets: desktop web, mobile web/installed PWA, iOS, Android.');
-console.log('MP-IH6 hardens shared Preview modal focus, form errors, and keyboard accessibility ownership.');
-console.log('Runtime/browser/device evidence remains a separate acceptance gate.');
+console.log('MP-IH7 preserves explicit web tab selected-state semantics and records executed runtime evidence.');
+console.log('Authenticated browser, installed-PWA, iOS and Android evidence remain separate acceptance gates.');
