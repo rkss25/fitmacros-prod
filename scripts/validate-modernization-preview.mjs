@@ -154,7 +154,12 @@ if (!failures.length) {
     "overflow: 'hidden'",
     'PreviewViewportProvider',
     'PreviewFocusVisibilityProvider',
+    'const baselineHeight = viewport.baseline.height',
+    'viewport.pageAnchor.correctionY',
+    'height: baselineHeight, flex: 0',
   ]) assert(rootSource.includes(token), `Preview root responsive/runtime contract missing: ${token}`);
+  assert(!shells.includes('keyboardStableHeight'),
+    'Authenticated shell must not duplicate the keyboard baseline already owned by PreviewRoot.');
 
   for (const token of [
     'useSafeAreaInsets',
@@ -403,6 +408,19 @@ if (!failures.length) {
     assert(focusScrollNative.includes(token), `MP-IH3 native focus scroll owner missing ownership: ${token}`);
   }
   assert(!focusScrollNative.includes('KeyboardAwareScrollView'), 'Automatic native keyboard scroll must not return.');
+
+  for (const token of ['viewportPageTop', 'restingPageTop', 'pageAnchor', 'pagePan']) {
+    assert(viewportModel.includes(token) || viewportSignalsWeb.includes(token),
+      `Keyboard document-pan contract is missing: ${token}`);
+  }
+  assert(viewportSignalsWeb.includes('visualViewport?.pageTop'),
+    'Web viewport provider must observe document panning separately from offsetTop.');
+  assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
+    'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
+
+  for (const token of ["const typingComposerVisible = phase === 'ready' && showExpandedEditor", 'minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}', 'contentFill={!typingComposerVisible}', 'styles.voiceCanvasCompact']) {
+    assert(voice.includes(token), `Voice typing must be naturally sized rather than inheriting the recording stage: ${token}`);
+  }
 
   for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusTranslation']) {
     assert(focusModel.includes(token), `MP-IH3 focus model missing semantics: ${token}`);

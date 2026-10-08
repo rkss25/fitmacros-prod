@@ -12,6 +12,35 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(root.indexOf('<PreviewViewportProvider>')).toBeLessThan(root.indexOf('<PreviewFocusVisibilityProvider>'));
   });
 
+  it('anchors authenticated chrome at the Preview root, not at a keyboard-resizing child', () => {
+    const root = read('src/modernization-preview/PreviewRoot.tsx');
+    const shells = read('src/modernization-preview/components/Shells.tsx');
+    const signals = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts');
+    const model = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
+
+    expect(root).toContain('const baselineHeight = viewport.baseline.height;');
+    expect(root).toContain('viewport.pageAnchor.correctionY');
+    expect(root).toContain('height: baselineHeight, flex: 0');
+    expect(root).toContain('translateY: pagePanCorrection');
+    expect(shells).toContain('<FloatingBottomNav');
+    expect(shells).not.toContain('keyboardStableHeight');
+    expect(signals).toContain('visualViewport?.pageTop');
+    expect(signals).toContain('document.body?.getBoundingClientRect().top');
+    expect(model).toContain('restingPageTop');
+    expect(model).toContain('pageAnchor');
+    expect(model).not.toContain('keyboardHeight + navBottomOffset');
+  });
+
+  it('keeps the tall recording stage but uses natural modal height for Voice typing', () => {
+    const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
+    expect(voice).toContain("const typingComposerVisible = phase === 'ready' && showExpandedEditor;");
+    expect(voice).toContain('minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}');
+    expect(voice).toContain('contentFill={!typingComposerVisible}');
+    expect(voice).toContain('styles.voiceCanvasCompact');
+    expect(voice).toContain('onFocusChange={setTextFocused}');
+    expect(voice).not.toContain('fixedTop={voiceModalViewportTop}');
+  });
+
   it('uses the actual focused web element and registered scroll owners with the safe visible rect', () => {
     const provider = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
 

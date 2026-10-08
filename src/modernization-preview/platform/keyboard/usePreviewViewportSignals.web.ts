@@ -22,6 +22,7 @@ function readSignals(layoutWidth: number, layoutHeight: number): PreviewViewport
       visualWidth: layoutWidth,
       visualHeight: layoutHeight,
       viewportOffsetTop: 0,
+      viewportPageTop: 0,
       viewportOffsetLeft: 0,
       focusedTextInput: false,
       nativeKeyboardVisible: false,
@@ -30,6 +31,15 @@ function readSignals(layoutWidth: number, layoutHeight: number): PreviewViewport
   }
 
   const visualViewport = window.visualViewport;
+  // iOS WebKit can pan the body without exposing the full movement through
+  // VisualViewport.pageTop. Both readings share the same document origin;
+  // taking the larger observed displacement avoids missing that native pan.
+  const reportedPageTop = Number.isFinite(visualViewport?.pageTop)
+    ? Number(visualViewport?.pageTop)
+    : window.scrollY + (visualViewport?.offsetTop || 0);
+  const documentPageTop = typeof document !== 'undefined'
+    ? -(document.body?.getBoundingClientRect().top ?? 0)
+    : 0;
   return {
     source: 'web',
     layoutWidth,
@@ -37,6 +47,9 @@ function readSignals(layoutWidth: number, layoutHeight: number): PreviewViewport
     visualWidth: Math.max(0, visualViewport?.width || window.innerWidth || layoutWidth),
     visualHeight: Math.max(0, visualViewport?.height || window.innerHeight || layoutHeight),
     viewportOffsetTop: Math.max(0, visualViewport?.offsetTop || 0),
+    // Source values are measurements; only the shared viewport model
+    // decides when and how much correction is allowed.
+    viewportPageTop: Math.max(0, reportedPageTop, documentPageTop),
     viewportOffsetLeft: Math.max(0, visualViewport?.offsetLeft || 0),
     focusedTextInput: typeof document !== 'undefined' && isEditableElement(document.activeElement),
     nativeKeyboardVisible: false,
@@ -57,6 +70,7 @@ export function usePreviewViewportSignals(layoutWidth: number, layoutHeight: num
         && Math.abs(current.visualWidth - next.visualWidth) < 1
         && Math.abs(current.visualHeight - next.visualHeight) < 1
         && Math.abs(current.viewportOffsetTop - next.viewportOffsetTop) < 1
+        && Math.abs((current.viewportPageTop ?? 0) - (next.viewportPageTop ?? 0)) < 1
         && Math.abs(current.viewportOffsetLeft - next.viewportOffsetLeft) < 1
         && current.focusedTextInput === next.focusedTextInput
       ) ? current : next);

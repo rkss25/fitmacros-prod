@@ -1,3 +1,9 @@
+## 2026-10-08 — Retired authenticated-child-only keyboard height override
+
+Removed the `keyboardStableHeight` branch from `AuthenticatedScreenShell`. The previous override was applied below a shrinking, overflow-clipped `PreviewRoot` and did not resolve the observed iPhone navigation jump. Baseline-height ownership and mobile-web page-pan correction now live at the single shared Preview root/viewport layer.
+
+No navigation, modal, Voice, Camera/Barcode, audio, or product capability was removed. Voice's former fixed recording-stage minimum height is no longer applied while typing, but is preserved for listening/recording.
+
 ## 2026-10-08 — No removals in keyboard-stable authenticated chrome correction
 
 No components or capabilities were removed. The authenticated shell now holds its natural baseline height during keyboard visibility rather than allowing bottom navigation to re-anchor in a shrunken viewport.

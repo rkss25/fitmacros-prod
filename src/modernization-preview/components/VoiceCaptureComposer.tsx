@@ -91,6 +91,9 @@ export function VoiceCaptureComposer({
   const hasText = Boolean(text.trim());
   const showExpandedEditor = textFocused || hasText || editorExpanded;
   const showReadyMicStage = phase === 'ready' && !showExpandedEditor;
+  // Text editing does not inherit the tall listening/recording canvas. The
+  // shared modal still owns focus reveal; this only controls natural content size.
+  const typingComposerVisible = phase === 'ready' && showExpandedEditor;
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
     Math.max(
@@ -345,15 +348,15 @@ export function VoiceCaptureComposer({
       showHandle
       closeLabel="Close voice log"
       maxWidth={520}
-      minHeight={voiceModalMinHeight}
-      contentFill
+      minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}
+      contentFill={!typingComposerVisible}
       headerDivider={false}
       footerDivider={false}
       contentGap={0}
       contentScrollEnabled
       onClose={close}
     >
-      <View style={styles.voiceCanvas}>
+      <View style={[styles.voiceCanvas, typingComposerVisible && styles.voiceCanvasCompact]}>
         {showReadyMicStage ? (
           <View style={styles.voiceStage}>
             <Pressable
@@ -466,6 +469,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     gap: previewSpacing.sm,
+  },
+  voiceCanvasCompact: {
+    flex: 0,
   },
   voiceStage: {
     flex: 1,

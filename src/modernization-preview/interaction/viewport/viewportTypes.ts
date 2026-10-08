@@ -28,6 +28,12 @@ export type PreviewViewportSnapshot = Readonly<{
     height: number;
   }>;
   visual: PreviewViewportRect;
+  /** Layout-origin correction for focused mobile web when WebKit pans the page. */
+  pageAnchor: Readonly<{
+    restingTop: number;
+    currentTop: number;
+    correctionY: number;
+  }>;
   safeVisibleRect: PreviewViewportRect;
   keyboard: Readonly<{
     visible: boolean;

@@ -12,7 +12,7 @@ export const PREVIEW_KEYBOARD_MIN_INSET = 120;
 const DIMENSION_EPSILON = 1;
 const WIDTH_RESET_THRESHOLD = 8;
 
-function normalizeDimension(value: number, fallback = 0) {
+function normalizeDimension(value: number | undefined, fallback = 0) {
   const number = Number(value);
   return Number.isFinite(number) ? Math.max(0, number) : Math.max(0, fallback);
 }
@@ -86,12 +86,16 @@ function createSnapshot({
   insets,
   baselineWidth,
   baselineHeight,
+  restingPageTop,
+  anchorActive,
   layoutEpoch,
 }: {
   signals: PreviewViewportSignals;
   insets: PreviewViewportInsets;
   baselineWidth: number;
   baselineHeight: number;
+  restingPageTop: number;
+  anchorActive: boolean;
   layoutEpoch: number;
 }): PreviewViewportSnapshot {
   const layoutWidth = normalizeDimension(signals.layoutWidth);
@@ -102,6 +106,13 @@ function createSnapshot({
     : computeWebKeyboardInset(baselineHeight, signals);
 
   const visualWidth = normalizeDimension(signals.visualWidth, layoutWidth);
+  const currentPageTop = normalizeDimension(signals.viewportPageTop, restingPageTop);
+  // Focus may pan the full page on iOS independently of the layout viewport.
+  // The background uses the document-origin delta, not keyboard height.
+  // It persists through blur until the page returns to its resting origin,\n  // and resets immediately on genuine orientation change.
+  const pagePan = signals.source === 'web' && anchorActive
+    ? Math.max(0, currentPageTop - restingPageTop)
+    : 0;
   // Android may already report a keyboard-resized window. Always derive the
   // native visible edge from the unoccluded baseline to avoid double subtraction.
   const visualHeight = signals.source === 'native'
@@ -126,6 +137,11 @@ function createSnapshot({
       height: baselineHeight,
     },
     visual,
+    pageAnchor: {
+      restingTop: restingPageTop,
+      currentTop: currentPageTop,
+      correctionY: pagePan,
+    },
     safeVisibleRect: buildSafeVisibleRect(visual, insets),
     keyboard,
   };
@@ -144,6 +160,8 @@ export function createPreviewViewportModel(
       insets,
       baselineWidth,
       baselineHeight,
+      restingPageTop: normalizeDimension(signals.viewportPageTop),
+      anchorActive: signals.focusedTextInput,
       layoutEpoch: 0,
     }),
   };
@@ -198,6 +216,17 @@ export function updatePreviewViewportModel(
 
   const baselineWidth = genuineLayoutChange ? layoutWidth : previousSnapshot.baseline.width;
   const baselineHeight = genuineLayoutChange ? layoutHeight : previousSnapshot.baseline.height;
+  const currentPageTop = normalizeDimension(signals.viewportPageTop);
+  // iOS may blur the input before restoring the visual page origin. Preserve
+  // the correction until that origin returns, avoiding a bottom-nav jump
+  // during the keyboard's closing animation or a delayed WebKit reset.
+  const previousPanPending = signals.source === 'web'
+    && previousSnapshot.pageAnchor.correctionY > 1
+    && currentPageTop > previousSnapshot.pageAnchor.restingTop + 1;
+  const anchorActive = signals.focusedTextInput || previousPanPending;
+  const restingPageTop = !anchorActive || genuineLayoutChange
+    ? currentPageTop
+    : previousSnapshot.pageAnchor.restingTop;
   const layoutEpoch = genuineLayoutChange
     ? previousSnapshot.layout.epoch + 1
     : previousSnapshot.layout.epoch;
@@ -208,6 +237,8 @@ export function updatePreviewViewportModel(
       insets,
       baselineWidth,
       baselineHeight,
+      restingPageTop,
+      anchorActive,
       layoutEpoch,
     }),
   };

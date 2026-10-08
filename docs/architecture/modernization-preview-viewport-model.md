@@ -2,9 +2,19 @@
 
 > Historical phase record. MP-IH3 later added the shared focus/reveal contract documented in `modernization-preview-focus-visibility.md`; the Barcode focus-before-typing scenario is no longer left on the feature-specific keyboard offset mechanism.
 
-Updated: 2026-10-07
+Updated: 2026-10-08
 
 Source baseline entering phase: 5d9bfc25ba841c305285c0957ca3bdb0faeae63e
+
+## Current keyboard-root correction (2026-10-08)
+
+The subsequent iPhone reports showed that holding `AuthenticatedScreenShell` at its previous height was insufficient: the parent `PreviewRoot` still had percentage-height geometry and clipped its descendants when the browser's layout viewport changed. The stable baseline therefore belongs to the **root** Preview coordinate system, not an individual authenticated shell.
+
+The web signal adapter now samples `VisualViewport.pageTop` alongside `offsetTop`, and checks the actual document-body top as a fallback for iOS versions that report visual-page movement incompletely. The shared signal uses the larger observed document displacement without summing or double-counting them. These viewport measurements report different information: `offsetTop` is the viewport offset relative to the layout viewport, whereas `pageTop` tracks the visual viewport origin in document coordinates. The canonical viewport model stores the last unfocused document-page origin and, during focused editing, provides only the measured positive page-pan delta as `pageAnchor.correctionY`. If blur occurs before WebKit returns the page to its original position, the correction remains active until that origin is restored, preventing a closing-keyboard jump. `PreviewRoot` uses that delta to keep background chrome in its original document-space position without a keyboard-height offset.
+
+The root also uses `baseline.height` as its own explicit height, including while a focused keyboard transition briefly reports inconsistent VisualViewport and layout geometry. `AuthenticatedScreenShell` no longer owns a separate `keyboardStableHeight` policy. `FloatingBottomNav` remains unchanged and continues to be positioned by the normal shared bottom-nav offset. The shared modal and focus providers remain independent, so screen anchoring is not reused as an input-reveal algorithm.
+
+The web correction is scoped to focused-page panning; native platform signals do not request document-pan compensation. Source/model tests cover focus transition, late VisualViewport events, blur, orientation, and native isolation. **The browser/PWA iPhone screenshots that exposed the issue are evidence of the previous failure, not evidence that this correction has passed on-device.**
 
 ## Result
 

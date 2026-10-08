@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import { PreviewThemeProvider, usePreviewTheme } from './foundation/PreviewThemeContext';
-import { PreviewViewportProvider } from './interaction/viewport/PreviewViewportProvider';
+import { PreviewViewportProvider, usePreviewViewport } from './interaction/viewport/PreviewViewportProvider';
 import { PreviewFocusVisibilityProvider } from './interaction/focus/PreviewFocusVisibilityProvider';
 import { PreviewStateProvider, usePreviewState } from './state/PreviewStateProvider';
 import type { PreviewEntryPoint } from './state/types';
@@ -39,8 +39,24 @@ function PreviewThemeRuntime() {
 
 function PreviewSurface() {
   const theme = usePreviewTheme();
+  const viewport = usePreviewViewport();
+  // One stable app coordinate system across layout resize and keyboard focus.
+  // The root (not a child screen) owns the baseline so its overflow boundary
+  // cannot re-anchor background chrome above the keyboard.
+  const baselineHeight = viewport.baseline.height;
+  const pagePanCorrection = Platform.OS === 'web'
+    ? viewport.pageAnchor.correctionY
+    : 0;
   return (
-    <View nativeID="fitmacros-modernization-preview-root" style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <View
+      nativeID="fitmacros-modernization-preview-root"
+      style={[
+        styles.root,
+        { backgroundColor: theme.colors.canvas },
+        baselineHeight > 0 && { height: baselineHeight, flex: 0 },
+        pagePanCorrection > 0 && { transform: [{ translateY: pagePanCorrection }] },
+      ]}
+    >
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <PreviewBottomNavMotionProvider>
         <PreviewNavigator />

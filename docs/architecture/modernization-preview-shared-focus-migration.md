@@ -169,3 +169,11 @@ Current behavior:
 This is a shared-owner correction, not a Voice-, meal-, Simulator-, or modal-specific keyboard workaround. Full-screen pages and modal forms continue to consume the same focus-aware scroll contract.
 
 Runtime/browser/device verification remains separate evidence.
+
+## 2026-10-08 follow-up — root coordinate ownership and Voice typing
+
+The first attempt to hold `AuthenticatedScreenShell` at its natural height did not stop bottom navigation from appearing above the iOS keyboard. That screen-local height override has now been retired. `PreviewRoot` owns the baseline layout height for all Preview screens and uses `pageAnchor.correctionY` from the single shared viewport model to counter document-panning on focused mobile web. The modal and keyboard-focused scroll owners continue to work independently.
+
+`VoiceCaptureComposer` retains its tall, centered microphone/listening surface when recording or ready without a focused editor. When the user focuses or retains text in the editor, the component requests natural height from `ModalComposerShell` rather than imposing the listening-stage minimum. This does not introduce any new modal or focus geometry owner, nor does it modify transcription and audio handling.
+
+Actual iPhone/PWA and iOS/Android runtime acceptance is pending. The prior iPhone screenshots verify a failure of the earlier implementation, not completion of this change.

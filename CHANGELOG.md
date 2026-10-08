@@ -1,3 +1,11 @@
+## 2026-10-08 — Shared root coordinate correction and compact Voice typing
+
+- Corrected the prior unsuccessful authenticated-shell-only keyboard-height fix. `PreviewRoot`, rather than a child shell, now holds the stable baseline height and supplies the background visual-pan correction from the viewport model.
+- Web viewport signals now include `VisualViewport.pageTop`, with document-body geometry fallback when iOS WebKit underreports movement. Root correction persists through blur until the page position returns, avoiding keyboard-dismissal jumps. The single viewport model tracks the unfocused page origin and computes focused document-pan correction independently of keyboard height; native retains no document pan.
+- Removed the competing `keyboardStableHeight` branch in `AuthenticatedScreenShell`. The bottom navigation's own anchoring/scroll-jump behavior was not modified.
+- Voice Log retains its existing tall listening/recording state but allows its typing editor to size the shared `ModalComposerShell` naturally. Manual Entry remains scrollable, and shared focus/Barcode handling stays unchanged.
+- Added viewport-model and shared-owner regression guards. Prior iPhone screenshots demonstrated failure of the old implementation; no post-change iPhone, Android, PWA, or browser runtime evidence is claimed yet. No production/domain/Firebase/billing/Brain code changed.
+
 ## 2026-10-08 — Keep authenticated navigation behind the keyboard
 
 - AuthenticatedScreenShell preserves its pre-keyboard layout height only while the keyboard is visible. FloatingBottomNav, bottom docks, and scroll-jump chrome remain anchored to the natural screen rather than riding above the keyboard on resized web/native viewports.

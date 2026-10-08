@@ -41,6 +41,7 @@ export function PreviewViewportProvider({ children }: { children: ReactNode }) {
     signals.source,
     signals.viewportOffsetLeft,
     signals.viewportOffsetTop,
+    signals.viewportPageTop,
     signals.visualHeight,
     signals.visualWidth,
   ]);

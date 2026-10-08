@@ -7,6 +7,8 @@ export type PreviewViewportSignals = Readonly<{
   visualWidth: number;
   visualHeight: number;
   viewportOffsetTop: number;
+  /** Absolute visual viewport origin in document coordinates (web only). */
+  viewportPageTop?: number;
   viewportOffsetLeft: number;
   focusedTextInput: boolean;
   nativeKeyboardVisible: boolean;

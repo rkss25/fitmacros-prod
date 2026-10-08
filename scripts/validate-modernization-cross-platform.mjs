@@ -153,7 +153,7 @@ if (exists('scripts/validate-modernization-preview-boundary.mjs')) {
 
 if (exists('src/modernization-preview/interaction/viewport/viewportModel.ts')) {
   const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
-  for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect', 'openingKeyboard', 'closingKeyboard']) {
+  for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect', 'openingKeyboard', 'closingKeyboard', 'restingPageTop', 'pageAnchor']) {
     if (!viewportModel.includes(token)) fail(`MP-IH2 viewport model is missing required ownership: ${token}`);
   }
   if (viewportModel.includes('resolvePreviewKeyboardVisibleFrame')) fail('Viewport model must not restore a capture-specific keyboard frame beside safeVisibleRect.');
@@ -182,6 +182,18 @@ if (exists('src/modernization-preview/interaction/focus/PreviewFocusScrollView.n
   for (const token of ['registerScrollOwner', 'getMetrics', '<ScrollView']) {
     if (!focusScrollNative.includes(token)) fail(`MP-IH3 native focus scroll owner is missing required ownership: ${token}`);
   }
+}
+
+if (exists('src/modernization-preview/PreviewRoot.tsx')) {
+  const rootSource = read('src/modernization-preview/PreviewRoot.tsx');
+  const shells = read('src/modernization-preview/components/Shells.tsx');
+  const webSignals = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts');
+  for (const token of ['viewport.baseline.height', 'viewport.pageAnchor.correctionY', 'height: baselineHeight, flex: 0']) {
+    if (!rootSource.includes(token)) fail(`Keyboard-stable Preview root missing canonical coordinate ownership: ${token}`);
+  }
+  if (shells.includes('keyboardStableHeight')) fail('Authenticated child shell must not regain a separate keyboard baseline.');
+  if (!webSignals.includes('visualViewport?.pageTop')) fail('WebKit visual viewport document panning must be observed.');
+  if (!webSignals.includes('document.body?.getBoundingClientRect().top')) fail('WebKit body-pan fallback must be measured in the web signal adapter.');
 }
 
 const forbiddenImports = [
@@ -874,7 +886,7 @@ if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'contentScrollEnabled', 'PreviewTextInput', 'onFocusChange={setTextFocused}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}', 'contentFill={!typingComposerVisible}', 'contentScrollEnabled', 'PreviewTextInput', 'onFocusChange={setTextFocused}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
   for (const forbidden of ["from 'expo-audio'", 'AudioModule', 'RecordingPresets', 'setAudioModeAsync', 'useAudioRecorder', 'useAudioRecorderState', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()', 'requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch', 'keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top']) {

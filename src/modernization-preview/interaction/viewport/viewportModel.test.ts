@@ -17,6 +17,7 @@ function webSignals(overrides: Partial<PreviewViewportSignals> = {}): PreviewVie
     visualWidth: 390,
     visualHeight: 844,
     viewportOffsetTop: 0,
+    viewportPageTop: 0,
     viewportOffsetLeft: 0,
     focusedTextInput: false,
     nativeKeyboardVisible: false,
@@ -324,6 +325,96 @@ describe('Preview viewport model', () => {
     expect(resized.snapshot.safeVisibleRect).toEqual({
       left: 0, top: 20, right: 390, bottom: 532, width: 390, height: 512,
     });
+  });
+
+
+  it('keeps the document anchor unchanged without a focused text field', () => {
+    const initial = createPreviewViewportModel(webSignals({ viewportPageTop: 120 }), zeroInsets);
+    expect(initial.snapshot.pageAnchor).toEqual({
+      restingTop: 120, currentTop: 120, correctionY: 0,
+    });
+    const scrolled = updatePreviewViewportModel(initial, webSignals({
+      viewportPageTop: 160,
+    }), zeroInsets);
+    expect(scrolled.snapshot.pageAnchor).toEqual({
+      restingTop: 160, currentTop: 160, correctionY: 0,
+    });
+  });
+
+  it('compensates focused iOS web document panning independently of keyboard height', () => {
+    const initial = createPreviewViewportModel(webSignals({
+      viewportPageTop: 80,
+    }), zeroInsets);
+    const focused = updatePreviewViewportModel(initial, webSignals({
+      visualHeight: 500,
+      viewportPageTop: 410,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(focused.snapshot.keyboard.visible).toBe(true);
+    expect(focused.snapshot.baseline.height).toBe(844);
+    expect(focused.snapshot.pageAnchor).toEqual({
+      restingTop: 80, currentTop: 410, correctionY: 330,
+    });
+    expect(focused.snapshot.safeVisibleRect.bottom).toBe(500);
+  });
+
+  it('preserves the same document anchor while iOS keyboard geometry settles late', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const first = updatePreviewViewportModel(initial, webSignals({
+      layoutHeight: 500,
+      visualHeight: 844,
+      viewportPageTop: 280,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(first.snapshot.keyboard.visible).toBe(false);
+    expect(first.snapshot.baseline.height).toBe(844);
+    expect(first.snapshot.pageAnchor.correctionY).toBe(280);
+
+    const settled = updatePreviewViewportModel(first, webSignals({
+      layoutHeight: 500,
+      visualHeight: 500,
+      viewportPageTop: 320,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(settled.snapshot.keyboard.visible).toBe(true);
+    expect(settled.snapshot.pageAnchor.correctionY).toBe(320);
+  });
+
+  it('holds background anchoring through blur until WebKit restores page position', () => {
+    const initial = createPreviewViewportModel(webSignals(), zeroInsets);
+    const focused = updatePreviewViewportModel(initial, webSignals({
+      visualHeight: 500, viewportPageTop: 300, focusedTextInput: true,
+    }), zeroInsets);
+    const blurredWhilePanned = updatePreviewViewportModel(focused, webSignals({
+      viewportPageTop: 300, focusedTextInput: false,
+    }), zeroInsets);
+    expect(blurredWhilePanned.snapshot.pageAnchor).toEqual({
+      restingTop: 0, currentTop: 300, correctionY: 300,
+    });
+    const restored = updatePreviewViewportModel(blurredWhilePanned, webSignals(), zeroInsets);
+    expect(restored.snapshot.pageAnchor).toEqual({
+      restingTop: 0, currentTop: 0, correctionY: 0,
+    });
+
+    const rotated = updatePreviewViewportModel(focused, webSignals({
+      layoutWidth: 844, layoutHeight: 390,
+      visualWidth: 844, visualHeight: 250,
+      viewportPageTop: 45, focusedTextInput: true,
+    }), zeroInsets);
+    expect(rotated.snapshot.pageAnchor).toEqual({
+      restingTop: 45, currentTop: 45, correctionY: 0,
+    });
+  });
+
+  it('does not apply web page panning to native keyboard signals', () => {
+    const initial = createPreviewViewportModel(nativeSignals(), zeroInsets);
+    const opened = updatePreviewViewportModel(initial, nativeSignals({
+      viewportPageTop: 280,
+      nativeKeyboardVisible: true,
+      nativeKeyboardHeight: 300,
+      focusedTextInput: true,
+    }), zeroInsets);
+    expect(opened.snapshot.pageAnchor.correctionY).toBe(0);
   });
 
 });

@@ -31,7 +31,9 @@ Programmatic reveal scrolling is tracked separately from user scrolling.
 
 ## Authenticated navigation and keyboard overlay
 
-`AuthenticatedScreenShell` preserves its natural baseline layout height during keyboard visibility, so the floating bottom navigation stays at its original screen anchor behind the keyboard instead of rising above it. This layout responsibility is independent from `ModalComposerShell` and the shared focused-control reveal contract. Modal and field visibility continue to use actual geometry, not a screen-specific keyboard offset. The policy applies to the shared authenticated shell for all its consumers; real iOS/Android/mobile web verification remains pending.
+The earlier authenticated-child-height correction did **not** pass iPhone browser screenshot verification. The current owner is `PreviewRoot`, which establishes the baseline height above the authenticated shell and uses the viewport model's `pageAnchor.correctionY` to counter focused iOS document panning (including the interval after blur while the browser is still returning to its resting page position). `AuthenticatedScreenShell` no longer owns a competing keyboard height. The bottom navigation remains attached to the natural authenticated layout; the keyboard may cover it but must not drive its position. This background-layout responsibility is independent of `ModalComposerShell` and the focused-control reveal contract.
+
+Voice's recording stage retains its tall presentation, but its text-editing state now releases the recording-only modal minimum and `contentFill` requirement. The shared modal composer then sizes from its actual typing controls, while the existing focus provider remains responsible for visible focused input and scrollable long forms. The Voice state changes natural content sizing, **not** the keyboard correction algorithm. iOS/Android/mobile web acceptance is still pending.
 
 ## Registered scroll owners
 
