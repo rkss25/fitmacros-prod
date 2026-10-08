@@ -12,6 +12,8 @@ import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlay
 import { usePreviewModalAccessibilityScope } from '../interaction/modal/usePreviewModalAccessibilityScope';
 import type { PreviewModalInitialFocusPolicy } from '../interaction/modal/modalAccessibility.contract';
 import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
+import { PreviewFocusRevealSurface } from '../interaction/focus/PreviewFocusRevealSurface';
+import { getPreviewFocusedInputTarget } from '../interaction/focus/focusedInputTarget';
 import { PreviewText } from './PreviewText';
 import { DismissButton, IconButton } from './Button';
 import { PreviewSurface } from './PreviewSurface';
@@ -102,6 +104,9 @@ function CenteredModalShell({
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const modalFocusOwnerId = useId();
+  const nativeFocusedTargetRef = useMemo(() => ({
+    get current() { return getPreviewFocusedInputTarget(); },
+  }), []);
   const modalScopeId = useMemo(
     () => `fitmacros-preview-modal-${modalFocusOwnerId.replace(/[^a-zA-Z0-9_-]/g, '') || 'scope'}`,
     [modalFocusOwnerId],
@@ -197,6 +202,12 @@ function CenteredModalShell({
             style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]}
           />
         ) : null}
+        <PreviewFocusRevealSurface
+          active={Platform.OS !== 'web' && keyboardVisible}
+          targetRef={nativeFocusedTargetRef}
+          externalRevealOnly
+          style={[styles.composerMotionWrapper, { maxWidth, maxHeight: normalMaxHeight }]}
+        >
         <Animated.View
           onLayout={(event) => {
             if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;
@@ -311,6 +322,7 @@ function CenteredModalShell({
             </PreviewSurface>
           </Reanimated.View>
         </Animated.View>
+        </PreviewFocusRevealSurface>
       </View>
     </Modal>
   );
@@ -348,6 +360,7 @@ const styles = StyleSheet.create({
   dialogActions: { flexDirection: 'row', gap: previewSpacing.xs },
   composerOverlay: { ...StyleSheet.absoluteFill, zIndex: 5250, alignItems: 'center', justifyContent: 'center', paddingHorizontal: previewSpacing.md, paddingVertical: previewSpacing.lg },
   composerOverlayTopAnchored: { justifyContent: 'flex-start' },
+  composerMotionWrapper: { width: '100%', alignSelf: 'center' },
   composerMotion: { width: '100%', alignSelf: 'center' },
   composerMotionInner: { width: '100%', maxHeight: '100%' },
   composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden', position: 'relative' },

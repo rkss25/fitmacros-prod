@@ -7,6 +7,7 @@ import {
   type PreviewFocusRect,
 } from './focusVisibility.contract';
 import { resolvePreviewFocusTranslation } from './focusVisibilityModel';
+import { usePreviewFocusVisibilityRegistration } from './PreviewFocusVisibilityContext';
 
 export type PreviewFocusMeasureTarget = Readonly<{
   measureInWindow: (
@@ -24,6 +25,8 @@ type PreviewFocusRevealSurfaceProps = Omit<ComponentProps<typeof View>, 'childre
   targetRef: Readonly<{ current: PreviewFocusMeasureTarget | null }>;
   children: ReactNode;
   gap?: number;
+  /** Native scroll owner controls when a residual reveal is measured. */
+  externalRevealOnly?: boolean;
 };
 
 function measuredRect(
@@ -59,11 +62,13 @@ export function PreviewFocusRevealSurface({
   targetRef,
   children,
   gap = PREVIEW_FOCUS_REVEAL_GAP,
+  externalRevealOnly = false,
   style,
   onLayout,
   ...props
 }: PreviewFocusRevealSurfaceProps) {
   const viewport = usePreviewViewport();
+  const { registerFocusSurface, requestFocusedControlReveal } = usePreviewFocusVisibilityRegistration();
   const surfaceRef = useRef<View>(null);
   const translationRef = useRef<PreviewFocusTranslation>({ x: 0, y: 0 });
   const [translation, setTranslation] = useState<PreviewFocusTranslation>({ x: 0, y: 0 });
@@ -118,6 +123,14 @@ export function PreviewFocusRevealSurface({
           applied,
         );
 
+        // Automatic modal focus must never move an unrelated surface.
+        if (externalRevealOnly && (
+          targetRect.left < surfaceRect.left - 1
+          || targetRect.right > surfaceRect.right + 1
+          || targetRect.top < surfaceRect.top - 1
+          || targetRect.bottom > surfaceRect.bottom + 1
+        )) return;
+
         commitTranslation(resolvePreviewFocusTranslation(
           targetRect,
           surfaceRect,
@@ -126,15 +139,23 @@ export function PreviewFocusRevealSurface({
         ));
       });
     });
-  }, [active, commitTranslation, gap, targetRef, viewport.safeVisibleRect]);
+  }, [active, commitTranslation, externalRevealOnly, gap, targetRef, viewport.safeVisibleRect]);
 
   useEffect(() => {
+    if (externalRevealOnly && active) return undefined;
     const frame = requestAnimationFrame(revealFocusedTarget);
     return () => {
       measureGenerationRef.current += 1;
       cancelAnimationFrame(frame);
     };
-  }, [revealFocusedTarget]);
+  }, [active, externalRevealOnly, revealFocusedTarget]);
+
+  useEffect(() => {
+    if (!externalRevealOnly || !registerFocusSurface) return undefined;
+    const unregister = registerFocusSurface(revealFocusedTarget);
+    if (active) requestFocusedControlReveal();
+    return unregister;
+  }, [active, externalRevealOnly, registerFocusSurface, requestFocusedControlReveal, revealFocusedTarget]);
 
   useEffect(() => () => {
     measureGenerationRef.current += 1;
@@ -146,7 +167,7 @@ export function PreviewFocusRevealSurface({
       ref={surfaceRef}
       onLayout={(event) => {
         onLayout?.(event);
-        requestAnimationFrame(revealFocusedTarget);
+        if (!externalRevealOnly) requestAnimationFrame(revealFocusedTarget);
       }}
       style={[
         style,

@@ -51,6 +51,18 @@ export function resolvePreviewFocusRevealDelta(
 
 
 
+/** Clamp a native reveal to real scroll content instead of adding keyboard padding. */
+export function resolvePreviewFocusScrollOffset(
+  currentOffset: number,
+  revealDelta: number,
+  contentHeight: number,
+  viewportHeight: number,
+): number {
+  const extent = Math.max(0, (Number(contentHeight) || 0) - (Number(viewportHeight) || 0));
+  const current = Math.max(0, Math.min(extent, Number(currentOffset) || 0));
+  return Math.max(0, Math.min(extent, current + (Number(revealDelta) || 0)));
+}
+
 function clampPreviewFocusTranslationAxis(
   desired: number,
   surfaceStart: number,

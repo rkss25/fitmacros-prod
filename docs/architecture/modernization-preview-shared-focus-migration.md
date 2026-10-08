@@ -44,7 +44,7 @@ The migration is shared-owner-first. It does not add keyboard or focus code to i
 
 On focus it requests a visibility re-check through `requestFocusedControlReveal`.
 
-Web resolves that request against the actual focused element and its registered scroll owner. Native focus-aware scroll surfaces continue to use `KeyboardAwareScrollView` behavior.
+Web resolves that request against the actual focused element and its registered scroll owner. Native now measures the focused host input and its nearest registered scroll ancestor to apply only the bounded necessary movement, adding temporary scroll capacity only when needed.
 
 This keeps SearchField and all FormControl consumers on one focus contract without screen-specific hooks.
 
@@ -58,7 +58,7 @@ This preserves the existing authenticated-shell behaviors that need:
 - scrollTo
 - scrollToEnd
 
-while native additionally supports the keyboard-controller focused-input behavior.
+while native additionally supports measured and bounded focused-input scrolling.
 
 The web implementation registers the real scrollable DOM node with MP-IH3.
 
@@ -160,7 +160,7 @@ Current behavior:
 - the modal keeps its natural baseline layout canvas while the keyboard is visible
 - `PreviewFocusScrollView` / the root focus provider owns focused-control reveal
 - web compares the actual active element rect with the shared safe visible rect and scrolls only the minimum required delta
-- native continues to use the shared `KeyboardAwareScrollView`
+- native uses the shared measured `ScrollView` owner and residual non-scroll surface for obscured floating modals
 - a focused field already inside the safe visible rect causes no correction
 - layout geometry is not permanently resized, padded, or rewritten to solve focus
 - non-scroll surfaces use the shared `PreviewFocusRevealSurface`, which applies the same focused-rect calculation through a temporary clamped transform instead of owning separate keyboard offsets

@@ -1,3 +1,7 @@
+## 2026-10-08 — Retired automatic native keyboard pan in Preview shared scroll owners
+
+`PreviewFocusScrollView.native.tsx` no longer delegates automatic focus panning to `KeyboardAwareScrollView`, which could over-lift small floating dialogs without checking the shared focused-control geometry. Native scroll ownership now uses the same measured `safeVisibleRect` contract as web with a reusable non-scroll surface fallback. The installed dependency was not removed; other uses were not changed.
+
 ## 2026-10-08 — Retired Barcode-specific keyboard placement
 
 Removed the Barcode manual-entry `keyboardBottomInset` positioning contract and its focused-footer `top` formula from `CameraCaptureShell`, together with the now-unused capture-specific `resolvePreviewKeyboardVisibleFrame` helper.

@@ -1,3 +1,10 @@
+## 2026-10-08 — Native measured focus correction for floating modals
+
+- Native `PreviewFocusScrollView` now registers with the shared native visibility provider. Actual focused-input rectangles, nearest scroll ancestry and safe viewport geometry determine the smallest necessary correction, rather than automatic keyboard-height panning.
+- Added only the missing temporary scroll capacity when required for a covered field, reset on keyboard dismissal, while keeping normal page/modal layout and forwarded scroll APIs intact.
+- Reused the existing `PreviewFocusRevealSurface` around native floating modal panels as the residual non-scroll strategy; Barcode's separate already-approved focused-footer usage remains unchanged.
+- Updated source-level regression guards and documentation. Browser/PWA/native-device runtime and deployment checks remain pending; no production, domain, billing, Firebase or Brain code changed.
+
 ## 2026-10-08 — Shared non-scroll focused-control reveal
 
 - Added `PreviewFocusRevealSurface` as the canonical non-scroll focus owner. It measures the actual active input against the shared `safeVisibleRect`, applies only the minimum temporary transform required, and clamps that transform so focus correction does not push the surrounding surface outside safe viewport bounds.

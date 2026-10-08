@@ -179,7 +179,7 @@ if (exists('src/modernization-preview/interaction/focus/PreviewFocusVisibilityPr
 }
 if (exists('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx')) {
   const focusScrollNative = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx');
-  for (const token of ["from 'react-native-keyboard-controller'", 'KeyboardAwareScrollView', 'PREVIEW_FOCUS_REVEAL_GAP']) {
+  for (const token of ['registerScrollOwner', 'getMetrics', '<ScrollView']) {
     if (!focusScrollNative.includes(token)) fail(`MP-IH3 native focus scroll owner is missing required ownership: ${token}`);
   }
 }

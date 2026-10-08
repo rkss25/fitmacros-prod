@@ -399,11 +399,10 @@ if (!failures.length) {
     'PREVIEW_ACTIVE_SCROLL_SETTLE_MS',
   ]) assert(focusProviderWeb.includes(token), `MP-IH3 web focus provider missing ownership: ${token}`);
 
-  for (const token of [
-    "from 'react-native-keyboard-controller'",
-    'KeyboardAwareScrollView',
-    'bottomOffset={bottomOffset ?? PREVIEW_FOCUS_REVEAL_GAP}',
-  ]) assert(focusScrollNative.includes(token), `MP-IH3 native focus scroll owner missing ownership: ${token}`);
+  for (const token of ['registerScrollOwner', 'getMetrics', '<ScrollView']) {
+    assert(focusScrollNative.includes(token), `MP-IH3 native focus scroll owner missing ownership: ${token}`);
+  }
+  assert(!focusScrollNative.includes('KeyboardAwareScrollView'), 'Automatic native keyboard scroll must not return.');
 
   for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusTranslation']) {
     assert(focusModel.includes(token), `MP-IH3 focus model missing semantics: ${token}`);
@@ -461,7 +460,7 @@ if (!failures.length) {
     'MP-IH3',
     'actual `document.activeElement`',
     'registered Preview scroll owners',
-    'KeyboardAwareScrollView',
+    'native measured scroll owner',
     'PreviewFocusRevealSurface',
     'MP-IH4',
     'Runtime/browser/device evidence remains Pending',

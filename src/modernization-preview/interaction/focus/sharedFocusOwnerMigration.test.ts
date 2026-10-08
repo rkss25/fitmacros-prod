@@ -72,7 +72,9 @@ describe('MP-IH4 shared form/modal/page focus-owner migration', () => {
 
     expect(types).toContain("import type { ScrollView } from 'react-native'");
     expect(types).toContain('PreviewFocusScrollViewRef = ScrollView');
-    expect(native).toContain('KeyboardAwareScrollViewRef');
+    expect(native).toContain('registerScrollOwner');
+    expect(native).toContain('ScrollView');
+    expect(native).not.toContain('KeyboardAwareScrollView');
     expect(web).toContain('PreviewFocusScrollViewRef');
   });
 });

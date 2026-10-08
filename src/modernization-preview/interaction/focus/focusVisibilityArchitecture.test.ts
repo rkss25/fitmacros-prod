@@ -28,11 +28,22 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     ]) expect(provider).toContain(token);
   });
 
-  it('provides the native keyboard-aware scroll owner through the installed keyboard controller', () => {
+  it('measures native focus through the shared provider instead of automatic keyboard panning', () => {
     const nativeScroll = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx');
-    expect(nativeScroll).toContain("from 'react-native-keyboard-controller'");
-    expect(nativeScroll).toContain('KeyboardAwareScrollView');
-    expect(nativeScroll).toContain('bottomOffset={bottomOffset ?? PREVIEW_FOCUS_REVEAL_GAP}');
+    const nativeProvider = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx');
+    expect(nativeScroll).toContain('registerScrollOwner');
+    expect(nativeScroll).toContain('getMetrics');
+    expect(nativeScroll).toContain('<ScrollView');
+    expect(nativeScroll).not.toContain('KeyboardAwareScrollView');
+    for (const token of [
+      'getPreviewFocusedInputTarget',
+      'measureLayout',
+      'measureInWindow',
+      'viewport.safeVisibleRect',
+      'resolvePreviewFocusRevealDelta',
+      'resolvePreviewFocusScrollOffset',
+      'registerFocusSurface',
+    ]) expect(nativeProvider).toContain(token);
   });
 
   it('resamples focused viewport geometry through keyboard settling without requiring text input', () => {
@@ -66,6 +77,8 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(overlays).toContain('Math.max(viewportHeight, previewViewport.baseline.height)');
     expect(overlays).toContain('height: naturalViewportHeight');
     expect(overlays).toContain('PreviewFocusScrollView');
+    expect(overlays).toContain('PreviewFocusRevealSurface');
+    expect(overlays).toContain('externalRevealOnly');
     expect(overlays).not.toContain('top: keyboardTop');
     expect(overlays).not.toContain('bottom: keyboardBottomInset');
     expect(overlays).not.toContain('keyboardFrame.height');

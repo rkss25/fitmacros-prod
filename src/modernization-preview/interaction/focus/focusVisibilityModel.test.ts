@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   intersectPreviewFocusRects,
   resolvePreviewFocusRevealDelta,
+  resolvePreviewFocusScrollOffset,
   resolvePreviewFocusTranslation,
 } from './focusVisibilityModel';
 
@@ -76,6 +77,13 @@ describe('Preview focus visibility model', () => {
       width: 358,
       height: 420,
     });
+  });
+
+  it('bounds native scrolling by real content extent, including an unscrollable small modal', () => {
+    expect(resolvePreviewFocusScrollOffset(0, 32, 400, 420)).toBe(0);
+    expect(resolvePreviewFocusScrollOffset(10, 34, 640, 500)).toBe(44);
+    expect(resolvePreviewFocusScrollOffset(125, 34, 640, 500)).toBe(140);
+    expect(resolvePreviewFocusScrollOffset(6, -28, 640, 500)).toBe(0);
   });
 
   it('does not translate a non-scroll surface when the focused field is already visible', () => {

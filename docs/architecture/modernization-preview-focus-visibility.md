@@ -33,9 +33,11 @@ Programmatic reveal scrolling is tracked separately from user scrolling.
 
 `PreviewFocusScrollView.web.tsx` registers the actual web scrollable node with the shared focus provider.
 
-`PreviewFocusScrollView.native.tsx` owns the native keyboard-aware scroll primitive using `KeyboardAwareScrollView` from the already installed `react-native-keyboard-controller` package.
+The native `PreviewFocusScrollView` now registers a React Native `ScrollView` with `PreviewFocusVisibilityProvider.native.tsx`. The native provider resolves the currently focused host input, checks native ancestry to select the nearest registered scroll owner, measures both rectangles, intersects the scroll owner's visible rect with the shared `safeVisibleRect`, and requests only the required scroll delta.
 
-The native wrapper uses the same shared reveal gap as the web focus model.
+The native scroll owner clamps to its actual content extent. Where keyboard occlusion would make a previously fitting form unscrollable, it adds only the missing **temporary** content padding while the keyboard is present, never a permanent keyboard-height spacer. The extra padding clears when the keyboard closes. A generic `PreviewFocusRevealSurface` surrounds the floating modal panel for residual translation when scrolling itself cannot expose the field; it evaluates *after* the scroll owner, and moves nothing if the input is already visible. This is the existing reusable translation owner, not a modal-specific keyboard-offset formula. Barcode continues to use its explicitly targeted shared reveal surface unchanged.
+
+The previous automatic `KeyboardAwareScrollView` focus pan is retired from Preview shared scroll owners. The dependency remains installed because this change does not audit or remove other consumers.
 
 MP-IH3 creates this shared scroll-owner primitive but does not yet replace every existing screen/modal ScrollView. Broad shell/FormControl migration belongs to MP-IH4.
 
@@ -89,7 +91,7 @@ Architecture tests verify:
 - registered web scroll owners
 - safe-visible-rect consumption
 - active-user-scroll settling
-- native `KeyboardAwareScrollView` ownership
+- native measured and bounded `ScrollView` focus ownership
 - Barcode removal of feature-specific keyboard offset logic
 
 ## Deliberately deferred to MP-IH4
@@ -128,7 +130,7 @@ MP-IH3 source acceptance requires:
 - actual focused element ownership on web
 - registered scroll owners with minimal scroll
 - active-scroll protection
-- native keyboard-aware shared scroll owner
+- native measured scroll owner with transient, field-driven scroll capacity
 - reusable non-scroll `PreviewFocusRevealSurface`
 - focused input rect is the visibility authority
 - Barcode-specific keyboard placement removed
