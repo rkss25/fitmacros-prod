@@ -35,6 +35,32 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(nativeScroll).toContain('bottomOffset={bottomOffset ?? PREVIEW_FOCUS_REVEAL_GAP}');
   });
 
+  it('resamples focused viewport geometry through keyboard settling without requiring text input', () => {
+    const webSignals = read('src/modernization-preview/platform/keyboard/usePreviewViewportSignals.web.ts');
+    for (const token of [
+      'FOCUSED_VIEWPORT_SETTLE_DELAYS_MS',
+      'resampleFocusedViewport',
+      "addEventListener?.('focusin', resampleFocusedViewport)",
+      'isEditableElement(document.activeElement)',
+      'clearFocusSettle();',
+    ]) expect(webSignals).toContain(token);
+    expect(webSignals).not.toContain("addEventListener('input'");
+  });
+
+  it('remeasures the shared non-scroll lift on focus and during keyboard settling', () => {
+    const lift = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityLift.tsx');
+    for (const token of [
+      'FOCUS_LIFT_SETTLE_DELAYS_MS',
+      'scheduleMeasurement();',
+      'requestAnimationFrame',
+      'frames.forEach(cancelAnimationFrame)',
+      'timers.forEach(clearTimeout)',
+      'if (!focusedRef.current) return;',
+    ]) expect(lift).toContain(token);
+    expect(lift).toContain('resolvePreviewFocusLift');
+    expect(lift).not.toContain('keyboardComposerLift');
+  });
+
   it('removes the Barcode-specific keyboard offset and uses the shared non-scroll focus lift', () => {
     const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
 

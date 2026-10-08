@@ -12,6 +12,9 @@ import { usePreviewViewport } from '../viewport/PreviewViewportProvider';
 import { PREVIEW_FOCUS_REVEAL_GAP } from './focusVisibility.contract';
 import { resolvePreviewFocusLift } from './focusVisibilityModel';
 
+// Recheck while the keyboard and its containing layout settle; never wait for the first keystroke.
+const FOCUS_LIFT_SETTLE_DELAYS_MS = [80, 180, 340, 600] as const;
+
 type PreviewFocusVisibilityLiftProps = Omit<ComponentProps<typeof View>, 'children'> & {
   active: boolean;
   children: ReactNode;
@@ -28,6 +31,8 @@ export function PreviewFocusVisibilityLift({
 }: PreviewFocusVisibilityLiftProps) {
   const viewport = usePreviewViewport();
   const ref = useRef<View>(null);
+  const focusedRef = useRef(active);
+  focusedRef.current = active;
   const [lift, setLift] = useState(0);
 
   const measure = useCallback(() => {
@@ -37,6 +42,7 @@ export function PreviewFocusVisibilityLift({
     }
 
     ref.current?.measureInWindow((x, y, width, height) => {
+      if (!focusedRef.current) return;
       const nextLift = resolvePreviewFocusLift(
         {
           left: x,
@@ -54,9 +60,28 @@ export function PreviewFocusVisibilityLift({
   }, [active, gap, viewport.safeVisibleRect]);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
-  }, [measure]);
+    if (!active) {
+      setLift(0);
+      return undefined;
+    }
+
+    const frames = new Set<number>();
+    const scheduleMeasurement = () => {
+      const frame = requestAnimationFrame(() => {
+        frames.delete(frame);
+        measure();
+      });
+      frames.add(frame);
+    };
+
+    // Measure on focus, then follow the keyboard transition instead of waiting for text changes.
+    scheduleMeasurement();
+    const timers = FOCUS_LIFT_SETTLE_DELAYS_MS.map((delay) => setTimeout(scheduleMeasurement, delay));
+    return () => {
+      timers.forEach(clearTimeout);
+      frames.forEach(cancelAnimationFrame);
+    };
+  }, [active, measure]);
 
   return (
     <View
