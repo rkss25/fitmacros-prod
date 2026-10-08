@@ -47,15 +47,18 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(webSignals).not.toContain("addEventListener('input'");
   });
 
-  it('keeps full-screen capture keyboard geometry specialized while centered modals preserve natural layout', () => {
+  it('uses shared focused-control geometry for both scrollable and non-scroll surfaces', () => {
     const model = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
     const camera = read('src/modernization-preview/components/CameraCaptureShell.tsx');
     const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+    const revealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
+    const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
 
-    expect(captureModal).toContain('resolvePreviewKeyboardVisibleFrame');
     expect(captureModal).toContain('presentationStyle="fullScreen"');
-    expect(model).toContain('export function resolvePreviewKeyboardVisibleFrame');
+    expect(captureModal).not.toContain('keyboardBottomInset');
+    expect(captureModal).not.toContain('resolvePreviewKeyboardVisibleFrame');
+    expect(model).not.toContain('resolvePreviewKeyboardVisibleFrame');
     expect(model).toContain('openingKeyboard');
     expect(model).toContain('closingKeyboard');
 
@@ -68,15 +71,29 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(overlays).not.toContain('keyboardFrame.height');
     expect(overlays).not.toContain('modalRootHeight');
 
-    expect(camera).toContain('modalHeight - keyboardBottomInset - barcodeFooterHeight');
+    for (const token of [
+      'usePreviewViewport',
+      'resolvePreviewFocusTranslation',
+      'targetRef',
+      'measureInWindow',
+      'viewport.safeVisibleRect',
+      'transform',
+    ]) expect(revealSurface).toContain(token);
+
+    expect(focusModel).toContain('resolvePreviewFocusRevealDelta');
+    expect(focusModel).toContain('resolvePreviewFocusTranslation');
+
+    expect(camera).toContain('PreviewFocusRevealSurface');
+    expect(camera).toContain('active={barcodeInputFocused}');
+    expect(camera).toContain('targetRef={barcodeInputRef}');
+    expect(camera).toContain('ref={barcodeInputRef}');
     expect(camera).toContain('FullScreenCaptureModal');
-    expect(camera).not.toContain('barcodeViewportExtension');
-    expect(camera).not.toContain('barcodeViewportCompensation');
-    expect(camera).not.toContain('translateY: barcodeViewportCompensation');
+    expect(camera).not.toContain('keyboardBottomInset');
+    expect(camera).not.toContain('barcodeInputFocused ? { top:');
     expect(camera).not.toContain('PreviewFocusVisibilityLift');
   });
 
-  it('keeps input visibility within containers rather than moving individual fields', () => {
+  it('preserves natural layout while each registered owner applies only its supported reveal strategy', () => {
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
     const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
     expect(voice).toContain('contentScrollEnabled');
@@ -84,5 +101,6 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(voice).not.toContain('viewportHeightOverride={stableViewportHeight}');
     expect(voice).not.toContain('PreviewFocusVisibilityLift');
     expect(focusModel).not.toContain('resolvePreviewFocusLift');
+    expect(focusModel).toContain('resolvePreviewFocusTranslation');
   });
 });

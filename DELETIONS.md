@@ -1,3 +1,9 @@
+## 2026-10-08 — Retired Barcode-specific keyboard placement
+
+Removed the Barcode manual-entry `keyboardBottomInset` positioning contract and its focused-footer `top` formula from `CameraCaptureShell`, together with the now-unused capture-specific `resolvePreviewKeyboardVisibleFrame` helper.
+
+No Barcode capability or camera layout was deleted. Barcode now consumes the same focused-control geometry used elsewhere through the reusable `PreviewFocusRevealSurface`. The older `PreviewFocusVisibilityLift` remains deleted; the new owner is a generic non-scroll reveal strategy that measures the active input, applies only the minimum temporary correction, and leaves natural layout geometry intact.
+
 ## 2026-10-08 — Retired whole-modal keyboard framing
 
 Removed the shared centered-modal policy that re-bounded the entire modal to the keyboard-visible frame (`keyboardTop`, `keyboardBottomInset`, keyboard-frame height, and modal-root height compensation). That policy competed with the canonical focused-control reveal contract and over-lifted small floating modals.

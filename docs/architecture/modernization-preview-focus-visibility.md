@@ -1,8 +1,8 @@
 # Modernization Preview — MP-IH3 focused-control visibility contract
 
-> Historical phase record; the non-scroll focus-lift design described below was retired by the 2026-10-08 keyboard-safe containment correction documented in `modernization-preview-shared-focus-migration.md`. MP-IH4 later migrated the ordinary shared form/modal/page shells onto this focus contract; current shared-owner status is documented in `modernization-preview-shared-focus-migration.md`.
+> Historical MP-IH3 phase record updated with the current shared-owner result. The original `PreviewFocusVisibilityLift` implementation was retired; non-scroll surfaces now use the generic `PreviewFocusRevealSurface` while scrollable pages/modals use `PreviewFocusScrollView`. Current migration status is also recorded in `modernization-preview-shared-focus-migration.md`.
 
-Updated: 2026-10-07
+Updated: 2026-10-08
 
 Source baseline entering phase: 84270f97d85295e6b60aaaebca98669607b800c4
 
@@ -43,9 +43,11 @@ MP-IH3 creates this shared scroll-owner primitive but does not yet replace every
 
 Some focused controls live in non-scrollable surfaces, such as the Barcode camera footer.
 
-`PreviewFocusVisibilityLift` is the shared fallback for those cases. It measures the focused surface relative to the MP-IH2 safe visible rect and applies only the minimum upward translation required for visibility.
+`PreviewFocusRevealSurface` is the shared owner for those cases. It measures the actual focused input and the smallest movable surface containing that input against the MP-IH2 `safeVisibleRect`.
 
-The lift model will not push the surface so far upward that its top edge is clipped by the safe visible rect.
+The focused input determines whether movement is needed. The surrounding surface is used only to clamp the correction so the temporary transform cannot create a new safe-area collision. If the input is already visible, translation is exactly zero.
+
+The transform is temporary presentation state; it does not rewrite height, padding, margin, or the natural layout position.
 
 ## Barcode acceptance path
 
@@ -56,9 +58,9 @@ Removed mechanism:
 - feature-local `barcodeFooterBottom`
 - `previewViewport.keyboard.inset + previewSpacing.sm`
 
-The footer remains structurally centered in the lower camera shade and uses `PreviewFocusVisibilityLift` only while the Barcode input is focused.
+The footer remains structurally centered in the lower camera shade and uses `PreviewFocusRevealSurface` only while the Barcode input is focused.
 
-This means focus visibility no longer waits on a Barcode-specific layout rule. The same generic non-scroll reveal primitive can be reused elsewhere.
+The old `keyboardBottomInset` / focused-footer `top` formula is removed. Visibility comes from the same focused-rect model used by scroll owners, with a non-scroll transform strategy instead of a screen-specific keyboard offset.
 
 ## Interaction evidence
 
@@ -76,8 +78,9 @@ MP-IH3 adds pure regression coverage for:
 - below-safe-rect target -> minimum downward scroll
 - above-safe-rect target -> minimum upward scroll
 - scroll-owner/safe-rect intersection
-- non-scroll focused-surface lift
-- no unnecessary lift
+- non-scroll focused-control reveal translation
+- zero translation when the focused field is already visible
+- clamp protection so correction cannot push the movable surface beyond the safe viewport
 
 Architecture tests verify:
 
@@ -126,8 +129,9 @@ MP-IH3 source acceptance requires:
 - registered scroll owners with minimal scroll
 - active-scroll protection
 - native keyboard-aware shared scroll owner
-- reusable non-scroll focus lift
-- Barcode-specific keyboard offset removed
+- reusable non-scroll `PreviewFocusRevealSurface`
+- focused input rect is the visibility authority
+- Barcode-specific keyboard placement removed
 - Barcode focus-before-typing marked source-hardened
 - no production implementation coupling introduced
 

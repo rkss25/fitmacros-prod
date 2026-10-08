@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { PreviewFocusRevealSurface } from '../interaction/focus/PreviewFocusRevealSurface';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
 import { usePreviewOverlayDismiss } from '../interaction/modal/usePreviewOverlayDismiss';
@@ -86,6 +87,7 @@ export function CameraCaptureShell({
   const [cameraFooterHeight, setCameraFooterHeight] = useState(mode === 'photo' ? 140 : 60);
   const [barcodeFooterHeight, setBarcodeFooterHeight] = useState(58);
   const [barcodeInputFocused, setBarcodeInputFocused] = useState(false);
+  const barcodeInputRef = useRef<TextInput>(null);
   const lensIndicatorIndex = useSharedValue(0);
   const Close = previewIcons.close;
   const FlashIcon = mode === 'photo'
@@ -246,7 +248,7 @@ export function CameraCaptureShell({
 
   return (
     <FullScreenCaptureModal onClose={close}>
-      {({ height: modalHeight, keyboardBottomInset }) => processing ? (
+      {({ height: modalHeight }) => processing ? (
       <View
         style={[
           styles.cameraProcessingRoot,
@@ -523,14 +525,17 @@ export function CameraCaptureShell({
           {statusMessage ? <PreviewText variant="caption" style={styles.cameraFooterStatus}>{statusMessage}</PreviewText> : null}
         </View>
       ) : (
-        <View
-          style={[styles.barcodeFooter, barcodeInputFocused ? { top: Math.max(cameraTopOffset + cameraHeaderHeight + previewSpacing.sm, modalHeight - keyboardBottomInset - barcodeFooterHeight - previewSpacing.sm) } : { bottom: barcodeFooterCenteredBottom }]}
+        <PreviewFocusRevealSurface
+          active={barcodeInputFocused}
+          targetRef={barcodeInputRef}
+          style={[styles.barcodeFooter, { bottom: barcodeFooterCenteredBottom }]}
           onLayout={(event) => setBarcodeFooterHeight(event.nativeEvent.layout.height)}
         >
           {statusMessage ? <PreviewText variant="caption" style={styles.barcodeStatus}>{statusMessage}</PreviewText> : null}
           <View style={styles.barcodeEntry}>
             <Barcode size={20} color="rgba(255,255,255,0.76)" />
             <PreviewTextInput
+              ref={barcodeInputRef}
               value={barcodeValue}
               onFocusChange={setBarcodeInputFocused}
               onChangeText={(value) => {
@@ -563,7 +568,7 @@ export function CameraCaptureShell({
               <Forward size={18} color={barcodeValue.trim().length >= 6 ? '#FFFFFF' : 'rgba(255,255,255,0.38)'} />
             </Pressable>
           </View>
-        </View>
+        </PreviewFocusRevealSurface>
       )}
     </View>
       )}

@@ -47,6 +47,7 @@ const requiredFiles = [
   'src/modernization-preview/interaction/focus/focusVisibilityModel.ts',
   'src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts',
   'src/modernization-preview/interaction/focus/focusVisibilityArchitecture.test.ts',
+  'src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts',
@@ -92,6 +93,7 @@ if (!failures.length) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
+  const fullScreenCaptureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
   const formControl = read('src/modernization-preview/components/FormControl.tsx');
   const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
@@ -119,6 +121,7 @@ if (!failures.length) {
   const viewportModelTest = read('src/modernization-preview/interaction/viewport/viewportModel.test.ts');
   const focusProviderWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
   const focusScrollNative = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.native.tsx');
+  const focusRevealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
   const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
   const focusModelTest = read('src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts');
   const focusScrollTypes = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.types.ts');
@@ -402,13 +405,14 @@ if (!failures.length) {
     'bottomOffset={bottomOffset ?? PREVIEW_FOCUS_REVEAL_GAP}',
   ]) assert(focusScrollNative.includes(token), `MP-IH3 native focus scroll owner missing ownership: ${token}`);
 
-  for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta']) {
+  for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusTranslation']) {
     assert(focusModel.includes(token), `MP-IH3 focus model missing semantics: ${token}`);
   }
-  for (const token of ['resolvePreviewKeyboardVisibleFrame', 'openingKeyboard', 'closingKeyboard']) {
+  for (const token of ['openingKeyboard', 'closingKeyboard', 'safeVisibleRect']) {
     assert(viewportModel.includes(token), `Shared keyboard-safe viewport ownership missing: ${token}`);
   }
-  for (const token of ['preserves the baseline before VisualViewport', 'clamps modal and anchored-field geometry']) {
+  assert(!viewportModel.includes('resolvePreviewKeyboardVisibleFrame'), 'Viewport model must not restore a capture-specific keyboard frame beside safeVisibleRect.');
+  for (const token of ['preserves the baseline before VisualViewport', 'keeps one safe visible rect for focused-control geometry']) {
     assert(viewportModelTest.includes(token), `Shared keyboard transition regression coverage missing: ${token}`);
   }
 
@@ -418,14 +422,22 @@ if (!failures.length) {
     'smallest downward scroll',
     'smallest upward scroll',
     'intersects a registered scroll owner',
+    'does not translate a non-scroll surface when the focused field is already visible',
+    'minimum amount required to reveal an obscured focused field',
+    'does not push the surface above the safe viewport',
   ]) assert(focusModelTest.includes(token), `MP-IH3 focus regression coverage missing: ${token}`);
 
-  for (const token of [
-    'resolvePreviewKeyboardVisibleFrame',
-    'FullScreenCaptureModal',
-    'keyboardBottomInset',
-    'modalHeight - keyboardBottomInset - barcodeFooterHeight',
-  ]) assert(cameraShell.includes(token), `Barcode keyboard-safe field anchoring missing: ${token}`);
+  for (const token of ['usePreviewViewport', 'resolvePreviewFocusTranslation', 'targetRef', 'measureInWindow', 'viewport.safeVisibleRect', 'transform']) {
+    assert(focusRevealSurface.includes(token), `Shared non-scroll focus reveal owner missing: ${token}`);
+  }
+  for (const token of ['PreviewFocusRevealSurface', 'active={barcodeInputFocused}', 'targetRef={barcodeInputRef}', 'ref={barcodeInputRef}', 'FullScreenCaptureModal']) {
+    assert(cameraShell.includes(token), `Barcode shared focused-control reveal integration missing: ${token}`);
+  }
+  for (const forbidden of ['keyboardBottomInset', 'modalHeight - keyboardBottomInset', 'barcodeInputFocused ? { top:']) {
+    assert(!cameraShell.includes(forbidden), `Barcode must not restore bespoke keyboard-position geometry: ${forbidden}`);
+  }
+  assert(!fullScreenCaptureModal.includes('keyboardBottomInset') && !fullScreenCaptureModal.includes('resolvePreviewKeyboardVisibleFrame'),
+    'FullScreenCaptureModal must own capture geometry only, not focused-control keyboard placement.');
   for (const token of [
     'const naturalViewportHeight = viewportHeightOverride',
     'Math.max(viewportHeight, previewViewport.baseline.height)',
@@ -450,7 +462,7 @@ if (!failures.length) {
     'actual `document.activeElement`',
     'registered Preview scroll owners',
     'KeyboardAwareScrollView',
-    'PreviewFocusVisibilityLift',
+    'PreviewFocusRevealSurface',
     'MP-IH4',
     'Runtime/browser/device evidence remains Pending',
   ]) assert(focusVisibilityDoc.includes(token), `MP-IH3 focus-visibility documentation missing: ${token}`);

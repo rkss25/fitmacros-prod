@@ -55,6 +55,7 @@ const required = [
   'src/modernization-preview/interaction/focus/focusVisibilityModel.ts',
   'src/modernization-preview/interaction/focus/focusVisibilityModel.test.ts',
   'src/modernization-preview/interaction/focus/focusVisibilityArchitecture.test.ts',
+  'src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityContext.ts',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx',
   'src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx',
@@ -152,15 +153,22 @@ if (exists('scripts/validate-modernization-preview-boundary.mjs')) {
 
 if (exists('src/modernization-preview/interaction/viewport/viewportModel.ts')) {
   const viewportModel = read('src/modernization-preview/interaction/viewport/viewportModel.ts');
-  for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect', 'openingKeyboard', 'closingKeyboard', 'resolvePreviewKeyboardVisibleFrame']) {
+  for (const token of ['PREVIEW_KEYBOARD_MIN_INSET', 'focusedTextInput', 'nativeKeyboardVisible', 'orientationChanged', 'genuineLayoutChange', 'safeVisibleRect', 'openingKeyboard', 'closingKeyboard']) {
     if (!viewportModel.includes(token)) fail(`MP-IH2 viewport model is missing required ownership: ${token}`);
   }
+  if (viewportModel.includes('resolvePreviewKeyboardVisibleFrame')) fail('Viewport model must not restore a capture-specific keyboard frame beside safeVisibleRect.');
 }
 
 if (exists('src/modernization-preview/interaction/focus/focusVisibilityModel.ts')) {
   const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
-  for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta']) {
+  for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusTranslation']) {
     if (!focusModel.includes(token)) fail(`MP-IH3 focus visibility model is missing required ownership: ${token}`);
+  }
+}
+if (exists('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx')) {
+  const revealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
+  for (const token of ['usePreviewViewport', 'resolvePreviewFocusTranslation', 'targetRef', 'measureInWindow', 'viewport.safeVisibleRect', 'transform']) {
+    if (!revealSurface.includes(token)) fail(`Shared non-scroll focus reveal owner is missing: ${token}`);
   }
 }
 if (exists('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx')) {
@@ -539,8 +547,15 @@ if (exists('src/modernization-preview/components/CameraCaptureShell.tsx')) {
   ]) {
     if (cameraShell.includes(forbidden)) fail(`Camera provider/retired geometry must stay outside specialized presentation: ${forbidden}`);
   }
-  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'const previewViewport = usePreviewViewport()', 'previewViewport.baseline.height', 'barcodeInputFocused', 'FullScreenCaptureModal', 'keyboardBottomInset', 'modalHeight - keyboardBottomInset - barcodeFooterHeight', 'PreviewTextInput', 'onFocusChange={setBarcodeInputFocused}', 'stableCameraViewportHeight', 'barcodeFooterHeight', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
+  for (const token of ['PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', "cameraLayoutFooterHeight = mode === 'photo'", ': PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT', 'const previewViewport = usePreviewViewport()', 'previewViewport.baseline.height', 'barcodeInputFocused', 'FullScreenCaptureModal', 'PreviewFocusRevealSurface', 'targetRef={barcodeInputRef}', 'ref={barcodeInputRef}', 'PreviewTextInput', 'onFocusChange={setBarcodeInputFocused}', 'stableCameraViewportHeight', 'barcodeFooterHeight', 'setBarcodeFooterHeight(event.nativeEvent.layout.height)', 'cameraHeaderHeight', 'cameraFooterHeight', 'cameraShadeDepth', 'cameraTopOffset', 'cameraBottomOffset', 'setCameraHeaderHeight(event.nativeEvent.layout.height)', 'setCameraFooterHeight(event.nativeEvent.layout.height)', 'style={[styles.cameraTopShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraBottomShade, { height: cameraShadeDepth }]}', 'style={[styles.cameraStage, { top: cameraShadeDepth, bottom: cameraShadeDepth }]}']) {
     if (!cameraShell.includes(token)) fail(`Shared Photo-baseline/focus-visible camera geometry is missing: ${token}`);
+  }
+  for (const forbidden of ['keyboardBottomInset', 'modalHeight - keyboardBottomInset', 'barcodeInputFocused ? { top:']) {
+    if (cameraShell.includes(forbidden)) fail(`Barcode must not restore bespoke keyboard-position geometry: ${forbidden}`);
+  }
+  const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+  for (const forbidden of ['keyboardBottomInset', 'resolvePreviewKeyboardVisibleFrame']) {
+    if (captureModal.includes(forbidden)) fail(`Full-screen capture modal must not own focused-control keyboard placement: ${forbidden}`);
   }
   if (cameraShell.includes('style={[styles.barcodeFooter, { bottom: cameraBottomOffset }]}')) fail('Barcode manual entry must stay vertically centered in the lower shaded region instead of returning to the safe-area floor.');
   for (const forbidden of ['height: 150,', 'height: 235,']) {

@@ -144,7 +144,9 @@ Runtime/browser/device evidence remains Pending.
 
 ## Edge-to-edge capture modal follow-up (2026-10-08)
 
-The shared `FullScreenCaptureModal` is the canonical full-screen capture presentation for both Photo and Barcode. It has no visible card, border, or pointed outer edges. Its rendered root height owns overlay placement. The Barcode field uses that root's keyboard-safe bottom boundary while the camera surface retains its unoccluded baseline height; no screen-specific translation or root extension is used. Photo controls and camera providers remain in the existing shared `CameraCaptureShell`. Device/browser verification is still pending.
+The shared `FullScreenCaptureModal` is the canonical full-screen capture presentation for both Photo and Barcode. It has no visible card, border, or pointed outer edges. Its rendered root height owns capture geometry only; focused-control keyboard placement is not a responsibility of this modal.
+
+Barcode manual entry now consumes the same focused-control visibility model through `PreviewFocusRevealSurface`. The active input's measured rect is compared with `safeVisibleRect`; the footer group receives only the minimum temporary transform required to reveal the field and that transform is clamped so the correction cannot push the group outside the safe viewport. Photo controls and camera providers remain in the existing shared `CameraCaptureShell`. Device/browser verification is still pending.
 
 
 ## Focused-control-only modal correction (2026-10-08)
@@ -161,7 +163,8 @@ Current behavior:
 - native continues to use the shared `KeyboardAwareScrollView`
 - a focused field already inside the safe visible rect causes no correction
 - layout geometry is not permanently resized, padded, or rewritten to solve focus
-- full-screen Photo/Barcode capture keeps its specialized keyboard-safe coordinate owner because that surface is intentionally edge-to-edge
+- non-scroll surfaces use the shared `PreviewFocusRevealSurface`, which applies the same focused-rect calculation through a temporary clamped transform instead of owning separate keyboard offsets
+- full-screen Photo/Barcode capture keeps its edge-to-edge capture geometry, but no longer owns a separate focused-control keyboard-position formula
 
 This is a shared-owner correction, not a Voice-, meal-, Simulator-, or modal-specific keyboard workaround. Full-screen pages and modal forms continue to consume the same focus-aware scroll contract.
 

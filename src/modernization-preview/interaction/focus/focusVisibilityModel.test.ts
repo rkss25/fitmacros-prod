@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   intersectPreviewFocusRects,
   resolvePreviewFocusRevealDelta,
+  resolvePreviewFocusTranslation,
 } from './focusVisibilityModel';
 
 const visible = {
@@ -75,6 +76,60 @@ describe('Preview focus visibility model', () => {
       width: 358,
       height: 420,
     });
+  });
+
+  it('does not translate a non-scroll surface when the focused field is already visible', () => {
+    expect(resolvePreviewFocusTranslation({
+      left: 90,
+      top: 360,
+      right: 300,
+      bottom: 408,
+      width: 210,
+      height: 48,
+    }, {
+      left: 60,
+      top: 300,
+      right: 330,
+      bottom: 620,
+      width: 270,
+      height: 320,
+    }, visible, 12)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('translates only the minimum amount required to reveal an obscured focused field', () => {
+    expect(resolvePreviewFocusTranslation({
+      left: 90,
+      top: 474,
+      right: 300,
+      bottom: 522,
+      width: 210,
+      height: 48,
+    }, {
+      left: 60,
+      top: 300,
+      right: 330,
+      bottom: 560,
+      width: 270,
+      height: 260,
+    }, visible, 12)).toEqual({ x: 0, y: -34 });
+  });
+
+  it('clamps temporary translation so focus correction does not push the surface above the safe viewport', () => {
+    expect(resolvePreviewFocusTranslation({
+      left: 90,
+      top: 474,
+      right: 300,
+      bottom: 522,
+      width: 210,
+      height: 48,
+    }, {
+      left: 60,
+      top: 44,
+      right: 330,
+      bottom: 560,
+      width: 270,
+      height: 516,
+    }, visible, 12)).toEqual({ x: 0, y: -12 });
   });
 
 });

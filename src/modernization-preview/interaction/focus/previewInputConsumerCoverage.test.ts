@@ -61,14 +61,19 @@ describe('Modernization Preview shared focused-input consumer coverage', () => {
     }
   });
 
-  it('preserves shared non-scroll visibility and lifecycle clearing in Barcode and Voice', () => {
+  it('uses the shared reveal strategies for non-scroll Barcode and scrollable Voice', () => {
     const camera = read('components/CameraCaptureShell.tsx');
     const voice = read('components/VoiceCaptureComposer.tsx');
+    expect(camera).toContain('PreviewFocusRevealSurface');
     expect(camera).toContain('active={barcodeInputFocused}');
+    expect(camera).toContain('targetRef={barcodeInputRef}');
+    expect(camera).toContain('ref={barcodeInputRef}');
     expect(camera).toContain('setBarcodeInputFocused(false)');
-    expect(voice).toContain('PreviewFocusVisibilityLift active={textFocused}');
+    expect(camera).not.toContain('keyboardBottomInset');
+    expect(camera).not.toContain('barcodeInputFocused ? { top:');
+    expect(voice).toContain('contentScrollEnabled');
     expect(voice).toContain('setTextFocused(false)');
-    expect(camera).not.toContain('previewViewport.keyboard.inset + previewSpacing.sm');
+    expect(voice).not.toContain('PreviewFocusVisibilityLift');
     expect(voice).not.toContain('keyboardComposerLift');
   });
 

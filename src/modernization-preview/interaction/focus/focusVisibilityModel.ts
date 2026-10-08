@@ -49,3 +49,58 @@ export function resolvePreviewFocusRevealDelta(
   return { x, y };
 }
 
+
+
+function clampPreviewFocusTranslationAxis(
+  desired: number,
+  surfaceStart: number,
+  surfaceEnd: number,
+  visibleStart: number,
+  visibleEnd: number,
+  gap: number,
+) {
+  if (desired < 0) {
+    const minimum = Math.min(0, visibleStart + gap - surfaceStart);
+    return Math.max(desired, minimum);
+  }
+  if (desired > 0) {
+    const maximum = Math.max(0, visibleEnd - gap - surfaceEnd);
+    return Math.min(desired, maximum);
+  }
+  return 0;
+}
+
+/**
+ * Converts focused-control reveal delta into a temporary transform for a
+ * non-scrollable surface. The focused rect determines whether movement is
+ * needed; the surface rect only clamps that movement so the correction does
+ * not push the surrounding layout outside the safe visible bounds.
+ */
+export function resolvePreviewFocusTranslation(
+  target: PreviewFocusRect,
+  surface: PreviewFocusRect,
+  visible: PreviewFocusRect,
+  gap: number,
+): PreviewFocusRevealDelta {
+  const safeGap = Math.max(0, Number(gap) || 0);
+  const reveal = resolvePreviewFocusRevealDelta(target, visible, safeGap);
+
+  return {
+    x: clampPreviewFocusTranslationAxis(
+      -reveal.x,
+      surface.left,
+      surface.right,
+      visible.left,
+      visible.right,
+      safeGap,
+    ),
+    y: clampPreviewFocusTranslationAxis(
+      -reveal.y,
+      surface.top,
+      surface.bottom,
+      visible.top,
+      visible.bottom,
+      safeGap,
+    ),
+  };
+}

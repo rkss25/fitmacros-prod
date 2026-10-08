@@ -116,9 +116,9 @@ Voice no longer calculates:
 - a custom keyboard inset translation
 - a custom VisualViewport top compensation
 
-The Voice composer uses the shared `PreviewFocusVisibilityLift` while its text input is focused.
+The Voice composer delegates focused-control visibility to the shared `ModalComposerShell` / `PreviewFocusScrollView` owner while its text input is focused.
 
-The modal retains its approved fixed geometry and non-scroll specialized layout.
+The modal keeps its natural baseline geometry. Its scroll owner measures/reveals the active field without restoring the retired Voice-specific keyboard translation or `PreviewFocusVisibilityLift`.
 
 ## Shared modal dismissal
 

@@ -9,29 +9,6 @@ import type {
 
 export const PREVIEW_KEYBOARD_MIN_INSET = 120;
 
-export type PreviewKeyboardVisibleFrame = Readonly<{
-  top: number;
-  bottom: number;
-  height: number;
-  bottomInset: number;
-}>;
-
-/**
- * One layout-viewport coordinate system for keyboard-aware overlays and anchored controls.
- * The frame never translates content: its edges bound containers within the visible area.
- */
-export function resolvePreviewKeyboardVisibleFrame(viewport: PreviewViewportSnapshot): PreviewKeyboardVisibleFrame {
-  const layoutHeight = Math.max(viewport.layout.height, viewport.baseline.height);
-  const top = Math.min(layoutHeight, Math.max(0, viewport.safeVisibleRect.top));
-  const bottom = Math.min(layoutHeight, Math.max(top, viewport.safeVisibleRect.bottom));
-  return {
-    top,
-    bottom,
-    height: Math.max(0, bottom - top),
-    bottomInset: Math.max(0, layoutHeight - bottom),
-  };
-}
-
 const DIMENSION_EPSILON = 1;
 const WIDTH_RESET_THRESHOLD = 8;
 

@@ -1,3 +1,12 @@
+## 2026-10-08 — Shared non-scroll focused-control reveal
+
+- Added `PreviewFocusRevealSurface` as the canonical non-scroll focus owner. It measures the actual active input against the shared `safeVisibleRect`, applies only the minimum temporary transform required, and clamps that transform so focus correction does not push the surrounding surface outside safe viewport bounds.
+- Migrated Barcode manual entry away from its bespoke `keyboardBottomInset` / focused-footer top formula while preserving the working edge-to-edge camera layout and baseline footer position.
+- Simplified `FullScreenCaptureModal` back to capture geometry only; focused-control visibility now belongs entirely to the shared focus interaction layer.
+- Preserved scrollable pages and modals on `PreviewFocusScrollView` / `KeyboardAwareScrollView`; already-visible fields receive zero correction, and the underlying layout is never permanently resized or padded for focus.
+- Corrected stale input-coverage tests and source validators so they enforce the current shared focus strategies rather than the deleted lift implementation.
+- No Brain/domain/Firebase/billing/auth or production implementation changed. Browser/PWA/native-device verification remains separate evidence.
+
 ## 2026-10-08 — Focused-control-only viewport correction
 
 - Corrected the shared modal keyboard behavior so software-keyboard appearance no longer shrinks and re-centers the entire modal inside the keyboard-visible frame.

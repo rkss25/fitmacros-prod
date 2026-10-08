@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { PreviewViewportSignals } from '../../platform/keyboard/viewportSignals.contract';
 import {
   createPreviewViewportModel,
-  resolvePreviewKeyboardVisibleFrame,
   PREVIEW_KEYBOARD_MIN_INSET,
   updatePreviewViewportModel,
 } from './viewportModel';
@@ -256,8 +255,8 @@ describe('Preview viewport model', () => {
     }), zeroInsets);
     expect(opened.snapshot.keyboard).toEqual({ visible: true, inset: 344 });
     expect(opened.snapshot.baseline.height).toBe(844);
-    expect(resolvePreviewKeyboardVisibleFrame(opened.snapshot)).toEqual({
-      top: 0, bottom: 500, height: 500, bottomInset: 344,
+    expect(opened.snapshot.safeVisibleRect).toEqual({
+      left: 0, top: 0, right: 390, bottom: 500, width: 390, height: 500,
     });
   });
 
@@ -279,23 +278,23 @@ describe('Preview viewport model', () => {
     expect(closed.snapshot.keyboard.visible).toBe(false);
   });
 
-  it('clamps modal and anchored-field geometry to the safe visible window without translation', () => {
+  it('keeps one safe visible rect for focused-control geometry across web and native keyboards', () => {
     const initial = createPreviewViewportModel(webSignals(), zeroInsets);
     const opened = updatePreviewViewportModel(initial, webSignals({
       visualHeight: 400,
       viewportOffsetTop: 100,
       focusedTextInput: true,
     }), { top: 20, right: 0, bottom: 12, left: 0 });
-    expect(resolvePreviewKeyboardVisibleFrame(opened.snapshot)).toEqual({
-      top: 120, bottom: 488, height: 368, bottomInset: 356,
+    expect(opened.snapshot.safeVisibleRect).toEqual({
+      left: 0, top: 120, right: 390, bottom: 488, width: 390, height: 368,
     });
     const nativeOpen = updatePreviewViewportModel(
       createPreviewViewportModel(nativeSignals(), zeroInsets),
       nativeSignals({ nativeKeyboardVisible: true, nativeKeyboardHeight: 300 }),
       { top: 20, right: 0, bottom: 12, left: 0 },
     );
-    expect(resolvePreviewKeyboardVisibleFrame(nativeOpen.snapshot)).toEqual({
-      top: 20, bottom: 532, height: 512, bottomInset: 312,
+    expect(nativeOpen.snapshot.safeVisibleRect).toEqual({
+      left: 0, top: 20, right: 390, bottom: 532, width: 390, height: 512,
     });
   });
 
@@ -322,8 +321,8 @@ describe('Preview viewport model', () => {
     }), { top: 20, left: 0, right: 0, bottom: 12 });
     expect(resized.snapshot.baseline.height).toBe(844);
     expect(resized.snapshot.visual.height).toBe(544);
-    expect(resolvePreviewKeyboardVisibleFrame(resized.snapshot)).toEqual({
-      top: 20, bottom: 532, height: 512, bottomInset: 312,
+    expect(resized.snapshot.safeVisibleRect).toEqual({
+      left: 0, top: 20, right: 390, bottom: 532, width: 390, height: 512,
     });
   });
 

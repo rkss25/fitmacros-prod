@@ -68,8 +68,10 @@ describe('MP-IH5 specialized Camera/Barcode/Voice hardening', () => {
     expect(voice).not.toContain('keyboardComposerLift');
     expect(voice).not.toContain('fixedTop=');
     expect(voice).not.toContain('viewportHeightOverride=');
-    expect(overlays).toContain('keyboardFrame.height');
+    expect(overlays).toContain('const naturalViewportHeight = viewportHeightOverride');
+    expect(overlays).toContain('PreviewFocusScrollView');
     expect(overlays).toContain('scrollEnabled={contentScrollEnabled}');
+    expect(overlays).not.toContain('keyboardFrame.height');
   });
 
   it('guards Voice start, transcription and assisted processing against stale completion and background interruption', () => {
