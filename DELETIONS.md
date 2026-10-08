@@ -1,3 +1,9 @@
+## 2026-10-09 — Retired failed Voice typing-only modal shrinking
+
+The previous `typingComposerVisible` branch, `voiceCanvasCompact` styling, and conditional removal of `voiceModalMinHeight`/`contentFill` were retired after the user's actual iPhone screenshot showed a shortened blank modal with the input hidden behind the keyboard. The full shared modal height contract is restored for Voice typing and recording. No Voice capture, transcription, processing, or input capability was removed.
+
+Desktop web Camera/Barcode no longer uses the browser-wide full-screen presentation; this change is limited to the shared `FullScreenCaptureModal` platform-responsive presentation. Mobile web/PWA/iOS/Android full-screen capture remains intact. No other components or product features were deleted.
+
 ## 2026-10-08 — Retired authenticated-child-only keyboard height override
 
 Removed the `keyboardStableHeight` branch from `AuthenticatedScreenShell`. The previous override was applied below a shrinking, overflow-clipped `PreviewRoot` and did not resolve the observed iPhone navigation jump. Baseline-height ownership and mobile-web page-pan correction now live at the single shared Preview root/viewport layer.

@@ -100,6 +100,9 @@ const required = [
   'src/modernization-preview/components/FoodLogComposer.tsx',
   'src/modernization-preview/components/Analytics.tsx',
   'src/modernization-preview/components/HeroCarousel.tsx',
+  'src/modernization-preview/foundation/carouselPaging.ts',
+  'src/modernization-preview/foundation/carouselPaging.test.ts',
+  'src/modernization-preview/components/sharedViewportLayoutArchitecture.test.ts',
   'src/modernization-preview/components/MaterialFill.tsx',
   'src/modernization-preview/components/MaterialRing.tsx',
   'src/modernization-preview/components/IconStage.tsx',
@@ -167,13 +170,18 @@ if (exists('src/modernization-preview/interaction/focus/focusVisibilityModel.ts'
 }
 if (exists('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx')) {
   const revealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
+  const overlay = read('src/modernization-preview/components/Overlays.tsx');
+  const webFocusedTarget = read('src/modernization-preview/interaction/focus/focusedInputTarget.web.ts');
+  if (!overlay.includes('active={keyboardVisible}')) fail('Web floating modals must reveal the focused field after scrolling.');
+  if (!revealSurface.includes('externalRevealOnly')) fail('Shared modal residual reveal must use the canonical surface.');
+  if (!webFocusedTarget.includes('element.getBoundingClientRect()')) fail('Web focused-input measurement adapter is missing.');
   for (const token of ['usePreviewViewport', 'resolvePreviewFocusTranslation', 'targetRef', 'measureInWindow', 'viewport.safeVisibleRect', 'transform']) {
     if (!revealSurface.includes(token)) fail(`Shared non-scroll focus reveal owner is missing: ${token}`);
   }
 }
 if (exists('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx')) {
   const focusProviderWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
-  for (const token of ['document.activeElement', 'ownersRef', 'viewport.safeVisibleRect', 'owner.scrollBy', 'PREVIEW_ACTIVE_SCROLL_SETTLE_MS']) {
+  for (const token of ['document.activeElement', 'ownersRef', 'viewport.safeVisibleRect', 'owner.scrollBy', 'PREVIEW_ACTIVE_SCROLL_SETTLE_MS', 'registerFocusSurface', 'notifySurfacesAfterScroll']) {
     if (!focusProviderWeb.includes(token)) fail(`MP-IH3 web focus provider is missing required ownership: ${token}`);
   }
 }
@@ -325,6 +333,10 @@ if (exists('src/modernization-preview/components/Cards.tsx')) {
 
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
+  // Scroll-jump ownership belongs to the authenticated shell, not Food's local screen.
+  if (!shells.includes('<AuthenticatedScrollJumpAction enabled scrollController={scrollController} />')) {
+    fail('Canonical scroll assistant must be rendered by AuthenticatedScreenShell.');
+  }
   for (const forbidden of ['export function ClosePreviewControl', 'closePreview:', 'closePreviewText:']) if (shells.includes(forbidden)) fail(`Floating Close Preview control must stay retired: ${forbidden}`);
 
   if (shells.includes('PREVIEW_SEARCH_INDEX.slice(0, 6)')) fail('Authenticated Preview search must stay empty until the user enters a query.');
@@ -566,6 +578,18 @@ if (exists('src/modernization-preview/components/CameraCaptureShell.tsx')) {
     if (cameraShell.includes(forbidden)) fail(`Barcode must not restore bespoke keyboard-position geometry: ${forbidden}`);
   }
   const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+  for (const token of [
+    "Platform.OS === 'web'",
+    "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
+    'styles.containedFrame',
+    'viewport.baseline.width >= DESKTOP_CAPTURE_BREAKPOINT',
+    'viewport.baseline.height >= DESKTOP_CAPTURE_MIN_HEIGHT',
+    'DESKTOP_CAPTURE_MAX_WIDTH',
+    'DESKTOP_CAPTURE_MAX_HEIGHT',
+  ]) if (!captureModal.includes(token)) fail(`Desktop web capture containment missing: ${token}`);
+  if (!cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight')) {
+    fail('Camera shade geometry must consume the actual contained frame.');
+  }
   for (const forbidden of ['keyboardBottomInset', 'resolvePreviewKeyboardVisibleFrame']) {
     if (captureModal.includes(forbidden)) fail(`Full-screen capture modal must not own focused-control keyboard placement: ${forbidden}`);
   }
@@ -633,12 +657,19 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
 
 if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
   const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-  for (const token of ['HERO_PAGE_SIDE_SPACE = 10', 'HERO_VERTICAL_SHADOW_SPACE = 14', 'const [pageWidth, setPageWidth] = useState(0)', 'setPageWidth(Math.max(1, Math.round(event.nativeEvent.layout.width)))', 'pagingEnabled', 'directionalLockEnabled', 'nestedScrollEnabled', 'width: pageWidth', 'paddingHorizontal: HERO_PAGE_SIDE_SPACE', 'paddingVertical: HERO_VERTICAL_SHADOW_SPACE', "style={{ height: heroViewportHeight }}", 'pageVisual', 'marginHorizontal: -HERO_PAGE_SIDE_SPACE', "overflow: 'hidden'", 'previewHomeHeroGeometry', 'heroHeight', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel working-native-paging/full-width-visual contract is missing: ${token}`);
+  const pagingModel = read('src/modernization-preview/foundation/carouselPaging.ts');
+  if (!pagingModel.includes('resolveHeroPageIndex') || !pagingModel.includes('resolveHeroPageTarget')) {
+    fail('Carousel navigation must be bounded by the pure shared paging model.');
+  }
+  for (const token of ['HERO_PAGE_SIDE_SPACE = 10', 'HERO_VERTICAL_SHADOW_SPACE = 14', 'const [pageWidth, setPageWidth] = useState(0)', 'setPageWidth((previous) => previous === measured ? previous : measured)', 'pagingEnabled', 'directionalLockEnabled', 'nestedScrollEnabled', 'width: pageWidth', 'paddingHorizontal: HERO_PAGE_SIDE_SPACE', 'paddingVertical: HERO_VERTICAL_SHADOW_SPACE', 'scrollSnapType', 'scrollSnapAlign', 'onScroll={updateActivePage}', 'Previous hero card', 'Next hero card', 'pageVisual', 'marginHorizontal: -HERO_PAGE_SIDE_SPACE', "overflow: 'hidden'", 'previewHomeHeroGeometry', 'heroHeight', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel working-native-paging/full-width-visual contract is missing: ${token}`);
   for (const forbidden of ['PanResponder.create', 'snapToInterval={snapDistance}', 'HERO_PAGE_GAP', 'contentWidth', 'pageWidth = contentWidth', 'styles.viewport', 'marginLeft: -HERO_PAGE_SIDE_SPACE', 'marginHorizontal: -HERO_PAGE_SIDE_SPACE }]', "style={{ width: pageWidth, height: heroViewportHeight, overflow: 'hidden' }}", "style={{ height: heroViewportHeight, overflow: 'visible' }}"]) if (carousel.includes(forbidden)) fail(`Today HeroCarousel must keep the known-working viewport/page geometry and must not override ScrollView overflow: ${forbidden}`);
   if (carousel.includes('previewHeroGeometry')) fail('Today HeroCarousel must use the Home-specific hero footprint.');
 }
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
+  if (!shells.includes("marginHorizontal: 'auto'") || !shells.includes("width: '100%'")) {
+    fail('Floating scroll assistant must be centered within the authenticated max-width workspace.');
+  }
   for (const token of ['AuthenticatedScrollFocusOptions', 'anchorY?: number', 'ensureVisible?: boolean', 'topGap?: number', 'safeViewportTop', 'options.ensureVisible', 'AuthenticatedScrollFocusContext', 'useAuthenticatedScrollFocus', 'EXPANDABLE_FOCUS_BOTTOM_GAP = 24', 'Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP)', 'const scrollRef = useRef<PreviewFocusScrollViewRef>(null)', 'programmaticScrollRef', 'programmaticScrollEndTimerRef', 'beginHumanScroll', 'scheduleProgrammaticScrollEnd', 'programmaticScrollRef.current = true', 'if (programmaticScrollRef.current)', 'lastScrollY.current = y', 'onScrollBeginDrag={beginHumanScroll}', 'onTouchStart={beginHumanScroll}', 'onMomentumScrollEnd', 'target.measureInWindow', 'targetHeight', 'hasAnchor', 'targetY - (options.anchorY as number)', 'safeViewportBottom', 'previewLayout.bottomNavHeight', 'navBottomOffset', 'targetBottom - safeViewportBottom', 'scrollRef.current?.measureInWindow', 'scrollRef.current?.scrollTo', 'ref={scrollRef}', '<AuthenticatedScrollFocusContext.Provider value={scrollController}>', 'focusOwnerId="auth-login"', 'focusOwnerId={`authenticated:${activeRoute}`}', 'focusOwnerId={`deep-page:${title}`}']) if (!shells.includes(token)) fail(`Authenticated/shared-shell focus-aware scroll contract is missing: ${token}`);
   if (shells.includes('<ScrollView') || shells.includes('useRef<ScrollView>')) fail('Shared Login/authenticated/deep shells must not restore ordinary ScrollView ownership after MP-IH4.');
   for (const token of ['previewIcons.topNotifications', 'ThemeToggle', 'authenticatedHorizontalInset', 'authenticatedGutterCompact', 'authenticatedGutterWide', 'MaterialFill', 'PreviewBottomNavMotionProvider', 'BottomNavMotionContext', 'useBottomNavMotionValues', 'triggerPreviewTapPop', "dispatch({ type: 'NAVIGATE', route })", 'bottomNavShrinkScale', 'navShrunken', 'BOTTOM_NAV_TAP_RESTORE_DURATION = 270', 'Easing.out(Easing.cubic)', 'destinationPressStyle', 'tapPopEnabled', 'tapPopEnabled={!shrunken}', 'if (tapPopEnabled)', 'triggerPreviewTapPop(scale, motion.reducedMotion)', '<Animated.View style={[styles.addCircle, theme.shadows.subtle, destinationPressStyle]}>', 'onInteraction', 'handleScroll', 'delta > 4', 'delta < -4', 'BOTTOM_NAV_BOTTOM_BOUNCE_GUARD = 36', 'contentSize.height - event.nativeEvent.layoutMeasurement.height', 'withinBottomBounceGuard', "Platform.OS === 'web'", 'bottomNavHeight', 'bottomNavBottomGap', 'bottomNavContentGap']) {
@@ -659,7 +690,7 @@ if (exists('src/modernization-preview/components/Shells.tsx')) {
 
 if (exists('src/modernization-preview/screens/PreviewFoodScreen.tsx')) {
   const foodScreen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
-  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildPreviewFoodDiscoveryViewModel', 'foodDiscovery.topPicks', 'quickLogLibrary', 'AuthenticatedScrollJumpAction', 'floatingOverlay={quickLogLibrary ? <AuthenticatedScrollJumpAction enabled /> : undefined}', 'count={sectionItems.length}', 'pageSize={quickLogLibrary ? 10', "revealMode={quickLogLibrary ? 'paged' : 'all'}"]) {
+  for (const token of ['FoodShelfCarousel', 'FoodLogActionButton', 'QuickLogMethodGrid', "'Library'", "'Search Results'", '<previewIcons.mealLog size={19}', '<previewIcons.topSearch size={19}', "type: 'log-food'", 'actionKey', 'search-results', 'buildPreviewFoodDiscoveryViewModel', 'foodDiscovery.topPicks', 'quickLogLibrary', 'count={sectionItems.length}', 'pageSize={quickLogLibrary ? 10', "revealMode={quickLogLibrary ? 'paged' : 'all'}"]) {
     if (!foodScreen.includes(token)) fail(`Quick Log approved structure is missing: ${token}`);
   }
   for (const forbidden of ['function buildTopPicks(', 'function getTimeOfDayCategory(', "new Date().getHours()", "!log.id.startsWith('preview-log-')", 'libraryExpanded', 'librarySectionRef', 'SectionReturnToTopAction', 'AuthenticatedScrollToTopAction', "moreLabel: 'View All'", "lessLabel: 'View Less'", 'viewControl={canToggleLibrary', 'QUICK_FILTERS', 'sourceFilter', 'bottomDock=', 'QuickLogActionDock', "type: 'food-category'"]) {
@@ -886,7 +917,7 @@ if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
 
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}', 'contentFill={!typingComposerVisible}', 'contentScrollEnabled', 'PreviewTextInput', 'onFocusChange={setTextFocused}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'contentFill', 'contentScrollEnabled', 'PreviewTextInput', 'onFocusChange={setTextFocused}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'TextInput', 'placeholder="Type here"', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 126', 'heroMicButton', '>Listening…<', 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Send recording"', 'accessibilityLabel="Send voice or text entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
   for (const forbidden of ["from 'expo-audio'", 'AudioModule', 'RecordingPresets', 'setAudioModeAsync', 'useAudioRecorder', 'useAudioRecorderState', 'prepareToRecordAsync', 'recorder.record()', 'recorder.stop()', 'requestAnimationFrame(() =>', 'void startRecording();', 'title="Voice Log"', '>Stop & Process<', 'Recording waveform', 'Try saying:', 'voicePromptCard', 'preserveTopOnResize', 'VOICE_EDITOR_MIN_HEIGHT = 84', 'VOICE_COLLAPSED_HEIGHT = previewControlSizes.minimumTouch', 'keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top']) {

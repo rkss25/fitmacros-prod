@@ -14,6 +14,12 @@ MP-IH3 establishes one Preview-owned focus visibility contract under:
 
 The contract is layered on top of the MP-IH2 viewport model and does not create a second keyboard or viewport owner.
 
+## Current shared web modal reveal (2026-10-09)
+
+Web now registers both scroll owners and optional residual non-scroll surfaces. After a focused input moves, `PreviewFocusVisibilityProvider.web.tsx` requests the least possible scroll within its nearest registered ancestor, waits for the layout to settle, then asks `PreviewFocusRevealSurface` to remeasure the focused DOM input through `focusedInputTarget.web.ts`. It translates the shared modal only if scrolling did not reveal the field, using the same focus geometry model as native. The model can prioritize an actual focused field over whole-panel containment when a tall modal cannot physically fit above the keyboard. The independent Barcode footer remains on its original strict clamping path.
+
+No new modal geometry calculation lives in Voice or Manual Entry. This source-level corrective is not evidence of successful iPhone/PWA runtime keyboard behavior.
+
 ## Web behavior
 
 The web provider uses the actual `document.activeElement` and registered Preview scroll owners.
@@ -33,7 +39,7 @@ Programmatic reveal scrolling is tracked separately from user scrolling.
 
 The earlier authenticated-child-height correction did **not** pass iPhone browser screenshot verification. The current owner is `PreviewRoot`, which establishes the baseline height above the authenticated shell and uses the viewport model's `pageAnchor.correctionY` to counter focused iOS document panning (including the interval after blur while the browser is still returning to its resting page position). `AuthenticatedScreenShell` no longer owns a competing keyboard height. The bottom navigation remains attached to the natural authenticated layout; the keyboard may cover it but must not drive its position. This background-layout responsibility is independent of `ModalComposerShell` and the focused-control reveal contract.
 
-Voice's recording stage retains its tall presentation, but its text-editing state now releases the recording-only modal minimum and `contentFill` requirement. The shared modal composer then sizes from its actual typing controls, while the existing focus provider remains responsible for visible focused input and scrollable long forms. The Voice state changes natural content sizing, **not** the keyboard correction algorithm. iOS/Android/mobile web acceptance is still pending.
+The 2026-10-08 attempt to shrink Voice's modal while typing **failed** on iPhone: the editor became hidden and the surface turned into a mostly empty panel. That failed typing-only minimum-height override has been retired. Voice again maintains its established modal minimum and fill behavior in all states. The shared web focus provider now requests the same existing non-scroll `PreviewFocusRevealSurface` used on native, only **after** the modal's own scroll owner has been given time to scroll. When a tall modal cannot fit within the keyboard-visible viewport, focused-field visibility takes priority; Barcode's independent footer retains its stricter safe-area clamping. These are Preview shared-ownership changes, not Voice-specific keyboard offsets. Real-device/browser acceptance remains pending.
 
 ## Registered scroll owners
 

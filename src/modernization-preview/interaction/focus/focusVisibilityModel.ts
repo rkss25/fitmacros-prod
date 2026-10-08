@@ -93,6 +93,7 @@ export function resolvePreviewFocusTranslation(
   surface: PreviewFocusRect,
   visible: PreviewFocusRect,
   gap: number,
+  prioritizeFieldInOverflowingSurface = false,
 ): PreviewFocusRevealDelta {
   const safeGap = Math.max(0, Number(gap) || 0);
   const reveal = resolvePreviewFocusRevealDelta(target, visible, safeGap);
@@ -106,13 +107,19 @@ export function resolvePreviewFocusTranslation(
       visible.right,
       safeGap,
     ),
-    y: clampPreviewFocusTranslationAxis(
-      -reveal.y,
-      surface.top,
-      surface.bottom,
-      visible.top,
-      visible.bottom,
-      safeGap,
-    ),
+    // When a tall modal exceeds the keyboard-visible viewport, the field
+    // takes precedence over keeping the whole modal in view. Small focused
+    // surfaces such as Barcode retain their existing strict clamp.
+    y: prioritizeFieldInOverflowingSurface
+      && surface.height > Math.max(0, visible.height - safeGap * 2)
+      ? -reveal.y
+      : clampPreviewFocusTranslationAxis(
+        -reveal.y,
+        surface.top,
+        surface.bottom,
+        visible.top,
+        visible.bottom,
+        safeGap,
+      ),
   };
 }

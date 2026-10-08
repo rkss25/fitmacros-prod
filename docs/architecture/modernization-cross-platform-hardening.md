@@ -1,6 +1,6 @@
 # Modernization Preview — cross-platform hardening matrix
 
-Updated: 2026-10-08
+Updated: 2026-10-09
 
 ## Purpose
 
@@ -12,6 +12,17 @@ M6 verifies that the approved Modernization Preview architecture has explicit so
 - Android
 
 This matrix is a **source-hardening and test contract**. Source validation does not establish runtime/device acceptance. Browser, installed-PWA, simulator, and physical-device evidence remains separate and must not be relabeled as passed until it is actually run.
+
+## Current shared web viewport correction (2026-10-09)
+
+The new source contracts cover three independent web layout responsibilities and the keyboard failure documented by the user's iPhone screenshots:
+
+- Desktop Camera/Barcode: `FullScreenCaptureModal` presents the same camera controls in a bounded shared modal; native/mobile retains immersive full-screen capture. The actual capture frame owns shade/footer geometry.
+- Hero carousel: `HeroCarousel` retains native paging and touch swiping, adds web scroll snapping and accessible desktop previous/next controls and dot navigation, with active page read from scroll position. `foundation/carouselPaging.ts` is the pure index/clamp model.
+- Authenticated floating scroll assistant: `AuthenticatedScreenShell` centers its max-width overlay explicitly inside the authenticated workspace rather than leaving a max-width absolute box at the browser edge.
+- Keyboard-safe shared modals: `PreviewFocusVisibilityProvider.web.tsx` reveals the active field within the scroll owner first, then invokes the existing `PreviewFocusRevealSurface` for residual movement. Voice's failed typing-only modal shrink is rolled back while recording/transcription/editor behavior is preserved.
+
+These are **source corrections only**. Build/deployment and desktop/mobile web/PWA/iOS/Android interactive evidence must be collected independently. Production components, stores, Firebase, Brain, and billing are unchanged.
 
 ## Matrix
 

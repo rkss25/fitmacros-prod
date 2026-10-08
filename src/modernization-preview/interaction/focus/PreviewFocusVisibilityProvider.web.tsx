@@ -47,6 +47,23 @@ function findNearestScrollOwner(
 export function PreviewFocusVisibilityProvider({ children }: { children: ReactNode }) {
   const viewport = usePreviewViewport();
   const ownersRef = useRef(new Map<string, HTMLElement>());
+  const surfacesRef = useRef(new Set<() => void>());
+
+  const registerFocusSurface = useCallback((reveal: () => void) => {
+    surfacesRef.current.add(reveal);
+    return () => { surfacesRef.current.delete(reveal); };
+  }, []);
+
+  // Scroll can reveal a field only within the owner's actual scroll range.
+  // A shared modal surface supplies any residual movement after scroll settles.
+  const notifySurfacesAfterScroll = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        surfacesRef.current.forEach((reveal) => reveal());
+      });
+    });
+  }, []);
   const recentUserScrollRef = useRef(new WeakMap<HTMLElement, number>());
   const programmaticScrollUntilRef = useRef(new WeakMap<HTMLElement, number>());
   const retryTimerRef = useRef<number | null>(null);
@@ -76,7 +93,10 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
     if (!isEditableElement(activeElement)) return;
 
     const owner = findNearestScrollOwner(activeElement, ownersRef.current.values());
-    if (!owner) return;
+    if (!owner) {
+      notifySurfacesAfterScroll();
+      return;
+    }
 
     const lastUserScrollAt = recentUserScrollRef.current.get(owner) || 0;
     const timeSinceUserScroll = Date.now() - lastUserScrollAt;
@@ -93,7 +113,10 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
     const ownerRect = toRect(owner.getBoundingClientRect());
     const visibleRect = intersectPreviewFocusRects(viewport.safeVisibleRect, ownerRect);
     const delta = resolvePreviewFocusRevealDelta(targetRect, visibleRect, PREVIEW_FOCUS_REVEAL_GAP);
-    if (Math.abs(delta.x) < 1 && Math.abs(delta.y) < 1) return;
+    if (Math.abs(delta.x) < 1 && Math.abs(delta.y) < 1) {
+      notifySurfacesAfterScroll();
+      return;
+    }
 
     programmaticScrollUntilRef.current.set(
       owner,
@@ -104,7 +127,8 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
       top: delta.y,
       behavior: 'auto',
     });
-  }, [viewport.safeVisibleRect]);
+    notifySurfacesAfterScroll();
+  }, [notifySurfacesAfterScroll, viewport.safeVisibleRect]);
 
   const requestFocusedControlReveal = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -134,8 +158,8 @@ export function PreviewFocusVisibilityProvider({ children }: { children: ReactNo
   }, []);
 
   const value = useMemo(
-    () => ({ registerScrollOwner, requestFocusedControlReveal }),
-    [registerScrollOwner, requestFocusedControlReveal],
+    () => ({ registerScrollOwner, registerFocusSurface, requestFocusedControlReveal }),
+    [registerScrollOwner, registerFocusSurface, requestFocusedControlReveal],
   );
 
   return (

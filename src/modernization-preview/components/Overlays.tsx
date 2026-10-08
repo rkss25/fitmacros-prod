@@ -203,7 +203,7 @@ function CenteredModalShell({
           />
         ) : null}
         <PreviewFocusRevealSurface
-          active={Platform.OS !== 'web' && keyboardVisible}
+          active={keyboardVisible}
           targetRef={nativeFocusedTargetRef}
           externalRevealOnly
           style={[styles.composerMotionWrapper, { maxWidth, maxHeight: normalMaxHeight }]}

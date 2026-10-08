@@ -177,3 +177,11 @@ The first attempt to hold `AuthenticatedScreenShell` at its natural height did n
 `VoiceCaptureComposer` retains its tall, centered microphone/listening surface when recording or ready without a focused editor. When the user focuses or retains text in the editor, the component requests natural height from `ModalComposerShell` rather than imposing the listening-stage minimum. This does not introduce any new modal or focus geometry owner, nor does it modify transcription and audio handling.
 
 Actual iPhone/PWA and iOS/Android runtime acceptance is pending. The prior iPhone screenshots verify a failure of the earlier implementation, not completion of this change.
+
+## 2026-10-09 — Production-pattern modal keyboard correction
+
+The user's iPhone screenshots demonstrated that the previous Voice typing-only minimum-height change hid the editor. The new Preview implementation restores `VoiceCaptureComposer`'s stable modal minimum and delegates the geometry completely to the shared modal and focus owners.
+
+The web focus provider now registers a shared non-scroll modal reveal callback, after applying measured scroll to the nearest owner and allowing the scroll position to settle. `focusedInputTarget.web.ts` adapts `document.activeElement.getBoundingClientRect()` to the same measurement interface used by native. `PreviewFocusRevealSurface` supplies only any residual focus-target movement. Its model prioritizes a field in an overflowing tall modal, while the standalone Barcode footer retains the existing strict viewport clamp.
+
+This mirrors the production `BottomComposer` separation of stable surface geometry and focused-input scrolling without importing the production implementation into Preview. Real mobile-web/PWA and native device verification is still pending.

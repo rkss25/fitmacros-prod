@@ -669,7 +669,19 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1, position: 'relative' },
   screenContent: { flexGrow: 1, maxWidth: '100%', paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
   bottomDockWrap: { position: 'absolute', left: previewSpacing.sm, right: previewSpacing.sm, zIndex: 2450, alignItems: 'center', alignSelf: 'center' },
-  floatingOverlayWrap: { position: 'absolute', left: 0, right: 0, zIndex: 2500, alignItems: 'center', alignSelf: 'center', gap: previewSpacing.xs },
+  // Floating actions share the authenticated workspace's measured width.
+  // Center a max-width absolute overlay explicitly; left/right alone can
+  // leave a capped overlay anchored to the browser's left edge on web.
+  floatingOverlayWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    width: '100%',
+    marginHorizontal: 'auto',
+    zIndex: 2500,
+    alignItems: 'center',
+    gap: previewSpacing.xs,
+  },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
   deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },

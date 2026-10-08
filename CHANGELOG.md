@@ -1,3 +1,11 @@
+## 2026-10-09 — Shared web viewport, camera, carousel, and keyboard correction
+
+- Replaced desktop web's browser-wide Camera/Barcode presentation with a bounded, centered shared capture modal (640px maximum width, 820px maximum height, with responsive gutters). Mobile web/PWA and native retain the existing immersive full-screen camera. Camera shade and footer controls now derive from the actual captured frame instead of full-window height when contained.
+- Extended the canonical HeroCarousel with web scroll snapping, live scroll-position tracking, accessible desktop previous/next arrows and operable page dots; native paging and touch scrolling remain in the same component, with index boundaries in a small pure model.
+- Centered the shared authenticated floating-overlay workspace explicitly so the up/down scroll assistant cannot become left-anchored outside the bounded workspace.
+- Reversed the failed Voice typing-only modal shrinking; Voice again retains its established shared modal minimum and fill layout. The web shared focus provider now invokes the existing non-scroll reveal surface after scrolling the nearest registered owner, and the pure geometry model prioritizes a focused field when a tall modal cannot fit above the keyboard. Barcode's strict standalone-footer clamp remains unchanged.
+- Updated focused regression tests, validators, architecture documentation, and removal ledger. No production app/domain/Brain/Firebase/auth/billing/SDK behavior was modified. Source checks do not establish desktop/mobile browser, PWA, native-device, camera-provider, build, or deployment acceptance.
+
 ## 2026-10-08 — Shared root coordinate correction and compact Voice typing
 
 - Corrected the prior unsuccessful authenticated-shell-only keyboard-height fix. `PreviewRoot`, rather than a child shell, now holds the stable baseline height and supplies the background visual-pan correction from the viewport model.

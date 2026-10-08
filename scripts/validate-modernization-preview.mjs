@@ -15,6 +15,9 @@ const requiredFiles = [
   'src/modernization-preview/components/Shells.tsx',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/CameraCaptureShell.tsx',
+  'src/modernization-preview/foundation/carouselPaging.ts',
+  'src/modernization-preview/foundation/carouselPaging.test.ts',
+  'src/modernization-preview/components/sharedViewportLayoutArchitecture.test.ts',
   'src/modernization-preview/components/FullScreenCaptureModal.tsx',
   'src/modernization-preview/components/VoiceCaptureComposer.tsx',
   'src/modernization-preview/components/Onboarding.tsx',
@@ -93,6 +96,9 @@ if (!failures.length) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
   const cameraShell = read('src/modernization-preview/components/CameraCaptureShell.tsx');
+  const heroCarousel = read('src/modernization-preview/components/HeroCarousel.tsx');
+  const carouselPaging = read('src/modernization-preview/foundation/carouselPaging.ts');
+  const sharedLayoutTest = read('src/modernization-preview/components/sharedViewportLayoutArchitecture.test.ts');
   const fullScreenCaptureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
   const formControl = read('src/modernization-preview/components/FormControl.tsx');
   const onboardingUi = read('src/modernization-preview/components/Onboarding.tsx');
@@ -418,9 +424,32 @@ if (!failures.length) {
   assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
     'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
 
-  for (const token of ["const typingComposerVisible = phase === 'ready' && showExpandedEditor", 'minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}', 'contentFill={!typingComposerVisible}', 'styles.voiceCanvasCompact']) {
-    assert(voice.includes(token), `Voice typing must be naturally sized rather than inheriting the recording stage: ${token}`);
+  for (const token of ['minHeight={voiceModalMinHeight}', 'contentFill', 'contentScrollEnabled']) {
+    assert(voice.includes(token), `Voice must preserve its established modal geometry and scroll contract: ${token}`);
   }
+  assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
+    'The failed Voice typing-only modal shrink must remain retired.');
+
+  for (const token of ['registerFocusSurface', 'notifySurfacesAfterScroll', 'owner.scrollBy']) {
+    assert(focusProviderWeb.includes(token), `Web modal residual focus reveal missing: ${token}`);
+  }
+  assert(focusModel.includes('prioritizeFieldInOverflowingSurface'),
+    'A tall modal must prioritize its focused field in a shortened keyboard-visible viewport.');
+  assert(overlays.includes('active={keyboardVisible}'),
+    'Shared floating modal focus reveal must run on mobile web and native.');
+  for (const token of [
+    "Platform.OS === 'web'",
+    "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
+    'styles.containedFrame',
+  ]) assert(fullScreenCaptureModal.includes(token), `Responsive camera modal missing: ${token}`);
+  assert(cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight'),
+    'Camera chrome must derive from the actual contained frame.');
+  for (const token of ['scrollSnapType', 'onScroll={updateActivePage}', 'Previous hero card', 'Next hero card']) {
+    assert(heroCarousel.includes(token), `Web carousel navigation missing: ${token}`);
+  }
+  assert(carouselPaging.includes('resolveHeroPageTarget'), 'Carousel must bound page navigation.');
+  assert(sharedLayoutTest.includes('authenticated workspace'), 'Shared viewport layout tests are required.');
+  assert(shells.includes("marginHorizontal: 'auto'"), 'Floating authenticated workspace must be centered.');
 
   for (const token of ['intersectPreviewFocusRects', 'resolvePreviewFocusRevealDelta', 'resolvePreviewFocusTranslation']) {
     assert(focusModel.includes(token), `MP-IH3 focus model missing semantics: ${token}`);

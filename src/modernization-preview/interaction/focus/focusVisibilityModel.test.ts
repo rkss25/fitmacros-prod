@@ -122,6 +122,24 @@ describe('Preview focus visibility model', () => {
     }, visible, 12)).toEqual({ x: 0, y: -34 });
   });
 
+  it('prioritizes the focused field inside a tall modal when the keyboard leaves less space than the panel', () => {
+    const target = { left: 90, top: 474, right: 300, bottom: 522, width: 210, height: 48 };
+    const tallPanel = { left: 60, top: 44, right: 330, bottom: 560, width: 270, height: 516 };
+    expect(resolvePreviewFocusTranslation(target, tallPanel, visible, 12, true))
+      .toEqual({ x: 0, y: -34 });
+    // The ordinary Barcode/footer surface still obeys its original clamp.
+    expect(resolvePreviewFocusTranslation(target, tallPanel, visible, 12))
+      .toEqual({ x: 0, y: -12 });
+  });
+
+  it('does not translate an already visible modal field, even with overflow priority', () => {
+    expect(resolvePreviewFocusTranslation({
+      left: 90, top: 360, right: 300, bottom: 408, width: 210, height: 48,
+    }, {
+      left: 60, top: 44, right: 330, bottom: 560, width: 270, height: 516,
+    }, visible, 12, true)).toEqual({ x: 0, y: 0 });
+  });
+
   it('clamps temporary translation so focus correction does not push the surface above the safe viewport', () => {
     expect(resolvePreviewFocusTranslation({
       left: 90,

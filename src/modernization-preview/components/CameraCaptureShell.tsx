@@ -236,19 +236,24 @@ export function CameraCaptureShell({
   const cameraLayoutFooterHeight = mode === 'photo'
     ? cameraFooterHeight
     : PHOTO_CAMERA_BASELINE_FOOTER_HEIGHT;
-  const cameraMaxShadeDepth = Math.max(96, Math.floor((stableCameraViewportHeight - 280) / 2));
-  const cameraShadeDepth = Math.min(
-    cameraMaxShadeDepth,
-    Math.max(
-      cameraTopOffset + cameraHeaderHeight + cameraChromeGap,
-      cameraBottomOffset + cameraLayoutFooterHeight + cameraChromeGap,
-    ),
-  );
-  const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
-
   return (
     <FullScreenCaptureModal onClose={close}>
-      {({ height: modalHeight }) => processing ? (
+      {({ height: modalHeight, contained }) => {
+        // All camera chrome derives from the actual capture frame, whether
+        // immersive or contained. Never position a contained barcode camera
+        // using the full browser viewport height.
+        const frameHeight = contained ? modalHeight : stableCameraViewportHeight;
+        const cameraMaxShadeDepth = Math.max(96, Math.floor((frameHeight - 280) / 2));
+        const cameraShadeDepth = Math.min(
+          cameraMaxShadeDepth,
+          Math.max(
+            cameraTopOffset + cameraHeaderHeight + cameraChromeGap,
+            cameraBottomOffset + cameraLayoutFooterHeight + cameraChromeGap,
+          ),
+        );
+        const barcodeFooterCenteredBottom = Math.max(0, (cameraShadeDepth - barcodeFooterHeight) / 2);
+
+        return processing ? (
       <View
         style={[
           styles.cameraProcessingRoot,
@@ -280,7 +285,7 @@ export function CameraCaptureShell({
     <View
       style={[
         styles.cameraRoot,
-        mode === 'barcode' && { bottom: undefined, height: Math.max(modalHeight, stableCameraViewportHeight) },
+        mode === 'barcode' && !contained && { bottom: undefined, height: Math.max(modalHeight, stableCameraViewportHeight) },
       ]}
       accessibilityLabel={`${mode === 'photo' ? 'Photo' : 'Barcode'} camera view`}
     >
@@ -571,7 +576,8 @@ export function CameraCaptureShell({
         </PreviewFocusRevealSurface>
       )}
     </View>
-      )}
+      );
+      }}
     </FullScreenCaptureModal>
   );
 }

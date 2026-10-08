@@ -2,9 +2,15 @@
 
 > Historical phase record; the previous focus-lift references below were superseded by the 2026-10-08 shared keyboard-safe containment correction. MP-IH6 later completed the shared modal focus trap, trigger restoration, initial-focus policy, background isolation and shared accessibility semantics documented in `modernization-preview-modal-accessibility-hardening.md`.
 
-Updated: 2026-10-07
+Updated: 2026-10-09
 
 Source baseline entering phase: ec31bb675af453cecf00e7bd2f70ecf407ad989f
+
+## Desktop web capture containment correction (2026-10-09)
+
+`FullScreenCaptureModal` is the **single** Photo and Barcode capture presentation owner. It now retains edge-to-edge/full-screen presentation on iOS, Android, and mobile web/PWA, while desktop web (at a 768px minimum baseline width **and** 500px baseline height, to keep landscape phones immersive) presents the exact same `CameraCaptureShell` content inside a centered, bounded dark capture dialog with a dimmed backdrop. The desktop frame is capped at 640px wide and 820px high with viewport gutters, and may be dismissed with its existing close button or backdrop. No second Camera/Barcode feature UI was created.
+
+`CameraCaptureShell` now derives its shade and footer geometry from the *rendered capture frame* in contained mode rather than from browser-wide baseline height. Native/mobile Barcode continues its approved immersive baseline/reveal flow; permission handling, zoom, capture, scanning, and lifecycle remain unchanged. This is source-only completion; browser and camera-device acceptance remains pending.
 
 ## Result
 

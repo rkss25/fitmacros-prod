@@ -136,6 +136,7 @@ export function PreviewFocusRevealSurface({
           surfaceRect,
           viewport.safeVisibleRect,
           gap,
+          externalRevealOnly,
         ));
       });
     });

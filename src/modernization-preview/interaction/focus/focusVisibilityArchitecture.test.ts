@@ -31,13 +31,13 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(model).not.toContain('keyboardHeight + navBottomOffset');
   });
 
-  it('keeps the tall recording stage but uses natural modal height for Voice typing', () => {
+  it('preserves Voice modal geometry through keyboard focus instead of collapsing around its editor', () => {
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-    expect(voice).toContain("const typingComposerVisible = phase === 'ready' && showExpandedEditor;");
-    expect(voice).toContain('minHeight={typingComposerVisible ? undefined : voiceModalMinHeight}');
-    expect(voice).toContain('contentFill={!typingComposerVisible}');
-    expect(voice).toContain('styles.voiceCanvasCompact');
+    expect(voice).toContain('minHeight={voiceModalMinHeight}');
+    expect(voice).toContain('contentFill');
     expect(voice).toContain('onFocusChange={setTextFocused}');
+    expect(voice).not.toContain('typingComposerVisible');
+    expect(voice).not.toContain('voiceCanvasCompact');
     expect(voice).not.toContain('fixedTop={voiceModalViewportTop}');
   });
 
@@ -55,6 +55,19 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
       "behavior: 'auto'",
       'PREVIEW_ACTIVE_SCROLL_SETTLE_MS',
     ]) expect(provider).toContain(token);
+  });
+
+  it('reveals web modal fields using the shared focus owner after the content scroll has settled', () => {
+    const provider = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
+    const target = read('src/modernization-preview/interaction/focus/focusedInputTarget.web.ts');
+    const surface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
+    expect(provider).toContain('registerFocusSurface');
+    expect(provider).toContain('notifySurfacesAfterScroll');
+    expect(provider).toContain('owner.scrollBy');
+    expect(target).toContain('document.activeElement');
+    expect(target).toContain('element.getBoundingClientRect()');
+    expect(surface).toContain('externalRevealOnly');
+    expect(surface).toContain('viewport.safeVisibleRect');
   });
 
   it('measures native focus through the shared provider instead of automatic keyboard panning', () => {
@@ -95,7 +108,10 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     const revealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
     const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
 
-    expect(captureModal).toContain('presentationStyle="fullScreen"');
+    expect(captureModal).toContain("presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}");
+    expect(captureModal).toContain("Platform.OS === 'web'");
+    expect(captureModal).toContain('styles.containedFrame');
+    expect(camera).toContain('const frameHeight = contained ? modalHeight : stableCameraViewportHeight');
     expect(captureModal).not.toContain('keyboardBottomInset');
     expect(captureModal).not.toContain('resolvePreviewKeyboardVisibleFrame');
     expect(model).not.toContain('resolvePreviewKeyboardVisibleFrame');
@@ -108,6 +124,7 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     expect(overlays).toContain('PreviewFocusScrollView');
     expect(overlays).toContain('PreviewFocusRevealSurface');
     expect(overlays).toContain('externalRevealOnly');
+    expect(overlays).toContain('active={keyboardVisible}');
     expect(overlays).not.toContain('top: keyboardTop');
     expect(overlays).not.toContain('bottom: keyboardBottomInset');
     expect(overlays).not.toContain('keyboardFrame.height');
@@ -124,6 +141,7 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
 
     expect(focusModel).toContain('resolvePreviewFocusRevealDelta');
     expect(focusModel).toContain('resolvePreviewFocusTranslation');
+    expect(focusModel).toContain('prioritizeFieldInOverflowingSurface');
 
     expect(camera).toContain('PreviewFocusRevealSurface');
     expect(camera).toContain('active={barcodeInputFocused}');
