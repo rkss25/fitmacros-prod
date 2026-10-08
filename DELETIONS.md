@@ -1,3 +1,7 @@
+## 2026-10-08 — No removals in keyboard-stable authenticated chrome correction
+
+No components or capabilities were removed. The authenticated shell now holds its natural baseline height during keyboard visibility rather than allowing bottom navigation to re-anchor in a shrunken viewport.
+
 ## 2026-10-08 — Retired automatic native keyboard pan in Preview shared scroll owners
 
 `PreviewFocusScrollView.native.tsx` no longer delegates automatic focus panning to `KeyboardAwareScrollView`, which could over-lift small floating dialogs without checking the shared focused-control geometry. Native scroll ownership now uses the same measured `safeVisibleRect` contract as web with a reusable non-scroll surface fallback. The installed dependency was not removed; other uses were not changed.

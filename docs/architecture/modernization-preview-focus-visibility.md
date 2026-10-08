@@ -29,6 +29,10 @@ The provider also tracks recent user scrolling and waits for the short settle wi
 
 Programmatic reveal scrolling is tracked separately from user scrolling.
 
+## Authenticated navigation and keyboard overlay
+
+`AuthenticatedScreenShell` preserves its natural baseline layout height during keyboard visibility, so the floating bottom navigation stays at its original screen anchor behind the keyboard instead of rising above it. This layout responsibility is independent from `ModalComposerShell` and the shared focused-control reveal contract. Modal and field visibility continue to use actual geometry, not a screen-specific keyboard offset. The policy applies to the shared authenticated shell for all its consumers; real iOS/Android/mobile web verification remains pending.
+
 ## Registered scroll owners
 
 `PreviewFocusScrollView.web.tsx` registers the actual web scrollable node with the shared focus provider.

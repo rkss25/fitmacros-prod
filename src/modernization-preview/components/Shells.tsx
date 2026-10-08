@@ -345,7 +345,14 @@ export function AuthenticatedScreenShell({
 }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { width } = usePreviewViewport().layout;
+  const previewViewport = usePreviewViewport();
+  const { width } = previewViewport.layout;
+  // Keep authenticated chrome in the pre-keyboard layout. The keyboard may
+  // cover the bottom navigation, but must not re-anchor it above the keys.
+  // Focused controls are revealed by the independent shared focus owner.
+  const keyboardStableHeight = previewViewport.keyboard.visible
+    ? Math.max(previewViewport.layout.height, previewViewport.baseline.height)
+    : undefined;
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
   const scrollJumpEnabled = activeRoute === 'home' || activeRoute === 'history' || activeRoute === 'food' || activeRoute === 'insights';
@@ -514,7 +521,7 @@ export function AuthenticatedScreenShell({
   }), [focusSection, getScrollSnapshot, scrollToBottom, scrollToTop, subscribeScroll]);
 
   return (
-    <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }]}>
+    <View nativeID="fitmacros-preview-screen-shell" style={[styles.screenRoot, { backgroundColor: theme.colors.canvas }, keyboardStableHeight !== undefined && { height: keyboardStableHeight, flex: 0 }]}>
       <AuthenticatedTopNav />
       <AuthenticatedScrollFocusContext.Provider value={scrollController}>
         <PreviewFocusScrollView

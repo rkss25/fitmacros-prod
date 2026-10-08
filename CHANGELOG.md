@@ -1,3 +1,9 @@
+## 2026-10-08 — Keep authenticated navigation behind the keyboard
+
+- AuthenticatedScreenShell preserves its pre-keyboard layout height only while the keyboard is visible. FloatingBottomNav, bottom docks, and scroll-jump chrome remain anchored to the natural screen rather than riding above the keyboard on resized web/native viewports.
+- Existing ModalComposerShell and focused-input reveal ownership remain unchanged. Manual Entry, Voice Log, and Barcode retain their content and focus behavior; the keyboard may overlap underlying navigation while focused fields remain independently revealable.
+- No production screen, domain, Firebase, billing, or Brain code was changed. Browser/PWA and native device verification remain pending.
+
 ## 2026-10-08 — Native measured focus correction for floating modals
 
 - Native `PreviewFocusScrollView` now registers with the shared native visibility provider. Actual focused-input rectangles, nearest scroll ancestry and safe viewport geometry determine the smallest necessary correction, rather than automatic keyboard-height panning.
