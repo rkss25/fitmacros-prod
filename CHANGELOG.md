@@ -1,3 +1,10 @@
+## 2026-10-09 — Camera flex regression and shared carousel correction
+
+- Corrected the desktop camera's zero flex-basis regression by separating immersive flex layout from the bounded desktop frame. The frame is stacked above its backdrop. Mobile/native camera, capture, and Barcode capability code remains unchanged.
+- Migrated Today Hero and Top Picks to one measured carousel controller and shared accessible arrows, with actual scroll limits and desktop wheel input for Top Picks. Their visual layouts and food actions remain unchanged.
+- Updated source tests, validators, and hardening documentation. Browser, device and deployment verification are not implied by source checks.
+- No changes to Brain, Firebase, production UI, authentication, billing or persistence.
+
 ## 2026-10-09 — Desktop capture frame and Top Picks regression correction
 
 - Give the transparent web camera modal a definite full-window overlay size and prevent its bounded camera frame from relying on flex allocation. Keep the native/mobile immersive path unchanged.

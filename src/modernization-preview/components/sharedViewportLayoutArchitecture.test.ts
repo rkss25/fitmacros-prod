@@ -15,7 +15,12 @@ describe('shared Preview viewport interaction layout', () => {
     expect(modal).toContain('styles.containedOverlay');
     expect(modal).toContain('styles.containedFrame');
     expect(modal).toContain("height: '100%'");
-    expect(modal).toContain('flexGrow: 0');
+    expect(modal).toContain('styles.immersiveFrame');
+    expect(modal).toContain('immersiveFrame: { flex: 1 }');
+    expect(modal).toContain("flexBasis: 'auto'");
+    expect(modal).toContain('style={styles.backdrop}');
+    expect(modal).toContain('zIndex: 1');
+    expect(modal).not.toContain("root: { flex: 1");
     expect(modal).not.toContain('flex: 0,');
     expect(modal).toContain('DESKTOP_CAPTURE_MAX_WIDTH = 640');
     expect(modal).toContain('DESKTOP_CAPTURE_MAX_HEIGHT = 820');
@@ -25,33 +30,19 @@ describe('shared Preview viewport interaction layout', () => {
     expect(camera).toContain('PreviewFocusRevealSurface');
   });
 
-  it('keeps one shared carousel interaction owner for web and native', () => {
-    const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-    for (const token of [
-      "Platform.OS === 'web'",
-      'ref={scrollRef}',
-      'pagingEnabled',
-      'scrollSnapType',
-      'scrollSnapAlign',
-      'onScroll={updateActivePage}',
-      'onMomentumScrollEnd={updateActivePage}',
-      "accessibilityLabel=\"Previous hero card\"",
-      "accessibilityLabel=\"Next hero card\"",
-      'resolveHeroPageIndex',
-      'resolveHeroPageTarget',
-      'scrollRef.current?.scrollTo',
-    ]) expect(carousel).toContain(token);
-    expect(carousel).not.toContain('PanResponder.create');
-  });
-
-  it('makes Top Picks navigable on desktop through the shared carousel paging model', () => {
+  it('shares one carousel owner', () => {
+    const hero = read('src/modernization-preview/components/HeroCarousel.tsx');
     const shelf = read('src/modernization-preview/components/FoodShelf.tsx');
-    expect(shelf).toContain('resolveHeroPageIndex');
-    expect(shelf).toContain('resolveHeroPageTarget');
-    expect(shelf).toContain('ref={scrollRef}');
-    expect(shelf).toContain('accessibilityLabel="Previous top pick"');
-    expect(shelf).toContain('accessibilityLabel="Next top pick"');
-    expect(shelf).toContain("scrollSnapType: 'x proximity'");
+    expect(hero).toContain('usePreviewCarouselNavigation');
+    expect(shelf).toContain('usePreviewCarouselNavigation');
+    expect(hero).toContain('<CarouselArrowControls');
+    expect(shelf).toContain('<CarouselArrowControls');
+    expect(hero).toContain('pagingEnabled');
+    expect(shelf).toContain('snapToInterval={128}');
+    expect(shelf).toContain('wheelEnabled:');
+    const owner = read('src/modernization-preview/interaction/scroll/usePreviewCarouselNavigation.ts');
+    expect(owner).toContain('measuredContentWidth');
+    expect(owner).toContain('resolveCarouselTargetOffset');
   });
 
   it('keeps scroll assistant and floating overlays centered inside the authenticated workspace', () => {

@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewHomeHeroGeometry, previewSpacing } from '../foundation/tokens';
-import { resolveHeroPageIndex, resolveHeroPageTarget } from '../foundation/carouselPaging';
-import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { usePreviewCarouselNavigation } from '../interaction/scroll/usePreviewCarouselNavigation';
+import { CarouselArrowControls } from './CarouselArrowControls';
 
 const HERO_PAGE_SIDE_SPACE = 10;
 const HERO_VERTICAL_SHADOW_SPACE = 14;
 const DESKTOP_CAROUSEL_BREAKPOINT = 720;
 
 /**
- * One shared carousel for native swipe, mobile web scroll-snap and desktop
- * buttons. The active page is always derived from actual scroll position.
+ * Full-page presentation of the canonical carousel scroll/navigation owner.
+ * Top Picks consumes that same owner with card-step (rather than page) sizing.
  */
 export function HeroCarousel({
   pages,
@@ -32,53 +24,28 @@ export function HeroCarousel({
 }) {
   const theme = usePreviewTheme();
   const { width } = usePreviewViewport().layout;
-  const scrollRef = useRef<ScrollView>(null);
-  const [pageWidth, setPageWidth] = useState(0);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const navigation = usePreviewCarouselNavigation({
+    step: 'viewport',
+    contentWidthFallback: (viewportWidth) => pages.length * viewportWidth,
+  });
+  const pageWidth = navigation.viewportWidth;
   const heroHeight = width >= previewHomeHeroGeometry.breakpoint
     ? previewHomeHeroGeometry.wideHeight
     : previewHomeHeroGeometry.compactHeight;
   const heroViewportHeight = heroHeight + HERO_VERTICAL_SHADOW_SPACE * 2;
   const showDesktopArrows = Platform.OS === 'web'
     && width >= DESKTOP_CAROUSEL_BREAKPOINT
-    && pages.length > 1;
-
-  const goToPage = useCallback((requested: number) => {
-    if (pageWidth <= 0 || pages.length < 1) return;
-    const next = resolveHeroPageTarget(requested, pages.length);
-    scrollRef.current?.scrollTo({ x: next * pageWidth, y: 0, animated: true });
-    setActiveIndex(next);
-  }, [pageWidth, pages.length]);
-
-  const updateActivePage = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setActiveIndex(resolveHeroPageIndex(
-      event.nativeEvent.contentOffset.x,
-      pageWidth,
-      pages.length,
-    ));
-  }, [pageWidth, pages.length]);
-
-  useEffect(() => {
-    if (pageWidth <= 0) return;
-    const next = Math.min(Math.max(0, activeIndex), Math.max(0, pages.length - 1));
-    scrollRef.current?.scrollTo({ x: next * pageWidth, y: 0, animated: false });
-  }, [pageWidth, pages.length]);
-
-  const Previous = previewIcons.previous;
-  const Next = previewIcons.next;
+    && navigation.pageCount > 1;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
       style={[styles.root, { minHeight: heroViewportHeight + 22 }]}
-      onLayout={(event) => {
-        const measured = Math.max(1, Math.round(event.nativeEvent.layout.width));
-        setPageWidth((previous) => previous === measured ? previous : measured);
-      }}
+      onLayout={navigation.onViewportLayout}
     >
       {pageWidth > 0 ? (
         <ScrollView
-          ref={scrollRef}
+          ref={navigation.scrollRef}
           horizontal
           pagingEnabled
           directionalLockEnabled
@@ -87,9 +54,10 @@ export function HeroCarousel({
           bounces={false}
           overScrollMode="never"
           showsHorizontalScrollIndicator={false}
-          onScroll={updateActivePage}
-          onMomentumScrollEnd={updateActivePage}
-          onScrollEndDrag={updateActivePage}
+          onContentSizeChange={navigation.onContentSizeChange}
+          onScroll={navigation.onScroll}
+          onMomentumScrollEnd={navigation.onScroll}
+          onScrollEndDrag={navigation.onScroll}
           scrollEventThrottle={16}
           style={[
             { height: heroViewportHeight },
@@ -116,40 +84,17 @@ export function HeroCarousel({
         </ScrollView>
       ) : null}
 
-      {showDesktopArrows && pageWidth > 0 ? (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Previous hero card"
-            accessibilityState={{ disabled: activeIndex === 0 }}
-            disabled={activeIndex === 0}
-            onPress={() => goToPage(activeIndex - 1)}
-            style={[
-              styles.arrow,
-              styles.previousArrow,
-              { backgroundColor: theme.colors.surfaceRaised, top: HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2 - 22 },
-              activeIndex === 0 && styles.arrowDisabled,
-            ]}
-          >
-            <Previous size={21} color={theme.colors.neutralIcon} strokeWidth={2} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Next hero card"
-            accessibilityState={{ disabled: activeIndex >= pages.length - 1 }}
-            disabled={activeIndex >= pages.length - 1}
-            onPress={() => goToPage(activeIndex + 1)}
-            style={[
-              styles.arrow,
-              styles.nextArrow,
-              { backgroundColor: theme.colors.surfaceRaised, top: HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2 - 22 },
-              activeIndex >= pages.length - 1 && styles.arrowDisabled,
-            ]}
-          >
-            <Next size={21} color={theme.colors.neutralIcon} strokeWidth={2} />
-          </Pressable>
-        </>
-      ) : null}
+      <CarouselArrowControls
+        visible={showDesktopArrows && pageWidth > 0}
+        previousEnabled={navigation.canPrevious}
+        nextEnabled={navigation.canNext}
+        name="hero card"
+        size={44}
+        inset={previewSpacing.sm}
+        top={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2 - 22}
+        onPrevious={() => navigation.goToPage(navigation.activePage - 1)}
+        onNext={() => navigation.goToPage(navigation.activePage + 1)}
+      />
 
       <View style={styles.dots}>
         {pages.map((_, index) => (
@@ -157,14 +102,14 @@ export function HeroCarousel({
             key={index}
             accessibilityRole="button"
             accessibilityLabel={`Go to hero card ${index + 1}`}
-            accessibilityState={{ selected: index === activeIndex }}
-            onPress={() => goToPage(index)}
+            accessibilityState={{ selected: index === navigation.activePage }}
+            onPress={() => navigation.goToPage(index)}
             style={styles.dotButton}
           >
             <View
               style={[
                 styles.dot,
-                { backgroundColor: index === activeIndex ? theme.accent.foreground : theme.colors.divider },
+                { backgroundColor: index === navigation.activePage ? theme.accent.foreground : theme.colors.divider },
               ]}
             />
           </Pressable>
@@ -186,18 +131,4 @@ const styles = StyleSheet.create({
   },
   dotButton: { width: 25, height: 22, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  arrow: {
-    position: 'absolute',
-    zIndex: 2,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(0,0,0,0.09)',
-  },
-  previousArrow: { left: previewSpacing.sm },
-  nextArrow: { right: previewSpacing.sm },
-  arrowDisabled: { opacity: 0.35 },
 });

@@ -1,3 +1,11 @@
+## 2026-10-09 — Canonical horizontal carousel interaction ownership
+
+Today Hero and Quick Log Top Picks previously duplicated their horizontal scroll/arrow state. Sharing `carouselPaging.ts` functions did not make the carousels behave consistently: Top Picks guessed the scroll range from item counts and its arrows could be disconnected from the real overflow.
+
+`interaction/scroll/usePreviewCarouselNavigation.ts` is now the canonical scroll-offset/viewport/content-size controller, consumed by **both** `HeroCarousel` and `FoodShelfCarousel`. `components/CarouselArrowControls.tsx` is the shared accessible arrow skeleton. The controller measures `onLayout` and `onContentSizeChange`, clamps destinations against actual overflow, and keeps an initial fallback while awaiting measurements. The small `usePreviewCarouselWheel.web.ts` platform adapter supplies optional desktop vertical-wheel-to-horizontal scrolling for Top Picks and releases normal vertical scrolling at the ends. Native uses the default no-DOM variant; native touch paging remains unchanged. The visual presentations stay distinct: Today keeps full-page cards/dots; Top Picks keeps 120px photo cards and the overlaid logging action.
+
+Desktop camera frame ownership is also corrected: immersive presentation alone uses flex; contained web presentation receives explicit dimensions and its own stacking order above the backdrop. These are source corrections, not yet accepted desktop web/browser/device runtime evidence.
+
 # Modernization Preview — cross-platform hardening matrix
 
 Updated: 2026-10-09

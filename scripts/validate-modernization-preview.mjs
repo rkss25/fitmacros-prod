@@ -441,13 +441,28 @@ if (!failures.length) {
     "Platform.OS === 'web'",
     "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
     'styles.containedFrame',
+    'styles.immersiveFrame',
+    "flexBasis: 'auto'",
+    'style={styles.backdrop}',
   ]) assert(fullScreenCaptureModal.includes(token), `Responsive camera modal missing: ${token}`);
+  if (fullScreenCaptureModal.includes('root: { flex: 1')) {
+    assert(false, 'Capture root must not reuse immersive flex-basis in desktop contained frame.');
+  }
   assert(cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight'),
     'Camera chrome must derive from the actual contained frame.');
-  for (const token of ['scrollSnapType', 'onScroll={updateActivePage}', 'Previous hero card', 'Next hero card']) {
-    assert(heroCarousel.includes(token), `Web carousel navigation missing: ${token}`);
+  for (const token of ['scrollSnapType', 'usePreviewCarouselNavigation', '<CarouselArrowControls', 'onScroll={navigation.onScroll}']) {
+    assert(heroCarousel.includes(token), `Shared hero carousel navigation missing: ${token}`);
   }
-  assert(carouselPaging.includes('resolveHeroPageTarget'), 'Carousel must bound page navigation.');
+  const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
+  const carouselOwner = read('src/modernization-preview/interaction/scroll/usePreviewCarouselNavigation.ts');
+  const carouselArrows = read('src/modernization-preview/components/CarouselArrowControls.tsx');
+  for (const token of ['usePreviewCarouselNavigation', '<CarouselArrowControls', 'onContentSizeChange={navigation.onContentSizeChange}']) {
+    assert(foodShelf.includes(token), `Top Picks must consume the canonical carousel controller: ${token}`);
+  }
+  assert(carouselOwner.includes('resolveCarouselTargetOffset') && carouselArrows.includes('accessibilityLabel'),
+    'Carousel bounds and arrow access must be owned by shared components.');
+  assert(carouselPaging.includes('resolveCarouselPageCount') && carouselPaging.includes('resolveCarouselTargetOffset'),
+    'Shared carousels must use measured overflow bounds.');
   assert(sharedLayoutTest.includes('authenticated workspace'), 'Shared viewport layout tests are required.');
   assert(shells.includes("marginHorizontal: 'auto'"), 'Floating authenticated workspace must be centered.');
 

@@ -47,13 +47,13 @@ export function FullScreenCaptureModal({
             accessibilityRole="button"
             accessibilityLabel="Close camera"
             onPress={onClose}
-            style={StyleSheet.absoluteFill}
+            style={styles.backdrop}
           />
         ) : null}
         <View
           style={[
             styles.root,
-            contained && styles.containedFrame,
+            contained ? styles.containedFrame : styles.immersiveFrame,
             contained && { width: frameWidth, height: frameHeight },
           ]}
           onLayout={(event) => {
@@ -78,12 +78,23 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(7, 9, 8, 0.76)',
     padding: DESKTOP_CAPTURE_GUTTER,
   },
-  root: { flex: 1, backgroundColor: '#0B0D0C', overflow: 'hidden' },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
+  },
+  root: {
+    position: 'relative',
+    backgroundColor: '#0B0D0C',
+    overflow: 'hidden',
+  },
+  // Only the immersive frame participates in flex layout. A desktop camera
+  // frame has concrete dimensions and must never inherit a zero flex basis.
+  immersiveFrame: { flex: 1 },
   containedFrame: {
-    // A fixed-size modal frame must not depend on flex allocation from the
-    // transparent React Native Web Modal portal.
     flexGrow: 0,
     flexShrink: 0,
+    flexBasis: 'auto',
+    zIndex: 1,
     borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.15)',

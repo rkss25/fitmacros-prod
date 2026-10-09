@@ -1,13 +1,13 @@
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { resolveHeroPageIndex, resolveHeroPageTarget } from '../foundation/carouselPaging';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
+import { usePreviewCarouselNavigation } from '../interaction/scroll/usePreviewCarouselNavigation';
 import { previewAuthenticatedSectionGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodTemplate, PreviewQuickLogActionState } from '../state/types';
 import { CircularActionButton } from './Button';
+import { CarouselArrowControls } from './CarouselArrowControls';
 import { SectionHeader } from './Cards';
 import { PreviewSurface } from './PreviewSurface';
 import { FoodThumbnail } from './Records';
@@ -92,40 +92,38 @@ export function FoodShelfCarousel({
 }) {
   const theme = usePreviewTheme();
   const TopPicksIcon = previewIcons.topPicks;
-  const Previous = previewIcons.previous;
-  const Next = previewIcons.next;
-  const scrollRef = useRef<ScrollView>(null);
-  const [viewportWidth, setViewportWidth] = useState(0);
-  const [activePage, setActivePage] = useState(0);
   const { width: screenWidth } = usePreviewViewport().layout;
   const cardStep = 120 + previewSpacing.xs;
-  const pageCount = viewportWidth > 0 ? Math.max(1, Math.ceil(Math.max(0, items.length * cardStep - previewSpacing.xs - viewportWidth) / cardStep) + 1) : 1;
-  const showArrows = Platform.OS === 'web' && screenWidth >= 720 && pageCount > 1;
-  const updatePage = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setActivePage(resolveHeroPageIndex(event.nativeEvent.contentOffset.x, cardStep, pageCount));
-  }, [cardStep, pageCount]);
-  const navigate = useCallback((requested: number) => {
-    const next = resolveHeroPageTarget(requested, pageCount);
-    scrollRef.current?.scrollTo({ x: next * cardStep, y: 0, animated: true });
-    setActivePage(next);
-  }, [cardStep, pageCount]);
+  const navigation = usePreviewCarouselNavigation({
+    step: cardStep,
+    contentWidthFallback: items.length * 120
+      + Math.max(0, items.length - 1) * previewSpacing.xs
+      + previewSpacing.sm,
+    wheelEnabled: Platform.OS === 'web',
+  });
+  const showDesktopArrows = Platform.OS === 'web'
+    && screenWidth >= 720
+    && navigation.pageCount > 1;
 
   if (!items.length) return null;
 
   return (
     <PreviewSurface variant="primary" style={styles.section}>
       <SectionHeader title={title} icon={<TopPicksIcon size={19} color={theme.accent.foreground} />} />
-      <View style={styles.sectionBody} onLayout={(event) => setViewportWidth(Math.round(event.nativeEvent.layout.width))}>
+      <View style={styles.sectionBody}>
         <ScrollView
-          ref={scrollRef}
+          ref={navigation.scrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.carousel}
           decelerationRate="fast"
           snapToInterval={128}
           snapToAlignment="start"
-          onScroll={updatePage}
-          onMomentumScrollEnd={updatePage}
+          onLayout={navigation.onViewportLayout}
+          onContentSizeChange={navigation.onContentSizeChange}
+          onScroll={navigation.onScroll}
+          onMomentumScrollEnd={navigation.onScroll}
+          onScrollEndDrag={navigation.onScroll}
           scrollEventThrottle={16}
           style={Platform.OS === 'web' ? ({ scrollSnapType: 'x proximity' } as any) : undefined}
         >
@@ -140,16 +138,17 @@ export function FoodShelfCarousel({
             />
           ))}
         </ScrollView>
-        {showArrows ? (
-          <>
-            <Pressable accessibilityRole="button" accessibilityLabel="Previous top pick" accessibilityState={{ disabled: activePage === 0 }} disabled={activePage === 0} onPress={() => navigate(activePage - 1)} style={[styles.carouselArrow, styles.carouselPrevious, activePage === 0 && styles.carouselArrowDisabled]}>
-              <Previous size={20} color={theme.colors.neutralIcon} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Next top pick" accessibilityState={{ disabled: activePage >= pageCount - 1 }} disabled={activePage >= pageCount - 1} onPress={() => navigate(activePage + 1)} style={[styles.carouselArrow, styles.carouselNext, activePage >= pageCount - 1 && styles.carouselArrowDisabled]}>
-              <Next size={20} color={theme.colors.neutralIcon} />
-            </Pressable>
-          </>
-        ) : null}
+        <CarouselArrowControls
+          visible={showDesktopArrows}
+          previousEnabled={navigation.canPrevious}
+          nextEnabled={navigation.canNext}
+          onPrevious={() => navigation.goToPage(navigation.activePage - 1)}
+          onNext={() => navigation.goToPage(navigation.activePage + 1)}
+          name="top pick"
+          size={36}
+          inset={previewSpacing.md}
+          top={previewAuthenticatedSectionGeometry.headerToContentGap + 60 - 18}
+        />
       </View>
     </PreviewSurface>
   );
@@ -169,7 +168,7 @@ export function FoodShelfCard({
   onOpenDetails?: () => void;
 }) {
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, Platform.OS === 'web' && ({ scrollSnapAlign: 'start' } as any)]}>
       {onOpenDetails ? (
         <Pressable
           accessibilityRole="button"
@@ -199,10 +198,6 @@ const styles = StyleSheet.create({
     paddingBottom: previewSpacing.sm,
   },
   carousel: { gap: previewSpacing.xs, paddingRight: previewSpacing.sm, paddingBottom: 1 },
-  carouselArrow: { position: 'absolute', top: 48, zIndex: 3, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(0,0,0,0.12)' },
-  carouselPrevious: { left: previewSpacing.md },
-  carouselNext: { right: previewSpacing.md },
-  carouselArrowDisabled: { opacity: 0.35 },
   card: {
     width: 120,
     height: 120,

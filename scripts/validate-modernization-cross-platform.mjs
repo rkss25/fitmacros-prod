@@ -582,11 +582,15 @@ if (exists('src/modernization-preview/components/CameraCaptureShell.tsx')) {
     "Platform.OS === 'web'",
     "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
     'styles.containedFrame',
+    'styles.immersiveFrame',
+    "flexBasis: 'auto'",
+    'style={styles.backdrop}',
     'viewport.baseline.width >= DESKTOP_CAPTURE_BREAKPOINT',
     'viewport.baseline.height >= DESKTOP_CAPTURE_MIN_HEIGHT',
     'DESKTOP_CAPTURE_MAX_WIDTH',
     'DESKTOP_CAPTURE_MAX_HEIGHT',
   ]) if (!captureModal.includes(token)) fail(`Desktop web capture containment missing: ${token}`);
+  if (captureModal.includes('root: { flex: 1')) fail('Contained camera root must not inherit the immersive flex-basis.');
   if (!cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight')) {
     fail('Camera shade geometry must consume the actual contained frame.');
   }
@@ -656,15 +660,31 @@ if (exists('src/modernization-preview/screens/PreviewHomeScreen.tsx')) {
 }
 
 if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
-  const carousel = read('src/modernization-preview/components/HeroCarousel.tsx');
-  const pagingModel = read('src/modernization-preview/foundation/carouselPaging.ts');
-  if (!pagingModel.includes('resolveHeroPageIndex') || !pagingModel.includes('resolveHeroPageTarget')) {
-    fail('Carousel navigation must be bounded by the pure shared paging model.');
+  const hero = read('src/modernization-preview/components/HeroCarousel.tsx');
+  const shelf = read('src/modernization-preview/components/FoodShelf.tsx');
+  const owner = read('src/modernization-preview/interaction/scroll/usePreviewCarouselNavigation.ts');
+  const arrows = read('src/modernization-preview/components/CarouselArrowControls.tsx');
+  const paging = read('src/modernization-preview/foundation/carouselPaging.ts');
+  const wheel = read('src/modernization-preview/interaction/scroll/usePreviewCarouselWheel.web.ts');
+  for (const presentation of [hero, shelf]) {
+    for (const token of ['usePreviewCarouselNavigation', '<CarouselArrowControls', 'ref={navigation.scrollRef}', 'onScroll={navigation.onScroll}', 'onContentSizeChange={navigation.onContentSizeChange}']) {
+      if (!presentation.includes(token)) fail('Carousel must consume the same measured scroll/navigation owner: ' + token);
+    }
   }
-  for (const token of ['HERO_PAGE_SIDE_SPACE = 10', 'HERO_VERTICAL_SHADOW_SPACE = 14', 'const [pageWidth, setPageWidth] = useState(0)', 'setPageWidth((previous) => previous === measured ? previous : measured)', 'pagingEnabled', 'directionalLockEnabled', 'nestedScrollEnabled', 'width: pageWidth', 'paddingHorizontal: HERO_PAGE_SIDE_SPACE', 'paddingVertical: HERO_VERTICAL_SHADOW_SPACE', 'scrollSnapType', 'scrollSnapAlign', 'onScroll={updateActivePage}', 'Previous hero card', 'Next hero card', 'pageVisual', 'marginHorizontal: -HERO_PAGE_SIDE_SPACE', "overflow: 'hidden'", 'previewHomeHeroGeometry', 'heroHeight', 'theme.accent.foreground']) if (!carousel.includes(token)) fail(`Today HeroCarousel working-native-paging/full-width-visual contract is missing: ${token}`);
-  for (const forbidden of ['PanResponder.create', 'snapToInterval={snapDistance}', 'HERO_PAGE_GAP', 'contentWidth', 'pageWidth = contentWidth', 'styles.viewport', 'marginLeft: -HERO_PAGE_SIDE_SPACE', 'marginHorizontal: -HERO_PAGE_SIDE_SPACE }]', "style={{ width: pageWidth, height: heroViewportHeight, overflow: 'hidden' }}", "style={{ height: heroViewportHeight, overflow: 'visible' }}"]) if (carousel.includes(forbidden)) fail(`Today HeroCarousel must keep the known-working viewport/page geometry and must not override ScrollView overflow: ${forbidden}`);
-  if (carousel.includes('previewHeroGeometry')) fail('Today HeroCarousel must use the Home-specific hero footprint.');
+  for (const token of ['pagingEnabled', 'directionalLockEnabled', 'nestedScrollEnabled', 'HERO_PAGE_SIDE_SPACE', 'HERO_VERTICAL_SHADOW_SPACE', 'scrollSnapType', 'scrollSnapAlign', 'pageVisual', 'previewHomeHeroGeometry']) {
+    if (!hero.includes(token)) fail('Today hero paging/presentation must remain intact: ' + token);
+  }
+  for (const token of ['snapToInterval={128}', 'FoodLogActionButton', 'FoodThumbnail', 'scrollSnapType', 'wheelEnabled:']) {
+    if (!shelf.includes(token)) fail('Top Picks shelf presentation and desktop gestures must remain intact: ' + token);
+  }
+  for (const token of ['measuredContentWidth', 'onViewportLayout', 'resolveCarouselPageCount', 'resolveCarouselTargetOffset', 'goToPage']) {
+    if (!owner.includes(token)) fail('Canonical carousel scroll model missing: ' + token);
+  }
+  if (!arrows.includes('accessibilityLabel') || !wheel.includes('passive: false')) fail('Accessible carousel arrows and mouse-wheel navigation are required.');
+  if (!paging.includes('resolveCarouselPageCount') || !paging.includes('resolveCarouselTargetOffset')) fail('Carousel paging bounds must use measured extent.');
+  if (hero.includes('PanResponder.create') || shelf.includes('PanResponder.create')) fail('Carousels must not add competing pan gesture owners.');
 }
+
 if (exists('src/modernization-preview/components/Shells.tsx')) {
   const shells = read('src/modernization-preview/components/Shells.tsx');
   if (!shells.includes("marginHorizontal: 'auto'") || !shells.includes("width: '100%'")) {

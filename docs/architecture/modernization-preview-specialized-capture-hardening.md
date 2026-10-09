@@ -1,3 +1,9 @@
+## 2026-10-09 — Desktop capture regression: fixed-frame flex ownership
+
+The previous desktop capture wrapper could open the scrim while collapsing its frame. Its shared root kept `flex: 1` (zero flex basis) while the contained variant set only `flexGrow: 0` and `flexShrink: 0`. Height props alone do not reliably restore a zero-basis flex item. `FullScreenCaptureModal` now assigns flex sizing **only** to the immersive branch; the contained branch owns explicit width/height and `flexBasis: 'auto'`, with a foreground stacking layer above the backdrop. The Photo and Barcode camera internals, provider lifecycle, and native/mobile immersive experience remain untouched.
+
+The verified source-level acceptance includes a dedicated regression guard for removing `root: { flex: 1 }`. Actual desktop browser camera rendering, permission, Barcode scanning and Photo capture require fresh runtime evidence and must not be relabeled passed.
+
 # Modernization Preview — MP-IH5 Camera, Barcode and Voice hardening
 
 > Historical phase record; the previous focus-lift references below were superseded by the 2026-10-08 shared keyboard-safe containment correction. MP-IH6 later completed the shared modal focus trap, trigger restoration, initial-focus policy, background isolation and shared accessibility semantics documented in `modernization-preview-modal-accessibility-hardening.md`.

@@ -1,3 +1,9 @@
+## 2026-10-09 — Replaced duplicate carousel controllers
+
+Retired Hero and Top Picks' separate scroll/page navigation state. Both now consume the measured shared carousel controller and arrow component, preserving each presentation and its interactions.
+
+The camera's common frame no longer has an immersive-only flex basis. The immersive variant retains its original flex behavior; the contained desktop variant uses explicit dimensions and automatic flex basis. No camera, food or product capability was removed.
+
 ## 2026-10-09 — Capture modal sizing correction
 
 Retired the desktop capture frame's `flex: 0` layout dependency. No capture functionality, food actions, carousel content, or production features were removed.

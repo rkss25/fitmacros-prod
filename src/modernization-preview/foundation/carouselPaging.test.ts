@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveHeroPageIndex, resolveHeroPageTarget } from './carouselPaging';
+import { resolveCarouselPageCount, resolveCarouselTargetOffset, resolveHeroPageIndex, resolveHeroPageTarget } from './carouselPaging';
 
 describe('shared hero carousel paging', () => {
   it('reads the current page from an actual horizontal scroll offset', () => {
@@ -22,4 +22,14 @@ describe('shared hero carousel paging', () => {
     expect(resolveHeroPageTarget(8, 3)).toBe(2);
     expect(resolveHeroPageTarget(1, 0)).toBe(0);
   });
+  it('uses real content/viewport overflow for partial-width card shelves', () => {
+    expect(resolveCarouselPageCount(896, 620, 128)).toBe(4);
+    expect(resolveCarouselPageCount(620, 620, 128)).toBe(1);
+    expect(resolveCarouselPageCount(0, 0, 128)).toBe(1);
+    expect(resolveCarouselPageCount(1300, 650, 650)).toBe(2);
+    expect(resolveCarouselTargetOffset(3, 128, 276)).toBe(276);
+    expect(resolveCarouselTargetOffset(9, 128, 276)).toBe(276);
+    expect(resolveCarouselTargetOffset(-1, 128, 276)).toBe(0);
+  });
+
 });
