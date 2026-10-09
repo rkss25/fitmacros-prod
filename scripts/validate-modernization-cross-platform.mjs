@@ -704,6 +704,13 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
     if (!owner.includes(token)) fail('Canonical carousel scroll model missing: ' + token);
   }
   if (!arrows.includes('accessibilityLabel') || !wheel.includes('passive: false')) fail('Accessible carousel arrows and mouse-wheel navigation are required.');
+  if (!hero.includes('edgeOverlap={showDesktopArrows}')
+      || !hero.includes('showDesktopArrows && styles.webEdgeOverlap')
+      || !arrows.includes('edgeOverlap ? -size / 2 : inset')) {
+    fail('Web hero arrow controls must remain half outside the unclipped card edge.');
+  }
+  if (shelf.includes('edgeOverlap=')) fail('Top Picks must keep its original inset arrow placement.');
+
   if (!paging.includes('resolveCarouselPageCount') || !paging.includes('resolveCarouselTargetOffset')) fail('Carousel paging bounds must use measured extent.');
   if (hero.includes('PanResponder.create') || shelf.includes('PanResponder.create')) fail('Carousels must not add competing pan gesture owners.');
 }

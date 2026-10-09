@@ -52,6 +52,16 @@ describe('shared Preview viewport interaction layout', () => {
     expect(hero).toContain('usePreviewCarouselNavigation');
     expect(shelf).toContain('usePreviewCarouselNavigation');
     expect(hero).toContain('<CarouselArrowControls');
+    expect(hero).toContain('edgeOverlap={showDesktopArrows}');
+    expect(hero).toContain('showDesktopArrows && styles.webEdgeOverlap');
+    expect(hero).toContain("webEdgeOverlap: { overflow: 'visible' }");
+    const arrows = read('src/modernization-preview/components/CarouselArrowControls.tsx');
+    expect(arrows).toContain('edgeOverlap = false');
+    expect(arrows).toContain('edgeOverlap ? -size / 2 : inset');
+    expect(arrows).toContain('{ left: horizontalInset }');
+    expect(arrows).toContain('{ right: horizontalInset }');
+    expect(shelf).not.toContain('edgeOverlap=');
+
     expect(shelf).toContain('<CarouselArrowControls');
     expect(hero).toContain('pagingEnabled');
     expect(shelf).toContain('snapToInterval={128}');

@@ -12,6 +12,7 @@ export function CarouselArrowControls({
   name,
   size = 44,
   inset = 8,
+  edgeOverlap = false,
   top,
 }: {
   visible: boolean;
@@ -22,11 +23,14 @@ export function CarouselArrowControls({
   name: string;
   size?: number;
   inset?: number;
+  /** Center each circular arrow on its host's edge (half outside). */
+  edgeOverlap?: boolean;
   top: number;
 }) {
   const theme = usePreviewTheme();
   const Previous = previewIcons.previous;
   const Next = previewIcons.next;
+  const horizontalInset = edgeOverlap ? -size / 2 : inset;
 
   if (!visible) return null;
 
@@ -47,7 +51,7 @@ export function CarouselArrowControls({
         accessibilityState={{ disabled: !previousEnabled }}
         disabled={!previousEnabled}
         onPress={onPrevious}
-        style={[styles.arrow, buttonStyle, { left: inset }, !previousEnabled && styles.disabled]}
+        style={[styles.arrow, buttonStyle, { left: horizontalInset }, !previousEnabled && styles.disabled]}
       >
         <Previous size={Math.round(size * 0.5)} color={theme.colors.neutralIcon} strokeWidth={2} />
       </Pressable>
@@ -57,7 +61,7 @@ export function CarouselArrowControls({
         accessibilityState={{ disabled: !nextEnabled }}
         disabled={!nextEnabled}
         onPress={onNext}
-        style={[styles.arrow, buttonStyle, { right: inset }, !nextEnabled && styles.disabled]}
+        style={[styles.arrow, buttonStyle, { right: horizontalInset }, !nextEnabled && styles.disabled]}
       >
         <Next size={Math.round(size * 0.5)} color={theme.colors.neutralIcon} strokeWidth={2} />
       </Pressable>

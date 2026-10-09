@@ -1,3 +1,7 @@
+## 2026-10-09 — No removals for web hero edge-overlap adjustment
+
+No components or capabilities were deleted. The existing shared `CarouselArrowControls` accepts a presentation-only, optional `edgeOverlap` prop consumed by `HeroCarousel` on desktop web. Top Picks and non-web/native presentation are unchanged.
+
 ## 2026-10-09 — Retired web full-window capture portal
 
 The web capture branch no longer renders a React Native Web full-window `Modal` with conditional transparency/presentation style. The single `FullScreenCaptureModal` owner now mounts an inline overlay within `PreviewRoot` for web, while its native `Modal` branch remains unchanged. The earlier frame-only flex correction proved insufficient on desktop web and is superseded by root-relative overlay ownership.

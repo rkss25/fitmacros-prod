@@ -466,6 +466,13 @@ if (!failures.length) {
   const foodShelf = read('src/modernization-preview/components/FoodShelf.tsx');
   const carouselOwner = read('src/modernization-preview/interaction/scroll/usePreviewCarouselNavigation.ts');
   const carouselArrows = read('src/modernization-preview/components/CarouselArrowControls.tsx');
+  assert(heroCarousel.includes('edgeOverlap={showDesktopArrows}')
+    && heroCarousel.includes('showDesktopArrows && styles.webEdgeOverlap')
+    && carouselArrows.includes('edgeOverlap ? -size / 2 : inset'),
+    'Desktop hero arrows must sit half outside card edges without clipping.');
+  assert(!foodShelf.includes('edgeOverlap='),
+    'Top Picks arrow positioning must remain unchanged.');
+
   for (const token of ['usePreviewCarouselNavigation', '<CarouselArrowControls', 'onContentSizeChange={navigation.onContentSizeChange}']) {
     assert(foodShelf.includes(token), `Top Picks must consume the canonical carousel controller: ${token}`);
   }

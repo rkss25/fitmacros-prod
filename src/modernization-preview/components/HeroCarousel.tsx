@@ -40,7 +40,7 @@ export function HeroCarousel({
   return (
     <View
       accessibilityLabel={accessibilityLabel}
-      style={[styles.root, { minHeight: heroViewportHeight + 22 }]}
+      style={[styles.root, showDesktopArrows && styles.webEdgeOverlap, { minHeight: heroViewportHeight + 22 }]}
       onLayout={navigation.onViewportLayout}
     >
       {pageWidth > 0 ? (
@@ -91,6 +91,7 @@ export function HeroCarousel({
         name="hero card"
         size={44}
         inset={previewSpacing.sm}
+        edgeOverlap={showDesktopArrows}
         top={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2 - 22}
         onPrevious={() => navigation.goToPage(navigation.activePage - 1)}
         onNext={() => navigation.goToPage(navigation.activePage + 1)}
@@ -121,6 +122,9 @@ export function HeroCarousel({
 
 const styles = StyleSheet.create({
   root: { width: '100%', position: 'relative', overflow: 'hidden' },
+  // Desktop-only: the slide ScrollView still clips slides, while arrows can
+  // extend half their diameter outside the visible hero card edges.
+  webEdgeOverlap: { overflow: 'visible' },
   pageVisual: { flex: 1, marginHorizontal: -HERO_PAGE_SIDE_SPACE },
   dots: {
     minHeight: 22,

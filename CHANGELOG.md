@@ -1,3 +1,10 @@
+## 2026-10-09 — Desktop hero carousel arrows straddle the card edges
+
+- On desktop web only, the shared carousel arrow control now supports an optional half-overlap position: each 44px circular button is centered on its respective Today hero card edge, with 22px outside and 22px inside.
+- The Today hero wrapper permits this deliberate visual overflow while its horizontal ScrollView continues to clip the slides. The same shared arrow primitive remains consumed by Top Picks without opting into edge overlap, preserving its existing inset buttons.
+- No changes to paging, carousel content, focus/keyboard, camera, native iOS/Android, or mobile web navigation. Added source regression assertions for the web-only opt-in, overflow safety, and unaffected Top Picks.
+- Browser visual acceptance remains pending; source assertions do not prove rendered geometry.
+
 ## 2026-10-09 — Camera contained in actual Preview workspace on web
 
 - Replaced the unreliable full-window React Native Web capture Modal portal with an inline, root-relative shared capture overlay for both desktop web and mobile web/PWA.
