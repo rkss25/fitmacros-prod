@@ -1,3 +1,7 @@
+## 2026-10-09 — Top Picks interior arrow inset retired on desktop web
+
+The desktop-web Top Picks arrow placement no longer positions navigation directly over the last food card. Both arrows now reuse the shared edge-overlap presentation at the section boundary. The original inset behavior remains supported by the shared component and is unchanged in other contexts. No navigation capability or content was removed.
+
 ## 2026-10-09 — No removals for web hero edge-overlap adjustment
 
 No components or capabilities were deleted. The existing shared `CarouselArrowControls` accepts a presentation-only, optional `edgeOverlap` prop consumed by `HeroCarousel` on desktop web. Top Picks and non-web/native presentation are unchanged.

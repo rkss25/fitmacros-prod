@@ -470,8 +470,12 @@ if (!failures.length) {
     && heroCarousel.includes('showDesktopArrows && styles.webEdgeOverlap')
     && carouselArrows.includes('edgeOverlap ? -size / 2 : inset'),
     'Desktop hero arrows must sit half outside card edges without clipping.');
-  assert(!foodShelf.includes('edgeOverlap='),
-    'Top Picks arrow positioning must remain unchanged.');
+  assert(foodShelf.includes('edgeOverlap={showDesktopArrows}')
+    && foodShelf.includes('showDesktopArrows && styles.webEdgeOverlap')
+    && foodShelf.includes("styles.section, showDesktopArrows && styles.webEdgeOverlap"),
+    'Top Picks navigation must straddle the outer desktop-web section edges instead of covering food images.');
+  assert(foodShelf.includes("Platform.OS === 'web'") && foodShelf.includes("webEdgeOverlap: { overflow: 'visible' }"),
+    'Mobile/native Top Picks must keep the unchanged clipped section layout.');
 
   for (const token of ['usePreviewCarouselNavigation', '<CarouselArrowControls', 'onContentSizeChange={navigation.onContentSizeChange}']) {
     assert(foodShelf.includes(token), `Top Picks must consume the canonical carousel controller: ${token}`);

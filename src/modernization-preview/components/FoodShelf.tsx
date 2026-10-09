@@ -108,7 +108,7 @@ export function FoodShelfCarousel({
   if (!items.length) return null;
 
   return (
-    <PreviewSurface variant="primary" style={styles.section}>
+    <PreviewSurface variant="primary" style={[styles.section, showDesktopArrows && styles.webEdgeOverlap]}>
       <SectionHeader title={title} icon={<TopPicksIcon size={19} color={theme.accent.foreground} />} />
       <View style={styles.sectionBody}>
         <ScrollView
@@ -147,6 +147,7 @@ export function FoodShelfCarousel({
           name="top pick"
           size={36}
           inset={previewSpacing.md}
+          edgeOverlap={showDesktopArrows}
           top={previewAuthenticatedSectionGeometry.headerToContentGap + 60 - 18}
         />
       </View>
@@ -191,6 +192,9 @@ const styles = StyleSheet.create({
     width: '100%',
     overflow: 'hidden',
   },
+  // Keep card scrolling clipped by its ScrollView, but allow desktop web
+  // navigation buttons to straddle the outer section edges.
+  webEdgeOverlap: { overflow: 'visible' },
   sectionBody: {
     position: 'relative',
     paddingHorizontal: previewSpacing.md,

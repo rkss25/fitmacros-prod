@@ -1,3 +1,9 @@
+## 2026-10-09 — Top Picks desktop navigation aligned to section edges
+
+- Moved the existing 36px Top Picks carousel arrows from their previous 16px interior inset to the **outer edges of the Top Picks section** on desktop web, reusing the same optional 50/50 half-overlap positioning provided by the shared CarouselArrowControls.
+- Enabled overflow visibility only when desktop-web navigation is present. The FoodShelf horizontal ScrollView continues to clip its card content normally; the food cards, quick-log buttons, existing swipe/wheel navigation, and shared carousel controller remain unchanged.
+- No native iOS/Android or narrow mobile-web changes. Extended the existing source/architecture regression checks to assert correct ownership and placement. Actual browser acceptance remains pending.
+
 ## 2026-10-09 — Desktop hero carousel arrows straddle the card edges
 
 - On desktop web only, the shared carousel arrow control now supports an optional half-overlap position: each 44px circular button is centered on its respective Today hero card edge, with 22px outside and 22px inside.

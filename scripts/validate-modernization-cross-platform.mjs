@@ -709,7 +709,14 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
       || !arrows.includes('edgeOverlap ? -size / 2 : inset')) {
     fail('Web hero arrow controls must remain half outside the unclipped card edge.');
   }
-  if (shelf.includes('edgeOverlap=')) fail('Top Picks must keep its original inset arrow placement.');
+  if (!shelf.includes('edgeOverlap={showDesktopArrows}')
+      || !shelf.includes('showDesktopArrows && styles.webEdgeOverlap')
+      || !shelf.includes("styles.section, showDesktopArrows && styles.webEdgeOverlap")) {
+    fail('Top Picks desktop navigation must straddle the outer section edge rather than overlap food cards.');
+  }
+  if (!shelf.includes("Platform.OS === 'web'") || !shelf.includes("webEdgeOverlap: { overflow: 'visible' }")) {
+    fail('Top Picks edge-overlap presentation must remain desktop-web-only.');
+  }
 
   if (!paging.includes('resolveCarouselPageCount') || !paging.includes('resolveCarouselTargetOffset')) fail('Carousel paging bounds must use measured extent.');
   if (hero.includes('PanResponder.create') || shelf.includes('PanResponder.create')) fail('Carousels must not add competing pan gesture owners.');

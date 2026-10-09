@@ -60,7 +60,13 @@ describe('shared Preview viewport interaction layout', () => {
     expect(arrows).toContain('edgeOverlap ? -size / 2 : inset');
     expect(arrows).toContain('{ left: horizontalInset }');
     expect(arrows).toContain('{ right: horizontalInset }');
-    expect(shelf).not.toContain('edgeOverlap=');
+    expect(shelf).toContain('edgeOverlap={showDesktopArrows}');
+    expect(shelf).toContain('showDesktopArrows && styles.webEdgeOverlap');
+    expect(shelf).toContain("webEdgeOverlap: { overflow: 'visible' }");
+    expect(shelf).toContain("Platform.OS === 'web'");
+    expect(shelf).toContain("styles.section, showDesktopArrows && styles.webEdgeOverlap");
+    expect(shelf).toContain('size={36}');
+    expect(shelf).toContain('onScroll={navigation.onScroll}');
 
     expect(shelf).toContain('<CarouselArrowControls');
     expect(hero).toContain('pagingEnabled');
