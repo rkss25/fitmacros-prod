@@ -14,6 +14,9 @@ describe('shared Preview viewport interaction layout', () => {
     expect(modal).toContain("presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}");
     expect(modal).toContain('styles.containedOverlay');
     expect(modal).toContain('styles.containedFrame');
+    expect(modal).toContain("height: '100%'");
+    expect(modal).toContain('flexGrow: 0');
+    expect(modal).not.toContain('flex: 0,');
     expect(modal).toContain('DESKTOP_CAPTURE_MAX_WIDTH = 640');
     expect(modal).toContain('DESKTOP_CAPTURE_MAX_HEIGHT = 820');
     expect(camera).toContain('const frameHeight = contained ? modalHeight : stableCameraViewportHeight;');
@@ -39,6 +42,16 @@ describe('shared Preview viewport interaction layout', () => {
       'scrollRef.current?.scrollTo',
     ]) expect(carousel).toContain(token);
     expect(carousel).not.toContain('PanResponder.create');
+  });
+
+  it('makes Top Picks navigable on desktop through the shared carousel paging model', () => {
+    const shelf = read('src/modernization-preview/components/FoodShelf.tsx');
+    expect(shelf).toContain('resolveHeroPageIndex');
+    expect(shelf).toContain('resolveHeroPageTarget');
+    expect(shelf).toContain('ref={scrollRef}');
+    expect(shelf).toContain('accessibilityLabel="Previous top pick"');
+    expect(shelf).toContain('accessibilityLabel="Next top pick"');
+    expect(shelf).toContain("scrollSnapType: 'x proximity'");
   });
 
   it('keeps scroll assistant and floating overlays centered inside the authenticated workspace', () => {

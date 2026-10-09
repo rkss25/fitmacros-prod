@@ -1,3 +1,7 @@
+## 2026-10-09 — Capture modal sizing correction
+
+Retired the desktop capture frame's `flex: 0` layout dependency. No capture functionality, food actions, carousel content, or production features were removed.
+
 ## 2026-10-09 — Retired failed Voice typing-only modal shrinking
 
 The previous `typingComposerVisible` branch, `voiceCanvasCompact` styling, and conditional removal of `voiceModalMinHeight`/`contentFill` were retired after the user's actual iPhone screenshot showed a shortened blank modal with the input hidden behind the keyboard. The full shared modal height contract is restored for Voice typing and recording. No Voice capture, transcription, processing, or input capability was removed.

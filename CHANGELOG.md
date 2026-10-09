@@ -1,3 +1,9 @@
+## 2026-10-09 — Desktop capture frame and Top Picks regression correction
+
+- Give the transparent web camera modal a definite full-window overlay size and prevent its bounded camera frame from relying on flex allocation. Keep the native/mobile immersive path unchanged.
+- Make Top Picks navigable on desktop web with previous/next controls and horizontal scroll-position tracking, reusing the existing canonical carousel paging functions rather than creating a second paging algorithm. Preserve touch/native swipe and food actions.
+- Add focused architecture regression checks. Camera rendering and browser interactions still require runtime confirmation.
+
 ## 2026-10-09 — Shared web viewport, camera, carousel, and keyboard correction
 
 - Replaced desktop web's browser-wide Camera/Barcode presentation with a bounded, centered shared capture modal (640px maximum width, 820px maximum height, with responsive gutters). Mobile web/PWA and native retain the existing immersive full-screen camera. Camera shade and footer controls now derive from the actual captured frame instead of full-window height when contained.

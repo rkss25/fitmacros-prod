@@ -71,7 +71,8 @@ export function FullScreenCaptureModal({
 const styles = StyleSheet.create({
   fullScreenOverlay: { flex: 1 },
   containedOverlay: {
-    flex: 1,
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(7, 9, 8, 0.76)',
@@ -79,7 +80,10 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1, backgroundColor: '#0B0D0C', overflow: 'hidden' },
   containedFrame: {
-    flex: 0,
+    // A fixed-size modal frame must not depend on flex allocation from the
+    // transparent React Native Web Modal portal.
+    flexGrow: 0,
+    flexShrink: 0,
     borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.15)',
