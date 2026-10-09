@@ -1,3 +1,9 @@
+## 2026-10-09 — Retired per-consumer carousel sizes and web scroll-without-capacity
+
+Removed the public `size` override from `CarouselArrowControls` and the separate 44px Today / 36px Top Picks button declarations. Both consumers now use one 36px token and provide only their presentation center line. The existing half-overlap capability remains web-only.
+
+Replaced the web focus provider's unconditional `owner.scrollBy` behavior with measured scroll-capacity negotiation through its shared `PreviewFocusScrollView`. No feature, camera path, audio processing, native focus owner, or production implementation was deleted.
+
 ## 2026-10-09 — Top Picks interior arrow inset retired on desktop web
 
 The desktop-web Top Picks arrow placement no longer positions navigation directly over the last food card. Both arrows now reuse the shared edge-overlap presentation at the section boundary. The original inset behavior remains supported by the shared component and is unchanged in other contexts. No navigation capability or content was removed.

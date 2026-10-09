@@ -65,7 +65,14 @@ describe('shared Preview viewport interaction layout', () => {
     expect(shelf).toContain("webEdgeOverlap: { overflow: 'visible' }");
     expect(shelf).toContain("Platform.OS === 'web'");
     expect(shelf).toContain("styles.section, showDesktopArrows && styles.webEdgeOverlap");
-    expect(shelf).toContain('size={36}');
+    const tokens = read('src/modernization-preview/foundation/tokens.ts');
+    expect(tokens).toContain('carouselNavigation: 36');
+    expect(arrows).toContain('previewControlSizes.carouselNavigation');
+    expect(arrows).not.toContain('size?: number');
+    expect(hero).toContain('centerY={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2}');
+    expect(shelf).toContain('centerY={previewAuthenticatedSectionGeometry.headerToContentGap + 60}');
+    expect(hero).not.toContain('size={44}');
+    expect(shelf).not.toContain('size={36}');
     expect(shelf).toContain('onScroll={navigation.onScroll}');
 
     expect(shelf).toContain('<CarouselArrowControls');

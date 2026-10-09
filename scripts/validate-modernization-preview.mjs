@@ -406,7 +406,7 @@ if (!failures.length) {
     'viewport.safeVisibleRect',
     'intersectPreviewFocusRects',
     'resolvePreviewFocusRevealDelta',
-    'owner.scrollBy',
+    'owner.scrollToOffset',
     'PREVIEW_ACTIVE_SCROLL_SETTLE_MS',
   ]) assert(focusProviderWeb.includes(token), `MP-IH3 web focus provider missing ownership: ${token}`);
 
@@ -430,11 +430,24 @@ if (!failures.length) {
   assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
     'The failed Voice typing-only modal shrink must remain retired.');
 
-  for (const token of ['registerFocusSurface', 'notifySurfacesAfterScroll', 'owner.scrollBy']) {
+  for (const token of ['registerFocusSurface', 'notifySurfacesAfterScroll', 'owner.scrollToOffset']) {
     assert(focusProviderWeb.includes(token), `Web modal residual focus reveal missing: ${token}`);
   }
   assert(focusModel.includes('prioritizeFieldInOverflowingSurface'),
     'A tall modal must prioritize its focused field in a shortened keyboard-visible viewport.');
+  const webFocusScroll = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx');
+  for (const token of ['ensureScrollCapacity', 'extraBottomRef', 'paddingBottom: originalBottom + extraBottom', 'resetScrollCapacity: clearFocusCapacity']) {
+    assert(webFocusScroll.includes(token), `Shared web scroll capacity missing: ${token}`);
+  }
+  for (const token of ['resolvePreviewFocusScrollCapacity', 'owner.ensureScrollCapacity(targetOffset)', 'owner.scrollToOffset(targetOffset)']) {
+    assert(focusProviderWeb.includes(token), `Measured web focus reveal missing: ${token}`);
+  }
+  assert(focusModel.includes('resolvePreviewFocusScrollCapacity')
+    && focusModelTest.includes('adds only the actual missing scroll range'),
+    'Web focus must calculate minimum transient scroll space, never whole keyboard height.');
+  assert(overlays.includes('webSessionHeight')
+    && overlays.includes('height: Math.min(webSessionHeight, normalMaxHeight)'),
+    'Web composer must preserve its measured pre-keyboard geometry while its body scrolls.');
   assert(overlays.includes('active={keyboardVisible}'),
     'Shared floating modal focus reveal must run on mobile web and native.');
   for (const token of [
@@ -482,6 +495,16 @@ if (!failures.length) {
   }
   assert(carouselOwner.includes('resolveCarouselTargetOffset') && carouselArrows.includes('accessibilityLabel'),
     'Carousel bounds and arrow access must be owned by shared components.');
+  const sizingTokens = read('src/modernization-preview/foundation/tokens.ts');
+  assert(sizingTokens.includes('carouselNavigation: 36')
+    && carouselArrows.includes('previewControlSizes.carouselNavigation'),
+    'Carousel arrows must use one canonical 36px size from shared tokens.');
+  assert(!carouselArrows.includes('size?: number')
+    && !heroCarousel.includes('size={44}')
+    && !foodShelf.includes('size={36}')
+    && heroCarousel.includes('centerY={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2}')
+    && foodShelf.includes('centerY={previewAuthenticatedSectionGeometry.headerToContentGap + 60}'),
+    'Carousel consumers must not set their own arrow diameters or size-dependent top offsets.');
   assert(carouselPaging.includes('resolveCarouselPageCount') && carouselPaging.includes('resolveCarouselTargetOffset'),
     'Shared carousels must use measured overflow bounds.');
   assert(sharedLayoutTest.includes('authenticated workspace'), 'Shared viewport layout tests are required.');

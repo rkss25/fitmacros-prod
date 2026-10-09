@@ -181,7 +181,20 @@ if (exists('src/modernization-preview/interaction/focus/PreviewFocusRevealSurfac
 }
 if (exists('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx')) {
   const focusProviderWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
-  for (const token of ['document.activeElement', 'ownersRef', 'viewport.safeVisibleRect', 'owner.scrollBy', 'PREVIEW_ACTIVE_SCROLL_SETTLE_MS', 'registerFocusSurface', 'notifySurfacesAfterScroll']) {
+  const scrollWeb = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx');
+  const focusGeometry = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
+  const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  for (const token of ['extraBottomRef', 'ensureScrollCapacity', 'paddingBottom: originalBottom + extraBottom', 'resetScrollCapacity: clearFocusCapacity']) {
+    if (!scrollWeb.includes(token)) fail(`Web focus scroll owner lacks transient measured capacity: ${token}`);
+  }
+  for (const token of ['resolvePreviewFocusScrollCapacity', 'owner.ensureScrollCapacity(targetOffset)', 'owner.scrollToOffset(targetOffset)']) {
+    if (!focusProviderWeb.includes(token)) fail(`Web focus provider lacks scroll-first behavior: ${token}`);
+  }
+  if (!focusGeometry.includes('resolvePreviewFocusScrollCapacity')) fail('Shared focus model must own the scroll capacity calculation.');
+  if (!overlays.includes('webSessionHeight') || !overlays.includes('height: Math.min(webSessionHeight, normalMaxHeight)')) {
+    fail('Web modal session height must remain stable during keyboard focus, matching production behavior.');
+  }
+  for (const token of ['document.activeElement', 'ownersRef', 'viewport.safeVisibleRect', 'owner.scrollToOffset', 'PREVIEW_ACTIVE_SCROLL_SETTLE_MS', 'registerFocusSurface', 'notifySurfacesAfterScroll']) {
     if (!focusProviderWeb.includes(token)) fail(`MP-IH3 web focus provider is missing required ownership: ${token}`);
   }
 }
@@ -704,6 +717,17 @@ if (exists('src/modernization-preview/components/HeroCarousel.tsx')) {
     if (!owner.includes(token)) fail('Canonical carousel scroll model missing: ' + token);
   }
   if (!arrows.includes('accessibilityLabel') || !wheel.includes('passive: false')) fail('Accessible carousel arrows and mouse-wheel navigation are required.');
+  const sizingTokens = read('src/modernization-preview/foundation/tokens.ts');
+  if (!sizingTokens.includes('carouselNavigation: 36') || !arrows.includes('previewControlSizes.carouselNavigation')) {
+    fail('One canonical shared 36px carousel arrow size is required.');
+  }
+  if (arrows.includes('size?: number') || hero.includes('size={44}') || shelf.includes('size={36}')) {
+    fail('Hero and Top Picks cannot override canonical carousel arrow sizing.');
+  }
+  if (!hero.includes('centerY={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2}')
+      || !shelf.includes('centerY={previewAuthenticatedSectionGeometry.headerToContentGap + 60}')) {
+    fail('Carousel arrows must use shared size-independent vertical centering.');
+  }
   if (!hero.includes('edgeOverlap={showDesktopArrows}')
       || !hero.includes('showDesktopArrows && styles.webEdgeOverlap')
       || !arrows.includes('edgeOverlap ? -size / 2 : inset')) {

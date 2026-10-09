@@ -1,3 +1,13 @@
+## 2026-10-09 — Production-aligned web focus scroll capacity
+
+Production `BottomComposer` preserves its established sheet geometry during keyboard-only changes and scrolls the focused input within the composer body. Modernization Preview already used one viewport and focus model, but the web scroll owner lacked a way to extend its scrollable content when a focused field was below the keyboard and beyond the natural scroll extent. Its prior `scrollBy` request could have no effect; the residual focus reveal then translated the entire modal.
+
+The shared Preview web `PreviewFocusScrollView` now owns **transient React-managed bottom content padding**, exactly the missing scroll distance calculated by `resolvePreviewFocusScrollCapacity`. `PreviewFocusVisibilityProvider.web` measures the actual focused input and the intersection of the scroll owner with the safe visible viewport. It requests internal scrolling first, extends the scroll content only when its measured natural extent is insufficient, then retries scrolling after the content update before asking the existing shared non-scroll reveal surface for any residual correction. The transient padding resets when keyboard visibility ends. The browser DOM is not mutated directly, and neither Voice nor Manual Entry contains new keyboard logic.
+
+`ModalComposerShell` also retains its measured *web session height* while the keyboard is visible, so adding scroll capacity cannot enlarge the modal. Modal baseline sizing, focus owner geometry, and input scrolling remain separate responsibilities. The existing native focus provider, Barcode footer reveal, scrolling screens, root viewport/page-pan policy, and product functionality are unchanged.
+
+This is **source behavior**, supported by focused pure-model and architecture checks. Real iOS Safari/PWA input-focus acceptance (including keyboard open, close, orientation, switching fields, and bottom navigation coverage), Android, and desktop browser results remain pending.
+
 # Modernization Preview — MP-IH3 focused-control visibility contract
 
 > Historical MP-IH3 phase record updated with the current shared-owner result. The original `PreviewFocusVisibilityLift` implementation was retired; non-scroll surfaces now use the generic `PreviewFocusRevealSurface` while scrollable pages/modals use `PreviewFocusScrollView`. Current migration status is also recorded in `modernization-preview-shared-focus-migration.md`.

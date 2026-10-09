@@ -145,10 +145,8 @@ export function FoodShelfCarousel({
           onPrevious={() => navigation.goToPage(navigation.activePage - 1)}
           onNext={() => navigation.goToPage(navigation.activePage + 1)}
           name="top pick"
-          size={36}
-          inset={previewSpacing.md}
           edgeOverlap={showDesktopArrows}
-          top={previewAuthenticatedSectionGeometry.headerToContentGap + 60 - 18}
+          centerY={previewAuthenticatedSectionGeometry.headerToContentGap + 60}
         />
       </View>
     </PreviewSurface>

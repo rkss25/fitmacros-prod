@@ -51,6 +51,27 @@ export function resolvePreviewFocusRevealDelta(
 
 
 
+/**
+ * Determine the minimum temporary bottom capacity that lets a scroll body
+ * expose an obscured field without moving the whole modal. No fixed keyboard
+ * height is added. The resulting offset is clamped by actual scroll extent.
+ */
+export function resolvePreviewFocusScrollCapacity(
+  currentOffset: number,
+  revealDelta: number,
+  scrollHeight: number,
+  viewportHeight: number,
+): Readonly<{ targetOffset: number; extraBottom: number }> {
+  const current = Math.max(0, Number(currentOffset) || 0);
+  const delta = Number.isFinite(revealDelta) ? revealDelta : 0;
+  const desired = Math.max(0, current + delta);
+  const actualExtent = Math.max(0, (Number(scrollHeight) || 0) - (Number(viewportHeight) || 0));
+  return {
+    targetOffset: desired,
+    extraBottom: Math.max(0, desired - actualExtent),
+  };
+}
+
 /** Clamp a native reveal to real scroll content instead of adding keyboard padding. */
 export function resolvePreviewFocusScrollOffset(
   currentOffset: number,

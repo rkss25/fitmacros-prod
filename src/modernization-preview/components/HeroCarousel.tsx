@@ -89,10 +89,8 @@ export function HeroCarousel({
         previousEnabled={navigation.canPrevious}
         nextEnabled={navigation.canNext}
         name="hero card"
-        size={44}
-        inset={previewSpacing.sm}
         edgeOverlap={showDesktopArrows}
-        top={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2 - 22}
+        centerY={HERO_VERTICAL_SHADOW_SPACE + heroHeight / 2}
         onPrevious={() => navigation.goToPage(navigation.activePage - 1)}
         onNext={() => navigation.goToPage(navigation.activePage + 1)}
       />

@@ -120,6 +120,10 @@ function CenteredModalShell({
   const keyboardVisible = previewViewport.keyboard.visible;
   const dragY = useRef(new Animated.Value(0)).current;
   const [anchoredTop, setAnchoredTop] = useState<number | null>(null);
+  // Like production BottomComposer, preserve the measured session height while
+  // the web keyboard is visible. Internal focus-scroll padding must never
+  // resize the modal surface itself.
+  const [webSessionHeight, setWebSessionHeight] = useState<number | null>(null);
   // Keyboard visibility must not redefine the modal's natural layout canvas.
   // Focused-control visibility is owned by PreviewFocusScrollView / the shared
   // focus provider, which measures the active field against safeVisibleRect.
@@ -210,9 +214,13 @@ function CenteredModalShell({
         >
         <Animated.View
           onLayout={(event) => {
-            if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;
             const initialHeight = event.nativeEvent.layout.height;
             if (initialHeight <= 0) return;
+            if (Platform.OS === 'web' && (!keyboardVisible || webSessionHeight === null)) {
+              const next = Math.round(initialHeight);
+              setWebSessionHeight((current) => current !== next ? next : current);
+            }
+            if (fixedTop !== undefined || !preserveTopOnResize || anchoredTop !== null) return;
             setAnchoredTop(Math.max(previewSpacing.lg, (naturalViewportHeight - initialHeight) / 2));
           }}
           style={[
@@ -229,6 +237,8 @@ function CenteredModalShell({
               minHeight: resolvedMinHeight,
               transform: [{ translateY: dragY }],
             },
+            Platform.OS === 'web' && keyboardVisible && webSessionHeight !== null
+              && { height: Math.min(webSessionHeight, normalMaxHeight) },
           ]}
         >
           <Reanimated.View

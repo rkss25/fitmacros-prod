@@ -1,3 +1,11 @@
+## 2026-10-09 — Shared web focused-field scroll capacity, following production
+
+The earlier web focus strategy could ask `ScrollView.scrollBy` to move farther than its real scroll limit and then shift a whole tall modal. This was unlike production's `BottomComposer`, where the established sheet stays sized independently and the body itself scrolls to reveal a focused input.
+
+`focusVisibilityModel.resolvePreviewFocusScrollCapacity` now calculates the smallest missing scroll extent from the actual scroll offset, reveal delta, `scrollHeight`, and `clientHeight`. The web `PreviewFocusScrollView` owns temporary extra content padding in React state. The web focus provider handles scroll-first reveal and only falls back to the existing shared focus-surface translation if internal movement cannot reveal the field. `ModalComposerShell` holds its measured web session height while the keyboard is open. No new Voice-, Manual Entry-, or screen-named focus owner was created, and native scrolling is untouched.
+
+Browser/iPhone/Android acceptance is pending. This updates the source contract, not the device-evidence gate.
+
 # Modernization Preview — MP-IH4 shared form/modal/page focus migration
 
 > Historical phase record. MP-IH5 later migrated the specialized Voice composer away from its custom keyboard translation and hardened Camera/Barcode/Voice lifecycle ownership in `modernization-preview-specialized-capture-hardening.md`.

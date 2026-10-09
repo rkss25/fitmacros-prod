@@ -47,11 +47,12 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     for (const token of [
       'document.activeElement',
       'ownersRef',
-      'candidate.contains(activeElement)',
+      'candidate.element.contains(activeElement)',
       'viewport.safeVisibleRect',
       'intersectPreviewFocusRects',
       'resolvePreviewFocusRevealDelta',
-      'owner.scrollBy',
+      'owner.scrollToOffset',
+      'owner.ensureScrollCapacity',
       "behavior: 'auto'",
       'PREVIEW_ACTIVE_SCROLL_SETTLE_MS',
     ]) expect(provider).toContain(token);
@@ -63,7 +64,19 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     const surface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
     expect(provider).toContain('registerFocusSurface');
     expect(provider).toContain('notifySurfacesAfterScroll');
-    expect(provider).toContain('owner.scrollBy');
+    expect(provider).toContain('owner.ensureScrollCapacity(targetOffset)');
+    expect(provider).toContain('resolvePreviewFocusScrollCapacity');
+    expect(provider).toContain('owner.scrollToOffset(targetOffset)');
+    const webScroll = read('src/modernization-preview/interaction/focus/PreviewFocusScrollView.web.tsx');
+    expect(webScroll).toContain('extraBottomRef');
+    expect(webScroll).toContain('setExtraBottom(next)');
+    expect(webScroll).toContain('paddingBottom: originalBottom + extraBottom');
+    expect(webScroll).toContain('resetScrollCapacity: clearFocusCapacity');
+    expect(webScroll).toContain('if (!keyboard.visible) clearFocusCapacity()');
+    const overlays = read('src/modernization-preview/components/Overlays.tsx');
+    expect(overlays).toContain('webSessionHeight');
+    expect(overlays).toContain('height: Math.min(webSessionHeight, normalMaxHeight)');
+    expect(overlays).toContain('active={keyboardVisible}');
     expect(target).toContain('document.activeElement');
     expect(target).toContain('element.getBoundingClientRect()');
     expect(surface).toContain('externalRevealOnly');

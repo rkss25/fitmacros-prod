@@ -1,3 +1,10 @@
+## 2026-10-09 — Canonical carousel arrows and production-aligned web modal focus
+
+- Today and Top Picks now use one canonical **36px carousel arrow** from `previewControlSizes.carouselNavigation`. The shared arrow component calculates its own size, icon size, touch extension, half-overlap and vertical top from a caller-supplied center line; per-screen size overrides and size-dependent `top` offsets are removed. The different hero/shelf layouts and carousel scrolling are preserved.
+- Compared production `BottomComposer` with Preview's shared modal focus. Preview's web scroll owner could previously request a scroll beyond the real scroll limit without extending the scrollable body, leaving the modal-wide focus surface to translate. The web scroll owner now adds **only the measured missing transient content scroll extent** via React state, resets it after keyboard dismissal, and gives scrolling the first opportunity to reveal the focused input before any residual surface movement.
+- `ModalComposerShell` preserves its measured web session height while the keyboard is open, preventing internal focus padding from expanding or collapsing the modal. No Voice, Manual Entry, Barcode, root navigation, native keyboard provider, or domain code was changed.
+- Added regression tests and hardening guards. Source/geometry checks are separate from full typecheck/build, desktop web, mobile Safari/PWA, iOS and Android device acceptance.
+
 ## 2026-10-09 — Top Picks desktop navigation aligned to section edges
 
 - Moved the existing 36px Top Picks carousel arrows from their previous 16px interior inset to the **outer edges of the Top Picks section** on desktop web, reusing the same optional 50/50 half-overlap positioning provided by the shared CarouselArrowControls.

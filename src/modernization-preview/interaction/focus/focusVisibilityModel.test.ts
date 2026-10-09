@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   intersectPreviewFocusRects,
   resolvePreviewFocusRevealDelta,
+  resolvePreviewFocusScrollCapacity,
   resolvePreviewFocusScrollOffset,
   resolvePreviewFocusTranslation,
 } from './focusVisibilityModel';
@@ -76,6 +77,24 @@ describe('Preview focus visibility model', () => {
       bottom: 500,
       width: 358,
       height: 420,
+    });
+  });
+
+  it('adds only the actual missing scroll range for a focused field, not keyboard height', () => {
+    expect(resolvePreviewFocusScrollCapacity(0, 34, 420, 420)).toEqual({
+      targetOffset: 34, extraBottom: 34,
+    });
+    expect(resolvePreviewFocusScrollCapacity(30, 20, 700, 420)).toEqual({
+      targetOffset: 50, extraBottom: 0,
+    });
+    expect(resolvePreviewFocusScrollCapacity(110, 34, 520, 420)).toEqual({
+      targetOffset: 144, extraBottom: 44,
+    });
+    expect(resolvePreviewFocusScrollCapacity(80, -28, 520, 420)).toEqual({
+      targetOffset: 52, extraBottom: 0,
+    });
+    expect(resolvePreviewFocusScrollCapacity(0, 34, 400, 420)).toEqual({
+      targetOffset: 34, extraBottom: 34,
     });
   });
 

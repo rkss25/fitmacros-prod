@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
+import { previewControlSizes } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
 export function CarouselArrowControls({
@@ -10,10 +11,9 @@ export function CarouselArrowControls({
   onPrevious,
   onNext,
   name,
-  size = 44,
   inset = 8,
   edgeOverlap = false,
-  top,
+  centerY,
 }: {
   visible: boolean;
   previousEnabled: boolean;
@@ -21,15 +21,16 @@ export function CarouselArrowControls({
   onPrevious: () => void;
   onNext: () => void;
   name: string;
-  size?: number;
   inset?: number;
   /** Center each circular arrow on its host's edge (half outside). */
   edgeOverlap?: boolean;
-  top: number;
+  /** The section supplies a vertical center, not a size-dependent top. */
+  centerY: number;
 }) {
   const theme = usePreviewTheme();
   const Previous = previewIcons.previous;
   const Next = previewIcons.next;
+  const size = previewControlSizes.carouselNavigation;
   const horizontalInset = edgeOverlap ? -size / 2 : inset;
 
   if (!visible) return null;
@@ -37,7 +38,7 @@ export function CarouselArrowControls({
   const buttonStyle = {
     width: size,
     height: size,
-    top,
+    top: centerY - size / 2,
     borderRadius: size / 2,
     backgroundColor: theme.colors.surfaceRaised,
     borderColor: theme.colors.border,
@@ -51,6 +52,7 @@ export function CarouselArrowControls({
         accessibilityState={{ disabled: !previousEnabled }}
         disabled={!previousEnabled}
         onPress={onPrevious}
+        hitSlop={4}
         style={[styles.arrow, buttonStyle, { left: horizontalInset }, !previousEnabled && styles.disabled]}
       >
         <Previous size={Math.round(size * 0.5)} color={theme.colors.neutralIcon} strokeWidth={2} />
@@ -61,6 +63,7 @@ export function CarouselArrowControls({
         accessibilityState={{ disabled: !nextEnabled }}
         disabled={!nextEnabled}
         onPress={onNext}
+        hitSlop={4}
         style={[styles.arrow, buttonStyle, { right: horizontalInset }, !nextEnabled && styles.disabled]}
       >
         <Next size={Math.round(size * 0.5)} color={theme.colors.neutralIcon} strokeWidth={2} />

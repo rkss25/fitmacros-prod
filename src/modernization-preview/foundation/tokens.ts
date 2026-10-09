@@ -130,6 +130,7 @@ export const previewControlSizes = Object.freeze({
   input: 46,
   buttonCompact: 32,
   buttonSmall: 36,
+  carouselNavigation: 36,
   buttonNormal: 44,
   buttonLarge: 52,
   iconSmall: 16,
