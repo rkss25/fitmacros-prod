@@ -1,3 +1,13 @@
+## 2026-10-09 — Camera web-root modal correction (supersedes the portal-based desktop frame fixes)
+
+The 2026-10-09 desktop Photo/Barcode report showed the scrim but **no visible camera controls** after two frame-only corrections. The source still used React Native Web's browser-wide transparent `Modal` portal to host the capture interface. Fixing a flex basis inside that separate portal did not ensure the camera was mounted in the app's workable viewport.
+
+`FullScreenCaptureModal` now gives **web** capture a single inline, root-relative overlay under `PreviewOverlayHost` (which is already mounted in `PreviewRoot`). The overlay has explicit absolute positioning, high stacking order, backdrop dismissal, and the existing shared modal accessibility/focus isolation. Its desktop dialog size is derived by `foundation/modalGeometry.ts` from the stable viewport and authenticated workspace width, capped at 640×820 with 24px gutters. This means only the actual camera interface is bounded; the normal modal backdrop can still dim the underlying Preview. Mobile web/PWA retains the immersive camera area within the same root-relative web host, and native iOS/Android retains the existing full-screen native `Modal`.
+
+Photo and Barcode still consume the **same** `CameraCaptureShell`, permission/preview provider, lens/flash/zoom handling, barcode manual input, processing, and close behavior. No camera capability, page, or second feature implementation was created. The old web `transparent={contained}` / conditional `presentationStyle` portal path is retired.
+
+Source and viewport-geometry tests verify mounting ownership and dimension constraints. Actual desktop browser camera rendering, permissions, photo capture, barcode scanning, mobile PWA behavior, and native-device behavior require runtime verification; source assertions do not establish acceptance.
+
 ## 2026-10-09 — Desktop capture regression: fixed-frame flex ownership
 
 The previous desktop capture wrapper could open the scrim while collapsing its frame. Its shared root kept `flex: 1` (zero flex basis) while the contained variant set only `flexGrow: 0` and `flexShrink: 0`. Height props alone do not reliably restore a zero-basis flex item. `FullScreenCaptureModal` now assigns flex sizing **only** to the immersive branch; the contained branch owns explicit width/height and `flexBasis: 'auto'`, with a foreground stacking layer above the backdrop. The Photo and Barcode camera internals, provider lifecycle, and native/mobile immersive experience remain untouched.

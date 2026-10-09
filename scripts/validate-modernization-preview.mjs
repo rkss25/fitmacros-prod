@@ -439,15 +439,25 @@ if (!failures.length) {
     'Shared floating modal focus reveal must run on mobile web and native.');
   for (const token of [
     "Platform.OS === 'web'",
-    "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
+    '<WebCaptureOverlay contained={contained} onClose={onClose}>',
+    'styles.webOverlay',
     'styles.containedFrame',
-    'styles.immersiveFrame',
-    "flexBasis: 'auto'",
+    'styles.nativeImmersiveFrame',
     'style={styles.backdrop}',
-  ]) assert(fullScreenCaptureModal.includes(token), `Responsive camera modal missing: ${token}`);
-  if (fullScreenCaptureModal.includes('root: { flex: 1')) {
-    assert(false, 'Capture root must not reuse immersive flex-basis in desktop contained frame.');
-  }
+    'usePreviewModalAccessibilityScope',
+    'presentationStyle="fullScreen"',
+    'transparent={false}',
+  ]) assert(fullScreenCaptureModal.includes(token), `Responsive web-root Camera/Barcode modal missing: ${token}`);
+  assert(!fullScreenCaptureModal.includes('transparent={contained}')
+    && !fullScreenCaptureModal.includes('presentationStyle={contained'),
+    'The browser-wide React Native Web Modal capture path must stay retired.');
+  const captureGeometry = read('src/modernization-preview/foundation/modalGeometry.ts');
+  const captureOverlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+  assert(captureGeometry.includes('resolvePreviewCaptureHostGeometry')
+    && captureGeometry.includes('previewLayout.authenticatedMaxWidth'),
+    'Desktop capture must be bounded by the actual Preview workspace geometry.');
+  assert(rootSource.includes('<PreviewOverlayHost />') && captureOverlayHost.includes('<CameraCaptureShell'),
+    'The shared web camera must mount in PreviewRoot rather than a separate full-window portal.');
   assert(cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight'),
     'Camera chrome must derive from the actual contained frame.');
   for (const token of ['scrollSnapType', 'usePreviewCarouselNavigation', '<CarouselArrowControls', 'onScroll={navigation.onScroll}']) {

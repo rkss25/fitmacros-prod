@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolvePreviewModalViewportGeometry } from './modalGeometry';
+import { resolvePreviewCaptureHostGeometry, resolvePreviewModalViewportGeometry } from './modalGeometry';
 
 describe('Modernization Preview modal viewport geometry', () => {
   it('keeps desktop modal height inside the shared ratio', () => {
@@ -40,6 +40,68 @@ describe('Modernization Preview modal viewport geometry', () => {
       availableHeight: 0,
       maxHeight: 0,
       minHeight: 0,
+    });
+  });
+});
+
+describe('Preview capture workspace geometry', () => {
+  it('centers a desktop camera within the approved workable width and viewport height', () => {
+    expect(resolvePreviewCaptureHostGeometry(1440, 1440, 900, true)).toEqual({
+      contained: true,
+      width: 640,
+      height: 820,
+    });
+    expect(resolvePreviewCaptureHostGeometry(1000, 1000, 600, true)).toEqual({
+      contained: true,
+      width: 640,
+      height: 552,
+    });
+  });
+
+  it('respects both viewport gutters and the authenticated workspace width', () => {
+    expect(resolvePreviewCaptureHostGeometry(768, 768, 500, true)).toEqual({
+      contained: true,
+      width: 640,
+      height: 452,
+    });
+    expect(resolvePreviewCaptureHostGeometry(780, 900, 600, true)).toEqual({
+      contained: true,
+      width: 640,
+      height: 552,
+    });
+  });
+
+  it('keeps mobile browser and landscape phone capture immersive', () => {
+    expect(resolvePreviewCaptureHostGeometry(390, 390, 844, true)).toEqual({
+      contained: false,
+      width: 390,
+      height: 844,
+    });
+    expect(resolvePreviewCaptureHostGeometry(844, 844, 390, true)).toEqual({
+      contained: false,
+      width: 844,
+      height: 390,
+    });
+  });
+
+  it('keeps iOS and Android native capture immersive even on tablets', () => {
+    expect(resolvePreviewCaptureHostGeometry(1024, 1024, 1366, false)).toEqual({
+      contained: false,
+      width: 1024,
+      height: 1366,
+    });
+    expect(resolvePreviewCaptureHostGeometry(390, 390, 844, false)).toEqual({
+      contained: false,
+      width: 390,
+      height: 844,
+    });
+  });
+
+  it('never produces invalid frame dimensions from unavailable measurements', () => {
+    expect(resolvePreviewCaptureHostGeometry(Number.NaN, 1024, 800, true)).toEqual({
+      contained: true,
+      width: 0,
+      height: 752,
     });
   });
 });

@@ -1,3 +1,9 @@
+## 2026-10-09 — Retired web full-window capture portal
+
+The web capture branch no longer renders a React Native Web full-window `Modal` with conditional transparency/presentation style. The single `FullScreenCaptureModal` owner now mounts an inline overlay within `PreviewRoot` for web, while its native `Modal` branch remains unchanged. The earlier frame-only flex correction proved insufficient on desktop web and is superseded by root-relative overlay ownership.
+
+No Camera/Barcode functionality was removed, and no duplicate capture feature was added.
+
 ## 2026-10-09 — Replaced duplicate carousel controllers
 
 Retired Hero and Top Picks' separate scroll/page navigation state. Both now consume the measured shared carousel controller and arrow component, preserving each presentation and its interactions.

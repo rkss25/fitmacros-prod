@@ -1,3 +1,10 @@
+## 2026-10-09 — Camera contained in actual Preview workspace on web
+
+- Replaced the unreliable full-window React Native Web capture Modal portal with an inline, root-relative shared capture overlay for both desktop web and mobile web/PWA.
+- On desktop web, the camera frame is constrained by the authenticated workspace and stable viewport (640×820 maximum and 24px gutters). The backdrop remains dismissible and the shared modal accessibility focus scope is preserved.
+- Mobile web/PWA keeps immersive root-relative capture, and native iOS/Android keeps the existing full-screen native Modal. Camera/Barcode preview, permission, photo processing, scanning, manual barcode entry, and recording/domain code are untouched.
+- Added executable frame-geometry test cases and source regression guards rejecting the retired conditional web full-window portal. Browser/device acceptance remains pending.
+
 ## 2026-10-09 — Camera flex regression and shared carousel correction
 
 - Corrected the desktop camera's zero flex-basis regression by separating immersive flex layout from the bounded desktop frame. The frame is stacked above its backdrop. Mobile/native camera, capture, and Barcode capability code remains unchanged.

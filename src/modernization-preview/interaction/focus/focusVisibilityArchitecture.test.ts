@@ -108,9 +108,11 @@ describe('MP-IH3 Preview focus visibility ownership', () => {
     const revealSurface = read('src/modernization-preview/interaction/focus/PreviewFocusRevealSurface.tsx');
     const focusModel = read('src/modernization-preview/interaction/focus/focusVisibilityModel.ts');
 
-    expect(captureModal).toContain("presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}");
     expect(captureModal).toContain("Platform.OS === 'web'");
+    expect(captureModal).toContain('<WebCaptureOverlay contained={contained} onClose={onClose}>');
+    expect(captureModal).toContain('presentationStyle="fullScreen"');
     expect(captureModal).toContain('styles.containedFrame');
+    expect(captureModal).not.toContain('transparent={contained}');
     expect(camera).toContain('const frameHeight = contained ? modalHeight : stableCameraViewportHeight');
     expect(captureModal).not.toContain('keyboardBottomInset');
     expect(captureModal).not.toContain('resolvePreviewKeyboardVisibleFrame');

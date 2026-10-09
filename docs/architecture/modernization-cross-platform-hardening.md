@@ -1,3 +1,9 @@
+## 2026-10-09 — Actual web capture workspace ownership (supersedes earlier frame fixes)
+
+Desktop and mobile web Camera/Barcode are now hosted as one root-relative overlay under Modernization Preview itself, rather than relying on a separate React Native Web full-window `Modal` portal. `FullScreenCaptureModal` owns web presentation and native full-screen presentation within one shared contract. `resolvePreviewCaptureHostGeometry` in `foundation/modalGeometry.ts` computes the desktop contained frame against the stable viewport and authenticated workspace, while native and phone web remain immersive. The web overlay reuses `usePreviewModalAccessibilityScope` for dialog role, focus trap, trigger restoration, and background isolation; both Photo and Barcode remain consumers of the same camera content and provider.
+
+This replaces the earlier 2026-10-09 claim that changing desktop frame flex rules inside the RNW Modal portal would solve the blank capture. That approach failed the user's actual desktop web check. No other Preview screen or production camera implementation was changed. Browser/PWA/native interactive evidence remains pending.
+
 ## 2026-10-09 — Canonical horizontal carousel interaction ownership
 
 Today Hero and Quick Log Top Picks previously duplicated their horizontal scroll/arrow state. Sharing `carouselPaging.ts` functions did not make the carousels behave consistently: Top Picks guessed the scroll range from item counts and its arrows could be disconnected from the real overflow.

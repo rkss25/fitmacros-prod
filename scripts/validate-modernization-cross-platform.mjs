@@ -578,19 +578,42 @@ if (exists('src/modernization-preview/components/CameraCaptureShell.tsx')) {
     if (cameraShell.includes(forbidden)) fail(`Barcode must not restore bespoke keyboard-position geometry: ${forbidden}`);
   }
   const captureModal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+  const captureGeometry = read('src/modernization-preview/foundation/modalGeometry.ts');
+  const previewRoot = read('src/modernization-preview/PreviewRoot.tsx');
+  const previewOverlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+
   for (const token of [
     "Platform.OS === 'web'",
-    "presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}",
+    'if (web) {',
+    '<WebCaptureOverlay contained={contained} onClose={onClose}>',
+    'nativeID={scopeId}',
+    'usePreviewModalAccessibilityScope',
+    '...StyleSheet.absoluteFillObject',
+    'zIndex: 6500',
+    'styles.captureFrame',
     'styles.containedFrame',
-    'styles.immersiveFrame',
-    "flexBasis: 'auto'",
+    'styles.webImmersiveFrame',
+    'styles.nativeImmersiveFrame',
     'style={styles.backdrop}',
-    'viewport.baseline.width >= DESKTOP_CAPTURE_BREAKPOINT',
-    'viewport.baseline.height >= DESKTOP_CAPTURE_MIN_HEIGHT',
-    'DESKTOP_CAPTURE_MAX_WIDTH',
-    'DESKTOP_CAPTURE_MAX_HEIGHT',
-  ]) if (!captureModal.includes(token)) fail(`Desktop web capture containment missing: ${token}`);
-  if (captureModal.includes('root: { flex: 1')) fail('Contained camera root must not inherit the immersive flex-basis.');
+    'width: geometry.width, height: geometry.height',
+    'presentationStyle="fullScreen"',
+    'transparent={false}',
+  ]) if (!captureModal.includes(token)) fail(`Shared Preview-root capture presentation contract missing: ${token}`);
+  if (captureModal.includes('transparent={contained}') || captureModal.includes('presentationStyle={contained')) {
+    fail('Web Photo/Barcode must not use the full-window RNW Modal presentation.');
+  }
+  if (!previewRoot.includes('<PreviewOverlayHost />') || !previewOverlayHost.includes('<CameraCaptureShell')) {
+    fail('Web capture must mount directly under the Preview root overlay host.');
+  }
+  for (const token of [
+    'previewLayout.authenticatedMaxWidth',
+    'PREVIEW_CAPTURE_DESKTOP_MIN_WIDTH',
+    'PREVIEW_CAPTURE_DESKTOP_MIN_HEIGHT',
+    'PREVIEW_CAPTURE_MAX_WIDTH = 640',
+    'PREVIEW_CAPTURE_MAX_HEIGHT = 820',
+    'resolvePreviewCaptureHostGeometry',
+  ]) if (!captureGeometry.includes(token)) fail(`Preview workspace camera frame geometry missing: ${token}`);
+  if (captureModal.includes('root: { flex: 1')) fail('Contained camera frame must not inherit immersive flex sizing.');
   if (!cameraShell.includes('const frameHeight = contained ? modalHeight : stableCameraViewportHeight')) {
     fail('Camera shade geometry must consume the actual contained frame.');
   }

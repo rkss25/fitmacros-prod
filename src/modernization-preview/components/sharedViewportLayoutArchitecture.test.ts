@@ -5,29 +5,45 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 
 describe('shared Preview viewport interaction layout', () => {
-  it('contains desktop web Camera/Barcode in a bounded shared capture frame', () => {
+  it('hosts Photo/Barcode inside the Preview root instead of the full-window web Modal portal', () => {
     const modal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
     const camera = read('src/modernization-preview/components/CameraCaptureShell.tsx');
-    expect(modal).toContain("Platform.OS === 'web'");
-    expect(modal).toContain('viewport.baseline.width >= DESKTOP_CAPTURE_BREAKPOINT');
-    expect(modal).toContain('viewport.baseline.height >= DESKTOP_CAPTURE_MIN_HEIGHT');
-    expect(modal).toContain("presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}");
-    expect(modal).toContain('styles.containedOverlay');
-    expect(modal).toContain('styles.containedFrame');
-    expect(modal).toContain("height: '100%'");
-    expect(modal).toContain('styles.immersiveFrame');
-    expect(modal).toContain('immersiveFrame: { flex: 1 }');
-    expect(modal).toContain("flexBasis: 'auto'");
+    const root = read('src/modernization-preview/PreviewRoot.tsx');
+    const overlayHost = read('src/modernization-preview/components/PreviewOverlayHost.tsx');
+    const geometry = read('src/modernization-preview/foundation/modalGeometry.ts');
+
+    expect(root).toContain('<PreviewOverlayHost />');
+    expect(overlayHost).toContain('<CameraCaptureShell');
+    expect(modal).toContain("if (web) {");
+    expect(modal).toContain('<WebCaptureOverlay contained={contained} onClose={onClose}>');
+    expect(modal).toContain('...StyleSheet.absoluteFillObject');
+    expect(modal).toContain('zIndex: 6500');
+    expect(modal).toContain("nativeID={scopeId}");
+    expect(modal).toContain('usePreviewModalAccessibilityScope');
     expect(modal).toContain('style={styles.backdrop}');
-    expect(modal).toContain('zIndex: 1');
-    expect(modal).not.toContain("root: { flex: 1");
-    expect(modal).not.toContain('flex: 0,');
-    expect(modal).toContain('DESKTOP_CAPTURE_MAX_WIDTH = 640');
-    expect(modal).toContain('DESKTOP_CAPTURE_MAX_HEIGHT = 820');
+    expect(modal).toContain('styles.captureFrame');
+    expect(modal).toContain('styles.containedFrame');
+    expect(modal).toContain('width: geometry.width, height: geometry.height');
+    expect(modal).not.toContain('transparent={contained}');
+    expect(modal).not.toContain("presentationStyle={contained ? 'overFullScreen' : 'fullScreen'}");
+    expect(geometry).toContain('previewLayout.authenticatedMaxWidth');
+    expect(geometry).toContain('PREVIEW_CAPTURE_MAX_WIDTH = 640');
+    expect(geometry).toContain('PREVIEW_CAPTURE_MAX_HEIGHT = 820');
     expect(camera).toContain('const frameHeight = contained ? modalHeight : stableCameraViewportHeight;');
-    expect(camera).toContain("mode === 'barcode' && !contained");
     expect(camera).toContain('FullScreenCaptureModal');
     expect(camera).toContain('PreviewFocusRevealSurface');
+  });
+
+  it('preserves native fullscreen presentation without a second capture implementation', () => {
+    const modal = read('src/modernization-preview/components/FullScreenCaptureModal.tsx');
+    expect(modal).toContain('<Modal');
+    expect(modal).toContain('presentationStyle="fullScreen"');
+    expect(modal).toContain('transparent={false}');
+    expect(modal).toContain('styles.nativeImmersiveFrame');
+    expect(modal).toContain('styles.webImmersiveFrame');
+    expect(modal).toContain('nativeImmersiveFrame: {');
+    expect(modal).toContain('flex: 1');
+    expect(modal).not.toContain('root: { flex: 1');
   });
 
   it('shares one carousel owner', () => {
