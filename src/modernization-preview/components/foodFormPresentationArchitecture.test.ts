@@ -13,13 +13,17 @@ describe('shared Preview floating-label and nutrition form presentation', () => 
       'duration: motion.reducedMotion ? 0 : 170',
       'translateY: floatProgress.interpolate',
       'scale: floatProgress.interpolate',
-      'backgroundColor: theme.colors.surface',
       'pointerEvents="none"',
       'accessibilityLabel={props.accessibilityLabel || label}',
       'onFocusChange={setFocused}',
       "'aria-errormessage'",
       'accessibilityLiveRegion="polite"',
     ]) expect(control).toContain(token);
+    // The label is transparent, even when it overlaps a tinted metric card.
+    // Only the input, never the floating label itself, may paint an opaque surface.
+    const floatingLabel = control.split('<Animated.Text')[1]?.split('</Animated.Text>')[0];
+    expect(floatingLabel).toBeDefined();
+    expect(floatingLabel).not.toContain('backgroundColor:');
     expect(control).not.toContain('usePreviewInputFocus');
   });
 

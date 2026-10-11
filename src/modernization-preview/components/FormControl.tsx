@@ -86,7 +86,6 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
               styles.floatingLabel,
               compact && styles.compactFloatingLabel,
               {
-                backgroundColor: theme.colors.surface,
                 color: error ? theme.status.error : focused ? theme.accent.foreground : hasValue ? theme.colors.textMuted : theme.colors.textSoft,
                 transform: [
                   { translateY: floatProgress.interpolate({ inputRange: [0, 1], outputRange: [23, 0] }) },

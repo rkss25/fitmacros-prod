@@ -1,3 +1,9 @@
+## 2026-10-11 — Transparent floating form labels (visual corrective)
+
+- Removed the opaque surface fill from the floating label in the shared Modernization Preview `FormControl`. Labels now overlap the upper-left input border transparently, including inside the four tinted nutrition metric cards, without white rectangular patches.
+- Updated the shared presentation test and current accessibility/presentation documentation. No layout, field value, category, logging, template, modal, native focus, viewport, Brain, Firebase, or production logic changes.
+- Source checks are distinct from pending mobile-web/iOS/Android visual acceptance.
+
 ## 2026-10-11 — Shared outlined floating labels and Manual Food composer refinement
 
 - All labeled Modernization Preview `FormControl` inputs now use the same animated outlined floating-label treatment: the label starts inside an empty field, rises and shrinks to overlap the upper-left border on focus, stays there while filled, and returns inside only when empty and blurred. The label interrupts the border without an additional visible label box. Reduced-motion preferences, focus registration, helper/error semantics and native/web accessibility remain under existing shared owners.

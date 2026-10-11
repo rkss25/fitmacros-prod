@@ -174,6 +174,6 @@ Runtime/browser/device evidence remains Pending.
 
 ## 2026-10-11 — Shared outlined floating-label presentation
 
-The canonical `FormControl` now renders its label as a visual, non-interactive element inside the same outlined field. Empty/blurred labels are in-field; focused and filled labels shrink and move to a notch in the upper-left border. `Animated.timing` respects reduced-motion preference. The input keeps a stable accessibilityLabel, nativeID and all existing error/helper semantics. No second `TextInput`, focus hook, screen-specific keyboard offset, viewport transformation, or modal implementation was introduced.
+The canonical `FormControl` now renders its label as a visual, non-interactive element inside the same outlined field. Empty/blurred labels are in-field; focused and filled labels shrink and overlap the upper-left border. The label itself is transparent, with no separate painted background or chip (the input outline remains visible beneath its text). `Animated.timing` respects reduced-motion preference. The input keeps a stable accessibilityLabel, nativeID and all existing error/helper semantics. No second `TextInput`, focus hook, screen-specific keyboard offset, viewport transformation, or modal implementation was introduced.
 
 The Manual Food editor and its editable metric cells consume `FormControl`, and `FoodNutritionBoxes` remains the single nutrition-card skeleton across read-only and editable contexts. Existing Barcode and Voice iOS keyboard issues stay OPEN / DEFERRED; source changes do not establish device success.
