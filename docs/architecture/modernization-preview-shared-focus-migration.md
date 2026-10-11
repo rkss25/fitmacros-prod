@@ -1,3 +1,9 @@
+## 2026-10-11 — Approved compact Voice layout, no new focus mechanics
+
+The previous 440–560px Voice-only minimum and `contentFill` request created excessive empty space in the actual iPhone ready-state screenshot. The current Voice component keeps its *stable* shared-modal minimum, but reduces the Voice-specific requested range to 300–360px and lets its inset microphone panel and nearby existing text composer size naturally. This supersedes the earlier historical tall-canvas layout choice without restoring the failed typing-only per-focus min-height switch. The modal continues consuming `PreviewFocusScrollView` and the shared mobile focus/viewport handling unchanged; no local keyboard lift, arbitrary keyboard offset, custom focus pan, new Modal instance, or production implementation was introduced.
+
+Whether the revised, smaller stable surface prevents input occlusion with the real iOS keyboard is **not yet verified**. The existing Barcode/Voice keyboard issue remains open/deferred until device/browser evidence is collected.
+
 ## 2026-10-09 — Shared web focused-field scroll capacity, following production
 
 The earlier web focus strategy could ask `ScrollView.scrollBy` to move farther than its real scroll limit and then shift a whole tall modal. This was unlike production's `BottomComposer`, where the established sheet stays sized independently and the body itself scrolls to reveal a focused input.

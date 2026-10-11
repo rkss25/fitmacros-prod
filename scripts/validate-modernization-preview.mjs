@@ -248,6 +248,9 @@ if (!failures.length) {
     'accessibilityLabel="Continue with reviewed voice entry"',
     'appendAudioLevelSample',
     'audioLevelBarHeight',
+    '<InsetSurface',
+    'styles.voiceStageCompact',
+    'styles.readyPrompt',
     'showHandle',
     'showCloseButton={false}',
   ]) assert(voice.includes(token), `Voice cross-platform contract missing: ${token}`);
@@ -434,9 +437,11 @@ if (!failures.length) {
   assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
     'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
 
-  for (const token of ['minHeight={voiceModalMinHeight}', 'contentFill', 'contentScrollEnabled']) {
-    assert(voice.includes(token), `Voice must preserve its established modal geometry and scroll contract: ${token}`);
+  for (const token of ['minHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(360, Math.max(300', '<InsetSurface']) {
+    assert(voice.includes(token), `Voice must retain its shared focus modal with approved compact stage: ${token}`);
   }
+  assert(!voice.includes('contentFill') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
+    'Voice must not restore stretched 440–560px modal content geometry.');
   assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
     'The failed Voice typing-only modal shrink must remain retired.');
 

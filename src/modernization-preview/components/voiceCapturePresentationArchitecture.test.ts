@@ -44,6 +44,24 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).not.toContain('Voice Log</PreviewText>');
   });
 
+  it('renders a compact shared inset microphone instrument without the old empty flex canvas', () => {
+    expect(voice).toContain("import { InsetSurface } from './AppPatterns'");
+    expect(voice).toContain('<InsetSurface');
+    expect(voice).toContain('styles.micHalo');
+    expect(voice).toContain('styles.heroMicButton');
+    expect(voice).toContain('styles.readyPrompt');
+    expect(voice).toContain('Tap to speak');
+    expect(voice).toContain('Describe your meal naturally');
+    expect(voice).toContain('const showCompactMic = phase === \'ready\' && showExpandedEditor');
+    expect(voice).toContain('minHeight={voiceModalMinHeight}');
+    expect(voice).toContain('requestedVoiceModalMinHeight = Math.min(360, Math.max(300');
+    expect(voice).not.toContain('contentFill');
+    expect(voice).not.toContain("flex: 1,\n    justifyContent: 'flex-end'");
+    expect(voice).not.toContain('Math.min(560, Math.max(440');
+    expect(voice).not.toContain('voiceCanvasReview');
+    expect(voice).not.toContain('styles.trailingActions');
+  });
+
   it('does not add screen-owned keyboard or capture providers', () => {
     expect(voice).toContain('contentScrollEnabled');
     expect(voice).toContain('usePreviewOperationGuard');

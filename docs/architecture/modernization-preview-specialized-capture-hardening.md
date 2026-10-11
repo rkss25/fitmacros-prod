@@ -1,3 +1,11 @@
+## 2026-10-11 — Compact Voice Log visual corrective, superseding tall canvas
+
+The actual iPhone Voice Log ready-state screenshot showed an almost empty modal with its microphone isolated centrally and its typing pill stranded at the bottom. In the previous Voice-specific presentation, `requestedVoiceModalMinHeight` requested 440–560px and `contentFill` plus flex-filled children stretched an otherwise small recorder experience. This is a presentation geometry problem, not a need for a new modal, input, recording provider, or keyboard-offset owner.
+
+The approved corrective keeps `ModalComposerShell` (title empty, no X, shared draggable handle, shared focus-aware scrolling), but bounds Voice's stable minimum to approximately 300–360px and removes the fill/stretch request. A single `InsetSurface` now owns the neutral microphone panel with nested halo/disc, gentle instruction copy, true recorder-driven audio-level history and timer while listening, compact microphone during text review, and neutral busy states. The `Type here` pill follows immediately after the panel in normal layout. The same `PreviewTextInput` expands for the transcript with existing maximize, re-record, Cancel and Continue functionality. There is no extra Voice modal or duplicated text/input-focus owner.
+
+Existing recorder permissions, real metering, stop → mocked Preview transcription → editable text → existing simulated assisted-draft → Add Food workflow, cancel/cleanup, operation guard and background handling were not changed. The 2026-10-09 focus-stability correction remains structurally intact (stable small minimum, unchanged shared `PreviewFocusScrollView`, no Voice-local keyboard translation), but runtime acceptance is needed on iPhone/mobile browser and native targets before claiming keyboard success. The earlier historical tall-canvas rule is superseded by this approved compact geometry, not by a claim that the iOS keyboard defect is resolved.
+
 ## 2026-10-11 — Voice Log presentation and genuine microphone metering
 
 Voice Log remains under the one shared `ModalComposerShell`, using `showHandle` and `showCloseButton={false}` with no visible title or extra dismiss button. Its existing stable modal min-height and shared `PreviewFocusScrollView` focus ownership remain untouched because device keyboard acceptance is still open.

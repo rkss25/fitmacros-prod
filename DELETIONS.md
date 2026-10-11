@@ -1,3 +1,7 @@
+## 2026-10-11 — Retired oversized Voice modal layout
+
+Removed the Voice-only 440–560px minimum-height formula, `contentFill` stretch request, flex-filled microphone stage, and duplicated state-specific microphone presentation geometry. The single shared inset microphone panel now responds to ready, recording, and transcript-review states without large blank space. Recording functions, real microphone-level history, text composer, modal handle/close behavior, and shared keyboard/focus owner remain intact.
+
 ## 2026-10-11 — Retired decorative voice waveform and direct-send recording
 
 Removed the sine-envelope animation posing as a multi-bar audio waveform, the in-recording Send-recording shortcut and obsolete icon-only recording/cancel controls. The real microphone's dBFS level feeds a rolling metering history instead; recording must complete into the existing editable composer before Continue. Recording, manual typing, optional expanded writing, preview-assisted processing, and shared modal handle dismissal remain available. No microphone, audio file, speech-to-text service, business rule or production feature was deleted.
