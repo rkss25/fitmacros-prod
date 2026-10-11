@@ -1,3 +1,13 @@
+## 2026-10-11 — Voice Log presentation and genuine microphone metering
+
+Voice Log remains under the one shared `ModalComposerShell`, using `showHandle` and `showCloseButton={false}` with no visible title or extra dismiss button. Its existing stable modal min-height and shared `PreviewFocusScrollView` focus ownership remain untouched because device keyboard acceptance is still open.
+
+`VoiceCaptureComposer` now renders a neutral, large microphone stage, a live recording status/timer, and a 28-bar history of successive real microphone samples. The provider already enables `isMeteringEnabled: true` and supplies `recorderState.metering` at approximately 100ms intervals. `foundation/audioLevelHistory.ts` normalizes valid dBFS samples and shifts only those samples through a bounded history. There is no synthesized sine-envelope or fake speech-activity output. In the absence of metering support, the gauge stays inactive and exposes a corresponding message.
+
+Recording Cancel discards the current take; Stop invokes the already present Preview transcription seam. The resulting text appears in the **same** `PreviewTextInput` editor, where it can be edited, expanded, re-recorded or sent forward using Continue. The editor starts as a compact `Type here` pill and expands to roughly four rows when focused or filled. Continue calls the existing `processPreviewAssistedEntry` seam; structured food review continues in the existing Add Food modal. No second modal or independent input focus/keyboard owner was introduced.
+
+Important evidence boundary: microphone metering samples are real from `expo-audio`, but `transcribePreviewVoiceRecording` remains the existing deterministic Preview-only mock. Device metering compatibility, iOS/PWA keyboard behavior and actual visual acceptance are not yet established. The previous iPhone Barcode/Voice keyboard defect remains OPEN / DEFERRED.
+
 ## 2026-10-09 — Camera web-root modal correction (supersedes the portal-based desktop frame fixes)
 
 The 2026-10-09 desktop Photo/Barcode report showed the scrim but **no visible camera controls** after two frame-only corrections. The source still used React Native Web's browser-wide transparent `Modal` portal to host the capture interface. Fixing a flex basis inside that separate portal did not ensure the camera was mounted in the app's workable viewport.

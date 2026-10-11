@@ -83,3 +83,9 @@ Source validation proves source isolation and guarded architecture contracts. It
 All labeled `FormControl` consumers share the same outlined floating-label animation and border interruption. The input value stays under `PreviewTextInput` and its shared focus owner; no per-screen focus mechanics or nested editor was added. Read-only `FoodNutritionBoxes` users retain the prior metric presentation and geometry; editable cells compose shared `FormControl` and show the same semantic icon/color/unit. Special standalone capture/search editors outside `FormControl` retain their separate existing contracts.
 
 Verification here is source-level until browser/PWA/iOS/Android runtime testing supplies evidence. The known Barcode and Voice iOS keyboard-placement issues remain OPEN / DEFERRED.
+
+## Voice Log composer — 2026-10-11 approved visual direction
+
+Quick Log → Voice opens a single untitled handle-dismissible `ModalComposerShell`. The initial large neutral microphone sits above a compact `Type here` composer. Listening shows a time counter and successive recorder-origin microphone bars. Stop enters transcription, then populates the *same* editable composer (four-row initial editing area with optional user-expansion), preserving mic/re-record and Cancel / Continue actions. Continuing hands the reviewed transcript into the already-existing Preview assisted-draft → Add Food composer. All input focus and keyboard handling remains shared, with no X close control.
+
+Real microphone **level** display is distinct from the current mock Preview transcription/food estimates. Browser, PWA and native device runtime acceptance remains pending.

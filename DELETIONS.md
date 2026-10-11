@@ -1,3 +1,7 @@
+## 2026-10-11 — Retired decorative voice waveform and direct-send recording
+
+Removed the sine-envelope animation posing as a multi-bar audio waveform, the in-recording Send-recording shortcut and obsolete icon-only recording/cancel controls. The real microphone's dBFS level feeds a rolling metering history instead; recording must complete into the existing editable composer before Continue. Recording, manual typing, optional expanded writing, preview-assisted processing, and shared modal handle dismissal remain available. No microphone, audio file, speech-to-text service, business rule or production feature was deleted.
+
 ## 2026-10-11 — Retired label padding and border-over-text presentation
 
 Removed the shared floating label's unnecessary horizontal padding and the uninterrupted top-border stroke behind floated text. A measurement-based shared outlined gap replaces the line-through-label appearance, without restoring any solid label background. No form fields, functionality, modal, keyboard handling or production code was removed.

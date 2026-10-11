@@ -245,8 +245,18 @@ if (!failures.length) {
     'accessibilityLabel="Start voice recording"',
     'accessibilityLabel="Cancel recording"',
     'accessibilityLabel="Stop recording"',
-    'accessibilityLabel="Send recording"',
+    'accessibilityLabel="Continue with reviewed voice entry"',
+    'appendAudioLevelSample',
+    'audioLevelBarHeight',
+    'showHandle',
+    'showCloseButton={false}',
   ]) assert(voice.includes(token), `Voice cross-platform contract missing: ${token}`);
+  assert(!voice.includes('Math.sin(') && !voice.includes('submitAfterTranscription'),
+    'Voice must use real microphone sample history and review transcripts before continuing.');
+  const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
+  for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
+    assert(voiceHistory.includes(token), `Voice actual meter model missing: ${token}`);
+  }
   for (const forbidden of ['keyboardComposerLift', 'previewViewport.keyboard.inset', 'previewViewport.visual.top', 'const spaceBelowModal =']) {
     assert(!voice.includes(forbidden), `Voice must not restore the retired pre-IH5 keyboard-offset model: ${forbidden}`);
   }

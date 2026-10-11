@@ -1,3 +1,11 @@
+## 2026-10-11 — Voice Log real metering and single-composer review
+
+- Redesigned only the isolated Modernization Preview Voice Log presentation. The shared `ModalComposerShell` retains its draggable handle, empty title, hidden X close action, stable minimum-height keyboard contract and shared focus scroll. The mic remains prominent when ready/listening and becomes smaller during text review. Status, recording timer and a restrained actual-level history provide feedback without a page heading.
+- Replaced the old sine-shaped meter-bar envelope with a bounded 28-sample history derived directly from the `expo-audio` provider's dBFS `recorderState.metering` readings (polled every 100ms). Invalid or unavailable metering does not generate fictitious voice activity and eventually shows a quiet availability message. The meter model is pure, separately tested and does not call native recording APIs from presentation.
+- Stopping the recording now always transcribes into the existing `PreviewTextInput` editor; it never immediately submits. Focus or text expands that same composer to an approximately four-row editor, with optional further expansion, a mic/re-record control, Cancel and Continue. Continue alone invokes the existing Preview assisted-food processor and existing Add Food handoff.
+- Microphone permission, start/stop/cancel/cleanup, stale-operation guards, app-background interruption behavior, system focus/keyboard owners, Preview isolation and other food flows were preserved. No production transcription integration was added: `transcribePreviewVoiceRecording` still returns a deterministic simulated transcript in Preview. The **mic levels are genuine** but speech-to-text remains a Preview fixture.
+- Updated the existing source validators and added focused real-level history and presentation architecture tests. Source evidence is separate from unperformed deployed browser/PWA and iOS/Android device/keyboard checks; the previously deferred iPhone Barcode/Voice keyboard issue has not been relabeled resolved.
+
 ## 2026-10-11 — True notch for transparent outlined form labels
 
 - Built on the already-published transparent-label corrective without reverting it. Shared `FormControl` now interrupts the top border as a measured stroke-only outline while the label floats, rather than allowing the border line to pass behind the transparent text.
