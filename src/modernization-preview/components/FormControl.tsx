@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useId, useRef, useState, type ComponentProps } from 'react';
 import { Animated, Platform, StyleSheet, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { usePreviewMotion } from '../foundation/motion';
 import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
@@ -8,6 +9,28 @@ import { PreviewTextInput } from './PreviewTextInput';
 import { PreviewText } from './PreviewText';
 
 type NativeTextInputProps = ComponentProps<typeof TextInput>;
+
+/** A genuine gap in the shared outline keeps the floating label fully transparent. */
+function notchedOutlinePath(width: number, height: number, labelWidth: number, compact: boolean) {
+  const inset = 0.5;
+  const radius = previewRadii.md;
+  const scaledWidth = labelWidth * 0.79;
+  const labelLeft = compact ? 3 : previewSpacing.sm;
+  const scaledLeft = labelLeft + (labelWidth - scaledWidth) / 2;
+  const gapStart = Math.min(width - radius - 3, Math.max(radius + 1, scaledLeft - 2));
+  const gapEnd = Math.min(width - radius - 1, Math.max(gapStart + 1, scaledLeft + scaledWidth + 2));
+  const right = width - inset;
+  const bottom = height - inset;
+
+  return [
+    `M ${radius} ${inset} H ${gapStart}`,
+    `M ${gapEnd} ${inset} H ${width - radius}`,
+    `Q ${right} ${inset} ${right} ${radius}`,
+    `V ${height - radius} Q ${right} ${bottom} ${width - radius} ${bottom}`,
+    `H ${radius} Q ${inset} ${bottom} ${inset} ${height - radius}`,
+    `V ${radius} Q ${inset} ${inset} ${radius} ${inset}`,
+  ].join(' ');
+}
 
 export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   label?: string;
@@ -26,14 +49,22 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   const hasValue = String(value ?? defaultValue ?? '').length > 0;
   const shouldFloat = Boolean(label) && (focused || hasValue);
   const floatProgress = useRef(new Animated.Value(hasValue ? 1 : 0)).current;
+  const [notchOpen, setNotchOpen] = useState(hasValue);
+  const [labelWidth, setLabelWidth] = useState(0);
+  const [fieldSize, setFieldSize] = useState({ width: 0, height: 0 });
+  const borderColor = error ? theme.status.error : focused ? theme.accent.base : theme.colors.border;
+  const showNotch = Boolean(label) && notchOpen && labelWidth > 0 && fieldSize.width > 2 * previewRadii.md + 20;
 
   useEffect(() => {
+    if (shouldFloat) setNotchOpen(true);
     const animation = Animated.timing(floatProgress, {
       toValue: shouldFloat ? 1 : 0,
       duration: motion.reducedMotion ? 0 : 170,
       useNativeDriver: true,
     });
-    animation.start();
+    animation.start(({ finished }) => {
+      if (finished && !shouldFloat) setNotchOpen(false);
+    });
     return () => animation.stop();
   }, [floatProgress, motion.reducedMotion, shouldFloat]);
 
@@ -50,7 +81,13 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
 
   return (
     <View style={styles.stack}>
-      <View style={styles.inputContainer}>
+      <View
+        style={styles.inputContainer}
+        onLayout={label ? (event) => {
+          const { width, height } = event.nativeEvent.layout;
+          setFieldSize((current) => current.width === width && current.height === height ? current : { width, height });
+        } : undefined}
+      >
         <PreviewTextInput
           ref={ref}
           {...props}
@@ -73,13 +110,34 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
             {
               color: theme.colors.text,
               backgroundColor: theme.colors.surface,
-              borderColor: error ? theme.status.error : focused ? theme.accent.base : theme.colors.border,
+              borderColor: showNotch ? 'transparent' : error ? theme.status.error : focused ? theme.accent.base : theme.colors.border,
             },
             style,
           ]}
         />
+        {showNotch ? (
+          <Svg
+            accessible={false}
+            pointerEvents="none"
+            width={fieldSize.width}
+            height={fieldSize.height}
+            style={StyleSheet.absoluteFillObject}
+          >
+            <Path
+              d={notchedOutlinePath(fieldSize.width, fieldSize.height, labelWidth, compact)}
+              fill="none"
+              stroke={borderColor}
+              strokeWidth={1}
+            />
+          </Svg>
+        ) : null}
         {label ? (
           <Animated.Text
+            numberOfLines={1}
+            onLayout={(event) => {
+              const width = Math.ceil(event.nativeEvent.layout.width);
+              setLabelWidth((current) => current === width ? current : width);
+            }}
             accessible={false}
             pointerEvents="none"
             style={[
@@ -141,10 +199,9 @@ const styles = StyleSheet.create({
     left: previewSpacing.sm,
     top: -10,
     zIndex: 2,
-    paddingHorizontal: 4,
     fontSize: previewTypography.size.body,
     lineHeight: 20,
     fontWeight: '500',
   },
-  compactFloatingLabel: { left: 3, paddingHorizontal: 2 },
+  compactFloatingLabel: { left: 3 },
 });

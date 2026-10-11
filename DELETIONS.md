@@ -1,3 +1,7 @@
+## 2026-10-11 — Retired label padding and border-over-text presentation
+
+Removed the shared floating label's unnecessary horizontal padding and the uninterrupted top-border stroke behind floated text. A measurement-based shared outlined gap replaces the line-through-label appearance, without restoring any solid label background. No form fields, functionality, modal, keyboard handling or production code was removed.
+
 ## 2026-10-11 — Retired duplicate Manual Food nutrition editor
 
 Removed the Manual Entry-local `NutritionEditCell`, its four hardcoded editor-cell styles, and the surrounding bespoke nutrition panel. The existing canonical `FoodNutritionBoxes` / `MetricBox` presentation now owns both read-only display and its optional editable form slot. No nutrition data, serving values, photo capture routes, template controls, logging behavior, modal shell, production code or user-facing feature was removed.

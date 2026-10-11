@@ -177,3 +177,9 @@ Runtime/browser/device evidence remains Pending.
 The canonical `FormControl` now renders its label as a visual, non-interactive element inside the same outlined field. Empty/blurred labels are in-field; focused and filled labels shrink and overlap the upper-left border. The label itself is transparent, with no separate painted background or chip (the input outline remains visible beneath its text). `Animated.timing` respects reduced-motion preference. The input keeps a stable accessibilityLabel, nativeID and all existing error/helper semantics. No second `TextInput`, focus hook, screen-specific keyboard offset, viewport transformation, or modal implementation was introduced.
 
 The Manual Food editor and its editable metric cells consume `FormControl`, and `FoodNutritionBoxes` remains the single nutrition-card skeleton across read-only and editable contexts. Existing Barcode and Voice iOS keyboard issues stay OPEN / DEFERRED; source changes do not establish device success.
+
+## 2026-10-11 — Transparent label outline-notch refinement
+
+After the transparent-label corrective landed, `FormControl` now renders a measured stroke-only top-border notch while its label floats. The outline uses the already-declared `react-native-svg` dependency and preserves the original rounded field geometry and focus/error stroke color. The floating `Animated.Text` remains transparent; no label background or separate card is rendered. The notch persists during the return animation and closes only after an empty/blurred label settles.
+
+All labeled Preview `FormControl` consumers inherit the same behavior. The sole `PreviewTextInput` owner, focus reveal, accessibility labels/alerts, error helpers and reduced-motion contract are unchanged. Source-level checks do not establish browser/device acceptance; outstanding iPhone Barcode/Voice keyboard placement issues remain OPEN / DEFERRED.

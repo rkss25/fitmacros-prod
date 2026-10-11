@@ -24,6 +24,12 @@ describe('shared Preview floating-label and nutrition form presentation', () => 
     const floatingLabel = control.split('<Animated.Text')[1]?.split('</Animated.Text>')[0];
     expect(floatingLabel).toBeDefined();
     expect(floatingLabel).not.toContain('backgroundColor:');
+    expect(floatingLabel).not.toContain('paddingHorizontal');
+    expect(control).toContain('function notchedOutlinePath');
+    expect(control).toContain('d={notchedOutlinePath(fieldSize.width, fieldSize.height, labelWidth, compact)}');
+    expect(control).toContain("borderColor: showNotch ? 'transparent'");
+    expect(control).toContain('stroke={borderColor}');
+    expect(control).toContain('if (finished && !shouldFloat) setNotchOpen(false)');
     expect(control).not.toContain('usePreviewInputFocus');
   });
 

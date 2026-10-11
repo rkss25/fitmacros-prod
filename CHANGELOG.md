@@ -1,3 +1,9 @@
+## 2026-10-11 — True notch for transparent outlined form labels
+
+- Built on the already-published transparent-label corrective without reverting it. Shared `FormControl` now interrupts the top border as a measured stroke-only outline while the label floats, rather than allowing the border line to pass behind the transparent text.
+- The transparent label carries no painted background and no label padding; the original focus/filled animation and reduced-motion handling remain. The notch stays open until an empty label completes its blur animation. The existing `react-native-svg` dependency supplies the outline; no new package or duplicated field implementation is introduced.
+- Updated the focused source regression test and Preview accessibility/current-state documentation. No Manual Food layout, nutrition logic, action, form flow, keyboard/viewport infrastructure, or production code changed. Visual/runtime acceptance across web, PWA, iOS and Android remains pending.
+
 ## 2026-10-11 — Compact Today carousel page indicator
 
 - Tightened the existing `HeroCarousel` indicator by reducing its button width from 25px to 12px while retaining the shared 4px inter-button gap, producing 16px dot center spacing instead of 29px. Dot diameter (7px), placement below Hero, color semantics, accessible page selection and swipe/arrow/page navigation remain unchanged.
