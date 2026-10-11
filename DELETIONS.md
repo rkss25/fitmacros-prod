@@ -1,3 +1,7 @@
+## 2026-10-11 — Retired duplicate Manual Food nutrition editor
+
+Removed the Manual Entry-local `NutritionEditCell`, its four hardcoded editor-cell styles, and the surrounding bespoke nutrition panel. The existing canonical `FoodNutritionBoxes` / `MetricBox` presentation now owns both read-only display and its optional editable form slot. No nutrition data, serving values, photo capture routes, template controls, logging behavior, modal shell, production code or user-facing feature was removed.
+
 ## 2026-10-09 — Retired per-consumer carousel sizes and web scroll-without-capacity
 
 Removed the public `size` override from `CarouselArrowControls` and the separate 44px Today / 36px Top Picks button declarations. Both consumers now use one 36px token and provide only their presentation center line. The existing half-overlap capability remains web-only.

@@ -7,6 +7,7 @@ import { previewRadii, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
+import { FormControl } from './FormControl';
 import { MeasuredReveal } from './Expandable';
 import { ScrollJumpButton, hasScrollableOverflow, resolveScrollJumpDirection, type ScrollJumpDirection, type ScrollJumpMetrics } from './ScrollNavigation';
 import { PreviewText } from './PreviewText';
@@ -330,14 +331,31 @@ export function FoodModalSummary({
   );
 }
 
-export function FoodNutritionBoxes({ nutrition }: { nutrition: FoodNutritionValues }) {
+export type FoodNutritionDraftField = 'calories' | 'proteinG' | 'carbsG' | 'fatG';
+export type EditableFoodNutrition = {
+  values: Record<FoodNutritionDraftField, string>;
+  onChange: (field: FoodNutritionDraftField, value: string) => void;
+};
+
+export function FoodNutritionBoxes({ nutrition, editable }: { nutrition: FoodNutritionValues; editable?: EditableFoodNutrition }) {
   const theme = usePreviewTheme();
+  const renderEditor = (field: FoodNutritionDraftField, label: string) => editable ? (
+    <FormControl
+      compact
+      label={label}
+      value={editable.values[field]}
+      onChangeText={(value) => editable.onChange(field, value)}
+      keyboardType="decimal-pad"
+      selectTextOnFocus
+      style={styles.nutritionEditableInput}
+    />
+  ) : undefined;
   return (
     <MetricBoxRow>
-      <MetricBox value={nutrition.calories.toLocaleString()} unit="kcal" color={theme.metrics.calories} icon={<previewIcons.calories size={16} color={theme.metrics.calories} />} />
-      <MetricBox value={String(nutrition.proteinG)} unit="g" color={theme.metrics.protein} icon={<previewIcons.protein size={16} color={theme.metrics.protein} />} />
-      <MetricBox value={String(nutrition.carbsG)} unit="g" color={theme.metrics.carbs} icon={<previewIcons.carbs size={16} color={theme.metrics.carbs} />} />
-      <MetricBox value={String(nutrition.fatG)} unit="g" color={theme.metrics.fats} icon={<previewIcons.fats size={16} color={theme.metrics.fats} />} />
+      <MetricBox value={nutrition.calories.toLocaleString()} unit="kcal" color={theme.metrics.calories} icon={<previewIcons.calories size={16} color={theme.metrics.calories} />} editor={renderEditor('calories', 'Calories')} />
+      <MetricBox value={String(nutrition.proteinG)} unit="g" color={theme.metrics.protein} icon={<previewIcons.protein size={16} color={theme.metrics.protein} />} editor={renderEditor('proteinG', 'Protein')} />
+      <MetricBox value={String(nutrition.carbsG)} unit="g" color={theme.metrics.carbs} icon={<previewIcons.carbs size={16} color={theme.metrics.carbs} />} editor={renderEditor('carbsG', 'Carbs')} />
+      <MetricBox value={String(nutrition.fatG)} unit="g" color={theme.metrics.fats} icon={<previewIcons.fats size={16} color={theme.metrics.fats} />} editor={renderEditor('fatG', 'Fat')} />
     </MetricBoxRow>
   );
 }
@@ -548,6 +566,7 @@ export function buildFoodFullDetails({
 }
 
 const styles = StyleSheet.create({
+  nutritionEditableInput: { paddingHorizontal: 3, textAlign: 'center' },
   summary: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.sm },
   summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 3 },
   detailMetaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minWidth: 0 },

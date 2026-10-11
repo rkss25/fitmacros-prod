@@ -15,6 +15,7 @@ import {
   FoodDetailsPanel,
   FoodModalSummary,
   FoodNutritionBoxes,
+  type FoodNutritionDraftField,
   formatFoodLoggedTimestamp,
   formatFoodPerServing,
   formatLoggedFoodServing,
@@ -198,6 +199,13 @@ export function PreviewManualFoodOverlay({
   const [saveAsTemplate, setSaveAsTemplate] = useState(true);
   const [chooseCategory, setChooseCategory] = useState(false);
   const sourceLabel = existing ? 'Edit Food' : 'Add Food';
+  const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
+  const updateNutrition = (field: FoodNutritionDraftField, value: string) => {
+    if (field === 'calories') setCalories(value);
+    else if (field === 'proteinG') setProtein(value);
+    else if (field === 'carbsG') setCarbs(value);
+    else setFat(value);
+  };
 
   const saveNew = (category: MealCategory) => dispatch({
     type: 'SAVE_MANUAL_FOOD',
@@ -220,11 +228,14 @@ export function PreviewManualFoodOverlay({
   return (
     <ModalComposerShell
       title={sourceLabel}
-      onClose={() => dispatch({ type: 'SET_OVERLAY', overlay: null })}
+      onClose={close}
+      showCloseButton={false}
       footer={existing ? (
-        <Button
-          fullWidth
-          onPress={() => dispatch({
+        <View style={styles.manualActions}>
+          <Button variant="secondary" style={styles.manualActionButton} onPress={close}>Cancel</Button>
+          <Button
+            style={styles.manualActionButton}
+            onPress={() => dispatch({
             type: 'UPDATE_TEMPLATE',
             templateId: existing.id,
             patch: {
@@ -241,10 +252,11 @@ export function PreviewManualFoodOverlay({
               carbsG: Number(carbs) || 0,
               fatG: Number(fat) || 0,
             },
-          })}
-        >
-          Update Food
-        </Button>
+            })}
+          >
+            Update Food
+          </Button>
+        </View>
       ) : chooseCategory ? (
         <View style={styles.categoryFooter}>
           <PreviewText variant="label">Log this food as</PreviewText>
@@ -252,7 +264,10 @@ export function PreviewManualFoodOverlay({
           <Button fullWidth variant="tertiary" size="small" onPress={() => setChooseCategory(false)}>Back</Button>
         </View>
       ) : (
-        <Button fullWidth onPress={() => setChooseCategory(true)}>Log / Save Food</Button>
+        <View style={styles.manualActions}>
+          <Button variant="secondary" style={styles.manualActionButton} onPress={close}>Cancel</Button>
+          <Button style={styles.manualActionButton} onPress={() => setChooseCategory(true)}>Log</Button>
+        </View>
       )}
     >
       <View style={styles.manualTop}>
@@ -264,7 +279,7 @@ export function PreviewManualFoodOverlay({
         >
           <FoodThumbnail
             label={name || (source === 'barcode' ? 'Barcode Product' : 'Food')}
-            size={88}
+            size={100}
             placeholder={!photoAttached}
             photoAttached={photoAttached}
             imageUri={photoUri}
@@ -277,21 +292,30 @@ export function PreviewManualFoodOverlay({
         </Pressable>
         <View style={styles.manualTopCopy}>
           <FormControl label="Food Name" value={name} onChangeText={setName} placeholder="Food name" />
-          <FormControl value={description} onChangeText={setDescription} placeholder="Short description" />
+          <FormControl label="Description" value={description} onChangeText={setDescription} placeholder="Short description" />
         </View>
       </View>
 
-      <View style={[styles.nutritionEditor, { backgroundColor: theme.colors.surfaceSoft, borderColor: theme.colors.border }]}>
-        <PreviewText variant="caption" tone="muted">Nutrition ({serving})</PreviewText>
-        <View style={styles.nutritionEditorRow}>
-          <NutritionEditCell label="Calories" suffix="kcal" value={calories} onChange={setCalories} color={theme.metrics.calories} />
-          <NutritionEditCell label="Protein" suffix="g" value={protein} onChange={setProtein} color={theme.metrics.protein} />
-          <NutritionEditCell label="Carbs" suffix="g" value={carbs} onChange={setCarbs} color={theme.metrics.carbs} />
-          <NutritionEditCell label="Fat" suffix="g" value={fat} onChange={setFat} color={theme.metrics.fats} />
+      <View style={styles.nutritionSection}>
+        <View style={styles.nutritionHeader}>
+          <PreviewText variant="label">Nutrition</PreviewText>
+          <View style={styles.servingField}>
+            <FormControl compact label="Serving / portion" value={serving} onChangeText={setServing} placeholder="e.g. 150 g" />
+          </View>
         </View>
+        <FoodNutritionBoxes
+          nutrition={{
+            calories: Number(calories) || 0,
+            proteinG: Number(protein) || 0,
+            carbsG: Number(carbs) || 0,
+            fatG: Number(fat) || 0,
+          }}
+          editable={{
+            values: { calories, proteinG: protein, carbsG: carbs, fatG: fat },
+            onChange: updateNutrition,
+          }}
+        />
       </View>
-
-      <FormControl label="Default serving weight / portion" value={serving} onChangeText={setServing} placeholder="e.g. 150 g" />
       <FormControl
         label="Full Details (Optional)"
         value={details}
@@ -313,28 +337,6 @@ export function PreviewManualFoodOverlay({
         <PreviewText variant="caption" tone="muted">Review the identified food details before logging or saving the food.</PreviewText>
       ) : null}
     </ModalComposerShell>
-  );
-}
-
-function NutritionEditCell({
-  label,
-  suffix,
-  value,
-  onChange,
-  color,
-}: {
-  label: string;
-  suffix: string;
-  value: string;
-  onChange: (value: string) => void;
-  color: string;
-}) {
-  return (
-    <View style={styles.nutritionEditCell}>
-      <FormControl accessibilityLabel={label} value={value} onChangeText={onChange} keyboardType="decimal-pad" style={styles.nutritionInput} />
-      <PreviewText variant="caption" style={{ color }}>{label}</PreviewText>
-      <PreviewText variant="caption" tone="muted">{suffix}</PreviewText>
-    </View>
   );
 }
 
@@ -408,7 +410,7 @@ function formatDate(date: string) {
 const styles = StyleSheet.create({
   menuRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs, paddingHorizontal: previewSpacing.xs },
   manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },
-  manualTopCopy: { flex: 1, gap: previewSpacing.xs },
+  manualTopCopy: { flex: 1, minWidth: 0, gap: previewSpacing.xs },
   manualPhoto: { position: 'relative' },
   photoBadge: {
     position: 'absolute',
@@ -422,10 +424,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(120,128,123,0.22)',
   },
-  nutritionEditor: { borderWidth: 1, borderRadius: 10, padding: previewSpacing.xs, gap: 5 },
-  nutritionEditorRow: { flexDirection: 'row', gap: 4 },
-  nutritionEditCell: { flex: 1, minWidth: 62, alignItems: 'center', gap: 0 },
-  nutritionInput: { minHeight: 34, width: '100%', paddingHorizontal: 2, textAlign: 'center', fontWeight: '700' },
+  nutritionSection: { gap: previewSpacing.xs },
+  nutritionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.sm },
+  servingField: { width: 172, maxWidth: '65%' },
+  manualActions: { flexDirection: 'row', gap: previewSpacing.xs },
+  manualActionButton: { flex: 1 },
   categoryFooter: { gap: previewSpacing.xs },
   modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
 });

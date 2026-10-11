@@ -1,6 +1,6 @@
 # Modernization Preview — current implementation coverage
 
-Updated: 2026-10-05
+Updated: 2026-10-11
 
 ## Purpose
 
@@ -74,3 +74,12 @@ These are Preview capabilities only and do not imply production persistence or p
 ## Validation boundary
 
 Source validation proves source isolation and guarded architecture contracts. It does not prove pixel parity, browser/PWA runtime behavior, CanvasKit behavior, native builds, device safe-area/keyboard/back behavior or accessibility. Those remain separate runtime validation classes when applicable.
+
+
+## Manual Food composer — 2026-10-11 shared refinement
+
+`PreviewManualFoodOverlay` continues serving Manual, Photo, Barcode, Voice draft review and existing-template editing. The approved editor geometry is a 100px food-photo/placeholder action aligned beside two stacked `FormControl` fields for Name and Description, followed by `FoodNutritionBoxes` with editable slots in the existing four semantic `MetricBox` wrappers, a compact editable Serving/portion field in the nutrition heading, multiline Full Details, the canonical `ToggleSettingRow`, and paired Cancel / Log actions. Existing-template editing uses Cancel / Update Food. A new entry still selects Breakfast, Lunch, Dinner or Snack before logging, and Save as Template remains a separate optional choice.
+
+All labeled `FormControl` consumers share the same outlined floating-label animation and border interruption. The input value stays under `PreviewTextInput` and its shared focus owner; no per-screen focus mechanics or nested editor was added. Read-only `FoodNutritionBoxes` users retain the prior metric presentation and geometry; editable cells compose shared `FormControl` and show the same semantic icon/color/unit. Special standalone capture/search editors outside `FormControl` retain their separate existing contracts.
+
+Verification here is source-level until browser/PWA/iOS/Android runtime testing supplies evidence. The known Barcode and Voice iOS keyboard-placement issues remain OPEN / DEFERRED.

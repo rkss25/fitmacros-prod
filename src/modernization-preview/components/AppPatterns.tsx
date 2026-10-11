@@ -135,33 +135,42 @@ export function MetricBox({
   unit,
   icon,
   color,
+  editor,
 }: {
   value: string;
   unit: string;
   icon: ReactNode;
   color: string;
+  editor?: ReactNode;
 }) {
   return (
-    <View style={[styles.metricBox, { backgroundColor: `${color}18` }]}>
+    <View style={[styles.metricBox, { backgroundColor: `${color}18` }, editor && styles.metricBoxEditable]}>
       <View style={styles.metricBoxIcon}>{icon}</View>
-      <View style={styles.metricBoxValueRow}>
-        <PreviewText
-          variant="label"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.82}
-          style={[styles.metricBoxValue, { color }]}
-        >
-          {value}
-        </PreviewText>
-        <PreviewText
-          variant="caption"
-          numberOfLines={1}
-          style={[styles.metricBoxUnit, { color }]}
-        >
-          {unit}
-        </PreviewText>
-      </View>
+      {editor ? (
+        <View style={styles.metricBoxEditor}>
+          <View style={styles.metricBoxEditorInput}>{editor}</View>
+          <PreviewText variant="caption" style={[styles.metricBoxUnit, { color }]}>{unit}</PreviewText>
+        </View>
+      ) : (
+        <View style={styles.metricBoxValueRow}>
+          <PreviewText
+            variant="label"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.82}
+            style={[styles.metricBoxValue, { color }]}
+          >
+            {value}
+          </PreviewText>
+          <PreviewText
+            variant="caption"
+            numberOfLines={1}
+            style={[styles.metricBoxUnit, { color }]}
+          >
+            {unit}
+          </PreviewText>
+        </View>
+      )}
     </View>
   );
 }
@@ -261,6 +270,9 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   metricBoxIcon: { height: 17, alignItems: 'center', justifyContent: 'center' },
+  metricBoxEditable: { height: 102, paddingHorizontal: 3 },
+  metricBoxEditor: { width: '100%', minWidth: 0, alignItems: 'center', gap: 2 },
+  metricBoxEditorInput: { width: '100%', minWidth: 0 },
   metricBoxValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 2, minWidth: 0 },
   metricBoxValue: { flexShrink: 1, fontSize: 12.5, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
   metricBoxUnit: { flexShrink: 0, fontSize: 9.5, lineHeight: 12, fontWeight: '700' },

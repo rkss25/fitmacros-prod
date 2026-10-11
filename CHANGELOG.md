@@ -1,3 +1,10 @@
+## 2026-10-11 — Shared outlined floating labels and Manual Food composer refinement
+
+- All labeled Modernization Preview `FormControl` inputs now use the same animated outlined floating-label treatment: the label starts inside an empty field, rises and shrinks to overlap the upper-left border on focus, stays there while filled, and returns inside only when empty and blurred. The label interrupts the border without an additional visible label box. Reduced-motion preferences, focus registration, helper/error semantics and native/web accessibility remain under existing shared owners.
+- Manual Food now uses a 100px food visual beside two aligned floating-label inputs (Name and Description). Its Nutrition section consumes the exact existing `FoodNutritionBoxes` / `MetricBox` skeleton in an editable mode, rather than maintaining a second four-metric editor layout. The compact serving/portion input remains editable within the Nutrition heading.
+- Full Details uses the shared multiline floating-label field. The shared Save as Template row remains intact, and the main action footer now presents Cancel and Log (or Cancel and Update Food for template editing). The existing meal-category selection stage, mock reducer actions, photo attachment state and source-specific drafts are preserved. Manual Entry does not add another standalone modal or input-focus owner.
+- Scope is Modernization Preview presentation only. Browser/PWA/iOS/Android visual and keyboard/device acceptance remains pending; the known Barcode/Voice keyboard behavior is deferred and has not been changed.
+
 ## 2026-10-09 — Canonical carousel arrows and production-aligned web modal focus
 
 - Today and Top Picks now use one canonical **36px carousel arrow** from `previewControlSizes.carouselNavigation`. The shared arrow component calculates its own size, icon size, touch extension, half-overlap and vertical top from a caller-supplied center line; per-screen size overrides and size-dependent `top` offsets are removed. The different hero/shelf layouts and carousel scrolling are preserved.
