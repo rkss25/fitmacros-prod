@@ -103,6 +103,7 @@ export function HeroCarousel({
             accessibilityLabel={`Go to hero card ${index + 1}`}
             accessibilityState={{ selected: index === navigation.activePage }}
             onPress={() => navigation.goToPage(index)}
+            hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
             style={styles.dotButton}
           >
             <View
@@ -131,6 +132,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: previewSpacing.xxs,
   },
-  dotButton: { width: 25, height: 22, alignItems: 'center', justifyContent: 'center' },
+  dotButton: { width: 12, height: 22, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 7, height: 7, borderRadius: 4 },
 });

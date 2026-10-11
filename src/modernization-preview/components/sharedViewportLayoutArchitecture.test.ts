@@ -76,6 +76,14 @@ describe('shared Preview viewport interaction layout', () => {
     expect(shelf).toContain('onScroll={navigation.onScroll}');
 
     expect(shelf).toContain('<CarouselArrowControls');
+    // Tight dot centers: 12px pressable width + 4px gap = 16px, not the old 29px.
+    // Keep the same 7px visual and expand touch reach without changing page routing.
+    expect(hero).toContain("dotButton: { width: 12, height: 22");
+    expect(hero).toContain('gap: previewSpacing.xxs');
+    expect(hero).toContain('hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}');
+    expect(hero).toContain('dot: { width: 7, height: 7');
+    expect(hero).toContain('accessibilityState={{ selected: index === navigation.activePage }}');
+    expect(hero).toContain('onPress={() => navigation.goToPage(index)}');
     expect(hero).toContain('pagingEnabled');
     expect(shelf).toContain('snapToInterval={128}');
     expect(shelf).toContain('wheelEnabled:');

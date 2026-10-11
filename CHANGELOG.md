@@ -1,3 +1,9 @@
+## 2026-10-11 — Compact Today carousel page indicator
+
+- Tightened the existing `HeroCarousel` indicator by reducing its button width from 25px to 12px while retaining the shared 4px inter-button gap, producing 16px dot center spacing instead of 29px. Dot diameter (7px), placement below Hero, color semantics, accessible page selection and swipe/arrow/page navigation remain unchanged.
+- Added a modest `hitSlop` around each smaller dot action, without adding another navigation implementation or changing the Hero's height. Extended the existing shared carousel architecture test and refreshed Today's current visual contract.
+- This is a Modernization Preview source-level visual correction; deployed mobile-web/iOS/Android validation still requires actual runtime evidence. No unrelated areas changed.
+
 ## 2026-10-11 — Transparent floating form labels (visual corrective)
 
 - Removed the opaque surface fill from the floating label in the shared Modernization Preview `FormControl`. Labels now overlap the upper-left input border transparently, including inside the four tinted nutrition metric cards, without white rectangular patches.

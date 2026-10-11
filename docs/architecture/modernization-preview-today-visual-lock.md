@@ -1,6 +1,6 @@
 # Modernization Preview — Today current visual contract
 
-Updated: 2026-10-05
+Updated: 2026-10-11
 
 ## Authority
 
@@ -23,6 +23,8 @@ There are no separate Today mode tabs, date navigator, Weight range selector or 
 ## Hero
 
 The Hero uses the shared Home hero geometry and theme surface contract. Nutrients and Weight are exact carousel pages under one native paging owner. The carousel must not introduce competing drag/snap mathematics.
+
+The hero page indicator stays below the carousel and uses 7px dots with 16px center-to-center separation (12px button width and 4px shared spacing). The small visual does not require broad whitespace between dots; pointer controls retain vertically expanded hit areas and accessible page-selection labels. Dot actions continue to route to the existing canonical carousel navigation owner.
 
 Nutrition presentation uses the canonical semantic metric families. Weight remains a separate hero page within the same carousel footprint.
 
