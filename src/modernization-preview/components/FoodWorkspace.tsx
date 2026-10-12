@@ -12,6 +12,7 @@ import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { FoodEntryRow } from './DomainRows';
 import { FieldGrid, InsetSurface } from './AppPatterns';
+import { PreviewSurface } from './PreviewSurface';
 
 export type FoodWorkspaceFilterOption<T extends string> = { value: T; label: string };
 
@@ -44,25 +45,28 @@ export function FoodWorkspace<PrimaryFilter extends string, SecondaryFilter exte
 }) {
   return (
     <>
-      <SegmentedControl<PreviewFoodMode>
-        accessibilityLabel="Food mode"
-        value={mode}
-        onChange={onModeChange}
-        compact
-        options={[
-          { value: 'quick-log', label: 'Quick Log' },
-          { value: 'auto-log', label: 'Auto-Log' },
-          { value: 'manage', label: 'Manage' },
-        ]}
-      />
-      <SearchField
-        value={search}
-        onChangeText={onSearchChange}
-        placeholder="Search foods, meals or brands…"
-        compact
-        quiet
-      />
-      {quickActions}
+      <PreviewSurface style={styles.foodControlSection}>
+        <SegmentedControl<PreviewFoodMode>
+          accessibilityLabel="Food mode"
+          value={mode}
+          onChange={onModeChange}
+          compact
+          borderless
+          options={[
+            { value: 'quick-log', label: 'Quick Log' },
+            { value: 'auto-log', label: 'Auto-Log' },
+            { value: 'manage', label: 'Manage' },
+          ]}
+        />
+        <SearchField
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder="Search foods, meals or brands…"
+          compact
+          quiet
+        />
+        {quickActions}
+      </PreviewSurface>
       {primaryFilter && primaryOptions && onPrimaryFilterChange ? (
         <QuickFilterRow<PrimaryFilter>
           accessibilityLabel="Primary food filter"
@@ -98,6 +102,7 @@ export function QuickLogMethodGrid({ actions }: { actions: ReadonlyArray<QuickLo
       {actions.map(({ key, label, icon: Icon, onPress }) => (
         <ActionTileButton
           key={key}
+          strongSurface
           label={label}
           accessibilityLabel={label + ' log'}
           onPress={onPress}
@@ -233,6 +238,11 @@ export function AutoLogComposer({
 }
 
 const styles = StyleSheet.create({
+  foodControlSection: {
+    width: '100%',
+    padding: previewSpacing.sm,
+    gap: previewSpacing.sm,
+  },
   methodGrid: { width: '100%', flexDirection: 'row', gap: previewSpacing.xs },
   occurrence: { padding: previewSpacing.xs, gap: previewSpacing.xs },
   occurrenceTop: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },

@@ -46,10 +46,13 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).not.toContain('Voice Log</PreviewText>');
   });
 
-  it('keeps the microphone visible with a reduced-motion-aware breathing material', () => {
+  it('keeps a neutral, readable microphone with a breathing edge-only glow throughout all phases', () => {
     expect(voice).toContain('styles.heroMicButton');
-    expect(voice).toContain('<MaterialFill color={theme.accent.soft}');
-    expect(voice).toContain('<MaterialFill color={theme.accent.base}');
+    expect(voice).toContain('<RadialGradient id="voiceMicEdgeGlow"');
+    expect(voice).toContain('styles.micEdgeGlow');
+    expect(voice).toContain('<Circle cx={82} cy={82} r={82} fill="url(#voiceMicEdgeGlow)" />');
+    expect(voice).toContain('backgroundColor: theme.colors.surfaceRaised');
+    expect(voice).toContain('<Mic size={39} color={theme.colors.neutralIcon}');
     expect(voice).toContain('Animated.loop(Animated.sequence([');
     expect(voice).toContain('motion.reducedMotion');
     expect(voice).toContain('accessibilityState={{ disabled: !micEnabled }}');
@@ -59,7 +62,9 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).toContain('Starting microphone…');
     expect(voice).toContain('Transcribing…');
     expect(voice).toContain('Listening…');
+    expect(voice).not.toContain('<MaterialFill');
     expect(voice).not.toContain('<InsetSurface');
+    expect(voice).not.toContain('showCompactMic');
     expect(voice).not.toContain('styles.micHalo');
   });
 

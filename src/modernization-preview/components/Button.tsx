@@ -190,12 +190,15 @@ export function ActionTileButton({
   accessibilityLabel,
   onPress,
   disabled = false,
+  strongSurface = false,
 }: {
   icon: ReactNode;
   label: string;
   accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Optional stronger contrast when a method tile sits inside a bright section surface. */
+  strongSurface?: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -218,9 +221,9 @@ export function ActionTileButton({
       onPressOut={() => {
         if (!disabled) setPreviewPressProgress(pressProgress, false, motion.reducedMotion);
       }}
-      style={[styles.actionTile, { backgroundColor: theme.colors.surfaceNeutral }, disabled && styles.actionTileDisabled]}
+      style={[styles.actionTile, { backgroundColor: strongSurface ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral }, disabled && styles.actionTileDisabled]}
     >
-      <Animated.View pointerEvents="none" style={[styles.pressedLayer, { backgroundColor: theme.colors.surfaceNeutralStrong }, pressedLayerStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.pressedLayer, { backgroundColor: strongSurface ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutralStrong }, pressedLayerStyle]} />
       <Animated.View style={[styles.actionTileIcon, iconPopStyle]}>
         <IconStage size={24}>{icon}</IconStage>
       </Animated.View>

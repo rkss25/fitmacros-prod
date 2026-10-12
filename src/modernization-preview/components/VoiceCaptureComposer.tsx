@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { processPreviewAssistedEntry, transcribePreviewVoiceRecording } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
@@ -14,7 +15,6 @@ import type { PreviewAssistedFoodDraft } from '../state/types';
 import { useVoiceCapture } from '../platform/audio/useVoiceCapture';
 import { Button } from './Button';
 import { FormControl } from './FormControl';
-import { MaterialFill } from './MaterialFill';
 import { ModalComposerShell } from './Overlays';
 import { PreviewText } from './PreviewText';
 import { PreviewTextInput } from './PreviewTextInput';
@@ -107,14 +107,13 @@ export function VoiceCaptureComposer({
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const stableViewportHeight = previewViewport.baseline.height;
-  const requestedVoiceModalMinHeight = Math.min(420, Math.max(380, Math.round(stableViewportHeight * 0.5)));
+  const requestedVoiceModalMinHeight = Math.min(512, Math.max(480, Math.round(stableViewportHeight * 0.58)));
   const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
   const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
   const hasText = Boolean(text.trim());
   // Keep the field at its compact height while an empty label animates into the border.
   const showExpandedEditor = hasText || editorExpanded;
   const showEditHint = textFocused || showExpandedEditor;
-  const showCompactMic = phase === 'ready' && showExpandedEditor;
   const micEnabled = phase === 'ready';
   const editorHeight = Math.min(
     editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
@@ -126,21 +125,20 @@ export function VoiceCaptureComposer({
   const busy = phase === 'starting' || phase === 'transcribing' || phase === 'processing';
   const canSend = hasText && !busy;
 
-  // Decorative breathing belongs to the microphone material; audio activity stays meter-driven.
+  // The halo is decorative, behind (never inside) the stable neutral mic face.
+  // The actual voice meter remains exclusively driven by microphone-level samples.
   useEffect(() => {
-    breath.stopAnimation();
-    if (motion.reducedMotion || phase === 'starting' || phase === 'transcribing' || phase === 'processing') {
-      breath.setValue(0.28);
+    if (motion.reducedMotion) {
+      breath.setValue(0.5);
       return;
     }
-    breath.setValue(0);
     const animation = Animated.loop(Animated.sequence([
-      Animated.timing(breath, { toValue: 1, duration: 1550, useNativeDriver: Platform.OS !== 'web' }),
-      Animated.timing(breath, { toValue: 0, duration: 1550, useNativeDriver: Platform.OS !== 'web' }),
+      Animated.timing(breath, { toValue: 1, duration: 1600, useNativeDriver: Platform.OS !== 'web' }),
+      Animated.timing(breath, { toValue: 0, duration: 1600, useNativeDriver: Platform.OS !== 'web' }),
     ]));
     animation.start();
     return () => animation.stop();
-  }, [breath, motion.reducedMotion, phase]);
+  }, [breath, motion.reducedMotion]);
 
   useEffect(() => () => {
     closedRef.current = true;
@@ -358,32 +356,51 @@ export function VoiceCaptureComposer({
       onClose={close}
     >
       <View style={styles.voiceCanvas}>
-        <View style={[styles.voiceStage, showCompactMic && styles.voiceStageCompact]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Start voice recording"
-            accessibilityState={{ disabled: !micEnabled }}
-            disabled={!micEnabled}
-            onPress={() => void startRecording()}
-            style={({ pressed }) => [
-              styles.heroMicButton,
-              showCompactMic && styles.heroMicButtonCompact,
-              { backgroundColor: theme.accent.soft },
-              pressed && micEnabled && styles.heroMicPressed,
-            ]}
-          >
-            <MaterialFill color={theme.accent.soft} variant="voice-microphone" />
+        <View style={styles.voiceStage}>
+          <View style={styles.micStage}>
             <Animated.View
+              accessible={false}
               pointerEvents="none"
               style={[
-                StyleSheet.absoluteFillObject,
-                { opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.36] }) },
+                styles.micEdgeGlow,
+                {
+                  opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [0.62, 1] }),
+                  transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.06] }) }],
+                },
               ]}
             >
-              <MaterialFill color={theme.accent.base} variant="voice-microphone-breath" />
+              <Svg width={164} height={164} viewBox="0 0 164 164">
+                <Defs>
+                  <RadialGradient id="voiceMicEdgeGlow" cx="50%" cy="50%" r="50%">
+                    <Stop offset="0%" stopColor={theme.accent.base} stopOpacity={0} />
+                    <Stop offset="52%" stopColor={theme.accent.base} stopOpacity={0} />
+                    <Stop offset="63%" stopColor={theme.accent.base} stopOpacity={0.32} />
+                    <Stop offset="73%" stopColor={theme.accent.base} stopOpacity={0.19} />
+                    <Stop offset="88%" stopColor={theme.accent.base} stopOpacity={0.05} />
+                    <Stop offset="100%" stopColor={theme.accent.base} stopOpacity={0} />
+                  </RadialGradient>
+                </Defs>
+                <Circle cx={82} cy={82} r={82} fill="url(#voiceMicEdgeGlow)" />
+              </Svg>
             </Animated.View>
-            <Mic size={showCompactMic ? 29 : 40} color={theme.accent.foreground} strokeWidth={1.9} />
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Start voice recording"
+              accessibilityState={{ disabled: !micEnabled }}
+              disabled={!micEnabled}
+              onPress={() => void startRecording()}
+              style={({ pressed }) => [
+                styles.heroMicButton,
+                {
+                  backgroundColor: theme.colors.surfaceRaised,
+                  borderColor: theme.colors.borderStrong,
+                },
+                pressed && micEnabled && styles.heroMicPressed,
+              ]}
+            >
+              <Mic size={39} color={theme.colors.neutralIcon} strokeWidth={2} />
+            </Pressable>
+          </View>
 
           <View style={styles.statusBlock}>
             <PreviewText variant="label" style={styles.statusTitle}>{statusTitle}</PreviewText>
@@ -454,24 +471,36 @@ export function VoiceCaptureComposer({
 const styles = StyleSheet.create({
   voiceCanvas: { gap: previewSpacing.sm },
   voiceStage: {
-    minHeight: 208,
+    minHeight: 196,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: previewSpacing.sm,
+    gap: previewSpacing.xs,
   },
-  voiceStageCompact: { minHeight: 156, gap: previewSpacing.xs },
-  heroMicButton: {
-    width: 102,
-    height: 102,
-    borderRadius: 51,
+  micStage: {
+    width: 122,
+    height: 122,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
+    overflow: 'visible',
   },
-  heroMicButtonCompact: { width: 78, height: 78, borderRadius: 39 },
-  heroMicPressed: { transform: [{ scale: 1.04 }] },
+  micEdgeGlow: {
+    position: 'absolute',
+    width: 164,
+    height: 164,
+    left: -21,
+    top: -21,
+  },
+  heroMicButton: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // Do not clip the outer SVG halo or cover the mic glyph with accent material.
+  },
+  heroMicPressed: { transform: [{ scale: 1.035 }] },
   statusBlock: { minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
   statusTitle: { fontSize: 16, lineHeight: 20, textAlign: 'center' },
   statusDetail: { textAlign: 'center', lineHeight: 18 },

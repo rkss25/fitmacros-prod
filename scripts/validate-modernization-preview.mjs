@@ -248,10 +248,11 @@ if (!failures.length) {
     'accessibilityLabel="Continue with reviewed voice entry"',
     'appendAudioLevelSample',
     'audioLevelBarHeight',
-    '<MaterialFill',
+    '<RadialGradient id="voiceMicEdgeGlow"',
+    'backgroundColor: theme.colors.surfaceRaised',
+    '<Mic size={39} color={theme.colors.neutralIcon}',
     'fixedHeight={voiceModalMinHeight}',
     'centerEmptyLabel',
-    'styles.voiceStageCompact',
     'statusTitle',
     'statusDetail',
     'showHandle',
@@ -259,6 +260,10 @@ if (!failures.length) {
   ]) assert(voice.includes(token), `Voice cross-platform contract missing: ${token}`);
   assert(!voice.includes('Math.sin(') && !voice.includes('submitAfterTranscription'),
     'Voice must use real microphone sample history and review transcripts before continuing.');
+  const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
+  for (const token of ['<PreviewSurface style={styles.foodControlSection}>', 'borderless', '<SearchField', '{quickActions}', 'foodControlSection:']) {
+    assert(foodWorkspace.includes(token), `Food controls must share one visible borderless section: ${token}`);
+  }
   const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
     assert(voiceHistory.includes(token), `Voice actual meter model missing: ${token}`);
@@ -440,10 +445,10 @@ if (!failures.length) {
   assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
     'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
 
-  for (const token of ['minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(420, Math.max(380', '<MaterialFill', 'centerEmptyLabel']) {
+  for (const token of ['minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(512, Math.max(480', '<RadialGradient id="voiceMicEdgeGlow"', 'centerEmptyLabel']) {
     assert(voice.includes(token), `Voice must retain its shared focus modal with approved compact stage: ${token}`);
   }
-  assert(!voice.includes('contentFill') && !voice.includes('<InsetSurface') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
+  assert(!voice.includes('contentFill') && !voice.includes('<InsetSurface') && !voice.includes('<MaterialFill') && !voice.includes('showCompactMic') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
     'Voice must not restore stretched 440–560px modal content geometry.');
   assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
     'The failed Voice typing-only modal shrink must remain retired.');
