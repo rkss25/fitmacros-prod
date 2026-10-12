@@ -37,7 +37,9 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   helper?: string;
   error?: string;
   compact?: boolean;
-}>(({ label, helper, error, compact = false, style, onFocus, onBlur, nativeID, accessibilityHint, placeholder, multiline, value, defaultValue, ...props }, ref) => {
+  /** Keep the empty floating label centered in a taller editable field. */
+  centerEmptyLabel?: boolean;
+}>(({ label, helper, error, compact = false, centerEmptyLabel = false, style, onFocus, onBlur, nativeID, accessibilityHint, placeholder, multiline, value, defaultValue, ...props }, ref) => {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
   const generatedId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -146,7 +148,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
               {
                 color: error ? theme.status.error : focused ? theme.accent.foreground : hasValue ? theme.colors.textMuted : theme.colors.textSoft,
                 transform: [
-                  { translateY: floatProgress.interpolate({ inputRange: [0, 1], outputRange: [23, 0] }) },
+                  { translateY: floatProgress.interpolate({ inputRange: [0, 1], outputRange: [centerEmptyLabel && fieldSize.height > 0 ? fieldSize.height / 2 : 23, 0] }) },
                   { scale: floatProgress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.79] }) },
                 ],
               },

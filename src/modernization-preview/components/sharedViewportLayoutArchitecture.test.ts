@@ -104,13 +104,15 @@ describe('shared Preview viewport interaction layout', () => {
     expect(navigation).toContain('scrollController.scrollToTop()');
   });
 
-  it('keeps the tall Voice editing surface while sharing web/native focused-field reveal', () => {
+  it('keeps stable Voice modal dimensions while sharing web/native focused-field reveal', () => {
     const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
     const overlay = read('src/modernization-preview/components/Overlays.tsx');
     const providerWeb = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.web.tsx');
     const providerNative = read('src/modernization-preview/interaction/focus/PreviewFocusVisibilityProvider.native.tsx');
     expect(voice).toContain('minHeight={voiceModalMinHeight}');
-    expect(voice).toContain('contentFill');
+    expect(voice).toContain('fixedHeight={voiceModalMinHeight}');
+    expect(voice).not.toContain('contentFill');
+    expect(overlay).toContain('resolvedFixedHeight');
     expect(voice).not.toContain('voiceCanvasCompact');
     expect(overlay).toContain('active={keyboardVisible}');
     expect(overlay).toContain('externalRevealOnly');

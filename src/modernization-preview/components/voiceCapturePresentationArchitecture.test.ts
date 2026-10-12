@@ -33,7 +33,9 @@ describe('Voice Log approved single-composer presentation', () => {
   it('keeps transcript editing in the same PreviewTextInput and requires Continue to process', () => {
     expect(voice).toContain('setText(transcript);');
     expect(voice).toContain("setPhase('ready');");
-    expect(voice).toContain('onFocusChange={setTextFocused}');
+    expect(voice).toContain('onFocus={() => setTextFocused(true)}');
+    expect(voice).toContain('<FormControl');
+    expect(voice).toContain('centerEmptyLabel');
     expect(voice).toContain('accessibilityLabel="Continue with reviewed voice entry"');
     expect(voice).toContain('onPress={() => void submitText(text)}');
     expect(voice).toContain('processPreviewAssistedEntry');
@@ -44,22 +46,39 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).not.toContain('Voice Log</PreviewText>');
   });
 
-  it('renders a compact shared inset microphone instrument without the old empty flex canvas', () => {
-    expect(voice).toContain("import { InsetSurface } from './AppPatterns'");
-    expect(voice).toContain('<InsetSurface');
-    expect(voice).toContain('styles.micHalo');
+  it('keeps the microphone visible with a reduced-motion-aware breathing material', () => {
     expect(voice).toContain('styles.heroMicButton');
-    expect(voice).toContain('styles.readyPrompt');
-    expect(voice).toContain('Tap to speak');
-    expect(voice).toContain('Describe your meal naturally');
-    expect(voice).toContain('const showCompactMic = phase === \'ready\' && showExpandedEditor');
+    expect(voice).toContain('<MaterialFill color={theme.accent.soft}');
+    expect(voice).toContain('<MaterialFill color={theme.accent.base}');
+    expect(voice).toContain('Animated.loop(Animated.sequence([');
+    expect(voice).toContain('motion.reducedMotion');
+    expect(voice).toContain('accessibilityState={{ disabled: !micEnabled }}');
+    expect(voice).toContain("const micEnabled = phase === 'ready'");
+    expect(voice).toContain('statusTitle');
+    expect(voice).toContain('statusDetail');
+    expect(voice).toContain('Starting microphone…');
+    expect(voice).toContain('Transcribing…');
+    expect(voice).toContain('Listening…');
+    expect(voice).not.toContain('<InsetSurface');
+    expect(voice).not.toContain('styles.micHalo');
+  });
+
+  it('holds the modal frame stable and centers the shared outlined input label', () => {
+    const modal = source('src/modernization-preview/components/Overlays.tsx');
+    const field = source('src/modernization-preview/components/FormControl.tsx');
+    expect(voice).toContain('fixedHeight={voiceModalMinHeight}');
     expect(voice).toContain('minHeight={voiceModalMinHeight}');
-    expect(voice).toContain('requestedVoiceModalMinHeight = Math.min(360, Math.max(300');
+    expect(modal).toContain('fixedHeight?: number');
+    expect(modal).toContain('resolvedFixedHeight');
+    expect(voice).toContain('label="or type here..."');
+    expect(voice).toContain('centerEmptyLabel');
+    expect(voice).toContain('<FormControl');
+    expect(field).toContain('centerEmptyLabel?: boolean');
+    expect(field).toContain('fieldSize.height / 2');
+    expect(voice).not.toContain('sendAction');
+    expect(voice).not.toContain('previewIcons.send');
     expect(voice).not.toContain('contentFill');
-    expect(voice).not.toContain("flex: 1,\n    justifyContent: 'flex-end'");
-    expect(voice).not.toContain('Math.min(560, Math.max(440');
     expect(voice).not.toContain('voiceCanvasReview');
-    expect(voice).not.toContain('styles.trailingActions');
   });
 
   it('does not add screen-owned keyboard or capture providers', () => {

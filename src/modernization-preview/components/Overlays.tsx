@@ -66,6 +66,8 @@ type CenteredModalShellProps = ComposerShellProps & {
   preserveTopOnResize?: boolean;
   contentScrollEnabled?: boolean;
   minHeight?: number;
+  /** Opt-in stable surface height; content scrolls rather than resizing the modal by state. */
+  fixedHeight?: number;
   contentFill?: boolean;
   viewportHeightOverride?: number;
   fixedTop?: number;
@@ -94,6 +96,7 @@ function CenteredModalShell({
   preserveTopOnResize = false,
   contentScrollEnabled = true,
   minHeight,
+  fixedHeight,
   contentFill = false,
   viewportHeightOverride,
   fixedTop,
@@ -132,6 +135,7 @@ function CenteredModalShell({
   const modalViewportGeometry = resolvePreviewModalViewportGeometry(naturalViewportHeight, minHeight);
   const normalMaxHeight = modalViewportGeometry.maxHeight;
   const resolvedMinHeight = modalViewportGeometry.minHeight;
+  const resolvedFixedHeight = fixedHeight === undefined ? undefined : Math.min(normalMaxHeight, Math.max(0, fixedHeight));
   const scrim = theme.colors.scrim;
   const resolvedHeaderDivider = headerDivider ?? variant !== 'confirmation';
   const resolvedFooterDivider = footerDivider ?? variant !== 'confirmation';
@@ -235,6 +239,7 @@ function CenteredModalShell({
               maxWidth,
               maxHeight: normalMaxHeight,
               minHeight: resolvedMinHeight,
+              height: resolvedFixedHeight,
               transform: [{ translateY: dragY }],
             },
             Platform.OS === 'web' && keyboardVisible && webSessionHeight !== null
@@ -251,6 +256,7 @@ function CenteredModalShell({
               style={[
                 styles.composerPanel,
                 resolvedMinHeight !== undefined && { minHeight: resolvedMinHeight },
+                resolvedFixedHeight !== undefined && { height: resolvedFixedHeight },
                 variant === 'details' && styles.detailsPanel,
                 variant === 'confirmation' && styles.confirmationPanel,
               ]}

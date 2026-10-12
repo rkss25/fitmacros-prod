@@ -54,7 +54,7 @@ describe('Modernization Preview shared focused-input consumer coverage', () => {
     for (const [source, changeHandler] of [
       [form, 'onFocusChange={setFocused}'],
       [camera, 'onFocusChange={setBarcodeInputFocused}'],
-      [voice, 'onFocusChange={setTextFocused}'],
+      [voice, 'onFocus={() => setTextFocused(true)}'],
     ]) {
       expect(source).toContain(changeHandler);
       expect(source).not.toContain('usePreviewInputFocus');
@@ -72,6 +72,9 @@ describe('Modernization Preview shared focused-input consumer coverage', () => {
     expect(camera).not.toContain('keyboardBottomInset');
     expect(camera).not.toContain('barcodeInputFocused ? { top:');
     expect(voice).toContain('contentScrollEnabled');
+    expect(voice).toContain('<FormControl');
+    expect(voice).toContain('centerEmptyLabel');
+    expect(voice).toContain('onBlur={() => setTextFocused(false)}');
     expect(voice).toContain('setTextFocused(false)');
     expect(voice).not.toContain('PreviewFocusVisibilityLift');
     expect(voice).not.toContain('keyboardComposerLift');

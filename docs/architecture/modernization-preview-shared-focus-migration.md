@@ -1,3 +1,11 @@
+## 2026-10-12 — Voice stable fixed modal and shared outlined input adoption
+
+The modal root still owns the keyboard baseline, focus-aware scrolling, handle-only dismissal and residual reveal. Added a reusable opt-in `fixedHeight` property to the canonical `ModalComposerShell`, with height bounded to the viewport geometry. Voice passes its unchanged baseline-derived constant for both `minHeight` and `fixedHeight`, so entering starting, recording, transcription or review will not resize the outside surface. Text overflow remains inside the shared scroll owner rather than spawning a second keyboard-offset model.
+
+Voice now consumes `FormControl` with the reusable `centerEmptyLabel` variant. Its onFocus/onBlur callbacks still update `textFocused` through the already-owned `PreviewTextInput` / `usePreviewInputFocus` path; the Voice component no longer owns a parallel input animation or keyboard calculation. The form label starts centered in the empty multiline field and animates onto its shared outlined notch when focused or filled.
+
+Device evidence is pending and the previously known iPhone Barcode/Voice keyboard issue is still OPEN / DEFERRED. The stable outer geometry is a source property, not a claim that all iOS browser focus/keyboard paths have passed.
+
 ## 2026-10-11 — Approved compact Voice layout, no new focus mechanics
 
 The previous 440–560px Voice-only minimum and `contentFill` request created excessive empty space in the actual iPhone ready-state screenshot. The current Voice component keeps its *stable* shared-modal minimum, but reduces the Voice-specific requested range to 300–360px and lets its inset microphone panel and nearby existing text composer size naturally. This supersedes the earlier historical tall-canvas layout choice without restoring the failed typing-only per-focus min-height switch. The modal continues consuming `PreviewFocusScrollView` and the shared mobile focus/viewport handling unchanged; no local keyboard lift, arbitrary keyboard offset, custom focus pan, new Modal instance, or production implementation was introduced.

@@ -1,3 +1,7 @@
+## 2026-10-12 — Retired Voice microphone wrappers and submit arrow
+
+Removed the Voice-only tinted inset panel, concentric microphone halo, disappearing-mic busy-state branch, and input's circular send-arrow action. The same microphone remains in place with a subtle accent breathing material, while progress uses the reserved status/gauge slots. Typing and reviewed transcription continue through the shared `FormControl`, with Continue as the explicit submission action. No recorder, audio-level source, app lifecycle, Preview processing or production capability was removed.
+
 ## 2026-10-11 — Retired oversized Voice modal layout
 
 Removed the Voice-only 440–560px minimum-height formula, `contentFill` stretch request, flex-filled microphone stage, and duplicated state-specific microphone presentation geometry. The single shared inset microphone panel now responds to ready, recording, and transcript-review states without large blank space. Recording functions, real microphone-level history, text composer, modal handle/close behavior, and shared keyboard/focus owner remain intact.

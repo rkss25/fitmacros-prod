@@ -63,7 +63,8 @@ describe('MP-IH5 specialized Camera/Barcode/Voice hardening', () => {
     const overlays = read('src/modernization-preview/components/Overlays.tsx');
 
     expect(voice).toContain('contentScrollEnabled');
-    expect(voice).toContain('onFocusChange={setTextFocused}');
+    expect(voice).toContain('onFocus={() => setTextFocused(true)}');
+    expect(voice).toContain('<FormControl');
     expect(voice).not.toContain('PreviewFocusVisibilityLift');
     expect(voice).not.toContain('keyboardComposerLift');
     expect(voice).not.toContain('fixedTop=');

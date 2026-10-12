@@ -25,6 +25,8 @@ describe('shared Preview floating-label and nutrition form presentation', () => 
     expect(floatingLabel).toBeDefined();
     expect(floatingLabel).not.toContain('backgroundColor:');
     expect(floatingLabel).not.toContain('paddingHorizontal');
+    expect(control).toContain('centerEmptyLabel?: boolean');
+    expect(control).toContain('fieldSize.height / 2');
     expect(control).toContain('function notchedOutlinePath');
     expect(control).toContain('d={notchedOutlinePath(fieldSize.width, fieldSize.height, labelWidth, compact)}');
     expect(control).toContain("borderColor: showNotch ? 'transparent'");

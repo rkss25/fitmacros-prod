@@ -239,7 +239,7 @@ if (!failures.length) {
     'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)',
     'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0',
     'contentScrollEnabled',
-    'onFocusChange={setTextFocused}',
+    'onFocus={() => setTextFocused(true)}',
     'usePreviewOperationGuard',
     'usePreviewAppActivity',
     'accessibilityLabel="Start voice recording"',
@@ -248,9 +248,12 @@ if (!failures.length) {
     'accessibilityLabel="Continue with reviewed voice entry"',
     'appendAudioLevelSample',
     'audioLevelBarHeight',
-    '<InsetSurface',
+    '<MaterialFill',
+    'fixedHeight={voiceModalMinHeight}',
+    'centerEmptyLabel',
     'styles.voiceStageCompact',
-    'styles.readyPrompt',
+    'statusTitle',
+    'statusDetail',
     'showHandle',
     'showCloseButton={false}',
   ]) assert(voice.includes(token), `Voice cross-platform contract missing: ${token}`);
@@ -437,10 +440,10 @@ if (!failures.length) {
   assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
     'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
 
-  for (const token of ['minHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(360, Math.max(300', '<InsetSurface']) {
+  for (const token of ['minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(420, Math.max(380', '<MaterialFill', 'centerEmptyLabel']) {
     assert(voice.includes(token), `Voice must retain its shared focus modal with approved compact stage: ${token}`);
   }
-  assert(!voice.includes('contentFill') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
+  assert(!voice.includes('contentFill') && !voice.includes('<InsetSurface') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
     'Voice must not restore stretched 440–560px modal content geometry.');
   assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
     'The failed Voice typing-only modal shrink must remain retired.');
@@ -662,7 +665,7 @@ if (!failures.length) {
 
   for (const token of [
     'contentScrollEnabled',
-    'onFocusChange={setTextFocused}',
+    'onFocus={() => setTextFocused(true)}',
     'usePreviewOperationGuard',
     'beginOperation',
     'invalidateOperations',
