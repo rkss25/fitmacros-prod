@@ -1,3 +1,11 @@
+## 2026-10-13 — Voice bounded Description and permanent composer actions
+
+Voice Log keeps the existing neutral 96px microphone with its true external breathing edge glow and recorder-origin dBFS history. The microphone remains present in all phases; tapping while ready starts capture and tapping again while listening stops and transcribes. Other operation phases disable the mic.
+
+The canonical two-to-four-row multiline FormControl has floating label Description and contextual focused-state placeholder “Describe what you ate...”. An accessible inline maximize/minimize icon in the field’s upper-right toggles only between two and four rows; overflow remains scrollable. The previous dynamic height measurement and large writer were removed. The canonical ModalComposerShell footer always renders Cancel and Continue. Continue is disabled until the processing phase is ready and meaningful text is available; Cancel during recording discards that take and returns to ready, otherwise closes and cleans up.
+
+The modal keeps one viewport-bounded fixed height requested at 414–446px rather than resizing per transcription phase. Its native/web focus-scroll owner, keyboard mechanics, recording cleanup, Preview-only transcript fixture and final assisted draft handoff are unchanged. iPhone/browser/native runtime and the existing Barcode/Voice keyboard evidence gate remain pending.
+
 ## 2026-10-12 — Voice exterior edge-glow corrective after device screenshot
 
 The next real iPhone review showed that the prior breathing `MaterialFill` had made the microphone into an opaque mint disc with insufficient glyph contrast. The canonical Voice composer now has a single neutral `Pressable` face containing a neutral-color microphone glyph, backed by a non-interactive translucent `react-native-svg` radial gradient. The SVG deliberately has a transparent center and an outward-fading accent ring beginning near the button perimeter. Its `Animated.View` lives **behind**, not inside, the button and changes opacity/scale slowly while respecting `usePreviewMotion().reducedMotion`. It cannot paint over the icon and is not the genuine audio meter. The one mic size and location remain stable across all voice phases; active operations disable taps.

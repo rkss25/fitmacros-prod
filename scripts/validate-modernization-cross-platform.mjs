@@ -918,7 +918,7 @@ for (const file of ['src/modernization-preview/screens/PreviewHomeScreen.tsx', '
 
 if (exists('src/modernization-preview/components/Overlays.tsx')) {
   const overlays = read('src/modernization-preview/components/Overlays.tsx');
-  for (const token of ['const scrim = theme.colors.scrim', 'PreviewSurface', 'variant="floating"', 'detailsPanel: { borderRadius: 22 }', 'confirmationPanel: { borderRadius: 22 }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', 'borderBottomColor: theme.colors.divider', 'borderTopColor: theme.colors.divider']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
+  for (const token of ['const scrim = theme.colors.scrim', 'PreviewSurface', 'variant="floating"', 'detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius }', 'confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius }', 'DismissButton', 'closeLabel="Close confirmation"', 'confirmationLead', 'borderBottomColor: theme.colors.divider', 'borderTopColor: theme.colors.divider']) if (!overlays.includes(token)) fail(`Shared modal theme-cohesion contract is missing: ${token}`);
   for (const forbidden of ["rgba(0,0,0,0.68)", "rgba(0,0,0,0.62)", "detailsPanel: { borderRadius: 30, minHeight: 520", "confirmationPanel: { borderRadius: 26, minHeight: 220"]) if (overlays.includes(forbidden)) fail(`Legacy modal visual treatment must stay retired: ${forbidden}`);
 }
 
@@ -996,14 +996,29 @@ if (exists('src/platform/keyboard/useKeyboardViewport.native.ts')) {
   }
 }
 
+if (exists('src/modernization-preview/foundation/tokens.ts')) {
+  const radii = read('src/modernization-preview/foundation/tokens.ts');
+  const form = read('src/modernization-preview/components/FormControl.tsx');
+  const overlays = read('src/modernization-preview/components/Overlays.tsx');
+  for (const token of ['modalRadius: 24', 'fieldRadius: 14', 'compactControlRadius: 12']) {
+    if (!radii.includes(token)) fail(`Authenticated semantic corners missing: ${token}`);
+  }
+  for (const token of ['borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius', 'borderRadius: previewAuthenticatedSurfaceGeometry.compactControlRadius']) {
+    if (!overlays.includes(token)) fail(`Modal surface/compact control radius ownership missing: ${token}`);
+  }
+  if (!form.includes('const radius = previewAuthenticatedSurfaceGeometry.fieldRadius') || !form.includes('borderRadius: previewAuthenticatedSurfaceGeometry.fieldRadius')) {
+    fail('Outlined field and notch must use the same semantic field corner radius.');
+  }
+}
 if (exists('src/modernization-preview/components/VoiceCaptureComposer.tsx')) {
   const voice = read('src/modernization-preview/components/VoiceCaptureComposer.tsx');
-  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', '<RadialGradient id="voiceMicEdgeGlow"', '<Mic size={39} color={theme.colors.neutralIcon}', 'statusTitle', 'statusDetail', 'FormControl', 'centerEmptyLabel', 'onFocus={() => setTextFocused(true)}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'textInput', 'label="or type here..."', 'textFocused', 'textContentHeight', 'onContentSizeChange', 'editorExpanded', 'showExpandedEditor', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_COLLAPSED_HEIGHT = 56', 'VOICE_EDITOR_MIN_HEIGHT = 42', 'VOICE_EDITOR_MAX_HEIGHT = 112', 'heroMicButton', "'Listening…'", 'meterBars', 'accessibilityLabel="Start voice recording"', 'accessibilityLabel="Cancel recording"', 'accessibilityLabel="Stop recording"', 'accessibilityLabel="Continue with reviewed voice entry"', 'appendAudioLevelSample', 'audioLevelBarHeight', 'accessibilityLabel="Voice or text food entry"', "mode: 'voice'", 'transcript,']) {
+  for (const token of ["from '../platform/audio/useVoiceCapture'", "from '../interaction/viewport/PreviewViewportProvider'", "from '../interaction/lifecycle/usePreviewAppActivity'", "from '../interaction/lifecycle/usePreviewOperationGuard'", 'useVoiceCapture(100)', 'const previewViewport = usePreviewViewport()', 'resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight)', 'const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0', 'startVoiceCapture()', 'stopVoiceCapture()', 'cancelVoiceCapture()', 'cleanupVoiceCapture()', '<ModalComposerShell', 'showCloseButton={false}', 'showHandle', 'minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', '<RadialGradient id="voiceMicEdgeGlow"', '<Mic size={39} color={theme.colors.neutralIcon}', 'statusTitle', 'statusDetail', 'FormControl', 'centerEmptyLabel', 'onFocus={() => setTextFocused(true)}', 'usePreviewOperationGuard', 'beginOperation', 'invalidateOperations', 'isOperationCurrent', 'usePreviewAppActivity', 'Voice capture paused while fitmacros was in the background', "if (!text.trim()) return", 'Math.ceil(text.length / 36)', 'voiceCanvas', 'transcribePreviewVoiceRecording', 'recorderState.metering', 'textInput', 'label="Description"', 'placeholder="Describe what you ate..."', 'editorExpanded', 'numberOfLines={editorExpanded ? 4 : 2}', 'styles.inlineExpandAction', 'footer={', 'disabled={!canContinue}', 'detailMaximize', 'detailMinimize', "'Expand writing area'", "'Reduce writing area'", 'VOICE_EDITOR_MIN_HEIGHT = 88', 'VOICE_EDITOR_MAX_HEIGHT = 132', 'heroMicButton', "'Listening…'", 'meterBars', "'Stop recording' : 'Start voice recording'", "'Cancel recording' : 'Cancel voice entry'", 'accessibilityLabel="Continue with reviewed voice entry"', 'appendAudioLevelSample', 'audioLevelBarHeight', 'accessibilityLabel="Voice or text food entry"', "mode: 'voice'", 'transcript,']) {
     if (!voice.includes(token)) fail(`Voice Log stable-modal/two-row assistant-composer contract is missing: ${token}`);
   }
   if (voice.includes('Math.sin(') || voice.includes('submitAfterTranscription')) fail('Voice meter must use real samples and recording must stop for review before submission.');
+  if (voice.includes('VOICE_EDITOR_LARGE') || voice.includes('textContentHeight') || voice.includes('styles.actionSlot')) fail('Voice must preserve the 2/4-row field and a shared always-visible footer.');
   if (voice.includes('contentFill') || voice.includes('<InsetSurface') || voice.includes('<MaterialFill') || voice.includes('showCompactMic') || voice.includes('Math.min(560, Math.max(440')) fail('Voice must not restore the old oversized, flex-filled modal.');
-  if (!voice.includes('requestedVoiceModalMinHeight = Math.min(512, Math.max(480')) fail('Voice must retain the compact bounded modal minimum while using shared focus ownership.');
+  if (!voice.includes('requestedVoiceModalMinHeight = Math.min(446, Math.max(414')) fail('Voice must retain the compact bounded modal minimum while using shared focus ownership.');
   const audioHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'createAudioLevelHistory', 'audioLevelBarHeight', 'metering + 60']) {
     if (!audioHistory.includes(token)) fail(`Actual microphone-level history must remain canonical: ${token}`);

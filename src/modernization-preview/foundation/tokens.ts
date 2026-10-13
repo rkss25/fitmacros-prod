@@ -108,9 +108,13 @@ export const previewRadii = Object.freeze({
   pill: 999,
 });
 
+/** Semantic authenticated corner geometry; keep role ownership independent of screens. */
 export const previewAuthenticatedSurfaceGeometry = Object.freeze({
   primaryRadius: 22,
+  modalRadius: 24,
+  fieldRadius: 14,
   insetRadius: 16,
+  compactControlRadius: 12,
 });
 
 export const previewAuthenticatedSectionGeometry = Object.freeze({

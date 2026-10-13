@@ -1,3 +1,9 @@
+## 2026-10-13 — Role-based corners in canonical Preview primitives
+
+The authenticated geometry token owner now includes modalRadius 24, fieldRadius 14 and compactControlRadius 12, alongside previously approved primaryRadius 22 and insetRadius 16. The shared FormControl input and its SVG notch path both consume fieldRadius, ensuring the top-border label gap and rounded field match. The shared ModalComposerShell, details/confirmation variants and popovers use their semantic radius roles; canonical PreviewSurface and existing pills/actions retain their distinct intentional rounded geometry.
+
+Voice consumes the shared modal footer and focus-scroll and does not add a second focus, form, keyboard or modal primitive. These are source implementation rules only; runtime/device acceptance remains pending.
+
 # Modernization Preview — MP-IH6 modal and accessibility hardening
 
 Updated: 2026-10-08

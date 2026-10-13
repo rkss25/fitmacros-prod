@@ -1,3 +1,11 @@
+## 2026-10-13 — Voice Description composer and semantic authenticated corners
+
+- Voice now displays a genuine two-row Description input with an inline upper-right 2↔4-row expand action; longer text scrolls inside the field. The canonical FormControl supplies the transparent floating label and focused “Describe what you ate...” hint.
+- Voice’s existing ModalComposerShell footer now always shows Cancel and Continue. Continue is disabled until ready with editable text. Cancel discards an active recording or closes when otherwise ready, and the persistent microphone toggles start/stop recording on tap.
+- The requested fixed modal height is reduced to a compact 414–446px with shared overflow/focus scrolling. The actual audio meter, external accent edge glow, recording permissions, mocked Preview transcription and structured Add Food handoff are preserved.
+- Authenticated corner tokens now own modal 24px, field 14px and small control 12px alongside existing section 22px/inset 16px roles. Shared FormControl and its SVG notch, ModalComposerShell variants, and popovers consume those tokens. Pills, tab tracks, and other intentionally rounded controls retain their geometry.
+- Updated focused source contracts and regression tests. Browser/PWA/native and iPhone keyboard acceptance remain pending.
+
 ## 2026-10-12 — Voice edge glow correction and grouped Quick Log controls
 
 - Corrected the isolated Preview Voice microphone visual after real iPhone review: replaced the solid accent-filled disc with a neutral, high-contrast 96px microphone button and a genuine transparent radial accent glow **outside its circular edge**. The edge-only SVG halo sits behind the button and gently breathes with the shared reduced-motion preference. It never covers the microphone glyph, simulates metering, or introduces an additional visible panel.

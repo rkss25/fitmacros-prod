@@ -242,9 +242,10 @@ if (!failures.length) {
     'onFocus={() => setTextFocused(true)}',
     'usePreviewOperationGuard',
     'usePreviewAppActivity',
-    'accessibilityLabel="Start voice recording"',
-    'accessibilityLabel="Cancel recording"',
-    'accessibilityLabel="Stop recording"',
+    "'Stop recording' : 'Start voice recording'",
+    "'Cancel recording' : 'Cancel voice entry'",
+    "'Stop recording' : 'Start voice recording'",
+    "phase === 'recording' ? void finishRecording() : void startRecording()",
     'accessibilityLabel="Continue with reviewed voice entry"',
     'appendAudioLevelSample',
     'audioLevelBarHeight',
@@ -253,6 +254,10 @@ if (!failures.length) {
     '<Mic size={39} color={theme.colors.neutralIcon}',
     'fixedHeight={voiceModalMinHeight}',
     'centerEmptyLabel',
+    'label="Description"',
+    'numberOfLines={editorExpanded ? 4 : 2}',
+    'styles.inlineExpandAction',
+    'footer={',
     'statusTitle',
     'statusDetail',
     'showHandle',
@@ -264,6 +269,18 @@ if (!failures.length) {
   for (const token of ['<PreviewSurface style={styles.foodControlSection}>', 'borderless', '<SearchField', '{quickActions}', 'foodControlSection:']) {
     assert(foodWorkspace.includes(token), `Food controls must share one visible borderless section: ${token}`);
   }
+  assert(voice.includes("const micEnabled = phase === 'ready' || phase === 'recording'") && voice.includes('disabled={!canContinue}'),
+    'Mic must toggle recording and Continue must remain present but disabled until a reviewed entry is available.');
+  const radii = read('src/modernization-preview/foundation/tokens.ts');
+  const field = read('src/modernization-preview/components/FormControl.tsx');
+  const surface = read('src/modernization-preview/components/PreviewSurface.tsx');
+  for (const token of ['modalRadius: 24', 'fieldRadius: 14', 'compactControlRadius: 12']) {
+    assert(radii.includes(token), `Shared authenticated corner radius not defined: ${token}`);
+  }
+  assert(field.includes('const radius = previewAuthenticatedSurfaceGeometry.fieldRadius') && field.includes('borderRadius: previewAuthenticatedSurfaceGeometry.fieldRadius'),
+    'Shared outlined field and border notch must consume the same semantic corner radius.');
+  assert(surface.includes('previewAuthenticatedSurfaceGeometry.primaryRadius'),
+    'Authenticated section radius must remain shared.');
   const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
     assert(voiceHistory.includes(token), `Voice actual meter model missing: ${token}`);
@@ -445,10 +462,10 @@ if (!failures.length) {
   assert(viewportSignalsWeb.includes('document.body?.getBoundingClientRect().top'),
     'iOS browser body-pan fallback must remain in the canonical web signal adapter.');
 
-  for (const token of ['minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(512, Math.max(480', '<RadialGradient id="voiceMicEdgeGlow"', 'centerEmptyLabel']) {
+  for (const token of ['minHeight={voiceModalMinHeight}', 'fixedHeight={voiceModalMinHeight}', 'contentScrollEnabled', 'requestedVoiceModalMinHeight = Math.min(446, Math.max(414', '<RadialGradient id="voiceMicEdgeGlow"', 'centerEmptyLabel', 'label="Description"', 'footer={']) {
     assert(voice.includes(token), `Voice must retain its shared focus modal with approved compact stage: ${token}`);
   }
-  assert(!voice.includes('contentFill') && !voice.includes('<InsetSurface') && !voice.includes('<MaterialFill') && !voice.includes('showCompactMic') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
+  assert(!voice.includes('contentFill') && !voice.includes('<InsetSurface') && !voice.includes('<MaterialFill') && !voice.includes('showCompactMic') && !voice.includes('VOICE_EDITOR_LARGE') && !voice.includes('textContentHeight') && !voice.includes('minHeight: 440') && !voice.includes('Math.min(560, Math.max(440'),
     'Voice must not restore stretched 440–560px modal content geometry.');
   assert(!voice.includes('typingComposerVisible') && !voice.includes('voiceCanvasCompact'),
     'The failed Voice typing-only modal shrink must remain retired.');

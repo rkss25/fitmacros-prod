@@ -22,11 +22,9 @@ import { PreviewTextInput } from './PreviewTextInput';
 type VoicePhase = 'ready' | 'starting' | 'recording' | 'transcribing' | 'processing';
 
 const VOICE_METER_BAR_COUNT = 28;
-const VOICE_COLLAPSED_HEIGHT = 56;
-const VOICE_EDITOR_MIN_HEIGHT = 42;
-const VOICE_EDITOR_MAX_HEIGHT = 112;
-const VOICE_EDITOR_LARGE_MIN_HEIGHT = 180;
-const VOICE_EDITOR_LARGE_MAX_HEIGHT = 260;
+// A stable, bounded multiline composer: two rows by default, four on demand.
+const VOICE_EDITOR_MIN_HEIGHT = 88;
+const VOICE_EDITOR_MAX_HEIGHT = 132;
 
 function formatDuration(durationMillis: number) {
   const totalSeconds = Math.max(0, Math.floor(durationMillis / 1000));
@@ -98,7 +96,6 @@ export function VoiceCaptureComposer({
   const [text, setText] = useState('');
   const [textFocused, setTextFocused] = useState(false);
   const [editorExpanded, setEditorExpanded] = useState(false);
-  const [textContentHeight, setTextContentHeight] = useState(VOICE_EDITOR_MIN_HEIGHT);
   const [errorMessage, setErrorMessage] = useState('');
   const startingRef = useRef(false);
   const closedRef = useRef(false);
@@ -107,23 +104,13 @@ export function VoiceCaptureComposer({
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const stableViewportHeight = previewViewport.baseline.height;
-  const requestedVoiceModalMinHeight = Math.min(512, Math.max(480, Math.round(stableViewportHeight * 0.58)));
+  const requestedVoiceModalMinHeight = Math.min(446, Math.max(414, Math.round(stableViewportHeight * 0.53)));
   const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
   const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
   const hasText = Boolean(text.trim());
-  // Keep the field at its compact height while an empty label animates into the border.
-  const showExpandedEditor = hasText || editorExpanded;
-  const showEditHint = textFocused || showExpandedEditor;
-  const micEnabled = phase === 'ready';
-  const editorHeight = Math.min(
-    editorExpanded ? VOICE_EDITOR_LARGE_MAX_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
-    Math.max(
-      editorExpanded ? VOICE_EDITOR_LARGE_MIN_HEIGHT : VOICE_EDITOR_MAX_HEIGHT,
-      textContentHeight,
-    ),
-  );
+  const micEnabled = phase === 'ready' || phase === 'recording';
   const busy = phase === 'starting' || phase === 'transcribing' || phase === 'processing';
-  const canSend = hasText && !busy;
+  const canContinue = phase === 'ready' && hasText;
 
   // The halo is decorative, behind (never inside) the stable neutral mic face.
   // The actual voice meter remains exclusively driven by microphone-level samples.
@@ -261,7 +248,6 @@ export function VoiceCaptureComposer({
       // Preserve one review surface: transcription always stays editable until Continue.
       setText(transcript);
       setTextFocused(false);
-      setTextContentHeight(VOICE_EDITOR_MAX_HEIGHT);
       setPhase('ready');
     } catch {
       await cleanupVoiceCapture();
@@ -286,57 +272,40 @@ export function VoiceCaptureComposer({
     <View style={styles.assistantComposer}>
       <FormControl
         centerEmptyLabel
-        label="or type here..."
+        label="Description"
+        placeholder="Describe what you ate..."
         value={text}
         editable={phase === 'ready'}
         onChangeText={(value) => {
           setText(value);
-          if (!value.trim()) setTextContentHeight(VOICE_EDITOR_MIN_HEIGHT);
           if (errorMessage) setErrorMessage('');
-        }}
-        onContentSizeChange={(event) => {
-          if (!text.trim()) return;
-          const nextHeight = Math.ceil(event.nativeEvent.contentSize.height);
-          if (nextHeight <= 0) return;
-          const explicitLineCount = text.split('\n').length;
-          const plausibleLineCount = Math.max(2, explicitLineCount, Math.ceil(text.length / 36));
-          const plausibleHeight = plausibleLineCount * 21;
-          setTextContentHeight(Math.min(nextHeight, plausibleHeight));
         }}
         onFocus={() => setTextFocused(true)}
         onBlur={() => setTextFocused(false)}
         accessibilityLabel="Voice or text food entry"
         multiline
+        numberOfLines={editorExpanded ? 4 : 2}
         maxLength={1200}
-        scrollEnabled={editorExpanded || textContentHeight > VOICE_EDITOR_MAX_HEIGHT}
+        scrollEnabled
         style={[
           styles.textInput,
-          showExpandedEditor && styles.expandedTextInput,
-          editorExpanded && { height: editorHeight },
-          {
-            color: theme.colors.text,
-            backgroundColor: theme.colors.surfaceNeutral,
-            textAlignVertical: showExpandedEditor ? 'top' : 'center',
-          },
+          editorExpanded && styles.expandedTextInput,
+          { backgroundColor: theme.colors.surfaceNeutral },
         ]}
       />
-      {showEditHint ? (
-        <View style={styles.expandedActionRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={editorExpanded ? 'Reduce writing area' : 'Expand writing area'}
-            onPress={() => setEditorExpanded((value) => !value)}
-            style={({ pressed }) => [
-              styles.composerAction,
-              { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.border },
-              pressed && styles.actionPressed,
-            ]}
-          >
-            <ExpandEditor size={20} color={theme.colors.neutralIcon} strokeWidth={2} />
-          </Pressable>
-          <PreviewText variant="caption" tone="muted">Review or correct your entry</PreviewText>
-        </View>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={editorExpanded ? 'Reduce writing area to two rows' : 'Expand writing area to four rows'}
+        accessibilityState={{ disabled: busy || phase === 'recording' }}
+        disabled={busy || phase === 'recording'}
+        onPress={() => setEditorExpanded((value) => !value)}
+        style={({ pressed }) => [
+          styles.inlineExpandAction,
+          { backgroundColor: theme.colors.surfaceNeutral, opacity: pressed ? 0.7 : 1 },
+        ]}
+      >
+        <ExpandEditor size={18} color={theme.colors.neutralIcon} strokeWidth={2} />
+      </Pressable>
     </View>
   );
 
@@ -353,6 +322,26 @@ export function VoiceCaptureComposer({
       footerDivider={false}
       contentGap={0}
       contentScrollEnabled
+      footer={
+        <View style={styles.reviewActions}>
+          <Button
+            variant="secondary"
+            style={styles.voiceActionButton}
+            accessibilityLabel={phase === 'recording' ? 'Cancel recording' : 'Cancel voice entry'}
+            onPress={() => { if (phase === 'recording') void cancelRecording(); else close(); }}
+          >
+            Cancel
+          </Button>
+          <Button
+            style={styles.voiceActionButton}
+            disabled={!canContinue}
+            accessibilityLabel="Continue with reviewed voice entry"
+            onPress={() => void submitText(text)}
+          >
+            Continue
+          </Button>
+        </View>
+      }
       onClose={close}
     >
       <View style={styles.voiceCanvas}>
@@ -385,10 +374,10 @@ export function VoiceCaptureComposer({
             </Animated.View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Start voice recording"
+              accessibilityLabel={phase === 'recording' ? 'Stop recording' : 'Start voice recording'}
               accessibilityState={{ disabled: !micEnabled }}
               disabled={!micEnabled}
-              onPress={() => void startRecording()}
+              onPress={() => phase === 'recording' ? void finishRecording() : void startRecording()}
               style={({ pressed }) => [
                 styles.heroMicButton,
                 {
@@ -422,41 +411,6 @@ export function VoiceCaptureComposer({
 
         {renderReadyComposer()}
 
-        <View style={styles.actionSlot}>
-          {phase === 'recording' ? (
-            <View style={styles.recordingActions}>
-              <Button
-                style={styles.voiceActionButton}
-                variant="secondary"
-                accessibilityLabel="Cancel recording"
-                onPress={() => void cancelRecording()}
-              >
-                Cancel
-              </Button>
-              <Button
-                style={styles.voiceActionButton}
-                accessibilityLabel="Stop recording"
-                onPress={() => void finishRecording()}
-              >
-                Stop
-              </Button>
-            </View>
-          ) : showExpandedEditor && phase === 'ready' ? (
-            <View style={styles.reviewActions}>
-              <Button variant="secondary" style={styles.voiceActionButton} onPress={close}>
-                Cancel
-              </Button>
-              <Button
-                style={styles.voiceActionButton}
-                disabled={!canSend}
-                accessibilityLabel="Continue with reviewed voice entry"
-                onPress={() => void submitText(text)}
-              >
-                Continue
-              </Button>
-            </View>
-          ) : null}
-        </View>
 
         {errorMessage ? (
           <PreviewText variant="caption" tone="danger" style={styles.error}>
@@ -505,40 +459,37 @@ const styles = StyleSheet.create({
   statusTitle: { fontSize: 16, lineHeight: 20, textAlign: 'center' },
   statusDetail: { textAlign: 'center', lineHeight: 18 },
   gaugeSlot: { height: 40, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  actionSlot: { minHeight: previewControlSizes.minimumTouch },
-  recordingActions: { flexDirection: 'row', gap: previewSpacing.xs },
   reviewActions: { flexDirection: 'row', gap: previewSpacing.xs },
   voiceActionButton: { flex: 1 },
-  assistantComposer: { width: '100%', gap: previewSpacing.xxs },
+  assistantComposer: {
+    width: '100%',
+    position: 'relative',
+  },
   textInput: {
-    height: VOICE_COLLAPSED_HEIGHT,
-    minHeight: VOICE_COLLAPSED_HEIGHT,
+    height: VOICE_EDITOR_MIN_HEIGHT,
+    minHeight: VOICE_EDITOR_MIN_HEIGHT,
     paddingHorizontal: previewSpacing.md,
-    paddingVertical: previewSpacing.xs,
+    paddingRight: 56,
+    paddingTop: previewSpacing.lg,
+    paddingBottom: previewSpacing.xs,
     fontSize: 16,
     lineHeight: 21,
+    textAlignVertical: 'top',
   },
   expandedTextInput: {
     height: VOICE_EDITOR_MAX_HEIGHT,
     minHeight: VOICE_EDITOR_MAX_HEIGHT,
-    paddingTop: previewSpacing.md,
-    paddingBottom: previewSpacing.xs,
   },
-  expandedActionRow: {
-    minHeight: previewControlSizes.minimumTouch,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: previewSpacing.xs,
-  },
-  composerAction: {
+  inlineExpandAction: {
+    position: 'absolute',
+    right: 8,
+    top: 8,
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,
     borderRadius: previewControlSizes.minimumTouch / 2,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
+    zIndex: 4,
   },
   meterBlock: { width: '100%', maxWidth: 300, alignItems: 'center', justifyContent: 'center' },
   meterBars: {

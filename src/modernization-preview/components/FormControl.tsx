@@ -3,7 +3,7 @@ import { Animated, Platform, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { usePreviewMotion } from '../foundation/motion';
-import { previewControlSizes, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewControlSizes, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewTextInput } from './PreviewTextInput';
 import { PreviewText } from './PreviewText';
@@ -13,7 +13,7 @@ type NativeTextInputProps = ComponentProps<typeof TextInput>;
 /** A genuine gap in the shared outline keeps the floating label fully transparent. */
 function notchedOutlinePath(width: number, height: number, labelWidth: number, compact: boolean) {
   const inset = 0.5;
-  const radius = previewRadii.md;
+  const radius = previewAuthenticatedSurfaceGeometry.fieldRadius;
   const scaledWidth = labelWidth * 0.79;
   const labelLeft = compact ? 3 : previewSpacing.sm;
   const scaledLeft = labelLeft + (labelWidth - scaledWidth) / 2;
@@ -55,7 +55,7 @@ export const FormControl = forwardRef<TextInput, NativeTextInputProps & {
   const [labelWidth, setLabelWidth] = useState(0);
   const [fieldSize, setFieldSize] = useState({ width: 0, height: 0 });
   const borderColor = error ? theme.status.error : focused ? theme.accent.base : theme.colors.border;
-  const showNotch = Boolean(label) && notchOpen && labelWidth > 0 && fieldSize.width > 2 * previewRadii.md + 20;
+  const showNotch = Boolean(label) && notchOpen && labelWidth > 0 && fieldSize.width > 2 * previewAuthenticatedSurfaceGeometry.fieldRadius + 20;
 
   useEffect(() => {
     if (shouldFloat) setNotchOpen(true);
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   inputContainer: { position: 'relative' },
   input: {
     minHeight: previewControlSizes.input,
-    borderRadius: previewRadii.md,
+    borderRadius: previewAuthenticatedSurfaceGeometry.fieldRadius,
     borderWidth: 1,
     paddingHorizontal: previewSpacing.sm,
     fontSize: previewTypography.size.body,

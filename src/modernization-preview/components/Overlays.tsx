@@ -3,7 +3,7 @@ import { Animated, Modal, PanResponder, Platform, Pressable, StyleSheet, View } 
 import Reanimated, { FadeIn, withTiming } from 'react-native-reanimated';
 
 import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
-import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewControlSizes, previewSpacing } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   composerMotionWrapper: { width: '100%', alignSelf: 'center' },
   composerMotion: { width: '100%', alignSelf: 'center' },
   composerMotionInner: { width: '100%', maxHeight: '100%' },
-  composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: 20, overflow: 'hidden', position: 'relative' },
+  composerPanel: { width: '100%', maxWidth: 560, maxHeight: '100%', borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius, overflow: 'hidden', position: 'relative' },
   composerHandleHitArea: {
     position: 'absolute',
     top: 0,
@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
   },
   composerHandle: { width: 42, height: 4, borderRadius: 999 },
   composerTopRightMetadata: { position: 'absolute', top: 8, right: previewSpacing.md, zIndex: 5, alignItems: 'flex-end' },
-  detailsPanel: { borderRadius: 22 },
-  confirmationPanel: { borderRadius: 22 },
+  detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius },
+  confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md },
   compactComposerHeader: { minHeight: 60, paddingHorizontal: previewSpacing.md },
   edgeDismissHeader: { position: 'relative', paddingRight: 60 },
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   confirmationIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   confirmationTitle: { textAlign: 'center', fontSize: 22, lineHeight: 27 },
   handle: { width: 44, height: 4, borderRadius: 2 },
-  popover: { position: 'absolute', minWidth: 188, borderRadius: previewRadii.md, padding: previewSpacing.xs, zIndex: 5100 },
+  popover: { position: 'absolute', minWidth: 188, borderRadius: previewAuthenticatedSurfaceGeometry.compactControlRadius, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },
   popoverLeft: { left: previewSpacing.md },
 });

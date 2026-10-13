@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
   selectionPillLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   selectionIndicatorOuter: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   selectionIndicatorInner: { width: 10, height: 10, borderRadius: 5 },
-  selectionCard: { borderRadius: 18, overflow: 'hidden' },
+  selectionCard: { borderRadius: previewRadii.card, overflow: 'hidden' },
   unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, overflow: 'hidden', position: 'relative' },

@@ -1,3 +1,9 @@
+## 2026-10-13 — Stable Voice editor without new keyboard behavior
+
+Voice continues consuming the same ModalComposerShell fixed-height and PreviewFocusScrollView ownership while switching to a true two-row FormControl editor, with a field-local button expanding to four rows only. Its scrollable multiline input owns overflow; the modal's persistent footer keeps Cancel/Continue outside the focus-scrolling content. The modal's compact 414–446px requested height is stable across ready, recording, transcription, and review. No screen-local keyboard lift or parallel focus state owner was introduced.
+
+The historical iPhone Barcode/Voice focus-visibility issue is still OPEN / DEFERRED until real browser/device evidence is collected.
+
 ## 2026-10-12 — Voice stable fixed modal and shared outlined input adoption
 
 The modal root still owns the keyboard baseline, focus-aware scrolling, handle-only dismissal and residual reveal. Added a reusable opt-in `fixedHeight` property to the canonical `ModalComposerShell`, with height bounded to the viewport geometry. Voice passes its unchanged baseline-derived constant for both `minHeight` and `fixedHeight`, so entering starting, recording, transcription or review will not resize the outside surface. Text overflow remains inside the shared scroll owner rather than spawning a second keyboard-offset model.

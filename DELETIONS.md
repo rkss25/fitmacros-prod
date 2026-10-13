@@ -1,3 +1,7 @@
+## 2026-10-13 — Retired oversize Voice editor and raw corner literals
+
+Removed the Voice-only 180–260px writing mode, text-content-driven field height changes, the separate expand-action row, the conditional footer action row and the separate recording Stop button. The inline 2/4-row control, mic-to-stop, and persistent canonical modal footer replace these. Replaced duplicated modal/input/popover radius literals with existing shared token ownership. No provider, data, domain, production, or real-time audio functionality was removed.
+
 ## 2026-10-12 — Replaced filled Voice mic accent and standalone Food controls layout
 
 Removed the Voice mic's painted accent `MaterialFill` layers and mode-specific compact microphone sizing. A neutral face and decorative, transparent *external* radial edge halo provide the approved visual identity without replacing the real microphone meter. The FoodWorkspace tab/search/action controls no longer appear as independent sibling rows outside a section: those existing shared controls are composed once inside `PreviewSurface` with a borderless segmented track. No Quick Log action, filter, logging behavior or shared control was removed.

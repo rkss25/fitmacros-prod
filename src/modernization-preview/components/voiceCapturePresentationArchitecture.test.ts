@@ -39,8 +39,10 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).toContain('accessibilityLabel="Continue with reviewed voice entry"');
     expect(voice).toContain('onPress={() => void submitText(text)}');
     expect(voice).toContain('processPreviewAssistedEntry');
-    expect(voice).toContain('accessibilityLabel="Cancel recording"');
-    expect(voice).toContain('accessibilityLabel="Stop recording"');
+    expect(voice).toContain("'Cancel recording' : 'Cancel voice entry'");
+    expect(voice).toContain("'Stop recording' : 'Start voice recording'");
+    expect(voice).toContain("phase === 'recording' ? void finishRecording() : void startRecording()");
+    expect(voice).toContain("if (phase === 'recording') void cancelRecording(); else close();");
     expect(voice).not.toContain('submitAfterTranscription');
     expect(voice).not.toContain('finishRecording(true)');
     expect(voice).not.toContain('Voice Log</PreviewText>');
@@ -56,7 +58,7 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).toContain('Animated.loop(Animated.sequence([');
     expect(voice).toContain('motion.reducedMotion');
     expect(voice).toContain('accessibilityState={{ disabled: !micEnabled }}');
-    expect(voice).toContain("const micEnabled = phase === 'ready'");
+    expect(voice).toContain("const micEnabled = phase === 'ready' || phase === 'recording'");
     expect(voice).toContain('statusTitle');
     expect(voice).toContain('statusDetail');
     expect(voice).toContain('Starting microphone…');
@@ -75,7 +77,14 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).toContain('minHeight={voiceModalMinHeight}');
     expect(modal).toContain('fixedHeight?: number');
     expect(modal).toContain('resolvedFixedHeight');
-    expect(voice).toContain('label="or type here..."');
+    expect(voice).toContain('label="Description"');
+    expect(voice).toContain('placeholder="Describe what you ate..."');
+    expect(voice).toContain('numberOfLines={editorExpanded ? 4 : 2}');
+    expect(voice).toContain('styles.inlineExpandAction');
+    expect(voice).toContain("'Expand writing area to four rows'");
+    expect(voice).toContain("'Reduce writing area to two rows'");
+    expect(voice).toContain('footer={');
+    expect(voice).toContain('disabled={!canContinue}');
     expect(voice).toContain('centerEmptyLabel');
     expect(voice).toContain('<FormControl');
     expect(field).toContain('centerEmptyLabel?: boolean');
@@ -84,6 +93,9 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).not.toContain('previewIcons.send');
     expect(voice).not.toContain('contentFill');
     expect(voice).not.toContain('voiceCanvasReview');
+    expect(voice).not.toContain('VOICE_EDITOR_LARGE_MAX_HEIGHT');
+    expect(voice).not.toContain('textContentHeight');
+    expect(voice).not.toContain('styles.actionSlot');
   });
 
   it('does not add screen-owned keyboard or capture providers', () => {
