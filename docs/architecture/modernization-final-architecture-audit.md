@@ -1,6 +1,6 @@
 # Modernization Preview — M7 final architecture audit
 
-Updated: 2026-10-07
+Updated: 2026-10-15
 
 Audited source of truth: `5d90f4c2e72b48cfb39aa5d793f84a547b8b9186`
 
@@ -13,6 +13,16 @@ The Modernization Preview source architecture is ready to exit the M0-M7 remedia
 The remaining risk is not duplicate ownership or layer confusion. The main open gate is real-environment evidence: desktop browser, mobile browser/installed PWA, iOS and Android runtime/device validation from M6 is still Pending.
 
 This audit does **not** certify production migration, native release, Firebase deployment, store submission, provider-console readiness, or real-device runtime behavior.
+
+## 2026-10-15 — UI consistency hardening increment B
+
+The visual-hardening pass starts from live main `702845d2e3e6d05f524ba8a7b9b4d1c070e63ac5` and preserves the existing responsibility-based shared architecture.
+
+- Removed the unused authenticated `surfaceSection` role and retired `surfaceSoft` after migrating its only authenticated consumers (shared selection pills, date-picker calendar cells and selected record rows) to the canonical `surfaceNeutral` role. The public-site palette's separate `surfaceSoft` token is unchanged.
+- Kept `surfaceSecondary`, `surfaceNeutralStrong`, `surfaceEntry`, `surfaceRaised`, Hero surfaces, metric colors and accent families because they still have distinct active responsibilities.
+- Corrected centered Food Details and confirmation modal variants to retain the canonical 24px modal radius instead of overriding the shared shell to the 22px section radius.
+- Extended source/test guards so redundant authenticated neutral roles and modal-radius drift cannot return silently.
+- No screen-specific wrapper, production UI migration, domain/Brain rule, Firebase behavior, auth, billing, persistence, package dependency or native infrastructure changed.
 
 ## M0-M6 remediation status
 

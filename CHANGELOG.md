@@ -1,3 +1,11 @@
+## 2026-10-15 — Modernization Preview shared surface and modal geometry convergence
+
+- Reduced authenticated neutral-surface overlap by retiring the unused `surfaceSection` theme role and migrating the three shared `surfaceSoft` consumers to the existing canonical `surfaceNeutral` role. The separate public-site palette token remains untouched.
+- Preserved distinct active roles for inputs/standard surfaces, entry surfaces, secondary control tracks, stronger action-tile/pressed surfaces, raised surfaces, Hero presentation and semantic metric/status colors.
+- Restored Food Details and confirmation variants to the canonical 24px `ModalComposerShell` geometry instead of the 22px primary-section radius.
+- Added regression coverage in the shared corner-geometry test and Modernization source validator. No screen layout, domain logic, Brain, Firebase, auth, billing, persistence, dependencies or production UI changed.
+- Source-level validation is separate from browser/PWA/iOS/Android visual acceptance, which remains to be performed after the focused modal corrections.
+
 ## 2026-10-13 — Voice Description composer and semantic authenticated corners
 
 - Voice now displays a genuine two-row Description input with an inline upper-right 2↔4-row expand action; longer text scrolls inside the field. The canonical FormControl supplies the transparent floating label and focused “Describe what you ate...” hint.

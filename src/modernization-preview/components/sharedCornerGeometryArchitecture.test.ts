@@ -8,6 +8,10 @@ describe('shared authenticated corner geometry', () => {
   const tokens = read('foundation/tokens.ts');
   const form = read('components/FormControl.tsx');
   const overlays = read('components/Overlays.tsx');
+  const theme = read('foundation/theme.ts');
+  const controls = read('components/Controls.tsx');
+  const datePicker = read('components/DatePickerLauncher.tsx');
+  const records = read('components/Records.tsx');
 
   it('defines semantic geometry alongside the approved existing section and inset shapes', () => {
     for (const token of [
@@ -29,13 +33,24 @@ describe('shared authenticated corner geometry', () => {
 
   it('uses role-specific modal and compact popover radii without changing surface ownership', () => {
     expect(overlays).toContain('borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius');
-    expect(overlays).toContain('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius }');
-    expect(overlays).toContain('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.primaryRadius }');
+    expect(overlays).toContain('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }');
+    expect(overlays).toContain('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }');
     expect(overlays).toContain('borderRadius: previewAuthenticatedSurfaceGeometry.compactControlRadius');
     expect(overlays).toContain('<PreviewSurface');
     expect(overlays).toContain('<PreviewFocusScrollView');
     const surface = read('components/PreviewSurface.tsx');
     expect(surface).toContain('previewAuthenticatedSurfaceGeometry.primaryRadius');
+  });
+
+  it('keeps authenticated neutral surface roles minimal and consistently consumed', () => {
+    expect(theme).not.toContain('surfaceSection:');
+    expect(theme).not.toContain('surfaceSoft:');
+    for (const source of [controls, datePicker, records]) {
+      expect(source).not.toContain('theme.colors.surfaceSoft');
+    }
+    expect(controls).toContain('theme.colors.surfaceNeutral');
+    expect(datePicker).toContain('theme.colors.surfaceNeutral');
+    expect(records).toContain('theme.colors.surfaceNeutral');
   });
 
   it('keeps tabs/pills rounded while using a shared selection-card radius', () => {

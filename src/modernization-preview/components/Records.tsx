@@ -126,7 +126,7 @@ export function RecordRowShell({
       compact && styles.compactRow,
       {
         borderBottomColor: theme.colors.divider,
-        backgroundColor: selected ? theme.colors.surfaceSoft : theme.colors.surfaceEntry,
+        backgroundColor: selected ? theme.colors.surfaceNeutral : theme.colors.surfaceEntry,
       },
     ]}>
       {onPress ? (

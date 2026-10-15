@@ -28,6 +28,7 @@ const requiredFiles = [
   'src/modernization-preview/components/Records.tsx',
   'src/modernization-preview/components/Feedback.tsx',
   'src/modernization-preview/foundation/tokens.ts',
+  'src/modernization-preview/foundation/theme.ts',
   'src/modernization-preview/foundation/modalGeometry.ts',
   'src/modernization-preview/foundation/modalGeometry.test.ts',
   'src/modernization-preview/foundation/crossPlatformLayout.ts',
@@ -274,6 +275,13 @@ if (!failures.length) {
   const radii = read('src/modernization-preview/foundation/tokens.ts');
   const field = read('src/modernization-preview/components/FormControl.tsx');
   const surface = read('src/modernization-preview/components/PreviewSurface.tsx');
+  const authenticatedTheme = read('src/modernization-preview/foundation/theme.ts');
+  const modalSource = read('src/modernization-preview/components/Overlays.tsx');
+  const neutralSurfaceConsumers = [
+    read('src/modernization-preview/components/Controls.tsx'),
+    read('src/modernization-preview/components/DatePickerLauncher.tsx'),
+    read('src/modernization-preview/components/Records.tsx'),
+  ];
   for (const token of ['modalRadius: 24', 'fieldRadius: 14', 'compactControlRadius: 12']) {
     assert(radii.includes(token), `Shared authenticated corner radius not defined: ${token}`);
   }
@@ -281,6 +289,15 @@ if (!failures.length) {
     'Shared outlined field and border notch must consume the same semantic corner radius.');
   assert(surface.includes('previewAuthenticatedSurfaceGeometry.primaryRadius'),
     'Authenticated section radius must remain shared.');
+  assert(!authenticatedTheme.includes('surfaceSection:') && !authenticatedTheme.includes('surfaceSoft:'),
+    'Authenticated theme must not restore redundant surfaceSection/surfaceSoft neutral roles.');
+  for (const source of neutralSurfaceConsumers) {
+    assert(!source.includes('theme.colors.surfaceSoft'),
+      'Shared authenticated consumers must use the canonical neutral surface role instead of surfaceSoft.');
+  }
+  assert(modalSource.includes('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }')
+    && modalSource.includes('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }'),
+    'Centered modal variants must retain the canonical modal radius.');
   const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
     assert(voiceHistory.includes(token), `Voice actual meter model missing: ${token}`);

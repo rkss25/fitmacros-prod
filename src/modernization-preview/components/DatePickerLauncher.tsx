@@ -182,7 +182,7 @@ function RangeField({ label, value, active, onPress }: { label: string; value: s
       style={[
         styles.rangeField,
         {
-          backgroundColor: active ? theme.colors.surfaceNeutral : theme.colors.surfaceSoft,
+          backgroundColor: active ? theme.colors.surfaceNeutral : theme.colors.surfaceNeutral,
           borderColor: active ? theme.accent.base : theme.colors.border,
         },
       ]}

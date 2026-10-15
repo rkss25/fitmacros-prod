@@ -246,7 +246,7 @@ export function SelectionPill({
       style={({ pressed }) => [
         styles.selectionPill,
         {
-          backgroundColor: selected ? 'transparent' : theme.colors.surfaceSoft,
+          backgroundColor: selected ? 'transparent' : theme.colors.surfaceNeutral,
           borderColor: selected ? theme.accent.hover : 'transparent',
         },
         pressed && { opacity: 0.74 },
