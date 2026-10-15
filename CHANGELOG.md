@@ -1,3 +1,9 @@
+## 2026-10-15 — Modernization Preview authenticated shell regression fix
+
+- Fixed a runtime regression introduced by the prior modal-aware scroll-control change: `AuthenticatedScreenShell` referenced `state.overlay` without owning `usePreviewState()`, which could prevent authenticated Preview screens from rendering.
+- Moved the existing Preview-state hook to the correct authenticated shell owner and removed the accidental unused hook from `PublicSiteChrome`.
+- Strengthened the viewport architecture test and Modernization source validator to enforce the correct hook ownership. No other UI, domain, Brain, Firebase, auth, billing, persistence, dependency, or native behavior changed.
+
 ## 2026-10-15 — Voice, Food Details, overlay and Quick Log visual hardening
 
 - Rebalanced Voice around the approved Handle → Microphone → Status → Description → Footer composition without shrinking the 96px microphone. Removed the 196px stage minimum and the always-reserved idle meter slot; real meter/busy feedback now occupies space only while active inside the same stable bounded modal. The Description field now inherits the canonical FormControl surface instead of overriding it locally.

@@ -110,7 +110,6 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
-  const { state } = usePreviewState();
   const { width } = usePreviewViewport().layout;
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
@@ -346,6 +345,7 @@ export function AuthenticatedScreenShell({
 }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
+  const { state } = usePreviewState();
   const { width } = usePreviewViewport().layout;
   // The Preview root owns the stable viewport origin and height. Keep this
   // screen free of its own competing keyboard-height correction.

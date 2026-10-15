@@ -34,6 +34,13 @@ Focused visual correction now builds on the published shared-contract commit `4e
 - RecordList now owns configurable disclosure copy with Show More/Show Less as unchanged defaults. Quick Log Library uses the existing all-at-once reveal path with 10 initial rows and View All/View Less, so no Quick Log-specific list implementation was introduced.
 - The deliberately long Cottage Cheese Preview fixture remains unchanged as overflow regression coverage. No food/domain semantics, Brain, Firebase, auth, billing, persistence, production UI, package dependency or native release infrastructure changed.
 
+## 2026-10-15 — Authenticated Preview shell regression corrective
+
+- Corrected the Increment C overlay-state hook placement: `AuthenticatedScreenShell` now owns `usePreviewState()` before reading `state.overlay`, while the accidental unused hook in `PublicSiteChrome` is removed.
+- This restores authenticated Modernization Preview rendering while preserving the intended modal-aware suppression of page-level floating overlays and scroll-jump chrome.
+- Added source/test guards that verify the hook is present in the authenticated shell and absent from unrelated public chrome.
+- No visual design, Preview state semantics, production UI, Brain, Firebase, auth, billing, persistence, dependency, or native behavior changed.
+
 ## M0-M6 remediation status
 
 | Phase | Verified result |

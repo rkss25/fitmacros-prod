@@ -100,7 +100,15 @@ describe('shared Preview viewport interaction layout', () => {
     expect(shells).toContain("width: '100%'");
     expect(shells).toContain("marginHorizontal: 'auto'");
     expect(shells).toContain('<AuthenticatedScrollJumpAction enabled scrollController={scrollController} />');
-    expect(shells).toContain('const overlayActive = Boolean(state.overlay);');
+    const authenticatedShellStart = shells.indexOf('export function AuthenticatedScreenShell');
+    const authenticatedShellEnd = shells.indexOf('const styles = StyleSheet.create', authenticatedShellStart);
+    const authenticatedShell = shells.slice(authenticatedShellStart, authenticatedShellEnd);
+    const publicChromeStart = shells.indexOf('export function PublicSiteChrome');
+    const publicChromeEnd = shells.indexOf('export function AuthLoginShell', publicChromeStart);
+    const publicChrome = shells.slice(publicChromeStart, publicChromeEnd);
+    expect(authenticatedShell).toContain('const { state } = usePreviewState();');
+    expect(publicChrome).not.toContain('const { state } = usePreviewState();');
+    expect(authenticatedShell).toContain('const overlayActive = Boolean(state.overlay);');
     expect(shells).toContain('const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;');
     expect(shells).toContain('const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;');
     expect(shells).toContain('{pageFloatingOverlay}');

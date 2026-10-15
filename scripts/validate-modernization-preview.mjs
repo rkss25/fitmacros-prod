@@ -317,9 +317,18 @@ if (!failures.length) {
     && foodScreenSource.includes("expandLabel={quickLogLibrary ? 'View All' : undefined}")
     && foodScreenSource.includes("collapseLabel={quickLogLibrary ? 'View Less' : undefined}"),
     'Quick Log Library must reveal all remaining rows with View All / View Less through shared RecordList ownership.');
-  assert(shellSource.includes('const overlayActive = Boolean(state.overlay);')
-    && shellSource.includes('const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;')
-    && shellSource.includes('const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;'),
+  const authenticatedShellStart = shellSource.indexOf('export function AuthenticatedScreenShell');
+  const authenticatedShellEnd = shellSource.indexOf('const styles = StyleSheet.create', authenticatedShellStart);
+  const authenticatedShellSource = shellSource.slice(authenticatedShellStart, authenticatedShellEnd);
+  const publicChromeStart = shellSource.indexOf('export function PublicSiteChrome');
+  const publicChromeEnd = shellSource.indexOf('export function AuthLoginShell', publicChromeStart);
+  const publicChromeSource = shellSource.slice(publicChromeStart, publicChromeEnd);
+  assert(authenticatedShellSource.includes('const { state } = usePreviewState();')
+    && !publicChromeSource.includes('const { state } = usePreviewState();'),
+    'Preview overlay state must be owned by AuthenticatedScreenShell, not unrelated public chrome.');
+  assert(authenticatedShellSource.includes('const overlayActive = Boolean(state.overlay);')
+    && authenticatedShellSource.includes('const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;')
+    && authenticatedShellSource.includes('const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;'),
     'Authenticated page-level floating controls must be suppressed while a modal overlay owns interaction.');
   const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
