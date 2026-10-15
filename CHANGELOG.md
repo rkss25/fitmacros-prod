@@ -1,3 +1,11 @@
+## 2026-10-15 — Voice, Food Details, overlay and Quick Log visual hardening
+
+- Rebalanced Voice around the approved Handle → Microphone → Status → Description → Footer composition without shrinking the 96px microphone. Removed the 196px stage minimum and the always-reserved idle meter slot; real meter/busy feedback now occupies space only while active inside the same stable bounded modal. The Description field now inherits the canonical FormControl surface instead of overriding it locally.
+- Made long Food Details summaries easier to read with the existing two-line vertical BillboardText treatment, reduced the expanded Details viewport from ten to eight lines, moved the Details container to the semantic 16px inset radius, and reserved internal clearance for the shared directional scroll button so it no longer overlays text.
+- Suppressed authenticated page-level floating navigation while any Preview modal overlay owns interaction, preventing the underlying page scroll control from protruding through Food Details or other modal flows.
+- Restored the approved Quick Log Library contract through shared RecordList ownership: 10 initial rows, View All reveals all remaining rows in one action, and View Less returns to 10. Other RecordList consumers keep Show More/Show Less defaults.
+- Preserved the long overflow fixture, food calculations, assisted-entry semantics, real microphone metering, Preview-only simulated transcription, keyboard/focus owners, Brain, Firebase, auth, billing, persistence and production UI. Runtime/browser/device acceptance remains separate evidence.
+
 ## 2026-10-15 — Modernization Preview shared surface and modal geometry convergence
 
 - Reduced authenticated neutral-surface overlap by retiring the unused `surfaceSection` theme role and migrating the three shared `surfaceSoft` consumers to the existing canonical `surfaceNeutral` role. The separate public-site palette token remains untouched.

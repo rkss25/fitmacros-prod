@@ -126,7 +126,9 @@ export default function PreviewFoodScreen() {
             keyExtractor={(item) => item.id}
             resetKey={`${state.foodMode}-${search}-${mealFilter}-${enabledFilter}`}
             pageSize={quickLogLibrary ? 10 : state.foodMode === 'quick-log' ? Math.max(sectionItems.length, 1) : 5}
-            revealMode={quickLogLibrary ? 'paged' : 'all'}
+            revealMode="all"
+            expandLabel={quickLogLibrary ? 'View All' : undefined}
+            collapseLabel={quickLogLibrary ? 'View Less' : undefined}
             emptyText={emptyText}
             renderItem={(item) => {
               let trailing = null;

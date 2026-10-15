@@ -12,6 +12,7 @@ describe('shared authenticated corner geometry', () => {
   const controls = read('components/Controls.tsx');
   const datePicker = read('components/DatePickerLauncher.tsx');
   const records = read('components/Records.tsx');
+  const foodModal = read('components/FoodModalContent.tsx');
 
   it('defines semantic geometry alongside the approved existing section and inset shapes', () => {
     for (const token of [
@@ -40,6 +41,7 @@ describe('shared authenticated corner geometry', () => {
     expect(overlays).toContain('<PreviewFocusScrollView');
     const surface = read('components/PreviewSurface.tsx');
     expect(surface).toContain('previewAuthenticatedSurfaceGeometry.primaryRadius');
+    expect(foodModal).toContain('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius');
   });
 
   it('keeps authenticated neutral surface roles minimal and consistently consumed', () => {

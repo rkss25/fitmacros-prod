@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, ty
 
 import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewAuthenticatedSurfaceGeometry, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
@@ -301,7 +301,7 @@ export function FoodModalSummary({
     <View style={styles.summary}>
       <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} imageUri={imageUri} photoKind={photoKind} barcode={barcode} />
       <View style={styles.summaryCopy}>
-        <BillboardText axis="horizontal" visibleLines={1} lineHeight={20} variant="label" style={styles.foodName}>
+        <BillboardText axis="vertical" visibleLines={2} lineHeight={20} variant="label" style={styles.foodName}>
           {name}
         </BillboardText>
 
@@ -362,7 +362,7 @@ export function FoodNutritionBoxes({ nutrition, editable }: { nutrition: FoodNut
 
 const DETAILS_LINE_HEIGHT = 19;
 const DETAILS_COLLAPSED_LINES = 5;
-const DETAILS_EXPANDED_LINES = 10;
+const DETAILS_EXPANDED_LINES = 8;
 const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
 const DETAILS_MAXIMIZED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_EXPANDED_LINES;
 
@@ -442,6 +442,7 @@ export function FoodDetailsPanel({ details }: { details: string }) {
               styles.detailsScrollSurface,
               Platform.OS === 'web' ? ({ touchAction: 'pan-y', overscrollBehavior: 'contain' } as any) : null,
             ]}
+            contentContainerStyle={jumpDirection ? styles.detailsScrollContentWithJump : undefined}
             onLayout={(event) => updateScrollMetrics({ viewportSize: event.nativeEvent.layout.height })}
             onContentSizeChange={(_width, height) => updateScrollMetrics({ contentSize: height })}
             onScroll={(event) => updateScrollMetrics({ offset: Math.max(0, event.nativeEvent.contentOffset.y) })}
@@ -568,7 +569,7 @@ export function buildFoodFullDetails({
 const styles = StyleSheet.create({
   nutritionEditableInput: { paddingHorizontal: 3, textAlign: 'center' },
   summary: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.sm },
-  summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: 3 },
+  summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: previewSpacing.xxs },
   detailMetaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minWidth: 0 },
   detailMetaIcon: { width: 14, height: 15, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   detailMetaValue: { flex: 1, minWidth: 0 },
@@ -585,10 +586,11 @@ const styles = StyleSheet.create({
   billboardVerticalCopy: { width: '100%' },
   foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
   contextText: { minHeight: 14, justifyContent: 'center' },
-  detailsPanel: { borderRadius: previewRadii.xl, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
+  detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
   detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
   detailsViewport: { position: 'relative', overflow: 'hidden' },
   detailsScrollSurface: { flex: 1 },
+  detailsScrollContentWithJump: { paddingBottom: previewScrollJumpGeometry.visibleSize + previewSpacing.xs },
   detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
-  detailsJumpOverlay: { position: 'absolute', left: 0, right: 0, bottom: 3, zIndex: 3, alignItems: 'center' },
+  detailsJumpOverlay: { position: 'absolute', left: 0, right: 0, bottom: previewSpacing.xxs, zIndex: 3, alignItems: 'center' },
 });

@@ -100,6 +100,10 @@ describe('shared Preview viewport interaction layout', () => {
     expect(shells).toContain("width: '100%'");
     expect(shells).toContain("marginHorizontal: 'auto'");
     expect(shells).toContain('<AuthenticatedScrollJumpAction enabled scrollController={scrollController} />');
+    expect(shells).toContain('const overlayActive = Boolean(state.overlay);');
+    expect(shells).toContain('const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;');
+    expect(shells).toContain('const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;');
+    expect(shells).toContain('{pageFloatingOverlay}');
     expect(navigation).toContain('scrollController.scrollToBottom()');
     expect(navigation).toContain('scrollController.scrollToTop()');
   });
@@ -114,6 +118,9 @@ describe('shared Preview viewport interaction layout', () => {
     expect(voice).not.toContain('contentFill');
     expect(overlay).toContain('resolvedFixedHeight');
     expect(voice).not.toContain('voiceCanvasCompact');
+    expect(voice).not.toContain('minHeight: 196');
+    expect(voice).not.toContain('<View style={styles.gaugeSlot}>');
+    expect(voice).toContain('styles.activitySlot');
     expect(overlay).toContain('active={keyboardVisible}');
     expect(overlay).toContain('externalRevealOnly');
     expect(overlay).toContain('PreviewFocusScrollView');

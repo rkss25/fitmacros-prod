@@ -110,6 +110,7 @@ function useStandaloneDisplayMode() {
 export function PublicSiteChrome({ children }: { children: ReactNode }) {
   const theme = usePreviewTheme();
   const insets = useSafeAreaInsets();
+  const { state } = usePreviewState();
   const { width } = usePreviewViewport().layout;
   return (
     <View style={[styles.publicChromeRoot, { backgroundColor: theme.colors.canvas }]}>
@@ -351,12 +352,15 @@ export function AuthenticatedScreenShell({
   const contentWidth = previewLayout.authenticatedMaxWidth;
   const horizontalInset = authenticatedHorizontalInset(width);
   const scrollJumpEnabled = activeRoute === 'home' || activeRoute === 'history' || activeRoute === 'food' || activeRoute === 'insights';
+  const overlayActive = Boolean(state.overlay);
+  const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;
+  const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;
   const navBottomOffset = resolvePreviewBottomNavOffset(insets.bottom);
   const bottomNavClearance = previewLayout.bottomNavHeight
     + navBottomOffset
     + Math.max(previewLayout.bottomNavContentGap, EXPANDABLE_FOCUS_BOTTOM_GAP);
   const sharedBottomContentClearance = previewScrollJumpGeometry.visibleSize + previewScrollJumpGeometry.contentGap;
-  const floatingOverlayClearance = floatingOverlay || scrollJumpEnabled ? sharedBottomContentClearance : 0;
+  const floatingOverlayClearance = pageFloatingOverlay || pageScrollJumpEnabled ? sharedBottomContentClearance : 0;
   const structuralBottomClearance = bottomNavClearance
     + sharedBottomContentClearance
     + (bottomDock ? 54 : 0);
@@ -564,7 +568,7 @@ export function AuthenticatedScreenShell({
           </View>
         ) : null}
 
-        {floatingOverlay || scrollJumpEnabled ? (
+        {pageFloatingOverlay || pageScrollJumpEnabled ? (
           <View
             pointerEvents="box-none"
             style={[
@@ -576,8 +580,8 @@ export function AuthenticatedScreenShell({
               },
             ]}
           >
-            {floatingOverlay}
-            {scrollJumpEnabled ? <AuthenticatedScrollJumpAction enabled scrollController={scrollController} /> : null}
+            {pageFloatingOverlay}
+            {pageScrollJumpEnabled ? <AuthenticatedScrollJumpAction enabled scrollController={scrollController} /> : null}
           </View>
         ) : null}
       </AuthenticatedScrollFocusContext.Provider>

@@ -26,6 +26,8 @@ const requiredFiles = [
   'src/modernization-preview/components/FormControl.tsx',
   'src/modernization-preview/components/PreviewSearchOverlay.tsx',
   'src/modernization-preview/components/Records.tsx',
+  'src/modernization-preview/components/FoodModalContent.tsx',
+  'src/modernization-preview/screens/PreviewFoodScreen.tsx',
   'src/modernization-preview/components/Feedback.tsx',
   'src/modernization-preview/foundation/tokens.ts',
   'src/modernization-preview/foundation/theme.ts',
@@ -277,6 +279,10 @@ if (!failures.length) {
   const surface = read('src/modernization-preview/components/PreviewSurface.tsx');
   const authenticatedTheme = read('src/modernization-preview/foundation/theme.ts');
   const modalSource = read('src/modernization-preview/components/Overlays.tsx');
+  const foodDetailsSource = read('src/modernization-preview/components/FoodModalContent.tsx');
+  const recordListSource = read('src/modernization-preview/components/Records.tsx');
+  const foodScreenSource = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
+  const shellSource = read('src/modernization-preview/components/Shells.tsx');
   const neutralSurfaceConsumers = [
     read('src/modernization-preview/components/Controls.tsx'),
     read('src/modernization-preview/components/DatePickerLauncher.tsx'),
@@ -298,6 +304,23 @@ if (!failures.length) {
   assert(modalSource.includes('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }')
     && modalSource.includes('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }'),
     'Centered modal variants must retain the canonical modal radius.');
+  assert(!voice.includes('minHeight: 196') && !voice.includes('<View style={styles.gaugeSlot}>') && voice.includes('styles.activitySlot'),
+    'Voice must keep a content-driven stage and avoid reserving an idle meter region.');
+  assert(foodDetailsSource.includes('axis="vertical" visibleLines={2}')
+    && foodDetailsSource.includes('const DETAILS_EXPANDED_LINES = 8;')
+    && foodDetailsSource.includes('previewAuthenticatedSurfaceGeometry.insetRadius')
+    && foodDetailsSource.includes('detailsScrollContentWithJump'),
+    'Food Details must retain the readable summary, inset geometry, compact expanded viewport and internal scroll-button clearance.');
+  assert(recordListSource.includes("expandLabel = 'Show More'") && recordListSource.includes("collapseLabel = 'Show Less'"),
+    'RecordList must own configurable disclosure copy with existing defaults.');
+  assert(foodScreenSource.includes('revealMode="all"')
+    && foodScreenSource.includes("expandLabel={quickLogLibrary ? 'View All' : undefined}")
+    && foodScreenSource.includes("collapseLabel={quickLogLibrary ? 'View Less' : undefined}"),
+    'Quick Log Library must reveal all remaining rows with View All / View Less through shared RecordList ownership.');
+  assert(shellSource.includes('const overlayActive = Boolean(state.overlay);')
+    && shellSource.includes('const pageScrollJumpEnabled = scrollJumpEnabled && !overlayActive;')
+    && shellSource.includes('const pageFloatingOverlay = overlayActive ? undefined : floatingOverlay;'),
+    'Authenticated page-level floating controls must be suppressed while a modal overlay owns interaction.');
   const voiceHistory = read('src/modernization-preview/foundation/audioLevelHistory.ts');
   for (const token of ['normalizeAudioLevel', 'appendAudioLevelSample', 'audioLevelBarHeight']) {
     assert(voiceHistory.includes(token), `Voice actual meter model missing: ${token}`);

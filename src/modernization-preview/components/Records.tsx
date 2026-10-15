@@ -176,6 +176,8 @@ export function RecordList<T>({
   revealMode = 'all',
   divided: _divided = true,
   animateMutations = false,
+  expandLabel = 'Show More',
+  collapseLabel = 'Show Less',
 }: {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactNode;
@@ -186,6 +188,8 @@ export function RecordList<T>({
   revealMode?: 'all' | 'paged';
   divided?: boolean;
   animateMutations?: boolean;
+  expandLabel?: string;
+  collapseLabel?: string;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -433,7 +437,7 @@ export function RecordList<T>({
     <View ref={loadControlsRef} style={styles.loadControls}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={showMore ? 'Show more records' : 'Show fewer records'}
+        accessibilityLabel={showMore ? expandLabel : collapseLabel}
         hitSlop={4}
         onPress={onPress}
         style={({ pressed }) => [
@@ -443,7 +447,7 @@ export function RecordList<T>({
           },
         ]}
       >
-        <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{showMore ? 'Show More' : 'Show Less'}</PreviewText>
+        <PreviewText variant="caption" tone="accent" style={styles.loadMoreText}>{showMore ? expandLabel : collapseLabel}</PreviewText>
       </Pressable>
     </View>
   );

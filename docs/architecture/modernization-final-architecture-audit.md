@@ -24,6 +24,16 @@ The visual-hardening pass starts from live main `702845d2e3e6d05f524ba8a7b9b4d1c
 - Extended source/test guards so redundant authenticated neutral roles and modal-radius drift cannot return silently.
 - No screen-specific wrapper, production UI migration, domain/Brain rule, Firebase behavior, auth, billing, persistence, package dependency or native infrastructure changed.
 
+## 2026-10-15 — UI consistency hardening increment C
+
+Focused visual correction now builds on the published shared-contract commit `4e4ed8c852c570ea335fc144f02d364b209fbcaa`.
+
+- Voice keeps the same canonical handle-only ModalComposerShell, 96px neutral microphone, real audio-level history, reduced-motion glow, editable shared FormControl, permanent Cancel/Continue footer and Preview-only simulated transcription seam. Its stage is now content-driven: the obsolete 196px stage minimum and permanently reserved idle gauge region are removed, while recording/busy feedback appears only when active inside the same stable bounded modal.
+- Food Details keeps the canonical FoodModalSummary/FoodNutritionBoxes/FoodDetailsPanel ownership. Long names now use the existing two-line vertical BillboardText behavior, the expanded Details viewport is bounded to eight text lines, the Details panel consumes the semantic 16px inset radius, and the existing internal scroll-jump control receives reserved content clearance so it does not cover Details copy.
+- AuthenticatedScreenShell suppresses page-level floating overlays and scroll-jump chrome whenever a Preview modal overlay is active, without removing the underlying shared navigation feature.
+- RecordList now owns configurable disclosure copy with Show More/Show Less as unchanged defaults. Quick Log Library uses the existing all-at-once reveal path with 10 initial rows and View All/View Less, so no Quick Log-specific list implementation was introduced.
+- The deliberately long Cottage Cheese Preview fixture remains unchanged as overflow regression coverage. No food/domain semantics, Brain, Firebase, auth, billing, persistence, production UI, package dependency or native release infrastructure changed.
+
 ## M0-M6 remediation status
 
 | Phase | Verified result |

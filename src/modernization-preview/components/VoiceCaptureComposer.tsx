@@ -104,7 +104,7 @@ export function VoiceCaptureComposer({
   const ExpandEditor = editorExpanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const stableViewportHeight = previewViewport.baseline.height;
-  const requestedVoiceModalMinHeight = Math.min(446, Math.max(414, Math.round(stableViewportHeight * 0.53)));
+  const requestedVoiceModalMinHeight = Math.min(410, Math.max(392, Math.round(stableViewportHeight * 0.48)));
   const voiceModalGeometry = resolvePreviewModalViewportGeometry(stableViewportHeight, requestedVoiceModalMinHeight);
   const voiceModalMinHeight = voiceModalGeometry.minHeight ?? 0;
   const hasText = Boolean(text.trim());
@@ -290,7 +290,6 @@ export function VoiceCaptureComposer({
         style={[
           styles.textInput,
           editorExpanded && styles.expandedTextInput,
-          { backgroundColor: theme.colors.surfaceNeutral },
         ]}
       />
       <Pressable
@@ -396,17 +395,19 @@ export function VoiceCaptureComposer({
             <PreviewText variant="caption" tone="muted" style={styles.statusDetail}>{statusDetail}</PreviewText>
           </View>
 
-          <View style={styles.gaugeSlot}>
-            {phase === 'recording' ? (
+          {phase === 'recording' ? (
+            <View style={styles.activitySlot}>
               <VoiceMeter
                 metering={recorderState.metering}
                 durationMillis={recorderState.durationMillis}
                 color={theme.colors.neutralIcon}
               />
-            ) : phase === 'starting' || phase === 'transcribing' || phase === 'processing' ? (
+            </View>
+          ) : phase === 'starting' || phase === 'transcribing' || phase === 'processing' ? (
+            <View style={styles.activitySlot}>
               <ActivityIndicator size="small" color={theme.colors.neutralIcon} />
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </View>
 
         {renderReadyComposer()}
@@ -425,10 +426,9 @@ export function VoiceCaptureComposer({
 const styles = StyleSheet.create({
   voiceCanvas: { gap: previewSpacing.sm },
   voiceStage: {
-    minHeight: 196,
     width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: previewSpacing.xs,
   },
   micStage: {
@@ -455,10 +455,10 @@ const styles = StyleSheet.create({
     // Do not clip the outer SVG halo or cover the mic glyph with accent material.
   },
   heroMicPressed: { transform: [{ scale: 1.035 }] },
-  statusBlock: { minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  statusBlock: { minHeight: 40, alignItems: 'center', justifyContent: 'center', gap: 3 },
   statusTitle: { fontSize: 16, lineHeight: 20, textAlign: 'center' },
   statusDetail: { textAlign: 'center', lineHeight: 18 },
-  gaugeSlot: { height: 40, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  activitySlot: { minHeight: 30, width: '100%', alignItems: 'center', justifyContent: 'center' },
   reviewActions: { flexDirection: 'row', gap: previewSpacing.xs },
   voiceActionButton: { flex: 1 },
   assistantComposer: {
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   },
   meterBlock: { width: '100%', maxWidth: 300, alignItems: 'center', justifyContent: 'center' },
   meterBars: {
-    minHeight: 40,
+    minHeight: 32,
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',

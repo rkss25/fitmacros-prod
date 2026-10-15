@@ -96,6 +96,13 @@ describe('Voice Log approved single-composer presentation', () => {
     expect(voice).not.toContain('VOICE_EDITOR_LARGE_MAX_HEIGHT');
     expect(voice).not.toContain('textContentHeight');
     expect(voice).not.toContain('styles.actionSlot');
+    expect(voice).not.toContain('minHeight: 196');
+    expect(voice).not.toContain('<View style={styles.gaugeSlot}>');
+    expect(voice).toContain('styles.activitySlot');
+    const descriptionFieldStart = voice.indexOf('<FormControl');
+    const descriptionFieldEnd = voice.indexOf('/>', descriptionFieldStart);
+    const descriptionField = voice.slice(descriptionFieldStart, descriptionFieldEnd);
+    expect(descriptionField).not.toContain('backgroundColor: theme.colors.surfaceNeutral');
   });
 
   it('does not add screen-owned keyboard or capture providers', () => {
