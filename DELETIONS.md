@@ -1,3 +1,7 @@
+## 2026-10-16 — Retired duplicate control styling and stronger Quick Log tile rest variant
+
+Removed the obsolete `ActionTileButton.strongSurface` prop and its only Quick Log opt-in, which unnecessarily produced a darker resting fill than the canonical neutral tab/search surfaces. Removed independent label typography definitions for primary/compact/range tabs (`segmentLabel`, `segmentCompactLabel`, `rangeOptionLabel`), redundant calendar range-field font overrides, the identical-condition calendar neutral ternary and inconsistent native compact Search font override. All corresponding consumers now inherit the existing shared controls and semantic token contracts. No functional controls, calendar interactions, navigation, food logging, Preview Library disclosure, provider or production implementations were deleted.
+
 ## 2026-10-13 — Retired oversize Voice editor and raw corner literals
 
 Removed the Voice-only 180–260px writing mode, text-content-driven field height changes, the separate expand-action row, the conditional footer action row and the separate recording Stop button. The inline 2/4-row control, mic-to-stop, and persistent canonical modal footer replace these. Replaced duplicated modal/input/popover radius literals with existing shared token ownership. No provider, data, domain, production, or real-time audio functionality was removed.

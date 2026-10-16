@@ -1,6 +1,6 @@
 # Modernization Preview — M7 final architecture audit
 
-Updated: 2026-10-15
+Updated: 2026-10-16
 
 Audited source of truth: `5d90f4c2e72b48cfb39aa5d793f84a547b8b9186`
 
@@ -50,6 +50,27 @@ Phase 1 approved a dual-theme semantic surface contract and typography hierarchy
 - **Semantic insets:** `AppPatterns.InsetSurface` now uses `theme.accent.surface` for `tone="accent"`; ordinary neutral and explicit metric/status tint roles remain distinct. Existing `PreviewSurface` stays the canonical section/floating surface wrapper; no duplicate skeleton was created.
 - **Safety:** `PreviewTextInput` retains the existing 16px web focus floor for Safari zoom safety. No Library disclosure behavior, tab/filter behavior, domain/Brain logic, Firebase, billing, auth, persistence, package dependencies, native release or production UI changed.
 - **Evidence:** focused architecture test and Modernization source validator guard the contract. Browser/PWA, iOS and Android visual acceptance is a separate evidence gate. Phase 3: migrate the equivalent resting tabs/filters/tiles/search clear treatments and typography. Phase 4: Food Details spacing and content geometry. Phase 5: remaining consumers and device/browser evidence.
+
+## 2026-10-16 — Phase 3 canonical controls and tab consumer migration
+
+**Starting source:** GitHub `main` `3eabb47b73c7cca841b9d5b949a8b1184190ba5a`. This phase implements the previously approved Light/Dark rest-fill and typography contract in its **actual consumers**; it is not another token-only pass.
+
+### Ownership and migration
+
+| Responsibility | Canonical owner | Equivalent consumers converged |
+| --- | --- | --- |
+| Neutral resting control / focused and selected states | `foundation/theme.ts` and `components/Controls.tsx` | Primary modes, date-range tracks, filter pills, Search clear action, date navigator and calendar launcher |
+| Primary/secondary control typography and dimensions | `foundation/tokens.ts` with `Controls.SegmentedControl`, `SelectionTrack`, `SelectionPill`, `RangeSelector` | Food Quick Log/Auto-Log/Manage, History/Adjustment, Insights/Simulator, History/Insights ranges, Trend metrics, Total/Average, More Settings choice chips |
+| Action-tile resting and pressed surfaces | `components/Button.ActionTileButton` | Photo, Barcode, Voice, Manual through `FoodWorkspace.QuickLogMethodGrid` |
+| Calendar range selection and date-label typography | `components/DatePickerLauncher` | `RangeSelector`, `DateNavigator`, calendar modal |
+| Neutral action chrome | `components/Button` | Neutral circular action and theme toggle thumbnail |
+
+- Shared primary mode tracks now all use the 46px / 13px-semibold rule; Food no longer opts into a compact 38px primary track. Secondary selection/filter tracks remain 38px, pills 34px, and date-range tracks 44px with 12px-semibold labels, all through shared geometry/typography tokens. Compact paths are legitimate semantic density variants, not screen forks.
+- Search's clear X now uses `surfaceEntry`, i.e. the primary card surface in each theme, instead of page `canvas`. All ordinary resting neutral tracks/tiles use `surfaceNeutral` (Light `#F3F4F4`, Dark `#1D2123`). `surfaceNeutralStrong` remains for **pressed feedback only** where applicable. Semantic accent-selected, raised, Hero, chart metric, disabled, status, public-site and camera fills remain intentionally distinct.
+- Removed the obsolete `ActionTileButton.strongSurface` variant and its Quick Log opt-in, duplicated tab/compact/range label style definitions and independent calendar range/day font literals. Reused existing shared control skeletons and existing selection keyboard/tablist accessibility; no new parallel components.
+- Migrated secondary date/selector paths and Search input compact typography onto the shared field/text owner, retaining platform-appropriate browser focus/zoom accommodations. Focused architecture tests and the existing Preview source validator enforce actual consumers and forbid the retired duplicates.
+
+**Scope limits / remaining gates:** Phase 4 still owns Food Details content-height and top-padding geometry and broader modal details. Phase 5 audits remaining app-wide font/spacing/neutral exceptions, including chart micro-typography, after Phase 3 control convergence. `RecordList` disclosure behavior—including the existing Quick Log View All/View Less—has not been changed by this phase. No domain/Brain, billing, Firebase, auth, persistence, production UI, dependencies, or native release changes. Browser/PWA/iOS/Android visual parity is **pending device/browser evidence**; passing source guards alone is not proof of visual acceptance.
 
 ## M0-M6 remediation status
 

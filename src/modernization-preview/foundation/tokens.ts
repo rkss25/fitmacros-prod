@@ -173,6 +173,27 @@ export const previewTypography = Object.freeze({
   },
 });
 
+/** One resting fill per semantic neutral control role, independent of screen or theme. */
+export const previewControlGeometry = Object.freeze({
+  primaryTabHeight: 46,
+  secondaryTabHeight: 38,
+  dateRangeHeight: 44,
+  filterPillHeight: 34,
+});
+
+export const previewControlTypography = Object.freeze({
+  primaryTab: {
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: previewTypography.weight.semibold,
+  },
+  secondary: {
+    fontSize: previewTypography.size.caption,
+    lineHeight: 16,
+    fontWeight: previewTypography.weight.semibold,
+  },
+});
+
 export const previewElevation = Object.freeze({
   subtle: {
     shadowColor: '#0B2119',

@@ -1,3 +1,11 @@
+## 2026-10-16 — Modernization Preview Phase 3 canonical controls and tabs
+
+- Migrated real shared control consumers to the approved dual-theme neutral-rest contract: Food/History/Insights primary tabs now use shared 46px/13px-semibold styling, while compact filter/metric controls and date-range controls consume one shared 12px-semibold typography and geometry contract.
+- Removed the stronger resting fill and now-obsolete `strongSurface` opt-in from Quick Log Photo/Barcode/Voice/Manual tiles; all use canonical `surfaceNeutral` while retaining a distinct pressed state. Search X now uses the primary section surface instead of the page canvas.
+- Unified date track/rest surfaces, reused shared type roles in the calendar, and consolidated duplicated segmented/compact/range label styles. Neutral circular actions and theme-toggle thumb now consume their matching neutral/raised surface roles.
+- Updated the existing Food Workspace regression test, added cross-screen shared control contract tests, strengthened the Modernization validator, recorded removed duplicates, and updated the active architecture audit.
+- No changes to Library View All/View Less, navigation destinations, underlying logging/Brain/domain logic, Firebase, auth, billing, persistence, dependencies, production UI or native infrastructure. Browser/PWA/iOS/Android visual acceptance remains pending.
+
 ## 2026-10-16 — Modernization Preview Phase 2 Light/Dark visual foundations
 
 - Applied the approved Light/Dark semantic resting surfaces: standard outlined field fill aligns to the primary card in both themes, and Dark neutral inset is now `#1D2123` while Light remains `#F3F4F4`.

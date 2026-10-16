@@ -269,9 +269,51 @@ if (!failures.length) {
   assert(!voice.includes('Math.sin(') && !voice.includes('submitAfterTranscription'),
     'Voice must use real microphone sample history and review transcripts before continuing.');
   const foodWorkspace = read('src/modernization-preview/components/FoodWorkspace.tsx');
+  const sharedButtons = read('src/modernization-preview/components/Button.tsx');
+  const sharedCalendar = read('src/modernization-preview/components/DatePickerLauncher.tsx');
+  const historyScreen = read('src/modernization-preview/screens/PreviewHistoryScreen.tsx');
+  const insightsScreen = read('src/modernization-preview/screens/PreviewInsightsScreen.tsx');
+  const sharedAnalytics = read('src/modernization-preview/components/Analytics.tsx');
   for (const token of ['<PreviewSurface style={styles.foodControlSection}>', 'borderless', '<SearchField', '{quickActions}', 'foodControlSection:']) {
     assert(foodWorkspace.includes(token), `Food controls must share one visible borderless section: ${token}`);
   }
+  const controlSource = read('src/modernization-preview/components/Controls.tsx');
+  const controlFoundation = read('src/modernization-preview/foundation/tokens.ts');
+  for (const token of [
+    'primaryTabHeight: 46', 'secondaryTabHeight: 38',
+    'dateRangeHeight: 44', 'filterPillHeight: 34',
+  ]) assert(controlFoundation.includes(token), `Phase 3 shared control geometry is missing: ${token}`);
+  for (const token of [
+    'previewControlTypography.primaryTab',
+    'previewControlTypography.secondary',
+    'previewControlGeometry.primaryTabHeight',
+    'previewControlGeometry.secondaryTabHeight',
+    'previewControlGeometry.dateRangeHeight',
+    'previewControlGeometry.filterPillHeight',
+    'quiet && { backgroundColor: theme.colors.surfaceEntry }',
+  ]) assert(controlSource.includes(token), `Phase 3 canonical control consumption missing: ${token}`);
+  assert(!controlSource.includes('styles.segmentLabel')
+    && !controlSource.includes('styles.segmentCompactLabel')
+    && !controlSource.includes('styles.rangeOptionLabel')
+    && !controlSource.includes('range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral')
+    && !controlSource.includes('quiet && { backgroundColor: theme.colors.canvas }'),
+    'Parallel tab typography and differing neutral Search/track fills must remain retired.');
+  assert(foodWorkspace.includes('<SegmentedControl<PreviewFoodMode>')
+    && !foodWorkspace.includes('          compact\n          borderless')
+    && foodWorkspace.includes('<QuickFilterRow<PrimaryFilter>')
+    && foodWorkspace.includes('<QuickFilterRow<SecondaryFilter>')
+    && historyScreen.includes('<SegmentedControl<PreviewHistoryMode>')
+    && insightsScreen.includes('<SegmentedControl<PreviewInsightsMode>')
+    && sharedAnalytics.includes('<RangeSelector<Metric>'),
+    'Food, History and Insights must consume canonical primary and secondary control owners.');
+  assert(!foodWorkspace.includes('strongSurface')
+    && !sharedButtons.includes('strongSurface')
+    && sharedButtons.includes('styles.actionTile, { backgroundColor: theme.colors.surfaceNeutral }')
+    && sharedButtons.includes('previewControlTypography.secondary')
+    && sharedCalendar.includes('backgroundColor: theme.colors.surfaceNeutral')
+    && !sharedCalendar.includes('styles.rangeFieldLabel')
+    && !sharedCalendar.includes('styles.rangeFieldValue'),
+    'Quick Log tiles and calendar must consume shared neutral fill/typography rather than component-specific copies.');
   assert(voice.includes("const micEnabled = phase === 'ready' || phase === 'recording'") && voice.includes('disabled={!canContinue}'),
     'Mic must toggle recording and Continue must remain present but disabled until a reviewed entry is available.');
   const radii = read('src/modernization-preview/foundation/tokens.ts');

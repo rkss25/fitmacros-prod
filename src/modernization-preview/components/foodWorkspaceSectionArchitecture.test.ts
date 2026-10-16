@@ -22,13 +22,14 @@ describe('shared food workspace controls section', () => {
     expect(workspace).toContain('foodControlSection:');
   });
 
-  it('reuses the same shared action tiles with an opt-in contrasting surface', () => {
+  it('uses one resting neutral surface for shared Quick Log action tiles', () => {
     const buttons = read('src/modernization-preview/components/Button.tsx');
     const screen = read('src/modernization-preview/screens/PreviewFoodScreen.tsx');
     expect(workspace).toContain('<ActionTileButton');
-    expect(workspace).toContain('strongSurface');
-    expect(buttons).toContain('strongSurface = false');
-    expect(buttons).toContain('strongSurface ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral');
+    expect(workspace).not.toContain('strongSurface');
+    expect(buttons).not.toContain('strongSurface');
+    expect(buttons).toContain('backgroundColor: theme.colors.surfaceNeutral');
+    expect(buttons).toContain('backgroundColor: theme.colors.surfaceNeutralStrong');
     expect(screen).toContain('<QuickLogMethodGrid actions={[');
     for (const key of ["key: 'photo'", "key: 'barcode'", "key: 'voice'", "key: 'manual'"]) {
       expect(screen).toContain(key);

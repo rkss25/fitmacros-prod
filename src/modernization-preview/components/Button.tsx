@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { previewAppearanceColors, previewControlSizes, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
+import { previewAppearanceColors, previewControlSizes, previewControlTypography, previewPublicPalette, previewRadii, previewSpacing, type PreviewResolvedThemeMode } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { setPreviewPressProgress, triggerPreviewIconPop, triggerPreviewTileIconPop, usePreviewMotion } from '../foundation/motion';
 import { mixHex } from '../foundation/material';
@@ -190,15 +190,12 @@ export function ActionTileButton({
   accessibilityLabel,
   onPress,
   disabled = false,
-  strongSurface = false,
 }: {
   icon: ReactNode;
   label: string;
   accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
-  /** Optional stronger contrast when a method tile sits inside a bright section surface. */
-  strongSurface?: boolean;
 }) {
   const theme = usePreviewTheme();
   const motion = usePreviewMotion();
@@ -221,13 +218,13 @@ export function ActionTileButton({
       onPressOut={() => {
         if (!disabled) setPreviewPressProgress(pressProgress, false, motion.reducedMotion);
       }}
-      style={[styles.actionTile, { backgroundColor: strongSurface ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceNeutral }, disabled && styles.actionTileDisabled]}
+      style={[styles.actionTile, { backgroundColor: theme.colors.surfaceNeutral }, disabled && styles.actionTileDisabled]}
     >
-      <Animated.View pointerEvents="none" style={[styles.pressedLayer, { backgroundColor: strongSurface ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutralStrong }, pressedLayerStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.pressedLayer, { backgroundColor: theme.colors.surfaceNeutralStrong }, pressedLayerStyle]} />
       <Animated.View style={[styles.actionTileIcon, iconPopStyle]}>
         <IconStage size={24}>{icon}</IconStage>
       </Animated.View>
-      <PreviewText variant="caption" style={styles.actionTileLabel}>{label}</PreviewText>
+      <PreviewText variant="caption" style={[styles.actionTileLabel, previewControlTypography.secondary]}>{label}</PreviewText>
     </Pressable>
   );
 }
@@ -298,7 +295,7 @@ export function ThemeToggle({
         style={[
           styles.themeToggleThumb,
           {
-            backgroundColor: dark ? theme.colors.surfaceNeutralStrong : theme.colors.surfaceRaised,
+            backgroundColor: theme.colors.surfaceRaised,
             borderColor: theme.colors.border,
           },
           thumbStyle,
@@ -363,7 +360,7 @@ export function CircularActionButton({
             width: size,
             height: size,
             borderRadius: size / 2,
-            backgroundColor: materialColor ? 'transparent' : theme.colors.surfaceSecondary,
+            backgroundColor: materialColor ? 'transparent' : theme.colors.surfaceNeutral,
           },
           popStyle,
         ]}
@@ -391,7 +388,7 @@ const styles = StyleSheet.create({
   actionTile: { flex: 1, minWidth: 0, minHeight: 66, borderRadius: previewRadii.card, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: previewSpacing.xs, overflow: 'hidden', position: 'relative' },
   actionTileDisabled: { opacity: 0.5 },
   actionTileIcon: { zIndex: 1, alignItems: 'center', justifyContent: 'center' },
-  actionTileLabel: { zIndex: 1, fontSize: 10.5, lineHeight: 13 },
+  actionTileLabel: { zIndex: 1 },
   iconButton: {
     width: previewControlSizes.minimumTouch,
     height: previewControlSizes.minimumTouch,

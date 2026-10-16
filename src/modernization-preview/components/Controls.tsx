@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewControlGeometry, previewControlTypography, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
@@ -124,7 +124,7 @@ export function SelectionTrack({
         !range && compact && styles.segmentedCompactOuter,
         !range && borderless && styles.segmentedBorderlessOuter,
         {
-          backgroundColor: range ? theme.colors.surfaceSecondary : theme.colors.surfaceNeutral,
+          backgroundColor: theme.colors.surfaceNeutral,
           borderColor: borderless && !range ? 'transparent' : range ? theme.colors.border : theme.colors.divider,
         },
       ]}
@@ -200,8 +200,8 @@ export function SegmentedControl<T extends string>({
               variant="caption"
               numberOfLines={1}
               style={[
-                styles.segmentLabel,
-                compact && styles.segmentCompactLabel,
+                styles.selectionLabel,
+                compact ? previewControlTypography.secondary : previewControlTypography.primaryTab,
                 { color: selected ? '#FFFFFF' : theme.colors.text },
               ]}
             >
@@ -257,7 +257,7 @@ export function SelectionPill({
       <PreviewText
         variant="caption"
         numberOfLines={1}
-        style={[styles.selectionPillLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}
+        style={[styles.selectionLabel, styles.selectionPillLabel, previewControlTypography.secondary, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}
       >
         {label}
       </PreviewText>
@@ -444,7 +444,7 @@ export function RangeSelector<T extends string>({
             }}
             style={({ pressed }) => [styles.rangeOption, pressed && { opacity: 0.72 }, option.disabled && { opacity: 0.42 }]}
           >
-            <PreviewText variant="caption" numberOfLines={1} style={[styles.rangeOptionLabel, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}>{option.label}</PreviewText>
+            <PreviewText variant="caption" numberOfLines={1} style={[styles.selectionLabel, previewControlTypography.secondary, { color: selected ? '#FFFFFF' : theme.colors.textMuted }]}>{option.label}</PreviewText>
           </Pressable>
         );
       })}
@@ -510,7 +510,7 @@ export function DateNavigator({
   );
 
   return (
-    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceSecondary, borderColor: theme.colors.border }]}>
+    <View style={[styles.unifiedDateControl, { backgroundColor: theme.colors.surfaceNeutral, borderColor: theme.colors.border }]}>
       <View style={[styles.dateNavigatorMain, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
         <IconButton
           label="Previous date"
@@ -520,7 +520,7 @@ export function DateNavigator({
           icon={<Previous size={18} color={theme.colors.neutralIcon} />}
         />
         <View style={styles.dateCenterPill}>
-          <PreviewText variant="label" numberOfLines={1} style={[styles.dateLabel, { color: theme.colors.text }]}>{label}</PreviewText>
+          <PreviewText variant="caption" numberOfLines={1} style={[styles.dateLabel, previewControlTypography.secondary, { color: theme.colors.text }]}>{label}</PreviewText>
         </View>
         <IconButton
           label="Next date"
@@ -611,7 +611,7 @@ export function SearchField({
           styles.clearIcon,
           compact && styles.clearIconCompact,
           quiet && styles.clearIconQuiet,
-          quiet && { backgroundColor: theme.colors.canvas },
+          quiet && { backgroundColor: theme.colors.surfaceEntry },
         ]}>
           <IconButton
             framed={!quiet}
@@ -766,7 +766,7 @@ export function SelectionChips<T extends string>({ values, selected, onChange }:
 
 const styles = StyleSheet.create({
   segmentedOuter: {
-    height: 46,
+    height: previewControlGeometry.primaryTabHeight,
     flexDirection: 'row',
     borderWidth: 1,
     borderRadius: previewRadii.pill,
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  segmentedCompactOuter: { height: 38, padding: 3 },
+  segmentedCompactOuter: { height: previewControlGeometry.secondaryTabHeight, padding: 3 },
   segmentedBorderlessOuter: { borderWidth: 0 },
   segmentedIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   segmentedCompactIndicator: { top: 3, bottom: 3 },
@@ -788,25 +788,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: previewSpacing.sm,
   },
   segmentCompact: { minHeight: 30, paddingHorizontal: 8 },
-  segmentLabel: { fontSize: 13, lineHeight: 15, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
-  segmentCompactLabel: { fontSize: 11, lineHeight: 13, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
-  quickFilterViewport: { height: 38, minHeight: 38, maxHeight: 38, flexGrow: 0, flexShrink: 0 },
+  selectionLabel: { textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  quickFilterViewport: { height: previewControlGeometry.secondaryTabHeight, minHeight: previewControlGeometry.secondaryTabHeight, maxHeight: previewControlGeometry.secondaryTabHeight, flexGrow: 0, flexShrink: 0 },
   quickFilterContent: { alignItems: 'center', gap: 8, paddingRight: 2, paddingVertical: 2 },
-  selectionPill: { height: 34, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  selectionPillLabel: { zIndex: 1, fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  selectionPill: { height: previewControlGeometry.filterPillHeight, borderRadius: previewRadii.pill, borderWidth: 1, paddingHorizontal: previewSpacing.sm, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  selectionPillLabel: { zIndex: 1 },
   selectionIndicatorOuter: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   selectionIndicatorInner: { width: 10, height: 10, borderRadius: 5 },
   selectionCard: { borderRadius: previewRadii.card, overflow: 'hidden' },
-  unifiedDateControl: { width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
+  unifiedDateControl: { width: '100%', height: previewControlGeometry.dateRangeHeight, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, padding: 3, position: 'relative', overflow: 'hidden' },
   rangeIndicator: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: previewRadii.pill, overflow: 'hidden' },
   rangeOption: { flex: 1, zIndex: 1, height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3, overflow: 'hidden', position: 'relative' },
-  rangeOptionLabel: { fontSize: 11, lineHeight: 13, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   dateNavigatorMain: { flex: 5, height: 36, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: previewRadii.pill, overflow: 'hidden' },
   dateCalendarSlot: { flex: 1, height: 36, paddingHorizontal: 1, alignItems: 'stretch', justifyContent: 'center' },
   dateCalendarAction: { width: '100%', height: 36, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   dateArrowAction: { flex: 1, width: 'auto', height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: previewRadii.pill },
   dateCenterPill: { flex: 3, minWidth: 0, height: 36, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 7 },
-  dateLabel: { textAlign: 'center', fontSize: 12.5, lineHeight: 16, fontWeight: '700' },
+  dateLabel: { textAlign: 'center' },
   searchWrap: { position: 'relative' },
   searchIcon: { position: 'absolute', left: 15, top: 15, zIndex: 2 },
   searchIconCompact: { left: 14, top: 12 },
@@ -814,7 +812,7 @@ const styles = StyleSheet.create({
   clearIconCompact: { right: 5, top: 5 },
   clearIconQuiet: { borderRadius: previewRadii.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: previewRadii.pill },
-  searchInputCompact: { minHeight: 40, paddingLeft: 38, paddingRight: 40, fontSize: 14 },
+  searchInputCompact: { minHeight: 40, paddingLeft: 38, paddingRight: 40 },
   pill: { minHeight: 18, minWidth: 30, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
@@ -844,9 +842,9 @@ const styles = StyleSheet.create({
   },
   quantityStepperActionCompact: { width: 34, height: 34, borderRadius: 17 },
   quantityStepperCopy: { flex: 1, minWidth: 0, alignItems: 'center', gap: 0 },
-  quantityStepperValue: { fontSize: 15, lineHeight: 19, textAlign: 'center' },
-  quantityStepperValueCompact: { fontSize: 14, lineHeight: 17 },
-  quantityStepperDetail: { fontSize: 11, lineHeight: 14, textAlign: 'center' },
+  quantityStepperValue: { fontSize: previewTypography.size.body, lineHeight: previewTypography.lineHeight.label, textAlign: 'center' },
+  quantityStepperValueCompact: { fontSize: previewTypography.size.label },
+  quantityStepperDetail: { textAlign: 'center' },
   switch: { width: 44, height: 26, borderRadius: previewRadii.pill, padding: 3, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   switchThumb: { zIndex: 1, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
   controlIconLayer: { zIndex: 1, width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },

@@ -50,7 +50,6 @@ export function FoodWorkspace<PrimaryFilter extends string, SecondaryFilter exte
           accessibilityLabel="Food mode"
           value={mode}
           onChange={onModeChange}
-          compact
           borderless
           options={[
             { value: 'quick-log', label: 'Quick Log' },
@@ -102,7 +101,6 @@ export function QuickLogMethodGrid({ actions }: { actions: ReadonlyArray<QuickLo
       {actions.map(({ key, label, icon: Icon, onPress }) => (
         <ActionTileButton
           key={key}
-          strongSurface
           label={label}
           accessibilityLabel={label + ' log'}
           onPress={onPress}

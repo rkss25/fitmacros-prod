@@ -182,13 +182,13 @@ function RangeField({ label, value, active, onPress }: { label: string; value: s
       style={[
         styles.rangeField,
         {
-          backgroundColor: active ? theme.colors.surfaceNeutral : theme.colors.surfaceNeutral,
+          backgroundColor: theme.colors.surfaceNeutral,
           borderColor: active ? theme.accent.base : theme.colors.border,
         },
       ]}
     >
-      <PreviewText variant="caption" tone="muted" style={styles.rangeFieldLabel}>{label}</PreviewText>
-      <PreviewText variant="label" numberOfLines={1} style={styles.rangeFieldValue}>{formatDisplayDate(value)}</PreviewText>
+      <PreviewText variant="caption" tone="muted">{label}</PreviewText>
+      <PreviewText variant="label" numberOfLines={1}>{formatDisplayDate(value)}</PreviewText>
     </Pressable>
   );
 }
@@ -262,7 +262,7 @@ function CalendarMonth({
                   inRange && !endpoint && { backgroundColor: theme.colors.surfaceNeutral },
                   endpoint && { backgroundColor: theme.accent.base },
                   disabled && { opacity: 0.28 },
-                  pressed && !disabled && !endpoint && { backgroundColor: theme.colors.surfaceSecondary },
+                  pressed && !disabled && !endpoint && { backgroundColor: theme.colors.surfaceNeutralStrong },
                 ]}
               >
                 <PreviewText variant="caption" style={[styles.dayLabel, { color: endpoint ? '#FFFFFF' : theme.colors.text }]}>{Number(date.slice(-2))}</PreviewText>
@@ -320,16 +320,14 @@ const styles = StyleSheet.create({
   footerButton: { flex: 1 },
   rangeFields: { flexDirection: 'row', gap: previewSpacing.xs },
   rangeField: { flex: 1, minWidth: 0, minHeight: 54, borderWidth: 1, borderRadius: 12, paddingHorizontal: previewSpacing.sm, paddingVertical: 7, justifyContent: 'center', gap: 1 },
-  rangeFieldLabel: { fontSize: 9.5, lineHeight: 12 },
-  rangeFieldValue: { fontSize: 12, lineHeight: 16 },
   calendar: { gap: previewSpacing.xs },
   monthHeader: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthAction: { width: 40, height: 40, borderRadius: previewRadii.pill, alignItems: 'center', justifyContent: 'center' },
-  monthTitle: { flex: 1, textAlign: 'center', fontSize: 14, lineHeight: 18 },
+  monthTitle: { flex: 1, textAlign: 'center' },
   weekHeader: { flexDirection: 'row' },
-  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontSize: 10, lineHeight: 14, fontWeight: '700' },
+  weekday: { width: `${100 / 7}%`, textAlign: 'center' },
   dayGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: { width: `${100 / 7}%`, height: 38, alignItems: 'center', justifyContent: 'center' },
   dayButton: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  dayLabel: { fontSize: 11.5, lineHeight: 14, fontWeight: '600', textAlign: 'center', includeFontPadding: false },
+  dayLabel: { textAlign: 'center', includeFontPadding: false },
 });
