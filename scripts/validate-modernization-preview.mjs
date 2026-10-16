@@ -278,6 +278,9 @@ if (!failures.length) {
   const field = read('src/modernization-preview/components/FormControl.tsx');
   const surface = read('src/modernization-preview/components/PreviewSurface.tsx');
   const authenticatedTheme = read('src/modernization-preview/foundation/theme.ts');
+  const sharedText = read('src/modernization-preview/components/PreviewText.tsx');
+  const sharedPatterns = read('src/modernization-preview/components/AppPatterns.tsx');
+  const sharedCards = read('src/modernization-preview/components/Cards.tsx');
   const modalSource = read('src/modernization-preview/components/Overlays.tsx');
   const foodDetailsSource = read('src/modernization-preview/components/FoodModalContent.tsx');
   const recordListSource = read('src/modernization-preview/components/Records.tsx');
@@ -297,6 +300,25 @@ if (!failures.length) {
     'Authenticated section radius must remain shared.');
   assert(!authenticatedTheme.includes('surfaceSection:') && !authenticatedTheme.includes('surfaceSoft:'),
     'Authenticated theme must not restore redundant surfaceSection/surfaceSoft neutral roles.');
+  for (const value of [
+    "surface: '#FFFFFF'",
+    "surfaceEntry: '#FFFFFF'",
+    "surface: '#151719'",
+    "surfaceEntry: '#151719'",
+    "surfaceNeutral: '#F3F4F4'",
+    "surfaceNeutral: '#1D2123'",
+    "surfaceRaised: '#191C1F'",
+  ]) assert(authenticatedTheme.includes(value), `Phase 2 Light/Dark surface contract missing: ${value}`);
+  assert(sharedPatterns.includes("tone === 'accent'") && sharedPatterns.includes('theme.accent.surface'),
+    'Shared InsetSurface must honor its semantic accent fill in Light and Dark.');
+  for (const role of ['caption', 'detail', 'body', 'label', 'section', 'title', 'hero']) {
+    assert(radii.includes(`    ${role}: `) && sharedText.includes(`previewTypography.lineHeight.${role}`),
+      `Phase 2 typography role missing: ${role}`);
+  }
+  assert(sharedCards.includes('sectionTitle: { flexShrink: 1 }') && !sharedCards.includes('fontSize: 17'),
+    'Shared SectionHeading must use canonical section typography.');
+  assert(records.includes('<PreviewText variant="detail" tone="muted" numberOfLines={1}>{detail}</PreviewText>'),
+    'Shared record detail must consume canonical detail typography.');
   for (const source of neutralSurfaceConsumers) {
     assert(!source.includes('theme.colors.surfaceSoft'),
       'Shared authenticated consumers must use the canonical neutral surface role instead of surfaceSoft.');

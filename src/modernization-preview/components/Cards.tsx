@@ -97,7 +97,7 @@ export function SectionHeader({
     <View style={styles.structuredHeader}>
       <View style={styles.headerCopy}>
         <SectionHeading title={title} icon={icon} count={count} countTone={countTone} animateCount={animateCount} />
-        {subtitle ? <PreviewText variant="caption" tone="muted" style={styles.subtitle}>{subtitle}</PreviewText> : null}
+        {subtitle ? <PreviewText variant="caption" tone="muted">{subtitle}</PreviewText> : null}
       </View>
       {trailing ? <View style={styles.headerTrailing}>{trailing}</View> : null}
     </View>
@@ -193,6 +193,5 @@ const styles = StyleSheet.create({
   headerCopy: { flex: 1, minWidth: 0, gap: 0 },
   headerTrailing: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
   headerIcon: { width: 22, height: 22, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  sectionTitle: { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '700' },
-  subtitle: { fontSize: 12, lineHeight: 16 },
+  sectionTitle: { flexShrink: 1 },
 });

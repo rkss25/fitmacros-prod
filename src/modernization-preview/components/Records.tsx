@@ -105,16 +105,16 @@ export function RecordRowShell({
       }}
       style={({ pressed }) => [styles.titleAction, pressed && { opacity: 0.78 }]}
     >
-      <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>
+      <PreviewText variant="label" numberOfLines={1}>{title}</PreviewText>
     </Pressable>
-  ) : <PreviewText variant="label" numberOfLines={1} style={styles.rowTitle}>{title}</PreviewText>;
+  ) : <PreviewText variant="label" numberOfLines={1}>{title}</PreviewText>;
 
   const body = (
     <>
       {leadingNode}
       <View style={styles.copy}>
         {titleNode}
-        {detail ? (typeof detail === 'string' ? <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.rowDetail}>{detail}</PreviewText> : detail) : null}
+        {detail ? (typeof detail === 'string' ? <PreviewText variant="detail" tone="muted" numberOfLines={1}>{detail}</PreviewText> : detail) : null}
         {metadata}
       </View>
     </>
@@ -660,8 +660,6 @@ const styles = StyleSheet.create({
   titleAction: { alignSelf: 'flex-start', maxWidth: '100%' },
   copy: { flex: 1, minWidth: 0, gap: 0 },
   trailing: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
-  rowDetail: { fontSize: 11.5, lineHeight: 15 },
   metricDot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },

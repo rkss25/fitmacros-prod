@@ -154,11 +154,16 @@ export const previewTypography = Object.freeze({
     title: 24,
     hero: 30,
   },
+  // Shared across Light and Dark. Keep text roles independent from colors.
   lineHeight: {
-    tight: 18,
+    caption: 17,
+    detail: 19,
     body: 22,
+    label: 19,
+    section: 23,
     title: 28,
     hero: 34,
+    tight: 18,
   },
   weight: {
     regular: '400' as const,

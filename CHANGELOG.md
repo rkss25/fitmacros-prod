@@ -1,3 +1,10 @@
+## 2026-10-16 — Modernization Preview Phase 2 Light/Dark visual foundations
+
+- Applied the approved Light/Dark semantic resting surfaces: standard outlined field fill aligns to the primary card in both themes, and Dark neutral inset is now `#1D2123` while Light remains `#F3F4F4`.
+- Corrected `InsetSurface` to honor its semantic accent tone. Centralized seven canonical `PreviewText` line heights and removed local typography overrides from shared section headers, preference labels, and record-row title/detail presentation.
+- Added a focused regression test and source validator guard. Tabs, action tiles, filters, search-clear styles and modal-specific Food Details geometry remain for Phases 3 and 4. No Library disclosure, product/Brain, Firebase, billing, auth, persistence, dependencies, native release or production UI changes.
+- Source validation does not establish browser/PWA or iOS/Android visual acceptance.
+
 ## 2026-10-15 — Modernization Preview authenticated shell regression fix
 
 - Fixed a runtime regression introduced by the prior modal-aware scroll-control change: `AuthenticatedScreenShell` referenced `state.overlay` without owning `usePreviewState()`, which could prevent authenticated Preview screens from rendering.

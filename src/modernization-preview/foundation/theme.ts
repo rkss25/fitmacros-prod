@@ -42,11 +42,11 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
   const colors = dark
     ? {
         canvas: '#101214',
-        surface: '#111315',
+        surface: '#151719',
         surfaceHero: '#121416',
         surfaceEntry: '#151719',
         surfaceSecondary: '#171A1C',
-        surfaceNeutral: '#0F1113',
+        surfaceNeutral: '#1D2123',
         surfaceNeutralStrong: '#0C0E10',
         surfaceRaised: '#191C1F',
         text: '#F2F4F2',
@@ -60,7 +60,7 @@ export function createPreviewTheme(mode: PreviewResolvedThemeMode, accentName: P
       }
     : {
         canvas: '#F7F9F8',
-        surface: '#FBFCFB',
+        surface: '#FFFFFF',
         surfaceHero: '#FFFFFF',
         surfaceEntry: '#FFFFFF',
         surfaceSecondary: '#E9EFEC',

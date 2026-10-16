@@ -27,11 +27,11 @@ export function PreviewText({
 
 const styles = StyleSheet.create({
   base: { fontFamily: undefined },
-  caption: { fontSize: previewTypography.size.caption, lineHeight: 17, fontWeight: previewTypography.weight.medium },
-  detail: { fontSize: previewTypography.size.detail, lineHeight: 19, fontWeight: previewTypography.weight.regular },
+  caption: { fontSize: previewTypography.size.caption, lineHeight: previewTypography.lineHeight.caption, fontWeight: previewTypography.weight.medium },
+  detail: { fontSize: previewTypography.size.detail, lineHeight: previewTypography.lineHeight.detail, fontWeight: previewTypography.weight.regular },
   body: { fontSize: previewTypography.size.body, lineHeight: previewTypography.lineHeight.body, fontWeight: previewTypography.weight.regular },
-  label: { fontSize: previewTypography.size.label, lineHeight: 19, fontWeight: previewTypography.weight.semibold },
-  section: { fontSize: previewTypography.size.section, lineHeight: 23, fontWeight: previewTypography.weight.semibold },
+  label: { fontSize: previewTypography.size.label, lineHeight: previewTypography.lineHeight.label, fontWeight: previewTypography.weight.semibold },
+  section: { fontSize: previewTypography.size.section, lineHeight: previewTypography.lineHeight.section, fontWeight: previewTypography.weight.semibold },
   title: { fontSize: previewTypography.size.title, lineHeight: previewTypography.lineHeight.title, fontWeight: previewTypography.weight.bold },
   hero: { fontSize: previewTypography.size.hero, lineHeight: previewTypography.lineHeight.hero, fontWeight: previewTypography.weight.bold },
 });

@@ -23,7 +23,9 @@ export function InsetSurface({
   const theme = usePreviewTheme();
   const backgroundColor = tone === 'semantic' && color
     ? `${color}18`
-    : theme.colors.surfaceNeutral;
+    : tone === 'accent'
+      ? theme.accent.surface
+      : theme.colors.surfaceNeutral;
   return <View {...props} style={[styles.insetSurface, { backgroundColor }, style]}>{children}</View>;
 }
 
@@ -85,7 +87,7 @@ export function PreferenceControlRow({
         <RecordVisualSlot size={34} label={`${label} icon`}>
           <Icon size={16} color={theme.colors.neutralIcon} />
         </RecordVisualSlot>
-        <PreviewText variant="label" style={styles.preferenceText}>{label}</PreviewText>
+        <PreviewText variant="label">{label}</PreviewText>
       </View>
       <View style={styles.preferenceControl}>{children}</View>
     </View>
@@ -254,7 +256,6 @@ const styles = StyleSheet.create({
   insetSurface: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius },
   preferenceRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 3 },
   preferenceLabel: { flexDirection: 'row', gap: 8, alignItems: 'center', minWidth: 0 },
-  preferenceText: { fontSize: 14, lineHeight: 18 },
   preferenceControl: { flexShrink: 1, maxWidth: '65%' },
   metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },
   metricBoxRow: { width: '100%', flexDirection: 'row', gap: 6 },

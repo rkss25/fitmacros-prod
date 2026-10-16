@@ -41,6 +41,16 @@ Focused visual correction now builds on the published shared-contract commit `4e
 - Added source/test guards that verify the hook is present in the authenticated shell and absent from unrelated public chrome.
 - No visual design, Preview state semantics, production UI, Brain, Firebase, auth, billing, persistence, dependency, or native behavior changed.
 
+## 2026-10-16 — Phase 2 shared visual foundations (Light and Dark)
+
+Phase 1 approved a dual-theme semantic surface contract and typography hierarchy. Phase 2 is restricted to shared foundation and typography ownership; tab, search, action-tile and Food Details treatments remain scheduled for the separately approved subsequent phases.
+
+- **Resting surfaces:** Light canvas `#F7F9F8`, primary `#FFFFFF`, inset `#F3F4F4`; Dark canvas `#101214`, primary `#151719`, inset `#1D2123`, raised `#191C1F`. The regular outlined field's `surface` aligns with the primary card fill in both themes. Existing raised/Hero/metric/status treatments remain intentionally separate. Secondary and strong control-state roles remain until consumer convergence in Phase 3.
+- **Shared typography:** `foundation/tokens.ts` now defines line height for all seven PreviewText roles (caption 17, detail 19, body 22, label 19, section 23, title 28, hero 34). `PreviewText.tsx` consumes these roles. Shared section headings, subtitles, preference labels and both clickable and passive record rows stop overriding role font sizes, line heights, and weights. Existing system font families are preserved.
+- **Semantic insets:** `AppPatterns.InsetSurface` now uses `theme.accent.surface` for `tone="accent"`; ordinary neutral and explicit metric/status tint roles remain distinct. Existing `PreviewSurface` stays the canonical section/floating surface wrapper; no duplicate skeleton was created.
+- **Safety:** `PreviewTextInput` retains the existing 16px web focus floor for Safari zoom safety. No Library disclosure behavior, tab/filter behavior, domain/Brain logic, Firebase, billing, auth, persistence, package dependencies, native release or production UI changed.
+- **Evidence:** focused architecture test and Modernization source validator guard the contract. Browser/PWA, iOS and Android visual acceptance is a separate evidence gate. Phase 3: migrate the equivalent resting tabs/filters/tiles/search clear treatments and typography. Phase 4: Food Details spacing and content geometry. Phase 5: remaining consumers and device/browser evidence.
+
 ## M0-M6 remediation status
 
 | Phase | Verified result |
