@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
+import { resolvePreviewModalTextViewportHeights } from '../foundation/modalGeometry';
 import { usePreviewMotion } from '../foundation/motion';
-import { previewAuthenticatedSurfaceGeometry, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
+import { previewScrollJumpGeometry, previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
-import { MetricBox, MetricBoxRow } from './AppPatterns';
+import { InsetSurface, MetricBox, MetricBoxRow } from './AppPatterns';
 import { IconButton } from './Button';
 import { FormControl } from './FormControl';
 import { MeasuredReveal } from './Expandable';
@@ -33,7 +34,7 @@ function BillboardText({
   axis: 'horizontal' | 'vertical';
   visibleLines: number;
   lineHeight: number;
-  variant: 'caption' | 'label';
+  variant: 'caption' | 'label' | 'itemTitle';
   tone?: 'primary' | 'muted';
   style?: StyleProp<TextStyle>;
 }) {
@@ -301,13 +302,13 @@ export function FoodModalSummary({
     <View style={styles.summary}>
       <FoodThumbnail foodId={foodId} label={name} size={photoSize} photoAttached={photoAttached} imageUri={imageUri} photoKind={photoKind} barcode={barcode} />
       <View style={styles.summaryCopy}>
-        <BillboardText axis="vertical" visibleLines={2} lineHeight={20} variant="label" style={styles.foodName}>
+        <BillboardText axis="vertical" visibleLines={2} lineHeight={previewTypography.lineHeight.itemTitle} variant="itemTitle">
           {name}
         </BillboardText>
 
         {description ? (
           <FoodDetailMetaRow icon={<DescriptionIcon size={13} color={theme.colors.textMuted} />}>
-            <BillboardText axis="vertical" visibleLines={2} lineHeight={15} variant="caption" tone="muted" style={styles.detailMetaText}>
+            <BillboardText axis="vertical" visibleLines={2} lineHeight={previewTypography.lineHeight.caption} variant="caption" tone="muted">
               {description}
             </BillboardText>
           </FoodDetailMetaRow>
@@ -315,13 +316,13 @@ export function FoodModalSummary({
 
         {servingText ? (
           <FoodDetailMetaRow icon={<ServingIcon size={13} color={theme.colors.textMuted} />}>
-            <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{servingText}</PreviewText>
+            <PreviewText variant="caption" tone="muted" numberOfLines={1}>{servingText}</PreviewText>
           </FoodDetailMetaRow>
         ) : null}
 
         {timestampText ? (
           <FoodDetailMetaRow icon={<TimestampIcon size={13} color={theme.colors.textMuted} />}>
-            <PreviewText variant="caption" tone="muted" numberOfLines={1} style={styles.detailMetaText}>{timestampText}</PreviewText>
+            <PreviewText variant="caption" tone="muted" numberOfLines={1}>{timestampText}</PreviewText>
           </FoodDetailMetaRow>
         ) : null}
 
@@ -360,7 +361,7 @@ export function FoodNutritionBoxes({ nutrition, editable }: { nutrition: FoodNut
   );
 }
 
-const DETAILS_LINE_HEIGHT = 19;
+const DETAILS_LINE_HEIGHT = previewTypography.lineHeight.detail;
 const DETAILS_COLLAPSED_LINES = 5;
 const DETAILS_EXPANDED_LINES = 8;
 const DETAILS_COLLAPSED_HEIGHT = DETAILS_LINE_HEIGHT * DETAILS_COLLAPSED_LINES;
@@ -375,6 +376,13 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   const [expanded, setExpanded] = useState(false);
   const [jumpDirection, setJumpDirection] = useState<ScrollJumpDirection>(null);
   const [canExpand, setCanExpand] = useState(false);
+  const [contentHeight, setContentHeight] = useState(DETAILS_LINE_HEIGHT);
+  const { collapsedHeight, expandedHeight } = resolvePreviewModalTextViewportHeights(
+    contentHeight,
+    DETAILS_LINE_HEIGHT,
+    DETAILS_COLLAPSED_HEIGHT,
+    DETAILS_MAXIMIZED_HEIGHT,
+  );
   const ToggleIcon = expanded ? previewIcons.detailMinimize : previewIcons.detailMaximize;
 
   const updateScrollMetrics = (patch: Partial<ScrollJumpMetrics>) => {
@@ -400,6 +408,7 @@ export function FoodDetailsPanel({ details }: { details: string }) {
     setExpanded(false);
     canExpandRef.current = false;
     setCanExpand(false);
+    setContentHeight(DETAILS_LINE_HEIGHT);
     metricsRef.current = { ...metricsRef.current, offset: 0, contentSize: 0 };
     directionRef.current = null;
     setJumpDirection(null);
@@ -407,13 +416,15 @@ export function FoodDetailsPanel({ details }: { details: string }) {
   }, [details]);
 
   return (
-    <View style={[styles.detailsPanel, { backgroundColor: theme.colors.surfaceNeutral }]}>
+    <InsetSurface style={styles.detailsPanel}>
       <View style={styles.detailsHeader}>
         <PreviewText variant="label">Details</PreviewText>
         {expanded || canExpand ? (
           <IconButton
             label={expanded ? 'Minimize details' : 'Maximize details'}
             size={32}
+            hitSlop={6}
+            style={styles.detailsHeaderAction}
             onPress={() => setExpanded((current) => !current)}
             icon={<ToggleIcon size={16} color={theme.colors.neutralIcon} />}
           />
@@ -423,8 +434,8 @@ export function FoodDetailsPanel({ details }: { details: string }) {
       <View style={styles.detailsViewport}>
         <MeasuredReveal
           visible={expanded}
-          collapsedHeight={DETAILS_COLLAPSED_HEIGHT}
-          expandedHeight={DETAILS_MAXIMIZED_HEIGHT}
+          collapsedHeight={collapsedHeight}
+          expandedHeight={expandedHeight}
           fill
         >
           <ScrollView
@@ -444,10 +455,13 @@ export function FoodDetailsPanel({ details }: { details: string }) {
             ]}
             contentContainerStyle={jumpDirection ? styles.detailsScrollContentWithJump : undefined}
             onLayout={(event) => updateScrollMetrics({ viewportSize: event.nativeEvent.layout.height })}
-            onContentSizeChange={(_width, height) => updateScrollMetrics({ contentSize: height })}
+            onContentSizeChange={(_width, height) => {
+              setContentHeight((current) => current === Math.ceil(height) ? current : Math.ceil(height));
+              updateScrollMetrics({ contentSize: height });
+            }}
             onScroll={(event) => updateScrollMetrics({ offset: Math.max(0, event.nativeEvent.contentOffset.y) })}
           >
-            <PreviewText variant="detail" tone="muted" style={styles.detailsText}>{details}</PreviewText>
+            <PreviewText variant="detail" tone="muted">{details}</PreviewText>
           </ScrollView>
         </MeasuredReveal>
 
@@ -467,7 +481,7 @@ export function FoodDetailsPanel({ details }: { details: string }) {
           </View>
         ) : null}
       </View>
-    </View>
+    </InsetSurface>
   );
 }
 
@@ -571,9 +585,8 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', alignItems: 'flex-start', gap: previewSpacing.sm },
   summaryCopy: { flex: 1, minWidth: 0, justifyContent: 'flex-start', gap: previewSpacing.xxs },
   detailMetaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minWidth: 0 },
-  detailMetaIcon: { width: 14, height: 15, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  detailMetaIcon: { width: 14, height: previewTypography.lineHeight.caption, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   detailMetaValue: { flex: 1, minWidth: 0 },
-  detailMetaText: { fontSize: 12, lineHeight: 15 },
   billboardRoot: { width: '100%', position: 'relative' },
   billboardViewport: { width: '100%', overflow: 'hidden', position: 'relative' },
   billboardInteractive: { zIndex: 2 },
@@ -584,13 +597,12 @@ const styles = StyleSheet.create({
   billboardVerticalFrame: { width: '100%', flexShrink: 0 },
   billboardHorizontalCopy: { flexShrink: 0 },
   billboardVerticalCopy: { width: '100%' },
-  foodName: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
   contextText: { minHeight: 14, justifyContent: 'center' },
-  detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius, padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
-  detailsHeader: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.xs },
+  detailsPanel: { padding: previewSpacing.sm, gap: previewSpacing.xs, position: 'relative' },
+  detailsHeader: { minHeight: previewTypography.lineHeight.label, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', position: 'relative' },
+  detailsHeaderAction: { position: 'absolute', top: -6, right: -6 },
   detailsViewport: { position: 'relative', overflow: 'hidden' },
   detailsScrollSurface: { flex: 1 },
   detailsScrollContentWithJump: { paddingBottom: previewScrollJumpGeometry.visibleSize + previewSpacing.xs },
-  detailsText: { lineHeight: DETAILS_LINE_HEIGHT },
   detailsJumpOverlay: { position: 'absolute', left: 0, right: 0, bottom: previewSpacing.xxs, zIndex: 3, alignItems: 'center' },
 });

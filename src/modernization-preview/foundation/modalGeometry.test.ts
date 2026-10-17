@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolvePreviewCaptureHostGeometry, resolvePreviewModalViewportGeometry } from './modalGeometry';
+import { resolvePreviewCaptureHostGeometry, resolvePreviewModalTextViewportHeights, resolvePreviewModalViewportGeometry } from './modalGeometry';
 
 describe('Modernization Preview modal viewport geometry', () => {
   it('keeps desktop modal height inside the shared ratio', () => {
@@ -41,6 +41,36 @@ describe('Modernization Preview modal viewport geometry', () => {
       maxHeight: 0,
       minHeight: 0,
     });
+  });
+});
+
+describe('Preview modal text viewport geometry', () => {
+  it('fits short content without reserving the five-line region', () => {
+    expect(resolvePreviewModalTextViewportHeights(38, 19, 95, 152)).toEqual({
+      collapsedHeight: 38,
+      expandedHeight: 38,
+    });
+    expect(resolvePreviewModalTextViewportHeights(19, 19, 95, 152)).toEqual({
+      collapsedHeight: 19,
+      expandedHeight: 19,
+    });
+  });
+
+  it('keeps longer text scrollable with the existing collapsed/expanded limits', () => {
+    expect(resolvePreviewModalTextViewportHeights(114, 19, 95, 152)).toEqual({
+      collapsedHeight: 95,
+      expandedHeight: 114,
+    });
+    expect(resolvePreviewModalTextViewportHeights(420, 19, 95, 152)).toEqual({
+      collapsedHeight: 95,
+      expandedHeight: 152,
+    });
+  });
+
+  it('handles unmeasured and fractional sizes consistently on all platforms', () => {
+    expect(resolvePreviewModalTextViewportHeights(0, 19, 95, 152).collapsedHeight).toBe(19);
+    expect(resolvePreviewModalTextViewportHeights(Number.NaN, 19, 95, 152).collapsedHeight).toBe(19);
+    expect(resolvePreviewModalTextViewportHeights(40.4, 19, 95, 152).collapsedHeight).toBe(41);
   });
 });
 

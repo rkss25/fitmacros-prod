@@ -365,16 +365,29 @@ if (!failures.length) {
     assert(!source.includes('theme.colors.surfaceSoft'),
       'Shared authenticated consumers must use the canonical neutral surface role instead of surfaceSoft.');
   }
-  assert(modalSource.includes('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }')
-    && modalSource.includes('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }'),
-    'Centered modal variants must retain the canonical modal radius.');
+  assert(modalSource.includes('borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius')
+    && !modalSource.includes('styles.detailsPanel')
+    && !modalSource.includes('styles.confirmationPanel'),
+    'All centered modal variants must use the canonical composerPanel radius without duplicate overrides.');
+  assert(modalSource.includes("variant={compact ? 'modalTitle' : 'section'}")
+    && modalSource.includes('variant="dialogTitle"'),
+    'Modal and confirmation typography must consume canonical text roles.');
   assert(!voice.includes('minHeight: 196') && !voice.includes('<View style={styles.gaugeSlot}>') && voice.includes('styles.activitySlot'),
     'Voice must keep a content-driven stage and avoid reserving an idle meter region.');
   assert(foodDetailsSource.includes('axis="vertical" visibleLines={2}')
     && foodDetailsSource.includes('const DETAILS_EXPANDED_LINES = 8;')
-    && foodDetailsSource.includes('previewAuthenticatedSurfaceGeometry.insetRadius')
-    && foodDetailsSource.includes('detailsScrollContentWithJump'),
-    'Food Details must retain the readable summary, inset geometry, compact expanded viewport and internal scroll-button clearance.');
+    && foodDetailsSource.includes('resolvePreviewModalTextViewportHeights(')
+    && foodDetailsSource.includes('<InsetSurface style={styles.detailsPanel}>')
+    && foodDetailsSource.includes('collapsedHeight={collapsedHeight}')
+    && foodDetailsSource.includes('expandedHeight={expandedHeight}')
+    && foodDetailsSource.includes('setContentHeight((current)')
+    && foodDetailsSource.includes('detailsScrollContentWithJump')
+    && foodDetailsSource.includes('detailsHeaderAction:')
+    && !foodDetailsSource.includes('minHeight: 32, flexDirection:'),
+    'Food Details must measure short/long text, align its header and reuse the shared neutral inset.');
+  const modalGeometrySource = read('src/modernization-preview/foundation/modalGeometry.ts');
+  assert(modalGeometrySource.includes('export function resolvePreviewModalTextViewportHeights('),
+    'Measured modal text viewport must belong to the shared modal-geometry owner.');
   assert(recordListSource.includes("expandLabel = 'Show More'") && recordListSource.includes("collapseLabel = 'Show Less'"),
     'RecordList must own configurable disclosure copy with existing defaults.');
   assert(foodScreenSource.includes('revealMode="all"')

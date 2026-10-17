@@ -5,7 +5,7 @@ import { previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 
 type NativeTextProps = ComponentProps<typeof Text>;
-export type PreviewTextVariant = 'caption' | 'detail' | 'body' | 'label' | 'section' | 'title' | 'hero';
+export type PreviewTextVariant = 'caption' | 'detail' | 'body' | 'label' | 'section' | 'itemTitle' | 'modalTitle' | 'dialogTitle' | 'title' | 'hero';
 
 export function PreviewText({
   variant = 'body',
@@ -32,6 +32,9 @@ const styles = StyleSheet.create({
   body: { fontSize: previewTypography.size.body, lineHeight: previewTypography.lineHeight.body, fontWeight: previewTypography.weight.regular },
   label: { fontSize: previewTypography.size.label, lineHeight: previewTypography.lineHeight.label, fontWeight: previewTypography.weight.semibold },
   section: { fontSize: previewTypography.size.section, lineHeight: previewTypography.lineHeight.section, fontWeight: previewTypography.weight.semibold },
+  itemTitle: { fontSize: previewTypography.size.itemTitle, lineHeight: previewTypography.lineHeight.itemTitle, fontWeight: previewTypography.weight.bold },
+  modalTitle: { fontSize: previewTypography.size.modalTitle, lineHeight: previewTypography.lineHeight.modalTitle, fontWeight: previewTypography.weight.semibold },
+  dialogTitle: { fontSize: previewTypography.size.dialogTitle, lineHeight: previewTypography.lineHeight.dialogTitle, fontWeight: previewTypography.weight.semibold },
   title: { fontSize: previewTypography.size.title, lineHeight: previewTypography.lineHeight.title, fontWeight: previewTypography.weight.bold },
   hero: { fontSize: previewTypography.size.hero, lineHeight: previewTypography.lineHeight.hero, fontWeight: previewTypography.weight.bold },
 });

@@ -34,6 +34,25 @@ export function resolvePreviewModalViewportGeometry(
 }
 
 /**
+ * Keep text-based modal insets content-aware so short descriptions do not
+ * reserve the full multi-line overflow viewport.
+ * This geometry is shared by both web and native presentations.
+ */
+export function resolvePreviewModalTextViewportHeights(
+  contentHeight: number,
+  minimumLineHeight: number,
+  collapsedMaximumHeight: number,
+  expandedMaximumHeight: number,
+) {
+  const measuredHeight = Number.isFinite(contentHeight)
+    ? Math.max(minimumLineHeight, Math.ceil(contentHeight))
+    : minimumLineHeight;
+  const collapsedHeight = Math.min(collapsedMaximumHeight, measuredHeight);
+  const expandedHeight = Math.max(collapsedHeight, Math.min(expandedMaximumHeight, measuredHeight));
+  return { collapsedHeight, expandedHeight };
+}
+
+/**
  * Camera dialog dimensions are derived from the Preview's stable, visible
  * workspace rather than a React Native Web full-window Modal portal.
  * Keeping this model pure allows desktop/mobile/landscape constraints to be

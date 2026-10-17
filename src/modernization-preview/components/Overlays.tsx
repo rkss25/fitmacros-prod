@@ -36,7 +36,7 @@ export function ConfirmationDialogShell({ title, children, onClose, actions }: {
         <View style={[styles.confirmationIcon, { backgroundColor: `${theme.status.error}18` }]}>
           <Delete size={24} color={theme.status.error} />
         </View>
-        <PreviewText variant="section" style={styles.confirmationTitle}>{title}</PreviewText>
+        <PreviewText variant="dialogTitle" style={styles.confirmationTitle}>{title}</PreviewText>
       </View>
       {children}
     </ModalComposerShell>
@@ -257,8 +257,6 @@ function CenteredModalShell({
                 styles.composerPanel,
                 resolvedMinHeight !== undefined && { minHeight: resolvedMinHeight },
                 resolvedFixedHeight !== undefined && { height: resolvedFixedHeight },
-                variant === 'details' && styles.detailsPanel,
-                variant === 'confirmation' && styles.confirmationPanel,
               ]}
             >
               {showHandle ? (
@@ -293,7 +291,7 @@ function CenteredModalShell({
                   variant === 'confirmation' && styles.confirmationHeader,
                   { borderBottomColor: theme.colors.divider, borderBottomWidth: resolvedHeaderDivider ? StyleSheet.hairlineWidth : 0 },
                 ]}>
-                  {title ? <PreviewText variant="section" style={[styles.composerTitle, compact && styles.compactComposerTitle]}>{title}</PreviewText> : <View style={styles.composerTitle} />}
+                  {title ? <PreviewText variant={compact ? 'modalTitle' : 'section'} style={styles.composerTitle}>{title}</PreviewText> : <View style={styles.composerTitle} />}
                   {showCloseButton ? (
                     edgeDismiss
                       ? <View style={styles.edgeDismiss}><DismissButton label={closeLabel} onPress={onClose} /></View>
@@ -393,15 +391,12 @@ const styles = StyleSheet.create({
   },
   composerHandle: { width: 42, height: 4, borderRadius: 999 },
   composerTopRightMetadata: { position: 'absolute', top: 8, right: previewSpacing.md, zIndex: 5, alignItems: 'flex-end' },
-  detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius },
-  confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius },
   composerHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: previewSpacing.md },
   compactComposerHeader: { minHeight: 60, paddingHorizontal: previewSpacing.md },
   edgeDismissHeader: { position: 'relative', paddingRight: 60 },
   detailsHeader: { minHeight: 54, paddingHorizontal: previewSpacing.md },
   confirmationHeader: { minHeight: 46, paddingHorizontal: previewSpacing.md, borderBottomWidth: 0 },
   composerTitle: { flex: 1 },
-  compactComposerTitle: { fontSize: 20, lineHeight: 24 },
   edgeDismiss: { position: 'absolute', top: 12, right: 12 },
   composerScroll: { flexShrink: 1, minHeight: 0 },
   composerScrollFill: { flexGrow: 1 },
@@ -418,7 +413,7 @@ const styles = StyleSheet.create({
   confirmationFooter: { borderTopWidth: 0, paddingHorizontal: previewSpacing.md, paddingTop: previewSpacing.xs, paddingBottom: previewSpacing.md },
   confirmationLead: { alignItems: 'center', gap: previewSpacing.xs, paddingTop: 2 },
   confirmationIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  confirmationTitle: { textAlign: 'center', fontSize: 22, lineHeight: 27 },
+  confirmationTitle: { textAlign: 'center' },
   handle: { width: 44, height: 4, borderRadius: 2 },
   popover: { position: 'absolute', minWidth: 188, borderRadius: previewAuthenticatedSurfaceGeometry.compactControlRadius, padding: previewSpacing.xs, zIndex: 5100 },
   popoverRight: { right: previewSpacing.md },

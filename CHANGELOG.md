@@ -1,3 +1,10 @@
+## 2026-10-17 — Modernization Preview Phase 4 Food Details and modal consistency
+
+- Made Food Details neutral panel consume canonical `InsetSurface` in both themes instead of painting its own neutral fill/radius. Removed the fixed five-line empty viewport for short content; measured text determines natural height, while longer descriptions preserve their existing five-line collapsed and eight-line expanded scroll behavior.
+- Aligned the Details label to the panel's top inset and separated the optional expand action so the label does not shift when it appears. Preserved scroll-to-top/bottom, reduced-motion reveal, existing Food data/metric semantics, and modal keyboard/focus/handle behavior.
+- Removed duplicate 24px modal radius overrides from details/confirmation variants. Introduced reusable semantic item-title, compact-modal-title and dialog-title typography roles matching prior displayed sizes, replacing local font overrides across the shared Food/Overlay consumers.
+- Added a pure modal-viewport geometry test, cross-consumer architecture test, and updated the existing preview source validator and corner-geometry tests. Pending browser/PWA/iOS/Android visual verification remains separate from source checks; no production UI, domain/Brain, Firebase, auth, billing, persistence, dependencies or native release changes.
+
 ## 2026-10-16 — Modernization Preview Phase 3 canonical controls and tabs
 
 - Migrated real shared control consumers to the approved dual-theme neutral-rest contract: Food/History/Insights primary tabs now use shared 46px/13px-semibold styling, while compact filter/metric controls and date-range controls consume one shared 12px-semibold typography and geometry contract.

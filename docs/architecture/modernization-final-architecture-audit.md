@@ -1,6 +1,6 @@
 # Modernization Preview — M7 final architecture audit
 
-Updated: 2026-10-16
+Updated: 2026-10-17
 
 Audited source of truth: `5d90f4c2e72b48cfb39aa5d793f84a547b8b9186`
 
@@ -71,6 +71,17 @@ Phase 1 approved a dual-theme semantic surface contract and typography hierarchy
 - Migrated secondary date/selector paths and Search input compact typography onto the shared field/text owner, retaining platform-appropriate browser focus/zoom accommodations. Focused architecture tests and the existing Preview source validator enforce actual consumers and forbid the retired duplicates.
 
 **Scope limits / remaining gates:** Phase 4 still owns Food Details content-height and top-padding geometry and broader modal details. Phase 5 audits remaining app-wide font/spacing/neutral exceptions, including chart micro-typography, after Phase 3 control convergence. `RecordList` disclosure behavior—including the existing Quick Log View All/View Less—has not been changed by this phase. No domain/Brain, billing, Firebase, auth, persistence, production UI, dependencies, or native release changes. Browser/PWA/iOS/Android visual parity is **pending device/browser evidence**; passing source guards alone is not proof of visual acceptance.
+
+## 2026-10-17 — Phase 4 Food Details and canonical modal presentation
+
+**Starting verified GitHub `main`:** `792f06b61f999de089bd6ce044aafda501737fea`.
+
+- **Root cause:** `FoodDetailsPanel` forced a 5 × 19px text viewport for even a single line and vertically centered its heading in a 32px header. It also painted its own neutral fill and inset radius rather than consuming the existing `InsetSurface`. `ModalComposerShell` redundantly re-applied the same 24px radius for details and confirmation, and modal headings used local 20/22px font overrides.
+- **Canonical ownership:** `AppPatterns.InsetSurface` owns the neutral inset and 16px radius; `foundation/modalGeometry.resolvePreviewModalTextViewportHeights` owns measured-content min/max sizing; `PreviewText` and `previewTypography` own semantic item/modal/dialog title text; `Overlays.ModalComposerShell` owns the floating 24px modal frame, handle, focus, dismissal, and footer variants. No parallel modal or Food Details component was created.
+- **Consumer migration:** The existing `FoodDetailsPanel`, used through `PreviewFoodOverlays.PreviewFoodDetailsOverlay`, now uses `InsetSurface` and measured text size. Short descriptions use their actual text height, and overflow still keeps the approved 5-line collapsed / 8-line expanded ceilings, internal scroll-to-top/bottom jump action, and existing reduced-motion reveal behavior. The heading is top aligned and the optional maximize control is independently positioned so the label does not shift vertically when overflow appears.
+- **Shared modal cleanup:** Details and confirmation modal variants inherit the one radius from `composerPanel`; their specialized headers, content padding, scroll, focus, keyboard, and drag handle behavior remain. Existing compact and confirmation modal title sizes stay visually the same but now resolve through shared `PreviewText` semantic roles. Food name and metadata use shared item-title/caption typography instead of local size/line-height copies.
+- **Themes/platforms:** Light and Dark inherit the current `surfaceNeutral` through `InsetSurface`; semantic macro/metric pastel tiles remain intentionally distinct from neutral insets. No new theme-specific component fork, dependency, Firebase/Brain/domain change, auth/billing/persistence change, library behavior change, or production migration.
+- **Validation:** Added deterministic viewport tests and source ownership regression guards; source/static checks alone do **not** establish browser, installed PWA, iOS, Android, accessible zoom or device acceptance. Those gates remain open, and Phase 5 will audit remaining screen-specific presentation overrides separately.
 
 ## M0-M6 remediation status
 

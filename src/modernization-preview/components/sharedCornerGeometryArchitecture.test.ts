@@ -34,14 +34,19 @@ describe('shared authenticated corner geometry', () => {
 
   it('uses role-specific modal and compact popover radii without changing surface ownership', () => {
     expect(overlays).toContain('borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius');
-    expect(overlays).toContain('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }');
-    expect(overlays).toContain('confirmationPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius }');
+    expect(overlays).toContain('composerPanel: {');
+    expect(overlays).toContain('borderRadius: previewAuthenticatedSurfaceGeometry.modalRadius');
+    expect(overlays).not.toContain('styles.detailsPanel');
+    expect(overlays).not.toContain('styles.confirmationPanel');
     expect(overlays).toContain('borderRadius: previewAuthenticatedSurfaceGeometry.compactControlRadius');
     expect(overlays).toContain('<PreviewSurface');
     expect(overlays).toContain('<PreviewFocusScrollView');
     const surface = read('components/PreviewSurface.tsx');
     expect(surface).toContain('previewAuthenticatedSurfaceGeometry.primaryRadius');
-    expect(foodModal).toContain('detailsPanel: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius');
+    expect(foodModal).toContain('<InsetSurface style={styles.detailsPanel}>');
+    expect(foodModal).not.toContain('detailsPanel: { borderRadius:');
+    const patterns = read('components/AppPatterns.tsx');
+    expect(patterns).toContain('insetSurface: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius');
   });
 
   it('keeps authenticated neutral surface roles minimal and consistently consumed', () => {

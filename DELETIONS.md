@@ -1,3 +1,7 @@
+## 2026-10-17 — Retired fixed Food Details viewport and duplicate modal styles
+
+Removed Food Details' unconditional 95px collapsed content reservation for short text, its vertically centered 32px heading row, its private neutral surface/radius, duplicate food-title/metadata/details font definitions, and identical modal-radius overrides in the shared details/confirmation shells. Existing behavior and accessible interactions remain through `InsetSurface`, shared modal text geometry, `PreviewText`, `ModalComposerShell` and `MeasuredReveal`. No Food data, scroll controls, navigation, provider, domain, production code or release functionality was removed.
+
 ## 2026-10-16 — Retired duplicate control styling and stronger Quick Log tile rest variant
 
 Removed the obsolete `ActionTileButton.strongSurface` prop and its only Quick Log opt-in, which unnecessarily produced a darker resting fill than the canonical neutral tab/search surfaces. Removed independent label typography definitions for primary/compact/range tabs (`segmentLabel`, `segmentCompactLabel`, `rangeOptionLabel`), redundant calendar range-field font overrides, the identical-condition calendar neutral ternary and inconsistent native compact Search font override. All corresponding consumers now inherit the existing shared controls and semantic token contracts. No functional controls, calendar interactions, navigation, food logging, Preview Library disclosure, provider or production implementations were deleted.
