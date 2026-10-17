@@ -1,3 +1,11 @@
+## 2026-10-17 — Phase 5 Modernization Preview presentation convergence
+
+- Verified all eight Preview screen source files already compose shared presentation without private StyleSheet objects; retained those screens and their existing behavior.
+- Centralized repeated dense/metric/chart/heading text sizing in `foundation/tokens.previewTextPresets` and migrated Analytics, Auth, Onboarding, Profile/Premium, Simulator, shared patterns, record rows, navigation, controls, Voice, camera text and Trend charts to consume it across Light and Dark themes. `PreviewText` retains canonical ordinary type roles.
+- Corrected Magic Email login icon from a fixed light green fill to theme-aware accent surface/text. Consolidated duplicated Food/Weight photo-edit badges into `AppPatterns.PhotoEditBadge` and matching nutrition-summary modal insets into one shared foundation owner, removing both overlay-local clones.
+- Added an architecture test and updated the existing Modernization validator to protect shared consumer usage and prevent private screen design systems. No new packages or production-layer imports.
+- Source validation and deployment are not device/browser acceptance. Real desktop web, PWA/mobile, iOS and Android visual/accessibility testing remains pending; no saved-data, Brain, auth, billing, Firebase, domain, navigation or product behavior changed.
+
 ## 2026-10-17 — Modernization Preview Phase 4 Food Details and modal consistency
 
 - Made Food Details neutral panel consume canonical `InsetSurface` in both themes instead of painting its own neutral fill/radius. Removed the fixed five-line empty viewport for short content; measured text determines natural height, while longer descriptions preserve their existing five-line collapsed and eight-line expanded scroll behavior.

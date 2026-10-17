@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Circle as SkiaCircle, DashPathEffect, Path as SkiaPath } from '@shopify/react-native-skia';
 import { CartesianChart, Line } from 'victory-native';
 
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewRadii, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
 import { PreviewText } from '../components/PreviewText';
@@ -251,11 +251,11 @@ const styles = StyleSheet.create({
   embeddedShell: { borderWidth: 0, borderRadius: 0, padding: 0 },
   fillRemainingShell: { flex: 1, minHeight: 0 },
   header: { gap: 1 },
-  chartTitle: { fontSize: 13.5, lineHeight: 18 },
-  summary: { fontSize: 9, lineHeight: 11.5 },
+  chartTitle: { ...previewTextPresets.helper },
+  summary: { ...previewTextPresets.micro },
   plotRow: { flexDirection: 'row', alignItems: 'flex-start' },
   yLabels: { width: 34, justifyContent: 'space-between', paddingVertical: 1, paddingRight: 5 },
-  yLabel: { textAlign: 'right', fontSize: 9, lineHeight: 11 },
+  yLabel: { textAlign: 'right', ...previewTextPresets.micro },
   chartColumn: { flex: 1, minWidth: 0 },
   chartColumnWithYAxis: { marginLeft: 1 },
   chartStage: { position: 'relative', overflow: 'hidden' },
@@ -263,12 +263,12 @@ const styles = StyleSheet.create({
   gridHorizontal: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   gridVertical: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth },
   xLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 2, paddingTop: 2 },
-  xLabel: { flex: 1, textAlign: 'center', fontSize: 9.2, lineHeight: 11 },
+  xLabel: { flex: 1, textAlign: 'center', ...previewTextPresets.micro },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 12, paddingTop: 2 },
   legendFill: { flex: 1, justifyContent: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendLine: { width: 16, height: 1.5, borderRadius: 1 },
   legendDashRow: { width: 17, flexDirection: 'row', justifyContent: 'space-between' },
   legendDash: { width: 4, height: 1.5, borderRadius: 1 },
-  legendLabel: { fontSize: 9.5, lineHeight: 12 },
+  legendLabel: { ...previewTextPresets.micro },
 });

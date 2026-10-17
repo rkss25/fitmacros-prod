@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
+import { previewTextPresets } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import type { PreviewFoodLog, PreviewFoodTemplate, PreviewWeightCheckIn } from '../state/types';
 import { PreviewText } from './PreviewText';
@@ -147,9 +148,9 @@ function formatShortDate(timestamp: string) {
 }
 
 const styles = StyleSheet.create({
-  foodMeta: { fontSize: 10.5, lineHeight: 14, paddingTop: 1 },
+  foodMeta: { ...previewTextPresets.fine, paddingTop: 1 },
   nutritionMetaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2, paddingTop: 1 },
-  nutritionMeta: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
+  nutritionMeta: { ...previewTextPresets.fine, fontWeight: '700' },
   weightChangeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 1 },
-  weightChange: { fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
+  weightChange: { ...previewTextPresets.fine, fontWeight: '700' },
 });

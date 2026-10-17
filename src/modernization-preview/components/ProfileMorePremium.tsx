@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
-import { previewAccentFamilies, previewRadii, previewSpacing, type PreviewAccentName } from '../foundation/tokens';
+import { previewTextPresets, previewAccentFamilies, previewRadii, previewSpacing, type PreviewAccentName  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { Button } from './Button';
 import { SectionCard, SurfaceCard } from './Cards';
@@ -328,7 +328,7 @@ export function PremiumFeatureGrid({ items }: { items: ReadonlyArray<PremiumFeat
 
 const styles = StyleSheet.create({
   inlineActions: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xxs },
-  moreEyebrow: { fontSize: 11, letterSpacing: 0.35 },
+  moreEyebrow: { fontSize: previewTextPresets.small.fontSize, letterSpacing: 0.35 },
   quotaIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   quotaCompare: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.xs },
   quotaColumn: { minWidth: 46, alignItems: 'center' },
@@ -338,19 +338,19 @@ const styles = StyleSheet.create({
   planTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   planTitle: { flex: 1 },
   bestValue: { borderRadius: previewRadii.pill, paddingHorizontal: 6, paddingVertical: 2 },
-  bestValueText: { color: '#FFFFFF', fontSize: 9, lineHeight: 12 },
+  bestValueText: { color: '#FFFFFF', ...previewTextPresets.micro },
   gateHeader: { flexDirection: 'row', alignItems: 'center', gap: previewSpacing.sm },
   gateIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   gateCopy: { flex: 1, gap: 2 },
   gateTrial: { padding: previewSpacing.xs, gap: 2 },
   moreAvatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  moreProfileMeta: { fontSize: 11.5, lineHeight: 15 },
+  moreProfileMeta: { ...previewTextPresets.small },
   premiumUpsell: { padding: 14 },
   premiumUpsellRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   premiumUpsellIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   premiumUpsellCopy: { flex: 1, gap: 0 },
-  premiumUpsellTitle: { fontSize: 16, lineHeight: 21 },
-  premiumUpsellDetail: { fontSize: 11, lineHeight: 15 },
+  premiumUpsellTitle: { ...previewTextPresets.itemTitle },
+  premiumUpsellDetail: { ...previewTextPresets.small },
   swatchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   swatchButton: { width: 25, height: 25, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   swatch: { width: 15, height: 15, borderRadius: 8 },

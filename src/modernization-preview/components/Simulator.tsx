@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { previewIcons, type PreviewSemanticIconName } from '../foundation/icons';
-import { previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewRadii, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import type { PreviewSimulatorState } from '../state/types';
@@ -235,11 +235,11 @@ export function EditScenarioComposer({
 const styles = StyleSheet.create({
   outlookHero: { justifyContent: 'space-between', gap: 7 },
   heroLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: previewSpacing.sm },
-  eyebrow: { fontSize: 9, lineHeight: 12, letterSpacing: 0.4, fontWeight: '700' },
+  eyebrow: { ...previewTextPresets.micro, letterSpacing: 0.4, fontWeight: '700' },
   outlookPrimary: { flexDirection: 'row', alignItems: 'stretch', gap: 7 },
   outlookPrimaryCompact: { flexDirection: 'column' },
   weightProjection: { flex: 1.2, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
-  outlookWeight: { fontSize: 20, lineHeight: 23 },
+  outlookWeight: { ...previewTextPresets.metricValue },
   reachability: { flex: 0.9, minWidth: 0, borderRadius: previewRadii.lg, padding: 8, gap: 3 },
   reachabilityTitle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   divider: { height: StyleSheet.hairlineWidth },
@@ -247,8 +247,8 @@ const styles = StyleSheet.create({
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   kpi: { flex: 1, minWidth: 82, alignItems: 'center', gap: 1 },
   kpiIcon: { width: 29, height: 29, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
-  kpiValue: { textAlign: 'center', fontSize: 10.5, lineHeight: 13 },
-  kpiLabel: { textAlign: 'center', fontSize: 10.5, lineHeight: 14 },
+  kpiValue: { textAlign: 'center', ...previewTextPresets.fine },
+  kpiLabel: { textAlign: 'center', ...previewTextPresets.fine },
   disclaimer: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: previewRadii.md, paddingHorizontal: previewSpacing.xs, paddingVertical: 7 },
   simulationNotice: { flexDirection: 'row', gap: previewSpacing.xs, borderRadius: previewRadii.md, padding: previewSpacing.sm },
   influenceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.xs },

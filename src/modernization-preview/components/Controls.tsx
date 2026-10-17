@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { previewControlGeometry, previewControlTypography, previewRadii, previewSpacing, previewTypography } from '../foundation/tokens';
+import { previewTextPresets, previewControlGeometry, previewControlTypography, previewRadii, previewSpacing, previewTypography  } from '../foundation/tokens';
 import { previewIcons } from '../foundation/icons';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewMotion } from '../foundation/motion';
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
   searchInput: { minHeight: 46, paddingLeft: 40, paddingRight: 46, borderRadius: previewRadii.pill },
   searchInputCompact: { minHeight: 40, paddingLeft: 38, paddingRight: 40 },
   pill: { minHeight: 18, minWidth: 30, borderRadius: previewRadii.pill, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontSize: 9.5, lineHeight: 11, fontWeight: '700' },
+  pillText: { ...previewTextPresets.micro, fontWeight: '700' },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   actionDock: { gap: previewSpacing.sm, alignItems: 'center', paddingVertical: previewSpacing.xxs },
   quantityStepper: {

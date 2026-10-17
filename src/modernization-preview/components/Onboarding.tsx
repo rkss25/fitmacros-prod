@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { previewIcons, type PreviewIconComponent } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
 import { Button, IconButton } from './Button';
@@ -210,17 +210,17 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 44, height: 44 },
   progressTrack: { flex: 1, height: 4, borderRadius: 99, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 99 },
-  stepCount: { width: 44, textAlign: 'right', fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  stepCount: { width: 44, textAlign: 'right', ...previewTextPresets.caption, fontWeight: '600' },
   content: { flexGrow: 1, paddingVertical: 12 },
   questionCopy: { alignItems: 'center', paddingTop: 18, gap: 10 },
   questionIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  questionTitle: { textAlign: 'center', maxWidth: 360, fontSize: 28, lineHeight: 34 },
-  questionHelper: { textAlign: 'center', maxWidth: 340, fontSize: 14, lineHeight: 20 },
+  questionTitle: { textAlign: 'center', maxWidth: 360, ...previewTextPresets.display },
+  questionHelper: { textAlign: 'center', maxWidth: 340, ...previewTextPresets.detail },
   body: { flex: 1, minHeight: 390, justifyContent: 'center', paddingVertical: 24 },
   inputWrap: { width: '100%', maxWidth: 350, alignSelf: 'center' },
-  largeInput: { minHeight: 64, borderRadius: 18, fontSize: 18 },
+  largeInput: { minHeight: 64, borderRadius: 18, fontSize: previewTextPresets.section.fontSize },
   metricInputWrap: { width: '100%', maxWidth: 350, alignSelf: 'center', alignItems: 'center', gap: 12 },
-  metricInput: { minHeight: 78, borderRadius: 20, fontSize: 32, fontWeight: '700' },
+  metricInput: { minHeight: 78, borderRadius: 20, fontSize: previewTextPresets.scoreValue.fontSize, fontWeight: '700' },
   sliderTrack: { width: '100%', height: 6, borderRadius: 99, overflow: 'hidden', marginTop: 8 },
   sliderFill: { width: '58%', height: '100%', borderRadius: 99 },
   choiceList: { width: '100%', maxWidth: 370, alignSelf: 'center', gap: 12 },
@@ -228,8 +228,8 @@ const styles = StyleSheet.create({
   choiceCard: { minHeight: 72, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   choiceCardGrid: { width: '48%', minHeight: 138, flexDirection: 'column', justifyContent: 'center', alignItems: 'center' },
   choiceCopy: { flex: 1, gap: 3 },
-  choiceLabel: { fontSize: 16, lineHeight: 21 },
-  choiceDetail: { fontSize: 12, lineHeight: 16 },
+  choiceLabel: { ...previewTextPresets.itemTitle },
+  choiceDetail: { ...previewTextPresets.caption },
   processing: { alignItems: 'center', justifyContent: 'center', gap: 18 },
   planGrid: { width: '100%', maxWidth: 370, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   planCard: { width: '48%', minHeight: 110, borderWidth: 1, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 5 },

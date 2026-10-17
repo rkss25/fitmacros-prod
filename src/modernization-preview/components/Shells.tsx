@@ -5,7 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 
 import { resolvePreviewBottomNavOffset } from '../foundation/crossPlatformLayout';
 import { previewIcons } from '../foundation/icons';
-import { previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewControlSizes, previewLayout, previewRadii, previewScrollJumpGeometry, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { PreviewFocusScrollView } from '../interaction/focus/PreviewFocusScrollView';
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   brandMark: { width: 27, height: 27 },
   brandMarkCompact: { width: 23, height: 23 },
-  brandWordmark: { fontSize: 16.5, lineHeight: 20, fontWeight: '700', letterSpacing: -0.25 },
+  brandWordmark: { ...previewTextPresets.itemTitle, fontWeight: '700', letterSpacing: -0.25 },
   loginContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   loginInner: { width: '100%', maxWidth: 430, gap: previewSpacing.md },
   publicChromeRoot: { flex: 1 },
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
   bottomNav: { width: '100%', borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: BOTTOM_NAV_SIDE_PADDING, overflow: 'hidden', position: 'relative' },
   bottomItem: { flex: 1, minWidth: 58, height: '100%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   bottomItemContent: { alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bottomLabel: { fontSize: 10.5, lineHeight: 13, fontWeight: '600' },
+  bottomLabel: { ...previewTextPresets.fine, fontWeight: '600' },
   addCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
   addGlyph: { zIndex: 1, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   screenRoot: { flex: 1, position: 'relative' },
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   },
   deepHeader: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: previewSpacing.sm, paddingBottom: 6, alignItems: 'center', justifyContent: 'flex-end', zIndex: 100 },
   deepHeaderWorkspace: { width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center' },
-  deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: 16 },
+  deepTitle: { flex: 1, textAlign: 'center', paddingBottom: 11, fontSize: previewTextPresets.itemTitle.fontSize },
   deepSpacer: { width: previewControlSizes.minimumTouch },
   deepContent: { flexGrow: 1, alignSelf: 'center', paddingHorizontal: previewSpacing.sm, paddingTop: previewSpacing.sm, gap: previewSpacing.sm },
 });

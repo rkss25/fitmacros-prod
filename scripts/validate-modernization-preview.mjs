@@ -13,6 +13,7 @@ const assert = (condition, message) => {
 const requiredFiles = [
   'src/modernization-preview/PreviewRoot.tsx',
   'src/modernization-preview/components/Shells.tsx',
+  'src/modernization-preview/components/sharedPresentationConsistencyArchitecture.test.ts',
   'src/modernization-preview/components/Overlays.tsx',
   'src/modernization-preview/components/CameraCaptureShell.tsx',
   'src/modernization-preview/foundation/carouselPaging.ts',
@@ -1037,6 +1038,54 @@ if (!failures.length) {
     'Source validation does not establish runtime/device acceptance',
   ]) assert(matrixDoc.includes(token), `M6 hardening matrix documentation missing: ${token}`);
 }
+
+// Phase 5: verify consumer migration, not merely the existence of new tokens.
+// Existing screens may compose unique content, but may not redeclare a local design system.
+const previewScreenDirectory = path.join(root, 'src/modernization-preview/screens');
+const previewScreens = fs.readdirSync(previewScreenDirectory).filter((name) => name.endsWith('.tsx'));
+assert(previewScreens.length === 8, 'Phase 5 expects the eight canonical Preview screen compositions.');
+for (const screen of previewScreens) {
+  const source = read(`src/modernization-preview/screens/${screen}`);
+  assert(!source.includes('StyleSheet.create(') && !/fontSize:\s*\d/.test(source),
+    `Phase 5 screen must consume shared presentation instead of defining private styles: ${screen}`);
+}
+const previewTypographySource = read('src/modernization-preview/foundation/tokens.ts');
+for (const role of [
+  'micro', 'fine', 'small', 'caption', 'context', 'control',
+  'helper', 'detail', 'ringValue', 'section', 'itemTitle', 'metricValue',
+  'metricValueWide', 'scoreValue', 'display',
+]) assert(previewTypographySource.includes(`  ${role}: { fontSize:`),
+  `Phase 5 canonical dense typography contract is missing: ${role}`);
+for (const name of [
+  'Analytics', 'Auth', 'Onboarding', 'ProfileMorePremium', 'Simulator', 'AppPatterns',
+  'DomainRows', 'Expandable', 'Records', 'Shells', 'Controls',
+  'VoiceCaptureComposer', 'CameraCaptureShell',
+]) {
+  const source = read(`src/modernization-preview/components/${name}.tsx`);
+  assert(source.includes('previewTextPresets.') && !/fontSize:\s*\d/.test(source),
+    `Phase 5 shared consumer still owns a numeric font size or lacks the canonical style preset: ${name}`);
+}
+const previewChartSource = read('src/modernization-preview/charts/TrendChartShell.tsx');
+assert(previewChartSource.includes('previewTextPresets.') && !/fontSize:\s*\d/.test(previewChartSource),
+  'Phase 5 chart text must use the canonical typography presets.');
+const previewPatternSource = read('src/modernization-preview/components/AppPatterns.tsx');
+const previewFoodOverlaySource = read('src/modernization-preview/components/PreviewFoodOverlays.tsx');
+const previewHistoryOverlaySource = read('src/modernization-preview/components/PreviewHistoryOverlays.tsx');
+const previewAuthSource = read('src/modernization-preview/components/Auth.tsx');
+assert(previewPatternSource.includes('export function PhotoEditBadge()'),
+  'Phase 5 photo-edit decoration must belong to a shared owner.');
+for (const source of [previewFoodOverlaySource, previewHistoryOverlaySource]) {
+  assert(source.includes('<PhotoEditBadge />')
+    && source.includes('style={previewModalPresentation.nutritionSummary}')
+    && !source.includes('styles.photoBadge')
+    && !source.includes('styles.modalNutritionSummary'),
+    'Phase 5 Food/History overlays must consume shared photo badge and modal nutrition spacing.');
+}
+assert(previewAuthSource.includes('backgroundColor: theme.accent.surface')
+  && !previewAuthSource.includes('#E9F7F1'),
+  'Phase 5 login decoration must follow Light/Dark semantic surfaces.');
+assert(read('src/modernization-preview/components/PreviewTextInput.tsx').includes('fontSize: 16'),
+  'Keep the platform-specific 16px web input floor to prevent Safari focus zoom.');
 
 if (failures.length) {
   console.error('Modernization cross-platform hardening validation failed:');

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { processPreviewAssistedEntry } from '../assisted/previewAssistedProcessing';
 import { previewIcons } from '../foundation/icons';
-import { previewControlSizes, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewControlSizes, previewRadii, previewSpacing  } from '../foundation/tokens';
 import { PreviewFocusRevealSurface } from '../interaction/focus/PreviewFocusRevealSurface';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
 import { usePreviewOperationGuard } from '../interaction/lifecycle/usePreviewOperationGuard';
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 48,
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: previewTextPresets.itemTitle.fontSize,
     paddingVertical: 0,
     outlineStyle: 'none',
   } as any,

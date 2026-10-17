@@ -1,3 +1,7 @@
+## 2026-10-17 — Retired duplicate Preview presentation formatting (Phase 5)
+
+Removed repeated numeric font-size/line-height styling from active shared Analytics/Auth/Onboarding/Profile/Simulator/chart/row/navigation/control components in favor of the single semantic `previewTextPresets` contract; existing purpose-specific layouts, metrics and content remain. Retired two independently implemented Food/History photo-edit badge visual structures and their repeated border/neutral-fill literals, and duplicate Food/History modal nutrition summary padding styles. The shared PhotoEditBadge and shared modal inset are now consumed directly. Replaced the fixed pale login icon background with theme-dependent semantic fill. Special capture viewfinder colors, provider-brand icon colors and Safari input auto-zoom protection are intentionally retained.
+
 ## 2026-10-17 — Retired fixed Food Details viewport and duplicate modal styles
 
 Removed Food Details' unconditional 95px collapsed content reservation for short text, its vertically centered 32px heading row, its private neutral surface/radius, duplicate food-title/metadata/details font definitions, and identical modal-radius overrides in the shared details/confirmation shells. Existing behavior and accessible interactions remain through `InsetSurface`, shared modal text geometry, `PreviewText`, `ModalComposerShell` and `MeasuredReveal`. No Food data, scroll controls, navigation, provider, domain, production code or release functionality was removed.

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { previewSpacing } from '../foundation/tokens';
+import { previewSpacing, previewTypography } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import { Button } from './Button';
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   confirmationAction: { flex: 1 },
-  confirmationDescription: { textAlign: 'center', alignSelf: 'center', maxWidth: 340, lineHeight: 19 },
+  confirmationDescription: { textAlign: 'center', alignSelf: 'center', maxWidth: 340, lineHeight: previewTypography.lineHeight.detail },
   confirmationCopy: {
     gap: 4,
     borderWidth: StyleSheet.hairlineWidth,

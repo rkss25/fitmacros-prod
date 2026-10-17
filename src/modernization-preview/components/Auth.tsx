@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 
 import { previewIcons } from '../foundation/icons';
-import { previewPublicPalette, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { Button } from './Button';
 import { SurfaceCard } from './Cards';
@@ -78,10 +78,11 @@ export function MagicEmailSignInCard({
   onSubmit: () => void;
 }) {
   const Mail = previewIcons.magicEmail;
+  const theme = usePreviewTheme();
   return (
     <SurfaceCard style={styles.emailCard}>
       <View style={styles.emailHeading}>
-        <View style={styles.emailIcon}><Mail size={18} color={previewPublicPalette.forest} /></View>
+        <View style={[styles.emailIcon, { backgroundColor: theme.accent.surface }]}><Mail size={18} color={theme.accent.foreground} /></View>
         <View style={styles.emailHeadingCopy}>
           <PreviewText variant="label" style={styles.emailTitle}>Sign in with email</PreviewText>
           <PreviewText variant="caption" tone="muted" style={styles.helper}>We'll send you a magic link to sign in instantly and securely.</PreviewText>
@@ -123,17 +124,17 @@ export function AuthLegalNotice({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   brand: { alignItems: 'center', marginBottom: 10, transform: [{ scale: 1.16 }] },
   heading: { gap: 4, marginBottom: 8, paddingHorizontal: 18 },
-  title: { textAlign: 'center', fontSize: 29, lineHeight: 34 },
-  subtitle: { textAlign: 'center', fontSize: 13.5, lineHeight: 18 },
+  title: { textAlign: 'center', ...previewTextPresets.display },
+  subtitle: { textAlign: 'center', ...previewTextPresets.helper },
   emailCard: { gap: previewSpacing.sm, padding: 13 },
   emailHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  emailIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E9F7F1' },
+  emailIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   emailHeadingCopy: { flex: 1, gap: 2 },
-  emailTitle: { fontSize: 12.5, lineHeight: 16 },
-  helper: { fontSize: 9.8, lineHeight: 13 },
+  emailTitle: { ...previewTextPresets.context },
+  helper: { ...previewTextPresets.micro },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
   line: { height: 1, flex: 1 },
-  orText: { fontSize: 10, lineHeight: 13 },
+  orText: { ...previewTextPresets.micro },
   providers: { gap: 8 },
-  legal: { textAlign: 'center', fontSize: 9.3, lineHeight: 12.5, paddingHorizontal: 20, marginTop: 4 },
+  legal: { textAlign: 'center', ...previewTextPresets.micro, paddingHorizontal: 20, marginTop: 4 },
 });

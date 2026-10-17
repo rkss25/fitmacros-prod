@@ -6,7 +6,7 @@ import { previewIcons } from '../foundation/icons';
 import { usePreviewMotion } from '../foundation/motion';
 import { appendAudioLevelSample, audioLevelBarHeight, createAudioLevelHistory, normalizeAudioLevel } from '../foundation/audioLevelHistory';
 import { resolvePreviewModalViewportGeometry } from '../foundation/modalGeometry';
-import { previewControlSizes, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewControlSizes, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewViewport } from '../interaction/viewport/PreviewViewportProvider';
 import { usePreviewAppActivity } from '../interaction/lifecycle/usePreviewAppActivity';
@@ -456,8 +456,8 @@ const styles = StyleSheet.create({
   },
   heroMicPressed: { transform: [{ scale: 1.035 }] },
   statusBlock: { minHeight: 40, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  statusTitle: { fontSize: 16, lineHeight: 20, textAlign: 'center' },
-  statusDetail: { textAlign: 'center', lineHeight: 18 },
+  statusTitle: { ...previewTextPresets.itemTitle, textAlign: 'center' },
+  statusDetail: { textAlign: 'center', lineHeight: previewTextPresets.helper.lineHeight },
   activitySlot: { minHeight: 30, width: '100%', alignItems: 'center', justifyContent: 'center' },
   reviewActions: { flexDirection: 'row', gap: previewSpacing.xs },
   voiceActionButton: { flex: 1 },
@@ -472,8 +472,7 @@ const styles = StyleSheet.create({
     paddingRight: 56,
     paddingTop: previewSpacing.lg,
     paddingBottom: previewSpacing.xs,
-    fontSize: 16,
-    lineHeight: 21,
+    ...previewTextPresets.itemTitle,
     textAlignVertical: 'top',
   },
   expandedTextInput: {

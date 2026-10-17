@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { previewAttachedFoodFallback, resolvePreviewFoodArtwork } from '../assets/foodArtwork';
 import { previewIcons } from '../foundation/icons';
-import { previewAuthenticatedSectionGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewAuthenticatedSectionGeometry, previewRadii, previewSpacing  } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { CircularActionButton } from './Button';
@@ -665,5 +665,5 @@ const styles = StyleSheet.create({
   thumbImage: { width: '100%', height: '100%' },
   loadControls: { minHeight: 36, marginTop: 10, paddingTop: 2, paddingBottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: previewSpacing.xs },
   loadMore: { minHeight: 36, borderRadius: previewRadii.pill, paddingHorizontal: previewSpacing.md, alignItems: 'center', justifyContent: 'center' },
-  loadMoreText: { fontSize: 11.5, lineHeight: 15, fontWeight: '700' },
+  loadMoreText: { ...previewTextPresets.small, fontWeight: '700' },
 });

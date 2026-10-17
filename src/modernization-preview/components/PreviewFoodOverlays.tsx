@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewModalPresentation, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
 import type { MealCategory, PreviewAssistedFoodDraft, PreviewFoodDetailsContext } from '../state/types';
-import { ToggleSettingRow } from './AppPatterns';
+import { PhotoEditBadge, ToggleSettingRow } from './AppPatterns';
 import { Button, CircularActionButton } from './Button';
 import { SearchField } from './Controls';
 import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
@@ -124,7 +124,7 @@ export function PreviewAdjustmentAddFoodOverlay({ date }: { date: string }) {
         proteinG={totals.protein}
         carbsG={totals.carbs}
         fatG={totals.fats}
-        style={styles.modalNutritionSummary}
+        style={previewModalPresentation.nutritionSummary}
       />
       <SearchField value={query} onChangeText={setQuery} placeholder="Search your food library" />
       <RecordSection
@@ -286,9 +286,7 @@ export function PreviewManualFoodOverlay({
             photoKind={photoKind}
             barcode={barcode}
           />
-          <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}>
-            <previewIcons.photo size={14} color={theme.accent.foreground} />
-          </View>
+          <PhotoEditBadge />
         </Pressable>
         <View style={styles.manualTopCopy}>
           <FormControl label="Food Name" value={name} onChangeText={setName} placeholder="Food name" />
@@ -412,23 +410,10 @@ const styles = StyleSheet.create({
   manualTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'flex-start' },
   manualTopCopy: { flex: 1, minWidth: 0, gap: previewSpacing.xs },
   manualPhoto: { position: 'relative' },
-  photoBadge: {
-    position: 'absolute',
-    right: -3,
-    bottom: -3,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(120,128,123,0.22)',
-  },
   nutritionSection: { gap: previewSpacing.xs },
   nutritionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: previewSpacing.sm },
   servingField: { width: 172, maxWidth: '65%' },
   manualActions: { flexDirection: 'row', gap: previewSpacing.xs },
   manualActionButton: { flex: 1 },
   categoryFooter: { gap: previewSpacing.xs },
-  modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
 });

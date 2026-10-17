@@ -2,7 +2,7 @@ import { Children, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { previewIcons, type PreviewSemanticIconName } from '../foundation/icons';
-import { previewAuthenticatedSurfaceGeometry, previewRadii, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewAuthenticatedSurfaceGeometry, previewRadii, previewSpacing  } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
 import { RecordRowShell, RecordVisualSlot } from './Records';
@@ -27,6 +27,17 @@ export function InsetSurface({
       ? theme.accent.surface
       : theme.colors.surfaceNeutral;
   return <View {...props} style={[styles.insetSurface, { backgroundColor }, style]}>{children}</View>;
+}
+
+/** Shared photo-edit affordance for food, profile and check-in thumbnails. */
+export function PhotoEditBadge() {
+  const theme = usePreviewTheme();
+  const Photo = previewIcons.photo;
+  return (
+    <View style={[styles.photoEditBadge, { backgroundColor: theme.colors.surfaceRaised, borderColor: theme.colors.divider }]}>
+      <Photo size={14} color={theme.accent.foreground} />
+    </View>
+  );
 }
 
 export function NavigationRow({
@@ -254,6 +265,7 @@ export function StatusSummary({
 
 const styles = StyleSheet.create({
   insetSurface: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius },
+  photoEditBadge: { position: 'absolute', right: -3, bottom: -3, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   preferenceRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 3 },
   preferenceLabel: { flexDirection: 'row', gap: 8, alignItems: 'center', minWidth: 0 },
   preferenceControl: { flexShrink: 1, maxWidth: '65%' },
@@ -275,8 +287,8 @@ const styles = StyleSheet.create({
   metricBoxEditor: { width: '100%', minWidth: 0, alignItems: 'center', gap: 2 },
   metricBoxEditorInput: { width: '100%', minWidth: 0 },
   metricBoxValueRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 2, minWidth: 0 },
-  metricBoxValue: { flexShrink: 1, fontSize: 12.5, lineHeight: 15, fontWeight: '700', textAlign: 'center' },
-  metricBoxUnit: { flexShrink: 0, fontSize: 9.5, lineHeight: 12, fontWeight: '700' },
+  metricBoxValue: { flexShrink: 1, ...previewTextPresets.context, fontWeight: '700', textAlign: 'center' },
+  metricBoxUnit: { flexShrink: 0, ...previewTextPresets.micro, fontWeight: '700' },
   metricCell: { flex: 1, minWidth: 72, minHeight: 72, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 2, padding: previewSpacing.xs },
   fieldGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: previewSpacing.sm },
   fieldCell: { flex: 1 },

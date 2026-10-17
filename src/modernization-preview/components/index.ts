@@ -8,7 +8,7 @@ export { Button, IconButton, CircularActionButton } from './Button';
 export { CountPill, Divider, SegmentedControl, SelectionTrack, SelectionPill, SelectionCard, SelectionIndicator, QuickFilterRow, QuantityStepper, SearchField, RangeSelector, DateNavigator, SelectionChips, SwitchControl } from './Controls';
 export { SingleDateLauncher, DateRangeLauncher, type DateRangeValue } from './DatePickerLauncher';
 export { Badge, AsyncActionState } from './Status';
-export { FieldGrid, InsetSurface, LegalBullet, MetricBox, MetricBoxRow, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';
+export { FieldGrid, InsetSurface, PhotoEditBadge, LegalBullet, MetricBox, MetricBoxRow, MetricCell, MetricGrid, NavigationRow, PreferenceControlRow, ServiceStatus, StatusSummary, ToggleSettingRow } from './AppPatterns';
 export { PreviewTextInput, type PreviewTextInputProps } from './PreviewTextInput';
 export { FormControl } from './FormControl';
 export { AuthenticatedScreenShell, AuthenticatedTopNav, FloatingBottomNav, DeepPageShell, PublicSiteChrome, AuthLoginShell, useAuthenticatedScrollController } from './Shells';

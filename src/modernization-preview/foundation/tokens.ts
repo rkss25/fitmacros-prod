@@ -200,6 +200,35 @@ export const previewControlTypography = Object.freeze({
   },
 });
 
+/**
+ * Canonical dense/display text styles for compact data, labels and numeric UI.
+ * Semantic PreviewText variants remain the default for ordinary copy. These
+ * presets cover legitimate condensed/chart contexts without screen-local type
+ * scales or theme forks.
+ */
+export const previewTextPresets = Object.freeze({
+  micro: { fontSize: 9.5, lineHeight: 12 },
+  fine: { fontSize: 10.5, lineHeight: 14 },
+  small: { fontSize: 11.5, lineHeight: 15 },
+  caption: { fontSize: previewTypography.size.caption, lineHeight: previewTypography.lineHeight.caption },
+  context: { fontSize: 12.5, lineHeight: 16 },
+  control: { fontSize: 13, lineHeight: 17 },
+  helper: { fontSize: 13.5, lineHeight: 18 },
+  detail: { fontSize: previewTypography.size.detail, lineHeight: previewTypography.lineHeight.detail },
+  ringValue: { fontSize: previewTypography.size.body, lineHeight: 18 },
+  section: { fontSize: previewTypography.size.section, lineHeight: previewTypography.lineHeight.section },
+  itemTitle: { fontSize: previewTypography.size.itemTitle, lineHeight: 21 },
+  metricValue: { fontSize: 20, lineHeight: 23 },
+  metricValueWide: { fontSize: 23, lineHeight: 26 },
+  scoreValue: { fontSize: 32, lineHeight: 35 },
+  display: { fontSize: previewTypography.size.hero, lineHeight: previewTypography.lineHeight.hero },
+});
+
+/** Shared placement for nutrition summaries inside existing modal compositions. */
+export const previewModalPresentation = Object.freeze({
+  nutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
+});
+
 export const previewElevation = Object.freeze({
   subtle: {
     shadowColor: '#0B2119',

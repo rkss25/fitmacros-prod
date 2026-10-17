@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     top: -10,
     zIndex: 2,
     fontSize: previewTypography.size.body,
-    lineHeight: 20,
+    lineHeight: previewTypography.lineHeight.itemTitle,
     fontWeight: '500',
   },
   compactFloatingLabel: { left: 3 },

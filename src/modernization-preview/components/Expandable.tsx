@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { previewIcons } from '../foundation/icons';
-import { previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewSpacing } from '../foundation/tokens';
+import { previewTextPresets, previewAuthenticatedSectionGeometry, previewAuthenticatedSurfaceGeometry, previewSpacing  } from '../foundation/tokens';
 import { usePreviewMotion } from '../foundation/motion';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { PreviewText } from './PreviewText';
@@ -286,9 +286,9 @@ const styles = StyleSheet.create({
   primaryInsight: { borderRadius: previewAuthenticatedSurfaceGeometry.insetRadius, paddingVertical: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
   insightGlyphWrap: { width: 38, height: 38, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   primaryCopy: { flex: 1, gap: 1 },
-  primaryTitle: { fontSize: 13.5, lineHeight: 18, fontWeight: '700' },
-  primaryDetail: { fontSize: 11.5, lineHeight: 16 },
+  primaryTitle: { ...previewTextPresets.helper, fontWeight: '700' },
+  primaryDetail: { ...previewTextPresets.small },
   guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 4 },
   bullet: { width: 5, height: 5, borderRadius: 3, marginTop: 5, opacity: 0.72 },
-  guideText: { flex: 1, fontSize: 11.5, lineHeight: 16 },
+  guideText: { flex: 1, ...previewTextPresets.small },
 });

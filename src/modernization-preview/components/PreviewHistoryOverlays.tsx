@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { previewIcons } from '../foundation/icons';
-import { previewSpacing } from '../foundation/tokens';
+import { previewModalPresentation, previewSpacing } from '../foundation/tokens';
 import { usePreviewTheme } from '../foundation/PreviewThemeContext';
 import { usePreviewState } from '../state/PreviewStateProvider';
+import { PhotoEditBadge } from './AppPatterns';
 import { Button } from './Button';
 import { FoodEntryRow, InlineNutritionMetrics } from './DomainRows';
 import { FormControl } from './FormControl';
@@ -57,7 +58,7 @@ export function PreviewHistoryDayOverlay({ date }: { date: string }) {
         proteinG={totals.protein}
         carbsG={totals.carbs}
         fatG={totals.fats}
-        style={styles.modalNutritionSummary}
+        style={previewModalPresentation.nutritionSummary}
       />
       <RecordSection
         title="Foods logged"
@@ -80,7 +81,6 @@ export function PreviewWeightCheckInOverlay() {
   const { state, dispatch } = usePreviewState();
   const [weight, setWeight] = useState(String(state.profile.currentWeightKg));
   const [photoAttached, setPhotoAttached] = useState(false);
-  const Photo = previewIcons.photo;
   const close = () => dispatch({ type: 'SET_OVERLAY', overlay: null });
   const submit = () => {
     const value = Number(weight);
@@ -109,9 +109,7 @@ export function PreviewWeightCheckInOverlay() {
           style={styles.weightPhotoAction}
         >
           <WeightThumbnail size={72} hasPhoto={photoAttached} />
-          <View style={[styles.photoBadge, { backgroundColor: theme.colors.surfaceRaised }]}>
-            <Photo size={14} color={theme.accent.foreground} />
-          </View>
+          <PhotoEditBadge />
         </Pressable>
         <View style={styles.weightCheckInCopy}>
           <FormControl label="Weight (kg)" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
@@ -135,22 +133,9 @@ function formatDate(date: string) {
 }
 
 const styles = StyleSheet.create({
-  modalNutritionSummary: { paddingHorizontal: 2, paddingVertical: previewSpacing.xs },
   modalActionRow: { flexDirection: 'row', gap: previewSpacing.xs },
   modalActionButton: { flex: 1 },
   weightCheckInTop: { flexDirection: 'row', gap: previewSpacing.sm, alignItems: 'center' },
   weightPhotoAction: { position: 'relative', flexShrink: 0 },
   weightCheckInCopy: { flex: 1, minWidth: 0, gap: 4 },
-  photoBadge: {
-    position: 'absolute',
-    right: -3,
-    bottom: -3,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(120,128,123,0.22)',
-  },
 });

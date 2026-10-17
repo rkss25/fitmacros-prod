@@ -83,6 +83,24 @@ Phase 1 approved a dual-theme semantic surface contract and typography hierarchy
 - **Themes/platforms:** Light and Dark inherit the current `surfaceNeutral` through `InsetSurface`; semantic macro/metric pastel tiles remain intentionally distinct from neutral insets. No new theme-specific component fork, dependency, Firebase/Brain/domain change, auth/billing/persistence change, library behavior change, or production migration.
 - **Validation:** Added deterministic viewport tests and source ownership regression guards; source/static checks alone do **not** establish browser, installed PWA, iOS, Android, accessible zoom or device acceptance. Those gates remain open, and Phase 5 will audit remaining screen-specific presentation overrides separately.
 
+## 2026-10-17 — Phase 5 final shared-presentation consumer convergence
+
+**Verified implementation base:** `main` `942173f8743fe1ef7875a39bacd1a3cd5db974d5`. Source-authority decisions follow the real repository, not older handoff notes or a theoretical visual redesign.
+
+### Verified screen and shared ownership
+
+- Audited all eight Preview screen source files: Today, Food/Plus, History, Insights, More, Deep Pages, Login and Onboarding already render via shared components with **no screen-local `StyleSheet.create()`**. Their feature logic, navigation and content composition are retained. No screen component was rewritten or duplicated.
+- Audited the remaining shared consumers. Repeated ad hoc text dimensions were concentrated in `Analytics`, `Auth`, `Onboarding`, `ProfileMorePremium`, `Simulator`, `AppPatterns`, `DomainRows`, `Expandable`, `Records`, `Shells`, `Controls`, `VoiceCaptureComposer`, the camera presentation and `TrendChartShell`. They now consume the single `foundation/tokens.previewTextPresets` owner for dense captions, compact data, metric values, prominent scores and display headings; ordinary `PreviewText` semantic variants remain the default. Presets intentionally keep multiple **semantic density** roles instead of forcing a chart axis into a 14px body label. No text-role styling is redefined per screen or theme.
+- Migrated the login email icon's hard-coded pale green background to `theme.accent.surface` so Dark mode and custom accents inherit the approved theme. Google/Facebook brand artwork remains fixed provider identity artwork, and immersive camera black/white chrome remains a deliberately separate capture semantic contract.
+- Retired the two independently built food/weight photo-edit badge wrappers and their duplicated 28px shape/neutral fill/border rules; `AppPatterns.PhotoEditBadge` is now the actual owner consumed by Food and History overlays. Their identical nutrition-summary spacing is now shared through `foundation/tokens.previewModalPresentation`. No overlays or flows were recreated.
+- Kept all shared UI motion, accessible labels, keyboard/focus and provider/platform seams intact. The explicit 16px web TextInput zoom floor and active capture-viewfinder styles are genuine platform/immersive exceptions, **not** an excuse for screen-local forks.
+
+### Validation classification and remaining acceptance
+
+Added architecture guards verifying all eight screens remain presentation-owner-free; all migrated component consumers use the shared text contract; Food/History use one badge and modal nutrition inset; and login decoration is Light/Dark-semantic. These source checks do not establish device results. Source validators and Vercel build must be executed/reviewed separately. Desktop web, mobile web/installed PWA, iOS and Android screenshot/accessibility parity remains **pending runtime/device validation**, not passed or failed without evidence. The original audit's audit-report-only historical SHA does not supersede the actual current `main`.
+
+**Protected areas unchanged:** production UI and routing, `src/core/**`, `src/domain/**`, `src/data/**`, Firebase, billing, consent/privacy, real authentication, persistence, native output, dependency manifests and locks. No `RecordList` disclosure semantics (including View All/View Less) or Food/Brain behavior changed.
+
 ## M0-M6 remediation status
 
 | Phase | Verified result |
