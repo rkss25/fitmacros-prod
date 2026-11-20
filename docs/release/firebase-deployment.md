@@ -2,6 +2,10 @@
 
 Use the repo-owned scripts from the repository root. Google Cloud Shell is the default deployment environment unless the user explicitly requests local deployment.
 
+## Server configuration after tracked-env retirement
+
+Backend/full deploy requires a local, nonempty, Git-ignored `functions/.env` with target-project runtime settings. Restore it from secure configuration using `functions/.env.example` as a key inventory. Never store provider server keys or signing secrets here: existing `defineSecret()` bindings use Firebase Secret Manager. Firestore-only deploy is unaffected. See `docs/release/secret-handling.md`.
+
 ## Firebase CLI and Node 22
 
 Install or update the approved standalone Firebase CLI:

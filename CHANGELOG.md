@@ -1,3 +1,10 @@
+## 2026-11-20 — Prevent future environment and credential exposure
+
+- Removed tracked real env configs from current Git tree, added safe examples and Git/EAS ignore rules.
+- Added source and exported-web-asset private-credential scanner, unit tests, and GitHub Actions; the web build and repository-hygiene validation now enforce it.
+- Firebase backend/full deploys fail closed when local non-secret functions/.env configuration is absent; production logic and existing defineSecret bindings remain unchanged.
+- Historical Git commits are not rewritten; production/provider and runtime evidence remains separate.
+
 ## 2026-10-17 — Phase 5 Modernization Preview presentation convergence
 
 - Verified all eight Preview screen source files already compose shared presentation without private StyleSheet objects; retained those screens and their existing behavior.

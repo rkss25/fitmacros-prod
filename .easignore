@@ -10,10 +10,10 @@
 /.firebase
 *.log
 .DS_Store
-.env.local
-.env.*.local
-functions/.env.local
-functions/.env.*.local
+.env
+.env.*
+functions/.env
+functions/.env.*
 /ios
 /android
 

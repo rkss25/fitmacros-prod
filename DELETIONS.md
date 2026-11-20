@@ -1,3 +1,7 @@
+## 2026-11-20 — Current-tree environment file retirement
+
+Deleted Git entries for .env, .env.development, and functions/.env. These local runtime settings are replaced with safe examples and deployment environment ownership; historical commits are intentionally preserved. No application features or privileged server implementations were removed.
+
 ## 2026-10-17 — Retired duplicate Preview presentation formatting (Phase 5)
 
 Removed repeated numeric font-size/line-height styling from active shared Analytics/Auth/Onboarding/Profile/Simulator/chart/row/navigation/control components in favor of the single semantic `previewTextPresets` contract; existing purpose-specific layouts, metrics and content remain. Retired two independently implemented Food/History photo-edit badge visual structures and their repeated border/neutral-fill literals, and duplicate Food/History modal nutrition summary padding styles. The shared PhotoEditBadge and shared modal inset are now consumed directly. Replaced the fixed pale login icon background with theme-dependent semantic fill. Special capture viewfinder colors, provider-brand icon colors and Safari input auto-zoom protection are intentionally retained.

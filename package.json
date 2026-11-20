@@ -43,7 +43,7 @@
     "release:validate": "npm run repo:hygiene:validate && npm run development:governance:validate && npm run expo:forward:validate && npm run expo:assets:validate && npm run modernization:preview:source:validate && npm run modernization:preview:cross-platform:validate && npm run expo:typecheck",
     "ads:release:validate": "node ./scripts/validate-ads-release-config.mjs",
     "observability:validate": "node ./scripts/validate-observability-release.mjs",
-    "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs",
+    "repo:hygiene:validate": "node ./scripts/validate-repo-hygiene.mjs && node ./scripts/check-secret-exposure.mjs --source",
     "firebase:deploy:firestore": "bash ./scripts/deploy-firestore.sh",
     "firebase:deploy:backend": "bash ./scripts/deploy-firebase-backend.sh",
     "firebase:deploy:full": "bash ./scripts/deploy-firebase-full.sh",

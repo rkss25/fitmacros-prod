@@ -20,11 +20,14 @@ android/local.properties
 android/.idea/workspace.xml
 ios/**/xcuserdata/
 ios/**/*.xcuserstate
-# Local-only environment overrides. Tracked baseline .env files are intentionally preserved for the current fitmacros workflow.
-.env.local
-.env.*.local
-functions/.env.local
-functions/.env.*.local
+# Real environment files are local and never committed; safe examples are allowed.
+.env
+.env.*
+!.env.example
+# Sensitive signing and service-account material stays untracked.
+*.pem
+*.key
+*service-account*.json
 
 # Native signing credentials are managed remotely by EAS and must never be committed.
 credentials.json

@@ -57,6 +57,10 @@ There are exactly two normal development workflows.
 - Expo Router owns routing. Generated `ios/` and `android/` output stays untracked.
 - Preserve billing/entitlement, consent/privacy/ad eligibility, authentication, and saved-user-data behavior unless explicitly authorized.
 
+## Environment and secret protection
+
+Never track real environment files or private provider credentials. Keep Firebase `defineSecret()` server-side, use safe `.env.example` inventories, and run the repository/bundle credential guards. See `docs/release/secret-handling.md`.
+
 ## Engineering practice
 
 Make the smallest complete change. Prove deadness before deletion. Touched UI scope must remain accessible and should not introduce new console/runtime warning noise.

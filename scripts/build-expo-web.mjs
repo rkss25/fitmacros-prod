@@ -38,12 +38,15 @@ if (!existsSync(expoCli)) {
 const environmentBridge = applyExpoPublicEnvironmentAliases(process.env);
 console.log(`[web:build] client environment bridge: ${environmentBridge.applied.length} EXPO_PUBLIC_* aliases populated from existing client-safe VITE_* values.`);
 
+runNode('source credential guard', ['./scripts/check-secret-exposure.mjs', '--source']);
+
 // Keep Vercel's deployment-critical path intentionally small. Source/hardening
 // validators remain available through their dedicated validation commands and CI.
 runNode('Skia CanvasKit', ['./scripts/setup-skia-web.mjs']);
 runNode('SEO assets', ['./scripts/generate-seo-assets.mjs']);
 run('Expo static export', process.execPath, [expoCli, 'export', '--platform', 'web']);
 runNode('service-worker build stamp', ['./scripts/stamp-service-worker-build.mjs']);
+runNode('exported-bundle credential guard', ['./scripts/check-secret-exposure.mjs', '--bundle']);
 runNode('Expo web export', ['./scripts/validate-expo-web-foundation.mjs']);
 
 console.log('\nfitmacros Expo web build passed.');

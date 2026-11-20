@@ -12,6 +12,12 @@ for file in firebase.json firestore.rules firebase.indexes.json functions/packag
   [[ -f "$file" ]] || { echo "Missing required backend file: $file" >&2; exit 2; }
 done
 
+# Fail closed instead of deploying Functions with missing runtime config.
+if [[ ! -s "$ROOT_DIR/functions/.env" ]]; then
+  echo "Missing local functions/.env; restore non-secret server runtime settings before deploying." >&2
+  exit 2
+fi
+
 # shellcheck disable=SC1090
 source "$NODE_22_ACTIVATOR"
 

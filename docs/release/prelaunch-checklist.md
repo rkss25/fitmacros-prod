@@ -5,7 +5,8 @@ Use this checklist with current code and `npm run release:validate`. It is not a
 ## Repository
 
 - Run `npm run release:plan -- --git` or classify the changed-file list.
-- Run `npm run repo:hygiene:validate`.
+- Run `npm run repo:hygiene:validate` and `node --test scripts/check-secret-exposure.test.mjs`.
+- Verify environment values remain outside Git and the web build's exported-bundle scan passes; see `docs/release/secret-handling.md`.
 - Run `npm run development:governance:validate`.
 - Confirm no generated `dist`, `node_modules`, native build outputs, or OS/editor artifacts are included in handoff artifacts.
 
