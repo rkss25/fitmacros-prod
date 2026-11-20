@@ -54,6 +54,7 @@ const {
 const {
   buildFoodScanFailedAttemptBlockedState,
   buildFoodScanFailedAttemptState,
+  buildScannerReservationReleasePlan,
   buildUsageQuotaResponse,
   buildUsageQuotaState,
   getUsagePeriodInfo,
@@ -163,6 +164,7 @@ const SERVER_ACCESS_TIERS = {
 };
 const USAGE_QUOTA_COLLECTION = String(process.env.USAGE_QUOTA_COLLECTION || '_usageQuotas').trim() || '_usageQuotas';
 const SCANNER_BONUS_COLLECTION = String(process.env.SCANNER_BONUS_COLLECTION || '_scannerSignupBonuses').trim() || '_scannerSignupBonuses';
+const FOOD_SCAN_RESERVATIONS_COLLECTION = '_foodScanUsageReservations';
 const SCANNER_USAGE_BONUS_VERSION = 1;
 const FOOD_SCAN_FAILED_ATTEMPT_COLLECTION = String(process.env.FOOD_SCAN_FAILED_ATTEMPT_COLLECTION || '_foodScanFailedAttempts').trim() || '_foodScanFailedAttempts';
 const FOOD_SCAN_FAILED_ATTEMPT_CONFIG = Object.freeze({
@@ -264,6 +266,7 @@ const ADMIN_JOB_RUN_RETENTION_PRUNE_SCAN_MULTIPLIER = 2;
 const ADMIN_AUDIT_LOG_RETENTION_DAYS = 90;
 const PADDLE_WEBHOOK_EVENT_RETENTION_DAYS = 90;
 const REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS = 90;
+const FOOD_SCAN_RESERVATION_RETENTION_DAYS = 7;
 const ACCOUNT_DELETION_SWEEPER_SCHEDULE = 'every 24 hours';
 const ACCOUNT_DELETION_SWEEPER_BATCH_LIMIT = 100;
 const SERVER_RETENTION_CLEANUP_SCHEDULE = 'every 24 hours';
@@ -1673,7 +1676,7 @@ async function deleteStaleCollectionDocs({
 
 async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATCH_LIMIT } = {}) {
   const startedAtMs = Date.now();
-  const [adminAuditLogs, paddleWebhookEvents, revenueCatWebhookEvents] = await Promise.all([
+  const [adminAuditLogs, paddleWebhookEvents, revenueCatWebhookEvents, foodScanReservations] = await Promise.all([
     deleteStaleCollectionDocs({
       collectionRef: adminAuditCollectionRef(),
       collectionName: 'adminAuditLogs',
@@ -1692,6 +1695,12 @@ async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATC
       retentionDays: REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS,
       limit,
     }),
+    deleteStaleCollectionDocs({
+      collectionRef: db.collection(FOOD_SCAN_RESERVATIONS_COLLECTION),
+      collectionName: FOOD_SCAN_RESERVATIONS_COLLECTION,
+      retentionDays: FOOD_SCAN_RESERVATION_RETENTION_DAYS,
+      limit,
+    }),
   ]);
 
   const completedAtMs = Date.now();
@@ -1700,14 +1709,17 @@ async function runServerRetentionCleanup({ limit = SERVER_RETENTION_CLEANUP_BATC
     adminAuditLogs,
     paddleWebhookEvents,
     revenueCatWebhookEvents,
+    foodScanReservations,
     deleted: Number(adminAuditLogs.deleted || 0)
       + Number(paddleWebhookEvents.deleted || 0)
-      + Number(revenueCatWebhookEvents.deleted || 0),
-    hasMore: Boolean(adminAuditLogs.hasMore || paddleWebhookEvents.hasMore || revenueCatWebhookEvents.hasMore),
+      + Number(revenueCatWebhookEvents.deleted || 0)
+      + Number(foodScanReservations.deleted || 0),
+    hasMore: Boolean(adminAuditLogs.hasMore || paddleWebhookEvents.hasMore || revenueCatWebhookEvents.hasMore || foodScanReservations.hasMore),
     retentionDays: {
       adminAuditLogs: ADMIN_AUDIT_LOG_RETENTION_DAYS,
       paddleWebhookEvents: PADDLE_WEBHOOK_EVENT_RETENTION_DAYS,
       revenueCatWebhookEvents: REVENUECAT_WEBHOOK_EVENT_RETENTION_DAYS,
+      foodScanReservations: FOOD_SCAN_RESERVATION_RETENTION_DAYS,
     },
     durationMs: completedAtMs - startedAtMs,
     completedAt: new Date(completedAtMs).toISOString(),
@@ -5463,30 +5475,34 @@ exports.estimateFoodPhoto = onRequest(
     }
 
     const serverAccess = await resolveServerFeatureAccessForUser(authToken.uid);
-    const usagePreview = await checkScannerUsage(authToken.uid, 'food_photo', serverAccess);
-    if (!usagePreview.allowed) {
+    // Reserve the user's daily/bonus allowance and its recovery receipt atomically
+    // before any request can reach the external AI provider.
+    const reservationId = crypto.randomUUID();
+    const usage = await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess, { reservationId });
+    if (!usage.allowed) {
       logger.warn('food_photo_scan_daily_limit_reached_before_provider', {
-        accessTier: usagePreview.accessTier,
-        limit: usagePreview.limit,
-        usedToday: usagePreview.usedToday,
-        bonusRemaining: usagePreview.bonusRemaining,
+        accessTier: usage.accessTier,
+        limit: usage.limit,
+        usedToday: usage.usedToday,
+        bonusRemaining: usage.bonusRemaining,
       });
-      sendScannerUsageLimitResponse(res, usagePreview, 'food_photo');
+      sendScannerUsageLimitResponse(res, usage, 'food_photo');
       return;
     }
 
+    let providerSucceeded = false;
     try {
       const estimate = await callGeminiFoodPhotoEstimate(validated);
-      const usage = await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess);
-      if (!usage.allowed) {
-        logger.warn('food_photo_scan_daily_limit_reached', {
-          accessTier: usage.accessTier,
-          limit: usage.limit,
-          usedToday: usage.usedToday,
-          bonusRemaining: usage.bonusRemaining,
+      providerSucceeded = true;
+      try {
+        await settleScannerUsageReservation(authToken.uid, reservationId);
+      } catch (settleError) {
+        // A successful, potentially billable provider call must retain its quota
+        // debit even if the ephemeral receipt cleanup temporarily fails.
+        logger.warn('food_photo_scan_reservation_settlement_failed', {
+          code: settleError?.code || '',
+          message: settleError?.message || '',
         });
-        sendScannerUsageLimitResponse(res, usage, 'food_photo');
-        return;
       }
 
       await clearFoodPhotoFailedAttempts(authToken.uid);
@@ -5499,6 +5515,18 @@ exports.estimateFoodPhoto = onRequest(
       }));
       res.status(200).json({ ok: true, estimate });
     } catch (error) {
+      if (!providerSucceeded) {
+        try {
+          await releaseScannerUsageReservation(authToken.uid, reservationId);
+        } catch (refundError) {
+          // Fail closed: do not claim an uncommitted refund. The recorded debit
+          // still protects the external provider while operators investigate.
+          logger.error('food_photo_scan_reservation_refund_failed', {
+            code: refundError?.code || '',
+            message: refundError?.message || '',
+          });
+        }
+      }
       const errorResponse = buildFoodPhotoEstimateErrorResponse(error);
       const shouldRecordFailedAttempt = shouldRecordFoodPhotoFailedAttempt(errorResponse);
       const failedAttemptState = shouldRecordFailedAttempt
@@ -6681,7 +6709,7 @@ async function reserveUsageQuota(uid, type, serverAccess = {}, options = {}) {
 }
 
 
-async function checkScannerUsage(uid, type, serverAccess = {}) {
+async function reserveScannerUsage(uid, type, serverAccess = {}, options = {}) {
   const safeUid = String(uid || '').trim();
   if (!safeUid) {
     const error = new Error('scanner_auth_required');
@@ -6693,79 +6721,13 @@ async function checkScannerUsage(uid, type, serverAccess = {}) {
   const now = new Date();
   const usageDocRef = getUsageQuotaDocRef(safeUid);
   const bonusDocRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
-
-  return db.runTransaction(async (transaction) => {
-    const [usageSnapshot, bonusSnapshot] = await Promise.all([
-      transaction.get(usageDocRef),
-      transaction.get(bonusDocRef),
-    ]);
-    const usageData = usageSnapshot.exists ? usageSnapshot.data() || {} : {};
-    const periodInfo = getUsagePeriodInfo(config.period, now);
-    const group = usageData[periodInfo.groupKey] || {};
-    const existingBonus = bonusSnapshot.exists ? bonusSnapshot.data() || {} : buildInitialScannerBonusState(safeUid);
-    const currentBonusRemaining = Math.max(0, Number(existingBonus[config.bonusField] ?? config.signupBonus));
-    const state = buildUsageQuotaState({ config, group, access: serverAccess, now, increment: false });
-    state.uid = safeUid;
-    state.samePeriod = String(group?.periodKey || '') === state.periodKey;
-
-    if (state.allowed) {
-      return {
-        allowed: true,
-        source: 'daily_limit_check',
-        dayKey: state.periodKey,
-        periodKey: state.periodKey,
-        resetAt: state.resetAt,
-        limit: state.limit,
-        usedToday: state.currentCount,
-        remainingToday: state.remaining,
-        bonusRemaining: currentBonusRemaining,
-        accessTier: state.accessTier,
-      };
-    }
-
-    if (!state.premiumLike && currentBonusRemaining > 0) {
-      return {
-        allowed: true,
-        source: 'signup_bonus_check',
-        dayKey: state.periodKey,
-        periodKey: state.periodKey,
-        resetAt: state.resetAt,
-        limit: state.limit,
-        usedToday: state.currentCount,
-        remainingToday: 0,
-        bonusRemaining: currentBonusRemaining,
-        accessTier: state.accessTier,
-      };
-    }
-
-    return {
-      allowed: false,
-      code: config.code,
-      error: getScannerQuotaErrorMessage(config, state.limit, state.accessTier, currentBonusRemaining),
-      dayKey: state.periodKey,
-      periodKey: state.periodKey,
-      resetAt: state.resetAt,
-      limit: state.limit,
-      usedToday: state.currentCount,
-      remainingToday: 0,
-      bonusRemaining: currentBonusRemaining,
-      accessTier: state.accessTier,
-    };
-  });
-}
-
-async function reserveScannerUsage(uid, type, serverAccess = {}) {
-  const safeUid = String(uid || '').trim();
-  if (!safeUid) {
-    const error = new Error('scanner_auth_required');
-    error.code = 'scanner_auth_required';
-    throw error;
+  const reservationId = type === 'food_photo' ? String(options.reservationId || '').trim() : '';
+  // Every food-photo debit must carry an atomic recovery receipt. Barcode and
+  // other scanner types retain their existing receipt-free reservation path.
+  if (type === 'food_photo' && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reservationId)) {
+    throw new Error('food_photo_reservation_id_required');
   }
-
-  const config = getScannerUsageConfig(type);
-  const now = new Date();
-  const usageDocRef = getUsageQuotaDocRef(safeUid);
-  const bonusDocRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
+  const reservationRef = reservationId ? db.collection(FOOD_SCAN_RESERVATIONS_COLLECTION).doc(reservationId) : null;
 
   return db.runTransaction(async (transaction) => {
     const [usageSnapshot, bonusSnapshot] = await Promise.all([
@@ -6785,6 +6747,14 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
       transaction.set(usageDocRef, buildUsageQuotaPatch(config, state, true), { merge: true });
       if (!bonusSnapshot.exists) {
         transaction.set(bonusDocRef, existingBonus, { merge: true });
+      }
+      if (reservationRef) {
+        transaction.create(reservationRef, {
+          uid: safeUid, type, status: 'reserved', source: 'daily_limit',
+          groupKey: state.groupKey, periodKey: state.periodKey,
+          countField: config.countField,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
       }
       return {
         allowed: true,
@@ -6813,6 +6783,14 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
         [config.bonusField]: admin.firestore.FieldValue.increment(-1),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       }, { merge: true });
+      if (reservationRef) {
+        transaction.create(reservationRef, {
+          uid: safeUid, type, status: 'reserved', source: 'signup_bonus',
+          groupKey: state.groupKey, periodKey: state.periodKey,
+          countField: config.countField,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
       return {
         allowed: true,
         source: 'signup_bonus',
@@ -6840,6 +6818,67 @@ async function reserveScannerUsage(uid, type, serverAccess = {}) {
       bonusRemaining: currentBonusRemaining,
       accessTier: state.accessTier,
     };
+  });
+}
+
+async function settleScannerUsageReservation(uid, reservationId) {
+  const receiptRef = db.collection(FOOD_SCAN_RESERVATIONS_COLLECTION).doc(String(reservationId || '').trim());
+  // A successful provider call has already consumed the reserved unit.
+  // Deleting only the receipt never modifies the quota or signup bonus.
+  await db.runTransaction(async (transaction) => {
+    const receipt = await transaction.get(receiptRef);
+    if (!receipt.exists) return;
+    if (receipt.get('uid') !== uid || receipt.get('type') !== 'food_photo') {
+      throw new Error('scanner_reservation_owner_mismatch');
+    }
+    transaction.delete(receiptRef);
+  });
+}
+
+async function releaseScannerUsageReservation(uid, reservationId) {
+  const safeUid = String(uid || '').trim();
+  const receiptRef = db.collection(FOOD_SCAN_RESERVATIONS_COLLECTION).doc(String(reservationId || '').trim());
+  const quotaRef = getUsageQuotaDocRef(safeUid);
+  const bonusRef = db.collection(SCANNER_BONUS_COLLECTION).doc(safeUid);
+  return db.runTransaction(async (transaction) => {
+    const receiptSnap = await transaction.get(receiptRef);
+    if (!receiptSnap.exists) return { released: false, reason: 'already_closed' };
+    const receipt = receiptSnap.data() || {};
+    if (receipt.uid !== safeUid || receipt.type !== 'food_photo') {
+      throw new Error('scanner_reservation_owner_mismatch');
+    }
+    // Firestore transaction reads precede *all* writes, including the receipt deletion.
+    const quotaSnap = await transaction.get(quotaRef);
+    const quotaData = quotaSnap.exists ? quotaSnap.data() || {} : {};
+    const group = quotaData.daily || {};
+    const plan = buildScannerReservationReleasePlan(receipt, group);
+    if (!plan.valid) throw new Error('scanner_reservation_invalid');
+
+    const bonusSnap = plan.refundSignupBonus ? await transaction.get(bonusRef) : null;
+    if (plan.refundSignupBonus && !bonusSnap.exists) {
+      throw new Error('scanner_reservation_bonus_missing');
+    }
+
+    if (plan.refundCount && quotaSnap.exists) {
+      const patch = {
+        'daily.foodPhotoScanCount': admin.firestore.FieldValue.increment(-1),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      };
+      if (plan.refundBonusUsed) {
+        patch['daily.foodPhotoBonusUsed'] = admin.firestore.FieldValue.increment(-1);
+      }
+      transaction.set(quotaRef, patch, { merge: true });
+    }
+    if (plan.refundSignupBonus) {
+      transaction.update(bonusRef, {
+        foodPhotoBonusRemaining: admin.firestore.FieldValue.increment(1),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+    // The receipt is the one-shot refund authorization. Its deletion and any
+    // quota/bonus restoration are atomic and safe under concurrent retries.
+    transaction.delete(receiptRef);
+    return { released: true, source: receipt.source, refundCount: plan.refundCount };
   });
 }
 

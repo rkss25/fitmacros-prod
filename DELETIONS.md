@@ -1,3 +1,7 @@
+## 2026-11-20 — SEC-02 retired race-prone scanner quota preflight
+
+Deleted the server-private, read-only `checkScannerUsage()` helper after proving it had no remaining caller. Food-photo estimation now uses the existing atomic `reserveScannerUsage()` transaction as its sole quota admission gate, with a per-request receipt for failure recovery. Barcode's existing direct-reservation path and all other quota semantics remain intact.
+
 ## 2026-11-20 — SEC-01 replaced non-atomic billing entitlement write helper
 
 Removed the now-unreferenced `writePremiumEntitlement()` helper that previously performed a separate unconditional entitlement merge with a partial cross-provider downgrade check. Webhook and Paddle provider-snapshot entitlement/subscription writes now use one ordered transactional persistence owner in `functions/index.js`, with pure ordering policy in `functions/billingEventGuards.js`. Other subscription metadata writes remain unchanged.

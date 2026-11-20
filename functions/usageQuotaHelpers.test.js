@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const {
   buildUsageQuotaState,
+  buildScannerReservationReleasePlan,
   getUsageDayKey,
   getUsageMonthKey,
   getUsagePeriodInfo,
@@ -122,4 +123,74 @@ test('food scan failed attempt state resets after idle window', () => {
 
   assert.equal(state.allowed, true);
   assert.equal(state.resetStaleState, true);
+});
+
+test('SEC-02 releases exactly one daily unit for a failed reserved meal scan', () => {
+  const receipt = {
+    uid: 'userA', type: 'food_photo', status: 'reserved', source: 'daily_limit',
+    groupKey: 'daily', periodKey: '2026-11-20', countField: 'foodPhotoScanCount',
+  };
+  const plan = buildScannerReservationReleasePlan(receipt, {
+    periodKey: '2026-11-20', foodPhotoScanCount: 2, foodPhotoBonusUsed: 0,
+  });
+  assert.deepEqual(plan, { valid: true, refundCount: true, refundSignupBonus: false, refundBonusUsed: false });
+});
+
+test('SEC-02 refunds an issued signup bonus and its same-day usage marker', () => {
+  const receipt = {
+    type: 'food_photo', status: 'reserved', source: 'signup_bonus',
+    groupKey: 'daily', periodKey: '2026-11-20', countField: 'foodPhotoScanCount',
+  };
+  const plan = buildScannerReservationReleasePlan(receipt, {
+    periodKey: '2026-11-20', foodPhotoScanCount: 4, foodPhotoBonusUsed: 2,
+  });
+  assert.deepEqual(plan, { valid: true, refundCount: true, refundSignupBonus: true, refundBonusUsed: true });
+});
+
+test('SEC-02 late failed bonus scan restores global bonus but does not touch a new daily period', () => {
+  const plan = buildScannerReservationReleasePlan({
+    type: 'food_photo', status: 'reserved', source: 'signup_bonus',
+    groupKey: 'daily', periodKey: '2026-11-20', countField: 'foodPhotoScanCount',
+  }, { periodKey: '2026-11-21', foodPhotoScanCount: 1, foodPhotoBonusUsed: 0 });
+  assert.deepEqual(plan, { valid: true, refundCount: false, refundSignupBonus: true, refundBonusUsed: false });
+});
+
+test('SEC-02 closed or malformed reservation never issues a refund', () => {
+  const valid = { type: 'food_photo', source: 'daily_limit', groupKey: 'daily', periodKey: '2026-11-20', countField: 'foodPhotoScanCount' };
+  for (const receipt of [
+    { ...valid, status: 'settled' },
+    { ...valid, status: 'released' },
+    { ...valid, status: 'reserved', countField: 'barcodeScanCount' },
+    { ...valid, status: 'reserved', type: 'barcode' },
+    { ...valid, status: 'reserved', periodKey: '' },
+  ]) {
+    const plan = buildScannerReservationReleasePlan(receipt, { periodKey: '2026-11-20', foodPhotoScanCount: 5 });
+    assert.equal(plan.valid, false);
+    assert.equal(plan.refundCount, false);
+    assert.equal(plan.refundSignupBonus, false);
+  }
+});
+
+test('SEC-02 never creates a negative day counter on an inconsistent or already-refunded receipt', () => {
+  const plan = buildScannerReservationReleasePlan({
+    type: 'food_photo', status: 'reserved', source: 'daily_limit',
+    groupKey: 'daily', periodKey: '2026-11-20', countField: 'foodPhotoScanCount',
+  }, { periodKey: '2026-11-20', foodPhotoScanCount: 0 });
+  assert.equal(plan.valid, true);
+  assert.equal(plan.refundCount, false);
+});
+
+test('SEC-02 food-photo provider is called after reservation, and barcode keeps existing path', () => {
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  const index = readFileSync(join(__dirname, 'index.js'), 'utf8');
+  const scan = index.split('exports.estimateFoodPhoto = onRequest(')[1]?.split('function createHttpError(')[0] || '';
+  assert.ok(scan.includes("await reserveScannerUsage(authToken.uid, 'food_photo', serverAccess, { reservationId })"));
+  assert.ok(scan.indexOf('await reserveScannerUsage(') < scan.indexOf('await callGeminiFoodPhotoEstimate('));
+  assert.equal(scan.includes('await checkScannerUsage('), false);
+  assert.ok(scan.includes('await releaseScannerUsageReservation('));
+  assert.ok(index.includes("throw new Error('food_photo_reservation_id_required')"));
+  const barcode = index.split('exports.lookupBarcodeProduct = onRequest(')[1]?.split('exports.estimateFoodPhoto = onRequest(')[0] || '';
+  assert.ok(barcode.includes("await reserveScannerUsage(authToken.uid, 'barcode', serverAccess)"));
+  assert.equal(barcode.includes('reservationId'), false);
 });

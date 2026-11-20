@@ -14,6 +14,12 @@ Verify RevenueCat's actual webhook environment / destination and Paddle notifica
 
 **No Firebase deployment, provider settings update, production webhook test, key rotation, purchase, or data migration is part of SEC-01 source delivery.** Deployment and provider/device evidence must be separately authorized and recorded in `docs/security/SEC-01-billing-integrity.md`.
 
+## SEC-02 scanner cost reservation release gate (not yet deployed)
+
+Meal Scan now reserves the user's daily limit or signup bonus in Firestore **before** Gemini. Each accepted food-photo scan creates an atomic one-shot receipt in the server-owned `_foodScanUsageReservations` collection. Provider failure triggers an idempotent refund; successful estimates retain the debit, and the existing retention job removes stale receipts older than seven days. No new runtime configuration or public Firestore access is required.
+
+**Before separately authorized Firebase deployment**, run `npm --prefix functions test`, the Firestore emulator integration suite, and controlled concurrency tests with synthetic users and a stubbed Gemini client. Verify zero provider invocations on denied reservations, daily/free/premium/bonus accuracy, late failures across UTC day rollover, retried refunds, failure in Firestore settlement/refund, retention, and compatibility with existing barcode and failed-scan cooldown behavior. Do not call real Gemini or change provider credentials as part of this source security delivery. See `docs/security/SEC-02-scanner-cost-reservations.md`.
+
 ## Firebase CLI and Node 22
 
 Install or update the approved standalone Firebase CLI:

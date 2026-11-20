@@ -1,3 +1,10 @@
+## 2026-11-20 — SEC-02 reserve meal-scan allowance before Gemini
+
+- Fixed FSA-003 by reserving food-photo quota **before** calling Gemini. The existing per-UID quota transaction now also creates a private, one-shot reservation receipt; denied requests cannot reach Gemini even when attempts overlap.
+- Refunds after provider failure atomically restore the matching day's counter and any consumed global signup bonus, then delete the receipt. After a successful provider response, the receipt is deleted without restoring usage. The existing scheduled retention job removes abandoned receipts after seven days; an unrefundable failed cleanup logs an explicit error while preserving the quota debit.
+- Removed the now-unused read-only food-photo scanner quota preflight. Barcode, voice, template and daily-log quota paths, limits, app-level rate limiting, failed-scan cooldown, billing, auth, UI, dependencies and customer data schemas are unchanged.
+- Added scanner refund/rollover tests and a source-level ordering regression guard. No Firebase deployment, real Gemini call, provider/device test, or Firestore emulator test was executed in this source delivery.
+
 ## 2026-11-20 — SEC-01 billing webhook event-order and provider reconciliation guard
 
 - Added canonical Firebase Functions billing event guard to compare provider timestamps and event IDs transactionally before updating both entitlement and subscription state, blocking stale, duplicate, ambiguous equal-time, and cross-provider free/pending overrides. Transaction-completed checkout hints no longer advance the subscription-event clock, and retry of an already-committed event repairs missing queue/trial side effects. Paddle reconciliation captures the upstream snapshot-read boundary to prevent late callbacks from rolling it back.

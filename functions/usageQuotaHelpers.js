@@ -254,6 +254,29 @@ function buildUsageQuotaState({ config = {}, group = {}, access = {}, now = new 
   };
 }
 
+
+function buildScannerReservationReleasePlan(reservation = {}, group = {}) {
+  const valid = reservation?.status === 'reserved'
+    && reservation?.type === 'food_photo'
+    && reservation?.groupKey === 'daily'
+    && reservation?.countField === 'foodPhotoScanCount'
+    && (reservation?.source === 'daily_limit' || reservation?.source === 'signup_bonus')
+    && typeof reservation?.periodKey === 'string'
+    && reservation.periodKey.length > 0;
+  if (!valid) return { valid: false, refundCount: false, refundSignupBonus: false, refundBonusUsed: false };
+
+  // A late provider failure must never deduct from the next day's counter.
+  const samePeriod = group?.periodKey === reservation.periodKey;
+  const refundCount = samePeriod && normalizeUsageCount(group.foodPhotoScanCount) > 0;
+  const refundSignupBonus = reservation.source === 'signup_bonus';
+  return {
+    valid: true,
+    refundCount,
+    refundSignupBonus,
+    refundBonusUsed: refundCount && refundSignupBonus && normalizeUsageCount(group.foodPhotoBonusUsed) > 0,
+  };
+}
+
 function formatUsageLimit(limit) {
   return limit === Infinity ? null : Math.max(0, Number(limit || 0));
 }
@@ -278,6 +301,7 @@ function buildUsageQuotaResponse(state = {}, config = {}) {
 module.exports = {
   buildFoodScanFailedAttemptBlockedState,
   buildFoodScanFailedAttemptState,
+  buildScannerReservationReleasePlan,
   buildUsageQuotaResponse,
   buildUsageQuotaState,
   getUsageDayKey,
