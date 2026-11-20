@@ -6,6 +6,14 @@ Use the repo-owned scripts from the repository root. Google Cloud Shell is the d
 
 Backend/full deploy requires a local, nonempty, Git-ignored `functions/.env` with target-project runtime settings. Restore it from secure configuration using `functions/.env.example` as a key inventory. Never store provider server keys or signing secrets here: existing `defineSecret()` bindings use Firebase Secret Manager. Firestore-only deploy is unaffected. See `docs/release/secret-handling.md`.
 
+## SEC-01 billing webhook deployment gate (not yet executed)
+
+Before **any** Functions release containing SEC-01, fill `REVENUECAT_WEBHOOK_ALLOWED_ENVIRONMENTS` in the ignored, environment-specific `functions/.env`. The RevenueCat webhook now rejects every event if the allowlist is absent; use `PRODUCTION` for a production-only RevenueCat endpoint, or `SANDBOX` for an isolated test endpoint. Do not put `SANDBOX,PRODUCTION` in a production environment unless dual-environment billing and UID isolation have been explicitly approved and verified.
+
+Verify RevenueCat's actual webhook environment / destination and Paddle notification `occurred_at` contract using controlled **staging** events, and run `npm --prefix functions test` before deploying. Distinct older provider events now cannot replace newer accepted billing state; missing or malformed ordering metadata fails closed. The scheduled premium queue only runs Paddle reconciliation, never for RevenueCat records. RevenueCat remains webhook-authoritative until an independently approved provider-API reconciler exists.
+
+**No Firebase deployment, provider settings update, production webhook test, key rotation, purchase, or data migration is part of SEC-01 source delivery.** Deployment and provider/device evidence must be separately authorized and recorded in `docs/security/SEC-01-billing-integrity.md`.
+
 ## Firebase CLI and Node 22
 
 Install or update the approved standalone Firebase CLI:

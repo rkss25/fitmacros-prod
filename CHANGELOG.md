@@ -1,3 +1,9 @@
+## 2026-11-20 — SEC-01 billing webhook event-order and provider reconciliation guard
+
+- Added canonical Firebase Functions billing event guard to compare provider timestamps and event IDs transactionally before updating both entitlement and subscription state, blocking stale, duplicate, ambiguous equal-time, and cross-provider free/pending overrides. Transaction-completed checkout hints no longer advance the subscription-event clock, and retry of an already-committed event repairs missing queue/trial side effects. Paddle reconciliation captures the upstream snapshot-read boundary to prevent late callbacks from rolling it back.
+- RevenueCat events require a configured allowlist for their `PRODUCTION` / `SANDBOX` environment; RevenueCat entitlements no longer enter Paddle-only scheduled reconciliation, including legacy queued entries.
+- Added synthetic negative/positive billing guard tests and a dedicated SEC-01 hardening/deployment checklist. No price, trial duration, UID auth contract, web/native UI, dependency, Firestore rules, Firebase deployment, or provider-console setting changed. Actual emulator/provider/device validation remains pending.
+
 ## 2026-11-20 — Prevent future environment and credential exposure
 
 - Removed tracked real env configs from current Git tree, added safe examples and Git/EAS ignore rules.

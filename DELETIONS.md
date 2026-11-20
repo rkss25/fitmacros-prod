@@ -1,3 +1,7 @@
+## 2026-11-20 — SEC-01 replaced non-atomic billing entitlement write helper
+
+Removed the now-unreferenced `writePremiumEntitlement()` helper that previously performed a separate unconditional entitlement merge with a partial cross-provider downgrade check. Webhook and Paddle provider-snapshot entitlement/subscription writes now use one ordered transactional persistence owner in `functions/index.js`, with pure ordering policy in `functions/billingEventGuards.js`. Other subscription metadata writes remain unchanged.
+
 ## 2026-11-20 — Current-tree environment file retirement
 
 Deleted Git entries for .env, .env.development, and functions/.env. These local runtime settings are replaced with safe examples and deployment environment ownership; historical commits are intentionally preserved. No application features or privileged server implementations were removed.

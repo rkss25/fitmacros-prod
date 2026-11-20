@@ -97,6 +97,7 @@ const {
   buildRevenueCatSubscriptionSyncPayload,
   verifyRevenueCatWebhookAuthorization,
 } = require('./revenueCatBillingHelpers');
+const { checkBillingStateMutation, getPremiumReconciliationPolicy, isAllowedRevenueCatEnvironment, readProviderWebhookEvent } = require('./billingEventGuards');
 const {
   FREE_TEMPLATE_LIMIT,
   buildTemplateCreateDocumentId,
@@ -356,6 +357,7 @@ function readRevenueCatWebhookConfig() {
         process.env.VITE_REVENUECAT_PREMIUM_ENTITLEMENT_ID ||
         DEFAULT_REVENUECAT_ENTITLEMENT_ID
     ).trim() || DEFAULT_REVENUECAT_ENTITLEMENT_ID,
+    allowedEnvironments: String(process.env.REVENUECAT_WEBHOOK_ALLOWED_ENVIRONMENTS || '').trim(),
   };
 }
 
@@ -619,47 +621,6 @@ function isEntitlementCurrentlyActive(data = {}, options = {}) {
     || isRevenueCatEntitlementCurrentlyActive(data, options);
 }
 
-async function writePremiumEntitlement(uid, payload, options = {}) {
-  const ref = entitlementDocRef(uid);
-  const incomingProvider = getBillingProviderFromEntitlement(payload);
-  const incomingActive = isEntitlementCurrentlyActive(payload, { nowMs: options.nowMs || Date.now() });
-  const snapshot = incomingActive || options.skipProviderConflictCheck
-    ? null
-    : await ref.get();
-  const existing = snapshot?.exists ? snapshot.data() || {} : null;
-  const existingProvider = getBillingProviderFromEntitlement(existing || {});
-  const existingActive = existing ? isEntitlementCurrentlyActive(existing, { nowMs: options.nowMs || Date.now() }) : false;
-
-  if (
-    existingActive &&
-    !incomingActive &&
-    incomingProvider &&
-    existingProvider &&
-    incomingProvider !== existingProvider
-  ) {
-    await ref.set(
-      {
-        lastIgnoredDowngradeProvider: incomingProvider,
-        lastIgnoredDowngradeStatus: String(payload?.accessStatus || payload?.status || '').trim(),
-        lastIgnoredDowngradeAt: admin.firestore.FieldValue.serverTimestamp(),
-        lastSyncedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-    return { ignoredDowngrade: true, existingProvider, incomingProvider };
-  }
-
-  await ref.set(
-    {
-      ...payload,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      lastSyncedAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true }
-  );
-  return { ignoredDowngrade: false, incomingProvider };
-}
-
 async function writeSubscriptionState(uid, payload) {
   await subscriptionStateDocRef(uid).set(
     {
@@ -673,6 +634,96 @@ async function writeSubscriptionState(uid, payload) {
 }
 
 
+
+async function applyBillingProviderState({
+  uid, provider, entitlement = null, subscriptionState = null,
+  event = null, snapshotStartedAtMs = 0,
+} = {}) {
+  const safeUid = String(uid || '').trim();
+  if (!safeUid) throw new Error('Billing state owner uid is required.');
+  const entitlementRef = entitlementDocRef(safeUid);
+  const stateRef = subscriptionStateDocRef(safeUid);
+
+  // The entitlement, subscription and provider clock share one transaction.
+  return db.runTransaction(async (transaction) => {
+    const [entitlementSnapshot, stateSnapshot] = await Promise.all([
+      transaction.get(entitlementRef),
+      transaction.get(stateRef),
+    ]);
+    const existingEntitlement = entitlementSnapshot.exists ? entitlementSnapshot.data() || {} : {};
+    const existingSubscription = stateSnapshot.exists ? stateSnapshot.data() || {} : {};
+    const decision = checkBillingStateMutation({
+      provider,
+      currentEntitlement: existingEntitlement,
+      currentSubscription: existingSubscription,
+      existingActive: isEntitlementCurrentlyActive(existingEntitlement),
+      incomingActive: Boolean(entitlement?.active),
+      event,
+      snapshotStartedAtMs,
+    });
+    if (!decision.accepted) return { applied: false, reason: decision.reason };
+
+    if (entitlement) {
+      transaction.set(entitlementRef, {
+        ...entitlement,
+        ...decision.metadata,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastSyncedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+    if (subscriptionState) {
+      transaction.set(stateRef, {
+        ownerUid: safeUid,
+        schemaVersion: 1,
+        ...subscriptionState,
+        ...decision.metadata,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+    return { applied: true };
+  });
+}
+
+async function applyPaddleTransactionCompletion(uid, data, event) {
+  const safeUid = String(uid || '').trim();
+  const signedEvent = readProviderWebhookEvent('paddle', event);
+  if (!signedEvent.id || !Number.isSafeInteger(signedEvent.occurredAtMs) || signedEvent.occurredAtMs <= 0) {
+    throw new Error('Paddle transaction event requires valid id and occurred_at.');
+  }
+  const stateRef = subscriptionStateDocRef(safeUid);
+  return db.runTransaction(async (transaction) => {
+    const [entitlementSnapshot, stateSnapshot] = await Promise.all([
+      transaction.get(entitlementDocRef(safeUid)),
+      transaction.get(stateRef),
+    ]);
+    const entitlement = entitlementSnapshot.exists ? entitlementSnapshot.data() || {} : {};
+    const state = stateSnapshot.exists ? stateSnapshot.data() || {} : {};
+    const provider = getBillingProviderFromEntitlement(entitlement);
+    // Completion is a checkout hint, not proof that a subscription is active.
+    // Never advance the subscription-event clock with a transaction event:
+    // Paddle can deliver a subscription.created with an earlier occurred_at.
+    if (provider === 'revenuecat' || Boolean(state.paddleSubscriptionId) || isEntitlementCurrentlyActive(entitlement)) {
+      return { applied: false, reason: 'subscription_already_established' };
+    }
+    const lastEventAtMs = Number(state.lastPaddleEventAtMs) || 0;
+    const lastSnapshotAtMs = Number(state.lastPaddleSnapshotStartedAtMs) || 0;
+    if (signedEvent.occurredAtMs <= Math.max(lastEventAtMs, lastSnapshotAtMs)) {
+      return { applied: false, reason: 'stale_transaction_completion' };
+    }
+    transaction.set(stateRef, {
+      ownerUid: safeUid,
+      schemaVersion: 1,
+      paddleCustomerId: String(data?.customer_id || '').trim(),
+      paddleTransactionId: String(data?.id || '').trim(),
+      checkoutSessionStatus: 'pending_subscription',
+      billingSyncStatus: 'waiting_for_subscription_webhook',
+      provider: 'paddle',
+      billingProvider: 'paddle',
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return { applied: true };
+  });
+}
 
 function getAccessStatusForPaddleSubscription(subscription = {}, active = false) {
   const status = String(subscription?.status || '').trim().toLowerCase();
@@ -1041,18 +1092,24 @@ async function writeFreeBillingAccess(uid, details = {}) {
     ...trialFlags,
   });
 
-  await writePremiumEntitlement(uid, payload);
-  await writeSubscriptionState(uid, {
-    ...payload,
-    billingSyncStatus: details.reason || 'free',
-    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
+  const result = await applyBillingProviderState({
+    uid,
+    provider: 'paddle',
+    entitlement: payload,
+    subscriptionState: { ...payload, billingSyncStatus: details.reason || 'free' },
+    snapshotStartedAtMs: details.snapshotStartedAtMs || Date.now(),
   });
+  if (!result.applied) {
+    logger.info('paddle_free_state_ignored', { uid, reason: result.reason });
+    return result;
+  }
   await refreshPremiumBillingReconciliationQueue(uid, payload, {
     source: details.source || details.reason || 'free_billing_access',
   });
+  return result;
 }
 
-async function syncPaddleSubscriptionToFirestore(subscription) {
+async function syncPaddleSubscriptionToFirestore(subscription, options = {}) {
   let resolvedUid = getPaddleSubscriptionUid(subscription);
   const customerId = String(subscription?.customer_id || '').trim();
 
@@ -1108,8 +1165,7 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     pastDueGraceDays: paddlePastDueGraceDays,
   });
 
-  await writePremiumEntitlement(resolvedUid, {
-    ...payload.entitlement,
+  const commonBillingFields = {
     accessPlan: payload.entitlement.active ? 'premium' : 'free',
     accessStatus,
     accessExpiresAt,
@@ -1121,23 +1177,44 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
     checkoutMode: trialUsed ? 'paid_only' : 'trial',
     ...reconcileSchedule,
     lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
-    accessDecisionSource: 'paddle_subscription_sync',
+  };
+  const result = await applyBillingProviderState({
+    uid: resolvedUid,
+    provider: 'paddle',
+    entitlement: {
+      ...payload.entitlement,
+      ...commonBillingFields,
+      accessDecisionSource: 'paddle_subscription_sync',
+    },
+    subscriptionState: { ...payload.subscriptionState, ...commonBillingFields },
+    event: options.webhookEvent ? readProviderWebhookEvent('paddle', options.webhookEvent) : null,
+    snapshotStartedAtMs: options.snapshotStartedAtMs || Date.now(),
   });
-
-  await writeSubscriptionState(resolvedUid, {
-    ...payload.subscriptionState,
-    accessPlan: payload.entitlement.active ? 'premium' : 'free',
-    accessStatus,
-    accessExpiresAt,
-    currentPeriodEnd,
-    trialEndsAt,
-    startedAt,
-    trialUsed,
-    trialEligible: !trialUsed,
-    checkoutMode: trialUsed ? 'paid_only' : 'trial',
-    ...reconcileSchedule,
-    lastPaddleSyncAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
+  if (!result.applied) {
+    if (result.reason === 'invalid_event_order_data') {
+      throw new Error('Paddle webhook requires valid event_id and occurred_at.');
+    }
+    if (result.reason === 'already_applied_event') {
+      // The first invocation may have committed state and failed while
+      // completing the queue/trial side effects. Retrying repairs these.
+      await refreshPremiumBillingReconciliationQueue(resolvedUid, payload.entitlement, {
+        source: 'paddle_webhook_replay_repair',
+      });
+      if (trialEndsAt) {
+        await markTrialUsedForUser(resolvedUid, {
+          customerId,
+          subscriptionId,
+          priceId,
+          billingInterval,
+          trialEndsAt,
+          trialStartedAt: startedAt,
+          source: 'paddle_subscription_sync',
+        });
+      }
+    }
+    logger.info('paddle_subscription_state_ignored', { uid: resolvedUid, subscriptionId, reason: result.reason });
+    return result;
+  }
 
   await refreshPremiumBillingReconciliationQueue(resolvedUid, {
     ...payload.entitlement,
@@ -1164,6 +1241,7 @@ async function syncPaddleSubscriptionToFirestore(subscription) {
       source: 'paddle_subscription_sync',
     });
   }
+  return result;
 }
 
 
@@ -1182,6 +1260,7 @@ async function fetchPaddleSubscriptionsForCustomer(customerId = '') {
 }
 
 async function reconcilePaddleBillingForUser(uid) {
+  const snapshotStartedAtMs = Date.now();
   const billingProfileSnapshot = await billingProfileDocRef(uid).get();
   const paddleCustomerId = String(
     billingProfileSnapshot.get('paddleCustomerId') || ''
@@ -1189,9 +1268,9 @@ async function reconcilePaddleBillingForUser(uid) {
   const { paddlePastDueGraceDays } = readPaddleConfig();
 
   if (!paddleCustomerId) {
-    await writeFreeBillingAccess(uid, { reason: 'missing_customer' });
+    const result = await writeFreeBillingAccess(uid, { reason: 'missing_customer', snapshotStartedAtMs });
 
-    return { status: 'missing_customer', subscription: null };
+    return { status: result.applied ? 'missing_customer' : result.reason, subscription: null };
   }
 
   const subscriptions = await fetchPaddleSubscriptionsForCustomer(paddleCustomerId);
@@ -1200,12 +1279,13 @@ async function reconcilePaddleBillingForUser(uid) {
   });
 
   if (!subscription) {
-    await writeFreeBillingAccess(uid, {
+    const result = await writeFreeBillingAccess(uid, {
       reason: 'no_subscription',
       paddleCustomerId,
+      snapshotStartedAtMs,
     });
 
-    return { status: 'no_subscription', subscription: null };
+    return { status: result.applied ? 'no_subscription' : result.reason, subscription: null };
   }
 
   const subscriptionWithUid = {
@@ -1216,7 +1296,8 @@ async function reconcilePaddleBillingForUser(uid) {
     },
   };
 
-  await syncPaddleSubscriptionToFirestore(subscriptionWithUid);
+  const syncResult = await syncPaddleSubscriptionToFirestore(subscriptionWithUid, { snapshotStartedAtMs });
+  if (!syncResult?.applied) return { status: syncResult?.reason || 'ignored', subscription: null };
   await writeSubscriptionState(uid, {
     billingSyncStatus: 'synced',
     checkoutSessionStatus: 'subscription_synced',
@@ -1922,7 +2003,8 @@ function buildPremiumBillingQueuePayload(uid, billingState = {}, options = {}) {
         accessExpiresAt: billingState.accessExpiresAt || null,
         pastDueGraceDays: billingState.pastDueGraceDays,
       });
-  const nextRunAt = schedule.nextReconcileAt || null;
+  const policy = getPremiumReconciliationPolicy(billingState);
+  const nextRunAt = policy.shouldSchedulePaddle ? schedule.nextReconcileAt || null : null;
   const eligible = Boolean(nextRunAt);
 
   return {
@@ -1931,7 +2013,8 @@ function buildPremiumBillingQueuePayload(uid, billingState = {}, options = {}) {
     eligible,
     nextRunAt,
     nextReconcileAt: nextRunAt,
-    reconcileReason: schedule.reconcileReason || 'scheduled_reconcile',
+    reconcileReason: policy.reason || schedule.reconcileReason || 'scheduled_reconcile',
+    provider: policy.provider,
     active: Boolean(billingState.active),
     plan: billingState.plan || billingState.accessPlan || 'free',
     billingStatus: billingState.status || billingState.accessStatus || 'free',
@@ -1956,11 +2039,17 @@ async function refreshPremiumBillingReconciliationQueue(uid, billingState = {}, 
   const safeUid = String(uid || '').trim();
   if (!safeUid) return;
 
-  const payload = buildPremiumBillingQueuePayload(safeUid, billingState, options);
-  await premiumBillingReconciliationQueueRef(safeUid).set({
-    ...payload,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, { merge: true });
+  // Triggers can arrive out of order; derive the queue from the canonical
+  // entitlement in the same transaction that writes the queue.
+  await db.runTransaction(async (transaction) => {
+    const entitlementSnapshot = await transaction.get(entitlementDocRef(safeUid));
+    const currentState = entitlementSnapshot.exists ? entitlementSnapshot.data() || {} : billingState;
+    const payload = buildPremiumBillingQueuePayload(safeUid, currentState, options);
+    transaction.set(premiumBillingReconciliationQueueRef(safeUid), {
+      ...payload,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+  });
 }
 
 async function getPremiumUserCountForMetrics() {
@@ -3535,6 +3624,14 @@ async function runPremiumBillingReconciliationCore({
     summary.locked += 1;
 
     try {
+      const currentEntitlement = await readPremiumEntitlementForAutoLog(uid);
+      if (!getPremiumReconciliationPolicy(currentEntitlement || claim.data).shouldSchedulePaddle) {
+        await refreshPremiumBillingReconciliationQueue(uid, currentEntitlement || claim.data, {
+          source: 'revenuecat_excluded_from_paddle_reconciliation',
+        });
+        summary.skippedInvalid += 1;
+        continue;
+      }
       const result = await reconcilePaddleBillingForUser(uid);
       await Promise.all([
         entitlementDocRef(uid).set({
@@ -4551,8 +4648,25 @@ async function handleRevenueCatWebhookEvent(event) {
     throw error;
   }
 
-  await writePremiumEntitlement(payload.uid, payload.entitlement);
-  await writeSubscriptionState(payload.uid, payload.subscriptionState);
+  const result = await applyBillingProviderState({
+    uid: payload.uid,
+    provider: 'revenuecat',
+    entitlement: payload.entitlement,
+    subscriptionState: payload.subscriptionState,
+    event: readProviderWebhookEvent('revenuecat', event),
+  });
+  if (!result.applied) {
+    if (result.reason === 'invalid_event_order_data') {
+      throw new Error('RevenueCat webhook requires valid id and event_timestamp_ms.');
+    }
+    if (result.reason === 'already_applied_event') {
+      await refreshPremiumBillingReconciliationQueue(payload.uid, payload.entitlement, {
+        source: 'revenuecat_webhook_replay_repair',
+      });
+    }
+    logger.info('revenuecat_subscription_state_ignored', { uid: payload.uid, eventId: payload.eventId, reason: result.reason });
+    return { ignored: true, reason: result.reason, uid: payload.uid };
+  }
   await refreshPremiumBillingReconciliationQueue(payload.uid, payload.entitlement, {
     source: 'revenuecat_webhook',
   });
@@ -4570,14 +4684,7 @@ async function handlePaddleWebhookEvent(event) {
       const firebaseUid = getPaddleTransactionUid(data);
 
       if (firebaseUid) {
-        await writeSubscriptionState(firebaseUid, {
-          paddleCustomerId: String(data?.customer_id || '').trim(),
-          paddleTransactionId: String(data?.id || '').trim(),
-          checkoutSessionStatus: 'pending_subscription',
-          billingSyncStatus: 'waiting_for_subscription_webhook',
-          provider: 'paddle',
-          billingProvider: 'paddle',
-        });
+        await applyPaddleTransactionCompletion(firebaseUid, data, event);
       }
       return;
     }
@@ -4589,7 +4696,7 @@ async function handlePaddleWebhookEvent(event) {
     case 'subscription.paused':
     case 'subscription.resumed':
     case 'subscription.canceled': {
-      await syncPaddleSubscriptionToFirestore(data);
+      await syncPaddleSubscriptionToFirestore(data, { webhookEvent: event });
       return;
     }
     default:
@@ -6233,6 +6340,17 @@ exports.revenueCatWebhook = onRequest(
     }
 
     const event = body?.event || body || {};
+    const { allowedEnvironments } = readRevenueCatWebhookConfig();
+    if (!allowedEnvironments) {
+      logger.error('revenuecat_webhook_environment_policy_missing');
+      res.status(503).send('RevenueCat webhook environment policy is not configured.');
+      return;
+    }
+    if (!isAllowedRevenueCatEnvironment(event?.environment, allowedEnvironments)) {
+      logger.warn('revenuecat_webhook_environment_denied', { environment: String(event?.environment || '').slice(0, 24) });
+      res.status(403).send('RevenueCat event environment is not allowed.');
+      return;
+    }
     const eventId = String(event?.id || '').trim();
     const eventType = String(event?.type || '').trim();
 
