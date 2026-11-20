@@ -16,6 +16,13 @@ const {
   isAllowedOrigin: isSubmissionOriginAllowed,
 } = require('./submissionSecurityHelpers');
 const { validateContactPayload, deliverContactSubmission } = require('./contactSubmissionHelpers');
+const {
+  getIngressBudgetDecision,
+  ingressBudgetId,
+  isValidObservabilityEnvelope,
+  resolveIngressCallerIp,
+  selectObservabilityBudgetShard,
+} = require('./publicIngressRateHelpers');
 const { validateFeedbackPayload, deliverFeedbackSubmission } = require('./feedbackSubmissionHelpers');
 const {
   normalizeNativeNotificationPreferences,
@@ -287,10 +294,14 @@ const FREE_TEMPLATE_ACCESS_LIMIT = 10;
 const MAX_TEMPLATE_LIBRARY_SIZE = 250;
 const TEMPLATE_ACCESS_LOCK_REASON = 'free_template_limit';
 const TRIAL_IDENTITY_RESERVATION_TTL_MS = 60 * 60 * 1000;
-const OBSERVABILITY_THROTTLE_WINDOW_MS = 60 * 1000;
-const OBSERVABILITY_THROTTLE_LIMIT_PER_KEY = 30;
-const OBSERVABILITY_THROTTLE_MAX_KEYS = 500;
-const observabilityThrottleBuckets = new Map();
+const PUBLIC_INGRESS_BUDGET_SHARDS = 16;
+const MAGIC_LINK_CALLER_WINDOW_MS = 10 * 60 * 1000;
+const MAGIC_LINK_CALLER_MAX_REQUESTS = 12;
+const MAGIC_LINK_SHARD_MAX_REQUESTS = 30;
+const OBSERVABILITY_BUDGET_WINDOW_MS = 60 * 1000;
+const OBSERVABILITY_CALLER_MAX_REQUESTS = 30;
+const OBSERVABILITY_SHARD_MAX_REQUESTS = 60;
+const OBSERVABILITY_RATE_LIMIT_COLLECTION = '_observabilityIngressLimits';
 
 
 function readSecretValue(secretDefinition, fallbackEnvName) {
@@ -4717,50 +4728,6 @@ async function handlePaddleWebhookEvent(event) {
 }
 
 
-function pruneObservabilityThrottleBuckets(nowMs = Date.now()) {
-  for (const [key, bucket] of observabilityThrottleBuckets.entries()) {
-    if (!bucket || nowMs - Number(bucket.windowStartedAt || 0) > OBSERVABILITY_THROTTLE_WINDOW_MS * 2) {
-      observabilityThrottleBuckets.delete(key);
-    }
-  }
-
-  if (observabilityThrottleBuckets.size <= OBSERVABILITY_THROTTLE_MAX_KEYS) {
-    return;
-  }
-
-  const excess = observabilityThrottleBuckets.size - OBSERVABILITY_THROTTLE_MAX_KEYS;
-  let removed = 0;
-  for (const key of observabilityThrottleBuckets.keys()) {
-    observabilityThrottleBuckets.delete(key);
-    removed += 1;
-    if (removed >= excess) break;
-  }
-}
-
-function buildObservabilityThrottleKey(req, record = {}) {
-  const origin = normalizeSubmissionOrigin(req?.headers?.origin || '') || 'same-origin';
-  const type = String(record.type || 'unknown').trim().toLowerCase() || 'unknown';
-  const route = String(record.context?.route || record.payload?.route || '').trim().slice(0, 120) || 'unknown_route';
-  const message = String(record.payload?.message || record.payload?.name || '').trim().slice(0, 160) || 'unknown_message';
-  return `${origin}|${type}|${route}|${message}`;
-}
-
-function shouldThrottleObservabilityRecord(req, record = {}) {
-  const nowMs = Date.now();
-  pruneObservabilityThrottleBuckets(nowMs);
-  const key = buildObservabilityThrottleKey(req, record);
-  const current = observabilityThrottleBuckets.get(key);
-
-  if (!current || nowMs - Number(current.windowStartedAt || 0) > OBSERVABILITY_THROTTLE_WINDOW_MS) {
-    observabilityThrottleBuckets.set(key, { windowStartedAt: nowMs, count: 1 });
-    return false;
-  }
-
-  current.count = Number(current.count || 0) + 1;
-  observabilityThrottleBuckets.set(key, current);
-  return current.count > OBSERVABILITY_THROTTLE_LIMIT_PER_KEY;
-}
-
 exports.ingestObservabilityRecord = onRequest(
   {
     region: REGION,
@@ -4786,13 +4753,33 @@ exports.ingestObservabilityRecord = onRequest(
       return;
     }
 
-    const record = sanitizeObservabilityRecord(await readJsonBody(req));
-    const level = resolveObservabilityLogLevel(record);
-
-    if (shouldThrottleObservabilityRecord(req, record)) {
-      res.status(202).json({ accepted: true, throttled: true });
+    const body = await readJsonBody(req);
+    if (!isValidObservabilityEnvelope(body)) {
+      res.status(400).json({ accepted: false, code: 'invalid_observability_record' });
       return;
     }
+
+    // The public endpoint is best effort: anonymous originless native clients
+    // remain supported, but no submitted route/message can mint a new budget.
+    const caller = resolveIngressCallerIp(req);
+    const shard = selectObservabilityBudgetShard(caller, PUBLIC_INGRESS_BUDGET_SHARDS);
+    try {
+      const decision = await consumeDurableIngressBudgets(OBSERVABILITY_RATE_LIMIT_COLLECTION, [
+        { id: ingressBudgetId('observability:caller', caller), windowMs: OBSERVABILITY_BUDGET_WINDOW_MS, limit: OBSERVABILITY_CALLER_MAX_REQUESTS },
+        { id: ingressBudgetId('observability:global-shard', shard), windowMs: OBSERVABILITY_BUDGET_WINDOW_MS, limit: OBSERVABILITY_SHARD_MAX_REQUESTS },
+      ]);
+      if (!decision.allowed) {
+        res.status(202).json({ accepted: true, throttled: true });
+        return;
+      }
+    } catch {
+      // Avoid amplifying a provider/Firestore outage into unbounded log writes.
+      res.status(503).json({ accepted: false, code: 'observability_ingress_unavailable' });
+      return;
+    }
+
+    const record = sanitizeObservabilityRecord(body);
+    const level = resolveObservabilityLogLevel(record);
 
     const logPayload = {
       type: record.type,
@@ -7195,41 +7182,52 @@ function buildRetryAfterMessage(retryAfterSeconds = 0) {
   return `Please wait ${parts.join(' and ')} before trying again.`;
 }
 
-async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionConfig) {
-  const docId = buildSubmissionRateDocId(req, rateKey);
-  const docRef = db.collection(submissionConfig.rateLimitCollection).doc(docId);
-  const now = Date.now();
-
-  try {
-    await db.runTransaction(async (transaction) => {
-      const snapshot = await transaction.get(docRef);
-      const lastRequestAtMs = Number(snapshot.get('lastRequestAtMs') || 0);
-
-      if (lastRequestAtMs && now - lastRequestAtMs < submissionConfig.rateLimitWindowMs) {
-        const error = new Error('rate_limit_exceeded');
-        error.code = 'rate_limit_exceeded';
-        error.retryAfterMs = Math.max(0, submissionConfig.rateLimitWindowMs - (now - lastRequestAtMs));
-        throw error;
-      }
-
-      transaction.set(docRef, {
-        lastRequestAtMs: now,
+async function consumeDurableIngressBudgets(collectionName, budgets, nowMs = Date.now()) {
+  if (!Array.isArray(budgets) || budgets.length < 1 || budgets.length > 4) {
+    throw new Error('invalid_ingress_budget_set');
+  }
+  const refs = budgets.map((budget) => db.collection(collectionName).doc(budget.id));
+  return db.runTransaction(async (transaction) => {
+    // Firestore requires all reads before writes. The transaction retries if
+    // concurrent requests claim the same caller or global budget.
+    const snapshots = await Promise.all(refs.map((ref) => transaction.get(ref)));
+    const decisions = budgets.map((budget, index) =>
+      getIngressBudgetDecision(budget, snapshots[index].exists ? snapshots[index].data() || {} : {}, nowMs)
+    );
+    const blocked = decisions.filter((decision) => !decision.allowed);
+    if (blocked.length > 0) {
+      return { allowed: false, retryAfterMs: Math.max(...blocked.map((item) => item.retryAfterMs || 1000)) };
+    }
+    decisions.forEach((decision, index) => {
+      transaction.set(refs[index], {
+        ...decision.write,
+        ...(budgets[index].submissionKey ? { submissionKey: budgets[index].submissionKey } : {}),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        submissionKey: rateKey,
       }, { merge: true });
     });
-  } catch (error) {
-    if (error?.code === 'rate_limit_exceeded') {
-      const retryAfterSeconds = formatRetryAfterSeconds(error.retryAfterMs);
-      res.status(429).json({
-        code: 'rate_limit_exceeded',
-        error: buildRetryAfterMessage(retryAfterSeconds),
-        retryAfterSeconds,
-        retryAfterMs: retryAfterSeconds * 1000,
-      });
-      return false;
-    }
-    throw error;
+    return { allowed: true, retryAfterMs: 0 };
+  });
+}
+
+async function enforceDurableSubmissionRateLimit(req, res, rateKey, submissionConfig, options = {}) {
+  const budgetSet = [{
+    id: buildSubmissionRateDocId(req, rateKey),
+    windowMs: submissionConfig.rateLimitWindowMs,
+    limit: 1,
+    mode: 'cooldown',
+    submissionKey: rateKey,
+  }, ...(options.additionalBudgets || [])];
+
+  const decision = await consumeDurableIngressBudgets(submissionConfig.rateLimitCollection, budgetSet);
+  if (!decision.allowed) {
+    const retryAfterSeconds = formatRetryAfterSeconds(decision.retryAfterMs);
+    res.status(429).json({
+      code: 'rate_limit_exceeded',
+      error: buildRetryAfterMessage(retryAfterSeconds),
+      retryAfterSeconds,
+      retryAfterMs: retryAfterSeconds * 1000,
+    });
+    return false;
   }
 
   return true;
@@ -8573,11 +8571,17 @@ exports.requestEmailSignInLink = onRequest(
     }
 
     try {
+      const caller = resolveIngressCallerIp(req);
+      const shard = selectObservabilityBudgetShard(caller, PUBLIC_INGRESS_BUDGET_SHARDS);
       const rateLimited = await enforceDurableSubmissionRateLimit(
         req,
         res,
         buildScopedRateKey('magic_link_email', validated.value.email),
-        magicLinkConfig
+        magicLinkConfig,
+        { additionalBudgets: [
+          { id: ingressBudgetId('magic_link:caller', caller), windowMs: MAGIC_LINK_CALLER_WINDOW_MS, limit: MAGIC_LINK_CALLER_MAX_REQUESTS },
+          { id: ingressBudgetId('magic_link:global-shard', shard), windowMs: MAGIC_LINK_CALLER_WINDOW_MS, limit: MAGIC_LINK_SHARD_MAX_REQUESTS },
+        ] }
       );
       if (!rateLimited) return;
     } catch (error) {

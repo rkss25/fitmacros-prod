@@ -20,6 +20,19 @@ Meal Scan now reserves the user's daily limit or signup bonus in Firestore **bef
 
 **Before separately authorized Firebase deployment**, run `npm --prefix functions test`, the Firestore emulator integration suite, and controlled concurrency tests with synthetic users and a stubbed Gemini client. Verify zero provider invocations on denied reservations, daily/free/premium/bonus accuracy, late failures across UTC day rollover, retried refunds, failure in Firestore settlement/refund, retention, and compatibility with existing barcode and failed-scan cooldown behavior. Do not call real Gemini or change provider credentials as part of this source security delivery. See `docs/security/SEC-02-scanner-cost-reservations.md`.
 
+## SEC-03 semantic Firebase Functions runtime preflight
+
+Before backend/full deploy, the scripts run `node scripts/validate-firebase-runtime-config.mjs` with the ignored `functions/.env` after activating Node 22. The preflight checks required non-secret keys, allowed URLs/origins, price ID shape, isolated RevenueCat environment policy and email/Turnstile configuration, without printing setting values. A nonempty but incomplete `.env` now **fails closed**. Firestore-only deployments are unchanged.
+
+Test independently, without deploying:
+
+```bash
+node --test scripts/validate-firebase-runtime-config.test.mjs
+node scripts/validate-firebase-runtime-config.mjs --file functions/.env
+```
+
+`functions/.env.example` is a blank **key inventory, not a deploy-ready file**. Secret Manager bindings, effective provider credentials, and real browser/native endpoint behavior require separate metadata-only provider checks and staged runtime evidence. See `docs/security/SEC-03-ingress-release-guards.md`.
+
 ## Firebase CLI and Node 22
 
 Install or update the approved standalone Firebase CLI:

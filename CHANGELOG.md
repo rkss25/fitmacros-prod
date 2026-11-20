@@ -1,3 +1,10 @@
+## 2026-11-20 — SEC-03 public ingress and deployment guards
+
+- Added server-owned, transactional cross-instance caller and sharded service budgets for anonymous observability and Magic Email sign-in; preserved recipient cooldown, origin handling, native link delivery, and client sanitization. Observability now bounds submitted record size and drops rate-limited logs before emitting them.
+- Extended the existing secret-exposure guard to scan streaming contents of tracked/exported assets regardless of extension (including binary UTF-16/ASCII), with synthetic regression fixtures. Expanded the existing GitHub security workflow to execute ingress, preflight and scanner tests.
+- Both Firebase backend/full deploy scripts now invoke one non-secret runtime configuration validator instead of accepting any nonempty `functions/.env`. Configuration values and Secret Manager contents are never printed or retrieved. Updated release/security documentation; no dependency lockfile churn, billing/SEC-01, scanner/SEC-02, production UI, or Firebase provider settings changes.
+- Source changes do not establish Firebase deployment, real native/login telemetry acceptance, provider budget readiness, or live ingress topology; those remain release validation gates.
+
 ## 2026-11-20 — SEC-02 reserve meal-scan allowance before Gemini
 
 - Fixed FSA-003 by reserving food-photo quota **before** calling Gemini. The existing per-UID quota transaction now also creates a private, one-shot reservation receipt; denied requests cannot reach Gemini even when attempts overlap.

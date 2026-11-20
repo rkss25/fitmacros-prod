@@ -5,7 +5,6 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const extensions = new Set(['.js','.jsx','.ts','.tsx','.mjs','.cjs','.json','.html','.css','.map','.md','.txt','.yml','.yaml','.sh','.xml','.plist','.properties','.gradle']);
 const excluded = new Set(['.git','node_modules','dist','coverage','.expo','.firebase','.vite','.metro-cache','ios','android']);
 const signatures = [
   ['private-key PEM', /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/],
@@ -40,6 +39,33 @@ export function scanContent(content, sensitiveValues = []) {
   if (sensitiveValues.some(value => value.length >= 16 && content.includes(value))) findings.push('known private environment value embedded in output');
   return findings;
 }
+// Scan all tracked and exported extensions, including PNG/WASM and unknown
+// binary formats. Use bounded streaming buffers so large assets do not need
+// to be loaded entirely into memory. Retain a tail for signatures across chunks.
+export function scanFileContent(filePath, sensitive = []) {
+  const fd = fs.openSync(filePath, 'r');
+  const findings = new Set();
+  const buffer = Buffer.alloc(64 * 1024);
+  let remaining = '';
+  let remainingUtf16 = '';
+  try {
+    let read;
+    while ((read = fs.readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+      const part = buffer.subarray(0, read);
+      const text = remaining + part.toString('latin1');
+      scanContent(text, sensitive).forEach(issue => findings.add(issue));
+      remaining = text.slice(-4096);
+      // UTF-16LE encoded token strings may be embedded in binary resources.
+      const utf16 = remainingUtf16 + part.toString('utf16le');
+      scanContent(utf16, sensitive).forEach(issue => findings.add(issue));
+      remainingUtf16 = utf16.slice(-4096);
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return Array.from(findings);
+}
+
 function sourceFiles() {
   const tracked = spawnSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'});
   if (tracked.status === 0) return { tracked:true, files:tracked.stdout.split('\0').filter(Boolean) };
@@ -72,8 +98,8 @@ export function checkSecretExposure({source=false,bundle=false}={}) {
     const absolute=path.join(root,file);
     if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) return;
     if (scope==='bundle' && isForbiddenTrackedPath(file)) issues.push(file+': forbidden configuration or credential file in export');
-    if (!extensions.has(path.extname(file)) && !file.endsWith('.env.example')) return;
-    for (const issue of scanContent(fs.readFileSync(absolute,'utf8'),secrets)) issues.push(file+': '+issue);
+    // Extension allowlists are advisory only: credential bytes can live in assets.
+    for (const issue of scanFileContent(absolute,secrets)) issues.push(file+': '+issue);
   }
   if (source) {
     const {tracked,files}=sourceFiles();

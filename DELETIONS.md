@@ -1,3 +1,7 @@
+## 2026-11-20 — SEC-03 removed per-message local observability throttle and hollow deploy gate
+
+Removed the observability Function's process-local per-message/route throttle in favor of one durable Firestore ingestion policy shared across instances, retaining origin checks and sanitization. Replaced the nonempty-file `functions/.env` test in the two deploy scripts with a canonical semantic preflight. No client authentication methods or email sign-in pathways were removed.
+
 ## 2026-11-20 — SEC-02 retired race-prone scanner quota preflight
 
 Deleted the server-private, read-only `checkScannerUsage()` helper after proving it had no remaining caller. Food-photo estimation now uses the existing atomic `reserveScannerUsage()` transaction as its sole quota admission gate, with a per-request receipt for failure recovery. Barcode's existing direct-reservation path and all other quota semantics remain intact.
